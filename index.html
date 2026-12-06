@@ -336,7 +336,7 @@ function countdown(sec,kind){return new Promise(res=>{if(!sec||!exam)return res(
 async function record(st){
  const ans={part:st.part,n:st.n,q:st.list?st.text+' '+st.list.map((q,i)=>(i+1)+') '+q).join(' '):st.text,limit:st.speak,text:'',blob:null,mime:''};exam.answers.push(ans);
  let chunks=[];const m=mime();
- try{const s=await getMic();const r=new MediaRecorder(s,m?{mimeType:m}:{});exam.rec=r;ans.mime=r.mimeType||m||'audio/webm';r.ondataavailable=e=>e.data.size&&chunks.push(e.data);r.onstop=()=>{ans.blob=new Blob(chunks,{type:ans.mime})};r.start(500)}catch(e){alertBox('Recording failed: '+(e.message||e.name))}
+ try{const s=await getMic();const r=new MediaRecorder(s,m?{mimeType:m,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});exam.rec=r;ans.mime=r.mimeType||m||'audio/webm';r.ondataavailable=e=>e.data.size&&chunks.push(e.data);r.onstop=()=>{ans.blob=new Blob(chunks,{type:ans.mime})};r.start(500)}catch(e){alertBox('Recording failed: '+(e.message||e.name))}
  let fin='';if(SR&&settings.transcript){try{const sr=new SR();sr.lang='en-US';sr.continuous=true;sr.interimResults=true;exam.sr=sr;let on=true;
   sr.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript+' ';else it+=x[0].transcript}ans.text=fin.trim();const L=$('#live');if(L)L.textContent=(fin+it).slice(-220)};
   sr.onend=()=>{if(on&&exam?.alive)try{sr.start()}catch(e){}};sr.onerror=()=>{};sr.start();ans.stopSR=()=>{on=false;try{sr.stop()}catch(e){}}}catch(e){}}
@@ -404,7 +404,7 @@ function resultsView(a){
  <p style="font-weight:600;margin:8px 0 0">${esc(x.q)}</p>${u?`<audio controls preload="metadata" src="${u}"></audio><a class="note" href="${u}" download="${esc(fname(a,x))}">Download this answer</a>`:'<p class="note">No recording.</p>'}
  ${x.text?`<details><summary>Transcript</summary><p>${esc(x.text)}</p></details>`:''}
  <details><summary>Self-check <span class="uz">/ o'zini baholash</span></summary>${(RUB[x.part]||[]).map(r=>`<label style="font-weight:400"><input type="checkbox" style="width:auto"> ${esc(r)}</label>`).join('')}</details></div>`}).join('')}`;
- $('#delA').onclick=async()=>{const b=$('#delA');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';b.classList.add('rec');return}await IDB.del(a.id);alertBox('Attempt deleted.');go('teacher')};
+ $('#delA').onclick=async()=>{const b=$('#delA');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to delete';b.classList.add('rec');return}try{if(a.cloud)await rpc('delete_attempt',{pw:tpw(),p_id:a.id});else await IDB.del(a.id);alertBox('Attempt deleted.');go('teacher')}catch(e){alertBox('Could not delete: '+e.message)}};
  app.querySelectorAll('[data-tm]').forEach(s=>s.onchange=()=>{a.scores.teacher[s.dataset.tm]=s.value;const y=scrollY;resultsView(a);scrollTo(0,y)});
  $('#cpy').onclick=async()=>{const t=`${BR().name} Speaking mock result\n${a.t.title}\nScore: ${s75}/75 (${lv}), raw ${raw}/${RAWMAX}\n`+f.map(x=>`Part ${x.p}: ${x.v}/${x.max} (${x.src})`).join('\n')+(a.scores.ai?.overall_en?`\n\nFeedback: ${a.scores.ai.overall_en}\n${a.scores.ai.overall_uz}`:'');try{await navigator.clipboard.writeText(t);alertBox('Report copied.')}catch(e){dl(new Blob([t],{type:'text/plain'}),slug(a.t.title)+'_result.txt')}};
  $('#aiBtn').onclick=async()=>{const b=$('#aiBtn');if(!store.get('apikey',''))return go('settings');b.disabled=true;$('#aiStat').textContent='Marking with Claude… this usually takes under a minute.';
@@ -452,29 +452,49 @@ const IDB={db:null,open(){return this.db||(this.db=new Promise((res,rej)=>{const
  put(a){return this.tx('readwrite',s=>s.put(a))},get(id){return this.tx('readonly',s=>s.get(id))},all(){return this.tx('readonly',s=>s.getAll())},del(id){return this.tx('readwrite',s=>s.delete(id))}};
 const rec=a=>({id:a.id,student:a.student,code:a.code,label:a.label||'',testId:a.testId,t:{title:a.t.title,p3:{topic:a.t.p3?.topic||''}},date:a.date,complete:a.complete,scores:a.scores,
  answers:a.answers.map(x=>({part:x.part,n:x.n,q:x.q,limit:x.limit,used:x.used||0,text:x.text||'',mime:x.mime||'',blob:x.blob||null}))});
-function saveAttempt(a){if(!a.id||!a.student)return;IDB.put(rec(a)).catch(e=>alertBox('Could not save marks: '+(e?.message||e)))}
+/* ---------- online results (Supabase) ---------- */
+const CLOUD_DEF={url:'https://mllfxpawvuzvdiuwqqsj.supabase.co',key:'sb_publishable_xln7VN0HZNuTGXXGTGK_1A_fsNyhF-q'};
+const CLOUD=()=>{const c={...store.get('cloud',{})};const d=CLOUD_DEF.url.startsWith('__')?{url:'',key:''}:CLOUD_DEF;return{url:(c.url??d.url)||'',key:(c.key??d.key)||''}};
+const cloudOn=()=>{const c=CLOUD();return !!(c.url&&c.key)};
+async function rpc(fn,args){const c=CLOUD();const r=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:c.key},c.key.startsWith('eyJ')?{Authorization:'Bearer '+c.key}:{}),body:JSON.stringify(args)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}return t?JSON.parse(t):null}
+const tpw=()=>{try{return sessionStorage.getItem('mls_tp')||window.__tp||''}catch(e){return window.__tp||''}};
+function setTpw(v){try{v?sessionStorage.setItem('mls_tp',v):sessionStorage.removeItem('mls_tp')}catch(e){}window.__tp=v||''}
+const blob2b64=bl=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]||'');f.onerror=rej;f.readAsDataURL(bl)});
+async function cloudSend(a){const r=rec(a),audio=[];for(let i=0;i<r.answers.length;i++){const x=r.answers[i];if(x.blob)audio.push({n:i,mime:x.mime||x.blob.type,b64:await blob2b64(x.blob)})}
+ const data={...r,pending:undefined,answers:r.answers.map(x=>({...x,blob:null}))};await rpc('submit_attempt',{p_id:a.id,p_data:data,p_audio:audio})}
+async function sendWithRetry(a,tries=4){let err;for(let i=0;i<tries;i++){try{await cloudSend(a);return true}catch(e){err=e;await wait(1500*(i+1))}}throw err}
+async function syncPending(){if(!cloudOn())return 0;let all=[];try{all=await IDB.all()}catch(e){return 0}let n=0;for(const a of all.filter(x=>x.pending)){try{await cloudSend(a);await IDB.del(a.id);n++}catch(e){}}return n}
+function fromCloud(d){const au=d.audio||[];delete d.audio;d.answers=(d.answers||[]).map((x,i)=>{const m=au.find(y=>y.n===i);if(m&&m.b64){const bin=atob(m.b64),u=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);x.blob=new Blob([u],{type:m.mime||x.mime||'audio/webm'})}return x});d.cloud=true;return d}
+let _sv={};
+function saveAttempt(a){if(!a.id||!a.student)return;
+ if(a.cloud){const k=JSON.stringify(a.scores);if(_sv[a.id]===k)return;_sv[a.id]=k;rpc('save_scores',{pw:tpw(),p_id:a.id,p_scores:a.scores}).catch(e=>{delete _sv[a.id];alertBox('Could not save marks online: '+e.message)});return}
+ IDB.put(rec(a)).catch(e=>alertBox('Could not save marks: '+(e?.message||e)))}
 function initScores(a){a.scores={teacher:{},ai:null,auto:{}};for(const P of PARTS)a.scores.auto[P.p]=autoPart(a.answers.filter(x=>x.part===P.p),P.max)}
 async function finishAttempt(e,complete){
  if(!e||!e.reg)return home();
  await wait(150);
  const a={id:'a'+Date.now()+Math.random().toString(36).slice(2,6),student:e.reg.name,code:e.reg.code,label:e.reg.label,testId:e.t.id,t:e.t,date:Date.now(),complete,answers:e.answers};
- initScores(a);let ok=true;try{await IDB.put(rec(a))}catch(err){ok=false}
- reg=null;
+ initScores(a);let ok=true,queued=false;reg=null;
+ if(cloudOn()){app.innerHTML=`<div class="card done"><h1>Sending your answers…</h1><p class="uz">Javoblaringiz yuborilmoqda, sahifani yopmang.</p>${waveHTML()}</div>`;
+  try{await IDB.put({...rec(a),pending:true})}catch(err){}
+  try{await sendWithRetry(a);try{await IDB.del(a.id)}catch(err){}}catch(err){queued=true;try{await IDB.get(a.id)?0:(ok=false)}catch(e){ok=false}}
+ }else{try{await IDB.put(rec(a))}catch(err){ok=false}}
  app.innerHTML=`<div class="card done"><div class="tick"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="var(--acc-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
  <h1>${ok?'Thank you, '+esc(a.student.split(' ')[0])+'!':'Your answers could not be saved'}</h1>
- <p style="font-size:18px">${ok?'Your answers have been submitted. Your teacher will review your speaking and tell you your score.':'Please call your teacher now before closing this page.'}</p>
- <p class="uz">${ok?'Javoblaringiz yuborildi. O\'qituvchingiz ularni tekshirib, natijangizni aytadi.':'Iltimos, sahifani yopmasdan o\'qituvchingizni chaqiring.'}</p>
- <div class="row" style="justify-content:center;margin-top:18px">${ok?'<button class="pri big" data-go="home">Finish</button>':'<button class="pri big" id="rescue">Download my answers</button>'}</div></div>`;
+ <p style="font-size:18px">${!ok?'Please call your teacher now before closing this page.':queued?'No internet right now. Your answers are saved on this device and will be sent automatically the next time this page is opened with internet. Please tell your teacher.':'Your answers have been submitted. Your teacher will review your speaking and tell you your score.'}</p>
+ <p class="uz">${!ok?'Iltimos, sahifani yopmasdan o\'qituvchingizni chaqiring.':queued?'Internet yo\'q. Javoblaringiz shu qurilmada saqlandi va sahifa internet bilan qayta ochilganda avtomatik yuboriladi.':'Javoblaringiz yuborildi. O\'qituvchingiz ularni tekshirib, natijangizni aytadi.'}</p>
+ <div class="row" style="justify-content:center;margin-top:18px">${ok?(queued?'<button class="pri big" id="retryS">Try sending again</button> ':'')+'<button class="pri big" data-go="home">Finish</button>':'<button class="pri big" id="rescue">Download my answers</button>'}</div></div>`;
+ if(queued)$('#retryS').onclick=async()=>{const b=$('#retryS');b.disabled=true;b.textContent='Sending…';const n=await syncPending();if(n){b.textContent='Sent ✓';alertBox('Your answers were sent to your teacher.')}else{b.disabled=false;b.textContent='Try sending again';alertBox('Still no connection. Try again in a moment.')}};
  if(!ok)$('#rescue').onclick=()=>a.answers.filter(x=>x.blob).forEach((x,i)=>setTimeout(()=>dl(x.blob,slug(a.student)+'_'+fname(a,x)),i*400));
 }
-async function reviewAttempt(id){const a=await IDB.get(id).catch(()=>null);if(!a)return go('teacher');a.t=a.t||{title:'Test',p3:{topic:''}};if(!a.scores)initScores(a);resultsView(a)}
+async function reviewAttempt(id){let a=null;if(cloudOn()&&tpw()){app.innerHTML='<div class="card"><h3>Loading recordings…</h3></div>';try{const d=await rpc('get_attempt',{pw:tpw(),p_id:id});if(d)a=fromCloud(d)}catch(e){alertBox('Could not load from the online store: '+e.message)}}if(!a)a=await IDB.get(id).catch(()=>null);if(!a)return go('teacher');a.t=a.t||{title:'Test',p3:{topic:''}};if(!a.scores)initScores(a);resultsView(a)}
 /* teacher access */
 const isT=()=>{try{return sessionStorage.getItem('mls_t')==='1'}catch(e){return !!window.__t}};
 function setT(v){try{v?sessionStorage.setItem('mls_t','1'):sessionStorage.removeItem('mls_t')}catch(e){}window.__t=v;navUpdate()}
 async function hashPin(pin){const d='cz-mls:'+pin;try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(d));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))>>>0;return 'x'+h}}
 function navUpdate(){const n=$('#hdrNav');if(!n)return;const map={home:'home',check:'home',start:'home',teacher:'teacher',review:'teacher',editor:'editor',edit:'editor',settings:'settings'},v=map[curView]||'home';
  n.innerHTML=isT()?[['home','Student start'],['teacher','Results'],['editor','Tests'],['settings','Settings']].map(([k,l])=>`<button data-go="${k}" class="${v===k?'on':''}">${l}</button>`).join('')+'<button id="lockB">Lock</button>':`<button data-go="home" class="${v==='home'?'on':''}">Start</button><button data-go="teacher" class="${v==='teacher'?'on':''}">Teacher</button>`;
- const lb=$('#lockB');if(lb)lb.onclick=()=>{setT(false);go('home')}}
+ const lb=$('#lockB');if(lb)lb.onclick=()=>{setT(false);setTpw('');go('home')}}
 function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=crypto.getRandomValues?crypto.getRandomValues(new Uint32Array(6)):[...Array(6)].map(()=>Math.random()*1e9);for(const x of r)c+=A[x%A.length];return c}
 async function teacherView(){
  const ph=store.get('pinhash','')||'c7fed90041048af420e2ba0f75d1b50b556f8ae9fa532c9762212cea8c75194c';
@@ -485,8 +505,10 @@ async function teacherView(){
   ${ph?'':'<p class="note">Students never see scores. Only someone with this password can open results, marking, tests and settings on this computer.</p>'}</form>`;
   $('#p1').focus();
   $('#pinF').onsubmit=async e=>{e.preventDefault();const v=$('#p1').value;if(!ph){if(v.length<4)return $('#perr').textContent='Use at least 4 characters.';if(v!==$('#p2').value)return $('#perr').textContent='The two PINs are different.';store.set('pinhash',await hashPin(v));setT(true);return teacherView()}
+   if(cloudOn()){try{if(await rpc('teacher_ok',{pw:v})){setTpw(v);setT(true);return teacherView()}$('#perr').textContent='Wrong password. / Parol noto\'g\'ri.';$('#p1').value='';return}catch(err){alertBox('Online store not reachable, opening this computer only: '+err.message)}}
    if(await hashPin(v)===ph){setT(true);teacherView()}else{$('#perr').textContent='Wrong password. / Parol noto\'g\'ri.';$('#p1').value=''}};return}
- const ses=store.get('sessions',[]);let all=[];try{all=await IDB.all()}catch(e){}
+ const ses=store.get('sessions',[]);let all=[],cloudErr='';try{all=(await IDB.all()).filter(x=>!x.pending)}catch(e){}
+ if(cloudOn()){if(!tpw()){setT(false);return teacherView()}try{const L=await rpc('list_attempts',{pw:tpw()});const ids=new Set(L.map(d=>d.id));all=[...L.map(d=>({...d,cloud:true})),...all.filter(x=>!ids.has(x.id))]}catch(e){cloudErr=e.message;if(/password/i.test(e.message)){setTpw('');setT(false);return teacherView()}}}
  all.sort((x,y)=>y.date-x.date);
  const fin=a=>{if(!a.scores)initScores(a);const f=finalMarks(a),raw=f.reduce((s,x)=>s+x.v,0),sc=to75(raw);const src=f.map(x=>x.src);return{sc,lv:cefr(sc),st:src.every(x=>x==='Teacher')?'Teacher marked':src.some(x=>x==='Teacher')?'Partly marked':src.some(x=>x==='AI')?'AI marked':'Not reviewed'}};
  const lvC=l=>({C1:'var(--c1)',B2:'var(--b2)',B1:'var(--b1)'})[l]||'var(--a2)';
@@ -494,12 +516,12 @@ async function teacherView(){
  app.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>Student results</h1><p class="uz" style="margin:0">O'quvchilar natijalari, kodlar va baholash.</p></div><div class="row"><button id="expR">Export results</button><label class="btn" style="margin:0">Import results<input type="file" id="impR" accept=".json,application/json" class="hide"></label></div></div>
  <div class="grid" style="margin-top:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))"><div class="card"><div class="big2">${all.length}</div><div class="note">attempts on this computer</div></div><div class="card"><div class="big2">${unrev}</div><div class="note">waiting for teacher marks</div></div><div class="card"><div class="big2">${pool().length}</div><div class="note">mocks, one picked at random for each student</div></div></div>
  <h2>Results</h2><div class="card"><div class="row" style="margin-bottom:6px"><input id="q" placeholder="Search by student name" style="flex:2;min-width:200px"><select id="fc" style="flex:1;min-width:160px"><option value="">All tests</option>${[...new Set(all.map(a=>a.t?.title||''))].map(c=>`<option>${esc(c)}</option>`).join('')}</select></div>
- ${all.length?`<table class="tbl stack" id="rt"><tr><th>Student</th><th>Test</th><th>Date</th><th>Score</th><th>Status</th><th></th></tr>${all.map(a=>{const r=fin(a);return `<tr data-n="${esc(a.student.toLowerCase())}" data-c="${esc(a.t?.title||'')}"><td style="font-weight:600">${esc(a.student)}${a.complete===false?' <span class="note">(left early)</span>':''}</td><td>${esc(a.t?.title||'')}</td><td style="white-space:nowrap">${esc(new Date(a.date).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</td><td style="white-space:nowrap"><b>${r.sc}</b> / 75 <span class="chip" style="--c:${lvC(r.lv)}">${r.lv}</span></td><td>${r.st}</td><td><button class="pri" data-go="review" data-id="${esc(a.id)}">Open</button></td></tr>`}).join('')}</table>`:'<p class="note">No attempts yet. When students finish an exam on this computer, they appear here.</p>'}</div>
+ ${all.length?`<table class="tbl stack" id="rt"><tr><th>Student</th><th>Test</th><th>Date</th><th>Score</th><th>Status</th><th></th></tr>${all.map(a=>{const r=fin(a);return `<tr data-n="${esc(a.student.toLowerCase())}" data-c="${esc(a.t?.title||'')}"><td style="font-weight:600">${esc(a.student)}${a.complete===false?' <span class="note">(left early)</span>':''}</td><td>${esc(a.t?.title||'')}</td><td style="white-space:nowrap">${esc(new Date(a.date).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}</td><td style="white-space:nowrap"><b>${r.sc}</b> / 75 <span class="chip" style="--c:${lvC(r.lv)}">${r.lv}</span></td><td>${r.st}</td><td><button class="pri" data-go="review" data-id="${esc(a.id)}">Open</button></td></tr>`}).join('')}</table>`:'<p class="note">'+(cloudOn()?'No attempts yet. When students finish an exam on any device, they appear here.':'No attempts yet. When students finish an exam on this computer, they appear here.')+'</p>'}</div>
  <h2>Exam setup <span class="uz">/ imtihon sozlamalari</span></h2><form class="card" id="exF"><div class="grid" style="align-items:end"><div><label for="x_code">Exam passcode (the teacher types it for each student)</label><input id="x_code" value="" placeholder="Type a new passcode to change it" maxlength="40" autocomplete="off" style="font-weight:800;letter-spacing:.05em"></div><div><label>Test students take</label><div class="note" style="padding:10px 0">Random from ${pool().length} ready mocks, never the same one twice in a row</div></div><div><button class="pri" type="submit" style="width:100%">Save exam setup</button></div></div>
  <p class="note" style="margin-bottom:0">Capital letters don't matter when typing the passcode. Students only need to type their full name.</p></form>
  <h2>Other computers <span class="uz">/ boshqa kompyuterlar</span></h2><div class="card"><p style="margin-top:0">Using several exam computers? Export the setup here and import it on each computer, so they share the same tests, exam passcode, teacher password and branding. After the exam, export results on each computer and import them all here.</p>
  <div class="row"><button id="expS">Export setup</button><label class="btn" style="margin:0">Import setup<input type="file" id="impS" accept=".json,application/json" class="hide"></label><button id="chPin">Change teacher password</button></div>
- <p class="note">Results are stored in this browser on this computer. Don't clear the browser data until you have exported them.</p></div>`;
+ <p class="note">${cloudOn()?(cloudErr?'<b style="color:var(--red)">Online store error: '+esc(cloudErr)+'</b>':'Results from every device are saved online and show here on any device after the teacher password.'):'Results are stored in this browser on this computer. Don\'t clear the browser data until you have exported them.'}</p></div>`;
  const filt=()=>{const q=$('#q').value.trim().toLowerCase(),c=$('#fc').value;app.querySelectorAll('#rt tr[data-n]').forEach(r=>r.classList.toggle('hide',!(r.dataset.n.includes(q)&&(!c||r.dataset.c===c))))};
  $('#q').oninput=filt;$('#fc').onchange=filt;
  $('#exF').onsubmit=async e=>{e.preventDefault();const c=$('#x_code').value.trim();if(!c)return alertBox('The passcode was not changed.');if(c.length<4)return alertBox('Use a passcode of at least 4 characters.');const h=await hashPin(c.toUpperCase());store.set('exam',{codeHash:h});alertBox('Exam setup saved.');teacherView()};
@@ -509,7 +531,7 @@ async function teacherView(){
  $('#expS').onclick=()=>dl(new Blob([JSON.stringify({type:'cz-setup',v:1,tests:myTests(),exam:store.get('exam',{}),settings,brand:store.get('brand',{}),pinhash:store.get('pinhash','')})],{type:'application/json'}),'speaking_setup.json');
  $('#impS').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.type!=='cz-setup')throw new Error('this is not a setup file');store.set('tests',d.tests||[]);if(d.exam)store.set('exam',d.exam);store.set('settings',d.settings||{});store.set('brand',d.brand||{});if(d.pinhash)store.set('pinhash',d.pinhash);settings={...DEF_SET,...(d.settings||{})};applyBrand();alertBox('Setup imported.');teacherView()}catch(err){alertBox('Import failed: '+err.message)}};
  $('#chPin').onclick=()=>{if($('#cpF'))return;const f=document.createElement('form');f.id='cpF';f.className='grid';f.style.cssText='margin-top:14px;align-items:end';f.innerHTML='<div><label for="np1">New teacher password</label><input id="np1" type="password" autocomplete="new-password"></div><div><label for="np2">Repeat it</label><input id="np2" type="password" autocomplete="new-password"></div><div><button class="pri" type="submit" style="width:100%">Save password</button></div>';$('#chPin').closest('.card').appendChild(f);
-  f.onsubmit=async e=>{e.preventDefault();const v=$('#np1').value;if(v.length<4)return alertBox('Use at least 4 characters.');if(v!==$('#np2').value)return alertBox('The two passwords are different.');store.set('pinhash',await hashPin(v));alertBox('Teacher password changed.');f.remove()}};
+  f.onsubmit=async e=>{e.preventDefault();const v=$('#np1').value;if(v.length<4)return alertBox('Use at least 4 characters.');if(v!==$('#np2').value)return alertBox('The two passwords are different.');if(cloudOn()){try{await rpc('change_pw',{pw:tpw(),new_pw:v});setTpw(v)}catch(e){return alertBox('Could not change the online password: '+e.message)}}store.set('pinhash',await hashPin(v));alertBox('Teacher password changed.');f.remove()}};
 }
 
 /* ---------- settings ---------- */
@@ -526,12 +548,16 @@ function settingsView(){
  <div class="grid"><div><label for="b_col">Main colour</label><div class="row" style="flex-wrap:nowrap"><input id="b_col" type="color" value="${esc(BR().color)}" style="width:64px;height:46px;padding:4px;flex:none"><input id="b_hex" value="${esc(BR().color)}" aria-label="Colour hex code"></div></div>
  <div><label>Logo</label><div class="row"><span id="b_prev" style="display:inline-flex">${mark(BR(),46)}</span><label class="btn" style="margin:0">Upload logo<input type="file" id="b_logo" accept="image/*" class="hide"></label><button id="b_rm" type="button">Remove</button><button id="b_def" type="button">Reset branding</button></div></div></div>
  <label for="b_ct">Footer contact line</label><input id="b_ct" value="${esc(BR().contact)}">
+ <h2>Online results <span class="uz">/ natijalar onlayn</span></h2>
+ <p class="note" style="margin-top:0">${cloudOn()?'<b style="color:var(--ok)">Connected.</b> Results from every device go to this online store.':'Not connected. Results stay on each computer.'}</p>
+ <label for="c_url">Supabase project URL</label><input id="c_url" placeholder="https://xxxx.supabase.co" value="${esc(CLOUD().url)}" autocomplete="off">
+ <label for="c_key">Supabase anon public key</label><input id="c_key" placeholder="eyJ… or sb_publishable_…" value="${esc(CLOUD().key)}" autocomplete="off">
  <h2>AI marking <span class="uz">/ sun'iy intellekt bilan baholash</span></h2>
  <label for="s_key">Claude API key (optional)</label><input id="s_key" type="password" autocomplete="off" placeholder="sk-ant-…" value="${esc(store.get('apikey',''))}">
  <p class="note">Get a key at <a href="https://platform.claude.com/settings/keys">platform.claude.com</a>; marking is billed to that account, roughly a few US cents per exam. The key stays in this browser only. Use it on the teacher's own computer, and don't put it on shared or student computers. Without a key you still get the automatic estimate and teacher marks.</p>
  <p class="note">Official format: Part 2 and Part 3 have 1 minute to prepare. Parts 1.1 and 1.2 have only a few seconds before you speak.</p>
  <div class="row"><button class="pri" id="sv">Save</button><button id="rs">Reset to exam defaults</button></div></div></div>`;
- $('#sv').onclick=()=>{for(const k of['prep11','prep12','prep2','prep3'])settings[k]=Math.max(0,Math.min(300,+$('#s_'+k).value||0));settings.rate=+$('#s_rate').value;settings.voice=$('#s_voice').checked?1:0;settings.skip=$('#s_skip').checked?1:0;settings.transcript=$('#s_tr').checked?1:0;store.set('settings',settings);const k=$('#s_key').value.trim();if(k)store.set('apikey',k);else{try{localStorage.removeItem('mls_apikey')}catch(e){}}store.set('brand',{city:$('#b_city').value.trim(),accent:$('#b_acc').value,name:$('#b_name').value.trim()||DEF_BRAND.name,sub:$('#b_sub').value.trim(),color:/^#[0-9a-f]{6}$/i.test($('#b_hex').value)?$('#b_hex').value:DEF_BRAND.color,logo:blogo,contact:$('#b_ct').value.trim()});applyBrand();alertBox('Settings saved.')};
+ $('#sv').onclick=()=>{for(const k of['prep11','prep12','prep2','prep3'])settings[k]=Math.max(0,Math.min(300,+$('#s_'+k).value||0));settings.rate=+$('#s_rate').value;settings.voice=$('#s_voice').checked?1:0;settings.skip=$('#s_skip').checked?1:0;settings.transcript=$('#s_tr').checked?1:0;store.set('settings',settings);store.set('cloud',{url:$('#c_url').value.trim(),key:$('#c_key').value.trim()});const k=$('#s_key').value.trim();if(k)store.set('apikey',k);else{try{localStorage.removeItem('mls_apikey')}catch(e){}}store.set('brand',{city:$('#b_city').value.trim(),accent:$('#b_acc').value,name:$('#b_name').value.trim()||DEF_BRAND.name,sub:$('#b_sub').value.trim(),color:/^#[0-9a-f]{6}$/i.test($('#b_hex').value)?$('#b_hex').value:DEF_BRAND.color,logo:blogo,contact:$('#b_ct').value.trim()});applyBrand();alertBox('Settings saved.')};
  let blogo=BR().logo;$('#b_col').oninput=e=>$('#b_hex').value=e.target.value;$('#b_hex').oninput=e=>{if(/^#[0-9a-f]{6}$/i.test(e.target.value))$('#b_col').value=e.target.value};
  $('#b_logo').onchange=async e=>{const f=e.target.files[0];if(!f)return;blogo=f.type==='image/svg+xml'?await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)}):await shrinkPNG(f);$('#b_prev').innerHTML=mark({...BR(),logo:blogo},46)};
  $('#b_def').onclick=()=>{try{localStorage.removeItem('mls_brand')}catch(e){}applyBrand();settingsView()};
@@ -577,6 +603,7 @@ function shrinkPNG(f){return new Promise((res,rej)=>{const r=new FileReader();r.
 function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.onerror=rej;im.src=r.result};r.onerror=rej;r.readAsDataURL(f)})}
 
 applyBrand();navUpdate();home();
+setTimeout(()=>syncPending().catch(()=>{}),1500);addEventListener('online',()=>syncPending().catch(()=>{}));
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" async></script>
