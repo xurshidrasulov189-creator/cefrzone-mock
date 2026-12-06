@@ -156,6 +156,7 @@ body{min-height:100vh;display:flex;flex-direction:column}main{flex:1;width:100%}
 @media(max-width:600px){.parts{grid-template-columns:1fr}.fa{grid-template-columns:1fr}.ring{width:170px;height:170px}.ring .t b{font-size:42px}.nav button{padding:8px}.brand small{display:none}.brand svg[role=img]{height:28px}table{font-size:14px}.stack thead,.stack tr:first-child{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
 
 /* ===== learn v4 ===== */
+body.tg footer{display:none}body.tg .hero2{min-height:0}
 .tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:18px;border-radius:22px;min-height:0;font-weight:400}.tcard:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(46,8,54,.35)}
 .tcard .ti{font-size:34px;line-height:1}.tcard b{font-size:18px;color:var(--ink);margin-top:6px}.tp{display:block;width:100%;height:6px;border-radius:9px;background:var(--soft);margin-top:8px;overflow:hidden}.tp i{display:block;height:100%;background:var(--ok)}
@@ -338,7 +339,7 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 let curView='home';
 let curId=null;
 function go(view,id){if(exam){stopExam()}window.scrollTo(0,0);
- if(['editor','settings','edit','review','history','groups'].includes(view)&&!isT())view='teacher';curView=view;curId=id;navUpdate();anim();
+ if(['editor','settings','edit','review','history','groups'].includes(view)&&!isT())view='teacher';curView=view;curId=id;navUpdate();anim();setTimeout(()=>typeof tgSync==='function'&&tgSync(),0);
  ({home,editor,settings:settingsView,check,edit:editTest,start:startExam,teacher:teacherView,review:reviewAttempt,history:historyView,practice:practiceView,learn:learnView,topic:topicView,vocab:vocabView,leaders:leadersView,account:accountView,groups:groupsView}[view]||home)(id)}
 
 function home(){
@@ -375,7 +376,7 @@ async function check(){
  $('#go').onclick=()=>{cancelAnimationFrame(waveRaf);go('start')};
  try{await getMic();$('#wave').classList.add('live');$('#wave').style.setProperty('--wc','var(--ok)');runWave();
   $('#mstat').innerHTML='<b style="color:var(--ok)">'+T('Microphone is ready.','Mikrofon tayyor.')+'</b>';$('#go').disabled=false}
- catch(e){$('#mstat').innerHTML=`<b style="color:var(--red)">${T('Microphone not available:','Mikrofon ishlamayapti:')}</b> ${esc(e.message||e.name)}. ${T('Open this page in Chrome or Edge, allow the microphone, and reload.','Sahifani Chrome yoki Edge da oching, mikrofonga ruxsat bering va qayta yuklang.')}`}
+ catch(e){$('#mstat').innerHTML=`<b style="color:var(--red)">${T('Microphone not available:','Mikrofon ishlamayapti:')}</b> ${esc(e.message||e.name)}. ${T('Open this page in Chrome or Edge, allow the microphone, and reload.','Sahifani Chrome yoki Edge da oching, mikrofonga ruxsat bering va qayta yuklang.')}`+tgMicHelp()}
 }
 
 /* ---------- exam engine ---------- */
@@ -400,11 +401,11 @@ function drawSteps(st){const el=$('#steps');if(!el||!exam)return;const order=['1
 function startExam(){
  if(!reg)return home();const t=findTest(reg.testId);if(!t)return home();
  exam={reg:{...reg},t,steps:buildSteps(t),i:-1,answers:[],timer:null,rec:null,sr:null,alive:true,skip:null};
- $('#hdrNav').classList.add('hide');$('#hdrExam').classList.remove('hide');document.body.classList.add('inexam');$('#btnExit').textContent=T('Exit','Chiqish');
+ $('#hdrNav').classList.add('hide');$('#hdrExam').classList.remove('hide');document.body.classList.add('inexam');$('#btnExit').textContent=T('Exit','Chiqish');tgSync();
  next();
 }
 function stopExam(){if(!exam)return;exam.alive=false;try{curAudio&&curAudio.pause()}catch(e){}clearInterval(exam.timer);try{speechSynthesis.cancel()}catch(e){}try{exam.rec?.state==='recording'&&exam.rec.stop()}catch(e){}try{exam.sr?.abort()}catch(e){}
- $('#hdrNav').classList.remove('hide');$('#hdrExam').classList.add('hide');document.body.classList.remove('inexam');delete document.body.dataset.phase;const a=exam;exam=null;return a}
+ $('#hdrNav').classList.remove('hide');$('#hdrExam').classList.add('hide');document.body.classList.remove('inexam');delete document.body.dataset.phase;const a=exam;exam=null;tgSync();return a}
 $('#btnExit').onclick=()=>{if(exam&&exam.practice){stopExam();return go('practice')}if($('#yx'))return;const c=document.createElement('div');c.className='card';c.style.marginBottom='14px';c.innerHTML=`<h3>${T('Exit the exam?','Imtihondan chiqasizmi?')}</h3><p>${T("Your answers so far will be submitted to your teacher, and you can't continue later.",'Hozirgacha bergan javoblaringiz oʻqituvchiga yuboriladi va keyin davom ettira olmaysiz.')}</p><div class="row"><button class="rec" id="yx">${T('Exit and submit','Chiqish va yuborish')}</button><button id="nx">${T('Continue exam','Davom etish')}</button></div>`;app.prepend(c);$('#nx').onclick=()=>c.remove();$('#yx').onclick=()=>{const a=stopExam();finishAttempt(a,false)}};
 
 async function next(){
@@ -594,7 +595,7 @@ function practiceView(){if(settings.practice===0)return home();
  <div class="prc">${PI.map(([p,t,d])=>`<button class="card" style="--c:${PC[p]}" data-pp="${p}"><span class="chip" style="--c:${PC[p]}">Part ${p}</span><b style="margin-top:10px">${t}</b><span>${d}</span></button>`).join('')}</div></div>`;
  app.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>startPractice(b.dataset.pp))}
 async function startPractice(part){const t=MOCKS[Math.floor(Math.random()*MOCKS.length)];
- try{await getMic()}catch(e){return alertBox(T('Microphone not available: ','Mikrofon ishlamayapti: ')+(e.message||e.name))}
+ try{await getMic()}catch(e){if(inTG){app.innerHTML=tgMicHelp();return}return alertBox(T('Microphone not available: ','Mikrofon ishlamayapti: ')+(e.message||e.name))}
  let steps=buildSteps(t).filter(x=>x.part===part||(x.kind==='intro'&&x.part===String(part==='1.2'?'x':part==='1.1'?'1':part)));
  exam={reg:{name:'Practice'},t,steps,i:-1,answers:[],timer:null,rec:null,sr:null,alive:true,skip:null,practice:part};
  $('#hdrNav').classList.add('hide');$('#hdrExam').classList.remove('hide');document.body.classList.add('inexam');$('#btnExit').textContent=T('Exit','Chiqish');anim();next()}
@@ -842,7 +843,7 @@ function hl(text,phr){let h=esc(text);for(const p of phr||[])for(const part of p
 
 /* recording widget used by the question bank */
 async function recWidget(box,{prep=0,speak=30,onDone}){
- let s;try{s=await getMic()}catch(e){box.innerHTML=`<p class="note" style="color:var(--red)">${T('Microphone not available: ','Mikrofon ishlamayapti: ')}${esc(e.message||e.name)}</p>`;return}
+ let s;try{s=await getMic()}catch(e){box.innerHTML=`<p class="note" style="color:var(--red)">${T('Microphone not available: ','Mikrofon ishlamayapti: ')}${esc(e.message||e.name)}</p>`+tgMicHelp();return}
  const fmt=v=>v>=60?Math.floor(v/60)+':'+String(v%60).padStart(2,'0'):String(v);
  box.innerHTML=`<div class="rw"><b class="rt">${fmt(prep||speak)}</b><span class="rp"></span><button class="rb">…</button></div><p class="live note" style="margin:6px 0 0"></p>`;
  const rt=box.querySelector('.rt'),rp=box.querySelector('.rp'),rb=box.querySelector('.rb'),lv=box.querySelector('.live');
@@ -960,6 +961,17 @@ async function groupsView(){app.innerHTML=skel(4);if(!cloudOn()||!tpw()){app.inn
  app.querySelectorAll('.hwF').forEach(f=>f.onsubmit=async e=>{e.preventDefault();const items=[...f.querySelectorAll('input[type=checkbox]:checked')].map(c=>{const [type,topic,part]=c.value.split('|');return type==='topic'?{type,topic,part}:type==='vocab'?{type,topic}:{type}});if(!items.length)return alertBox(T('Choose at least one task.','Kamida bitta topshiriq tanlang.'));
   try{await rpc('t_hw_save',{pw:tpw(),p_group:f.dataset.g,p_title:f.t.value.trim(),p_items:items,p_due:f.d.value||null});alertBox(T('Homework given.','Vazifa berildi.'));re()}catch(x){err(x)}})}
 
+
+/* ---------- Telegram Mini App ---------- */
+const inTG=/tgWebApp/.test(location.hash)||/tgWebApp/.test(sessionStorage.getItem('mls_tgh')||'');
+if(/tgWebApp/.test(location.hash))try{sessionStorage.setItem('mls_tgh',location.hash.slice(0,200))}catch(e){}
+let TGA=null;
+const PARENT={topic:'learn',vocab:'learn',practice:'learn',leaders:'learn',account:'learn',review:'teacher',history:'teacher',groups:'teacher',editor:'teacher',edit:'editor',settings:'teacher',check:'home',learn:'home',teacher:'home'};
+function tgSync(){if(!TGA)return;try{const bb=TGA.BackButton;if(exam||curView==='home')bb.hide();else bb.show();exam?TGA.enableClosingConfirmation():TGA.disableClosingConfirmation()}catch(e){}}
+function openOutside(){const u=location.href.split('#')[0];try{TGA?TGA.openLink(u):window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
+const tgMicHelp=()=>inTG?`<div class="card" style="margin-top:12px;border:2px solid var(--acc);background:#fdffe0"><b>${T('The microphone may not work inside Telegram on this phone.','Bu telefonda Telegram ichida mikrofon ishlamasligi mumkin.')}</b><p class="note" style="margin:6px 0 10px">${T('Open the platform in your browser (Chrome or Safari) and continue there.','Platformani brauzerda (Chrome yoki Safari) oching va oʻsha yerda davom eting.')}</p><button class="pri" onclick="window.__czOut()">🌐 ${T('Open in browser','Brauzerda ochish')}</button></div>`:'';
+window.__czOut=openOutside;
+if(inTG){document.body.classList.add('tg');const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=()=>{try{TGA=window.Telegram.WebApp;TGA.ready();TGA.expand();try{TGA.setHeaderColor('#340040');TGA.setBackgroundColor('#faf7fc')}catch(e){}TGA.BackButton.onClick(()=>{if(exam)return;go(PARENT[curView]||'home',curView==='edit'?undefined:undefined)});tgSync()}catch(e){}};document.head.appendChild(sc)}
 applyLang();applyBrand();navUpdate();home();
 setTimeout(()=>syncPending().catch(()=>{}),1500);addEventListener('online',()=>syncPending().catch(()=>{}));
 }
