@@ -256,7 +256,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
  body[data-phase=speak]::after{box-shadow:inset 0 0 0 5px var(--red),inset 0 0 40px 6px rgba(239,68,68,.32)}
 }
 .rolesw{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:6px}.rolesw button{min-height:52px;font-size:17px;font-weight:700;border:2px solid var(--line,#e5d9ee);background:#fff}.rolesw button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
-.fbbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;margin:18px auto 0;max-width:560px;padding:16px;border:2px dashed var(--acc);border-radius:16px;background:#fdffe8}.fbq svg{border-radius:8px;background:#fff}a.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);text-decoration:none}
+.fbbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;margin:18px auto 0;max-width:560px;padding:16px;border:2px dashed var(--acc);border-radius:16px;background:#fdffe8}.fbq svg{border-radius:8px;background:#fff}.pfbw{margin-top:12px}.pfb{background:#fbf8fd;border:1px solid #ecdff3;border-radius:14px;padding:14px 16px}.pfb h4{margin:12px 0 4px;font-size:16px}.pfbl{margin:4px 0;padding-left:20px}.pfbl li{margin:3px 0}.pfbm{background:#fff;border-left:4px solid var(--acc);padding:8px 12px;border-radius:8px;margin:4px 0}.pfbsay{min-height:30px;padding:2px 8px;font-size:14px}a.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);text-decoration:none}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -865,7 +865,27 @@ function partDone(topic,part){const t=BANK?.topics.find(x=>x.id===topic);if(!t)r
 function hl(text,phr){let h=esc(text);for(const p of phr||[])for(const part of p.split(/\s*[\/…]\s*/)){const w=part.trim();if(w.length<4)continue;const re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','i');h=h.replace(re,'<mark>$1</mark>')}return h}
 
 /* recording widget used by the question bank */
-async function recWidget(box,{prep=0,speak=30,onDone}){
+async function pfbOffer(w,blob,q,part){if(!w||!(await fbBot())||!w.isConnected)return;
+ w.innerHTML=`<button class="pri pfbgo">📝 ${T('Get feedback','Feedback olish')}</button>`;
+ w.querySelector('.pfbgo').onclick=async()=>{const me=ME();if(!me){w.innerHTML=`<div class="pfb"><p style="margin:0">${T('Log in with your group code to get feedback on your answers.','Javoblaringizga feedback olish uchun guruh kodi bilan kiring.')}</p><button class="pri" data-go="account" style="margin-top:10px">${T('Log in','Kirish')}</button></div>`;return}
+  w.innerHTML=`<div class="pfb"><div class="spin" style="margin:4px auto 10px"></div><p class="note" style="margin:0;text-align:center">${T('Listening to your answer… (10–30 seconds)','Javobingiz tinglanmoqda… (10–30 soniya)')}</p></div>`;
+  let r,d;try{const c=CLOUD();r=await fetch(c.url.replace(/\/+$/,'')+'/functions/v1/student-bot',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key},body:JSON.stringify({practice:{sid:me.sid,pin:me.pin,q,part,mime:blob.type,b64:await blob2b64(blob)}})});d=await r.json().catch(()=>({}))}catch(e){d={error:'net'}}
+  if(!w.isConnected)return;
+  if(!r||!r.ok||!d.fb){const m={login:T('Please log in again.','Iltimos, qaytadan kiring.'),limit:T(`Today's limit (${d.limit||''}) is used up. Come back tomorrow!`,`Bugungi limit (${d.limit||''} ta) tugadi. Ertaga yana urinib koʻring!`),net:T('No internet connection.','Internet aloqasi yoʻq.')}[d.error]||T('Feedback is busy right now. Try again in a minute.','Hozir band. Bir daqiqadan keyin qayta urinib koʻring.');
+   w.innerHTML=`<div class="pfb"><p style="margin:0">${m}</p>${d.error==='limit'||d.error==='login'?'':`<button class="pfbgo" style="margin-top:10px">${T('Try again','Qayta urinish')}</button>`}</div>`;const b=w.querySelector('.pfbgo');if(b)b.onclick=()=>pfbOffer(w,blob,q,part).then(()=>w.querySelector('.pfbgo')?.click());return}
+  const f=d.fb,L=[];
+  if(f.level)L.push(`<span class="chip" style="--c:${({C1:'var(--c1)',B2:'var(--b2)',B1:'var(--b1)'})[f.level]||'var(--a2)'}">${esc(f.level)}</span> <span class="note">${T('estimated level','taxminiy daraja')}</span>`);
+  if(f.summary_uz)L.push(`<p style="font-size:17px;margin:8px 0">${esc(f.summary_uz)}</p>`);
+  const cr=[['🗣',T('Fluency','Ravonlik'),f.fluency_uz],['📚',T('Grammar','Grammatika'),f.grammar_uz],['🔤',T('Vocabulary','Soʻz boyligi'),f.vocabulary_uz]].filter(x=>x[2]);
+  if(cr.length)L.push('<ul class="pfbl">'+cr.map(([i,k,v])=>`<li>${i} <b>${k}:</b> ${esc(v)}</li>`).join('')+'</ul>');
+  if(f.mistakes?.length)L.push(`<h4>❌ ${T('Mistakes','Xatolar')}</h4><ul class="pfbl">`+f.mistakes.slice(0,5).map(m=>`<li><s>${esc(m.said)}</s> → <b>${esc(m.correct)}</b>${m.why_uz?`<br><span class="note">${esc(m.why_uz)}</span>`:''}</li>`).join('')+'</ul>');
+  if(f.better?.length)L.push(`<h4>💡 ${T('Stronger phrases','Kuchliroq iboralar')}</h4><ul class="pfbl">`+f.better.slice(0,3).map(m=>`<li>${esc(m.instead)} → <b>${esc(m.use)}</b></li>`).join('')+'</ul>');
+  if(f.model_answer)L.push(`<h4>⭐ ${T('A better version of your answer','Javobingizning yaxshilangan varianti')} <button class="pfbsay" title="${T('Listen','Tinglash')}">🔊</button></h4><p class="pfbm">${esc(f.model_answer)}</p>`);
+  if(f.tips_uz?.length)L.push(`<h4>🚀 ${T('Tips','Maslahatlar')}</h4><ol class="pfbl">`+f.tips_uz.slice(0,3).map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>');
+  if(f.transcript)L.push(`<details><summary>${T('What you said','Siz aytgan gaplar')}</summary><p><i>${esc(f.transcript)}</i></p></details>`);
+  L.push(`<p class="note" style="margin:10px 0 0">${T(`Feedbacks left today: ${d.left}`,`Bugun yana ${d.left} ta feedback olishingiz mumkin`)}</p>`);
+  w.innerHTML=`<div class="pfb">${L.join('')}</div>`;const sb=w.querySelector('.pfbsay');if(sb)sb.onclick=()=>say(f.model_answer);}}
+async function recWidget(box,{prep=0,speak=30,onDone,q='',part=''}){
  let s;try{s=await getMic()}catch(e){box.innerHTML=`<p class="note" style="color:var(--red)">${T('Microphone not available: ','Mikrofon ishlamayapti: ')}${esc(e.message||e.name)}</p>`+tgMicHelp();return}
  const fmt=v=>v>=60?Math.floor(v/60)+':'+String(v%60).padStart(2,'0'):String(v);
  box.innerHTML=`<div class="rw"><b class="rt">${fmt(prep||speak)}</b><span class="rp"></span><button class="rb">…</button></div><p class="live note" style="margin:6px 0 0"></p>`;
@@ -878,8 +898,8 @@ async function recWidget(box,{prep=0,speak=30,onDone}){
  const used=await run(speak,'speak');sr&&sr._off&&sr._off();
  await new Promise(res=>{if(r.state==='recording'){r.addEventListener('stop',()=>setTimeout(res,50),{once:true});r.stop()}else res()});
  const blob=new Blob(chunks,{type:r.mimeType||m||'audio/webm'}),u=URL.createObjectURL(blob);
- box.innerHTML=`<div class="rdone"><span class="pill" style="background:#e6f7ef;color:#0b7a4f">✓ ${T('Your answer','Sizning javobingiz')} · ${used}s</span><audio controls src="${u}"></audio><button class="again">${T('Try again','Qayta urinish')}</button></div>${txt?`<details><summary>${T('Transcript','Matn')}</summary><p>${esc(txt)}</p></details>`:''}`;
- box.querySelector('.again').onclick=()=>recWidget(box,{prep,speak,onDone});onDone&&onDone({used,blob,text:txt})}
+ box.innerHTML=`<div class="rdone"><span class="pill" style="background:#e6f7ef;color:#0b7a4f">✓ ${T('Your answer','Sizning javobingiz')} · ${used}s</span><audio controls src="${u}"></audio><button class="again">${T('Try again','Qayta urinish')}</button></div>${txt?`<details><summary>${T('Transcript','Matn')}</summary><p>${esc(txt)}</p></details>`:''}<div class="pfbw"></div>`;
+ box.querySelector('.again').onclick=()=>recWidget(box,{prep,speak,onDone,q,part});if(used>=5&&cloudOn())pfbOffer(box.querySelector('.pfbw'),blob,q,part).catch(()=>{});onDone&&onDone({used,blob,text:txt})}
 
 /* ---------- views ---------- */
 async function learnView(){app.innerHTML=skel(3);let B;try{B=await bank()}catch(e){app.innerHTML=`<div class="card"><h3>${T('Could not load the question bank.','Savollar bankini yuklab boʻlmadi.')}</h3><p class="note">${T('Open the platform from its web link with internet.','Platformani internet bilan, havola orqali oching.')} (${esc(e.message)})</p></div>`;return}
@@ -907,7 +927,7 @@ async function topicView(arg){let B;try{B=await bank()}catch(e){return learnView
  if(tab==='vocab')return vocabPanel($('#tbody'),t.vocab,'topic:'+t.id,t.id);
  const qs=tab==='p11'?t.p11.map(q=>q.q):tab==='p2'?['Look at the photograph. '+t.p2.qs.join(' ')]:[t.p3.topic];
  app.querySelectorAll('.qcard').forEach((c,i)=>{c.querySelector('.sayq').onclick=()=>say(qs[i]);const rb=c.querySelector('.recbox');c.querySelector('.startrec').onclick=()=>{
-  recWidget(rb,{prep:+rb.dataset.prep,speak:+rb.dataset.speak,onDone:async({used})=>{if(used<5)return;const key=t.id+':'+tab+':'+rb.dataset.n;markLocal(key);await logAct('topic',key,tab==='p11'?5:10);if(partDone(t.id,tab))checkHw(it=>it.type==='topic'&&it.topic===t.id&&it.part===tab)}})}})}
+  recWidget(rb,{prep:+rb.dataset.prep,speak:+rb.dataset.speak,q:qs[i],part:{p11:'1.1',p2:'2',p3:'3'}[tab]||'',onDone:async({used})=>{if(used<5)return;const key=t.id+':'+tab+':'+rb.dataset.n;markLocal(key);await logAct('topic',key,tab==='p11'?5:10);if(partDone(t.id,tab))checkHw(it=>it.type==='topic'&&it.topic===t.id&&it.part===tab)}})}})}
 
 function vocabPanel(el,deck,ref,topicId){let mode='list',i=0,order=deck.map((_,k)=>k);
  const render=()=>{el.innerHTML=`<div class="tabs sm">${[['list',T('Word list','Roʻyxat')],['cards',T('Flashcards','Kartochkalar')],['quiz',T('Quiz','Test')]].map(([k,l])=>`<button data-m="${k}" class="${k===mode?'on':''}">${l}</button>`).join('')}</div><div id="vb"></div>`;
