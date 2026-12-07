@@ -1,0 +1,302 @@
+/* CEFR ZONE — Premium tier: Free vs Premium page, Speaking topic limits, personal 1-month plan (questionnaire + daily tasks),
+   plan-bot Telegram link. Loaded after reading/reading.js; uses its RD/rdState for the Premium flag and the main script's
+   helpers (exported to window) at call time. */
+var PM = { cfg: null, goal: undefined, gsid: null };
+const PM_SK = {
+  speaking: ['🎙', 'Speaking'], reading: ['📖', 'Reading'], listening: ['🎧', 'Listening'], writing: ['✍️', 'Writing'],
+  grammar: ['📐', 'Grammar'], vocabulary: ['🔤', 'Vocabulary'], mock: ['⭐', 'Mock'], review: ['🔁', 'Takrorlash'],
+};
+const pmFreeN = () => +(PM.cfg?.free_topics ?? 5);
+const pmIsPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
+async function pmState(force) {
+  const t = [];
+  if (typeof rdState === 'function') t.push(rdState(force).catch(() => { }));
+  if ((!PM.cfg || force) && cloudOn()) t.push(rpc('prem_cfg', {}).then(c => { PM.cfg = c || {} }).catch(() => { PM.cfg = PM.cfg || { free_topics: 5 } }));
+  await Promise.all(t);
+  return pmIsPrem();
+}
+/* index of a topic in the bank: the first N topics are free */
+const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.id === id); return i >= pmFreeN() && !pmIsPrem() };
+
+(function () {
+  const s = document.createElement('style');
+  s.textContent = `
+.prembtn{background:linear-gradient(135deg,#ffe94d,#f6c400)!important;color:#340040!important;border-color:#e8b800!important;font-weight:800!important}
+.pmlock{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:var(--plum);color:#fff;border-radius:99px;padding:3px 9px}
+.tcard{position:relative}.tcard.lk{opacity:.72}.tcard.lk .ti{filter:grayscale(.6)}
+.pmcmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}@media(max-width:760px){.pmcmp{grid-template-columns:1fr}}
+.pmt{border-radius:22px;padding:22px;border:2px solid var(--line);background:#fff}.pmt.pp{border-color:var(--plum);background:linear-gradient(180deg,#fbf6ff,#fff);box-shadow:0 14px 40px -18px rgba(52,0,64,.45)}
+.pmt h2{margin:0;display:flex;align-items:center;gap:10px}.pmt .pr{font-size:26px;font-weight:800;margin:6px 0 2px}.pmt .pr small{font-size:15px;font-weight:600;color:var(--mut)}
+.pmt table{width:100%;border-collapse:collapse;margin-top:12px}.pmt td{padding:9px 4px;border-top:1px solid var(--line);font-size:15px;vertical-align:top}.pmt td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
+.pmt td.no{color:#b3a6ba}.pmt td.ok{color:#0b7a4f}.pmt tr.off td:first-child{color:#9b8fa3}
+.pmq{max-width:760px;margin:0 auto}.pmq .qb{margin-top:14px}.pmq h3{margin:0 0 4px;font-size:19px}.pmq .note{margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:99px;padding:9px 16px;font-weight:700;min-height:0}.chips button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.pmday{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmtk{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.pmtk.ok{background:#f0fbf5;border-color:#bfe8d2}.pmtk.ok .tt{text-decoration:line-through;color:#6c8f7c}
+.pmtk .cb{width:30px;height:30px;min-height:0;padding:0;border-radius:9px;font-size:16px;flex:none}.pmtk .tt{flex:1;font-size:16px}.pmtk .tm{font-size:13px;color:var(--mut);white-space:nowrap}
+.pmbar{height:10px;border-radius:99px;background:#efe6f3;overflow:hidden}.pmbar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),#8a3aa0);border-radius:99px}
+.pmmonth{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}.pmmonth .card{margin:0;padding:14px}.pmmonth .card.cur{border:2px solid var(--plum)}.pmmonth .card.past{opacity:.7}
+.pmmonth ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pmmonth li.ok{color:#0b7a4f;text-decoration:line-through}
+.pmhero{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#340040,#5d1a70);color:#fff;border-radius:22px;padding:18px 22px;margin-top:14px}.pmhero b{font-size:19px}.pmhero .note{color:#e9d8f0;margin:2px 0 0}
+`;
+  document.head.appendChild(s);
+})();
+
+/* ---------- small lock card used by gated places ---------- */
+function pmLockHTML(title, text) {
+  return `<div class="card" style="max-width:620px;margin:4vh auto 0;text-align:center"><div style="font-size:46px">⭐</div><h1 style="font-size:28px">${title}</h1><p class="note" style="font-size:16px">${text}</p>
+  <div class="row" style="justify-content:center"><button class="pri big prembtn" data-go="premium">⭐ ${T('See Premium', 'Premium haqida')}</button><button class="big" data-go="learn">← ${T('Practice', 'Mashqlar')}</button></div></div>`;
+}
+/* feedback button on practice answers: Premium only. Returns true when it showed the lock. */
+async function pmFbLock(w) {
+  if (!ME()) return false;
+  if (await pmState()) return false;
+  if (!w.isConnected) return true;
+  w.innerHTML = `<button class="pfbgo" data-go="premium">📝 ${T('Get feedback', 'Feedback olish')} · ⭐ Premium</button>`;
+  return true;
+}
+
+/* ---------- Free vs Premium ---------- */
+RV.premium = async function () {
+  app.innerHTML = skel(3);
+  const prem = await pmState(true), c = RD.cfg || {}, me = ME(), M = RD.me || {};
+  if (curViewIs() !== 'premium') return;
+  const F = pmFreeN(), som = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
+  const rows = [
+    [T('Speaking Mock exam (with the teacher\'s code)', 'Speaking Mock imtihon (ustoz kodi bilan)'), '✅', '✅'],
+    [T('Mock recordings and feedback in Telegram', 'Mock yozuvlari va feedback Telegramda'), '✅', '✅'],
+    [T('Speaking practice topics', 'Speaking mashq mavzulari'), T(`${F} topics`, `${F} ta mavzu`), T('all topics', 'hamma mavzular')],
+    [T('B2 / C1 sample answers and vocabulary', 'B2 / C1 namuna javoblar va lugʻat'), T(`${F} topics`, `${F} ta mavzuda`), T('all topics', 'hamma mavzuda')],
+    [T('Mock parts practice', 'Mock qismlari mashqi'), '✅', '✅'],
+    [T('Feedback on every practice answer', 'Har bir mashq javobiga feedback'), '–', T('10 a day', 'kuniga 10 ta')],
+    [T('Full Speaking mock on your own, any time', 'Istalgan vaqtda mustaqil toʻliq Speaking mock'), '–', '✅'],
+    [T('Reading tests', 'Reading testlari'), T('3 tests', '3 ta test'), T('all tests + explanations + PDF', 'hammasi + izohlar + PDF')],
+    [T('Personal 1-month study plan', 'Shaxsiy 1 oylik reja'), '–', '✅'],
+    [T('Daily Telegram reminders of your tasks', 'Har kungi vazifalar Telegramda eslatiladi'), '–', '✅'],
+    [T('Progress chart and frequent mistakes', 'Progress grafigi va takroriy xatolar'), '–', '✅'],
+    [T('Daily word cards', 'Har kungi soʻz kartalari'), '–', '✅'],
+    [T('Leaderboard and homework', 'Reyting va uyga vazifa'), '✅', '✅'],
+  ];
+  const tbl = (k) => `<table>${rows.map(r => { const v = r[k], no = v === '–'; return `<tr class="${no ? 'off' : ''}"><td>${r[0]}</td><td class="${no ? 'no' : 'ok'}">${no ? '✕' : v}</td></tr>` }).join('')}</table>`;
+  const cta = prem
+    ? `<div class="card" style="margin-top:16px;text-align:center;border:2px solid var(--acc);background:#fdffe0"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
+    : M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;text-align:center;border:2px solid var(--acc);background:#fdffe0"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : '';
+  app.innerHTML = `<div style="max-width:980px;margin:0 auto"><h1 style="margin-bottom:4px">⭐ Premium</h1><p class="note" style="margin:0;font-size:17px">${T('Compare the plans. Mock exams stay free for everyone.', 'Tariflarni solishtiring. Mock imtihon hamma uchun bepul qoladi.')}</p>${cta}
+  <div class="pmcmp"><div class="pmt"><h2>🆓 ${T('Free', 'Bepul')}</h2><div class="pr">0 <small>soʻm</small></div>${tbl(1)}${!prem && !me ? `<button class="big" style="width:100%;margin-top:14px" data-go="account">${T('Sign up free', 'Bepul roʻyxatdan oʻtish')}</button>` : ''}</div>
+  <div class="pmt pp"><h2>⭐ Premium</h2><div class="pr">${c.price ? som(c.price) : '—'} <small>/ ${c.days || 30} ${T('days', 'kun')}</small></div>${tbl(2)}${prem ? '' : `<button class="pri big prembtn" style="width:100%;margin-top:14px" id="pmBuy">⭐ ${T('Get Premium', 'Premium olish')}</button>`}</div></div></div>`;
+  const b = $('#pmBuy'); if (b) b.onclick = () => { if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') };
+};
+const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
+
+/* make the payment page talk about Premium as a whole, not only Reading */
+(function () {
+  const orig = RV.rprem; if (!orig) return;
+  RV.rprem = async function () {
+    await orig.apply(this, arguments);
+    const p = document.querySelector('.rpay > p.note'); if (p) p.textContent = T('All Speaking topics with feedback, a full Speaking mock any time, your personal 1-month plan with Telegram reminders, all Reading tests with explanations.', 'Barcha Speaking mavzulari va feedback, istalgan vaqtda toʻliq Speaking mock, Telegram eslatmalari bilan shaxsiy 1 oylik reja, barcha Reading testlari va izohlar.');
+    const back = document.querySelector('.rpay > button[data-go="reading"]'); if (back) { back.dataset.go = 'premium'; back.textContent = '← Premium' }
+    const g = document.querySelector('.rpay button[data-go="reading"].pri'); if (g) { g.dataset.go = 'plan'; g.textContent = '📅 ' + T('Go to my plan', 'Rejamga oʻtish') }
+  };
+})();
+
+/* ---------- questionnaire ---------- */
+const PM_Q = () => [
+  { k: 'exam', ic: '📅', q: T('When do you want to take the CEFR exam?', 'CEFR imtihonini qachon topshirmoqchisiz?'), type: 'date', note: T('Choose a date, or press "Not sure yet".', 'Sanani tanlang yoki «Hali aniq emas» ni bosing.') },
+  { k: 'cur', ic: '📊', q: T('What is your level now?', 'Hozirgi darajangiz qanaqa?'), opts: [['A1', 'A1'], ['A2', 'A2'], ['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1'], ['?', T("I don't know", 'Bilmayman')]] },
+  { k: 'target', ic: '🎯', q: T('Which level do you want?', 'Qaysi darajani olmoqchisiz?'), opts: [['B1', 'B1'], ['B2', 'B2'], ['C1', 'C1']] },
+  { k: 'weak', ic: '😓', q: T('Which parts are the hardest for you?', 'Qaysi qismlar sizga eng qiyin?'), note: T('Choose 1 to 3.', '1 tadan 3 tagacha tanlang.'), multi: 3, opts: Object.keys(PM_SK).filter(k => !['mock', 'review'].includes(k)).map(k => [k, PM_SK[k][0] + ' ' + PM_SK[k][1]]) },
+  { k: 'min', ic: '⏱', q: T('How much time can you study a day?', 'Kuniga dars qilishga qancha vaqt ajrata olasiz?'), opts: [['20', '20 ' + T('min', 'daq')], ['30', '30 ' + T('min', 'daq')], ['45', '45 ' + T('min', 'daq')], ['60', '1 ' + T('hour', 'soat')], ['90', '1.5 ' + T('hours', 'soat')], ['120', '2+ ' + T('hours', 'soat')]] },
+  { k: 'days', ic: '🗓', q: T('How many days a week?', 'Haftada necha kun?'), opts: [['5', '5'], ['6', '6'], ['7', '7']] },
+  { k: 'hour', ic: '🔔', q: T('When should the bot remind you?', 'Bot sizga soat nechada eslatsin?'), opts: ['7', '8', '9', '12', '15', '18', '19', '20', '21'].map(h => [h, String(h).padStart(2, '0') + ':00']) },
+  { k: 'why', ic: '💡', q: T('Why do you need CEFR?', 'CEFR sizga nima uchun kerak?'), opt: 1, opts: [['uni', T('University / grant', 'Universitet / grant')], ['job', T('Job', 'Ish')], ['abroad', T('Study abroad', 'Chet elda oʻqish')], ['teacher', T('Teacher bonus', 'Oʻqituvchi ustamasi')], ['other', T('Other', 'Boshqa')]] },
+  { k: 'prev', ic: '📝', q: T('Have you taken CEFR before? Your score (optional)', 'Avval CEFR topshirganmisiz? Natijangiz (ixtiyoriy)'), type: 'num', opt: 1 },
+];
+RV.goal = async function () {
+  const me = ME(); if (!me) { store.set('afterLogin', 'goal'); return go('account') }
+  app.innerHTML = skel(3);
+  if (!(await pmState())) { app.innerHTML = pmLockHTML(T('Personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Answer a few questions and get a day-by-day plan for a month, with reminders in Telegram every day. This is a Premium feature.', 'Bir nechta savolga javob bering va bir oylik kunma-kun reja oling, har kuni Telegramda eslatib turiladi. Bu Premium imkoniyati.')); return }
+  const g = await pmGoal(true), A = Object.assign({ min: '30', days: '6', hour: '19', weak: [] }, g?.answers || {});
+  if (g?.hour != null) A.hour = String(g.hour);
+  const today = pmToday();
+  app.innerHTML = `<form class="pmq" id="pmF"><button type="button" data-go="plan">← ${T('My plan', 'Mening rejam')}</button><h1 style="margin:14px 0 4px">🎯 ${T('Your personal plan', 'Shaxsiy rejangiz')}</h1><p class="note" style="font-size:16px;margin:0">${T('Answer 9 short questions (2 minutes). We build a day-by-day plan for one month.', '9 ta qisqa savolga javob bering (2 daqiqa). Shunga qarab bir oylik kunma-kun reja tuzamiz.')}</p>
+  ${PM_Q().map((q, i) => `<div class="card qb" data-k="${q.k}"><h3>${i + 1}. ${q.ic} ${q.q}${q.opt ? ` <span class="note" style="font-weight:400;font-size:14px">(${T('optional', 'ixtiyoriy')})</span>` : ''}</h3>${q.note ? `<p class="note">${q.note}</p>` : ''}
+   ${q.type === 'date' ? `<div class="row"><input type="date" id="pmExam" min="${today}" value="${esc(A.exam || '')}" style="max-width:220px"><div class="chips"><button type="button" id="pmNoDate" class="${A.exam === '' || A.exam == null && g ? 'on' : ''}">${T('Not sure yet', 'Hali aniq emas')}</button></div></div>`
+      : q.type === 'num' ? `<input id="pmPrev" inputmode="numeric" maxlength="3" placeholder="${T('e.g. 48', 'masalan: 48')}" value="${esc(A.prev || '')}" style="max-width:160px">`
+        : `<div class="chips">${q.opts.map(([v, l]) => `<button type="button" data-v="${v}" class="${(q.multi ? (A[q.k] || []).includes(v) : A[q.k] === v) ? 'on' : ''}">${l}</button>`).join('')}</div>`}</div>`).join('')}
+  <p class="note" id="pmE" role="alert" style="color:var(--red);min-height:22px;margin-top:10px"></p><button class="pri big" style="width:100%" type="submit">✨ ${T('Build my plan', 'Rejamni tuzish')}</button>${g ? `<p class="note" style="text-align:center">${T('A new plan starts today and replaces the old one.', 'Yangi reja bugundan boshlanadi va eskisining oʻrnini oladi.')}</p>` : ''}</form>`;
+  const Q = PM_Q();
+  app.querySelectorAll('.qb').forEach(box => {
+    const q = Q.find(x => x.k === box.dataset.k);
+    box.querySelectorAll('[data-v]').forEach(b => b.onclick = () => {
+      if (q.multi) { const L = A[q.k] = A[q.k] || [], v = b.dataset.v, i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else { if (L.length >= q.multi) L.shift(); L.push(v) } box.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', L.includes(x.dataset.v))) }
+      else { A[q.k] = A[q.k] === b.dataset.v && q.opt ? '' : b.dataset.v; box.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === A[q.k])) }
+    });
+  });
+  const nd = $('#pmNoDate'), ex = $('#pmExam');
+  nd.onclick = () => { ex.value = ''; A.exam = ''; nd.classList.add('on') };
+  ex.oninput = () => { A.exam = ex.value; nd.classList.toggle('on', !ex.value) };
+  $('#pmF').onsubmit = async e => {
+    e.preventDefault(); const er = $('#pmE'); A.exam = ex.value || (nd.classList.contains('on') ? '' : null); A.prev = $('#pmPrev').value.replace(/\D/g, '');
+    const miss = [A.exam === null && 1, !A.cur && 2, !A.target && 3, !(A.weak || []).length && 4, !A.min && 5, !A.days && 6, !A.hour && 7].filter(Boolean);
+    if (miss.length) { er.textContent = T('Please answer question ', 'Iltimos, quyidagi savolga javob bering: ') + miss.join(', '); app.querySelector(`.qb:nth-of-type(${miss[0]})`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
+    if (A.exam && A.exam < today) return er.textContent = T('The exam date is in the past.', 'Imtihon sanasi oʻtib ketgan.');
+    const btn = e.submitter || $('#pmF button[type=submit]'); btn.disabled = true; btn.textContent = T('Building…', 'Tuzilmoqda…');
+    try {
+      const B = await bank().catch(() => null), plan = pmGen(A, B);
+      PM.goal = await rpc('goal_save', { p_sid: me.sid, p_pin: me.pin, p_answers: A, p_plan: plan, p_hour: +A.hour }); PM.gsid = me.sid;
+      store.set('pmNew', 1); go('plan');
+    } catch (x) { btn.disabled = false; btn.textContent = T('Build my plan', 'Rejamni tuzish'); er.textContent = /premium/i.test(x.message) ? T('Premium is needed.', 'Premium kerak.') : /function|schema/i.test(x.message) ? T('The plan is not set up yet (premium_setup.sql).', 'Reja hali sozlanmagan (premium_setup.sql).') : x.message }
+  };
+};
+
+/* ---------- plan generator ---------- */
+const pmToday = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
+const pmAddDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const PM_LV = ['A1', 'A2', 'B1', 'B2', 'C1'];
+const PM_GR = {
+  low: ['Present Simple va Present Continuous', 'Past Simple (toʻgʻri va notoʻgʻri feʼllar)', 'Present Perfect va Past Simple farqi', 'Future: will / going to / Present Continuous', 'Comparatives va superlatives', 'Modal verbs: can, must, have to, should', 'Countable / uncountable: much, many, a lot of', 'Articles: a / an / the', 'Prepositions of time and place', 'Zero va First Conditional'],
+  mid: ['Second Conditional', 'Third Conditional', 'Passive Voice (barcha zamonlarda)', 'Relative clauses: who, which, that, whose', 'Reported speech', 'Gerund va infinitive (enjoy doing / want to do)', 'Past Perfect va Past Continuous', 'Modals of deduction: must / might / can\'t have', 'Used to / be used to / get used to', 'Linking words: although, however, despite, whereas'],
+  high: ['Mixed conditionals', 'Inversion: Not only…, Rarely…, Had I known…', 'Cleft sentences: What I like is…, It was… that…', 'Participle clauses', 'Advanced passive: It is said that…, He is believed to…', 'Wish / If only / I\'d rather', 'Hedging: tend to, it could be argued that…', 'Future Perfect va Future Continuous', 'Noun phrases va nominalisation', 'Emphasis: do / does / did, such / so'],
+};
+const PM_LI = [
+  ['Listening: BBC Learning English «6 Minute English» — 1 epizod tinglang, 5 ta yangi soʻz yozing', 'low'],
+  ['Listening: Multilevel Listening testidan 1 qism ishlang, xatolarni skript bilan tekshiring', 'all'],
+  ['Listening: TED-Ed videosi (5 daq) — avval subtitrsiz, keyin inglizcha subtitr bilan tinglang', 'all'],
+  ['Listening: shadowing — 2 daqiqalik audioni gapma-gap takrorlang', 'all'],
+  ['Listening: inglizcha podcast 10 daq — asosiy 3 fikrni yozib oling', 'mid'],
+  ['Listening: yangiliklar (BBC / VOA Learning English) — 1 ta xabar, raqam va ismlarni yozing', 'all'],
+  ['Listening: Multilevel Listening toʻliq test (vaqt bilan), keyin xatolar tahlili', 'mid'],
+];
+const PM_WR = [
+  ['Writing Task 1.1: doʻstingizga xat (50 soʻz) — yaqinda borgan joyingiz haqida', 'Writing 1.1'],
+  ['Writing Task 1.2: rasmiy xat (120–150 soʻz) — doʻkonga xizmat sifatidan shikoyat', 'Writing 1.2'],
+  ['Writing Part 2: esse (180–200 soʻz) — «Onlayn taʼlim anʼanaviy darslardan yaxshimi?»', 'Writing 2'],
+  ['Writing Task 1.1: doʻstingizga xat (50 soʻz) — yangi hobbingiz haqida', 'Writing 1.1'],
+  ['Writing Task 1.2: rasmiy xat (120–150 soʻz) — kursga yozilish haqida soʻrov', 'Writing 1.2'],
+  ['Writing Part 2: esse (180–200 soʻz) — «Yoshlar telefonga juda koʻp vaqt sarflaydimi?»', 'Writing 2'],
+  ['Writing: oldingi yozganingizni qayta oʻqing — grammatika, bogʻlovchilar va soʻz sonini tekshiring', 'Writing'],
+  ['Writing Part 2: esse (180–200 soʻz) — «Shaharda yashash qishloqdan afzalmi?»', 'Writing 2'],
+  ['Writing Task 1.2: rasmiy xat (120–150 soʻz) — mahalla kutubxonasiga taklif', 'Writing 1.2'],
+];
+function pmGen(A, B) {
+  const today = pmToday(), M = Math.max(20, +A.min || 30), per = +A.days || 6;
+  let len = 30, toExam = null;
+  if (A.exam) { toExam = Math.round((Date.parse(A.exam) - Date.parse(today)) / 864e5); if (toExam >= 3 && toExam < 30) len = toExam }
+  const cur = Math.max(0, PM_LV.indexOf(A.cur)), lv = A.cur === '?' ? 2 : cur, weak = A.weak || [];
+  const W = { speaking: 2, reading: 1.5, listening: 1.5, writing: 1.5, grammar: 1, vocabulary: .8 };
+  weak.forEach(k => { if (W[k] != null) W[k] += 3 });
+  const sumW = Object.values(W).reduce((a, b) => a + b, 0), cred = Object.fromEntries(Object.keys(W).map(k => [k, Math.random() * .1]));
+  const topics = (B?.topics || []).map(t => ({ id: t.id, name: t.uz || t.en })), gl = lv <= 1 ? PM_GR.low : lv === 2 ? PM_GR.low.slice(4).concat(PM_GR.mid) : lv === 3 ? PM_GR.mid.slice(2).concat(PM_GR.high) : PM_GR.high;
+  const lis = PM_LI.filter(x => x[1] === 'all' || (lv <= 2 ? x[1] === 'low' : x[1] === 'mid'));
+  const C = { sp: 0, rd: 0, gr: 0, li: 0, wr: 0, vo: 0 }, rdParts = lv <= 1 ? [1, 2, 1, 2, 3] : lv === 2 ? [1, 2, 3, 4, 2, 3] : [3, 4, 5, 4, 5, 2];
+  const restDow = per >= 7 ? [] : per === 6 ? [6] : [3, 6];
+  const nMain = M <= 20 ? 1 : M <= 45 ? 2 : M <= 75 ? 3 : 4, cardsM = M <= 30 ? 5 : 10, slot = Math.max(10, Math.round((M - cardsM) / nMain / 5) * 5);
+  const task = (s, m) => {
+    if (s === 'speaking') { const L = Math.max(1, topics.length), t = topics[C.sp % L], p = ['p11', 'p2', 'p3'][(C.sp + Math.floor(C.sp / L)) % 3]; C.sp++; if (!t) return { s, t: 'Speaking: mock qismlari mashqi', m, go: 'practice' }; return { s, t: `Speaking: «${t.name}» — ${{ p11: 'Part 1.1 (3 savol)', p2: 'Part 2 (rasm, 3 savol)', p3: 'Part 3 (for / against)' }[p]}, keyin B2/C1 namuna bilan solishtiring`, m, go: 'topic', id: t.id + '|' + p } }
+    if (s === 'reading') { const n = C.rd % 10 + 1, p = rdParts[C.rd % rdParts.length]; C.rd++; return { s, t: `Reading Test ${n} — Part ${p}, xatolaringizning izohini oʻqing`, m, go: 'rtest', id: `${n}|part|${p}` } }
+    if (s === 'grammar') { const g = gl[C.gr++ % gl.length]; return { s, t: `Grammar: ${g} — qoidani oʻrganing, 10 ta gap yozing va 3 tasini gapirib ayting`, m } }
+    if (s === 'listening') return { s, t: lis[C.li++ % lis.length][0], m };
+    if (s === 'writing') return { s, t: PM_WR[C.wr++ % PM_WR.length][0], m };
+    const t = topics[(C.vo++ * 3 + 1) % Math.max(1, topics.length)]; return t ? { s: 'vocabulary', t: `Lugʻat: «${t.name}» mavzusidagi 12 ta soʻz — kartochka va test (7/10 dan yuqori)`, m, go: 'topic', id: t.id + '|vocab' } : { s: 'vocabulary', t: 'Lugʻat: 15 ta yangi soʻz va misollar', m };
+  };
+  const days = [];
+  for (let d = 1; d <= len; d++) {
+    const date = pmAddDays(today, d - 1), dow = (d - 1) % 7, wk = Math.floor((d - 1) / 7);
+    const last = toExam != null && toExam < 30 && d >= len - 1;
+    if (last) { days.push({ date, focus: d === len ? T('Day before the exam', 'Imtihon oldidan') : T('Light review', 'Yengil takrorlash'), tasks: d === len ? [{ s: 'review', t: 'Soʻz kartalarini takrorlang va 2 ta Speaking javobini ovoz chiqarib ayting. Erta uxlang!', m: 15, go: 'cards' }] : [{ s: 'review', t: 'Takroriy xatolaringizni koʻrib chiqing va har biridan 1 ta toʻgʻri gap ayting', m: 15, go: 'plan' }, { s: 'vocabulary', t: 'Bugungi soʻz kartalari', m: cardsM, go: 'cards' }] }); continue }
+    if (restDow.includes(dow)) { days.push({ date, rest: true, focus: T('Rest day', 'Dam olish'), tasks: [] }); continue }
+    const tasks = [];
+    const mockDay = dow === (restDow.includes(6) ? 5 : 6) && M >= 30;
+    if (mockDay) {
+      if (wk % 2 === 0 || M >= 60) tasks.push({ s: 'mock', t: 'Toʻliq Speaking mock (15 daq) — natija va feedback Telegramga keladi', m: 20, go: 'pmock' });
+      if (wk % 2 === 1 || M >= 60) { const n = (wk * 3) % 10 + 1; tasks.push({ s: 'mock', t: `Reading Test ${n} — toʻliq mock (60 daq)${M < 60 ? ', vaqtingiz kam boʻlsa 2 kunga boʻling' : ''}`, m: 60, go: 'rtest', id: `${n}|mock` }) }
+      tasks.push({ s: 'vocabulary', t: 'Bugungi soʻz kartalari', m: cardsM, go: 'cards' });
+      days.push({ date, focus: T('Mock day', 'Mock kuni'), tasks }); continue;
+    }
+    const used = new Set();
+    for (let i = 0; i < nMain; i++) {
+      for (const k in cred) cred[k] += W[k];
+      const s = Object.keys(cred).filter(k => !used.has(k)).sort((a, b) => cred[b] - cred[a])[0];
+      cred[s] -= sumW; used.add(s); tasks.push(task(s, s === 'reading' || s === 'writing' ? Math.max(slot, 20) : slot));
+    }
+    tasks.push({ s: 'vocabulary', t: 'Bugungi soʻz kartalari', m: cardsM, go: 'cards' });
+    days.push({ date, focus: [...used].map(k => PM_SK[k][1]).join(' + '), tasks });
+  }
+  return { v: 1, len, made: Date.now(), days };
+}
+
+/* ---------- goal data ---------- */
+async function pmGoal(force) {
+  const me = ME(); if (!me || !cloudOn()) return null;
+  if (!force && PM.goal !== undefined && PM.gsid === me.sid) return PM.goal;
+  try { const r = await rpc('goal_me', { p_sid: me.sid, p_pin: me.pin }); PM.goal = r?.goal || null; PM.bot = r?.bot || null; PM.gsid = me.sid }
+  catch (e) { if (/wrong pin/i.test(e.message)) setMe(null); PM.goal = null }
+  return PM.goal;
+}
+const pmDayNo = g => Math.round((Date.parse(g.today) - Date.parse(g.start)) / 864e5) + 1;
+const pmStats = g => { let n = 0, d = 0; (g.plan?.days || []).forEach((x, i) => (x.tasks || []).forEach((_, j) => { n++; if (g.done?.[(i + 1) + ':' + j]) d++ })); return { n, d } };
+function pmTaskRow(g, day, i, x, ro) {
+  const ok = !!g.done?.[day + ':' + i], sk = PM_SK[x.s] || ['•', ''];
+  return `<div class="pmtk ${ok ? 'ok' : ''}">${ro ? `<span class="cb" style="display:grid;place-items:center">${ok ? '✅' : '⬜'}</span>` : `<button class="cb" data-tk="${day}:${i}" aria-label="${T('Done', 'Bajarildi')}">${ok ? '✅' : ''}</button>`}<span style="font-size:20px">${sk[0]}</span><span class="tt">${esc(x.t)}</span><span class="tm">${x.m ? x.m + ' ' + T('min', 'daq') : ''}</span>${!ro && x.go ? `<button class="pri" data-pgo2="${esc(x.go)}" data-pid="${esc(x.id || '')}">${T('Open', 'Ochish')}</button>` : ''}</div>`;
+}
+function pmBindTicks(root, g, redraw) {
+  const me = ME();
+  root.querySelectorAll('[data-tk]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.tk, on = !g.done?.[k], [d, i] = k.split(':').map(Number);
+    g.done = Object.assign({}, g.done); if (on) g.done[k] = true; else delete g.done[k]; redraw();
+    try { g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: d, p_i: i, p_on: on }) } catch (e) { alertBox(e.message) }
+    if (on) { const day = g.plan.days[d - 1]; if (day && day.tasks.every((_, j) => g.done[d + ':' + j])) alertBox('🎉 ' + T("Today's plan is done. Great work!", 'Bugungi reja bajarildi. Barakalla!')) }
+  });
+  root.querySelectorAll('[data-pgo2]').forEach(b => b.onclick = () => go(b.dataset.pgo2, b.dataset.pid || undefined));
+}
+
+/* block shown at the top of "My plan" (Premium). Returns html + bind(). */
+async function pmPlanBlock() {
+  const g = await pmGoal(true);
+  if (!g) return { has: false, html: `<div class="pmhero"><span style="font-size:40px">🎯</span><div style="flex:1;min-width:220px"><b>${T('Build your personal 1-month plan', 'Shaxsiy 1 oylik rejangizni tuzing')}</b><p class="note">${T('9 short questions: exam date, level, the hardest parts, time a day. Then a day-by-day plan and daily Telegram reminders.', '9 ta qisqa savol: imtihon sanasi, daraja, eng qiyin qismlar, kunlik vaqt. Keyin kunma-kun reja va har kuni Telegram eslatma.')}</p></div><button class="big prembtn" data-go="goal">✨ ${T('Start', 'Boshlash')}</button></div>`, bind() { } };
+  const box = { has: true, html: '<div id="pmBlk"></div>' };
+  box.bind = () => {
+    const el = $('#pmBlk'); if (!el) return;
+    const draw = () => {
+      const dn = pmDayNo(g), D = g.plan?.days || [], len = D.length, day = D[dn - 1], st = pmStats(g), A = g.answers || {};
+      const exD = A.exam ? Math.round((Date.parse(A.exam) - Date.parse(g.today)) / 864e5) : null;
+      const bot = g.bot || PM.bot, link = bot ? `https://t.me/${bot}?start=g_${g.code}` : '';
+      let body;
+      if (dn > len) body = `<p class="pdone">🏁 ${T('Your plan is finished. Build the next month\'s plan!', 'Rejangiz tugadi. Keyingi oy uchun yangi reja tuzing!')}</p><button class="pri big" data-go="goal">✨ ${T('New plan', 'Yangi reja')}</button>`;
+      else if (!day) body = '';
+      else if (day.rest && !day.tasks.length) body = `<p class="ptoday">😌 ${T('Rest day today. If you want, review your word cards for 10 minutes.', 'Bugun dam olish kuni. Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</p>`;
+      else { const dd = day.tasks.filter((_, i) => g.done?.[dn + ':' + i]).length, mins = day.tasks.reduce((s, x) => s + (+x.m || 0), 0); body = `<p class="ptoday" style="margin-bottom:0">👉 ${T('Today', 'Bugun')}: <b>${esc(day.focus || '')}</b> · ~${mins} ${T('min', 'daq')} · ${dd}/${day.tasks.length} ✅</p><div class="pmday">${day.tasks.map((x, i) => pmTaskRow(g, dn, i, x)).join('')}</div>` }
+      el.innerHTML = `<div class="card pcard" style="border:2px solid var(--plum)"><div class="row"><h2 style="margin:0">🎯 ${T('My monthly plan', 'Oylik rejam')}</h2><span class="sp" style="flex:1"></span><span class="pill rprem" style="background:var(--plum);color:#fff">${Math.min(dn, len)}-${T('day', 'kun')} / ${len}</span></div>
+      <p class="note" style="margin:6px 0 8px">${A.cur && A.cur !== '?' ? A.cur + ' → ' : ''}<b>${esc(A.target || '')}</b>${exD != null && exD >= 0 ? ` · ${T('exam in', 'imtihongacha')} <b>${exD} ${T('days', 'kun')}</b>` : ''} · ${T('done', 'bajarildi')} ${st.d}/${st.n}</p><div class="pmbar"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>
+      ${body}
+      <div class="row" style="margin-top:14px"><button data-go="month">📆 ${T('Whole month', 'Butun oy')}</button><button data-go="goal">✏️ ${T('Change answers', 'Javoblarni oʻzgartirish')}</button></div>
+      <div class="pwhy" style="margin-top:12px">${g.linked ? `<p>✈️ ${T('Telegram reminders are on at', 'Telegram eslatma har kuni soat')} <select id="pmHr" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px">${[6, 7, 8, 9, 10, 12, 14, 15, 17, 18, 19, 20, 21].map(h => `<option value="${h}" ${h === g.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>${T('', 'da')}. ${g.remind ? '' : '🔕 ' + T('(turned off in the bot)', '(botda oʻchirilgan)')} <button id="pmRm">${g.remind ? T('Turn off', 'Oʻchirish') : T('Turn on', 'Yoqish')}</button></p>`
+          : link ? `<p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">🔔 ${T('Connect the plan bot: every day at', 'Reja botini ulang: har kuni soat')} <b>${String(g.hour).padStart(2, '0')}:00</b> ${T('it sends your tasks.', 'da bugungi vazifalaringizni yuboradi.')}</span><a class="btn pri" id="pmTg" href="${link}" target="_blank" rel="noopener">✈️ ${T('Connect Telegram', 'Telegramga ulash')}</a><button id="pmChk">${T('I pressed Start', 'Start bosdim')}</button></p>`
+            : `<p>🔔 ${T('Telegram reminders will be available soon.', 'Telegram eslatmalari tez orada ishga tushadi.')}</p>`}</div></div>`;
+      pmBindTicks(el, g, draw);
+      const tgb = $('#pmTg'); if (tgb) tgb.onclick = e => { if (tgOpen(link)) e.preventDefault() };
+      const ck = $('#pmChk'); if (ck) ck.onclick = async () => { await pmGoal(true); Object.assign(g, PM.goal || {}); if (!g.linked) alertBox(T('Not connected yet. Press Start in the bot, then try again.', 'Hali ulanmagan. Botda «Start» ni bosing va qayta urining.')); draw() };
+      const me = ME(), hr = $('#pmHr'); if (hr) hr.onchange = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: null, p_hour: +hr.value })); alertBox(T('Saved.', 'Saqlandi.')) } catch (e) { alertBox(e.message) } };
+      const rm = $('#pmRm'); if (rm) rm.onclick = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: !g.remind, p_hour: null })); draw() } catch (e) { alertBox(e.message) } };
+    };
+    draw();
+    if (store.get('pmNew', 0)) { try { localStorage.removeItem('mls_pmNew') } catch (e) { } const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'border:2px solid var(--acc);background:#fdffe0'; c.innerHTML = '<b>🎉 ' + T('Your plan is ready!', 'Rejangiz tayyor!') + '</b> ' + T('Connect Telegram below so the bot reminds you every day.', 'Bot har kuni eslatib turishi uchun pastda Telegramni ulang.'); el.prepend(c) }
+  };
+  return box;
+}
+
+/* ---------- whole month ---------- */
+RV.month = async function () {
+  const me = ME(); if (!me) return go('account');
+  app.innerHTML = skel(4);
+  if (!(await pmState())) return go('plan');
+  const g = await pmGoal(true); if (!g) return go('goal');
+  const draw = () => {
+    const dn = pmDayNo(g), D = g.plan?.days || [], st = pmStats(g);
+    app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="plan">← ${T('My plan', 'Mening rejam')}</button><span class="pill">${T('done', 'bajarildi')} ${st.d}/${st.n}</span></div><h1 style="margin:14px 0 4px">📆 ${T('My month', 'Oylik reja')}</h1><div class="pmbar"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>
+    <div class="pmmonth">${D.map((x, i) => { const n = i + 1, cls = n === dn ? 'cur' : n < dn ? 'past' : '', d = new Date(x.date + 'T00:00:00Z'); return `<div class="card ${cls}"><div class="row"><b>${n}-${T('day', 'kun')}</b><span class="note">${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}</span><span class="sp" style="flex:1"></span>${n === dn ? `<span class="pill" style="background:var(--plum);color:#fff">${T('today', 'bugun')}</span>` : ''}</div><div class="note" style="margin-top:2px">${esc(x.focus || '')}</div>${x.tasks.length ? `<ul>${x.tasks.map((t, j) => `<li class="${g.done?.[n + ':' + j] ? 'ok' : ''}">${(PM_SK[t.s] || ['•'])[0]} ${esc(t.t)}</li>`).join('')}</ul>` : '<p class="note" style="margin:6px 0 0">😌</p>'}</div>` }).join('')}</div></div>`;
+  };
+  draw();
+};
+
+window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock = pmFbLock; window.pmPlanBlock = pmPlanBlock; window.pmLockHTML = pmLockHTML; window.pmFreeN = pmFreeN; window.pmIsPrem = pmIsPrem;
