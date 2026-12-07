@@ -28,7 +28,26 @@ async function rdState(force) {
   if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }) }).catch(e => { if (/wrong pin/i.test(e.message)) setMe(null); RD.me = null }));
   if (!me) RD.me = null;
   await Promise.all(tasks);
+  rdPayNotice();
 }
+/* tell the student when the admin confirms or rejects their payment (checks every 20 s while it is pending) */
+let rdPollT = 0;
+function rdPayNotice() {
+  const P = RD.me?.pay; clearTimeout(rdPollT);
+  if (!P || !ME()) return;
+  if (P.status === 'new') { rdPollT = setTimeout(() => { if (document.visibilityState === 'visible') rdState(true); else rdPayNotice() }, 20000); return }
+  const k = P.id + ':' + P.status; if (store.get('rdpayseen', '') === k || RD.shownK === k) return; RD.shownK = k;
+  document.querySelector('.rpbn')?.remove();
+  const ok = P.status === 'ok', d = document.createElement('div'); d.className = 'card rpbn'; d.setAttribute('role', 'status');
+  d.style.cssText = `position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:30;width:min(560px,94vw);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid ${ok ? 'var(--ok)' : 'var(--red)'};background:${ok ? '#effcf5' : '#fff3f3'}`;
+  d.innerHTML = `<span style="font-size:30px">${ok ? '🎉' : '❌'}</span><span style="flex:1;min-width:200px"><b>${ok ? T('Your payment was accepted!', 'Toʻlovingiz qabul qilindi!') : T('Your payment was not accepted.', 'Toʻlovingiz qabul qilinmadi.')}</b><br><span class="note">${ok ? (RD.me.until ? T('Premium is active until ', 'Premium amal qiladi: ') + new Date(RD.me.until).toLocaleDateString('ru-RU') : 'Premium') : T('Check the receipt and send it again, or contact the centre.', 'Chekni tekshirib qayta yuboring yoki markazga murojaat qiling.')}</span></span><button class="pri" id="rpbGo">${ok ? '📖 ' + T('Open tests', 'Testlarni ochish') : T('Send again', 'Qayta yuborish')}</button><button id="rpbX" aria-label="Close">✕</button>`;
+  document.body.appendChild(d);
+  const seen = () => { store.set('rdpayseen', k); d.remove() };
+  d.querySelector('#rpbX').onclick = seen; d.querySelector('#rpbGo').onclick = () => { seen(); go(ok ? 'reading' : 'rprem') };
+  if (document.querySelector('.rhero') && RV.reading) RV.reading(); else if (document.querySelector('.rpay') && RV.rprem) RV.rprem();
+}
+window.addEventListener('load', () => setTimeout(() => { if (ME() && cloudOn()) rdState(true) }, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && RD.me?.pay?.status === 'new') rdState(true) });
 function b64u8(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); return u }
 async function rdLoad(n) {
   if (RD.cache[n]) return RD.cache[n];
