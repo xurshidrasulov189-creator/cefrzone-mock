@@ -2,7 +2,7 @@
    Loaded before the main script; uses its globals at call time: app, $, T, esc, rpc, ME, setMe, store, go, alertBox, skel, anim,
    cloudOn, isT, isAdm, tpw, navUpdate, cefr, LANG, tgOpen. */
 var RV = {};
-const RD = { n: 10, cache: {}, me: null, cfg: null, timer: 0, E: null };
+const RD = { n: 30, cache: {}, me: null, cfg: null, timer: 0, E: null };
 const RD_P = {
   1: { q: [1, 6], en: 'Gap filling', uz: 'Boʻshliqni toʻldirish', d: ['One word from the text', 'Matndan bitta soʻz'], lv: 'A2–B1', ic: '✏️' },
   2: { q: [7, 14], en: 'Matching', uz: 'Moslashtirish', d: ['People and adverts', 'Odamlar va eʼlonlar'], lv: 'B1', ic: '🔗' },
