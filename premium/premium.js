@@ -18,6 +18,16 @@ async function pmState(force) {
 /* index of a topic in the bank: the first N topics are free */
 const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.id === id); return i >= pmFreeN() && !pmIsPrem() };
 
+/* Premium plans: [{m: months, price}]. Discount is against paying the 1-month price every month. */
+const pmSom = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
+function pmPlans() { const P = (PM.cfg?.plans || []).filter(p => p && p.m > 0 && p.price > 0).sort((a, b) => a.m - b.m); return P.length ? P : [{ m: 1, price: (typeof RD !== 'undefined' && RD.cfg?.price) || 0 }] }
+function pmDisc(p, P) { const b = (P || pmPlans()).find(x => x.m === 1); if (!b || p.m <= 1) return 0; return Math.max(0, Math.round((1 - p.price / (b.price * p.m)) * 100)) }
+const pmMon = m => m === 1 ? T('1 month', '1 oy') : T(m + ' months', m + ' oy');
+function pmSel() { const P = pmPlans(), m = +store.get('pmPlan', 0); return P.find(p => p.m === m) || P.find(p => p.m === 3) || P[P.length - 1] }
+function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
+  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${p.m === sel.m ? 'on' : ''}" data-pm="${p.m}"><span class="rd"></span><span class="pn">${pmMon(p.m)}${d ? `<span class="pmdisc">−${d}%</span>` : ''}${p === best && d ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}<small>${p.m > 1 ? T(`${pmSom(Math.round(p.price / p.m / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / p.m / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(P.find(x => x.m === 1).price * p.m - p.price)}` : '') : p.m * 30 + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
+function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { store.set('pmPlan', +b.dataset.pm); root.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(pmSel()) }) }
+
 (function () {
   const s = document.createElement('style');
   s.textContent = `
@@ -37,6 +47,9 @@ const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.
 .pmbar{height:10px;border-radius:99px;background:#efe6f3;overflow:hidden}.pmbar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),#8a3aa0);border-radius:99px}
 .pmmonth{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}.pmmonth .card{margin:0;padding:14px}.pmmonth .card.cur{border:2px solid var(--plum)}.pmmonth .card.past{opacity:.7}
 .pmmonth ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pmmonth li.ok{color:#0b7a4f;text-decoration:line-through}
+.pmplans{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmpl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;min-height:0;font-weight:600}
+.pmpl.on{border-color:var(--plum);background:#fbf6ff;box-shadow:0 0 0 3px rgba(52,0,64,.08)}.pmpl .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--plum);flex:none;display:grid;place-items:center}.pmpl.on .rd:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum)}
+.pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px}
 .pmhero{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#340040,#5d1a70);color:#fff;border-radius:22px;padding:18px 22px;margin-top:14px}.pmhero b{font-size:19px}.pmhero .note{color:#e9d8f0;margin:2px 0 0}
 `;
   document.head.appendChild(s);
@@ -87,7 +100,8 @@ RV.premium = async function () {
     : M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;text-align:center;border:2px solid var(--acc);background:#fdffe0"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : '';
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><h1 style="margin-bottom:4px">⭐ Premium</h1><p class="note" style="margin:0;font-size:17px">${T('Compare the plans. Mock exams stay free for everyone.', 'Tariflarni solishtiring. Mock imtihon hamma uchun bepul qoladi.')}</p>${cta}
   <div class="pmcmp"><div class="pmt"><h2>🆓 ${T('Free', 'Bepul')}</h2><div class="pr">0 <small>soʻm</small></div>${tbl(1)}${!prem && !me ? `<button class="big" style="width:100%;margin-top:14px" data-go="account">${T('Sign up free', 'Bepul roʻyxatdan oʻtish')}</button>` : ''}</div>
-  <div class="pmt pp"><h2>⭐ Premium</h2><div class="pr">${c.price ? som(c.price) : '—'} <small>/ ${c.days || 30} ${T('days', 'kun')}</small></div>${tbl(2)}${prem ? '' : `<button class="pri big prembtn" style="width:100%;margin-top:14px" id="pmBuy">⭐ ${T('Get Premium', 'Premium olish')}</button>`}</div></div></div>`;
+  <div class="pmt pp"><h2>⭐ Premium</h2><div class="pr" id="pmPr"></div><div id="pmPl">${pmPlansHTML(pmSel())}</div>${tbl(2)}${prem ? '' : `<button class="pri big prembtn" style="width:100%;margin-top:14px" id="pmBuy">⭐ ${T('Get Premium', 'Premium olish')}</button>`}</div></div></div>`;
+  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmMon(p.m)}</small>` }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
   const b = $('#pmBuy'); if (b) b.onclick = () => { if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') };
 };
 const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
@@ -100,6 +114,27 @@ const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
     const p = document.querySelector('.rpay > p.note'); if (p) p.textContent = T('All Speaking topics with feedback, a full Speaking mock any time, your personal 1-month plan with Telegram reminders, all Reading tests with explanations, Writing feedback every day with all templates and exercises.', 'Barcha Speaking mavzulari va feedback, istalgan vaqtda toʻliq Speaking mock, Telegram eslatmalari bilan shaxsiy 1 oylik reja, barcha Reading testlari va izohlar, har kuni Writing feedback, barcha shablon va mashqlar.');
     const back = document.querySelector('.rpay > button[data-go="reading"]'); if (back) { back.dataset.go = 'premium'; back.textContent = '← Premium' }
     const g = document.querySelector('.rpay button[data-go="reading"].pri'); if (g) { g.dataset.go = 'plan'; g.textContent = '📅 ' + T('Go to my plan', 'Rejamga oʻtish') }
+    const F = $('#payF'); if (!F) return;
+    await pmState(); if (!$('#payF')) return;
+    const step1 = F.previousElementSibling, pill = step1?.querySelector('h3 .pill');
+    const box = document.createElement('div'); box.className = 'card'; box.style.marginTop = '16px';
+    box.innerHTML = `<h3 style="margin-top:0">${T('Choose a plan', 'Tarifni tanlang')}</h3>${pmPlansHTML(pmSel())}`;
+    step1?.parentNode.insertBefore(box, step1);
+    const upd = p => { if (pill) pill.textContent = pmSom(p.price); const a = $('#payA'); if (a) a.value = p.price };
+    upd(pmSel()); pmBindPlans(box, upd);
+    const me = ME(); let img = null;
+    $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
+    F.onsubmit = async e => {
+      e.preventDefault(); const er = $('#payE'), b = e.submitter || F.querySelector('button[type=submit]');
+      if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');
+      b.disabled = true; b.textContent = T('Sending…', 'Yuborilmoqda…');
+      const amt = +String($('#payA').value).replace(/\D/g, '') || null, p = pmSel();
+      try {
+        try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: p.m }) }
+        catch (x) { if (/function|schema|bad plan/i.test(x.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw x }
+        RD.me = null; RV.rprem()
+      } catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
+    };
   };
 })();
 
@@ -302,5 +337,33 @@ RV.month = async function () {
   };
   draw();
 };
+
+/* admin 💳 page: plans editor + the plan of each waiting receipt */
+(function () {
+  const orig = RV.rpay; if (!orig) return;
+  RV.rpay = async function () {
+    await orig.apply(this, arguments);
+    const F = $('#pcF'); if (!F) return;
+    await pmState(true); if (!$('#pcF')) return;
+    let P = pmPlans().map(p => ({ ...p }));
+    const h = document.createElement('h2'); h.textContent = '📦 ' + T('Premium plans', 'Premium tariflari');
+    const box = document.createElement('div'); box.className = 'card';
+    F.parentNode.insertBefore(box, F.previousElementSibling); F.parentNode.insertBefore(h, box);
+    const draw = () => {
+      box.innerHTML = `<p class="note" style="margin-top:0">${T('Students choose one of these. The discount is counted against paying the 1-month price every month. ✅ gives 30 days per month.', 'Oʻquvchi shulardan birini tanlaydi. Chegirma har oy 1 oylik narxda toʻlashga nisbatan hisoblanadi. ✅ har oy uchun 30 kun beradi.')}</p>
+      <table class="tbl"><tr><th>${T('Months', 'Oy')}</th><th>${T('Price (soʻm)', 'Narx (soʻm)')}</th><th>${T('Discount', 'Chegirma')}</th><th></th></tr>${P.map((p, i) => `<tr><td><input data-k="m" data-i="${i}" inputmode="numeric" value="${p.m}" style="max-width:90px"></td><td><input data-k="price" data-i="${i}" inputmode="numeric" value="${p.price}" style="max-width:160px"></td><td><b style="color:#0b7a4f">${pmDisc(p, P) ? '−' + pmDisc(p, P) + '%' : '–'}</b></td><td>${P.length > 1 ? `<button data-rm="${i}">✕</button>` : ''}</td></tr>`).join('')}</table>
+      <div class="row" style="margin-top:10px"><button id="plAdd">+ ${T('Add a plan', 'Tarif qoʻshish')}</button><button class="pri" id="plSave">${T('Save plans', 'Tariflarni saqlash')}</button></div><p class="note" id="plM" style="min-height:22px"></p>`;
+      box.querySelectorAll('input[data-k]').forEach(x => x.oninput = () => { P[+x.dataset.i][x.dataset.k] = +x.value.replace(/\D/g, '') || 0; const tr = x.closest('tr'); const p = P[+x.dataset.i]; tr.querySelector('b').textContent = pmDisc(p, P) ? '−' + pmDisc(p, P) + '%' : '–' });
+      box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { P.splice(+b.dataset.rm, 1); draw() });
+      box.querySelector('#plAdd').onclick = () => { P.push({ m: (P[P.length - 1]?.m || 0) + 3, price: 0 }); draw() };
+      box.querySelector('#plSave').onclick = async () => { const m = box.querySelector('#plM'); try { const r = await rpc('a_plans_set', { pw: tpw(), p_plans: P }); P = r.map(p => ({ ...p })); PM.cfg = null; RD.cfg = null; draw(); const mm = box.querySelector('#plM'); mm.style.color = 'var(--ok)'; mm.textContent = '✅ ' + T('Saved.', 'Saqlandi.'); const pp = $('#pc_p'), one = r.find(p => p.m === 1); if (pp && one) pp.value = one.price } catch (x) { m.style.color = 'var(--red)'; m.textContent = /function|schema/i.test(x.message) ? T('Run premium_plans.sql in Supabase first.', 'Avval Supabase da premium_plans.sql ni ishga tushiring.') : x.message } };
+    };
+    draw();
+    try {
+      const D = await rpc('a_pay_days', { pw: tpw() });
+      document.querySelectorAll('[data-pd$="|1"]').forEach(b => { const id = b.dataset.pd.split('|')[0], d = D[id]; if (!d) return; b.textContent = '✅ ' + T('Confirm', 'Tasdiqlash') + ` (+${d} ${T('days', 'kun')})`; const n = b.closest('.rreq')?.querySelector('p.note'); if (n && !n.querySelector('.pmdisc')) n.insertAdjacentHTML('beforeend', ` · <span class="pmdisc" style="margin:0">📦 ${pmMon(Math.round(d / 30))}</span>`) });
+    } catch (e) { }
+  };
+})();
 
 window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock = pmFbLock; window.pmPlanBlock = pmPlanBlock; window.pmLockHTML = pmLockHTML; window.pmFreeN = pmFreeN; window.pmIsPrem = pmIsPrem;
