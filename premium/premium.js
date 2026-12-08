@@ -100,10 +100,42 @@ RV.premium = async function () {
     : M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;text-align:center;border:2px solid var(--acc);background:#fdffe0"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : '';
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><h1 style="margin-bottom:4px">⭐ Premium</h1><p class="note" style="margin:0;font-size:17px">${T('Compare the plans. Mock exams stay free for everyone.', 'Tariflarni solishtiring. Mock imtihon hamma uchun bepul qoladi.')}</p>${cta}
   <div class="pmcmp"><div class="pmt"><h2>🆓 ${T('Free', 'Bepul')}</h2><div class="pr">0 <small>soʻm</small></div>${tbl(1)}${!prem && !me ? `<button class="big" style="width:100%;margin-top:14px" data-go="account">${T('Sign up free', 'Bepul roʻyxatdan oʻtish')}</button>` : ''}</div>
-  <div class="pmt pp"><h2>⭐ Premium</h2><div class="pr" id="pmPr"></div><div id="pmPl">${pmPlansHTML(pmSel())}</div>${tbl(2)}${prem ? '' : `<button class="pri big prembtn" style="width:100%;margin-top:14px" id="pmBuy">⭐ ${T('Get Premium', 'Premium olish')}</button>`}</div></div></div>`;
-  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmMon(p.m)}</small>` }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
-  const b = $('#pmBuy'); if (b) b.onclick = () => { if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') };
+  <div class="pmt pp"><h2>⭐ Premium</h2><div class="pr" id="pmPr"></div><div id="pmPl">${pmPlansHTML(pmSel())}</div><button class="pri big prembtn pmbuy" style="width:100%;margin-top:12px"></button>${tbl(2)}<button class="pri big prembtn pmbuy" style="width:100%;margin-top:14px"></button></div></div></div>`;
+  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmMon(p.m)}</small>`; app.querySelectorAll('.pmbuy').forEach(b => b.textContent = `🛒 ${prem ? T('Extend', 'Muddatni uzaytirish') : T('Buy', 'Sotib olish')} · ${pmSom(p.price)}`) }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
+  app.querySelectorAll('.pmbuy').forEach(b => b.onclick = pmBuyGo);
 };
+/* go to payment with the chosen plan; logs in / signs up first */
+function pmBuyGo() { store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
+function pmPayBind(F, onDone) {
+  const me = ME(); let img = null;
+  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
+  F.onsubmit = async e => {
+    e.preventDefault(); const er = $('#payE'), b = e.submitter || F.querySelector('button[type=submit]');
+    if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');
+    b.disabled = true; b.textContent = T('Sending…', 'Yuborilmoqda…');
+    const amt = +String($('#payA').value).replace(/\D/g, '') || null, p = pmSel();
+    try {
+      try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: p.m }) }
+      catch (x) { if (/function|schema|bad plan/i.test(x.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw x }
+      store.set('pmExt', 0); RD.me = null; onDone()
+    } catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
+  };
+}
+/* Premium students can extend: their own payment form (the Reading page only shows "You have Premium") */
+function pmExtendView() {
+  const c = RD.cfg || {}, M = RD.me || {}, sel = pmSel();
+  app.innerHTML = `<div class="rpay"><button data-go="premium">← Premium</button><h1 style="margin:14px 0 4px">⭐ ${T('Extend Premium', 'Premium muddatini uzaytirish')}</h1><p class="note" style="font-size:16px;margin:0">${M.until ? T('Active until ', 'Hozir amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>. ' : ''}${T('The new days are added to the end.', 'Yangi kunlar oxiriga qoʻshiladi.')}</p>
+  ${M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc);background:#fdffe0"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : ''}
+  <div class="card" style="margin-top:16px" id="pmXp"><h3 style="margin-top:0">${T('Choose a plan', 'Tarifni tanlang')}</h3>${pmPlansHTML(sel)}</div>
+  <div class="card" style="margin-top:16px"><h3>1. ${T('Pay', 'Toʻlang')} <span class="pill rfree" id="pmXpr" style="font-size:16px">${pmSom(sel.price)}</span></h3><p class="note" style="margin-top:0">${T('Transfer the amount to this card with Click, Payme or any bank app.', 'Summani Click, Payme yoki istalgan bank ilovasi orqali shu kartaga oʻtkazing.')}</p>
+   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div></div>` : `<p class="note" style="color:var(--red)">${T('The card number is not set yet. Ask the centre.', 'Karta raqami hali kiritilmagan. Markazdan soʻrang.')}</p>`}${c.note ? `<p class="note" style="margin:10px 0 0">${esc(c.note)}</p>` : ''}</div>
+  <form class="card" id="payF" style="margin-top:14px"><h3>2. ${T('Send the receipt', 'Chekni yuboring')}</h3>
+   <label class="btn" style="margin:0;width:100%">📎 ${T('Choose a screenshot', 'Skrinshotni tanlash')}<input type="file" id="payI" accept="image/*" class="hide"></label><img id="payP" class="rprev hide" alt="">
+   <label for="payA">${T('Amount paid', 'Toʻlangan summa')}</label><input id="payA" inputmode="numeric" value="${sel.price}">
+   <p class="note" id="payE" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit">${T('Send to the admin', 'Adminga yuborish')}</button></form></div>`;
+  pmBindPlans($('#pmXp'), p => { $('#pmXpr').textContent = pmSom(p.price); $('#payA').value = p.price });
+  pmPayBind($('#payF'), async () => { await rdState(true); pmExtendView() });
+}
 const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
 
 /* make the payment page talk about Premium as a whole, not only Reading */
@@ -114,27 +146,23 @@ const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
     const p = document.querySelector('.rpay > p.note'); if (p) p.textContent = T('All Speaking topics with feedback, a full Speaking mock any time, your personal 1-month plan with Telegram reminders, all Reading tests with explanations, Writing feedback every day with all templates and exercises.', 'Barcha Speaking mavzulari va feedback, istalgan vaqtda toʻliq Speaking mock, Telegram eslatmalari bilan shaxsiy 1 oylik reja, barcha Reading testlari va izohlar, har kuni Writing feedback, barcha shablon va mashqlar.');
     const back = document.querySelector('.rpay > button[data-go="reading"]'); if (back) { back.dataset.go = 'premium'; back.textContent = '← Premium' }
     const g = document.querySelector('.rpay button[data-go="reading"].pri'); if (g) { g.dataset.go = 'plan'; g.textContent = '📅 ' + T('Go to my plan', 'Rejamga oʻtish') }
-    const F = $('#payF'); if (!F) return;
-    await pmState(); if (!$('#payF')) return;
+    let F = $('#payF');
+    if (!F) {
+      if (!document.querySelector('.rpay') || !RD.me?.premium) return;
+      await pmState();
+      if (store.get('pmExt', 0)) return pmExtendView();
+      const card = document.querySelector('.rpay'); if (card && !card.querySelector('.pmext')) card.insertAdjacentHTML('beforeend', `<p style="margin-top:12px"><button class="big pmext">🛒 ${T('Extend Premium', 'Premium muddatini uzaytirish')}</button></p>`);
+      const x = document.querySelector('.pmext'); if (x) x.onclick = () => pmExtendView();
+      return;
+    }
+    await pmState(); F = $('#payF'); if (!F) return;
     const step1 = F.previousElementSibling, pill = step1?.querySelector('h3 .pill');
     const box = document.createElement('div'); box.className = 'card'; box.style.marginTop = '16px';
     box.innerHTML = `<h3 style="margin-top:0">${T('Choose a plan', 'Tarifni tanlang')}</h3>${pmPlansHTML(pmSel())}`;
     step1?.parentNode.insertBefore(box, step1);
     const upd = p => { if (pill) pill.textContent = pmSom(p.price); const a = $('#payA'); if (a) a.value = p.price };
     upd(pmSel()); pmBindPlans(box, upd);
-    const me = ME(); let img = null;
-    $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
-    F.onsubmit = async e => {
-      e.preventDefault(); const er = $('#payE'), b = e.submitter || F.querySelector('button[type=submit]');
-      if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');
-      b.disabled = true; b.textContent = T('Sending…', 'Yuborilmoqda…');
-      const amt = +String($('#payA').value).replace(/\D/g, '') || null, p = pmSel();
-      try {
-        try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: p.m }) }
-        catch (x) { if (/function|schema|bad plan/i.test(x.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw x }
-        RD.me = null; RV.rprem()
-      } catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
-    };
+    pmPayBind(F, () => RV.rprem());
   };
 })();
 
