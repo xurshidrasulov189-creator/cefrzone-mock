@@ -114,10 +114,10 @@ body.rdx-on header{display:none}
 .rx-tabs{display:flex;gap:6px;flex-wrap:wrap}.rx-tabs button{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);min-height:36px;padding:4px 12px;font-size:14px}.rx-tabs button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .rx-body{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:0}
 .rx-body.one{grid-template-columns:minmax(0,1fr)}
-.rx-pane{overflow:auto;padding:clamp(14px,2.4vw,30px);font-size:17px;line-height:1.7}
+.rx-pane{overflow:auto;padding:clamp(14px,2.4vw,30px);font-size:calc(17px*var(--rfs,1));line-height:1.7}
 .rx-pane+.rx-pane{border-left:1px solid var(--line);background:var(--card)}
-.rx-pane h2{margin:0 0 10px;font-size:22px}.rx-pane h3{margin:18px 0 8px}
-.rx-pane .ins{font-size:15px;color:var(--mut);background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;line-height:1.5}
+.rx-pane h2{margin:0 0 10px;font-size:calc(22px*var(--rfs,1))}.rx-pane h3{margin:18px 0 8px}
+.rx-pane .ins{font-size:calc(15px*var(--rfs,1));color:var(--mut);background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;line-height:1.5}
 .rx-pane p{margin:0 0 14px}
 .rx-one{max-width:900px;margin:0 auto}
 .rg{display:inline-block;width:150px;padding:2px 8px;margin:0 3px;border-radius:8px;border:2px solid var(--blue);font:600 16px Onest,system-ui,sans-serif;min-height:0;vertical-align:baseline;background:var(--card)}
@@ -140,6 +140,10 @@ body.rdx-on header{display:none}
 .rx-mt{display:none}
 @media(max-width:820px){.rx-body{grid-template-columns:minmax(0,1fr)}.rx-pane+.rx-pane{border-left:0}.rx-body:not(.one)>.rx-pane{display:none}.rx-body:not(.one)[data-v="p"]>.rx-pane:first-child,.rx-body:not(.one)[data-v="q"]>.rx-pane:last-child{display:block}.rx-mt{display:flex;gap:6px;padding:6px 12px;background:var(--card);border-bottom:1px solid var(--line)}.rx-mt button{flex:1;min-height:38px}.rx-mt button.on{background:var(--soft);border-color:var(--blue)}.rg{width:120px}}
 .rx-nav button[data-pp]{}
+.rx-fs{display:inline-flex;gap:2px;background:rgba(255,255,255,.12);border-radius:10px;padding:2px}.rx-top .rx-fs button{min-height:32px;min-width:38px;padding:2px 8px;background:transparent;color:#fff;border:0;font-weight:800}.rx-top .rx-fs button:disabled{opacity:.35}
+mark.rhl{background:#ffe866;color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;box-shadow:0 0 0 1px #f3d23a}
+#rxHl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--rxnav,60px) + 14px);z-index:30;display:none;min-height:42px;padding:6px 18px;border-radius:999px;background:#ffe866;border:2px solid #e6c21f;color:#3b2a00;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.18)}#rxHl.on{display:block}
+.rx-nav .rx-fin{margin-left:auto}.rx-nav .rx-fin+.rx-fin,.rx-nav .pri+.rx-fin{margin-left:14px}.rx-nav button.rx-fin{background:var(--ok);color:#fff;border-color:var(--ok)}.rx-nav button.rx-fin,.rx-nav button[data-rp]{min-height:40px;padding:0 16px;font-size:14px}
 @media(max-width:820px){.rx-top{gap:6px;padding:6px 10px}.rx-top>b{display:none}.rx-tabs{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto}.rx-tabs .pl{display:none}.rx-tabs button{padding:2px 9px;font-size:13px;min-height:32px;flex:none}.rx-top .tm{font-size:17px}.rx-top button{min-height:34px;padding:4px 10px}
  .rx-nav[data-cur="1"] button[data-pp]:not([data-pp="1"]),.rx-nav[data-cur="2"] button[data-pp]:not([data-pp="2"]),.rx-nav[data-cur="3"] button[data-pp]:not([data-pp="3"]),.rx-nav[data-cur="4"] button[data-pp]:not([data-pp="4"]),.rx-nav[data-cur="5"] button[data-pp]:not([data-pp="5"]){display:none}.rx-nav{padding:6px 10px}.rx-nav .lbl{width:100%}}
 .rx-tabs .ps{display:none}@media(max-width:820px){.rx-tabs .ps{display:inline}}
@@ -240,13 +244,16 @@ const rdQsList = p => rdQs(p);
 function rdRender() {
   const E = RD.E, t = E.t, P = t.parts[E.cur - 1], h = rdPartHTML(E, P), qs = rdQsOf(E);
   const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = rdQs(p.n), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}"><span class="pl">Part </span><span class="ps">P</span>${p.n} <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}: ${esc(rdPN(E.part))}</span>`;
+  const fs = rdFs(); 
   const navBtn = q => { const cl = E.rev ? (rdOk(t, q, E.ans[q]) ? 'ok' : 'bad') : E.ans[q] ? 'a' : ''; return `<button class="${cl}" data-rq="${q}">${q}</button>` };
   const x = document.querySelector('.rx') || (() => { const d = document.createElement('div'); d.className = 'rx'; document.body.appendChild(d); return d })();
-  document.body.classList.add('rdx-on');
-  x.innerHTML = `<div class="rx-top"><b>Reading Test ${t.id}</b>${tabs}<span class="sp"></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose">✕</button>` : `<span class="tm" id="rxTm">--:--</span><button class="pri" id="rxSub">${T('Finish', 'Yakunlash')}</button><button id="rxClose" title="${T('Leave', 'Chiqish')}">✕</button>`}</div>
+  document.body.classList.add('rdx-on'); x.style.setProperty('--rfs', fs);
+  if (!E.rev) rdHlSave(E);
+  x.innerHTML = `<div class="rx-top"><b>Reading Test ${t.id}</b>${tabs}<span class="sp"></span><span class="rx-fs" title="${T('Text size', 'Matn oʻlchami')}"><button data-fs="-1" aria-label="${T('Smaller text', 'Matnni kichraytirish')}" ${fs <= RD_FS[0] ? 'disabled' : ''}>A−</button><button data-fs="1" aria-label="${T('Bigger text', 'Matnni kattalashtirish')}" ${fs >= RD_FS[RD_FS.length - 1] ? 'disabled' : ''}>A+</button></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose">✕</button>` : `<span class="tm" id="rxTm">--:--</span><button id="rxClose" title="${T('Leave', 'Chiqish')}">✕</button>`}</div>
    ${h.one ? '' : `<div class="rx-mt"><button data-mt="p" class="${E.mv !== 'q' ? 'on' : ''}">📄 ${T('Text', 'Matn')}</button><button data-mt="q" class="${E.mv === 'q' ? 'on' : ''}">❓ ${T('Questions', 'Savollar')}</button></div>`}
    <div class="rx-body ${h.one ? 'one' : ''}" data-v="${E.mv || 'p'}"><div class="rx-pane" id="rxA">${h.a}</div>${h.one ? '' : `<div class="rx-pane" id="rxB">${h.b}</div>`}</div>
-   <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(q => navBtn(q).replace('<button ', `<button data-pp="${rdPartOf(q)}" `)).join('')}${!E.rev && E.mode === 'mock' && E.cur < 5 ? `<span class="sp" style="flex:1"></span><button class="pri" data-rp="${E.cur + 1}">Part ${E.cur + 1} →</button>` : ''}</div>`;
+   <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(q => navBtn(q).replace('<button ', `<button data-pp="${rdPartOf(q)}" `)).join('')}${!E.rev && E.mode === 'mock' && E.cur < 5 ? `<span class="sp" style="flex:1"></span><button class="pri" data-rp="${E.cur + 1}">Part ${E.cur + 1} →</button>` : ''}${E.rev ? '' : `<button class="rx-fin" id="rxSub">✅ ${T('Finish test', 'Testni yakunlash')}</button>`}</div><button id="rxHl" type="button">🖍 ${T('Highlight', 'Belgilash')}</button>`;
+  if (!E.rev) rdHlRestore(x, E);
   const save = () => { if (!E.rev) store.set('rdcur', { k: E.key, ans: E.ans, start: E.start }) };
   x.querySelectorAll('input.rg').forEach(i => i.oninput = () => { E.ans[i.dataset.q] = i.value.trim(); save(); rdNavMark() });
   x.querySelectorAll('input[type=radio]').forEach(i => i.onchange = () => { E.ans[i.dataset.q] = i.value; save(); rdNavMark() });
@@ -258,7 +265,56 @@ function rdRender() {
   const c = x.querySelector('#rxClose'); if (c) c.onclick = () => { if (!E.rev && Object.keys(E.ans).length && !confirm(T('Leave the test? Your answers are kept on this device and you can continue later.', 'Testdan chiqasizmi? Javoblaringiz shu qurilmada saqlanadi, keyin davom ettirishingiz mumkin.'))) return; rdClose(); go(E.back || 'reading', E.backId) };
   const s = x.querySelector('#rxSub'); if (s) s.onclick = () => { const left = qs.filter(q => !E.ans[q]).length; if (confirm(left ? T(`${left} questions have no answer. Finish anyway?`, `${left} ta savolga javob berilmagan. Baribir yakunlaysizmi?`) : T('Finish the test and see your result?', 'Testni yakunlab, natijani koʻrasizmi?'))) rdSubmit() };
   const r = x.querySelector('#rxRes'); if (r) r.onclick = () => { rdClose(); rdResult() };
+  x.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const i = RD_FS.indexOf(rdFs()), n = RD_FS[Math.max(0, Math.min(RD_FS.length - 1, i + +b.dataset.fs))]; store.set('rdfs', n); x.style.setProperty('--rfs', n); x.querySelectorAll('[data-fs]').forEach(y => y.disabled = y.dataset.fs < 0 ? n <= RD_FS[0] : n >= RD_FS[RD_FS.length - 1]) });
+  rdHlBind(x, E);
   rdTick();
+}
+const RD_FS = [0.85, 1, 1.15, 1.3, 1.5, 1.75];
+function rdFs() { const v = +store.get('rdfs'); return RD_FS.includes(v) ? v : 1 }
+// Highlights: kept per part as a snapshot of the pane HTML while the test is open.
+function rdHlSave(E) { const x = document.querySelector('.rx'); if (!x || E.hlCur == null || E.rev) return; E.hl = E.hl || {}; ['rxA', 'rxB'].forEach(id => { const p = x.querySelector('#' + id); if (p) E.hl[E.hlCur + id] = p.querySelector('mark.rhl') ? p.innerHTML : null }) }
+function rdHlRestore(x, E) {
+  E.hlCur = E.cur; const H = E.hl || {};
+  ['rxA', 'rxB'].forEach(id => { const p = x.querySelector('#' + id), h = H[E.cur + id]; if (p && h) p.innerHTML = h });
+  x.querySelectorAll('input.rg').forEach(i => i.value = E.ans[i.dataset.q] || '');
+  x.querySelectorAll('select.rsel').forEach(i => i.value = E.ans[i.dataset.q] || '');
+  x.querySelectorAll('input[type=radio][data-q]').forEach(i => i.checked = E.ans[i.dataset.q] === i.value);
+}
+function rdHlWrap(range) {
+  const root = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentNode;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => (!n.nodeValue.trim() || n.parentNode.closest('.qn,button,select,option,mark.rhl,script,style') || !range.intersectsNode(n)) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+  let n = 0;
+  nodes.forEach(t => {
+    let a = 0, b = t.nodeValue.length;
+    if (t === range.startContainer) a = range.startOffset;
+    if (t === range.endContainer) b = range.endOffset;
+    if (b <= a || !t.nodeValue.slice(a, b).trim()) return;
+    if (b < t.nodeValue.length) t.splitText(b);
+    const mid = a > 0 ? t.splitText(a) : t;
+    const m = document.createElement('mark'); m.className = 'rhl'; mid.parentNode.insertBefore(m, mid); m.appendChild(mid); n++;
+  });
+  return n;
+}
+function rdHlBind(x, E) {
+  const btn = x.querySelector('#rxHl'); if (!btn) return;
+  if (E.rev) { btn.remove(); return }
+  const nav = x.querySelector('.rx-nav'); if (nav) x.style.setProperty('--rxnav', nav.offsetHeight + 'px');
+  let saved = null;
+  const check = () => {
+    if (!document.body.contains(btn)) { document.removeEventListener('selectionchange', check); return }
+    const sel = getSelection(); let ok = false;
+    if (sel.rangeCount && !sel.isCollapsed) { const r = sel.getRangeAt(0), c = r.commonAncestorContainer, el = c.nodeType === 1 ? c : c.parentNode; if (el.closest && el.closest('.rx-pane') && sel.toString().trim()) { saved = r.cloneRange(); ok = true } }
+    if (ok) btn.classList.add('on'); else setTimeout(() => { const s2 = getSelection(); if (!s2.rangeCount || s2.isCollapsed) { btn.classList.remove('on') } }, 250);
+  };
+  if (RD.hlFn) document.removeEventListener('selectionchange', RD.hlFn);
+  RD.hlFn = check; document.addEventListener('selectionchange', check);
+  btn.onpointerdown = e => e.preventDefault();
+  btn.onclick = () => { if (saved) { rdHlWrap(saved); saved = null; getSelection().removeAllRanges(); rdHlSave(E) } btn.classList.remove('on') };
+  x.querySelectorAll('.rx-pane').forEach(p => p.addEventListener('click', e => {
+    const m = e.target.closest('mark.rhl'); if (!m) return; const s = getSelection(); if (s && !s.isCollapsed) return;
+    const par = m.parentNode; while (m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); rdHlSave(E);
+  }));
 }
 function rdNavMark() { const E = RD.E, x = document.querySelector('.rx'); if (!x || E.rev) return; const qs = rdQsOf(E); x.querySelectorAll('[data-rq]').forEach(b => b.classList.toggle('a', !!E.ans[b.dataset.rq])); const l = x.querySelector('.rx-nav .lbl'); if (l) l.textContent = T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length; x.querySelectorAll('.rx-tabs [data-rp]').forEach(b => { const p = +b.dataset.rp, q = rdQs(p); b.querySelector('small').textContent = q.filter(z => E.ans[z]).length + '/' + q.length }) }
 function rdFocus(q) {
