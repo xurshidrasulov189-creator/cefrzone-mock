@@ -229,10 +229,12 @@ function lsRender() {
   const x = document.querySelector('.rx') || (() => { const d = document.createElement('div'); d.className = 'rx lx'; document.body.appendChild(d); return d })();
   document.body.classList.add('rdx-on');
   const sc = x.querySelector('#rxA')?.scrollTop || 0, same = x.dataset.cur === String(E.cur);
+  if (!E.rev) rdHlSave(E);
   x.dataset.cur = E.cur;
-  x.innerHTML = `<div class="rx-top"><b>Listening Test ${t.id}</b>${tabs}${lsBarHTML(E)}<span class="sp"></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose">✕</button>` : `${E.mode === 'mock' ? `<span class="tm" id="rxTm" title="${T('Time to check after the audio', 'Audiodan keyin tekshirish vaqti')}">${E.endAt ? '--:--' : '🎧'}</span>` : `<span class="tm" id="rxTm">--:--</span>`}<button class="pri" id="rxSub">${T('Finish', 'Yakunlash')}</button><button id="rxClose" title="${T('Leave', 'Chiqish')}">✕</button>`}</div>
+  x.innerHTML = `<div class="rx-top"><b>Listening Test ${t.id}</b>${tabs}${lsBarHTML(E)}<span class="sp"></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose">✕</button>` : `${E.mode === 'mock' ? `<span class="tm" id="rxTm" title="${T('Time to check after the audio', 'Audiodan keyin tekshirish vaqti')}">${E.endAt ? '--:--' : '🎧'}</span>` : `<span class="tm" id="rxTm">--:--</span>`}<button id="rxClose" title="${T('Leave', 'Chiqish')}">✕</button>`}</div>
    <div class="rx-body one"><div class="rx-pane" id="rxA">${lsPartHTML(E, P)}</div></div>
-   <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(navBtn).join('')}</div>`;
+   <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(navBtn).join('')}${E.rev ? '' : `<button class="rx-fin" id="rxSub">✅ ${T('Finish test', 'Testni yakunlash')}</button>`}</div><button id="rxHl" type="button">🖍 ${T('Highlight', 'Belgilash')}</button>`;
+  if (!E.rev) rdHlRestore(x, E);
   if (same) x.querySelector('#rxA').scrollTop = sc;
   x.querySelectorAll('[data-rp]').forEach(b => b.onclick = () => { E.cur = +b.dataset.rp; lsRender() });
   x.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => { const q = +b.dataset.rq, p = lsPartOf(t, q).n; if (E.mode === 'part' && p !== E.part) return; if (p !== E.cur) { E.cur = p; lsRender() } if (E.rev) lsExplain(q); else lsFocus(q) });
@@ -251,6 +253,7 @@ function lsRender() {
     const r = $('#rxRes'); if (r) r.onclick = () => { lsClose(); lsResult() };
   }
   if (E.mode === 'part' || E.rev) { if (!E.rev || E.mode === 'part' || E.cur) { const a = lsAudio(), want = new URL(P.audio, location.href).href; if (a.src !== want) { a.pause(); lsPlayPart(P, 0, false) } } }
+  rdHlBind(x, E);
   lsWireBar(E);
   lsTick();
 }
