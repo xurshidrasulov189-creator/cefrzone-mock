@@ -162,6 +162,7 @@
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
     learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
     grammar: 'learn', gram: 'learn', articles: 'learn', article: 'learn', podcasts: 'learn', pod: 'learn',
+    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', family: 'tools', parent: 'tools', tutor: 'tools',
   };
   const NV = { reading: 'reading', rpart: 'reading', rtest: 'reading', rprem: 'reading', listening: 'listening', lpart: 'listening', ltest: 'listening', writing: 'writing', wtask: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', topic: 'learn', vocab: 'learn', cards: 'plan', goal: 'plan', month: 'plan', gram: 'grammar', article: 'articles', pod: 'podcasts' };
   function hubNav(view) {
@@ -183,12 +184,13 @@
     const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your group code', 'Guruh kodi bilan'))
       + it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'))
-      + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language"><span class="${LANG() === 'uz' ? 'on' : ''}">UZ</span><span class="${LANG() === 'en' ? 'on' : ''}">EN</span></button></div>`
+      + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language / Язык">${(window.SITE === 'prep' ? ['uz', 'en', 'ru'] : ['uz', 'en']).map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
       + it('teacher', IC.teach, '#6f5f78', T('Teacher login', 'Oʻqituvchi kirishi'), '');
     const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
     return (window.SITE === 'prep' ? `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>` : `<button data-go="home" class="nt${g === 'mock' ? ' on' : ''}">Mock</button>`)
       + dd('tests', T('Tests', 'Testlar'), tests)
       + dd('learn', T('Learn', 'Oʻrganish'), learn)
+      + (window.prepTools ? dd('tools', T('Tools', 'Vositalar'), prepTools().map(([go, ic, c, name, sub]) => it(go, window.LI ? LI(ic) : '', c, name, sub)).join('')) : '')
       + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>`
       + `<button data-go="leaders" class="nt${g === 'leaders' ? ' on' : ''}">${T('Top', 'Reyting')}</button>`
       + `<div class="dd ddp"><button type="button" class="ddb pbtn${g === 'me' ? ' on' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="${T('Profile', 'Profil')}">${pbtn}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${prof}</div></div>`;

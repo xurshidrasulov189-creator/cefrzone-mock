@@ -19,15 +19,17 @@ async function pmState(force) {
 /* index of a topic in the bank: the first N topics are free */
 const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.id === id); return i >= pmFreeN() && !pmIsPrem() };
 
-/* Premium plans: [{m: months, price}]. Discount is against paying the 1-month price every month. */
+/* Premium plans: [{m: months, price}] or [{d: days, price}] (e.g. 15 days). Discount is against paying the 30-day price for the same time. */
+const pmD = p => +(p && (p.d || p.m * 30)) || 0;
 const pmSom = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
-function pmPlans() { const P = (PM.cfg?.plans || []).filter(p => p && p.m > 0 && p.price > 0).sort((a, b) => a.m - b.m); return P.length ? P : [{ m: 1, price: (typeof RD !== 'undefined' && RD.cfg?.price) || 0 }] }
-function pmDisc(p, P) { const b = (P || pmPlans()).find(x => x.m === 1); if (!b || p.m <= 1) return 0; return Math.max(0, Math.round((1 - p.price / (b.price * p.m)) * 100)) }
+function pmPlans() { const P = (PM.cfg?.plans || []).filter(p => p && pmD(p) > 0 && p.price > 0).sort((a, b) => pmD(a) - pmD(b)); return P.length ? P : [{ m: 1, price: (typeof RD !== 'undefined' && RD.cfg?.price) || 0 }] }
+function pmDisc(p, P) { const b = (P || pmPlans()).find(x => pmD(x) === 30); if (!b || pmD(p) <= 30) return 0; return Math.max(0, Math.round((1 - p.price / (b.price * pmD(p) / 30)) * 100)) }
 const pmMon = m => m === 1 ? T('1 month', '1 oy') : T(m + ' months', m + ' oy');
-function pmSel() { const P = pmPlans(), m = +store.get('pmPlan', 0); return P.find(p => p.m === m) || P.find(p => p.m === 3) || P[P.length - 1] }
+const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun') : pmMon(d / 30) };
+function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; return P.find(p => pmD(p) === d) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
-  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${p.m === sel.m ? 'on' : ''}" data-pm="${p.m}"><span class="rd"></span><span class="pn">${pmMon(p.m)}${d ? `<span class="pmdisc">−${d}%</span>` : ''}${p === best && d ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}<small>${p.m > 1 ? T(`${pmSom(Math.round(p.price / p.m / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / p.m / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(P.find(x => x.m === 1).price * p.m - p.price)}` : '') : p.m * 30 + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
-function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { store.set('pmPlan', +b.dataset.pm); root.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(pmSel()) }) }
+  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmdisc">−${d}%</span>` : ''}${p === best && d ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
+function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); root.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(pmSel()) }) }
 
 (function () {
   const s = document.createElement('style');
@@ -113,7 +115,7 @@ RV.premium = async function () {
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><h1 style="margin-bottom:4px">⭐ Premium</h1><p class="note" style="margin:0;font-size:17px">${window.SITE === 'prep' ? T('Compare the plans and choose yours.', 'Tariflarni solishtiring va oʻzingizga mosini tanlang.') : T('Compare the plans. Mock exams stay free for everyone.', 'Tariflarni solishtiring. Mock imtihon hamma uchun bepul qoladi.')}</p>${cta}
   <div class="pmcmp"><div class="pmt"><h2>🆓 ${T('Free', 'Bepul')}</h2><div class="pr">0 <small>soʻm</small></div>${tbl(1)}${!prem && !me ? `<button class="big" style="width:100%;margin-top:14px" data-go="account">${T('Sign up free', 'Bepul roʻyxatdan oʻtish')}</button>` : ''}</div>
   <div class="pmt pp"><h2>⭐ Premium</h2><div class="pr" id="pmPr"></div><div id="pmPl">${pmPlansHTML(pmSel())}</div><button class="pri big prembtn pmbuy" style="width:100%;margin-top:12px"></button>${tbl(2)}<button class="pri big prembtn pmbuy" style="width:100%;margin-top:14px"></button></div></div></div>`;
-  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmMon(p.m)}</small>`; app.querySelectorAll('.pmbuy').forEach(b => b.textContent = `🛒 ${prem ? T('Extend', 'Muddatni uzaytirish') : T('Buy', 'Sotib olish')} · ${pmSom(p.price)}`) }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
+  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmLen(p)}</small>`; app.querySelectorAll('.pmbuy').forEach(b => b.textContent = `🛒 ${prem ? T('Extend', 'Muddatni uzaytirish') : T('Buy', 'Sotib olish')} · ${pmSom(p.price)}`) }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
   app.querySelectorAll('.pmbuy').forEach(b => b.onclick = pmBuyGo);
 };
 /* phone layout: the same rows in one 3-column table (feature | Free | Premium), plans and Buy on top */
@@ -123,7 +125,7 @@ function pmPremMobile(rows, prem, me, cta) {
   <div class="pmt pp"><div class="pr" id="pmPr"></div><div id="pmPl">${pmPlansHTML(pmSel())}</div><button class="pri big prembtn pmbuy" style="width:100%;margin-top:10px"></button></div>
   <table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table>
   <button class="pri big prembtn pmbuy" style="width:100%;margin-top:12px"></button>${!prem && !me ? `<button class="big" style="width:100%;margin-top:8px" data-go="account">${T('Sign up free', 'Bepul roʻyxatdan oʻtish')}</button>` : ''}</div>`;
-  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmMon(p.m)}</small>`; app.querySelectorAll('.pmbuy').forEach(b => b.textContent = `🛒 ${prem ? T('Extend', 'Muddatni uzaytirish') : T('Buy', 'Sotib olish')} · ${pmSom(p.price)}`) }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
+  const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmLen(p)}</small>`; app.querySelectorAll('.pmbuy').forEach(b => b.textContent = `🛒 ${prem ? T('Extend', 'Muddatni uzaytirish') : T('Buy', 'Sotib olish')} · ${pmSom(p.price)}`) }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
   app.querySelectorAll('.pmbuy').forEach(b => b.onclick = pmBuyGo);
 }
 /* re-draw when the phone is rotated across the breakpoint */
@@ -139,8 +141,12 @@ function pmPayBind(F, onDone) {
     b.disabled = true; b.textContent = T('Sending…', 'Yuborilmoqda…');
     const amt = +String($('#payA').value).replace(/\D/g, '') || null, p = pmSel();
     try {
-      try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: p.m }) }
-      catch (x) { if (/function|schema|bad plan/i.test(x.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw x }
+      try { await rpc('pay_request_d', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_days: pmD(p) }) }
+      catch (x) {
+        if (!/function|schema|bad plan/i.test(x.message)) throw x;
+        if (p.m && pmD(p) % 30 === 0) { try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: pmD(p) / 30 }) } catch (y) { if (/function|schema|bad plan/i.test(y.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw y } }
+        else await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img })
+      }
       store.set('pmExt', 0); RD.me = null; onDone()
     } catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
   };
@@ -410,23 +416,23 @@ RV.month = async function () {
     await orig.apply(this, arguments);
     const F = $('#pcF'); if (!F) return;
     await pmState(true); if (!$('#pcF')) return;
-    let P = pmPlans().map(p => ({ ...p }));
+    let P = pmPlans().map(p => ({ d: pmD(p), price: p.price }));
     const h = document.createElement('h2'); h.textContent = '📦 ' + T('Premium plans', 'Premium tariflari');
     const box = document.createElement('div'); box.className = 'card';
     F.parentNode.insertBefore(box, F.previousElementSibling); F.parentNode.insertBefore(h, box);
     const draw = () => {
-      box.innerHTML = `<p class="note" style="margin-top:0">${T('Students choose one of these. The discount is counted against paying the 1-month price every month. ✅ gives 30 days per month.', 'Oʻquvchi shulardan birini tanlaydi. Chegirma har oy 1 oylik narxda toʻlashga nisbatan hisoblanadi. ✅ har oy uchun 30 kun beradi.')}</p>
-      <table class="tbl"><tr><th>${T('Months', 'Oy')}</th><th>${T('Price (soʻm)', 'Narx (soʻm)')}</th><th>${T('Discount', 'Chegirma')}</th><th></th></tr>${P.map((p, i) => `<tr><td><input data-k="m" data-i="${i}" inputmode="numeric" value="${p.m}" style="max-width:90px"></td><td><input data-k="price" data-i="${i}" inputmode="numeric" value="${p.price}" style="max-width:160px"></td><td><b style="color:#0b7a4f">${pmDisc(p, P) ? '−' + pmDisc(p, P) + '%' : '–'}</b></td><td>${P.length > 1 ? `<button data-rm="${i}">✕</button>` : ''}</td></tr>`).join('')}</table>
+      box.innerHTML = `<p class="note" style="margin-top:0">${T('Students choose one of these. Length is in days: 15 = 15 days, 30 = 1 month, 90 = 3 months. The discount is counted against paying the 30-day price for the same time. ✅ gives the plan\'s days.', 'Oʻquvchi shulardan birini tanlaydi. Muddat kunlarda: 15 = 15 kun, 30 = 1 oy, 90 = 3 oy. Chegirma shu muddatga 30 kunlik narxda toʻlashga nisbatan hisoblanadi. ✅ tarifdagi kunlarni beradi.')}</p>
+      <table class="tbl"><tr><th>${T('Days', 'Kun')}</th><th>${T('Price (soʻm)', 'Narx (soʻm)')}</th><th>${T('Discount', 'Chegirma')}</th><th></th></tr>${P.map((p, i) => `<tr><td><input data-k="d" data-i="${i}" inputmode="numeric" value="${p.d}" style="max-width:90px"> <small class="note">${pmLen(p)}</small></td><td><input data-k="price" data-i="${i}" inputmode="numeric" value="${p.price}" style="max-width:160px"></td><td><b style="color:#0b7a4f">${pmDisc(p, P) ? '−' + pmDisc(p, P) + '%' : '–'}</b></td><td>${P.length > 1 ? `<button data-rm="${i}">✕</button>` : ''}</td></tr>`).join('')}</table>
       <div class="row" style="margin-top:10px"><button id="plAdd">+ ${T('Add a plan', 'Tarif qoʻshish')}</button><button class="pri" id="plSave">${T('Save plans', 'Tariflarni saqlash')}</button></div><p class="note" id="plM" style="min-height:22px"></p>`;
       box.querySelectorAll('input[data-k]').forEach(x => x.oninput = () => { P[+x.dataset.i][x.dataset.k] = +x.value.replace(/\D/g, '') || 0; const tr = x.closest('tr'); const p = P[+x.dataset.i]; tr.querySelector('b').textContent = pmDisc(p, P) ? '−' + pmDisc(p, P) + '%' : '–' });
       box.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { P.splice(+b.dataset.rm, 1); draw() });
-      box.querySelector('#plAdd').onclick = () => { P.push({ m: (P[P.length - 1]?.m || 0) + 3, price: 0 }); draw() };
-      box.querySelector('#plSave').onclick = async () => { const m = box.querySelector('#plM'); try { const r = await rpc('a_plans_set', { pw: tpw(), p_plans: P }); P = r.map(p => ({ ...p })); PM.cfg = null; RD.cfg = null; draw(); const mm = box.querySelector('#plM'); mm.style.color = 'var(--ok)'; mm.textContent = '✅ ' + T('Saved.', 'Saqlandi.'); const pp = $('#pc_p'), one = r.find(p => p.m === 1); if (pp && one) pp.value = one.price } catch (x) { m.style.color = 'var(--red)'; m.textContent = /function|schema/i.test(x.message) ? T('Run premium_plans.sql in Supabase first.', 'Avval Supabase da premium_plans.sql ni ishga tushiring.') : x.message } };
+      box.querySelector('#plAdd').onclick = () => { P.push({ d: (P[P.length - 1]?.d || 0) + 90, price: 0 }); draw() };
+      box.querySelector('#plSave').onclick = async () => { const m = box.querySelector('#plM'); try { const r = await rpc('a_plans_set', { pw: tpw(), p_plans: P }); P = r.map(p => ({ d: pmD(p), price: p.price })); PM.cfg = null; RD.cfg = null; draw(); const mm = box.querySelector('#plM'); mm.style.color = 'var(--ok)'; mm.textContent = '✅ ' + T('Saved.', 'Saqlandi.'); const pp = $('#pc_p'), one = r.find(p => pmD(p) === 30); if (pp && one) pp.value = one.price } catch (x) { m.style.color = 'var(--red)'; m.textContent = /function|schema|no plans/i.test(x.message) ? T('Run new_features.sql in Supabase first.', 'Avval Supabase da new_features.sql ni ishga tushiring.') : x.message } };
     };
     draw();
     try {
       const D = await rpc('a_pay_days', { pw: tpw() });
-      document.querySelectorAll('[data-pd$="|1"]').forEach(b => { const id = b.dataset.pd.split('|')[0], d = D[id]; if (!d) return; b.textContent = '✅ ' + T('Confirm', 'Tasdiqlash') + ` (+${d} ${T('days', 'kun')})`; const n = b.closest('.rreq')?.querySelector('p.note'); if (n && !n.querySelector('.pmdisc')) n.insertAdjacentHTML('beforeend', ` · <span class="pmdisc" style="margin:0">📦 ${pmMon(Math.round(d / 30))}</span>`) });
+      document.querySelectorAll('[data-pd$="|1"]').forEach(b => { const id = b.dataset.pd.split('|')[0], d = D[id]; if (!d) return; b.textContent = '✅ ' + T('Confirm', 'Tasdiqlash') + ` (+${d} ${T('days', 'kun')})`; const n = b.closest('.rreq')?.querySelector('p.note'); if (n && !n.querySelector('.pmdisc')) n.insertAdjacentHTML('beforeend', ` · <span class="pmdisc" style="margin:0">📦 ${pmLen({ d })}</span>`) });
     } catch (e) { }
   };
 })();

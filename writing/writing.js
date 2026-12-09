@@ -11,7 +11,7 @@ const WR_K = {
 const WR_KS = ['t11', 't12', 't2'];
 const WR_W = { t11: 15, t12: 25, t2: 35 };
 const WR_TYPE = { A: ['Discussion', 'Ikki fikrni muhokama'], B: ['Agree / Disagree', 'Qoʻshilish / qoʻshilmaslik'], C: ['"Should" question', '«Should» savoli'], D: ['Opinion', 'Fikr'] };
-const wrKN = k => WR_K[k].n + ' · ' + (LANG() === 'en' ? WR_K[k].en : WR_K[k].uz);
+const wrKN = k => WR_K[k].n + ' · ' + (LANG() !== 'uz' ? WR_K[k].en : WR_K[k].uz);
 const wrWC = s => (String(s || '').match(/[A-Za-z0-9'’-]+/g) || []).length;
 const wrFmt = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const wrPrem = () => !!RD.me?.premium;
@@ -135,7 +135,7 @@ RV.writing = async function () {
    <div class="facts"><div><b>${N}</b>${T('full tests', 'toʻliq test')}</div><div><b>${N * 3}</b>${T('tasks', 'topshiriq')}</div><div><b>${wrPrem() ? '∞' : (WR.me ? WR.me.left : wrFreeN())}</b>${T('free checks left', 'bepul tekshiruv')}</div><div><b>${mocks}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
   <div class="rstat">${wrStatusHTML()}</div>
   <h2>🧩 ${T('Practise one task', 'Topshiriqlar boʻyicha mashq')}</h2>
-  <div class="wparts">${WR_KS.map(k => `<button class="card rpc" style="--c:${WR_K[k].c}" data-go="wtask" data-id="${k}"><span class="n">${WR_K[k].n} · ${WR_K[k].goal} ${T('words', 'soʻz')}</span><b>${WR_K[k].ic} ${esc(LANG() === 'en' ? WR_K[k].en : WR_K[k].uz)}</b><span class="note">${esc(T(...WR_K[k].d))} · ~${WR_K[k].mins} ${T('min', 'daq')}</span><span class="note">${tdone(k)}/${N} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${tdone(k) / N * 100}%"></i></span></button>`).join('')}</div>
+  <div class="wparts">${WR_KS.map(k => `<button class="card rpc" style="--c:${WR_K[k].c}" data-go="wtask" data-id="${k}"><span class="n">${WR_K[k].n} · ${WR_K[k].goal} ${T('words', 'soʻz')}</span><b>${WR_K[k].ic} ${esc(LANG() !== 'uz' ? WR_K[k].en : WR_K[k].uz)}</b><span class="note">${esc(T(...WR_K[k].d))} · ~${WR_K[k].mins} ${T('min', 'daq')}</span><span class="note">${tdone(k)}/${N} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${tdone(k) / N * 100}%"></i></span></button>`).join('')}</div>
   <h2>📚 ${T('Templates and practice', 'Shablonlar va mashqlar')}</h2>
   <div class="wtools"><button class="card wtool" data-go="wtpl"><span class="i">📋</span><span><b>${T('Templates and useful phrases', 'Shablonlar va foydali iboralar')}</b><span class="note">${T('Ready structures, phrase banks and model answers for each task', 'Har bir topshiriq uchun tayyor tuzilma, iboralar banki va namuna javoblar')}</span></span></button>
    <button class="card wtool" data-go="wdrill"><span class="i">🎯</span><span><b>${T('Template exercises', 'Shablon mashqlari')}</b><span class="note">${T('Formal or informal, essay types, fill the template, build your own answer', 'Rasmiy yoki norasmiy, esse turlari, shablonni toʻldirish, oʻz javobingizni qurish')}</span></span></button>

@@ -114,12 +114,13 @@
       ['circle-play', T('Take a test', 'Test ishlang'), T('Reading, Listening, Writing or Speaking: a part or a full mock.', 'Reading, Listening, Writing yoki Speaking: bitta part yoki toʻliq mock.')],
       ['trending-up', T('See what to fix', 'Nimani tuzatishni biling'), T('Explanations, your level and the next step in your plan.', 'Izohlar, darajangiz va rejadagi keyingi qadam.')],
     ];
-    const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && p.m > 0 && p.price > 0).sort((a, b) => a.m - b.m);
-    const plans = P.length ? P : [{ m: 1, price: 49000 }, { m: 3, price: 129000 }];
+    const dd = p => +(p && (p.d || p.m * 30)) || 0, len = p => { const d = dd(p); return d % 30 ? d + ' ' + T('days', 'kun') : d / 30 + ' ' + T(d === 30 ? 'month' : 'months', 'oy') };
+    const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && dd(p) > 0 && p.price > 0).sort((a, b) => dd(a) - dd(b));
+    const plans = P.length ? P : [{ d: 15, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
     const free = [T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons and articles of each level', 'Har darajaning birinchi grammatika darslari va maqolalari'), T('BBC podcast episodes', 'BBC podcast epizodlari')];
     const prem = [T('All 30 tests in every section', 'Har boʻlimda barcha 30 ta test'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('All Speaking topics, sample answers, idioms', 'Barcha Speaking mavzulari, namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Word cards, progress chart, frequent mistakes', 'Soʻz kartalari, progress grafigi, takroriy xatolar')];
     const li = (a, ok) => a.map(x => `<li>${I(ok ? 'circle-check' : 'check')}<span>${x}</span></li>`).join('');
-    const one = plans.find(p => p.m === 1);
+    const one = plans.find(p => dd(p) === 30);
     const Q = [
       [T('Is it free?', 'Bepulmi?'), T('Yes, part of every section is free forever. Premium opens all tests, full mocks and the personal plan.', 'Ha, har bir boʻlimning bir qismi doim bepul. Premium barcha testlar, toʻliq mocklar va shaxsiy rejani ochadi.')],
       [T('Does it work on a phone?', 'Telefonda ishlaydimi?'), T('Yes. It opens in any browser and inside Telegram; there is a menu at the bottom on phones.', 'Ha. Istalgan brauzerda va Telegram ichida ochiladi, telefonda pastki menyu bor.')],
@@ -138,23 +139,24 @@
      ${window.hubCards ? hubCards({ title: T('Sections', 'Boʻlimlar'), sub: T('Pick one and start in a minute.', 'Birini tanlang va bir daqiqada boshlang.') }) : ''}
      ${sec(T('Prices', 'Narxlar'), T('Start free. Go Premium when you are ready.', 'Bepul boshlang. Tayyor boʻlganingizda Premiumga oʻting.'), `<div class="lp">
        <div class="card rv"><span class="ptag">${T('Free', 'Bepul')}</span><div class="ppr">0 <small>soʻm</small></div><p class="note">${T('Always free, no card needed.', 'Doim bepul, karta kerak emas.')}</p><ul>${li(free)}</ul><button class="big" data-go="tests">${T('Start free', 'Bepul boshlash')}</button></div>
-       <div class="card rv pprem"><span class="ptag">${I('star')} Premium</span><div class="ppr">${som(one ? one.price : plans[0].price)} <small>/ ${T('month', 'oy')}</small></div><p class="note">${plans.filter(p => p.m > 1).map(p => `${p.m} ${T('months', 'oy')}: <b>${som(p.price)}</b>`).join(' · ')}</p><ul>${li(prem, 1)}</ul><button class="pri big" data-go="premium">${T('See Premium', 'Premiumni koʻrish')} ${I('arrow-right')}</button></div>
+       <div class="card rv pprem"><span class="ptag">${I('star')} Premium</span><div class="ppr">${som(one ? one.price : plans[0].price)} <small>/ ${T('month', 'oy')}</small></div><p class="note">${plans.filter(p => p !== one).map(p => `${len(p)}: <b>${som(p.price)}</b>`).join(' · ')}</p><ul>${li(prem, 1)}</ul><button class="pri big" data-go="premium">${T('See Premium', 'Premiumni koʻrish')} ${I('arrow-right')}</button></div>
      </div>`)}
      ${sec(T('Questions', 'Savollar'), '', `<div class="lq">${Q.map(([q, a]) => `<details class="card"><summary>${q}${I('chevron-right')}</summary><p>${a}</p></details>`).join('')}</div>`)}
      <section class="lcta"><div><h2>${T('Your next level starts today.', 'Keyingi darajangiz bugundan boshlanadi.')}</h2><p>${T('Take your first test in a minute.', 'Birinchi testni bir daqiqada boshlang.')}</p></div><button class="pri big" data-go="tests">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></section>`;
+    if (window.prepExtra) prepExtra('landing');
     reveal();
     if (!P.length && typeof pmState === 'function' && typeof cloudOn === 'function' && cloudOn()) within(pmState(), 5000).then(() => { if (cv() === 'home' && !ME() && PM.cfg && (PM.cfg.plans || []).length) landing() });
   }
 
   const dateLbl = () => { const d = new Date(Date.now() + 5 * 36e5), wd = d.getUTCDay(), m = d.getUTCMonth(), n = d.getUTCDate();
-    if (LANG() === 'en') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
+    if (LANG() !== 'uz') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
   /* ---------- dashboard (logged in) ---------- */
   function dashboard(me) {
     const first = esc(me.name.trim().split(/\s+/)[0]);
     const s = streak(), L = lastResult(), wk = (DAY() + 3) % 7; // 0 = Monday (day 0 was a Thursday)
     const dots = [...Array(7)].map((_, i) => { const d = DAY() - wk + i, S = sget('pdays', []); return `<i class="${S.includes(d) ? 'on' : ''}${d === DAY() ? ' td' : ''}"></i>` }).join('');
-    const WD = LANG() === 'en' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+    const WD = LANG() !== 'uz' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
     const lastT = L ? (L.c != null ? `<div class="pdv">${L.c}<small>/${L.tot}</small></div><div class="pbar2"><i style="width:${L.tot ? Math.round(L.c / L.tot * 100) : 0}%"></i></div><p class="note">${L.s} · ${L.m === 'part' ? 'Part ' + (L.p || '') : 'Test ' + esc(String(L.t))} · ${ago(L.at)}</p>`
       : `<div class="pdv">${L.lv ? esc(L.lv) : L.sc != null ? esc(String(L.sc)) : '✓'}</div><p class="note">${L.s} · Test ${esc(String(L.t))} · ${ago(L.at)}</p>`) : `<p class="note" style="margin:6px 0 10px">${T('No results yet. Take your first test!', 'Hali natija yoʻq. Birinchi testni ishlang!')}</p>`;
     const rot = ['reading', 'listening', 'writing'][DAY() % 3];
@@ -171,6 +173,7 @@
       <div class="card pdt"><div class="pdl">${I('chart-column')}${T('Last result', 'Oxirgi natija')}</div>${lastT}<button class="sm" data-go="${L ? L.view : rot}">${L ? T('Practise again', 'Yana ishlash') : T('Start', 'Boshlash')} ${I('arrow-right')}</button></div>
      </div>
      ${window.hubCards ? hubCards({ title: T('Sections', 'Boʻlimlar') }) : ''}`;
+    if (window.prepExtra) prepExtra('dashboard');
     reveal();
     fillDash(me, rot);
   }
@@ -213,13 +216,15 @@
 
   /* ---------- mobile bottom menu: Bosh · Testlar ▴ · Oʻrganish ▴ · Premium · Profil ---------- */
   const TAB = { home: 'home', check: 'home', tests: 'tests', reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'tests', listening: 'tests', lpart: 'tests', ltest: 'tests', writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
-    learn: 'learn', topic: 'learn', vocab: 'learn', leaders: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn', grammar: 'learn', gram: 'learn', podcasts: 'learn', pod: 'learn', articles: 'learn', article: 'learn', premium: 'premium', account: 'account' };
+    learn: 'learn', topic: 'learn', vocab: 'learn', leaders: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn', grammar: 'learn', gram: 'learn', podcasts: 'learn', pod: 'learn', articles: 'learn', article: 'learn', premium: 'premium', account: 'account',
+    demo: 'learn', calc: 'learn', shadow: 'learn', predict: 'learn', family: 'learn', parent: 'home', tutor: 'learn' };
   function sheetItems(k) {
     const it = (go, n, c, name, sub) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}</b><small>${sub}</small></span></button>`;
     if (k === 'tests') return it('reading', 'book-open', '#2f6fd6', 'Reading', T('30 tests · 5 parts', '30 ta test · 5 part')) + it('listening', 'headphones', '#14a39a', 'Listening', T('30 tests with audio', '30 ta test · audio')) + it('writing', 'pen-line', '#e0702e', 'Writing', T('30 tests · feedback', '30 ta test · feedback')) + it('tests', 'layout-grid', '#0f2a4a', T('All sections', 'Barcha boʻlimlar'), T('Everything in one list', 'Hammasi bir roʻyxatda'));
     return it('learn', 'mic', '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers', 'Mavzular, namuna javoblar')) + it('plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks, word cards', 'Kunlik vazifa, soʻz kartalari'))
       + (window.RV && RV.grammar ? it('grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons', '30 ta dars')) : '') + (window.RV && RV.articles ? it('articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
-      + it('podcasts', 'podcast', '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1') + it('leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'));
+      + it('podcasts', 'podcast', '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1') + it('leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'))
+      + (window.prepTools ? prepTools().map(([go, n, c, name, sub]) => it(go, n, c, name, sub)).join('') : '');
   }
   function closeSheet() { const s = $q('#psheet'); if (!s) return; s.classList.remove('open'); document.querySelectorAll('#tabbar [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false')); setTimeout(() => { if (!s.classList.contains('open')) s.hidden = true }, 260) }
   function openSheet(k) {

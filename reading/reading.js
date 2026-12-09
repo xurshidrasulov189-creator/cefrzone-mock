@@ -10,12 +10,13 @@ const RD_P = {
   4: { q: [21, 29], en: 'Multiple choice + T/F/NI', uz: 'Test + True/False/No info', d: ['Read and choose', 'Oʻqing va tanlang'], lv: 'B2–C1', ic: '☑️' },
   5: { q: [30, 35], en: 'Summary + multiple choice', uz: 'Xulosa + test', d: ['Complete the summary', 'Xulosani toʻldiring'], lv: 'C1', ic: '🧠' },
 };
-const rdPN = p => (LANG() === 'en' ? RD_P[p].en : RD_P[p].uz);
+const rdPN = p => (LANG() !== 'uz' ? RD_P[p].en : RD_P[p].uz);
 const rdFree = () => (RD.cfg?.free ?? 3);
 const rdLocked = n => n > rdFree() && !RD.me?.premium;
 const rdQs = p => { const [a, b] = RD_P[p].q, r = []; for (let i = a; i <= b; i++) r.push(i); return r };
 const rdPartOf = q => +Object.keys(RD_P).find(p => q >= RD_P[p].q[0] && q <= RD_P[p].q[1]);
-const rd75 = c => Math.round(c / 35 * 75);
+/* 35 questions → 0–75: approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), shared with brand/extra.js on CEFRprep */
+const rd75 = c => window.cz75 ? cz75(c, 35) : Math.round(c / 35 * 75);
 const rdFmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const rdSom = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
 function rdStop() { clearInterval(RD.timer); RD.timer = 0; document.body.classList.remove('rdx-on') }

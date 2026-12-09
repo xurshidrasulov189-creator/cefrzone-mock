@@ -13,7 +13,7 @@ const LS_P = {
   6: { en: 'Lecture: sentence completion', uz: 'Maʼruza: gapni toʻldirish', d: ['One word for each gap', 'Har bir boʻshliqqa bitta soʻz'], lv: 'C1', ic: '🎓' },
 };
 const LS_C = { 1: 'var(--a2)', 2: 'var(--b1)', 3: 'var(--b2)', 4: '#d97706', 5: 'var(--c1)', 6: 'var(--plum)' };
-const lsPN = p => (LANG() === 'en' ? LS_P[p].en : LS_P[p].uz);
+const lsPN = p => (LANG() !== 'uz' ? LS_P[p].en : LS_P[p].uz);
 const lsFree = () => (RD.cfg?.free ?? 3);
 const lsLocked = n => n > lsFree() && !RD.me?.premium;
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
@@ -320,7 +320,7 @@ function lsResult() {
   const E = LS.E; if (!E || !E.rev) return go('listening');
   const t = E.t, parts = E.mode === 'mock' ? t.parts : [t.parts[E.part - 1]];
   const wrong = lsQsOf(E).filter(q => !lsOk(t, q, E.ans[q]));
-  const pct = Math.round(E.score / E.tot * 100), s75 = Math.round(E.score / 35 * 75);
+  const pct = Math.round(E.score / E.tot * 100), s75 = (window.cz75 ? cz75(E.score, 35) : (window.cz75 ? cz75(E.score, 35) : Math.round(E.score / 35 * 75)));
   const bars = parts.map(P => { const q = lsQs(P), c = q.filter(x => lsOk(t, x, E.ans[x])).length; return `<div><span>Part ${P.n}</span><i><b style="width:${c / q.length * 100}%"></b></i><span><b>${c}</b>/${q.length}</span></div>` }).join('');
   const words = parts.flatMap(P => (P.words || []).map((w, i) => Object.assign({ id: 'l:' + t.id + ':' + P.n + ':' + i }, w)));
   const me = ME();
@@ -394,7 +394,7 @@ RV.lres = async function () {
   app.innerHTML = `<h1>🎧 Listening ${T('results', 'natijalari')}</h1>
   <div class="stats"><div class="card stat" style="--c:var(--blue)"><div class="big2">${L.length}</div><div class="note">${T('attempts (120 days)', 'urinish (120 kun)')}</div></div><div class="card stat" style="--c:var(--a2)"><div class="big2">${people}</div><div class="note">${T('students', 'oʻquvchi')}</div></div><div class="card stat" style="--c:var(--c1)"><div class="big2">${avg}</div><div class="note">${T('average mock score /35', 'oʻrtacha mock /35')}</div></div></div>
   <div class="card" style="margin-top:16px"><div class="row" style="margin-bottom:10px"><input id="lq" placeholder="${T('Search by name or phone', 'Ism yoki telefon boʻyicha qidirish')}" style="flex:1;min-width:200px"><select id="lm" style="width:auto"><option value="">${T('All', 'Hammasi')}</option><option value="mock">Mock</option><option value="part">Part</option></select></div>
-  ${L.length ? `<table class="tbl stack" id="lt"><tr><th>${T('Student', 'Oʻquvchi')}</th><th>Test</th><th>${T('Result', 'Natija')}</th><th>${T('Time', 'Vaqt')}</th><th>${T('Date', 'Sana')}</th><th></th></tr>${L.map(r => `<tr data-n="${esc((r.name + ' ' + (r.phone || '')).toLowerCase())}" data-m="${r.m}"><td><b>${esc(r.name)}</b>${r.prem ? ' <span class="pill rprem" style="font-size:11px">⭐</span>' : ''}<div class="note" style="font-size:13px">${esc([r.group, r.phone ? '+' + r.phone : ''].filter(Boolean).join(' · '))}</div></td><td>Test ${r.t} · ${r.m === 'mock' ? 'Mock' : 'Part ' + r.p}</td><td><b>${r.c}/${r.n}</b>${r.m === 'mock' ? ` <span class="note">≈${Math.round(r.c / 35 * 75)}/75</span>` : ''}</td><td>${lsFmt(r.secs)}</td><td>${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td><button data-lr="${r.id}">${T('Answers', 'Javoblar')}</button></td></tr>`).join('')}</table>` : `<p class="note">${T('No Listening attempts yet.', 'Hali Listening urinishlari yoʻq.')}</p>`}</div>`;
+  ${L.length ? `<table class="tbl stack" id="lt"><tr><th>${T('Student', 'Oʻquvchi')}</th><th>Test</th><th>${T('Result', 'Natija')}</th><th>${T('Time', 'Vaqt')}</th><th>${T('Date', 'Sana')}</th><th></th></tr>${L.map(r => `<tr data-n="${esc((r.name + ' ' + (r.phone || '')).toLowerCase())}" data-m="${r.m}"><td><b>${esc(r.name)}</b>${r.prem ? ' <span class="pill rprem" style="font-size:11px">⭐</span>' : ''}<div class="note" style="font-size:13px">${esc([r.group, r.phone ? '+' + r.phone : ''].filter(Boolean).join(' · '))}</div></td><td>Test ${r.t} · ${r.m === 'mock' ? 'Mock' : 'Part ' + r.p}</td><td><b>${r.c}/${r.n}</b>${r.m === 'mock' ? ` <span class="note">≈${(window.cz75 ? cz75(r.c, 35) : Math.round(r.c / 35 * 75))}/75</span>` : ''}</td><td>${lsFmt(r.secs)}</td><td>${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td><button data-lr="${r.id}">${T('Answers', 'Javoblar')}</button></td></tr>`).join('')}</table>` : `<p class="note">${T('No Listening attempts yet.', 'Hali Listening urinishlari yoʻq.')}</p>`}</div>`;
   const filt = () => { const q = $('#lq').value.toLowerCase().trim(), m = $('#lm').value; app.querySelectorAll('#lt tr[data-n]').forEach(tr => tr.classList.toggle('hide', !!(q && !tr.dataset.n.includes(q)) || !!(m && tr.dataset.m !== m))) };
   $('#lq').oninput = filt; $('#lm').onchange = filt;
   app.querySelectorAll('[data-lr]').forEach(b => b.onclick = async () => {
