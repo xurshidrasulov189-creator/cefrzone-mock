@@ -111,8 +111,8 @@
     const PREP = window.SITE === 'prep';
     const C = [
       ['home', 'mock', IC.mic, 'var(--blue)', T('Speaking mock', 'Speaking mock'), T('30 mocks · real exam format', '30 ta mock · haqiqiy format')],
-      ['reading', '', IC.book, '#2f6fd6', 'Reading', T('30 tests · parts and full mocks', '30 ta test · partlar va mock')],
-      ['listening', '', IC.head, '#14a39a', 'Listening', T('30 tests with audio', '30 ta test · audio bilan')],
+      ['reading', '', IC.book, '#2f6fd6', 'Reading', T('50 tests · parts and full mocks', '50 ta test · partlar va mock')],
+      ['listening', '', IC.head, '#14a39a', 'Listening', T('50 tests with audio', '50 ta test · audio bilan')],
       ['writing', '', IC.pen, '#e0702e', 'Writing', T('50 tests · tasks and feedback', '50 ta test · topshiriq va feedback')],
       ['learn', '', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
       ['podcasts', '', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), T('BBC episodes · B1–C1', 'BBC epizodlari · B1–C1')],
@@ -172,8 +172,8 @@
     const it = (go, ic, c, name, sub, id) => `<button class="ddi${cv === go && !id ? ' on' : ''}" data-go="${go}"${id ? ` data-id="${id}"` : ''} role="menuitem"><span class="dic" style="--c:${c}">${ic}</span><span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
     const dd = (key, label, items, cls) => `<div class="dd${cls ? ' ' + cls : ''}"><button type="button" class="ddb${g === key ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${label}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${items}</div></div>`;
     const P = window.SITE === 'prep';
-    const tests = (P ? it('level', window.LI ? LI('flag') : '', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 min · where you lose points', '20 daq · qayerda ball yoʻqotyapsiz')) : '') + it('reading', IC.book, '#2f6fd6', 'Reading', T('30 tests · 5 parts', '30 ta test · 5 part'))
-      + it('listening', IC.head, '#14a39a', 'Listening', T('30 tests with audio', '30 ta test · audio bilan'))
+    const tests = (P ? it('level', window.LI ? LI('flag') : '', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 min · where you lose points', '20 daq · qayerda ball yoʻqotyapsiz')) : '') + it('reading', IC.book, '#2f6fd6', 'Reading', T('50 tests · 5 parts', '50 ta test · 5 part'))
+      + it('listening', IC.head, '#14a39a', 'Listening', T('50 tests with audio', '50 ta test · audio bilan'))
       + it('writing', IC.pen, '#e0702e', 'Writing', T('50 tests · feedback', '50 ta test · feedback'))
       + (P ? it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')) : it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('30 mocks · real format', '30 ta mock · haqiqiy format'), 'mock'))
       + `<button class="ddall" data-go="tests">${T('All sections', 'Barcha boʻlimlar')} →</button>`;
