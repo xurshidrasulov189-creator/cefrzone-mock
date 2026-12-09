@@ -31,7 +31,7 @@ async function wrState(force) {
   }
 }
 async function wrLoad() {
-  if (!WR.tests) { const r = await fetch('writing/tests.json?v=1', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
+  if (!WR.tests) { const r = await fetch('writing/tests.json?v=2', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
   return WR.tests;
 }
 async function wrLoadTpl() {
@@ -67,7 +67,13 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 .wwc b{font-size:16px}.wwc .lo{color:#b86e00}.wwc .ok{color:var(--ok)}.wwc .hi{color:var(--red)}
 .wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips button{min-height:30px;padding:3px 10px;font-size:13px;border-radius:99px;font-weight:600}
 .wchips .g{width:100%;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
-.whelp{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;max-height:32vh;overflow:auto;background:var(--card)}
+.whelp{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;max-height:38vh;overflow:auto;background:var(--card);flex:none}
+@media(max-width:820px){.whelp{max-height:52vh}}
+.wht{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.wht button{min-height:32px;padding:2px 12px;font-size:13px;border-radius:99px}.wht button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.wid{margin:0 0 8px}.wid b{display:block;color:var(--plum);font-size:14px}.wid b small{color:var(--mut);font-weight:600}.wid ul{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.wid li small{display:block;color:var(--mut)}.wid li button{min-height:0;padding:0 6px;font-size:12px;border-radius:99px;margin-left:4px}
+.wpos{background:color-mix(in srgb,var(--acc) 35%,var(--card));border-radius:10px;padding:6px 10px;font-size:14px;margin-bottom:8px}
+.wslot{font-size:14px;margin:0 0 6px}.wslot i{color:var(--mut)}
+.wuzb{min-height:32px;padding:2px 12px;font-size:13px;margin:0 0 10px}.wuz{background:#f1e6f7;color:#2a0033;border-left:4px solid var(--plum);border-radius:10px;padding:8px 12px;margin:-6px 0 14px;font-size:15px;line-height:1.5}.wuz .l{font-size:12px;font-weight:800;color:var(--plum);text-transform:uppercase;letter-spacing:.04em}
 .wsend{position:fixed;inset:0;z-index:45;background:rgba(20,0,30,.55);display:grid;place-items:center;padding:16px}
 .wsend .card{max-width:460px;text-align:center}
 .wres{background:linear-gradient(135deg,var(--plum),var(--blue));color:#fff;border:0}.wres .note{color:#e3d2ec}.wres .big3{font-size:46px;font-weight:800;line-height:1}
@@ -170,14 +176,29 @@ RV.wtest = async function (id) {
   if (resume && Object.values(cur.ans || {}).some(Boolean)) alertBox(T('Your text was restored.', 'Yozganlaringiz tiklandi.'));
 };
 function wrPromptHTML(E) {
-  const t = E.t, k = E.cur, one = E.mode === 'task';
-  const task = kk => `<div class="wtask ${!one && kk === k ? 'on' : ''}"><div class="h"><span>${WR_K[kk].n}</span><span>${WR_K[kk].goal} ${T('words', 'soʻz')}</span></div>${esc(wrTaskText(t, kk))}</div>`;
-  if (k === 't2') return `<p class="ins"><b>Part 2.</b> ${T('Write 180–200 words. Give your opinion with reasons and examples.', '180–200 soʻz yozing. Fikringizni sabab va misollar bilan bildiring.')}</p>${task('t2')}${t.t2type && E.mode === 'task' ? `<p class="note">💡 ${T('Question type', 'Savol turi')}: <b>${esc(T(...WR_TYPE[t.t2type]))}</b> · <a href="#" data-wtp="t2">${T('see the template', 'shablonni koʻrish')}</a></p>` : ''}`;
-  return `<p class="ins"><b>Part 1.</b> ${one ? T('Read the message and write the email.', 'Xabarni oʻqing va emailni yozing.') : T('Read the message and write two emails.', 'Xabarni oʻqing va ikkita email yozing.')}</p>${wrMsgHTML(t)}${one ? task(k) : task('t11') + task('t12')}${E.mode === 'task' ? `<p class="note">💡 <a href="#" data-wtp="${k}">${T('See the template for this task', 'Bu topshiriq shablonini koʻrish')}</a></p>` : ''}`;
+  const t = E.t, k = E.cur, one = E.mode === 'task', U = E.uz && t.uz;
+  const uz = s => U && s ? `<div class="wuz"><span class="l">🇺🇿 Oʻzbekcha</span><br>${esc(s)}</div>` : '';
+  const task = kk => `<div class="wtask ${!one && kk === k ? 'on' : ''}"><div class="h"><span>${WR_K[kk].n}</span><span>${WR_K[kk].goal} ${T('words', 'soʻz')}</span></div>${esc(wrTaskText(t, kk))}</div>${uz(kk === 't2' ? `Siz onlayn muhokamada qatnashyapsiz. Savol: ${t.uz.q} Javobingizni sabab va misollar bilan yozing.` : t.uz[kk])}`;
+  const ub = t.uz ? `<button class="wuzb" id="wxUz">${E.uz ? '✕ ' + T('Hide the translation', 'Tarjimani yopish') : '🇺🇿 Oʻzbekcha tarjima'}</button>` : '';
+  const tp = `<p class="note">💡 ${k === 't2' && t.t2type ? `${T('Question type', 'Savol turi')}: <b>${esc(T(...WR_TYPE[t.t2type]))}</b> · ` : ''}<a href="#" data-wtp="${k}">${T('See the template', 'Shablonni koʻrish')}</a> · <a href="#" data-whelp="1">${T('Ideas and phrases', 'Gʻoyalar va iboralar')}</a></p>`;
+  if (k === 't2') return `<p class="ins"><b>Part 2.</b> ${T('Write 180–200 words. Give your opinion with reasons and examples.', '180–200 soʻz yozing. Fikringizni sabab va misollar bilan bildiring.')}</p>${ub}${task('t2')}${tp}`;
+  return `<p class="ins"><b>Part 1.</b> ${one ? T('Read the message and write the email.', 'Xabarni oʻqing va emailni yozing.') : T('Read the message and write two emails.', 'Xabarni oʻqing va ikkita email yozing.')}</p>${ub}${wrMsgHTML(t)}${U ? uz(t.uz.intro + '\n' + t.uz.msg).replace(/\n/, '<br>') : ''}${one ? task(k) : task('t11') + task('t12')}${tp}`;
 }
-function wrHelpHTML(k) {
-  const P = WR.tpl.tasks[k].phrases;
-  return `<div class="whelp"><div class="row" style="justify-content:space-between"><b>📋 ${T('Tap a phrase to add it', 'Iborani qoʻshish uchun bosing')}</b><button id="wTplIns" style="min-height:32px;padding:2px 10px;font-size:13px">${T('Insert the template', 'Shablonni qoʻyish')}</button></div><div class="wchips">${P.map(g => `<span class="g">${esc(g.f)}</span>` + g.p.map(x => `<button data-ph="${esc(x)}">${esc(x)}</button>`).join('')).join('')}</div></div>`;
+function wrTplOf(t, k) {
+  const b = k === 't2' && WR.tpl.builders && WR.tpl.builders['t2' + (t.t2type || 'C')];
+  return b ? { how: b.how, slots: b.slots, text: b.slots.map(x => (x.start || '[' + x.h + '] ') + '…').join('\n\n') } : { how: WR.tpl.tasks[k].intro, text: WR.tpl.tasks[k].skeleton };
+}
+function wrHelpHTML(E) {
+  const t = E.t, k = E.cur, tab = E.htab || 'i', I = t.ideas, P = WR.tpl.tasks[k].phrases, tp = wrTplOf(t, k);
+  const add = en => `<button data-ph="${esc(en)}" title="${T('Add to my text', 'Matnga qoʻshish')}">+</button>`;
+  const li = ([en, u]) => `<li>${esc(en)}${add(en)}<small>${esc(u)}</small></li>`;
+  let body;
+  if (tab === 'i') body = !I ? `<p class="note">${T('No ideas for this test yet.', 'Bu test uchun gʻoyalar hali yoʻq.')}</p>` : k === 't2'
+    ? `<div class="wpos">🎯 <b>${T('Possible position', 'Mumkin boʻlgan pozitsiya')}:</b> ${esc(I.t2.pos[0])}<br><small>${esc(I.t2.pos[1])}</small></div><div class="wid"><b>👍 ${T('Arguments for', 'Tarafdor dalillar')}</b><ul>${I.t2.yes.map(li).join('')}</ul></div><div class="wid"><b>👎 ${T('Arguments against', 'Qarshi dalillar')}</b><ul>${I.t2.no.map(li).join('')}</ul></div>`
+    : `<p class="note" style="margin:0 0 6px">${k === 't11' ? T('Short, friendly email: mention each point briefly.', 'Qisqa, doʻstona email: har bir savolga bittadan fikr yetarli.') : T('Formal email: answer every question with a detail or reason.', 'Rasmiy email: har bir savolga tafsilot yoki sabab bilan javob bering.')}</p>` + I.t1.map(([h, hu, L]) => `<div class="wid"><b>${esc(h)} <small>· ${esc(hu)}</small></b><ul>${L.map(li).join('')}</ul></div>`).join('');
+  else if (tab === 't') body = `<p class="note" style="margin:0 0 6px">${esc(tp.how)}</p>${tp.slots ? tp.slots.map(x => `<p class="wslot"><b>${esc(x.l)}</b> <i>(${esc(x.h)})</i><br>${esc(x.start || '…')}${x.start ? '…' : ''}</p>`).join('') : `<div class="wtpl">${wrSlots(tp.text)}</div>`}<button id="wTplIns" style="min-height:32px;padding:2px 12px;font-size:13px;margin-top:6px">📋 ${T('Insert the template', 'Shablonni matnga qoʻyish')}</button>`;
+  else body = `<p class="note" style="margin:0 0 4px">${T('Tap a phrase to add it', 'Iborani qoʻshish uchun bosing')}</p><div class="wchips">${P.map(g => `<span class="g">${esc(g.f)}</span>` + g.p.map(x => `<button data-ph="${esc(x)}">${esc(x)}</button>`).join('')).join('')}</div>`;
+  return `<div class="whelp"><div class="wht">${[['i', '💡 ' + T('Ideas', 'Gʻoyalar')], ['t', '📋 ' + T('Template', 'Shablon')], ['p', '🔤 ' + T('Phrases', 'Iboralar')]].map(([v, l]) => `<button data-ht="${v}" class="${tab === v ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`;
 }
 function wrRender() {
   const E = WR.E, t = E.t, k = E.cur;
@@ -187,8 +208,8 @@ function wrRender() {
   x.innerHTML = `<div class="rx-top"><b>Writing Test ${t.id}</b>${tabs}<span class="sp"></span><span class="tm" id="wxTm">--:--</span><button class="pri" id="wxSub">${E.mode === 'mock' ? T('Finish', 'Yakunlash') : T('Check', 'Tekshirish')}</button><button id="wxClose" title="${T('Leave', 'Chiqish')}">✕</button></div>
    <div class="rx-mt"><button data-mt="p" class="${E.mv === 'p' ? 'on' : ''}">📄 ${T('Task', 'Topshiriq')}</button><button data-mt="q" class="${E.mv !== 'p' ? 'on' : ''}">✍️ ${T('My text', 'Matnim')}</button></div>
    <div class="rx-body" data-v="${E.mv === 'p' ? 'p' : 'q'}"><div class="rx-pane" id="wxA">${wrPromptHTML(E)}</div><div class="rx-pane"><div class="wed">
-    <div class="row" style="justify-content:space-between"><b>${esc(wrKN(k))}</b>${E.mode === 'task' ? `<button id="wxHelp" style="min-height:34px;padding:2px 12px;font-size:14px">${E.help ? '✕ ' + T('Hide phrases', 'Iboralarni yopish') : '💡 ' + T('Phrases', 'Iboralar')}</button>` : ''}</div>
-    ${E.help ? wrHelpHTML(k) : ''}
+    <div class="row" style="justify-content:space-between"><b>${esc(wrKN(k))}</b><button id="wxHelp" style="min-height:34px;padding:2px 12px;font-size:14px">${E.help ? '✕ ' + T('Hide help', 'Yordamni yopish') : '💡 ' + T('Ideas · template · phrases', 'Gʻoyalar · shablon · iboralar')}</button></div>
+    ${E.help ? wrHelpHTML(E) : ''}
     <textarea id="wxT" spellcheck="false" autocapitalize="sentences" placeholder="${T('Write here…', 'Shu yerga yozing…')}" aria-label="${esc(wrKN(k))}">${esc(E.ans[k] || '')}</textarea>
     <div class="wwc" id="wxWC"></div></div></div></div>
    ${E.mode === 'mock' ? `<div class="rx-nav"><span class="lbl">${WR_KS.map(kk => `${WR_K[kk].n}: <b>${wrWC(E.ans[kk])}</b>`).join(' · ')}</span><span class="sp" style="flex:1"></span>${k !== 't2' ? `<button class="pri" data-wk="${WR_KS[WR_KS.indexOf(k) + 1]}">${WR_K[WR_KS[WR_KS.indexOf(k) + 1]].n} →</button>` : ''}</div>` : ''}`;
@@ -199,8 +220,11 @@ function wrRender() {
   wc();
   const ins = s => { const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, v = ta.value, pre = v.slice(0, a), sp = pre && !/[\s(]$/.test(pre) ? ' ' : ''; ta.value = pre + sp + s + v.slice(b); const p = (pre + sp + s).length; ta.focus(); ta.setSelectionRange(p, p); ta.oninput() };
   x.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => ins(b.dataset.ph.replace(/\s*…\s*$/, ' ').replace(/…/g, '…')));
-  const ti = x.querySelector('#wTplIns'); if (ti) ti.onclick = () => { if (ta.value.trim() && !confirm(T('Replace your text with the template?', 'Matningiz shablon bilan almashtirilsinmi?'))) return; ta.value = WR.tpl.tasks[k].skeleton; ta.oninput(); ta.focus() };
+  const ti = x.querySelector('#wTplIns'); if (ti) ti.onclick = () => { if (ta.value.trim() && !confirm(T('Replace your text with the template?', 'Matningiz shablon bilan almashtirilsinmi?'))) return; ta.value = wrTplOf(t, k).text; ta.oninput(); ta.focus() };
   const hb = x.querySelector('#wxHelp'); if (hb) hb.onclick = () => { E.help = !E.help; wrRender() };
+  x.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { E.htab = b.dataset.ht; wrRender(); });
+  x.querySelectorAll('[data-whelp]').forEach(a => a.onclick = e => { e.preventDefault(); E.help = true; E.mv = 'q'; wrRender() });
+  const ub = x.querySelector('#wxUz'); if (ub) ub.onclick = () => { E.uz = !E.uz; const sc = x.querySelector('#wxA').scrollTop; wrRender(); x.querySelector('#wxA').scrollTop = sc };
   x.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { E.cur = b.dataset.wk; E.mv = 'p'; wrRender(); x.querySelector('#wxA')?.scrollTo(0, 0) });
   x.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { E.mv = b.dataset.mt; x.querySelector('.rx-body').dataset.v = E.mv; x.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y === b)) });
   x.querySelectorAll('[data-wtp]').forEach(a => a.onclick = e => { e.preventDefault(); wrTplModal(a.dataset.wtp) });
