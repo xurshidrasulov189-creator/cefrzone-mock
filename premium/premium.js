@@ -90,6 +90,7 @@ RV.premium = async function () {
     [T('Feedback on your Writing (marks, mistakes, better version)', 'Writing yozuvlaringizga feedback (ball, xatolar, yaxshilangan variant)'), T(`${typeof wrFreeN === 'function' ? wrFreeN() : 3} texts`, `${typeof wrFreeN === 'function' ? wrFreeN() : 3} ta matn`), T('every day', 'har kuni')],
     [T('Writing templates and useful phrases', 'Writing shablonlari va foydali iboralar'), T('structure + Task 1.1', 'tuzilish + Task 1.1'), T('all tasks + model answers', 'hammasi + namuna javoblar')],
     [T('Template exercises and "build your answer"', 'Shablon mashqlari va «javob qurish»'), T('2 exercises', '2 ta mashq'), T('all exercises', 'hamma mashqlar')],
+    [T('Articles B1 / B2 / C1 with word lists and exercises', 'B1 / B2 / C1 maqolalar, soʻzlar roʻyxati va mashqlar'), T('5 per level', 'har darajada 5 ta'), T('all 150 + PDF', 'hamma 150 ta + PDF')],
     [T('Personal 1-month study plan', 'Shaxsiy 1 oylik reja'), '–', '✅'],
     [T('Daily Telegram reminders of your tasks', 'Har kungi vazifalar Telegramda eslatiladi'), '–', '✅'],
     [T('Progress chart and frequent mistakes', 'Progress grafigi va takroriy xatolar'), '–', '✅'],
