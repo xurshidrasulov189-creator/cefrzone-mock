@@ -7,6 +7,7 @@ const PM_SK = {
   grammar: ['📐', 'Grammar'], vocabulary: ['🔤', 'Vocabulary'], mock: ['⭐', 'Mock'], review: ['🔁', 'Takrorlash'],
 };
 const pmFreeN = () => +(PM.cfg?.free_topics ?? 5);
+const pmFreePhr = () => +(PM.cfg?.free_phrases ?? 16);
 const pmIsPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
 async function pmState(force) {
   const t = [];
@@ -81,6 +82,7 @@ RV.premium = async function () {
     [T('Mock recordings and feedback in Telegram', 'Mock yozuvlari va feedback Telegramda'), '✅', '✅'],
     [T('Speaking practice topics', 'Speaking mashq mavzulari'), T(`${F} topics`, `${F} ta mavzu`), T('all topics', 'hamma mavzular')],
     [T('B2 / C1 sample answers and vocabulary', 'B2 / C1 namuna javoblar va lugʻat'), T(`${F} topics`, `${F} ta mavzuda`), T('all topics', 'hamma mavzuda')],
+    [T('Idioms and linking phrases', 'Idiomalar va bogʻlovchilar'), T(`${pmFreePhr()} of each`, `${pmFreePhr()} tadan`), T('100 of each', '100 tadan')],
     [T('Mock parts practice', 'Mock qismlari mashqi'), '✅', '✅'],
     [T('Feedback on every practice answer', 'Har bir mashq javobiga feedback'), '–', T('10 a day', 'kuniga 10 ta')],
     [T('Full Speaking mock on your own, any time', 'Istalgan vaqtda mustaqil toʻliq Speaking mock'), '–', '✅'],
@@ -407,4 +409,4 @@ RV.month = async function () {
   };
 })();
 
-window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock = pmFbLock; window.pmPlanBlock = pmPlanBlock; window.pmLockHTML = pmLockHTML; window.pmFreeN = pmFreeN; window.pmIsPrem = pmIsPrem;
+window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock = pmFbLock; window.pmPlanBlock = pmPlanBlock; window.pmLockHTML = pmLockHTML; window.pmFreeN = pmFreeN; window.pmFreePhr = pmFreePhr; window.pmIsPrem = pmIsPrem;
