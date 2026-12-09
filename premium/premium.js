@@ -285,7 +285,7 @@ function pmGen(A, B) {
   const task = (s, m) => {
     if (s === 'speaking') { const L = Math.max(1, topics.length), t = topics[C.sp % L], p = ['p11', 'p2', 'p3'][(C.sp + Math.floor(C.sp / L)) % 3]; C.sp++; if (!t) return { s, t: 'Speaking: mock qismlari mashqi', m, go: 'practice' }; return { s, t: `Speaking: «${t.name}» — ${{ p11: 'Part 1.1 (3 savol)', p2: 'Part 2 (rasm, 3 savol)', p3: 'Part 3 (for / against)' }[p]}, keyin B2/C1 namuna bilan solishtiring`, m, go: 'topic', id: t.id + '|' + p } }
     if (s === 'reading') { const n = C.rd % 10 + 1, p = rdParts[C.rd % rdParts.length]; C.rd++; return { s, t: `Reading Test ${n} — Part ${p}, xatolaringizning izohini oʻqing`, m, go: 'rtest', id: `${n}|part|${p}` } }
-    if (s === 'grammar') { const g = gl[C.gr++ % gl.length]; return { s, t: `Grammar: ${g} — qoidani oʻrganing, 10 ta gap yozing va 3 tasini gapirib ayting`, m } }
+    if (s === 'grammar') { const g = gl[C.gr++ % gl.length], gid = window.grFind && grFind(g); return gid ? { s, t: `Grammar: ${g} — Grammatika boʻlimida dars: qoida, mashqlar, Speaking va Writingda qoʻllash`, m, go: 'gram', id: gid } : { s, t: `Grammar: ${g} — qoidani oʻrganing, 10 ta gap yozing va 3 tasini gapirib ayting`, m } }
     if (s === 'listening') { if (typeof LS === 'undefined') return { s, t: lis[C.li++ % lis.length][0], m }; const lp = lv <= 1 ? [1, 2, 3, 1, 2, 4] : lv === 2 ? [2, 3, 4, 5, 1, 6] : [4, 5, 6, 3, 5, 6], n = C.li % 30 + 1, p = lp[C.li % lp.length]; C.li++; return { s, t: `Listening Test ${n} — Part ${p}, xatolaringizni transkript bilan tekshiring`, m, go: 'ltest', id: `${n}|part|${p}` } }
     if (s === 'writing') return { s, t: PM_WR[C.wr++ % PM_WR.length][0], m };
     const t = topics[(C.vo++ * 3 + 1) % Math.max(1, topics.length)]; return t ? { s: 'vocabulary', t: `Lugʻat: «${t.name}» mavzusidagi 12 ta soʻz — kartochka va test (7/10 dan yuqori)`, m, go: 'topic', id: t.id + '|vocab' } : { s: 'vocabulary', t: 'Lugʻat: 15 ta yangi soʻz va misollar', m };
@@ -330,6 +330,8 @@ const pmDaysDone = g => (g.plan?.days || []).filter((x, i) => x.tasks.length && 
 const pmDateLbl = iso => { const d = new Date(iso + 'T00:00:00Z'); return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') };
 const pmStats = g => { let n = 0, d = 0; (g.plan?.days || []).forEach((x, i) => (x.tasks || []).forEach((_, j) => { n++; if (g.done?.[(i + 1) + ':' + j]) d++ })); return { n, d } };
 function pmTaskRow(g, day, i, x, ro) {
+  /* plans made before the Grammar section have no link: find the lesson from the task text */
+  if (x.s === 'grammar' && !x.go && window.grFind) { const gid = grFind(x.t); if (gid) x = Object.assign({}, x, { go: 'gram', id: gid }) }
   const ok = !!g.done?.[day + ':' + i], sk = PM_SK[x.s] || ['•', ''];
   return `<div class="pmtk ${ok ? 'ok' : ''}">${ro ? `<span class="cb" style="display:grid;place-items:center">${ok ? '✅' : '⬜'}</span>` : `<button class="cb" data-tk="${day}:${i}" aria-label="${T('Done', 'Bajarildi')}">${ok ? '✅' : ''}</button>`}<span style="font-size:20px">${sk[0]}</span><span class="tt">${esc(x.t)}</span><span class="tm">${x.m ? x.m + ' ' + T('min', 'daq') : ''}</span>${!ro && x.go ? `<button class="pri" data-pgo2="${esc(x.go)}" data-pid="${esc(x.id || '')}">${T('Open', 'Ochish')}</button>` : ''}</div>`;
 }
@@ -341,7 +343,7 @@ function pmBindTicks(root, g, redraw) {
     try { g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: d, p_i: i, p_on: on }) } catch (e) { alertBox(e.message) }
     if (on) { const day = g.plan.days[d - 1]; if (day && day.tasks.every((_, j) => g.done[d + ':' + j])) alertBox('🎉 ' + T("Today's plan is done. Great work!", 'Bugungi reja bajarildi. Barakalla!')) }
   });
-  root.querySelectorAll('[data-pgo2]').forEach(b => b.onclick = () => go(b.dataset.pgo2, b.dataset.pid || undefined));
+  root.querySelectorAll('[data-pgo2]').forEach(b => b.onclick = () => { try { sessionStorage.setItem('grFrom', b.dataset.pgo2 === 'gram' ? 'plan' : '') } catch (e) { } go(b.dataset.pgo2, b.dataset.pid || undefined) });
 }
 
 /* block shown at the top of "My plan" (Premium). Returns html + bind(). */
