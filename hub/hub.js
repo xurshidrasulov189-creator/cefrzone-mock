@@ -108,6 +108,7 @@
   function hubCards(o) {
     o = o || {};
     const prem = !!(window.pmIsPrem && window.pmIsPrem());
+    const PREP = window.SITE === 'prep';
     const C = [
       ['home', 'mock', IC.mic, 'var(--blue)', T('Speaking mock', 'Speaking mock'), T('30 mocks · real exam format', '30 ta mock · haqiqiy format')],
       ['reading', '', IC.book, '#2f6fd6', 'Reading', T('30 tests · parts and full mocks', '30 ta test · partlar va mock')],
@@ -118,7 +119,8 @@
     ];
     if (window.RV && RV.grammar) C.push(['grammar', '', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons · rule, exercises, use', '30 ta dars · qoida, mashq, qoʻllash')]);
     if (window.RV && RV.articles) C.push(['articles', '', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), T('150 articles · B1–C1', '150 ta maqola · B1–C1')]);
-    if (o.practice) C.push(['practice', '', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')]);
+    if (PREP) C.shift();
+    if (o.practice && !PREP) C.push(['practice', '', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')]);
     const card = ([g, id, ic, c, name, sub]) => `<button class="hubc" data-go="${g}"${id ? ` data-id="${id}"` : ''} style="--c:${c}"><span class="hi">${ic}</span><b>${esc(name)}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
     const banner = `<button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button>`;
     const title = o.title === undefined ? T('Sections', 'Boʻlimlar') : o.title;
@@ -140,7 +142,7 @@
   };
   function hubTabs(view) {
     let bar = document.getElementById('tabbar');
-    const on = !(window.isT && isT());
+    const on = window.SITE === 'prep' && !(window.isT && isT());
     document.body.classList.toggle('tabon', on);
     if (!on) { if (bar) bar.remove(); return; }
     if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu')); document.body.appendChild(bar); }
@@ -169,14 +171,14 @@
     const tests = it('reading', IC.book, '#2f6fd6', 'Reading', T('30 tests · 5 parts', '30 ta test · 5 part'))
       + it('listening', IC.head, '#14a39a', 'Listening', T('30 tests with audio', '30 ta test · audio bilan'))
       + it('writing', IC.pen, '#e0702e', 'Writing', T('30 tests · feedback', '30 ta test · feedback'))
-      + it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('30 mocks · real format', '30 ta mock · haqiqiy format'), 'mock')
+      + (window.SITE === 'prep' ? '' : it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('30 mocks · real format', '30 ta mock · haqiqiy format'), 'mock'))
       + `<button class="ddall" data-go="tests">${T('All sections', 'Barcha boʻlimlar')} →</button>`;
     const learn = it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers', 'Mavzular, namuna javoblar'))
       + it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari'))
       + (window.RV && RV.grammar ? it('grammar', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons', '30 ta dars')) : '')
       + (window.RV && RV.articles ? it('articles', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
       + it('podcasts', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1')
-      + (window.__czPractice !== false ? it('practice', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')) : '');
+      + (window.__czPractice !== false && window.SITE !== 'prep' ? it('practice', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')) : '');
     const ini = me ? esc(me.name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()) : '';
     const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your group code', 'Guruh kodi bilan'))
@@ -184,7 +186,7 @@
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language"><span class="${LANG() === 'uz' ? 'on' : ''}">UZ</span><span class="${LANG() === 'en' ? 'on' : ''}">EN</span></button></div>`
       + it('teacher', IC.teach, '#6f5f78', T('Teacher login', 'Oʻqituvchi kirishi'), '');
     const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
-    return `<button data-go="home" class="nt${g === 'mock' ? ' on' : ''}">Mock</button>`
+    return (window.SITE === 'prep' ? `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>` : `<button data-go="home" class="nt${g === 'mock' ? ' on' : ''}">Mock</button>`)
       + dd('tests', T('Tests', 'Testlar'), tests)
       + dd('learn', T('Learn', 'Oʻrganish'), learn)
       + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>`
