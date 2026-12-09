@@ -25,8 +25,7 @@
   };
 
   /* ---------- logo ---------- */
-  const bars = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="9" y="22" width="5.5" height="9" rx="1.6" fill="#3ddc97" opacity=".55"/><rect x="17.25" y="16" width="5.5" height="15" rx="1.6" fill="#3ddc97" opacity=".8"/><rect x="25.5" y="9" width="5.5" height="22" rx="1.6" fill="#3ddc97"/></g>`;
-  const icon = sz => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><rect width="40" height="40" rx="11" fill="#0f2a4a"/>${bars(0, 0, 1)}</svg>`;
+  const icon = sz => `<svg viewBox="0 0 120 120" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><rect width="120" height="120" rx="30" fill="#0f2a4a"/><path d="M22 92 H44 V70 H66 V48 H80" fill="none" stroke="#3ddc97" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="31" r="10.5" fill="#fff"/></svg>`;
   window.prepMark = function (sz, full) {
     if (!full) return icon(sz);
     return `<span class="pw" role="img" aria-label="CEFRprep by Xurshidbek Rasulov">${icon(sz)}<span class="pwt"><b style="font-size:${Math.round(sz * .58)}px">CEFR<i>prep</i></b><small>by Xurshidbek Rasulov</small></span></span>`;
