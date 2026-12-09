@@ -100,7 +100,8 @@
 
   /* ---------- landing page (not logged in) ---------- */
   function landing() {
-    const st = [['30', 'Reading'], ['30', 'Listening'], ['30', 'Writing'], ['30', T('Speaking topics', 'Speaking mavzu')]];
+    const nR = typeof RD !== 'undefined' && RD.n || 30, nL = typeof LS !== 'undefined' && LS.n || 30, nW = typeof WR !== 'undefined' && WR.tests && WR.tests.length || 50;
+    const st = [[nR, 'Reading'], [nL, 'Listening'], [nW, 'Writing'], ['30', T('Speaking topics', 'Speaking mavzu')]];
     /* the three things only CEFRprep does, each with a tiny picture of the screen */
     const mapArt = `<div class="lsa lsa-map">${[['P1', 88, '#12a36b'], ['P2', 72, '#f5b700'], ['P3', 34, '#e5484d'], ['P4', 61, '#f5b700'], ['P5', 80, '#12a36b']].map(([p, v, c]) => `<div><span>${p}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`).join('')}<small>${I('target')} ${T('Part 3 costs you ~8 points', 'Part 3 sizga ~8 ball yoʻqotmoqda')}</small></div>`;
     const bookArt = `<div class="lsa lsa-book"><span class="tg">Reading · Part 3</span><p>${T('Paragraph C: which heading fits?', 'C paragraf: qaysi sarlavha mos?')}</p><div><s>F</s>${I('arrow-right')}<b>D</b></div><small>${T('Comes back in 3 days', '3 kundan keyin qaytadi')}</small></div>`;
@@ -119,7 +120,7 @@
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && dd(p) > 0 && p.price > 0).sort((a, b) => dd(a) - dd(b));
     const plans = P.length ? P : [{ d: 15, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
     const free = [T('Level test, level map, mistake book, Today\'s 20 minutes', 'Daraja testi, daraja xaritasi, xato daftari, Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons, articles, BBC podcasts', 'Birinchi grammatika darslari, maqolalar, BBC podkastlar')];
-    const prem = [T('All 30 tests in every section', 'Har boʻlimda barcha 30 ta test'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('All Speaking topics, sample answers, idioms', 'Barcha Speaking mavzulari, namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Word cards, progress chart, AI tutor', 'Soʻz kartalari, progress grafigi, AI tutor')];
+    const prem = [T('All tests in every section', 'Har boʻlimda barcha testlar'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('All Speaking topics, sample answers, idioms', 'Barcha Speaking mavzulari, namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Word cards, progress chart, AI tutor', 'Soʻz kartalari, progress grafigi, AI tutor')];
     const li = (a, ok) => a.map(x => `<li>${I(ok ? 'circle-check' : 'check')}<span>${x}</span></li>`).join('');
     const one = plans.find(p => dd(p) === 30);
     const Q = [

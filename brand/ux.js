@@ -351,8 +351,9 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   async function bestTest(s, p) {
     try { await (s === 'r' ? rdState() : lsState()) } catch (e) { }
     const B = G(s === 'r' ? 'rdbest' : 'lsbest', {}), lk = n => { try { return s === 'r' ? rdLocked(n) : lsLocked(n) } catch (e) { return n > 3 } };
-    for (let n = 1; n <= 30; n++) if (!lk(n) && !B[`${n}:part:${p}`]) return n;
-    for (let n = 1; n <= 30; n++) if (!lk(n)) return n;
+    const N = (s === 'r' ? typeof RD !== 'undefined' && RD.n : typeof LS !== 'undefined' && LS.n) || 30;
+    for (let n = 1; n <= N; n++) if (!lk(n) && !B[`${n}:part:${p}`]) return n;
+    for (let n = 1; n <= N; n++) if (!lk(n)) return n;
     return 1;
   }
   async function practisePart(s, p, route) {
