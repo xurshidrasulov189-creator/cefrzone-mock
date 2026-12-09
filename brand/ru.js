@@ -1216,7 +1216,7 @@ window.RU = {
 "Feedback on every answer": "Разбор каждого ответа",
 "Speaking and Writing: score, mistakes and a better version.": "Speaking и Writing: балл, ошибки и улучшенный вариант.",
 "Every test is open": "Все тесты открыты",
-"30 Reading, 30 Listening, 30 Writing tests and a full Speaking mock.": "30 тестов Reading, 30 Listening, 30 Writing и полный Speaking mock.",
+"50 Reading, 50 Listening, 50 Writing tests and a full Speaking mock.": "50 тестов Reading, 50 Listening, 50 Writing и полный Speaking mock.",
 "Ask any grammar or exam question and get an answer in your language.": "Задайте любой вопрос по грамматике или экзамену и получите ответ на своём языке.",
 "Writing tests": "тестов Writing",
 "Listening tests": "тестов Listening",
