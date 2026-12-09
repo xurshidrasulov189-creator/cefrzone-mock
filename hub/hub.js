@@ -61,6 +61,7 @@
   const IC = {
     home: I('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/>'),
     tests: I('<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>'),
+    gram: I('<path d="M3 19 8 5l5 14M5 14h6"/><circle cx="17.5" cy="15.5" r="3"/><path d="M20.5 12.5V19"/>'),
     learn: I('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
     star: I('<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9Z"/>'),
     user: I('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
@@ -86,6 +87,7 @@
       ['learn', '', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
       ['podcasts', '', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), T('BBC episodes · B1–C1', 'BBC epizodlari · B1–C1')],
     ];
+    if (window.RV && RV.grammar) C.push(['grammar', '', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons · rule, exercises, use', '30 ta dars · qoida, mashq, qoʻllash')]);
     if (window.RV && RV.articles) C.push(['articles', '', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), T('150 articles · B1–C1', '150 ta maqola · B1–C1')]);
     if (o.practice) C.push(['practice', '', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')]);
     const card = ([g, id, ic, c, name, sub]) => `<button class="hubc" data-go="${g}"${id ? ` data-id="${id}"` : ''} style="--c:${c}"><span class="hi">${ic}</span><b>${esc(name)}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
@@ -103,7 +105,7 @@
     home: 'home', check: 'home', tests: 'tests',
     reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'tests', listening: 'tests', lpart: 'tests', ltest: 'tests',
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
-    podcasts: 'tests', pod: 'tests', articles: 'tests', article: 'tests',
+    podcasts: 'tests', pod: 'tests', articles: 'tests', article: 'tests', grammar: 'learn', gram: 'learn',
     learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', leaders: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
     premium: 'premium', account: 'account',
   };
