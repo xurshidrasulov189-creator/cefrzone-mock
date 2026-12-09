@@ -3,7 +3,7 @@
 <head>
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=4"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=5"><\/script><script src="brand/ru.js?v=2"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=5"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=5"><\/script><script src="brand/ru.js?v=2"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -352,10 +352,10 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="premium/premium.js?v=11"></script>
 <script src="writing/writing.js?v=4"></script>
 <script src="listening/listening.js?v=3"></script>
-<script src="articles/articles.js?v=2"></script>
+<script src="articles/articles.js?v=3"></script>
 <script src="podcasts/podcasts.js?v=2"></script>
 <script src="grammar/grammar.js?v=1"></script>
-<script src="hub/hub.js?v=5"></script>
+<script src="hub/hub.js?v=6"></script>
 <script src="brand/extra.js?v=2"></script>
 <script src="brand/ux.js?v=1"></script>
 <script>
@@ -828,7 +828,7 @@ const rec=a=>({id:a.id,sid:a.sid||undefined,fbtok:a.fbtok||undefined,student:a.s
 const CLOUD_DEF={url:'https://mllfxpawvuzvdiuwqqsj.supabase.co',key:'sb_publishable_xln7VN0HZNuTGXXGTGK_1A_fsNyhF-q'};
 const CLOUD=()=>{const c={...store.get('cloud',{})};const d=CLOUD_DEF.url.startsWith('__')?{url:'',key:''}:CLOUD_DEF;return{url:(c.url??d.url)||'',key:(c.key??d.key)||''}};
 const cloudOn=()=>{const c=CLOUD();return !!(c.url&&c.key)};
-async function rpc(fn,args){const c=CLOUD();const r=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:c.key},c.key.startsWith('eyJ')?{Authorization:'Bearer '+c.key}:{}),body:JSON.stringify(args)});const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}return t?JSON.parse(t):null}
+async function rpc(fn,args){const c=CLOUD();let r;try{r=await fetch(c.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:Object.assign({'Content-Type':'application/json',apikey:c.key},c.key.startsWith('eyJ')?{Authorization:'Bearer '+c.key}:{}),body:JSON.stringify(args)})}catch(e){const er=new Error(T('No internet connection. Check it and try again.','Internet aloqasi yoʻq. Tekshirib, qayta urinib koʻring.'));er.net=true;throw er}const t=await r.text();if(!r.ok){let m=t;try{m=JSON.parse(t).message||t}catch(e){}const er=new Error(m||('HTTP '+r.status));er.status=r.status;throw er}return t?JSON.parse(t):null}
 const tpw=()=>{try{return sessionStorage.getItem('mls_tp')||window.__tp||''}catch(e){return window.__tp||''}};
 function setTpw(v){try{v?sessionStorage.setItem('mls_tp',v):sessionStorage.removeItem('mls_tp')}catch(e){}window.__tp=v||''}
 const blob2b64=bl=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]||'');f.onerror=rej;f.readAsDataURL(bl)});

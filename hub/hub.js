@@ -128,7 +128,7 @@
   }
 
   RV.tests = async function () {
-    app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><h1 style="margin-bottom:4px">${T('Tests', 'Testlar')}</h1><p class="note" style="margin:0;font-size:16px;color:var(--mut)">${T('Pick a section and start.', 'Boʻlimni tanlang va boshlang.')}</p>${hubCards({ title: '', practice: window.__czPractice !== false })}</div>`;
+    app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><h1 style="margin-bottom:4px">${window.SITE === 'prep' ? T('All sections', 'Barcha boʻlimlar') : T('Tests', 'Testlar')}</h1><p class="note" style="margin:0;font-size:16px;color:var(--mut)">${T('Pick a section and start.', 'Boʻlimni tanlang va boshlang.')}</p>${hubCards({ title: '', practice: window.__czPractice !== false })}</div>`;
     const h = app.querySelector('.hub'); if (h) h.style.marginTop = '18px';
   };
 
