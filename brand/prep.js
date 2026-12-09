@@ -5,7 +5,7 @@
   const icon = sz => `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true" style="flex:none"><rect width="40" height="40" rx="11" fill="#0f2a4a"/>${bars(0, 0, 1)}</svg>`;
   window.prepMark = function (sz, full) {
     if (!full) return icon(sz);
-    return `<span class="pw" role="img" aria-label="CEFRprep">${icon(sz)}<b style="font-size:${Math.round(sz * .58)}px">CEFR<i>prep</i></b></span>`;
+    return `<span class="pw" role="img" aria-label="CEFRprep by Xurshidbek Rasulov">${icon(sz)}<span class="pwt"><b style="font-size:${Math.round(sz * .58)}px">CEFR<i>prep</i></b><small>by Xurshidbek Rasulov</small></span></span>`;
   };
   const art = `<svg viewBox="0 0 440 440" aria-hidden="true">
    <defs><linearGradient id="pg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#1fa873"/></linearGradient></defs>
