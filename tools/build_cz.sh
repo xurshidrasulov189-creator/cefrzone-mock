@@ -16,6 +16,7 @@ src,dst,url,key=sys.argv[1:5]
 s=open(src+'/index.html',encoding='utf8').read()
 a="window.SITE=window.SITE||'prep';"
 assert s.count(a)==1
+s=re.sub(r'<!--prep-head-->.*?<!--/prep-head-->\n?','',s,flags=re.S)
 s=s.replace(a,"window.SITE='cz';").replace('<title>CEFRprep</title>','<title>CEFR ZONE Speaking Mock</title>',1)
 if url and key:
     s,n=re.subn(r"const CLOUD_DEF=\{url:'[^']*',key:'[^']*'\};",f"const CLOUD_DEF={{url:'{url}',key:'{key}'}};",s);assert n==1
