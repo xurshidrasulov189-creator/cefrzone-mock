@@ -119,7 +119,7 @@
     ];
     if (window.RV && RV.grammar) C.push(['grammar', '', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons · rule, exercises, use', '30 ta dars · qoida, mashq, qoʻllash')]);
     if (window.RV && RV.articles) C.push(['articles', '', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), T('150 articles · B1–C1', '150 ta maqola · B1–C1')]);
-    if (PREP) C.shift();
+    if (PREP) C[0] = ['pmock', '', IC.mic, 'var(--blue)', T('Full Speaking mock', 'Toʻliq Speaking mock'), T('Real exam format · on your own', 'Haqiqiy format · mustaqil')];
     if (o.practice && !PREP) C.push(['practice', '', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')]);
     const card = ([g, id, ic, c, name, sub]) => `<button class="hubc" data-go="${g}"${id ? ` data-id="${id}"` : ''} style="--c:${c}"><span class="hi">${ic}</span><b>${esc(name)}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
     const banner = `<button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button>`;
@@ -171,7 +171,7 @@
     const tests = it('reading', IC.book, '#2f6fd6', 'Reading', T('30 tests · 5 parts', '30 ta test · 5 part'))
       + it('listening', IC.head, '#14a39a', 'Listening', T('30 tests with audio', '30 ta test · audio bilan'))
       + it('writing', IC.pen, '#e0702e', 'Writing', T('30 tests · feedback', '30 ta test · feedback'))
-      + (window.SITE === 'prep' ? '' : it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('30 mocks · real format', '30 ta mock · haqiqiy format'), 'mock'))
+      + (window.SITE === 'prep' ? it('pmock', IC.mic, 'var(--blue)', T('Full Speaking mock', 'Toʻliq Speaking mock'), T('Real exam format · on your own', 'Haqiqiy format · mustaqil')) : it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('30 mocks · real format', '30 ta mock · haqiqiy format'), 'mock'))
       + `<button class="ddall" data-go="tests">${T('All sections', 'Barcha boʻlimlar')} →</button>`;
     const learn = it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers', 'Mavzular, namuna javoblar'))
       + it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari'))
