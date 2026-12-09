@@ -161,7 +161,7 @@ async function pmOpenCounts() {
   const wr = (typeof WR !== 'undefined' && WR.tests ? WR.tests.length : 30) - (typeof WR_FREE_T !== 'undefined' ? WR_FREE_T : 3);
   const gr = (typeof GR !== 'undefined' && GR.L ? (GR.L.lessons || GR.L).length || 30 : 30) - (typeof GR_FREE !== 'undefined' ? GR_FREE.length : 9);
   const ar = 150 - 3 * (typeof AR_FREE !== 'undefined' ? AR_FREE : 5);
-  const ph = 200 - 2 * pmFreePhr();
+  const ph = 341 - 4 * pmFreePhr();
   return [
     [topics, 'mic', '🎙', T('Speaking topics', 'Speaking mavzusi')],
     [wr, 'pen-line', '✍️', T('Writing tests', 'Writing testi')],
@@ -169,7 +169,7 @@ async function pmOpenCounts() {
     [ls, 'headphones', '🎧', T('Listening tests', 'Listening testi')],
     [gr, 'ruler', '📐', T('grammar lessons', 'grammatika darsi')],
     [ar, 'newspaper', '📰', T('articles', 'maqola')],
-    [ph, 'message-circle', '💬', T('idioms and linking phrases', 'idioma va bogʻlovchi')],
+    [ph, 'message-circle', '💬', T('idioms, linkers, phrases and phrasal verbs', 'idioma, bogʻlovchi, ibora va frazali feʼl')],
   ].filter(x => x[0] > 0);
 }
 /* 20-second screen tour (stories style): real screenshots of Premium parts */
@@ -237,7 +237,7 @@ function pmCtx(view, el) {
   const id = el?.dataset?.id || '', B = window.__pmBankN || 0;
   const C = {
     speaking: ['mic', '🎙', T('Every Speaking topic', 'Hamma Speaking mavzulari'), T(`Premium opens all${B ? ' ' + B : ''} topics with B2/C1 sample answers, vocabulary and feedback on your answers.`, `Premium bilan${B ? ' ' + B + ' ta' : ''} mavzuning hammasi ochiladi: B2/C1 namuna javoblar, lugʻat va javoblaringizga feedback.`)],
-    phrases: ['message-circle', '💬', T('100 idioms and 100 linking phrases', '100 idioma va 100 bogʻlovchi'), T('With examples, word cards and quizzes. They lift your Speaking and Writing score.', 'Misollar, soʻz kartalari va testlar bilan. Speaking va Writing ballingizni oshiradi.')],
+    phrases: ['message-circle', '💬', T('100 idioms, 100 linkers, 81 phrases by part, 60 phrasal verbs', '100 idioma, 100 bogʻlovchi, 81 ta qismlar boʻyicha ibora, 60 frazali feʼl'), T('With examples, word cards and quizzes. They lift your Speaking and Writing score.', 'Misollar, soʻz kartalari va testlar bilan. Speaking va Writing ballingizni oshiradi.')],
     feedback: ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Send your answer and get a score, your mistakes and a better version. Up to 10 a day.', 'Javobingizni yuborasiz: ball, xatolar va yaxshilangan variantni olasiz. Kuniga 10 tagacha.')],
     reading: ['book-open', '📖', T('All 30 Reading tests', 'Hamma 30 ta Reading testi'), T('Every test with explanations for each answer and a PDF.', 'Har bir test, har bir javobga izoh va PDF bilan.')],
     listening: ['headphones', '🎧', T('All 30 Listening tests', 'Hamma 30 ta Listening testi'), T('Real exam audio flow, with transcripts and explanations.', 'Haqiqiy imtihon tartibidagi audio, transkript va izohlar bilan.')],
@@ -252,7 +252,7 @@ function pmCtx(view, el) {
   };
   let k = 'all';
   if (el && el.classList.contains('pfbgo')) k = 'feedback';
-  else if (id === 'linkers' || id === 'idioms') k = 'phrases';
+  else if (id === 'linkers' || id === 'idioms' || id === 'phrases' || id === 'phrasal') k = 'phrases';
   else k = ({ learn: 'speaking', topic: 'speaking', practice: 'speaking', vocab: 'phrases', reading: 'reading', rtest: 'reading', rpart: 'reading', rres: 'reading', listening: 'listening', ltest: 'listening', lpart: 'listening', lres: 'listening', writing: 'writing', wtask: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', grammar: 'grammar', gram: 'grammar', articles: 'articles', article: 'articles', podcasts: 'podcasts', pod: 'podcasts', plan: 'plan', month: 'plan', goal: 'plan', cards: 'plan', pmock: 'mock', tutor: 'tutor' })[view] || 'all';
   return C[k];
 }
