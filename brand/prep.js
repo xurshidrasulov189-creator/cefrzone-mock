@@ -149,6 +149,7 @@
   }
 
   const dateLbl = () => { const d = new Date(Date.now() + 5 * 36e5), wd = d.getUTCDay(), m = d.getUTCMonth(), n = d.getUTCDate();
+    if (LANG() === 'ru') return ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][wd] + ', ' + n + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][m];
     if (LANG() !== 'uz') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
   /* ---------- dashboard (logged in) ---------- */
@@ -156,7 +157,7 @@
     const first = esc(me.name.trim().split(/\s+/)[0]);
     const s = streak(), L = lastResult(), wk = (DAY() + 3) % 7; // 0 = Monday (day 0 was a Thursday)
     const dots = [...Array(7)].map((_, i) => { const d = DAY() - wk + i, S = sget('pdays', []); return `<i class="${S.includes(d) ? 'on' : ''}${d === DAY() ? ' td' : ''}"></i>` }).join('');
-    const WD = LANG() !== 'uz' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+    const WD = LANG() === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : LANG() !== 'uz' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
     const lastT = L ? (L.c != null ? `<div class="pdv">${L.c}<small>/${L.tot}</small></div><div class="pbar2"><i style="width:${L.tot ? Math.round(L.c / L.tot * 100) : 0}%"></i></div><p class="note">${L.s} · ${L.m === 'part' ? 'Part ' + (L.p || '') : 'Test ' + esc(String(L.t))} · ${ago(L.at)}</p>`
       : `<div class="pdv">${L.lv ? esc(L.lv) : L.sc != null ? esc(String(L.sc)) : '✓'}</div><p class="note">${L.s} · Test ${esc(String(L.t))} · ${ago(L.at)}</p>`) : `<p class="note" style="margin:6px 0 10px">${T('No results yet. Take your first test!', 'Hali natija yoʻq. Birinchi testni ishlang!')}</p>`;
     const rot = ['reading', 'listening', 'writing'][DAY() % 3];
