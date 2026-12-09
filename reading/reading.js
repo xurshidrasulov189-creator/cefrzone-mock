@@ -479,27 +479,40 @@ function rdShrink(file) {
 
 /* ---------- sign up with a phone number (shown on the account page) ---------- */
 function rdLogin() {
+  /* step 1: phone + PIN. A new number gets one more field (the name) only when the server says the number is new. */
+  const prep = window.SITE === 'prep';
   app.innerHTML = `<form class="card" id="phF" style="max-width:460px;margin:4vh auto 0"><h1 style="font-size:30px">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</h1>
-  <p class="note" style="margin-top:0">${T('Use your phone number. The first time, choose a 4-digit PIN and remember it.', 'Telefon raqamingiz bilan kiring. Birinchi marta 4 xonali PIN oʻylab toping va eslab qoling.')}</p>
+  <p class="note" style="margin-top:0" id="ph_lead">${T('Your phone number and a 4-digit PIN. New here? Just choose a PIN and remember it.', 'Telefon raqamingiz va 4 xonali PIN. Yangimisiz? PIN oʻylab toping va eslab qoling.')}</p>
   <label for="ph_n">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="font-size:16px;padding:10px 12px">+998</span><input id="ph_n" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national"></div>
-  <label for="ph_name">${T('Full name (first time only)', 'Ism-familiya (faqat birinchi marta)')}</label><input id="ph_name" maxlength="80" value="${esc(store.get('lastName', ''))}" autocomplete="name">
   <label for="ph_pin">PIN (${T('4 digits', '4 ta raqam')})</label><input id="ph_pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
-  <p class="note" id="ph_err" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit">${T('Continue', 'Davom etish')}</button>
+  <div id="ph_nw" ${prep ? 'hidden' : ''}><label for="ph_name">${prep ? T('Your first name and surname', 'Ism-familiyangiz') : T('Full name (first time only)', 'Ism-familiya (faqat birinchi marta)')}</label><input id="ph_name" maxlength="80" value="${esc(store.get('lastName', ''))}" autocomplete="name"></div>
+  <p class="note" id="ph_err" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit" id="ph_go">${T('Continue', 'Davom etish')}</button>
   <p class="note" style="text-align:center;margin:14px 0 0">${T('Studying at a learning centre with a group code?', 'Oʻquv markazida guruh kodi bilan oʻqiysizmi?')} <a href="#" id="toGrp">${T('Log in with the group code', 'Guruh kodi bilan kirish')}</a></p></form>`;
   $('#toGrp').onclick = e => { e.preventDefault(); store.set('loginMode', 'group'); accountView() };
+  let isNew = false;
   $('#phF').onsubmit = async e => {
     e.preventDefault(); const er = $('#ph_err'), ph = $('#ph_n').value.replace(/\D/g, '').replace(/^998(?=\d{9}$)/, ''), name = $('#ph_name').value.trim().replace(/\s+/g, ' '), pin = $('#ph_pin').value.trim();
     if (!/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
     if (!/^\d{4,8}$/.test(pin)) return er.textContent = T('The PIN must be 4 digits.', 'PIN 4 ta raqam boʻlishi kerak.');
+    if (prep && isNew && name.split(' ').length < 2) return er.textContent = T('Write your first name and surname.', 'Ism va familiyangizni yozing.');
     if (!cloudOn()) return er.textContent = T('Online store is not connected.', 'Onlayn baza ulanmagan.');
+    const btn = $('#ph_go'); btn.disabled = true; er.textContent = '';
     try {
-      const r = await rpc('student_signup', { p_phone: ph, p_name: name, p_pin: pin });
+      const r = await rpc('student_signup', { p_phone: ph, p_name: prep && !isNew ? '' : name, p_pin: pin });
       setMe({ sid: r.sid, pin, name: r.name, group: r.group, phone: r.phone }); store.set('lastName', r.name); RD.me = null; navUpdate();
       const next = store.get('afterLogin', null); try { localStorage.removeItem('mls_afterLogin') } catch (x) { }
+      if (r.new && window.prepCelebrate) prepCelebrate(1, T('Account created. Remember your PIN.', 'Akkaunt yaratildi. PIN ni eslab qoling.'));
       if (next) return go(next);
+      if (prep) return go('home');
       await accountView();
       if (r.new) { const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'margin:0 auto 16px;max-width:820px;border:2px solid var(--acc);background:#fdffe0'; c.innerHTML = '<b>🎉 ' + T('Account created.', 'Akkaunt yaratildi.') + '</b> ' + T('Remember your PIN: you log in with your phone number and PIN.', 'PIN ni eslab qoling: telefon raqam va PIN bilan kirasiz.'); app.prepend(c) }
     } catch (x) {
+      btn.disabled = false;
+      if (prep && /bad name/i.test(x.message) && !isNew) {
+        isNew = true; const w = $('#ph_nw'); w.hidden = false;
+        $('#ph_lead').innerHTML = '<b>' + T('This number is new.', 'Bu raqam yangi.') + '</b> ' + T('Write your name once and we will create your account with this PIN.', 'Ismingizni bir marta yozing, shu PIN bilan akkaunt yaratamiz.');
+        btn.textContent = T('Create my account', 'Akkaunt yaratish'); $('#ph_name').focus(); return;
+      }
       er.textContent = /wrong pin/i.test(x.message) ? T('Wrong PIN for this number.', 'Bu raqam uchun PIN notoʻgʻri.') : /bad name/i.test(x.message) ? T('Write your first name and surname.', 'Ism va familiyangizni yozing.') : /bad phone/i.test(x.message) ? T('Check the phone number.', 'Telefon raqamni tekshiring.') : /function|schema/i.test(x.message) ? T('Sign-up is not set up yet.', 'Roʻyxatdan oʻtish hali sozlanmagan.') : x.message;
     }
   };

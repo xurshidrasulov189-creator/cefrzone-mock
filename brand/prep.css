@@ -255,3 +255,26 @@ body.plnd .hub{margin-top:clamp(40px,6vw,80px)}body.plnd .hub .hh{justify-conten
 @media(max-width:860px){html .hubg>.hubc:nth-child(even):last-child{grid-column:1/-1}}
 html .arc .ic,html .grc .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--blue-d);font-size:22px;margin:0 auto 6px}
 html .arc.dn .ic,html .grc.dn .ic{background:var(--mint-s);color:var(--mint-d)}
+
+/* ===== 2026-12-09 "easy to follow": landing signatures, dashboard, header Premium pill ===== */
+html .ph .lsub{color:#a9bcd1;font-size:14.5px;margin:14px 0 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap}html .ph .lsub a{color:#9fe9c6;font-weight:700}html .ph .lsub svg{width:16px;height:16px}
+.lsig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lsig .card{display:flex;flex-direction:column;gap:8px;padding:20px}.lsig b{font-size:19px}.lsig .card>span{color:var(--mut);font-size:15px;line-height:1.5}
+.lsa{border-radius:16px;background:var(--card2);border:1px solid var(--line);padding:14px;margin-bottom:6px;min-height:150px;font-size:13px}
+.lsa-map>div{display:grid;grid-template-columns:24px 1fr 36px;gap:8px;align-items:center;margin:4px 0}.lsa-map span{font-weight:800;color:var(--mut)}.lsa-map i{height:9px;border-radius:99px;background:color-mix(in srgb,var(--mut) 16%,transparent);overflow:hidden}.lsa-map i b{display:block;height:100%;border-radius:99px}.lsa-map em{font-style:normal;font-weight:700;text-align:right}
+.lsa small{display:flex;gap:6px;align-items:center;margin-top:8px;color:#c0392b;font-weight:700}html[data-pt=dark] .lsa small{color:#ff8d8d}
+.lsa-book .tg{display:inline-block;padding:2px 9px;border-radius:99px;background:#2f6fd6;color:#fff;font-weight:800;font-size:11.5px}.lsa-book p{margin:10px 0;font-weight:700;font-size:15px;color:var(--ink)}.lsa-book div{display:flex;gap:8px;align-items:center;font-size:16px}.lsa-book s{color:var(--red)}.lsa-book div b{color:var(--ok)}.lsa-book small{color:var(--mut)}
+.lsa-day div{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:0 0 6px;font-weight:600;color:var(--ink)}.lsa-day i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:800;font-size:12px}.lsa-day .ok i{background:var(--acc);color:var(--acc-ink)}.lsa-day i svg{width:14px;height:14px}
+.lchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}.lchips span{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}.lchips svg{width:15px;height:15px;color:var(--mint-d)}
+@media(max-width:860px){.lsig{grid-template-columns:1fr}.lsa{min-height:0}}
+.pdonb{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 18px;margin:16px 0 0;font-weight:500}.pdonb>span:nth-child(2){flex:1}.pdonb b{display:block;font-size:16px}.pdonb small{display:block}
+.pdonb .pdi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c)}
+#pdToday{margin-top:16px}
+.pmpill{display:none}
+@media(max-width:860px){body.tabon .pmpill{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 10px;border-radius:99px;border:1px solid #e8d36a;background:#fff8d6;color:#6b5500;font-size:13px;font-weight:800;flex:none}html[data-pt=dark] body.tabon .pmpill{background:#3a3210;border-color:#6b5a14;color:#ffe27a}.pmpill svg{width:15px;height:15px}}
+.shi .xb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
+html .pdg{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){html .pdg{grid-template-columns:1fr 1fr}html .pdg .pdt:last-child{grid-column:auto}}
+@media(max-width:440px){body.tabon .pmpill{padding:4px 8px}body.tabon .pmpill span{display:none}}
+#pdToday[hidden]{display:none!important}
+.lhow b{padding-right:40px}

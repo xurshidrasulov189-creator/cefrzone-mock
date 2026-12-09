@@ -493,6 +493,10 @@ html[data-pt=dark] .xtool{background:#13233a}
      6. Entry points on the landing page and the dashboard
      ===================================================================== */
   const TOOLS = () => [
+    ['today', 'zap', '#16a06a', T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), T('Mistakes, weak part, words: one button', 'Xatolar, zaif part, soʻzlar: bitta tugma')],
+    ['map', 'map', '#e5484d', T('Level map', 'Daraja xaritasi'), T('Where you lose the most points', 'Eng koʻp ball qayerda ketayotgani')],
+    ['mistakes', 'notebook-pen', '#d97706', T('Mistake book', 'Xato daftari'), T('Your mistakes come back until you fix them', 'Xatolar tuzatilguncha qaytib keladi')],
+    ['level', 'flag', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 minutes · estimated 0–75 score', '20 daqiqa · taxminiy 0–75 ball')],
     ['predict', 'trending-up', '#0f8a5f', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your results', 'Natijalaringizdan taxminiy imtihon bali')],
     ['shadow', 'audio-lines', '#14a39a', T('Shadowing and dictation', 'Shadowing va diktant'), T('Repeat or write model answers sentence by sentence', 'Namuna javoblarni gapma-gap takrorlang yoki yozing')],
     ['tutor', 'bot', '#7c3aed', T('AI tutor', 'AI tutor'), T('Ask anything about English and the exam', 'Ingliz tili va imtihon haqida istalgan savol'), 1],
@@ -510,8 +514,8 @@ html[data-pt=dark] .xtool{background:#13233a}
         <div class="qbox"><span class="xtag">${I('audio-lines')} Part 1</span><p class="xq">"Tell me about your hometown. What do you like most about living there?"</p><p class="note" style="margin:0">${I('timer')} 15 ${T('seconds', 'soniya')} · ${I('shield-check')} ${T('no sign-up', 'roʻyxatdan oʻtmasdan')}</p></div></div></section>`);
     }
     if (where === 'dashboard') {
-      const g = app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
-      g.insertAdjacentHTML('afterend', `<section class="hub" id="xTools"><div class="hh"><div><h2>${T('Tools', 'Vositalar')}</h2><p>${T('New: prediction, shadowing, tutor and a report for parents.', 'Yangi: prognoz, shadowing, tutor va ota-onalar uchun hisobot.')}</p></div></div><div class="xtl">${TOOLS().filter(t => t[0] !== 'demo').map(toolBtn).join('')}</div></section>`);
+      const g = app.querySelector('#pdEnd') || app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
+      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub" id="xTools"><div class="hh"><div><h2>${T('Tools', 'Vositalar')}</h2><p>${T('Prediction, shadowing, AI tutor, a report for parents and more.', 'Prognoz, shadowing, AI tutor, ota-onalar uchun hisobot va boshqalar.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['demo', 'today', 'map', 'mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
     }
   };
 })();

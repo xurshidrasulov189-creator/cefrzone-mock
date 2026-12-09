@@ -286,7 +286,7 @@ window.pmSheet = pmSheet;
     const v = window.__curView ? __curView() : '';
     last = { go: g.dataset.go, view: v, t: Date.now(), el: g };
     if (!['premium', 'rprem'].includes(g.dataset.go) || SKIP.includes(v)) return;
-    if (g.closest('nav,header,.tabbar,#tabbar,.hubp,.npm,.pprem,.pmsh,[data-pmall]')) return;
+    if (g.closest('nav,header,.tabbar,#tabbar,#psheet,.hubp,.npm,.pprem,.pmsh,[data-pmall]')) return;
     if (g.dataset.go === 'rprem' && g.classList.contains('big')) return; /* the big "Get Premium" buttons on lock pages go straight to payment */
     e.preventDefault(); e.stopImmediatePropagation(); last = null;
     pmSheet(pmCtx(v, g)); pmState().catch(() => { });
