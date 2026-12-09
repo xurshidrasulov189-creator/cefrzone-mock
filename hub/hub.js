@@ -50,11 +50,40 @@
  .tabbar button.pm .ic{color:#9a8f00}.tabbar button.pm.on .ic{background:var(--acc);color:var(--plum)}
  body.tabon:not(.inexam) main{padding-bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
  body.tabon:not(.inexam) footer{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
- body.tabon #hdrNav button[data-go]:not([data-go=teacher]){display:none}
  body.tabon #hdrNav{order:0;width:auto;margin:0;flex:none}
- body.tabon header{flex-wrap:nowrap;gap:6px}body.tabon .brand{flex:0 1 auto;overflow:hidden}body.tabon .hdrsub{display:none}body.tabon #hdrNav button[data-go=teacher]{display:none}body.tabon .fsb{display:none}body.tabon #hdrNav .lang{margin-left:2px}
+ body.tabon header{flex-wrap:nowrap;gap:6px}body.tabon .brand{flex:0 1 auto;overflow:hidden}body.tabon .hdrsub{display:none}body.tabon .fsb{display:none}body.tabon #hdrNav .lang{margin-left:2px}
 }
-@media(prefers-reduced-motion:reduce){.hubc,.hubp,.tabbar .ic{transition:none}}`;
+@media(prefers-reduced-motion:reduce){.hubc,.hubp,.tabbar .ic{transition:none}}
+/* grouped top nav */
+#hdrNav .nt{display:inline-flex;align-items:center;gap:6px}
+#hdrNav .npm svg{width:17px;height:17px;color:#a29600}#hdrNav .npm.on svg{color:var(--plum)}
+.dd{position:relative}
+.dd .ddb{background:none;border:0;color:var(--mut);padding:10px 12px;gap:4px}.dd .ddb:hover,.dd.open .ddb{color:var(--ink)}.dd .ddb.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.dd .chev{transition:transform .18s}.dd.open .chev{transform:rotate(180deg)}
+.ddm{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-6px);min-width:300px;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px -20px rgba(46,8,54,.45);padding:8px;display:grid;gap:2px;opacity:0;visibility:hidden;transition:opacity .16s,transform .16s,visibility .16s;z-index:30}
+.ddm::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
+.dd.open .ddm{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(hover:hover) and (min-width:861px){.dd:hover .ddm{opacity:1;visibility:visible;transform:translate(-50%,0)}.dd:hover .chev{transform:rotate(180deg)}.dd:hover .ddb{color:var(--ink)}}
+.ddi{display:flex;align-items:center;gap:12px;width:100%;justify-content:flex-start;text-align:left;border:0;background:none;border-radius:14px;padding:8px 10px;min-height:0;font-weight:400}
+.ddi:hover,.ddi:focus-visible{background:var(--soft)}.ddi.on{background:var(--soft)}
+.ddi .dic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}.ddi .dic svg{width:21px;height:21px}
+.ddi b{display:block;font-size:15px;color:var(--ink);line-height:1.2}.ddi small{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-top:1px}
+.ddm .ddall{margin-top:4px;border:0;background:var(--plum);color:var(--acc);border-radius:12px;min-height:40px;font-size:14px}
+.ddp .ddm{left:auto;right:0;transform:translateY(-6px)}.ddp.open .ddm{transform:none}
+@media(hover:hover) and (min-width:861px){.ddp:hover .ddm{transform:none}}
+.ddh{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;margin-bottom:4px;border-bottom:1px solid var(--line)}.ddh b{display:block;font-size:16px}.ddh small{color:var(--mut);font-size:13px}
+.av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--plum);color:var(--acc);font-weight:800;font-size:15px}.av svg{width:20px;height:20px}
+.av.sm{width:30px;height:30px;font-size:12px}.av.sm svg{width:16px;height:16px}
+.dd .pbtn{gap:8px;padding:5px 10px 5px 5px;border:1px solid var(--line);border-radius:99px;background:var(--soft);color:var(--ink);min-height:40px;margin-left:6px}.dd .pbtn.on{box-shadow:none;border-color:var(--plum)}
+.ddl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:4px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.ddl>span{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600;font-size:15px}.ddl>span svg{width:22px;height:22px;margin:0 8px;color:var(--mut)}
+.ddl .lang{margin:0}
+@media(max-width:1100px) and (min-width:861px){.dd .pbtn .pn{display:none}}
+@media(max-width:860px){
+ body.tabon #hdrNav>*:not(.ddp){display:none!important}
+ body.tabon #hdrNav .pbtn .pn{display:none}body.tabon #hdrNav .pbtn{padding:4px 8px 4px 4px}
+ .ddp .ddm{position:fixed;top:calc(60px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));right:12px;left:12px;min-width:0}
+}
+@media(prefers-reduced-motion:reduce){.ddm,.dd .chev{transition:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const I = p => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -119,5 +148,57 @@
     const t = [['home', IC.home, T('Home', 'Bosh')], ['tests', IC.tests, T('Tests', 'Testlar')], ['learn', IC.learn, T('Practice', 'Mashq')], ['premium', IC.star, 'Premium'], ['account', IC.user, me ? esc(me.name.split(' ')[0]) : T('Profile', 'Profil')]];
     bar.innerHTML = t.map(([k, ic, l]) => `<button data-go="${k}" class="${k === cur ? 'on' : ''}${k === 'premium' ? ' pm' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${ic}</span><span>${l}</span></button>`).join('');
   }
+
+  /* ---------- grouped top nav for students: Mock · Testlar ▾ · O'rganish ▾ · Premium · Reyting · profile ▾ ---------- */
+  IC.cal = I('<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>');
+  IC.trophy = I('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M17 5h3v2a4 4 0 0 1-3.5 4M7 5H4v2a4 4 0 0 0 3.5 4"/>');
+  IC.teach = I('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 9h6"/>');
+  IC.globe = I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>');
+  const NG = {
+    home: 'mock', check: 'mock', start: 'mock', premium: 'premium', leaders: 'leaders', account: 'me',
+    tests: 'tests', reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'tests', listening: 'tests', lpart: 'tests', ltest: 'tests',
+    writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
+    learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
+    grammar: 'learn', gram: 'learn', articles: 'learn', article: 'learn', podcasts: 'learn', pod: 'learn',
+  };
+  const NV = { reading: 'reading', rpart: 'reading', rtest: 'reading', rprem: 'reading', listening: 'listening', lpart: 'listening', ltest: 'listening', writing: 'writing', wtask: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', topic: 'learn', vocab: 'learn', cards: 'plan', goal: 'plan', month: 'plan', gram: 'grammar', article: 'articles', pod: 'podcasts' };
+  function hubNav(view) {
+    const g = NG[view] || '', cv = NV[view] || view, me = window.ME && ME();
+    const it = (go, ic, c, name, sub, id) => `<button class="ddi${cv === go && !id ? ' on' : ''}" data-go="${go}"${id ? ` data-id="${id}"` : ''} role="menuitem"><span class="dic" style="--c:${c}">${ic}</span><span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
+    const dd = (key, label, items, cls) => `<div class="dd${cls ? ' ' + cls : ''}"><button type="button" class="ddb${g === key ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${label}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${items}</div></div>`;
+    const tests = it('reading', IC.book, '#2f6fd6', 'Reading', T('30 tests · 5 parts', '30 ta test · 5 part'))
+      + it('listening', IC.head, '#14a39a', 'Listening', T('30 tests with audio', '30 ta test · audio bilan'))
+      + it('writing', IC.pen, '#e0702e', 'Writing', T('30 tests · feedback', '30 ta test · feedback'))
+      + it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('30 mocks · real format', '30 ta mock · haqiqiy format'), 'mock')
+      + `<button class="ddall" data-go="tests">${T('All sections', 'Barcha boʻlimlar')} →</button>`;
+    const learn = it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers', 'Mavzular, namuna javoblar'))
+      + it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari'))
+      + (window.RV && RV.grammar ? it('grammar', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons', '30 ta dars')) : '')
+      + (window.RV && RV.articles ? it('articles', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
+      + it('podcasts', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1')
+      + (window.__czPractice !== false ? it('practice', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')) : '');
+    const ini = me ? esc(me.name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()) : '';
+    const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
+      + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your group code', 'Guruh kodi bilan'))
+      + it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'))
+      + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language"><span class="${LANG() === 'uz' ? 'on' : ''}">UZ</span><span class="${LANG() === 'en' ? 'on' : ''}">EN</span></button></div>`
+      + it('teacher', IC.teach, '#6f5f78', T('Teacher login', 'Oʻqituvchi kirishi'), '');
+    const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
+    return `<button data-go="home" class="nt${g === 'mock' ? ' on' : ''}">Mock</button>`
+      + dd('tests', T('Tests', 'Testlar'), tests)
+      + dd('learn', T('Learn', 'Oʻrganish'), learn)
+      + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>`
+      + `<button data-go="leaders" class="nt${g === 'leaders' ? ' on' : ''}">${T('Top', 'Reyting')}</button>`
+      + `<div class="dd ddp"><button type="button" class="ddb pbtn${g === 'me' ? ' on' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="${T('Profile', 'Profil')}">${pbtn}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${prof}</div></div>`;
+  }
+  /* open/close dropdowns: click to toggle, hover on desktop, Esc / outside click closes */
+  const ddClose = ex => document.querySelectorAll('#hdrNav .dd.open').forEach(d => { if (d !== ex) { d.classList.remove('open'); d.querySelector('.ddb').setAttribute('aria-expanded', 'false') } });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#hdrNav .ddb');
+    if (b) { const d = b.parentElement, o = !d.classList.contains('open'); ddClose(d); d.classList.toggle('open', o); b.setAttribute('aria-expanded', o); return }
+    if (!e.target.closest('#hdrNav .ddm .ddl')) ddClose();
+  }, true);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') ddClose() });
+  window.hubNav = hubNav;
   window.hubCards = hubCards; window.hubTabs = hubTabs;
 })();
