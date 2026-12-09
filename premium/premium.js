@@ -94,7 +94,7 @@ RV.premium = async function () {
     [T('Full Speaking mock on your own, any time', 'Istalgan vaqtda mustaqil toʻliq Speaking mock'), '–', '✅'],
     [T('Reading tests', 'Reading testlari'), T('3 tests', '3 ta test'), T('all tests + explanations + PDF', 'hammasi + izohlar + PDF')],
     [T('Listening tests (real exam audio flow)', 'Listening testlari (haqiqiy imtihon audiosi tartibida)'), T('3 tests', '3 ta test'), T('all 30 tests + transcripts + explanations + PDF', 'hamma 30 ta test + transkript + izohlar + PDF')],
-    [T('Writing tests (Task 1.1, 1.2, Part 2, full mocks)', 'Writing testlari (Task 1.1, 1.2, Part 2, toʻliq mock)'), T('all 30 tests', 'hamma 30 ta test'), T('all 30 tests', 'hamma 30 ta test')],
+    [T('Writing tests (Task 1.1, 1.2, Part 2, full mocks)', 'Writing testlari (Task 1.1, 1.2, Part 2, toʻliq mock)'), T('Tests 1–3', '1–3-testlar'), T('all 30 tests', 'hamma 30 ta test')],
     [T('Feedback on your Writing (marks, mistakes, better version)', 'Writing yozuvlaringizga feedback (ball, xatolar, yaxshilangan variant)'), T(`${typeof wrFreeN === 'function' ? wrFreeN() : 3} texts`, `${typeof wrFreeN === 'function' ? wrFreeN() : 3} ta matn`), T('every day', 'har kuni')],
     [T('Writing templates and useful phrases', 'Writing shablonlari va foydali iboralar'), T('structure + Task 1.1', 'tuzilish + Task 1.1'), T('all tasks + model answers', 'hammasi + namuna javoblar')],
     [T('Template exercises and "build your answer"', 'Shablon mashqlari va «javob qurish»'), T('2 exercises', '2 ta mashq'), T('all exercises', 'hamma mashqlar')],
