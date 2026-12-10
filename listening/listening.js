@@ -3,7 +3,7 @@
    Loaded after reading/reading.js (uses its CSS, RD and rdState for the Premium flag) and before the main script;
    uses the main script's helpers (exported to window) at call time: app, $, T, esc, rpc, ME, setMe, store, go, alertBox,
    skel, anim, cloudOn, isT, tpw, cefr, LANG. */
-const LS = { n: 50, cache: {}, me: null, E: null, timer: 0, au: null };
+const LS = { n: 70, cache: {}, me: null, E: null, timer: 0, au: null };
 const LS_P = {
   1: { en: 'Short replies', uz: 'Qisqa javoblar', d: ['Choose the best reply', 'Eng mos javobni tanlang'], lv: 'A2–B1', ic: '💬' },
   2: { en: 'Note completion', uz: 'Eslatmani toʻldirish', d: ['A talk: write a word or number', 'Nutq: soʻz yoki son yozing'], lv: 'B1', ic: '📝' },
