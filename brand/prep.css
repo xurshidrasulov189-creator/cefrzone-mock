@@ -252,7 +252,7 @@ html[data-pt=dark] .pw svg rect:first-child{fill:#1b3a60}
 @media(prefers-reduced-motion:reduce){section.ph .art *,.rvh,.ptoast,#psheet .shp,#psheet .shb,.pdh .eyb i,section.ph .eyb i{animation:none!important;transition:none!important}.rvh{opacity:1;transform:none}}
 body.plnd .hub{margin-top:clamp(40px,6vw,80px)}body.plnd .hub .hh{justify-content:center;text-align:center}body.plnd .hub .hh h2{font-size:clamp(26px,3.2vw,38px)}body.plnd .hub .hh p{font-size:17px;margin-top:8px}
 @media(max-width:860px){.lf .card,.lhow li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:start}.lf .fi,.lhow .fi{grid-row:1/3;width:44px;height:44px;margin:0}.lf b,.lhow b{font-size:16.5px}.lhow .hn{font-size:34px;top:12px;right:14px}.lf span:not(.fi),.lhow span:not(.fi):not(.hn){font-size:14.5px}}
-@media(max-width:860px){html .hubg>.hubc:nth-child(even):last-child{grid-column:1/-1}}
+@media(max-width:860px){html .hubg:not(.hg3):not(.hg4)>.hubc:nth-child(even):last-child{grid-column:1/-1}}
 html .arc .ic,html .grc .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--blue-d);font-size:22px;margin:0 auto 6px}
 html .arc.dn .ic,html .grc.dn .ic{background:var(--mint-s);color:var(--mint-d)}
 
@@ -278,3 +278,4 @@ html .pdg{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:440px){body.tabon .pmpill{padding:4px 8px}body.tabon .pmpill span{display:none}}
 #pdToday[hidden]{display:none!important}
 .lhow b{padding-right:40px}
+#psheet .shl>.shi:last-child:nth-child(odd){grid-column:1/-1}

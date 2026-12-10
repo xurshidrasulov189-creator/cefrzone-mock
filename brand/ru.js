@@ -1,6 +1,17 @@
 /* Russian interface text for CEFRprep: English text (the first argument of T()) → Russian.
    Anything missing here is shown in English. Generated 2026-12-09; add new lines as new text appears. */
 window.RU = {
+"Me": "Я",
+"Everything on CEFRprep, in four groups.": "Всё на CEFRprep — в четырёх группах.",
+"The four parts of the exam: tests, parts and full mocks": "Четыре части экзамена: тесты, части и полные моки",
+"Grammar, articles and podcasts for everyday practice": "Грамматика, статьи и подкасты для ежедневной практики",
+"Level test, mistake book, prediction, AI tutor and more": "Тест уровня, тетрадь ошибок, прогноз, AI-тьютор и другое",
+"My plan and progress": "План и результаты",
+"Your study plan, the leaderboard and Premium": "Ваш учебный план, рейтинг и Premium",
+"50 tests · 5 parts and full tests": "50 тестов · 5 частей и полные тесты",
+"All parts in a row · 15 min": "Все части подряд · 15 мин",
+"All tests, full mocks, plan": "Все тесты, моки, план",
+"With your phone number": "По номеру телефона",
 "Level test": "Тест уровня",
 "Level map": "Карта уровня",
 "Mistake book": "Тетрадь ошибок",

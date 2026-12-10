@@ -176,7 +176,7 @@
       <div><span class="eyb"><i></i>${dateLbl()}</span>
       <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>
       <p class="lead">${lead}</p></div>
-      <div class="cta">${main}<button class="big ghost" data-go="tests">${I('layout-grid')}${T('All tests', 'Barcha testlar')}</button></div>
+      <div class="cta">${main}<button class="big ghost" data-go="tests">${I('layout-grid')}${T('Sections', 'Boʻlimlar')}</button></div>
      </div></section>
      <div class="pdg">
       <div class="card pdt" id="pdLvl"><div class="pdl">${I('graduation-cap')}${T('My level', 'Darajam')}</div>${lvCard}</div>
@@ -186,7 +186,7 @@
      </div>
      ${fresh && !U.onb ? `<button class="card pdonb" data-go="welcome"><span class="pdi" style="--c:#16a06a">${I('sparkles')}</span><span><b>${T('Tell us your target · 1 minute', 'Maqsadingizni ayting · 1 daqiqa')}</b><small class="note">${T('5 questions: exam date, target level, what is hard', '5 ta savol: imtihon sanasi, maqsad daraja, nima qiyin')}</small></span>${I('arrow-right')}</button>` : ''}
      <div class="card pdt pd-today" id="pdToday" hidden></div>
-     ${window.hubCards ? hubCards({ title: T('Sections', 'Boʻlimlar') }) : ''}<span id="pdEnd"></span>`;
+     ${window.hubCards ? hubCards({ title: T('Sections', 'Boʻlimlar') }) : ''}<span id="pdEnd"></span>${window.prepBanner ? prepBanner() : ''}`;
     const pw = $q('#pdWeak'); if (pw && U.w) pw.onclick = () => { pw.disabled = true; uxPractise(U.w.s, U.w.p) };
     if (window.prepExtra) prepExtra('dashboard');
     reveal();
@@ -225,22 +225,19 @@
     E.forEach((e, i) => { e.classList.add('rvh'); e.style.setProperty('--d', (i % 6) * 60 + 'ms'); io.observe(e) });
   }
 
-  /* ---------- mobile bottom menu: Bosh · Mashq ▴ · Oʻrganish ▴ · Vositalar ▴ · Profil (Premium is a pill in the header) ---------- */
-  const TAB = { home: 'home', check: 'home', welcome: 'home', parent: 'home',
-    tests: 'tests', reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'tests', listening: 'tests', lpart: 'tests', ltest: 'tests', writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests', learn: 'tests', topic: 'tests', vocab: 'tests', level: 'tests', pmock: 'tests',
-    plan: 'learn', cards: 'learn', goal: 'learn', month: 'learn', grammar: 'learn', gram: 'learn', podcasts: 'learn', pod: 'learn', articles: 'learn', article: 'learn', leaders: 'learn', premium: 'learn',
-    today: 'tools', map: 'tools', mistakes: 'tools', demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', family: 'tools', tutor: 'tools', account: 'account' };
-  const SHT = () => ({ tests: T('Practice', 'Mashq'), learn: T('Learn', 'Oʻrganish'), tools: T('Tools', 'Vositalar') });
+  /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashqlar ▴ · Vositalar ▴ · Men ▴ (plan, leaderboard, Premium, profile) ---------- */
+  const TABG = { ml: 'ml', ex: 'ex', tools: 'tools', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
+  const tabOf = v => ['home', 'check', 'welcome'].includes(v) ? 'home' : TABG[window.prepGroupOf ? prepGroupOf(v) : ''] || 'home';
+  const SHT = () => ({ ml: 'Multilevel', ex: T('Exercises', 'Mashqlar'), tools: T('Tools', 'Vositalar'), me: T('Me', 'Men') });
   function sheetItems(k) {
-    const it = (go, n, c, name, sub, pm) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}${pm ? ' <span class="xb">Premium</span>' : ''}</b><small>${sub}</small></span></button>`;
-    if (k === 'tests') return it('level', 'flag', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 min · where you lose points', '20 daq · qayerda ball yoʻqotyapsiz'))
-      + it('reading', 'book-open', '#2f6fd6', 'Reading', T('50 tests · 5 parts', '50 ta test · 5 part')) + it('listening', 'headphones', '#14a39a', 'Listening', T('50 tests with audio', '50 ta test · audio'))
-      + it('writing', 'pen-line', '#e0702e', 'Writing', T('50 tests · feedback', '50 ta test · feedback')) + it('learn', 'mic', '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar'))
-      + it('tests', 'layout-grid', '#5b6b80', T('All sections', 'Barcha boʻlimlar'), T('Everything in one list', 'Hammasi bir roʻyxatda'));
-    if (k === 'learn') return (window.RV && RV.grammar ? it('grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons', '30 ta dars')) : '') + (window.RV && RV.articles ? it('articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
-      + it('podcasts', 'podcast', '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1') + it('plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks, word cards', 'Kunlik vazifa, soʻz kartalari'), 1)
-      + it('leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')) + it('premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja'));
-    return window.prepTools ? prepTools().map(([go, n, c, name, sub, pm]) => it(go, n, c, name, sub, pm)).join('') : '';
+    const prem = !!(window.pmIsPrem && window.pmIsPrem());
+    const it = ([go, n, c, name, sub, pm]) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><small>${sub}</small></span></button>`;
+    const C = window.prepCats ? prepCats() : { ml: [], mlx: [], ex: [], me: [] };
+    const all = id => `<button class="shi shall" data-go="tests" data-id="${id}"><span class="dic" style="--c:#5b6b80">${I('layout-grid')}</span><span><b>${T('All sections', 'Barcha boʻlimlar')}</b><small>${T('Everything in one list', 'Hammasi bir roʻyxatda')}</small></span></button>`;
+    if (k === 'ml') return C.ml.map(it).join('') + C.mlx.map(it).join('') + all('ml');
+    if (k === 'ex') return C.ex.map(it).join('') + all('ex');
+    if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') }
+    return window.prepTools ? prepTools().map(it).join('') : '';
   }
   function closeSheet() { const s = $q('#psheet'); if (!s) return; s.classList.remove('open'); document.querySelectorAll('#tabbar [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false')); setTimeout(() => { if (!s.classList.contains('open')) s.hidden = true }, 260) }
   function openSheet(k) {
@@ -262,8 +259,8 @@
     if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar ptab'; document.body.appendChild(bar);
       bar.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) openSheet(b.dataset.sheet) }) }
     bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu'));
-    const cur = TAB[view] || 'home', me = window.ME && ME();
-    const t = [['home', 'house', T('Home', 'Bosh')], ['tests', 'circle-play', T('Practice', 'Mashq'), 1], ['learn', 'graduation-cap', T('Learn', 'Oʻrganish'), 1], ['tools', 'zap', T('Tools', 'Vositalar'), 1], ['account', 'user', me ? esc(me.name.split(' ')[0]) : T('Profile', 'Profil')]];
+    const cur = tabOf(view), me = window.ME && ME();
+    const t = [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Exercises', 'Mashqlar'), 1], ['tools', 'zap', T('Tools', 'Vositalar'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
     bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
   }
   let origTabs = null;
