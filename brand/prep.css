@@ -279,3 +279,4 @@ html .pdg{grid-template-columns:repeat(4,minmax(0,1fr))}
 #pdToday[hidden]{display:none!important}
 .lhow b{padding-right:40px}
 #psheet .shl>.shi:last-child:nth-child(odd){grid-column:1/-1}
+html .card.rres{background:linear-gradient(135deg,#0f2a4a,#1b5fa8);border:0;color:#fff}html .card.rres .note{color:#d6e4f5}
