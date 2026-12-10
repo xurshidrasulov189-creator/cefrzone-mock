@@ -8,7 +8,7 @@ CZ_URL=${CZ_URL:-$(cat "$SRC/tools/cz_cloud.txt" 2>/dev/null | sed -n 1p)}
 CZ_KEY=${CZ_KEY:-$(cat "$SRC/tools/cz_cloud.txt" 2>/dev/null | sed -n 2p)}
 mkdir -p "$DST"
 rm -rf "$DST/speaking"; cp -r "$SRC/speaking" "$DST/"
-for d in hub premium reading writing listening articles podcasts grammar brand; do mkdir -p "$DST/$d"; cp "$SRC"/$d/*.js "$DST/$d/" 2>/dev/null || true; done
+for d in hub premium reading writing listening articles podcasts grammar brand words; do mkdir -p "$DST/$d"; cp "$SRC"/$d/*.js "$DST/$d/" 2>/dev/null || true; done
 touch "$DST/.nojekyll"
 python3 - "$SRC" "$DST" "$CZ_URL" "$CZ_KEY" <<'P'
 import sys,glob,os,re
