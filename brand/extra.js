@@ -515,7 +515,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     }
     if (where === 'dashboard') {
       const g = app.querySelector('#pdEnd') || app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
-      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub" id="xTools"><div class="hh"><div><h2>${T('Tools', 'Vositalar')}</h2><p>${T('Prediction, shadowing, AI tutor, a report for parents and more.', 'Prognoz, shadowing, AI tutor, ota-onalar uchun hisobot va boshqalar.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['demo', 'today', 'map', 'mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
+      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('Prediction, shadowing, AI tutor, a report for parents and more.', 'Prognoz, shadowing, AI tutor, ota-onalar uchun hisobot va boshqalar.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['demo', 'today', 'map', 'mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
     }
   };
 })();
