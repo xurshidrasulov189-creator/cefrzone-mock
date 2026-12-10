@@ -33,7 +33,7 @@ async function wrState(force) {
   }
 }
 async function wrLoad() {
-  if (!WR.tests) { const r = await fetch('writing/tests.json?v=3', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
+  if (!WR.tests) { const r = await fetch('writing/tests.json?v=4', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
   return WR.tests;
 }
 async function wrLoadTpl() {

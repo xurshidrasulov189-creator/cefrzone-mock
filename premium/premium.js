@@ -150,7 +150,7 @@ function pmRows() {
 const pmBen = () => [
   ['calendar-days', '📅', T('A personal plan for every day', 'Har kuni shaxsiy reja'), T('Day-by-day tasks up to your exam date, with Telegram reminders.', 'Imtihon sanangizgacha kunma-kun vazifalar, Telegramda eslatma.')],
   ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Speaking and Writing: score, mistakes and a better version.', 'Speaking va Writing: ball, xatolar va yaxshilangan variant.')],
-  ['layout-grid', '📚', T('Every test is open', 'Hamma testlar ochiq'), T('50 Reading, 50 Listening, 50 Writing tests and a full Speaking mock.', '50 Reading, 50 Listening, 50 Writing testi va toʻliq Speaking mock.')],
+  ['layout-grid', '📚', T('Every test is open', 'Hamma testlar ochiq'), T('50 Reading, 50 Listening, 70 Writing tests and a full Speaking mock.', '50 Reading, 50 Listening, 70 Writing testi va toʻliq Speaking mock.')],
   ['sparkles', '🤖', T('AI tutor', 'AI tutor'), T('Ask any grammar or exam question and get an answer in your language.', 'Grammatika va imtihon boʻyicha istalgan savolga oʻz tilingizda javob.')],
 ];
 /* "what opens for you": numbers of things that are locked for this student now */
@@ -241,7 +241,7 @@ function pmCtx(view, el) {
     feedback: ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Send your answer and get a score, your mistakes and a better version. Up to 10 a day.', 'Javobingizni yuborasiz: ball, xatolar va yaxshilangan variantni olasiz. Kuniga 10 tagacha.')],
     reading: ['book-open', '📖', T('All 50 Reading tests', 'Hamma 50 ta Reading testi'), T('Every test with explanations for each answer and a PDF.', 'Har bir test, har bir javobga izoh va PDF bilan.')],
     listening: ['headphones', '🎧', T('All 50 Listening tests', 'Hamma 50 ta Listening testi'), T('Real exam audio flow, with transcripts and explanations.', 'Haqiqiy imtihon tartibidagi audio, transkript va izohlar bilan.')],
-    writing: ['pen-line', '✍️', T('All 50 Writing tests', 'Hamma 50 ta Writing testi'), T('Feedback on your Writing every day, all templates, model answers and exercises.', 'Har kuni Writing feedback, barcha shablonlar, namuna javoblar va mashqlar.')],
+    writing: ['pen-line', '✍️', T('All 70 Writing tests', 'Hamma 70 ta Writing testi'), T('Feedback on your Writing every day, all templates, model answers and exercises.', 'Har kuni Writing feedback, barcha shablonlar, namuna javoblar va mashqlar.')],
     grammar: ['ruler', '📐', T('All 30 grammar lessons', 'Hamma 30 ta grammatika darsi'), T('Every topic from your plan: the rule, exercises and using it in Speaking and Writing.', 'Rejangizdagi har bir mavzu: qoida, mashqlar, Speaking va Writing’da qoʻllash.')],
     articles: ['newspaper', '📰', T('All 150 articles', 'Hamma 150 ta maqola'), T('B1, B2 and C1, with Uzbek word lists, exercises and PDF.', 'B1, B2 va C1, oʻzbekcha soʻzlar roʻyxati, mashqlar va PDF bilan.')],
     podcasts: ['podcast', '🎧', T('Every podcast episode', 'Hamma podkast epizodlari'), T('Word lists with Uzbek definitions, exercises and PDF for each episode.', 'Har bir epizodga oʻzbekcha izohli soʻzlar, mashqlar va PDF.')],
