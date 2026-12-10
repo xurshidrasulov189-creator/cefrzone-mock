@@ -420,6 +420,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       const list = due.length ? due.slice(0, arg === 'today' ? 5 : 15) : [];
       if (!list.length) { if (arg === 'today') { todayMark(0); return go('today') } return go('mistakes') }
       return runQuiz(list, (g, n) => {
+        if (window.exPts && g) exPts('mbook', arg + ':' + new Date().toISOString().slice(0, 10), Math.min(10, g));
         if (arg === 'today') todayMark(0);
         app.innerHTML = `<div class="uw"><div class="card uempty"><span class="ubi">${I(g === n ? 'party-popper' : 'notebook-pen')}</span><h2 style="margin:0 0 6px">${T(`${g} of ${n} right`, `${n} tadan ${g} tasi toʻgʻri`)}</h2><p class="note" style="margin:0 0 14px">${T('Right answers come back later; after three in a row a mistake leaves the book. Wrong ones come back tomorrow.', 'Toʻgʻri javoblar keyinroq qaytadi; ketma-ket uch marta toʻgʻri boʻlsa, xato daftardan chiqadi. Notoʻgʻrilari ertaga qaytadi.')}</p>
           <div class="row" style="justify-content:center">${arg === 'today' ? `<button class="pri big" data-go="today">${T('Back to today', 'Bugungi rejaga qaytish')} ${I('arrow-right')}</button>` : `<button class="pri big" data-go="mistakes">${T('Back to the book', 'Daftarga qaytish')}</button><button class="big" data-go="map">${I('map')}${T('Level map', 'Daraja xaritasi')}</button>`}</div></div></div>`;
@@ -455,7 +456,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       app.innerHTML = `<div class="uw"><div class="row" style="justify-content:space-between"><button data-go="today">← ${T('Today', 'Bugun')}</button><span class="note">${W.length} ${T('words', 'soʻz')}</span></div><h1 style="margin:14px 0 4px">${T('5 words', '5 ta soʻz')}</h1><p class="note" style="margin:0 0 14px">${T('Say the meaning to yourself, then tap to check.', 'Maʼnosini ichingizda ayting, keyin bosib tekshiring.')}</p>
         <div class="uwc">${W.map((w, i) => `<div class="card" data-w="${i}" tabindex="0" role="button"><b>${esc(w.w)}</b><span>${T('tap', 'bosing')}</span></div>`).join('')}</div><button class="pri big ugo" id="wDone" disabled>${T('Done', 'Tayyor')} ${I('check')}</button></div>`;
       app.querySelectorAll('[data-w]').forEach(c => { const f = () => { if (c.classList.contains('op')) return; c.classList.add('op'); c.querySelector('span').textContent = W[+c.dataset.w].uz || ''; open++; if (open >= W.length) q$('#wDone').disabled = false }; c.onclick = f; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f() } } });
-      q$('#wDone').onclick = () => { todayMark(2); go('today') };
+      q$('#wDone').onclick = () => { todayMark(2); if (window.exPts) exPts('words', 'today', 3); go('today') };
       return;
     }
     const x = todayState(), due = dueList().length, mbN = Object.keys(MB().items).length, w = weakest(), pick = w || firstPick(), Wn = G('rdwords', []).length;

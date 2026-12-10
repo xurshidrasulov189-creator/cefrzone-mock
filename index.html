@@ -362,12 +362,12 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="premium/premium.js?v=12"></script>
 <script src="writing/writing.js?v=4"></script>
 <script src="listening/listening.js?v=5"></script>
-<script src="articles/articles.js?v=3"></script>
-<script src="podcasts/podcasts.js?v=2"></script>
-<script src="grammar/grammar.js?v=1"></script>
+<script src="articles/articles.js?v=4"></script>
+<script src="podcasts/podcasts.js?v=3"></script>
+<script src="grammar/grammar.js?v=2"></script>
 <script src="hub/hub.js?v=7"></script>
-<script src="brand/extra.js?v=2"></script>
-<script src="brand/ux.js?v=2"></script>
+<script src="brand/extra.js?v=3"></script>
+<script src="brand/ux.js?v=3"></script>
 <script>
 {
 const $=s=>document.querySelector(s), app=$('#app');
@@ -1039,6 +1039,7 @@ const ME=()=>store.get('student',null);
 const setMe=v=>{if(v)store.set('student',v);else{try{localStorage.removeItem('mls_student')}catch(e){}}};
 const PNM={p11:'Part 1.1',p2:'Part 2',p3:'Part 3'};
 async function logAct(kind,ref,points){const m=ME();if(!m||!cloudOn())return 0;try{return await rpc('student_log',{p_sid:m.sid,p_pin:m.pin,p_kind:kind,p_ref:ref,p_points:points})}catch(e){if(/wrong pin/i.test(e.message)){setMe(null);alertBox(T('Please log in again.','Iltimos, qaytadan kiring.'))}return 0}}
+window.exPts=async function(kind,ref,pts){pts=Math.max(0,Math.min(30,Math.round(+pts||0)));const m=ME();if(!pts||!m||!cloudOn())return 0;const d=new Date().toISOString().slice(0,10),M=store.get('expts',{}),k=m.sid+'|'+kind+'|'+ref;const had=M[k]&&M[k].d===d?M[k].p:0;if(pts<=had)return 0;const got=+(await logAct(kind,String(ref).slice(0,100)+':'+pts,pts-had))||0;if(got>0){for(const x in M)if(!M[x]||M[x].d!==d)delete M[x];M[k]={d,p:pts};store.set('expts',M);try{const t=document.createElement('div');t.textContent='🏆 +'+got+' '+T('points on the weekly leaderboard','ball haftalik reytingga');t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f2a4a;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px';document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}catch(_){}}return got};
 const doneLocal=()=>store.get('done',{});
 function markLocal(k){const d=doneLocal();d[k]=1;store.set('done',d)}
 async function myHw(){const m=ME();if(!m||!cloudOn())return null;try{const r=await rpc('student_me',{p_sid:m.sid,p_pin:m.pin});store.set('meCache',r);return r}catch(e){if(/wrong pin/i.test(e.message))setMe(null);return store.get('meCache',null)}}

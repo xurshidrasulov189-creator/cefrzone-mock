@@ -122,7 +122,7 @@ RV.pod = async function (id) {
         n++; if (good) ok++; q.classList.toggle('ok', good); q.classList.toggle('no', !good);
       });
       const p = Math.round(ok / n * 100); $('#pcRes').textContent = `${ok}/${n} · ${p}%`;
-      const D = pcDone(); if (!D[e.id] || D[e.id] < p) { D[e.id] = p; store.set('pcdone', D) }
+      const D = pcDone(); if (!D[e.id] || D[e.id] < p) { D[e.id] = p; store.set('pcdone', D) } if (window.exPts) exPts('podcast', e.id, Math.min(20, ok));
     };
   };
   app.querySelectorAll('.pctabs button').forEach(b => b.onclick = () => show(b.dataset.t));
