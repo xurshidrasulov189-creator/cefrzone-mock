@@ -361,7 +361,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="words/tap.js?v=1"></script>
 <script src="reading/reading.js?v=12"></script>
 <script src="premium/premium.js?v=13"></script>
-<script src="writing/writing.js?v=5"></script>
+<script src="writing/writing.js?v=6"></script>
 <script src="listening/listening.js?v=7"></script>
 <script src="articles/articles.js?v=4"></script>
 <script src="podcasts/podcasts.js?v=3"></script>
@@ -1062,8 +1062,7 @@ async function bank(){if(BANK&&!BANK.locked)return BANK;if(BANKP)return BANKP;
   if(ME()&&window.rdState)await rdState().catch(()=>{});
   const want=(window.pmIsPrem&&pmIsPrem())||(isT()&&tpw())||(window.pmFreeN&&pmFreeN()>5);
   if(want&&window.cpUnlock){try{const x=await cpUnlock('bank','bank/bank.enc?v=1');
-   if(x==='legacy'){const r=await fetch('bank/bank.json?v=5');if(r.ok)BANK=await r.json()}
-   else if(x&&x.topics){for(const t of BANK.topics){const e=x.topics[t.id];if(e)Object.assign(t,e)}['linkers','idioms','phrasal','phrases'].forEach(k=>{BANK[k]=x[k]});delete BANK.locked}}catch(e){}}
+   if(x&&x!=='legacy'&&x.topics){for(const t of BANK.topics){const e=x.topics[t.id];if(e)Object.assign(t,e)}['linkers','idioms','phrasal','phrases'].forEach(k=>{BANK[k]=x[k]});delete BANK.locked}}catch(e){}}
   return BANK})().finally(()=>{BANKP=null});return BANKP}
 const ME=()=>store.get('student',null);
 const setMe=v=>{if(v)store.set('student',v);else{try{localStorage.removeItem('mls_student')}catch(e){}}};
