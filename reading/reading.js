@@ -49,6 +49,31 @@ function rdPayNotice() {
 }
 window.addEventListener('load', () => setTimeout(() => { if (ME() && cloudOn()) rdState(true) }, 1500));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && RD.me?.pay?.status === 'new') rdState(true) });
+/* Premium files (Writing tests, Speaking bank): the key comes from the server only for Premium students and teachers.
+   Returns the decrypted object, null (no key) or 'legacy' (server SQL not run yet). */
+async function cpKey(what) {
+  if (!cloudOn()) return null;
+  try {
+    if (isT() && tpw()) return await rpc('t_prem_key', { pw: tpw(), p_what: what });
+    const me = ME(); if (!me) return null;
+    return await rpc('prem_key', { p_sid: me.sid, p_pin: me.pin, p_what: what });
+  } catch (e) { return /could not find|schema cache|does not exist/i.test(e.message) ? 'legacy' : null }
+}
+async function cpUnlock(what, url) {
+  const key = await cpKey(what); if (!key || key === 'legacy') return key;
+  const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const [iv, ct] = (await r.text()).trim().split('.');
+  const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
+}
+/* Login with the PIN lockout (5 wrong PINs = 15 minutes); falls back to the old function until admin_dashboard.sql is run. */
+async function stLogin(fn, fn0, args) {
+  let r;
+  try { r = await rpc(fn, args) } catch (e) { if (/could not find|schema cache|does not exist/i.test(e.message)) r = await rpc(fn0, args); else throw e }
+  if (r && r.error) throw new Error(r.error === 'locked' ? 'locked ' + (r.mins || 15) : r.error);
+  return r;
+}
+const stLockMsg = m => { const x = /locked (\d+)/.exec(m); return x ? T(`Too many wrong PINs. Try again in ${x[1]} min.`, `Juda koʻp notoʻgʻri PIN. ${x[1]} daqiqadan keyin qayta urinib koʻring.`) : '' };
 function b64u8(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); return u }
 async function rdLoad(n) {
   if (RD.cache[n]) return RD.cache[n];
@@ -498,7 +523,7 @@ function rdLogin() {
     if (!cloudOn()) return er.textContent = T('Online store is not connected.', 'Onlayn baza ulanmagan.');
     const btn = $('#ph_go'); btn.disabled = true; er.textContent = '';
     try {
-      const r = await rpc('student_signup', { p_phone: ph, p_name: prep && !isNew ? '' : name, p_pin: pin });
+      const r = await stLogin('student_login', 'student_signup', { p_phone: ph, p_name: prep && !isNew ? '' : name, p_pin: pin });
       setMe({ sid: r.sid, pin, name: r.name, group: r.group, phone: r.phone }); store.set('lastName', r.name); RD.me = null; navUpdate();
       const next = store.get('afterLogin', null); try { localStorage.removeItem('mls_afterLogin') } catch (x) { }
       if (r.new && window.prepCelebrate) prepCelebrate(1, T('Account created. Remember your PIN.', 'Akkaunt yaratildi. PIN ni eslab qoling.'));
@@ -513,7 +538,7 @@ function rdLogin() {
         $('#ph_lead').innerHTML = '<b>' + T('This number is new.', 'Bu raqam yangi.') + '</b> ' + T('Write your name once and we will create your account with this PIN.', 'Ismingizni bir marta yozing, shu PIN bilan akkaunt yaratamiz.');
         btn.textContent = T('Create my account', 'Akkaunt yaratish'); $('#ph_name').focus(); return;
       }
-      er.textContent = /wrong pin/i.test(x.message) ? T('Wrong PIN for this number.', 'Bu raqam uchun PIN notoʻgʻri.') : /bad name/i.test(x.message) ? T('Write your first name and surname.', 'Ism va familiyangizni yozing.') : /bad phone/i.test(x.message) ? T('Check the phone number.', 'Telefon raqamni tekshiring.') : /function|schema/i.test(x.message) ? T('Sign-up is not set up yet.', 'Roʻyxatdan oʻtish hali sozlanmagan.') : x.message;
+      er.textContent = /^locked/.test(x.message) ? stLockMsg(x.message) : /wrong pin/i.test(x.message) ? T('Wrong PIN for this number.', 'Bu raqam uchun PIN notoʻgʻri.') : /bad name/i.test(x.message) ? T('Write your first name and surname.', 'Ism va familiyangizni yozing.') : /bad phone/i.test(x.message) ? T('Check the phone number.', 'Telefon raqamni tekshiring.') : /function|schema/i.test(x.message) ? T('Sign-up is not set up yet.', 'Roʻyxatdan oʻtish hali sozlanmagan.') : x.message;
     }
   };
 }

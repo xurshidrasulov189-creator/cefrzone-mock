@@ -32,9 +32,24 @@ async function wrState(force) {
     catch (e) { WR.me = null }
   }
 }
+/* tests 1-3 are open; 4+ come encrypted and open for Premium students and teachers (tools/protect.py) */
 async function wrLoad() {
-  if (!WR.tests) { const r = await fetch('writing/tests.json?v=4', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
-  return WR.tests;
+  if (ME() && typeof rdState === 'function') await rdState().catch(() => { });
+  const want = wrPrem() || (isT() && tpw());
+  if (WR.tests && (WR.full || !want)) return WR.tests;
+  if (WR.loading) return WR.loading;
+  WR.loading = (async () => {
+    if (!WR.tests) { const r = await fetch('writing/tests_pub.json?v=5', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
+    if (want) {
+      try {
+        const x = await cpUnlock('writing', 'writing/tests.enc?v=1');
+        if (x === 'legacy') { const r = await fetch('writing/tests.json?v=4', { cache: 'no-cache' }); if (r.ok) { WR.tests = (await r.json()).tests; WR.full = true } }
+        else if (x && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = true }
+      } catch (e) { }
+    }
+    return WR.tests;
+  })().finally(() => { WR.loading = null });
+  return WR.loading;
 }
 async function wrLoadTpl() {
   if (!WR.tpl) { const r = await fetch('writing/templates.json?v=1', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tpl = await r.json() }
@@ -168,6 +183,7 @@ RV.wtest = async function (id) {
   try { await Promise.all([wrState(), wrLoad(), wrLoadTpl()]) } catch (e) { return go('writing') }
   const t = wrTest(n); if (!t) return go('writing');
   if (!wrOpen(n)) { app.innerHTML = wrLockHTML(T('This test is for Premium students', 'Bu test Premium oʻquvchilar uchun'), T(`Writing Tests 1–${WR_FREE_T} are free. Premium opens all ${WR.tests.length} tests, feedback on every text, all templates and exercises.`, `Writing 1–${WR_FREE_T}-testlar bepul. Premium bilan barcha ${WR.tests.length} ta test, har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
+  if (t.locked) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><p>${T('Could not open this test. Check your internet and try again.', 'Testni ochib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button data-go="writing">← Writing</button></div>`; return }
   if (ME() && !wrPrem() && WR.me && WR.me.left <= 0) { app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T(`Free students can check ${wrFreeN()} Writing texts. Premium gives feedback on every text, all templates and exercises.`, `Bepul tarifda ${wrFreeN()} ta Writing yozuvi tekshiriladi. Premium bilan har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   const key = n + ':' + mode + ':' + (k || ''), cur = store.get('wrcur', null), resume = cur && cur.key === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3 + 600e3);
   const pre = store.get('wrpre', null); let ans = resume ? cur.ans : {};
@@ -408,7 +424,7 @@ RV.wbuild = async function (id) {
   try { await Promise.all([wrState(), wrLoadTpl(), wrLoad()]) } catch (e) { return go('writing') }
   if (!wrPrem()) { app.innerHTML = wrLockHTML(T('Build your answer with a template', 'Shablon bilan javob qurish'), T('This exercise is for Premium students.', 'Bu mashq Premium oʻquvchilar uchun.'), 'wdrill'); return }
   const [n0, k0] = String(id || '').split('|'); const k = WR_K[k0] ? k0 : 't12';
-  const t = wrTest(+n0) || WR.tests[Math.floor(Math.random() * WR.tests.length)];
+  const pool = WR.tests.filter(x => !x.locked), t = (wrTest(+n0)?.locked ? null : wrTest(+n0)) || pool[Math.floor(Math.random() * pool.length)];
   const B = WR.tpl.builders[k === 't2' ? 't2' + (t.t2type || 'C') : k];
   const saved = store.get('wrbuild', {}), key = t.id + ':' + k, V = saved[key] || {};
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="wdrill">← ${T('Exercises', 'Mashqlar')}</button><h1 style="margin:14px 0 4px">🏗 ${T('Build your answer', 'Javobingizni quring')}</h1>
