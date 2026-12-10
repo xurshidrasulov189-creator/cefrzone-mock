@@ -356,9 +356,20 @@ function lsExplain(q) {
    ${A.note ? `<div class="box"><small>✍️ ${T('What to write while listening', 'Tinglayotganda nima yozish kerak')}</small>${esc(A.note)}</div>` : ''}
    <div class="row" style="margin-top:10px"><button id="rmX2">${T('Close', 'Yopish')}</button></div></div>`;
   document.body.appendChild(m);
-  const close = () => m.remove();
+  const pl = m.querySelector('#rmPlay'), a = lsAudio();
+  let mine = false; /* this window started the audio: its button now pauses / resumes it */
+  const sync = () => { if (!pl || !document.body.contains(pl)) { a.removeEventListener('play', sync); a.removeEventListener('pause', sync); return } if (!mine) return; pl.textContent = a.paused ? '▶ ' + T('Continue', 'Davom ettirish') : '⏸ ' + T('Pause', 'Toʻxtatish') };
+  const close = () => { if (mine && !a.paused) { a.pause(); LS.stopAt = 0 } m.remove() };
   m.onclick = e => { if (e.target === m) close() }; m.querySelector('#rmX').onclick = close; m.querySelector('#rmX2').onclick = close;
-  const pl = m.querySelector('#rmPlay'); if (pl) pl.onclick = () => { if (E.cur !== P.n) { E.cur = P.n; lsRender() } lsPlayPart(P, Math.max(0, A.t - 1), true); pl.textContent = '⏸ ' + T('Playing…', 'Ijro etilmoqda…'); LS.stopAt = A.t + 25 };
+  if (pl) {
+    a.addEventListener('play', sync); a.addEventListener('pause', sync);
+    pl.onclick = () => {
+      if (mine && !a.paused) { a.pause(); return }
+      if (mine && LS.stopAt && a.currentTime < LS.stopAt) { a.play().catch(() => { }); return }
+      if (E.cur !== P.n) { E.cur = P.n; lsRender() }
+      mine = true; lsPlayPart(P, Math.max(0, A.t - 1), true); LS.stopAt = A.t + 25; pl.textContent = '⏸ ' + T('Pause', 'Toʻxtatish');
+    };
+  }
   document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k) } });
 }
 

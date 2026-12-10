@@ -501,7 +501,7 @@ let curId=null;
 const CZ_VIEWS=['home','check','start','practice','teacher','review','history','editor','edit','settings','teachers'];
 const PREP_OFF=['practice','editor','edit'];
 function siteView(v){if(IS_PREP)return PREP_OFF.includes(v)?'home':v;return CZ_VIEWS.includes(v)?v:'home'}
-function go(view,id){view=siteView(view);if(IS_PREP&&(view==='check'||view==='start')&&!(reg&&reg.self))view='home';if(exam){stopExam()}if(typeof rdClose==='function')rdClose();if(typeof wrClose==='function')wrClose();window.scrollTo(0,0);
+function go(view,id){view=siteView(view);if(IS_PREP&&(view==='check'||view==='start')&&!(reg&&reg.self))view='home';if(exam){stopExam()}if(typeof rdClose==='function')rdClose();if(typeof wrClose==='function')wrClose();if(typeof lsClose==='function')lsClose();window.scrollTo(0,0);
  if(['editor','settings','edit','review','history','groups','teachers','ghub','stuhub','rres','rpay','wteach','lres'].includes(view)&&!isT())view='teacher';if(['editor','edit','teachers','rpay'].includes(view)&&!isAdm())view='teacher';curView=view;curId=id;navUpdate();anim();setTimeout(()=>typeof tgSync==='function'&&tgSync(),0);
  ({home,editor,settings:settingsView,check,edit:editTest,start:startExam,teacher:teacherView,review:reviewAttempt,history:historyView,practice:practiceView,learn:learnView,topic:topicView,vocab:vocabView,leaders:leadersView,account:accountView,groups:groupsView,teachers:teachersView,plan:planView,cards:cardsView,ghub:groupHubView,stuhub:stuHubView,pmock:selfMock}[view]||(window.RV||{})[view]||home)(id)}
 
