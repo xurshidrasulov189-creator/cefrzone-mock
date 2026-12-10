@@ -43,8 +43,7 @@ async function wrLoad() {
     if (want) {
       try {
         const x = await cpUnlock('writing', 'writing/tests.enc?v=1');
-        if (x === 'legacy') { const r = await fetch('writing/tests.json?v=4', { cache: 'no-cache' }); if (r.ok) { WR.tests = (await r.json()).tests; WR.full = true } }
-        else if (x && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = true }
+        if (x && x !== 'legacy' && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = true }
       } catch (e) { }
     }
     return WR.tests;
