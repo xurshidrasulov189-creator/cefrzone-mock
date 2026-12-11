@@ -1,5 +1,5 @@
 /* CEFRprep — news and feature tips for every student (free or Premium).
-   1) "Tabriklaymiz!" window: shows news/news.json items this device has not seen yet (once, on the home screen).
+   1) "Tabriklaymiz!" notification slides in from the top with the news/news.json items this device has not seen yet (once, on the home screen).
    2) 🔔 bell in the header with an unread count → view 'news' (all news + features you have not tried yet).
    3) Feature tips: the site remembers which sections this device has opened; once a day it suggests
       one useful section the student has never opened, and the dashboard shows a "Try these" row.
@@ -48,6 +48,27 @@ body.inexam .nwbell{display:none!important}
 .nwtry{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
 @media(max-width:560px){.nwtip small{display:none}.nwt small{font-size:13px}}
 @media(max-width:440px){header .thb{width:36px!important;min-width:36px!important;margin-left:2px}header .nwbell i{top:-3px;right:-3px}}
+.nwnote{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px) + var(--tgtop,0px));z-index:90;width:min(460px,calc(100vw - 20px));transform:translate(-50%,calc(-100% - 40px));transition:transform .55s cubic-bezier(.2,1.25,.35,1),opacity .4s;opacity:0;
+ border-radius:22px;padding:12px 14px 14px;color:#fff;overflow:hidden;background:linear-gradient(150deg,rgba(15,42,74,.97),rgba(9,26,47,.97));border:1px solid rgba(61,220,151,.28);box-shadow:0 22px 50px -16px rgba(3,12,24,.65),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(14px)}
+.nwnote.in{transform:translate(-50%,0);opacity:1}
+.nwglow{position:absolute;inset:-40% -20% auto auto;width:260px;height:260px;background:radial-gradient(circle,rgba(61,220,151,.35),transparent 65%);pointer-events:none;animation:nwglow 6s ease-in-out infinite alternate}
+@keyframes nwglow{to{transform:translate(-60px,30px)}}
+.nwh{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.nwapp{display:flex;align-items:center;gap:6px;font-size:12.5px;color:rgba(255,255,255,.7)}.nwapp b{color:#fff;font-size:13px}.nwapp svg{border-radius:5px}
+.nwnote .nwx{width:30px;height:30px;min-height:30px!important;background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important}.nwnote .nwx svg{width:16px;height:16px}
+.nwm{position:relative;display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.nwnote .nwbig{width:46px;height:46px;border-radius:14px;flex:none;animation:nwpop .7s cubic-bezier(.2,1.6,.4,1) .35s both}.nwnote .nwbig svg{width:24px;height:24px}
+.nwnote.tip .nwbig{background:linear-gradient(135deg,#ffd45c,#f5a300);box-shadow:0 10px 24px -10px #f5a300}
+@keyframes nwpop{from{transform:scale(.3) rotate(-25deg);opacity:0}}
+.nwc{flex:1;min-width:0}.nwhd{display:block;font-size:17px;line-height:1.25}
+.nwsl{position:relative;min-height:62px}.nws{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08);animation:nwsl .45s ease both}
+@keyframes nwsl{from{opacity:0;transform:translateX(18px)}}
+.nwnote .nwi{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 30%,transparent);color:#fff}.nwnote .nwi svg{width:18px;height:18px}
+.nws b{display:block;font-size:14.5px;line-height:1.3}.nws small{display:block;font-size:12.8px;line-height:1.4;color:rgba(255,255,255,.75);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwdots{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0 0;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}.nwdots button{width:28px;height:28px;min-height:28px!important;padding:0!important;border-radius:99px!important;background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;font-size:18px;line-height:1}
+.nwbtn{position:relative;display:flex;gap:8px;margin-top:10px}.nwbtn button{flex:1;min-height:40px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px!important;font-weight:800}
+.nwbtn svg{width:17px;height:17px}.nwnote .nwgo{background:#3ddc97!important;color:#0b2540!important;border:0!important}.nwnote .nwall{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.14)!important}
+@media(prefers-reduced-motion:reduce){.nwnote,.nwglow,.nwnote .nwbig,.nws{transition:opacity .2s!important;animation:none!important}}
 @media(prefers-reduced-motion:reduce){#nwModal .nwp,#nwModal .nwb,.nwbell svg{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
 
@@ -95,47 +116,56 @@ body.inexam .nwbell{display:none!important}
     [['mbook', 'mistakes'], ['today', 'today'], ['lvl', 'level'], ['patt', 'map'], ['grDone', 'grammar'], ['arDone', 'articles'], ['pcdone', 'podcasts'], ['rdbest', 'reading'], ['lsbest', 'listening'], ['wrdone', 'writing']].forEach(([k, v]) => { if (has(k)) S[v] = 1 });
     set('used', S); return S;
   }
-  function note(v) { v = ALIAS[v] || v; if (!v || v === 'home') return; const U = used(); if (!U[v]) { U[v] = Date.now(); set('used', U) } }
+  function noteUse(v) { v = ALIAS[v] || v; if (!v || v === 'home') return; const U = used(); if (!U[v]) { U[v] = Date.now(); set('used', U) } }
   const untried = () => { const U = used(), p = prem(); return FEAT.filter(f => !U[f[0]] && (!f[7] || p) && (window.RV && RV[f[0]] || ['learn', 'leaders', 'plan'].includes(f[0]))) };
   const featCard = f => `<button class="xtool nwf" data-go="${f[0]}" style="--c:${f[2]}"><span class="ic">${I(f[1])}</span><span><b>${T(f[3], f[4])}</b><small>${T(f[5], f[6])}</small></span></button>`;
 
-  /* ---------- the "Congratulations" window ---------- */
-  function closeModal(m) { m = m || $q('#nwModal'); if (!m) return; m.classList.remove('open'); setTimeout(() => m.remove(), 250); document.removeEventListener('keydown', esc_) }
-  function esc_(e) { if (e.key === 'Escape') closeModal() }
-  function modal(items) {
-    if (!items.length || $q('#nwModal')) return;
-    const one = items.length === 1, o = one ? L(items[0]) : null;
-    const head = one ? T(`Congratulations! You now have ${o.t}.`, `Tabriklaymiz! Sizda endi «${o.t}» imkoniyati bor.`)
-      : T(`Congratulations! You have ${items.length} new features.`, `Tabriklaymiz! Sizda ${items.length} ta yangi imkoniyat bor.`);
-    const m = document.createElement('div'); m.id = 'nwModal';
-    m.innerHTML = `<div class="nwb" data-nclose="1"></div><div class="nwp" role="dialog" aria-modal="true" aria-labelledby="nwH">
-      <div class="nwtop"><span class="nwbig">${I('party-popper')}</span><button class="nwx" data-nclose="1" aria-label="${T('Close', 'Yopish')}">${I('x')}</button></div>
-      <h2 id="nwH">${esc(head)}</h2><p class="note">${one ? esc(o.x) : T('Here is what is new on CEFRprep. Free and Premium students both get these.', 'CEFRprep’da yangi narsalar. Ular bepul va Premium oʻquvchilar uchun.')}</p>
-      ${one ? '' : `<div class="nwl">${items.map(n => row(n)).join('')}</div>`}
-      <div class="row nwft">${one ? openBtn(items[0], 'pri') : `<button data-go="news" data-nclose="1">${I('bell')} ${T('All news', 'Barcha yangiliklar')}</button>`}<button class="${one ? '' : 'pri'}" data-nclose="1">${T('Got it', 'Tushunarli')}</button></div></div>`;
-    document.body.appendChild(m);
-    markSeen(items.map(n => n.id));
-    m.addEventListener('click', e => {
-      const a = e.target.closest('[data-nact]'); if (a && a.dataset.nact === 'theme' && window.prepToggleTheme) { prepToggleTheme(); return }
-      if (e.target.closest('[data-nclose]')) closeModal(m);
+  /* ---------- notification that slides in from the top (news and daily tips) ---------- */
+  function hideNote(b) { b = b || $q('#nwNote'); if (!b || b.dataset.out) return; b.dataset.out = 1; clearInterval(b._t); clearTimeout(b._h); b.classList.remove('in'); setTimeout(() => b.remove(), 450) }
+  function note(cfg) { // {kind, head, slides:[{icon,color,t,x,go,goid,act,pm}], all, onDone}
+    if ($q('#nwNote') || document.body.classList.contains('inexam')) return;
+    const S = cfg.slides, many = S.length > 1, me = window.ME && ME(), first = me && me.name ? esc(String(me.name).trim().split(/\s+/)[0]) : '';
+    const b = document.createElement('div'); b.id = 'nwNote'; b.className = 'nwnote ' + (cfg.kind || ''); b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite');
+    b.innerHTML = `<div class="nwglow" aria-hidden="true"></div>
+      <div class="nwh"><span class="nwapp">${window.prepMark ? prepMark(18) : ''}<b>CEFRprep</b><span>· ${T('now', 'hozir')}</span></span><button class="nwx" type="button" aria-label="${T('Close', 'Yopish')}">${I('x')}</button></div>
+      <div class="nwm"><span class="nwbig">${I(cfg.icon || 'party-popper')}</span><div class="nwc"><b class="nwhd">${cfg.head(first)}</b></div></div><div class="nwsl"></div>
+      ${many ? `<div class="nwdots"><button type="button" class="nwprev" aria-label="‹">‹</button><span class="nwcnt"></span><button type="button" class="nwnext" aria-label="›">›</button></div>` : ''}
+      <div class="nwbtn"><button class="nwgo pri" type="button">${T('Open', 'Ochish')} ${I('arrow-right')}</button>${cfg.all ? `<button class="nwall" type="button" data-go="news">${I('bell')} ${cfg.all}</button>` : ''}</div>`;
+    document.body.appendChild(b);
+    let k = 0;
+    const show = i => { k = i; const s = S[i], sl = b.querySelector('.nwsl');
+      sl.innerHTML = `<div class="nws"><span class="nwi" style="--c:${esc(s.color || '#16a06a')}">${I(s.icon || 'sparkles')}</span><span><b>${esc(s.t)}${s.pm ? ' <span class="xb">Premium</span>' : ''}</b><small>${esc(s.x)}</small></span></div>`;
+      const c = b.querySelector('.nwcnt'); if (c) c.textContent = (i + 1) + ' / ' + S.length };
+    show(0);
+    const done = () => { cfg.onDone && cfg.onDone(); hideNote(b) };
+    if (many) b._t = setInterval(() => show((k + 1) % S.length), 4200);
+    b._h = setTimeout(done, Math.max(16000, Math.min(S.length, 8) * 4200 + 2000));
+    b.addEventListener('click', e => {
+      const d = e.target.closest('.nwprev,.nwnext'); if (d) { clearInterval(b._t); show((k + (d.classList.contains('nwnext') ? 1 : S.length - 1)) % S.length); return }
+      if (e.target.closest('.nwx') || e.target.closest('.nwall')) return done();
+      if (e.target.closest('.nwgo')) { const s = S[k]; if (s.act === 'theme') { window.prepToggleTheme && prepToggleTheme() } else if (s.go) go(s.go, s.goid); done() }
     });
-    document.addEventListener('keydown', esc_);
-    requestAnimationFrame(() => m.classList.add('open'));
-    const f = m.querySelector('.nwft .pri'); f && f.focus({ preventScroll: true });
+    // swipe up to dismiss
+    let y0 = null; b.addEventListener('touchstart', e => { y0 = e.touches[0].clientY }, { passive: true });
+    b.addEventListener('touchmove', e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0; if (dy < 0) b.style.transform = `translate(-50%,${dy}px)` }, { passive: true });
+    b.addEventListener('touchend', e => { const dy = (e.changedTouches[0].clientY - (y0 ?? 0)); y0 = null; b.style.transform = ''; if (dy < -40) done() });
+    requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('in')));
+  }
+  function modal(items) {
+    note({ kind: 'news', icon: 'party-popper', slides: items.map(n => Object.assign({}, L(n), { icon: n.icon, color: n.color, go: n.go, goid: n.goid, act: n.act, pm: n.pm })),
+      head: f => items.length === 1 ? T(`Congratulations${f ? ', ' + f : ''}! You have a new feature`, `Tabriklaymiz${f ? ', ' + f : ''}! Sizda yangi imkoniyat bor`)
+        : T(`Congratulations${f ? ', ' + f : ''}! ${items.length} new features`, `Tabriklaymiz${f ? ', ' + f : ''}! ${items.length} ta yangi imkoniyat`),
+      all: items.length > 1 ? T('All news', 'Hammasi') : '', onDone: () => markSeen(items.map(n => n.id)) });
   }
 
   /* ---------- one tip a day: a section this student has never opened ---------- */
   function tip() {
-    if (get('tip_day', 0) === DAY() || $q('#nwModal') || $q('.nwtip')) return;
+    if (get('tip_day', 0) === DAY() || $q('#nwNote')) return;
     const u = untried(); if (!u.length) return;
     const k = get('tip_i', 0) % u.length, f = u[k];
     set('tip_day', DAY()); set('tip_i', k + 1);
-    const t = document.createElement('div'); t.className = 'ptoast nwtip'; t.setAttribute('role', 'status');
-    t.innerHTML = `<span class="pti" style="background:color-mix(in srgb,${f[2]} 14%,transparent);color:${f[2]}">${I(f[1])}</span><span><b>${T('Have you tried it?', 'Sinab koʻrdingizmi?')} ${T(f[3], f[4])}</b><small>${T(f[5], f[6])}</small></span><button class="sm pri" data-go="${f[0]}">${T('Open', 'Ochish')}</button><button class="nwx" aria-label="${T('Close', 'Yopish')}">${I('x')}</button>`;
-    document.body.appendChild(t);
-    const bye = () => { t.classList.add('out'); setTimeout(() => t.remove(), 500) };
-    t.addEventListener('click', e => { if (e.target.closest('button')) bye() });
-    setTimeout(bye, 12000);
+    note({ kind: 'tip', icon: 'lightbulb', slides: [{ icon: f[1], color: f[2], t: T(f[3], f[4]), x: T(f[5], f[6]), go: f[0] }],
+      head: n => T(`${n ? n + ', have' : 'Have'} you tried this yet?`, `${n ? n + ', buni' : 'Buni'} sinab koʻrdingizmi?`) });
   }
 
   /* ---------- header bell ---------- */
@@ -176,13 +206,13 @@ body.inexam .nwbell{display:none!important}
   let last = '', shown = false;
   function tick() {
     bell(); badge(); dashRow();
-    const v = cv(); if (v === last) return; last = v; note(v);
+    const v = cv(); if (v === last) return; last = v; noteUse(v);
     if (v === 'home' && student()) {
       if (!shown) load().then(() => {
         if (cv() !== 'home' || !student() || document.body.classList.contains('inexam')) return;
         shown = true; badge();
         const cut = Date.now() - 21 * 864e5, u = unseen().filter(n => Date.parse(n.date) >= cut);
-        if (u.length) setTimeout(() => modal(u), 900); else setTimeout(tip, 1500);
+        if (u.length) setTimeout(() => modal(u), 1200); else setTimeout(tip, 1800);
       });
     }
   }
