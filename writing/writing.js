@@ -111,6 +111,16 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 .wcl select.ok{border-color:var(--ok)}.wcl select.bad{border-color:var(--red)}
 .wbl{display:grid;gap:10px}.wbl label{font-weight:700;font-size:14px;margin:0}.wbl .hint{font-size:13px;color:var(--mut);font-weight:500}
 .wbl textarea{min-height:64px;font:16px/1.5 Onest,system-ui,sans-serif}
+.wtr{border:2px solid var(--plum);border-radius:14px;padding:10px 12px;background:var(--card);flex:none}
+.wtr .top{display:flex;gap:6px;align-items:center}.wtr input{flex:1;min-width:0;min-height:40px;font-size:16px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.wtr input:focus{border-color:var(--blue);outline:none}
+.wtr .hint{font-size:12.5px;color:var(--mut);margin:6px 0 0}
+.wtrR{max-height:30vh;overflow:auto;margin-top:8px}.wtrR:empty{display:none}
+.wtrG{margin:0 0 8px}.wtrG>small{display:block;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.wtrO{display:flex;flex-wrap:wrap;gap:6px}.wtrO button{display:flex;flex-direction:column;align-items:flex-start;min-height:0;padding:6px 12px;border-radius:12px;text-align:left;line-height:1.25}
+.wtrO button b{font-size:16px;color:var(--plum)}.wtrO button small{font-size:12px;color:var(--mut);font-weight:500;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtrO button:hover b{text-decoration:underline}
+.wtrN{font-size:13px;margin-top:4px}.wtrN a{margin-right:8px}
+#wxTrB.on{background:var(--plum);color:#fff;border-color:var(--plum)}
 .wx .rx-body{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
 @media(max-width:820px){.wx .rx-body{grid-template-columns:minmax(0,1fr)}.wed textarea{min-height:52vh}}
 `;
@@ -218,6 +228,49 @@ function wrHelpHTML(E) {
   else body = `<p class="note" style="margin:0 0 4px">${T('Tap a phrase to add it', 'Iborani qoʻshish uchun bosing')}</p><div class="wchips">${P.map(g => `<span class="g">${esc(g.f)}</span>` + g.p.map(x => `<button data-ph="${esc(x)}">${esc(x)}</button>`).join('')).join('')}</div>`;
   return `<div class="whelp"><div class="wht">${[['i', '💡 ' + T('Ideas', 'Gʻoyalar')], ['t', '📋 ' + T('Template', 'Shablon')], ['p', '🔤 ' + T('Phrases', 'Iboralar')]].map(([v, l]) => `<button data-ht="${v}" class="${tab === v ? 'on' : ''}">${l}</button>`).join('')}</div>${body}</div>`;
 }
+/* ---------- Uzbek → English word finder (words/uzen.js) ---------- */
+function wrTrHTML(E) {
+  return `<div class="wtr" data-notw><div class="top"><input id="wtrQ" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T('Uzbek word, e.g. muhim, taklif, menimcha', 'Oʻzbekcha soʻz: masalan, muhim, taklif, menimcha')}" value="${esc(E.trq || '')}" aria-label="${T('Uzbek word', 'Oʻzbekcha soʻz')}"><button id="wtrX" style="min-height:40px;padding:2px 12px" aria-label="${T('Close', 'Yopish')}">✕</button></div>
+   <div class="wtrR" id="wtrR"></div>
+   <p class="hint">${T('Tap an English word to put it in your text where the cursor is. Tip: select an Uzbek word in your text, then press “Find a word” to replace it.', 'Inglizcha soʻzni bossangiz, matningizga kursor turgan joyga qoʻyiladi. Maslahat: matnda oʻzbekcha yozgan soʻzingizni belgilab, «Soʻz topish» ni bossangiz, oʻsha soʻz almashtiriladi.')}</p></div>`;
+}
+function wrTrBind(x, ta, ins) {
+  const E = WR.E, tb = x.querySelector('#wxTrB');
+  tb.onmousedown = e => e.preventDefault(); /* keep the selection in the text */
+  tb.onclick = () => {
+    const a = ta.selectionStart, b = ta.selectionEnd, sel = a != null && b > a ? ta.value.slice(a, b).trim() : '';
+    if (sel && sel.length < 60) { E.tr = true; E.trq = sel; E.trSel = [a, b, E.cur] } else { E.tr = !E.tr; E.trSel = document.activeElement === ta ? [a, a, E.cur] : null }
+    if (E.tr) E.help = false;
+    wrRender();
+  };
+  if (!E.tr) return;
+  const q = x.querySelector('#wtrQ'), out = x.querySelector('#wtrR');
+  x.querySelector('#wtrX').onclick = () => { E.tr = false; wrRender() };
+  if (E.trSel && E.trSel[2] !== E.cur) E.trSel = null;
+  ta.addEventListener('pointerdown', () => { E.trSel = null });
+  if (E.trSel) ta.setSelectionRange(E.trSel[0], E.trSel[1]); else ta.setSelectionRange(ta.value.length, ta.value.length);
+  let tmr, n = 0;
+  const run = async () => {
+    const v = q.value; E.trq = v; const my = ++n;
+    if (!v.trim()) { out.innerHTML = ''; return }
+    if (typeof UZEN === 'undefined') { out.innerHTML = `<p class="note">${T('Not loaded. Refresh the page.', 'Yuklanmadi. Sahifani yangilang.')}</p>`; return }
+    let r; try { r = await UZEN.find(v) } catch (e) { if (my === n) out.innerHTML = `<p class="note">${T('No internet connection.', 'Internet aloqasi yoʻq.')}</p>`; return }
+    if (my !== n) return;
+    const gt = `<a href="${UZEN.gt(v.trim())}" target="_blank" rel="noopener">Google ${T('Translate', 'Tarjimon')} ↗</a>`;
+    const nearL = L => L.length ? `${T('Did you mean', 'Balki')}: ${L.map(k => `<a href="#" data-trk="${esc(k)}">${esc(k)}</a>`).join('')}` : '';
+    if (!r.groups.some(g => g.hits.length)) { out.innerHTML = `<p class="wtrN">${T('Not found in the dictionary.', 'Lugʻatda topilmadi.')} ${nearL(r.groups[0]?.near || [])} ${gt}</p>`; }
+    else out.innerHTML = r.groups.map(g => `<div class="wtrG">${r.groups.length > 1 || g.key !== r.q ? `<small>${esc(g.w)}${g.key && g.key !== g.w ? ' → ' + esc(g.key) : ''}</small>` : ''}${g.hits.length ? `<div class="wtrO">${g.hits.map(h => `<button data-tren="${esc(h.en)}" title="${esc(h.gl)}"><b>${esc(h.en)}</b>${h.gl ? `<small>${esc(h.gl)}</small>` : ''}</button>`).join('')}</div>` : `<p class="wtrN">${T('Not found', 'Topilmadi')}. ${nearL(g.near)}</p>`}</div>`).join('') + `<p class="wtrN">${r.groups.length === 1 ? nearL(r.groups[0].near.filter(k => k !== r.groups[0].key)) : ''} ${gt}</p>`;
+    out.querySelectorAll('[data-tren]').forEach(b => { b.onmousedown = e => e.preventDefault(); b.onclick = () => {
+      if (E.trSel) { ta.setSelectionRange(E.trSel[0], E.trSel[1]); E.trSel = null }
+      ins(b.dataset.tren); E.trq = ''; q.value = ''; out.innerHTML = '';
+    } });
+    out.querySelectorAll('[data-trk]').forEach(a => a.onclick = e => { e.preventDefault(); q.value = a.dataset.trk; run() });
+  };
+  q.oninput = () => { clearTimeout(tmr); tmr = setTimeout(run, 180) };
+  q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(tmr); run() } else if (e.key === 'Escape') { E.tr = false; wrRender() } };
+  if (q.value) run();
+  if (!matchMedia('(max-width:820px)').matches || !E.trSel) setTimeout(() => q.focus(), 0);
+}
 function wrRender() {
   const E = WR.E, t = E.t, k = E.cur;
   const x = document.querySelector('.wx') || (() => { const d = document.createElement('div'); d.className = 'rx wx'; document.body.appendChild(d); return d })();
@@ -226,7 +279,8 @@ function wrRender() {
   x.innerHTML = `<div class="rx-top"><b>Writing Test ${t.id}</b>${tabs}<span class="sp"></span><span class="tm" id="wxTm">--:--</span><button class="pri" id="wxSub">${E.mode === 'mock' ? T('Finish', 'Yakunlash') : T('Check', 'Tekshirish')}</button><button id="wxClose" title="${T('Leave', 'Chiqish')}">✕</button></div>
    <div class="rx-mt"><button data-mt="p" class="${E.mv === 'p' ? 'on' : ''}">📄 ${T('Task', 'Topshiriq')}</button><button data-mt="q" class="${E.mv !== 'p' ? 'on' : ''}">✍️ ${T('My text', 'Matnim')}</button></div>
    <div class="rx-body" data-v="${E.mv === 'p' ? 'p' : 'q'}"><div class="rx-pane" id="wxA">${wrPromptHTML(E)}</div><div class="rx-pane"><div class="wed">
-    <div class="row" style="justify-content:space-between"><b>${esc(wrKN(k))}</b><button id="wxHelp" style="min-height:34px;padding:2px 12px;font-size:14px">${E.help ? '✕ ' + T('Hide help', 'Yordamni yopish') : '💡 ' + T('Ideas · template · phrases', 'Gʻoyalar · shablon · iboralar')}</button></div>
+    <div class="row" style="justify-content:space-between"><b>${esc(wrKN(k))}</b><span class="row" style="gap:6px"><button id="wxTrB" class="${E.tr ? 'on' : ''}" style="min-height:34px;padding:2px 12px;font-size:14px" title="${T('Type an Uzbek word, get the English word', 'Oʻzbekcha soʻzni yozing, inglizchasini oling')}">🇺🇿 ${T('Find a word', 'Soʻz topish')}</button><button id="wxHelp" style="min-height:34px;padding:2px 12px;font-size:14px">${E.help ? '✕ ' + T('Hide help', 'Yordamni yopish') : '💡 ' + T('Ideas · template · phrases', 'Gʻoyalar · shablon · iboralar')}</button></span></div>
+    ${E.tr ? wrTrHTML(E) : ''}
     ${E.help ? wrHelpHTML(E) : ''}
     <textarea id="wxT" spellcheck="false" autocapitalize="sentences" placeholder="${T('Write here…', 'Shu yerga yozing…')}" aria-label="${esc(wrKN(k))}">${esc(E.ans[k] || '')}</textarea>
     <div class="wwc" id="wxWC"></div></div></div></div>
@@ -239,6 +293,7 @@ function wrRender() {
   const ins = s => { const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, v = ta.value, pre = v.slice(0, a), sp = pre && !/[\s(]$/.test(pre) ? ' ' : ''; ta.value = pre + sp + s + v.slice(b); const p = (pre + sp + s).length; ta.focus(); ta.setSelectionRange(p, p); ta.oninput() };
   x.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => ins(b.dataset.ph.replace(/\s*…\s*$/, ' ').replace(/…/g, '…')));
   const ti = x.querySelector('#wTplIns'); if (ti) ti.onclick = () => { if (ta.value.trim() && !confirm(T('Replace your text with the template?', 'Matningiz shablon bilan almashtirilsinmi?'))) return; ta.value = wrTplOf(t, k).text; ta.oninput(); ta.focus() };
+  wrTrBind(x, ta, ins);
   const hb = x.querySelector('#wxHelp'); if (hb) hb.onclick = () => { E.help = !E.help; wrRender() };
   x.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { E.htab = b.dataset.ht; wrRender(); });
   x.querySelectorAll('[data-whelp]').forEach(a => a.onclick = e => { e.preventDefault(); E.help = true; E.mv = 'q'; wrRender() });
