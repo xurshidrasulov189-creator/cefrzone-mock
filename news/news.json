@@ -22,6 +22,44 @@
    }
   },
   {
+   "id": "listening-pause",
+   "date": "2026-12-11",
+   "icon": "pause",
+   "color": "#2f6fd6",
+   "go": "listening",
+   "uz": {
+    "t": "Listening mock: audioni toʻxtatib turish mumkin",
+    "x": "Toʻliq mock testda yuqoridagi ⏸ tugmasi audioni toʻxtatadi, ▶ esa shu joydan davom ettiradi. ✕ bilan chiqsangiz audio toʻxtaydi."
+   },
+   "en": {
+    "t": "Listening mock: you can pause the audio",
+    "x": "In the full mock the ⏸ button at the top pauses the audio and ▶ continues from the same place. Leaving with ✕ stops the audio."
+   },
+   "ru": {
+    "t": "Listening mock: аудио можно поставить на паузу",
+    "x": "В полном моке кнопка ⏸ вверху ставит аудио на паузу, ▶ продолжает с того же места. При выходе через ✕ аудио останавливается."
+   }
+  },
+  {
+   "id": "wm-channel",
+   "date": "2026-12-11",
+   "icon": "badge-check",
+   "color": "#14a86a",
+   "go": "reading",
+   "uz": {
+    "t": "PDF materiallar va testlarda CEFRprep belgisi",
+    "x": "Yuklab olinadigan PDF fayllar (Reading, Listening, maqolalar, podkastlar) va test oynalarida endi CEFRprep logosi va kanalimiz t.me/cefrpre_p koʻrinadi. Kanalga obuna boʻling: yangi testlar va foydali postlar har kuni."
+   },
+   "en": {
+    "t": "CEFRprep mark on PDFs and tests",
+    "x": "Downloadable PDFs (Reading, Listening, articles, podcasts) and test screens now carry the CEFRprep logo and our channel t.me/cefrpre_p. Follow the channel for new tests and daily tips."
+   },
+   "ru": {
+    "t": "Знак CEFRprep в PDF и тестах",
+    "x": "В скачиваемых PDF (Reading, Listening, статьи, подкасты) и на экранах тестов теперь есть логотип CEFRprep и наш канал t.me/cefrpre_p. Подпишитесь: новые тесты и полезные посты каждый день."
+   }
+  },
+  {
    "id": "pw-reset",
    "date": "2026-12-11",
    "icon": "shield-check",

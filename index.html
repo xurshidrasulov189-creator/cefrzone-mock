@@ -365,12 +365,12 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 </header>
 <main id="app"></main>
 <script src="words/tap.js?v=1"></script>
-<script src="reading/reading.js?v=14"></script>
+<script src="reading/reading.js?v=15"></script>
 <script src="premium/premium.js?v=13"></script>
 <script src="writing/writing.js?v=6"></script>
-<script src="listening/listening.js?v=7"></script>
-<script src="articles/articles.js?v=4"></script>
-<script src="podcasts/podcasts.js?v=3"></script>
+<script src="listening/listening.js?v=9"></script>
+<script src="articles/articles.js?v=5"></script>
+<script src="podcasts/podcasts.js?v=4"></script>
 <script src="grammar/grammar.js?v=2"></script>
 <script src="hub/hub.js?v=9"></script>
 <script src="brand/extra.js?v=4"></script>
@@ -501,6 +501,21 @@ const DEF_BRAND={name:'CEFR ZONE',city:'Fargʻona',sub:'Speaking Mock Exam',colo
 const PREP_BRAND={name:'CEFRprep',city:'',sub:'Learn · Practise · Pass',color:'#0f2a4a',accent:'#3ddc97',logo:'',contact:'CEFRprep · Multilevel / CEFR tayyorlov platformasi'};
 const IS_PREP=window.SITE==='prep',SITE_NAME=IS_PREP?'CEFRprep':'CEFR ZONE';
 const BR=()=>IS_PREP?PREP_BRAND:({...DEF_BRAND,...store.get('brand',{})});
+/* ---------- channel logo + name watermark: test / mock screens and every downloadable (printed) file ---------- */
+const WM=IS_PREP?{name:'CEFRprep',tg:'@cefrpre_p',url:'t.me/cefrpre_p',c:'#0f2a4a',
+ logo:'<rect width="120" height="120" rx="30" fill="#0f2a4a"/><path d="M22 92 H44 V70 H66 V48 H80" fill="none" stroke="#3ddc97" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="31" r="10.5" fill="#fff"/>'}
+ :{name:'CEFR ZONE',tg:'@cefrzoneqabul',url:'t.me/cefrzoneqabul',c:'#340040',
+ logo:'<rect width="120" height="120" rx="30" fill="#340040"/><path d="M84 30A36 36 0 1 0 84 90" fill="none" stroke="#eaf205" stroke-width="17"/><rect x="51" y="41" width="13" height="38" rx="3" fill="#eaf205"/>'};
+function wmTile(col){const s=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220"><g transform="rotate(-24 150 110)" font-family="Arial,sans-serif" fill="${col}"><svg x="58" y="84" width="34" height="34" viewBox="0 0 120 120">${WM.logo}</svg><text x="100" y="108" font-size="22" font-weight="800">${WM.name}</text><text x="101" y="128" font-size="13" font-weight="600">${WM.url}</text></g></svg>`;return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
+function wmHTML(html){const lg='url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 120 120">${WM.logo}</svg>`)+'")';
+ const css=`<style>@page{margin-bottom:18mm;@bottom-center{content:${lg} "  ${WM.name} · Telegram: ${WM.url}";font:600 9px Arial,sans-serif;color:#5b6b80}}.cpwm{position:fixed;inset:0;pointer-events:none;z-index:9;background:${wmTile(WM.c)} repeat;opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`;
+ const el=`<div class="cpwm" aria-hidden="true"></div>`;
+ html=html.replace('</head>',css+'</head>');return html.includes('</body>')?html.replace('</body>',el+'</body>'):html+el}
+(function(){const st=document.createElement('style');st.textContent=`#cpWm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none;background:${wmTile(WM.c)} repeat;opacity:.06}
+html[data-pt=dark] #cpWm{background-image:${wmTile('#ffffff')}}body.rdx-on #cpWm,body.inexam #cpWm{display:block}
+@media print{body.rdx-on #cpWm,body.inexam #cpWm{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;document.head.appendChild(st);
+ const add=()=>{if(document.getElementById('cpWm'))return;const d=document.createElement('div');d.id='cpWm';d.setAttribute('aria-hidden','true');document.body.appendChild(d)};
+ document.body?add():document.addEventListener('DOMContentLoaded',add)})();
 function mark(b,sz=40,full=false){if(IS_PREP&&window.prepMark)return prepMark(sz,full);if(b.logo)return `<img src="${esc(b.logo)}" alt="" style="height:${sz}px;width:auto;max-width:${sz*5}px;object-fit:contain;display:block">`;
  const C=`<g transform="translate(%X 4)"><path d="M26 6.5A14 14 0 1 0 26 29.5" fill="none" stroke="currentColor" stroke-width="7"/><rect x="15.2" y="11" width="4.6" height="14" rx="1" fill="currentColor"/></g>`;
  if(b.name.trim().toUpperCase()==='CEFR ZONE'){if(!full)return `<svg viewBox="0 0 40 40" width="${sz}" height="${sz}" aria-hidden="true" style="color:var(--plum);flex:none"><rect width="40" height="40" rx="11" fill="var(--acc)"/>${C.replace('%X','2')}</svg>`;
@@ -808,8 +823,8 @@ function reportPDF(a){const B=BR(),f=finalMarks(a),raw=f.reduce((s,x)=>s+x.v,0),
  ${fb?`<h2>Feedback by part</h2>${fb}`:''}
  <h2>How to improve / Qanday yaxshilash mumkin</h2><ul>${tips}</ul>
  <div class="foot">${esc(B.name)} ${esc(B.city||'')} · ${esc(B.contact||'')}</div></body></html>`;
- const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d=fr.contentDocument;d.open();d.write(html);d.close();window.__lastReport=html;
- setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){const w=window.open('','_blank');if(w){w.document.write(html);w.document.close();w.print()}}setTimeout(()=>fr.remove(),60000)},400)}
+ const fr=document.createElement('iframe');fr.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(fr);const d=fr.contentDocument;d.open();d.write(wmHTML(html));d.close();window.__lastReport=html;
+ setTimeout(()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){const w=window.open('','_blank');if(w){w.document.write(wmHTML(html));w.document.close();w.print()}}setTimeout(()=>fr.remove(),60000)},400)}
 
 async function loadAll(){let all=[],cloudErr='';try{all=(await IDB.all()).filter(x=>!x.pending)}catch(e){}
  if(cloudOn()){if(!tpw())return null;try{const L=await rpc('list_attempts',{pw:tpw()});const ids=new Set(L.map(d=>d.id));all=[...L.map(d=>({...d,cloud:true})),...all.filter(x=>!ids.has(x.id))]}catch(e){cloudErr=e.message;if(/password/i.test(e.message)){setTpw('');setT(false);return null}}}

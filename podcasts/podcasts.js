@@ -147,6 +147,6 @@ function pcPrint(e) {
   <div class="pb"></div><h2>${T('Answer key', 'Javoblar')}</h2><p><b>1.</b> ${W.map((w, j) => `${j + 1}–${'abcdefghij'[shuffled.indexOf(w[3])]}`).join(', ')}</p><p><b>2.</b> ${gaps.map((g, j) => `${j + 1}) ${esc(g[1])}`).join('; ')}</p>${mcq.length ? `<p><b>3.</b> ${mcq.map((m, j) => `${j + 1}) ${'abc'[m[2]]}`).join('; ')}</p>` : ''}
   <p class="mut" style="margin-top:20px">${T('Video, audio and transcript © BBC Learning English. Word list, Uzbek definitions and exercises © CEFRprep.', 'Video, audio va skript © BBC Learning English. Soʻzlar, oʻzbekcha izohlar va mashqlar © CEFRprep.')}</p></body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
-  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (_) { const w = window.open('', '_blank'); if (w) { w.document.write(html); w.document.close() } } setTimeout(() => f.remove(), 60000) }, 600);
+  f.contentDocument.open(); f.contentDocument.write(window.wmHTML ? wmHTML(html) : html); f.contentDocument.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (_) { const w = window.open('', '_blank'); if (w) { w.document.write(window.wmHTML ? wmHTML(html) : html); w.document.close() } } setTimeout(() => f.remove(), 60000) }, 600);
 }

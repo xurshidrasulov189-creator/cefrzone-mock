@@ -226,6 +226,6 @@ function arPrint(a) {
   <h2>Answer key · Javoblar</h2><p><b>1.</b> ${a.mc.map((q, k) => `${k + 1} ${'ABCD'[q[2]]}`).join(' · ')} &nbsp; <b>2.</b> ${a.tf.map((q, k) => `${k + 1} ${arTF[q[1]]}`).join(' · ')} &nbsp; <b>3.</b> ${a.gap.map((g, k) => `${k + 1} ${esc(g[1])}`).join(' · ')}</p>
   </body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
-  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
-  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (e) { const w = window.open('', '_blank'); if (w) { w.document.write(html); w.document.close() } } setTimeout(() => f.remove(), 60000) }, 400);
+  f.contentDocument.open(); f.contentDocument.write(window.wmHTML ? wmHTML(html) : html); f.contentDocument.close();
+  setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print() } catch (e) { const w = window.open('', '_blank'); if (w) { w.document.write(window.wmHTML ? wmHTML(html) : html); w.document.close() } } setTimeout(() => f.remove(), 60000) }, 400);
 }
