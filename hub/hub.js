@@ -178,7 +178,7 @@
     const card = ([g, id, ic, c, name, sub]) => `<button class="hubc" data-go="${g}"${id ? ` data-id="${id}"` : ''} style="--c:${c}"><span class="hi">${ic}</span><b>${esc(name)}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
     const banner = `<button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button>`;
     const title = o.title === undefined ? T('Sections', 'Boʻlimlar') : o.title;
-    return `<section class="hub"${o.id ? ` id="${o.id}"` : ''}>${title ? `<div class="hh"><div><h2>${title}</h2>${o.sub ? `<p>${o.sub}</p>` : ''}</div></div>` : ''}<div class="hubg">${banner}${C.map(card).join('')}</div><button class="hubt" data-go="teacher">${IC.user}${T('Teacher login', 'Oʻqituvchi kirishi')}</button></section>`;
+    return `<section class="hub"${o.id ? ` id="${o.id}"` : ''}>${title ? `<div class="hh"><div><h2>${title}</h2>${o.sub ? `<p>${o.sub}</p>` : ''}</div></div>` : ''}<div class="hubg">${banner}${C.map(card).join('')}</div><button class="hubt" data-go="teacher">${IC.user}${T('Admin panel', 'Admin panel')}</button></section>`;
   }
 
   RV.tests = async function (id) {
@@ -272,7 +272,7 @@
       + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')) : '')
       + it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
-      + it('teacher', IC.teach, '#6f5f78', T('Teacher login', 'Oʻqituvchi kirishi'), '');
+      + it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar'));
     const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
     if (P) { const N = prepNav(view, it, dd); return N.html + `<div class="dd ddp"><button type="button" class="ddb pbtn${N.g === 'me' ? ' on' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="${T('Profile', 'Profil')}">${pbtn}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${prof}</div></div>` }
     return (window.SITE === 'prep' ? `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>` : `<button data-go="home" class="nt${g === 'mock' ? ' on' : ''}">Mock</button>`)
