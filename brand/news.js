@@ -116,7 +116,7 @@ body.inexam .nwbell{display:none!important}
     [['mbook', 'mistakes'], ['today', 'today'], ['lvl', 'level'], ['patt', 'map'], ['grDone', 'grammar'], ['arDone', 'articles'], ['pcdone', 'podcasts'], ['rdbest', 'reading'], ['lsbest', 'listening'], ['wrdone', 'writing']].forEach(([k, v]) => { if (has(k)) S[v] = 1 });
     set('used', S); return S;
   }
-  function noteUse(v) { v = ALIAS[v] || v; if (!v || v === 'home') return; const U = used(); if (!U[v]) { U[v] = Date.now(); set('used', U) } }
+  function noteUse(v) { v = ALIAS[v] || v; if (!v || v === 'home') return; const U = used(); if (!U[v]) { U[v] = Date.now(); set('used', U) } const C = get('cnt', {}); C[v] = (C[v] || 0) + 1; C['@' + v] = Date.now(); set('cnt', C) }
   const untried = () => { const U = used(), p = prem(); return FEAT.filter(f => !U[f[0]] && (!f[7] || p) && (window.RV && RV[f[0]] || ['learn', 'leaders', 'plan'].includes(f[0]))) };
   const featCard = f => `<button class="xtool nwf" data-go="${f[0]}" style="--c:${f[2]}"><span class="ic">${I(f[1])}</span><span><b>${T(f[3], f[4])}</b><small>${T(f[5], f[6])}</small></span></button>`;
 
@@ -159,13 +159,20 @@ body.inexam .nwbell{display:none!important}
   }
 
   /* ---------- one tip a day: a section this student has never opened ---------- */
+  // on every visit (once per browser session, at least 20 min apart): a section never opened, else the one this student uses least
+  const avail = () => { const p = prem(); return FEAT.filter(f => (!f[7] || p) && (window.RV && RV[f[0]] || ['learn', 'leaders', 'plan'].includes(f[0]))) };
   function tip() {
-    if (get('tip_day', 0) === DAY() || $q('#nwNote')) return;
-    const u = untried(); if (!u.length) return;
-    const k = get('tip_i', 0) % u.length, f = u[k];
-    set('tip_day', DAY()); set('tip_i', k + 1);
-    note({ kind: 'tip', icon: 'lightbulb', slides: [{ icon: f[1], color: f[2], t: T(f[3], f[4]), x: T(f[5], f[6]), go: f[0] }],
-      head: n => T(`${n ? n + ', have' : 'Have'} you tried this yet?`, `${n ? n + ', buni' : 'Buni'} sinab koʻrdingizmi?`) });
+    if ($q('#nwNote')) return;
+    let ss = null; try { ss = sessionStorage.getItem('mls_tip_s') } catch (e) { }
+    if (ss || Date.now() - get('tip_at', 0) < 20 * 6e4) return;
+    const u = untried(), fresh = u.length > 0, C = get('cnt', {});
+    const pool = fresh ? u : avail().sort((a, b) => ((C[a[0]] || 0) - (C[b[0]] || 0)) || ((C['@' + a[0]] || 0) - (C['@' + b[0]] || 0))).slice(0, 4);
+    if (!pool.length) return;
+    const k = get('tip_i', 0) % pool.length, f = pool[k];
+    set('tip_at', Date.now()); set('tip_i', k + 1); try { sessionStorage.setItem('mls_tip_s', '1') } catch (e) { }
+    const H = fresh ? [n => T(`${n ? n + ', have' : 'Have'} you tried this yet?`, `${n ? n + ', buni' : 'Buni'} sinab koʻrdingizmi?`), n => T(`${n ? n + ', this' : 'This'} could raise your score`, `${n ? n + ', bu' : 'Bu'} balingizni oshirishi mumkin`), n => T('Students who use this improve faster', 'Buni ishlatganlar tezroq oʻsadi')]
+      : [n => T(`${n ? n + ', you' : 'You'} rarely open this`, `${n ? n + ', siz' : 'Siz'} bu boʻlimga kam kirasiz`), n => T('Today, add 10 minutes of this', 'Bugun bunga ham 10 daqiqa ajrating'), n => T(`${n ? n + ', don’t' : 'Don’t'} forget this one`, `${n ? n + ', buni' : 'Buni'} unutmang`)];
+    note({ kind: 'tip', icon: fresh ? 'lightbulb' : 'target', slides: [{ icon: f[1], color: f[2], t: T(f[3], f[4]), x: T(f[5], f[6]), go: f[0] }], head: H[get('tip_i', 0) % H.length] });
   }
 
   /* ---------- header bell ---------- */
