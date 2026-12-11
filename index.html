@@ -3,7 +3,7 @@
 <head>
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=5"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=9"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=5"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=10"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -372,7 +372,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="listening/listening.js?v=10"></script>
 <script src="articles/articles.js?v=6"></script>
 <script src="grammar/grammar.js?v=2"></script>
-<script src="hub/hub.js?v=10"></script>
+<script src="hub/hub.js?v=11"></script>
 <script src="brand/extra.js?v=5"></script>
 <script src="brand/ux.js?v=4"></script>
 <script src="brand/admin.js?v=2"></script>
@@ -958,7 +958,7 @@ function genCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=c
 async function teacherView(){
  const ph=store.get('pinhash','')||'c7fed90041048af420e2ba0f75d1b50b556f8ae9fa532c9762212cea8c75194c';
  if(!isT()){
-  app.innerHTML=`<form class="card" id="pinF" style="max-width:440px;margin:6vh auto 0"><h1 style="font-size:32px">${ph?'Teacher area':'Create a teacher password'}</h1><p class="uz" style="margin-top:0">${ph?(cloudOn()?'':'O\'qituvchi bo\'limi: parolni kiriting.'):'O\'qituvchi uchun PIN kod yarating. Uni o\'quvchilarga aytmang.'}</p>
+  app.innerHTML=`<form class="card" id="pinF" style="max-width:440px;margin:6vh auto 0"><h1 style="font-size:32px">🔐 ${ph?T('Admin panel','Admin panel'):'Create an admin password'}</h1><p class="note" style="margin-top:0">${ph?T('Enter the admin password: statistics, results, payments and settings.','Admin parolini kiriting: statistika, natijalar, toʻlovlar va sozlamalar.'):'Admin uchun parol yarating. Uni oʻquvchilarga aytmang.'}</p>
   <label for="p1">${ph?T('Password','Parol'):'New PIN (at least 4 digits or letters)'}</label><input id="p1" type="password" autocomplete="off">${ph?'':'<label for="p2">Repeat PIN</label><input id="p2" type="password" inputmode="numeric" autocomplete="off">'}
   <p class="note" id="perr" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit">${ph?T('Log in','Kirish'):'Save PIN and continue'}</button>
   ${ph?'':'<p class="note">Students never see scores. Only someone with this password can open results, marking, tests and settings on this computer.</p>'}</form>`;
