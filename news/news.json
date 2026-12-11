@@ -1,0 +1,406 @@
+{
+ "_how": "Most important first (the window shows the first 6 unseen). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' window, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
+ "items": [
+  {
+   "id": "rl-70",
+   "date": "2026-12-10",
+   "icon": "layers",
+   "color": "#14a39a",
+   "go": "tests",
+   "goid": "ml",
+   "uz": {
+    "t": "70 ta Reading va 70 ta Listening testi",
+    "x": "40 ta yangi test qoʻshildi: har biri yangi mavzu, yangi matn va yangi savollar."
+   },
+   "en": {
+    "t": "70 Reading and 70 Listening tests",
+    "x": "40 new tests were added, each with a new topic, new texts and new questions."
+   },
+   "ru": {
+    "t": "70 тестов Reading и 70 тестов Listening",
+    "x": "Добавлено 40 новых тестов: новые темы, тексты и вопросы."
+   }
+  },
+  {
+   "id": "writing-70",
+   "date": "2026-12-10",
+   "icon": "pen-line",
+   "color": "#e0702e",
+   "go": "writing",
+   "uz": {
+    "t": "70 ta Writing testi",
+    "x": "Har bir testda namuna javob, mavzu soʻzlari, gʻoyalar va oʻzbekcha tarjima bor."
+   },
+   "en": {
+    "t": "70 Writing tests",
+    "x": "Every test has a model answer, topic words, ideas and an Uzbek translation."
+   },
+   "ru": {
+    "t": "70 тестов Writing",
+    "x": "В каждом тесте есть образец ответа, слова по теме, идеи и перевод на узбекский."
+   }
+  },
+  {
+   "id": "tap-translate",
+   "date": "2026-12-10",
+   "icon": "languages",
+   "color": "#0f8a5f",
+   "go": "reading",
+   "uz": {
+    "t": "Istalgan soʻzga bosing: oʻzbekcha tarjima",
+    "x": "Reading va Listening testlarida notanish soʻzga bosing, maʼnosi darhol chiqadi. 🔤 Tarjima tugmasi bilan yoqib-oʻchiriladi."
+   },
+   "en": {
+    "t": "Tap any word for its Uzbek meaning",
+    "x": "In Reading and Listening tests, tap an unknown word to see its meaning at once. Turn it on or off with the 🔤 button."
+   },
+   "ru": {
+    "t": "Нажмите на любое слово — перевод",
+    "x": "В тестах Reading и Listening нажмите на незнакомое слово, и сразу увидите перевод. Включается кнопкой 🔤."
+   }
+  },
+  {
+   "id": "mistake-book",
+   "date": "2026-12-09",
+   "icon": "notebook-pen",
+   "color": "#d97706",
+   "go": "mistakes",
+   "uz": {
+    "t": "Xato daftari",
+    "x": "Testdagi xatolaringiz izohi bilan saqlanadi va tuzatmaguningizcha takrorlash uchun qaytib keladi."
+   },
+   "en": {
+    "t": "Mistake book",
+    "x": "Your test mistakes are saved with explanations and come back for review until you fix them."
+   },
+   "ru": {
+    "t": "Тетрадь ошибок",
+    "x": "Ошибки из тестов сохраняются с объяснениями и возвращаются на повтор, пока вы их не исправите."
+   }
+  },
+  {
+   "id": "today-20",
+   "date": "2026-12-09",
+   "icon": "zap",
+   "color": "#16a06a",
+   "go": "today",
+   "uz": {
+    "t": "Bugungi 20 daqiqa",
+    "x": "Bitta tugma: xatolarni takrorlash, zaif part va yangi soʻzlar. Har kuni 20 daqiqa yetarli."
+   },
+   "en": {
+    "t": "Today's 20 minutes",
+    "x": "One button: review mistakes, practise your weak part and learn new words. 20 minutes a day is enough."
+   },
+   "ru": {
+    "t": "20 минут на сегодня",
+    "x": "Одна кнопка: повтор ошибок, слабая часть и новые слова. Достаточно 20 минут в день."
+   }
+  },
+  {
+   "id": "level-map",
+   "date": "2026-12-09",
+   "icon": "map",
+   "color": "#e5484d",
+   "go": "map",
+   "uz": {
+    "t": "Daraja xaritasi",
+    "x": "Har bir part boʻyicha natijangiz: eng koʻp ball qayerda ketayotgani bir qarashda."
+   },
+   "en": {
+    "t": "Level map",
+    "x": "Your result in every part: see at a glance where you lose the most points."
+   },
+   "ru": {
+    "t": "Карта уровня",
+    "x": "Ваш результат по каждой части: сразу видно, где теряется больше всего баллов."
+   }
+  },
+  {
+   "id": "tg-fullscreen",
+   "date": "2026-12-11",
+   "icon": "smartphone",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "Telegram ichida toʻliq ekran",
+    "x": "CEFRprep endi Telegram ichida toʻliq ekranda ochiladi, test tugmalari Telegram tugmalari ostida qolmaydi."
+   },
+   "en": {
+    "t": "Full screen inside Telegram",
+    "x": "CEFRprep now opens full screen inside Telegram, and test buttons are no longer hidden under Telegram's buttons."
+   },
+   "ru": {
+    "t": "Полный экран в Telegram",
+    "x": "CEFRprep теперь открывается в Telegram на весь экран, кнопки теста больше не прячутся под кнопками Telegram."
+   }
+  },
+  {
+   "id": "reading-part1",
+   "date": "2026-12-11",
+   "icon": "book-open",
+   "color": "#2f6fd6",
+   "go": "reading",
+   "uz": {
+    "t": "Reading Part 1 yangilandi",
+    "x": "11–70-testlarning Part 1 qismi haqiqiy imtihondagidek qayta yozildi: javob boʻshliqdan oldingi gapda."
+   },
+   "en": {
+    "t": "Reading Part 1 updated",
+    "x": "Part 1 of tests 11–70 was rewritten to work like the real exam: the answer is in the sentence before the gap."
+   },
+   "ru": {
+    "t": "Reading Part 1 обновлён",
+    "x": "Part 1 в тестах 11–70 переписан как на настоящем экзамене: ответ в предложении перед пропуском."
+   }
+  },
+  {
+   "id": "new-menu",
+   "date": "2026-12-10",
+   "icon": "layout-grid",
+   "color": "#0f2a4a",
+   "go": "tests",
+   "uz": {
+    "t": "Yangi menyu: Multilevel, Mashqlar, Vositalar",
+    "x": "Hamma boʻlimlar uch guruhga ajratildi, keraklisini topish ancha oson."
+   },
+   "en": {
+    "t": "New menu: Multilevel, Exercises, Tools",
+    "x": "All sections are now in three groups, so it is much easier to find what you need."
+   },
+   "ru": {
+    "t": "Новое меню: Multilevel, Упражнения, Инструменты",
+    "x": "Все разделы разбиты на три группы, нужное найти намного проще."
+   }
+  },
+  {
+   "id": "leaders-points",
+   "date": "2026-12-10",
+   "icon": "trophy",
+   "color": "#b45309",
+   "go": "leaders",
+   "uz": {
+    "t": "Har bir mashq reytingga ball qoʻshadi",
+    "x": "Grammatika, maqola, podcast, shadowing va xato daftari mashqlari ham haftalik reytingda hisoblanadi."
+   },
+   "en": {
+    "t": "Every exercise now earns leaderboard points",
+    "x": "Grammar, articles, podcasts, shadowing and the mistake book now count in the weekly leaderboard."
+   },
+   "ru": {
+    "t": "Каждое упражнение даёт очки в рейтинге",
+    "x": "Грамматика, статьи, подкасты, shadowing и тетрадь ошибок теперь учитываются в недельном рейтинге."
+   }
+  },
+  {
+   "id": "speaking-words",
+   "date": "2026-12-10",
+   "icon": "mic",
+   "color": "#9b4fc4",
+   "go": "learn",
+   "uz": {
+    "t": "Speaking: koʻproq soʻz va tayyor iboralar",
+    "x": "Har bir mavzuga yangi soʻzlar, kollokatsiyalar va tayyor iboralar, part boʻyicha iboralar va phrasal verb kartalari qoʻshildi."
+   },
+   "en": {
+    "t": "Speaking: more words and ready phrases",
+    "x": "Every topic got new words, collocations and ready phrases, plus phrases by part and phrasal verb decks."
+   },
+   "ru": {
+    "t": "Speaking: больше слов и готовых фраз",
+    "x": "В каждой теме новые слова, коллокации и готовые фразы, а также фразы по частям и карточки с фразовыми глаголами."
+   }
+  },
+  {
+   "id": "listening-highlight",
+   "date": "2026-12-10",
+   "icon": "highlighter",
+   "color": "#14a39a",
+   "go": "listening",
+   "uz": {
+    "t": "Listening: 🖍 belgilash",
+    "x": "Endi Listening testida ham muhim soʻzlarni Reading’dagidek rangli belgilab qoʻyish mumkin."
+   },
+   "en": {
+    "t": "Listening: 🖍 highlighter",
+    "x": "You can now highlight key words in Listening tests, just like in Reading."
+   },
+   "ru": {
+    "t": "Listening: 🖍 выделение",
+    "x": "Теперь в тестах Listening можно выделять важные слова, как в Reading."
+   }
+  },
+  {
+   "id": "level-test",
+   "date": "2026-12-09",
+   "icon": "flag",
+   "color": "#0f2a4a",
+   "go": "level",
+   "uz": {
+    "t": "Daraja testi · 20 daqiqa",
+    "x": "Qisqa test taxminiy 0–75 balingizni va qaysi qismda ball yoʻqotayotganingizni koʻrsatadi."
+   },
+   "en": {
+    "t": "Level test · 20 minutes",
+    "x": "A short test shows your estimated 0–75 score and where you lose points."
+   },
+   "ru": {
+    "t": "Тест уровня · 20 минут",
+    "x": "Короткий тест покажет примерный балл 0–75 и где вы теряете баллы."
+   }
+  },
+  {
+   "id": "predict",
+   "date": "2026-12-09",
+   "icon": "trending-up",
+   "color": "#0f8a5f",
+   "go": "predict",
+   "uz": {
+    "t": "Ball prognozi",
+    "x": "Natijalaringiz asosida imtihonda olishingiz mumkin boʻlgan taxminiy ball."
+   },
+   "en": {
+    "t": "Score prediction",
+    "x": "Your likely exam score, based on your results."
+   },
+   "ru": {
+    "t": "Прогноз балла",
+    "x": "Примерный балл на экзамене по вашим результатам."
+   }
+  },
+  {
+   "id": "shadowing",
+   "date": "2026-12-09",
+   "icon": "volume-2",
+   "color": "#14a39a",
+   "go": "shadow",
+   "uz": {
+    "t": "Shadowing va diktant",
+    "x": "Namuna javoblarni gapma-gap takrorlang yoki eshitib yozing: talaffuz va tinglash birga oʻsadi."
+   },
+   "en": {
+    "t": "Shadowing and dictation",
+    "x": "Repeat model answers sentence by sentence or write what you hear: pronunciation and listening grow together."
+   },
+   "ru": {
+    "t": "Shadowing и диктант",
+    "x": "Повторяйте образцы ответов по предложениям или записывайте на слух: растут и произношение, и аудирование."
+   }
+  },
+  {
+   "id": "ai-tutor",
+   "date": "2026-12-09",
+   "icon": "message-circle",
+   "color": "#7c3aed",
+   "go": "tutor",
+   "pm": 1,
+   "uz": {
+    "t": "AI tutor",
+    "x": "Ingliz tili va imtihon haqida istalgan savolingizga darhol javob. Premium bilan."
+   },
+   "en": {
+    "t": "AI tutor",
+    "x": "Instant answers to any question about English and the exam. With Premium."
+   },
+   "ru": {
+    "t": "AI-тьютор",
+    "x": "Мгновенные ответы на любые вопросы об английском и экзамене. С Premium."
+   }
+  },
+  {
+   "id": "calc",
+   "date": "2026-12-09",
+   "icon": "target",
+   "color": "#2f6fd6",
+   "go": "calc",
+   "uz": {
+    "t": "Ball kalkulyatori",
+    "x": "0–75 balldan B1, B2 yoki C1 ekanini bir zumda hisoblang."
+   },
+   "en": {
+    "t": "Score calculator",
+    "x": "Turn a 0–75 score into B1, B2 or C1 in a second."
+   },
+   "ru": {
+    "t": "Калькулятор баллов",
+    "x": "Переведите балл 0–75 в B1, B2 или C1 за секунду."
+   }
+  },
+  {
+   "id": "dark-mode",
+   "date": "2026-12-09",
+   "icon": "moon",
+   "color": "#0f2a4a",
+   "act": "theme",
+   "uz": {
+    "t": "Yangi dizayn va qorongʻi rejim",
+    "x": "Kechasi koʻz charchamasligi uchun qorongʻi rejimni yoqing (yuqoridagi 🌙 tugma)."
+   },
+   "en": {
+    "t": "New design and dark mode",
+    "x": "Turn on dark mode so your eyes rest at night (the 🌙 button at the top)."
+   },
+   "ru": {
+    "t": "Новый дизайн и тёмная тема",
+    "x": "Включите тёмную тему, чтобы глаза отдыхали вечером (кнопка 🌙 вверху)."
+   }
+  },
+  {
+   "id": "grammar-30",
+   "date": "2026-12-09",
+   "icon": "ruler",
+   "color": "#5b8def",
+   "go": "grammar",
+   "uz": {
+    "t": "Grammatika: 30 ta dars",
+    "x": "Har bir darsda qoida, mashqlar va qoʻllash topshirigʻi."
+   },
+   "en": {
+    "t": "Grammar: 30 lessons",
+    "x": "Every lesson has the rule, exercises and a task to use it."
+   },
+   "ru": {
+    "t": "Грамматика: 30 уроков",
+    "x": "В каждом уроке правило, упражнения и задание на применение."
+   }
+  },
+  {
+   "id": "articles-150",
+   "date": "2026-12-09",
+   "icon": "newspaper",
+   "color": "#0f8a5f",
+   "go": "articles",
+   "uz": {
+    "t": "150 ta maqola B1–C1",
+    "x": "Darajangizga mos maqolalar, oʻzbekcha soʻz roʻyxati va mashqlar bilan."
+   },
+   "en": {
+    "t": "150 articles B1–C1",
+    "x": "Articles at your level with Uzbek word lists and exercises."
+   },
+   "ru": {
+    "t": "150 статей B1–C1",
+    "x": "Статьи вашего уровня со списком слов на узбекском и упражнениями."
+   }
+  },
+  {
+   "id": "podcasts",
+   "date": "2026-12-09",
+   "icon": "podcast",
+   "color": "#d6336c",
+   "go": "podcasts",
+   "uz": {
+    "t": "Podcastlar B1–C1",
+    "x": "BBC Learning English epizodlari, oʻzbekcha soʻzlar va mashqlar bilan."
+   },
+   "en": {
+    "t": "Podcasts B1–C1",
+    "x": "BBC Learning English episodes with Uzbek words and exercises."
+   },
+   "ru": {
+    "t": "Подкасты B1–C1",
+    "x": "Выпуски BBC Learning English со словами на узбекском и упражнениями."
+   }
+  }
+ ]
+}
