@@ -2,6 +2,25 @@
  "_how": "Most important first (the window shows the first 6 unseen). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' window, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "speaking-70",
+   "date": "2026-12-11",
+   "icon": "mic",
+   "color": "#9b4fc4",
+   "go": "learn",
+   "uz": {
+    "t": "70 ta Speaking mock",
+    "x": "20 ta yangi Speaking mock qoʻshildi (51–70): yangi mavzular, haqiqiy fotosuratlar va examiner ovozi. Savollar Speaking mashqlaridagi mavzu sahifalarida ham bor."
+   },
+   "en": {
+    "t": "70 Speaking mocks",
+    "x": "20 new Speaking mocks (51–70) are here: new topics, real photos and the examiner's voice. Their questions also appear on the Speaking practice topic pages."
+   },
+   "ru": {
+    "t": "70 моков Speaking",
+    "x": "Добавлено 20 новых моков Speaking (51–70): новые темы, настоящие фотографии и голос экзаменатора. Их вопросы есть и на страницах тем в Speaking-практике."
+   }
+  },
+  {
    "id": "tg-app-channel",
    "date": "2026-12-11",
    "icon": "send",
