@@ -2,6 +2,25 @@
  "_how": "Most important first (the window shows the first 6 unseen). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' window, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "tg-app-channel",
+   "date": "2026-12-11",
+   "icon": "send",
+   "color": "#229ed9",
+   "go": "account",
+   "uz": {
+    "t": "Telegramda CEFRprep APP va bizning kanal",
+    "x": "Botdagi «CEFRprep APP» tugmasi platformani Telegram ichida ochadi. Akkauntingizni botga ulang va @cefrpre_p kanalimizga obuna boʻling: har kuni foydali soʻzlar, maslahatlar va yangiliklar."
+   },
+   "en": {
+    "t": "CEFRprep APP in Telegram and our channel",
+    "x": "The «CEFRprep APP» button in our bot opens the platform inside Telegram. Link your account to the bot and follow our @cefrpre_p channel for daily words, tips and news."
+   },
+   "ru": {
+    "t": "CEFRprep APP в Telegram и наш канал",
+    "x": "Кнопка «CEFRprep APP» в нашем боте открывает платформу прямо в Telegram. Подключите аккаунт к боту и подпишитесь на канал @cefrpre_p: полезные слова, советы и новости каждый день."
+   }
+  },
+  {
    "id": "strong-password",
    "date": "2026-12-11",
    "icon": "shield-check",
