@@ -23,7 +23,7 @@
   const me = () => (typeof ME === 'function' ? ME() : null);
   const prem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
   const tgWA = () => window.Telegram && Telegram.WebApp;
-  const inMini = () => { try { return typeof inTG !== 'undefined' && inTG } catch (e) { return false } };
+  const inMini = () => document.body.classList.contains('tg') || /tgWebApp/.test(location.hash) || /tgWebApp/.test(sessionStorage.getItem('mls_tgh') || '');
   const fnPost = async body => {
     const c = CLOUD(); let r, d;
     try { r = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify(body) }); d = await r.json().catch(() => ({})) }
@@ -38,7 +38,7 @@
   const speak = t => { try { const u = new SpeechSynthesisUtterance(t); u.lang = 'en-GB'; u.rate = .95; speechSynthesis.cancel(); speechSynthesis.speak(u) } catch (e) { } };
 
   const css = `
-.gw-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.gw-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}#gwExam [hidden],#gwApp [hidden],.gw-row[hidden]{display:none!important}
 .gw-ex{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.gw-ex .n{font-size:44px;font-weight:800;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums}.gw-ex .n small{font-size:16px;font-weight:600;color:var(--mut);margin-left:4px}
 .gw-ex input[type=date]{max-width:200px}
 .pd-str .gfz{margin-top:8px;font-size:13px;color:var(--mut);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.pd-str .gfz b{color:#2f8fd6}
@@ -186,7 +186,7 @@
     c.querySelectorAll('.wkd i').forEach((el, i) => { const d = DAY() - wk + i; if (F.has(d)) { el.classList.add('fz'); el.title = T('Freeze', 'Muzlatish') } });
     const left = Math.max(0, frzMax() - frzUsed());
     const x = document.createElement('div'); x.className = 'gfz';
-    x.innerHTML = `🧊 ${T('Freezes', 'Muzlatish')}: <b>${left}/${frzMax()}</b> <span title="">${T('· a missed day is covered automatically', '· oʻtkazib yuborilgan kun avtomatik saqlanadi')}</span>`;
+    x.innerHTML = `🧊 ${T('Freezes', 'Muzlatish')}: <b>${left}/${frzMax()}</b> <span style="flex-basis:100%">${T('A missed day is covered automatically.', 'Oʻtkazib yuborilgan kun avtomatik saqlanadi.')}</span>`;
     x.title = T(`One freeze a week (Premium: two). If you miss a day, the freeze keeps your streak.`, `Haftasiga bitta muzlatish (Premium: ikkita). Bir kun kira olmasangiz, seriyangiz saqlanib qoladi.`);
     c.appendChild(x);
   }
