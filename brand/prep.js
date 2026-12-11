@@ -35,8 +35,8 @@
   const DAY = () => Math.floor((Date.now() + 5 * 36e5) / 864e5); // Tashkent day number
   const sget = (k, d) => { try { const v = localStorage.getItem('mls_' + k); return v ? JSON.parse(v) : d } catch (e) { return d } };
   const sset = (k, v) => { try { localStorage.setItem('mls_' + k, JSON.stringify(v)) } catch (e) { } };
-  function touch() { const S = sget('pdays', []), d = DAY(); if (!S.includes(d)) { S.push(d); sset('pdays', S.slice(-200)) } }
-  function streak() { const S = new Set(sget('pdays', [])); let d = DAY(); const today = S.has(d); if (!today) d--; let n = 0; while (S.has(d)) { n++; d-- } return { n, today } }
+  function touch() { const S = sget('pdays', []), d = DAY(); if (!S.includes(d)) { S.push(d); sset('pdays', S.slice(-200)) } if (window.growTouch) growTouch() }
+  function streak() { const S = new Set([...sget('pdays', []), ...sget('frz', [])]); let d = DAY(); const today = S.has(d); if (!today) d--; let n = 0; while (S.has(d)) { n++; d-- } return { n, today } }
   window.prepStreak = streak;
   function lastResult() {
     let best = sget('plast', null);

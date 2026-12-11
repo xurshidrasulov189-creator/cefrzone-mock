@@ -2,6 +2,120 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "grow-exam",
+   "date": "2026-12-11",
+   "icon": "hourglass",
+   "color": "#e5484d",
+   "go": "home",
+   "uz": {
+    "t": "Imtihongacha necha kun qoldi",
+    "x": "Bosh sahifada imtihon sanangizni kiriting: kunlarni sanaymiz, bot esa 30, 14, 7, 3 va 1 kun qolganda eslatadi."
+   },
+   "en": {
+    "t": "Exam countdown",
+    "x": "Set your exam date on the home page: we count the days and the bot reminds you 30, 14, 7, 3 and 1 day before."
+   },
+   "ru": {
+    "t": "Exam countdown",
+    "x": "Set your exam date on the home page: we count the days and the bot reminds you 30, 14, 7, 3 and 1 day before."
+   }
+  },
+  {
+   "id": "grow-freeze",
+   "date": "2026-12-11",
+   "icon": "flame",
+   "color": "#f5a524",
+   "go": "home",
+   "uz": {
+    "t": "Seriya muzlatish 🧊",
+    "x": "Bir kun kira olmasangiz ham seriyangiz yoʻqolmaydi: haftasiga 1 ta muzlatish (Premium: 2 ta) avtomatik ishlaydi. Seriyangiz xavf ostida boʻlsa, bot soat 21:00 da eslatadi."
+   },
+   "en": {
+    "t": "Streak freeze 🧊",
+    "x": "Miss a day and keep your streak: one freeze a week (Premium: two) is used automatically. The bot reminds you at 21:00 when your streak is at risk."
+   },
+   "ru": {
+    "t": "Streak freeze 🧊",
+    "x": "Miss a day and keep your streak: one freeze a week (Premium: two) is used automatically. The bot reminds you at 21:00 when your streak is at risk."
+   }
+  },
+  {
+   "id": "grow-cert",
+   "date": "2026-12-11",
+   "icon": "award",
+   "color": "#16a06a",
+   "go": "certs",
+   "uz": {
+    "t": "QR kodli mock sertifikat",
+    "x": "Toʻliq Reading yoki Listening mockni yakunlang va sertifikat oling: ota-onangiz yoki oʻqituvchingiz QR kodni skanerlab tekshira oladi."
+   },
+   "en": {
+    "t": "Mock certificate with a QR code",
+    "x": "Finish a full Reading or Listening mock and get a certificate: parents or teachers can scan the QR code to check it."
+   },
+   "ru": {
+    "t": "Mock certificate with a QR code",
+    "x": "Finish a full Reading or Listening mock and get a certificate: parents or teachers can scan the QR code to check it."
+   }
+  },
+  {
+   "id": "grow-speaking",
+   "date": "2026-12-11",
+   "icon": "mic",
+   "color": "#7b4dff",
+   "go": "learn",
+   "uz": {
+    "t": "Speaking feedback: 4 mezon va C1 namuna",
+    "x": "Har bir javobingiz 4 mezon boʻyicha baholanadi, eng zaif mezon va uni yaxshilaydigan 3 ta ibora koʻrsatiladi, oxirida C1 darajadagi javob namunasi."
+   },
+   "en": {
+    "t": "Speaking feedback: 4 criteria and a C1 sample",
+    "x": "Every answer is scored on 4 criteria; you see the weakest one, 3 phrases to fix it and a C1-level sample answer."
+   },
+   "ru": {
+    "t": "Speaking feedback: 4 criteria and a C1 sample",
+    "x": "Every answer is scored on 4 criteria; you see the weakest one, 3 phrases to fix it and a C1-level sample answer."
+   }
+  },
+  {
+   "id": "grow-tglogin",
+   "date": "2026-12-11",
+   "icon": "send",
+   "color": "#2aabee",
+   "go": "account",
+   "uz": {
+    "t": "Telegram orqali bir tugmada kirish",
+    "x": "Telegram ilovasi ichida endi telefon va parolsiz, bitta tugma bilan kirasiz."
+   },
+   "en": {
+    "t": "One-tap Telegram login",
+    "x": "Inside the Telegram app you now log in with one tap, no phone number or password."
+   },
+   "ru": {
+    "t": "One-tap Telegram login",
+    "x": "Inside the Telegram app you now log in with one tap, no phone number or password."
+   }
+  },
+  {
+   "id": "grow-app",
+   "date": "2026-12-11",
+   "icon": "smartphone",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "CEFRprep’ni ilova qilib oʻrnating",
+    "x": "Bosh sahifadagi «Oʻrnatish» tugmasi bilan CEFRprep telefoningiz ekranida ilova boʻlib turadi va eslatma yubora oladi."
+   },
+   "en": {
+    "t": "Install CEFRprep as an app",
+    "x": "Use the Install button on the home page: CEFRprep sits on your phone's home screen and can send reminders."
+   },
+   "ru": {
+    "t": "Install CEFRprep as an app",
+    "x": "Use the Install button on the home page: CEFRprep sits on your phone's home screen and can send reminders."
+   }
+  },
+  {
    "id": "sync-progress",
    "date": "2026-12-11",
    "icon": "monitor-smartphone",

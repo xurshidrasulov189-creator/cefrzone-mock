@@ -4,7 +4,7 @@
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
 <script src="brand/counts.js?v=1"></script>
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=5"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=11"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=5"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=12"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -379,6 +379,8 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/admin.js?v=2"></script>
 <script src="brand/admin_more.js?v=1"></script>
 <script src="brand/news.js?v=4"></script>
+<script src="brand/qr.js?v=1"></script>
+<script src="brand/grow.js?v=1"></script>
 <script src="brand/sync.js?v=1"></script>
 <script>
 {
@@ -1106,9 +1108,10 @@ async function pfbOffer(w,blob,q,part){if(!w||!(await fbBot())||!w.isConnected)r
   if(f.summary_uz)L.push(`<p style="font-size:17px;margin:8px 0">${esc(f.summary_uz)}</p>`);
   const cr=[['🗣',T('Fluency','Ravonlik'),f.fluency_uz],['📚',T('Grammar','Grammatika'),f.grammar_uz],['🔤',T('Vocabulary','Soʻz boyligi'),f.vocabulary_uz]].filter(x=>x[2]);
   if(cr.length)L.push('<ul class="pfbl">'+cr.map(([i,k,v])=>`<li>${i} <b>${k}:</b> ${esc(v)}</li>`).join('')+'</ul>');
+  if(window.pfbCrit&&f.crit)L.push(pfbCrit(f));
   if(f.mistakes?.length)L.push(`<h4>❌ ${T('Mistakes','Xatolar')}</h4><ul class="pfbl">`+f.mistakes.slice(0,5).map(m=>`<li><s>${esc(m.said)}</s> → <b>${esc(m.correct)}</b>${m.why_uz?`<br><span class="note">${esc(m.why_uz)}</span>`:''}</li>`).join('')+'</ul>');
   if(f.better?.length)L.push(`<h4>💡 ${T('Stronger phrases','Kuchliroq iboralar')}</h4><ul class="pfbl">`+f.better.slice(0,3).map(m=>`<li>${esc(m.instead)} → <b>${esc(m.use)}</b></li>`).join('')+'</ul>');
-  if(f.model_answer)L.push(`<h4>⭐ ${T('A better version of your answer','Javobingizning yaxshilangan varianti')} <button class="pfbsay" title="${T('Listen','Tinglash')}">🔊</button></h4><p class="pfbm">${esc(f.model_answer)}</p>`);
+  if(f.model_answer&&!f.c1_answer)L.push(`<h4>⭐ ${T('A better version of your answer','Javobingizning yaxshilangan varianti')} <button class="pfbsay" title="${T('Listen','Tinglash')}">🔊</button></h4><p class="pfbm">${esc(f.model_answer)}</p>`);
   if(f.tips_uz?.length)L.push(`<h4>🚀 ${T('Tips','Maslahatlar')}</h4><ol class="pfbl">`+f.tips_uz.slice(0,3).map(t=>`<li>${esc(t)}</li>`).join('')+'</ol>');
   if(f.transcript)L.push(`<details><summary>${T('What you said','Siz aytgan gaplar')}</summary><p><i>${esc(f.transcript)}</i></p></details>`);
   L.push(`<p class="note" style="margin:10px 0 0">${T(`Feedbacks left today: ${d.left}`,`Bugun yana ${d.left} ta feedback olishingiz mumkin`)}</p>`);
@@ -1355,7 +1358,7 @@ function fsOff(){try{FS()&&(document.exitFullscreen||document.webkitExitFullscre
 if(!inTG&&(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){const fb=$('#fsBtn');fb.classList.remove('hide');fb.onclick=()=>FS()?fsOff():fsOn();const upd=()=>{fb.classList.toggle('on',!!FS());fb.title=FS()?T('Exit full screen','Toʻliq ekrandan chiqish'):T('Full screen','Toʻliq ekran')};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);upd()}
 if(inTG){document.body.classList.add('tg');const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=()=>{try{TGA=window.Telegram.WebApp;TGA.ready();TGA.expand();try{if(TGA.isVersionAtLeast&&TGA.isVersionAtLeast('8.0')&&/android|ios/.test(TGA.platform)){TGA.requestFullscreen();document.body.classList.add('tgfs')}}catch(e){}try{TGA.disableVerticalSwipes&&TGA.disableVerticalSwipes()}catch(e){}try{TGA.setHeaderColor('#340040');TGA.setBackgroundColor('#faf7fc')}catch(e){}TGA.BackButton.onClick(()=>{if(exam)return;const t=tgTest();if(t){t.querySelector('.rx-top [id$="Close"]')?.click();return}go(PARENT[curView]||'home')});tgSync();new MutationObserver(tgSync).observe(document.body,{childList:true})}catch(e){}};document.head.appendChild(sc)}
 for(const [k,f] of Object.entries({app:()=>app,$:()=>$,store:()=>store,ME:()=>ME,setMe:()=>setMe,cloudOn:()=>cloudOn,isT:()=>isT,isAdm:()=>isAdm,tpw:()=>tpw,skel:()=>skel,T:()=>T,esc:()=>esc,LANG:()=>LANG,rpc:()=>rpc,go:()=>go,alertBox:()=>alertBox,anim:()=>anim,navUpdate:()=>navUpdate,cefr:()=>cefr,CLOUD:()=>CLOUD,accountView:()=>accountView,tgOpen:()=>tgOpen,bank:()=>bank,hubMistakes:()=>hubMistakes,mistakesHTML:()=>mistakesHTML,mistakeQuiz:()=>mistakeQuiz,wordsDue:()=>wordsDue,sayWord:()=>(w=>{const v=settings.voice;settings.voice=1;say(w);settings.voice=v}),__curView:()=>()=>curView}))try{window[k]=f()}catch(e){}
-applyLang();applyBrand();navUpdate();if(/^#(plan|cards|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today)$/.test(location.hash))go(location.hash.slice(1));else home();
+applyLang();applyBrand();navUpdate();if(/^#(plan|cards|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs)$/.test(location.hash))go(location.hash.slice(1));else home();
 setTimeout(()=>syncPending().catch(()=>{}),1500);setTimeout(()=>auGC().catch(()=>{}),9000);addEventListener('online',()=>syncPending().catch(()=>{}));
 }
 </script>
