@@ -77,8 +77,9 @@
     }
     ls(P + 'symeta', JSON.stringify(mt)); ls(P + 'sydirty', JSON.stringify(d));
     if (Object.keys(d).length) { clearTimeout(timer); timer = setTimeout(push, 1500) }
-    if (changed && !document.querySelector('.rx') && typeof go === 'function' && typeof curView !== 'undefined' && ['home', 'plan', 'mistakes', 'map', 'score', 'words', 'today', 'level', 'reading', 'listening', 'writing', 'grammar', 'articles'].includes(curView)) {
-      try { go(curView, typeof curId !== 'undefined' ? curId : undefined) } catch (e) { }
+    const cv = window.__curView ? __curView() : '';
+    if (changed && !document.querySelector('.rx') && typeof go === 'function' && ['home', 'plan', 'mistakes', 'map', 'score', 'words', 'today', 'level', 'reading', 'listening', 'writing', 'grammar', 'articles'].includes(cv)) {
+      try { go(cv) } catch (e) { }
     }
   }
   window.syncNow = () => pull().then(push);

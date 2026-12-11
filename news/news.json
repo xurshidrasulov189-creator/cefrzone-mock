@@ -2,6 +2,44 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "sync-progress",
+   "date": "2026-12-11",
+   "icon": "monitor-smartphone",
+   "color": "#2f6fd6",
+   "go": "mistakes",
+   "uz": {
+    "t": "Progressingiz endi akkauntda saqlanadi",
+    "x": "Xato daftari, daraja xaritasi, streak, Lugʻatim va test natijalari akkauntingizga yoziladi. Telefon almashsa, kesh tozalansa yoki Telegram va brauzer orasida oʻtsangiz ham hammasi qaytadi."
+   },
+   "en": {
+    "t": "Your progress is now saved to your account",
+    "x": "Mistake book, level map, streak, My words and test results are saved to your account. They come back on a new phone, after clearing the cache, or when you switch between Telegram and the browser."
+   },
+   "ru": {
+    "t": "Your progress is now saved to your account",
+    "x": "Mistake book, level map, streak, My words and test results are saved to your account. They come back on a new phone, after clearing the cache, or when you switch between Telegram and the browser."
+   }
+  },
+  {
+   "id": "tg-reset",
+   "date": "2026-12-11",
+   "icon": "key-round",
+   "color": "#f5b700",
+   "go": "account",
+   "uz": {
+    "t": "Parolni unutdingizmi? Telegram orqali tiklang",
+    "x": "Kirish sahifasida «Parolni unutdingizmi?» ni bosing: botimiz 6 xonali kod yuboradi, kod bilan yangi parol qoʻyasiz. Natijalaringiz saqlanib qoladi."
+   },
+   "en": {
+    "t": "Forgot your password? Reset it via Telegram",
+    "x": "On the log-in page tap “Forgot your password?”: our bot sends a 6-digit code and you set a new password with it. Your results stay."
+   },
+   "ru": {
+    "t": "Forgot your password? Reset it via Telegram",
+    "x": "On the log-in page tap “Forgot your password?”: our bot sends a 6-digit code and you set a new password with it. Your results stay."
+   }
+  },
+  {
    "id": "simple-score",
    "date": "2026-12-11",
    "icon": "gauge",
