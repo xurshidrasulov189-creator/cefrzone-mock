@@ -130,7 +130,7 @@ RV.article = async function (id) {
   await rdState().catch(() => { });
   const i = list.findIndex(a => a.id === id), a = list[i];
   if (!a) return go('articles', lvl);
-  if (arLocked(id)) return go('premium');
+  if (arLocked(id) && !(window.hwArtOpen && hwArtOpen(id))) return go('premium');
   const seed = arSeed(id), done = arDone()[id];
   const paras = arMark(a);
   const gapOpts = arShuffle(a.gap.map(g => g[1]), seed);
@@ -205,7 +205,7 @@ RV.article = async function (id) {
     a.gap.forEach((g, k) => { const el = app.querySelector(`[data-q="gp${k}"]`), v = el.querySelector('select').value; mark(el, v.toLowerCase() === g[1].toLowerCase(), g[1]); el.querySelector('select').disabled = true });
     mw.forEach((wi, k) => { const el = app.querySelector(`[data-q="mt${k}"]`), v = el.querySelector('select').value; mark(el, v !== '' && +v === wi, a.w[wi][2]); el.querySelector('select').disabled = true });
     AR.E.checked = true;
-    const D = arDone(); if (!D[a.id] || D[a.id].s <= s) D[a.id] = { s, n, at: Date.now() }; store.set('arDone', D); if (window.exPts) exPts('article', a.id, Math.min(20, s));
+    const D = arDone(); if (!D[a.id] || D[a.id].s <= s) D[a.id] = { s, n, at: Date.now() }; store.set('arDone', D); if (window.exPts) exPts('article', a.id, Math.min(20, s)); if (window.hwArtDone) hwArtDone(a.id, s, n);
     $('#arRes').textContent = `${s}/${n} ${s === n ? '🎉' : s >= n * .7 ? '👍' : '📚'} ${s === n ? T('Excellent!', 'Aʼlo!') : s >= n * .7 ? T('Good work!', 'Yaxshi!') : T('Read the article again and try once more.', 'Maqolani yana bir oʻqing va qayta urinib koʻring.')}`;
     $('#arChk').classList.add('hide'); $('#arRst').classList.remove('hide');
     app.querySelector('[data-q="mc0"]').scrollIntoView({ behavior: 'smooth', block: 'center' });
