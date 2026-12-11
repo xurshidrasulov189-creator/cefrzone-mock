@@ -21,6 +21,25 @@
    }
   },
   {
+   "id": "wm-channel",
+   "date": "2026-12-11",
+   "icon": "badge-check",
+   "color": "#14a86a",
+   "go": "reading",
+   "uz": {
+    "t": "PDF materiallar va testlarda CEFRprep belgisi",
+    "x": "Yuklab olinadigan PDF fayllar (Reading, Listening, maqolalar, podkastlar) va test oynalarida endi CEFRprep logosi va kanalimiz t.me/cefrpre_p koʻrinadi. Kanalga obuna boʻling: yangi testlar va foydali postlar har kuni."
+   },
+   "en": {
+    "t": "CEFRprep mark on PDFs and tests",
+    "x": "Downloadable PDFs (Reading, Listening, articles, podcasts) and test screens now carry the CEFRprep logo and our channel t.me/cefrpre_p. Follow the channel for new tests and daily tips."
+   },
+   "ru": {
+    "t": "Знак CEFRprep в PDF и тестах",
+    "x": "В скачиваемых PDF (Reading, Listening, статьи, подкасты) и на экранах тестов теперь есть логотип CEFRprep и наш канал t.me/cefrpre_p. Подпишитесь: новые тесты и полезные посты каждый день."
+   }
+  },
+  {
    "id": "pw-reset",
    "date": "2026-12-11",
    "icon": "shield-check",
