@@ -249,6 +249,7 @@ const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xa
   const css = `
 .lhero{background:linear-gradient(160deg,color-mix(in srgb,#0e7490 70%,var(--plum)) 0%,var(--plum) 62%,#1c0022 100%)}
 .lbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.1);border-radius:12px;padding:4px 8px;min-width:min(100%,300px);flex:1;max-width:520px}
+.lbar button *,#rmPlay *{pointer-events:none}
 .lbar button{min-height:34px;padding:2px 10px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:15px}
 .lbar button.g{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 .lbar .pg{flex:1;min-width:90px;height:8px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;position:relative}
@@ -368,9 +369,10 @@ function lsBarHTML(E) {
   if (E.mode === 'mock' && !E.rev) return `<div class="lbar" id="lsBar"><button id="lsPP" aria-label="${T('Pause / play', 'Toʻxtatish / davom ettirish')}" title="${T('Pause / play', 'Toʻxtatish / davom ettirish')}">${LS.au && !LS.au.paused ? '⏸' : '▶'}</button><span class="lv">🔊 <span id="lsNow">${E.ap ? 'Part ' + E.ap : ''}</span></span><span class="pg"><i id="lsPg"></i></span><span class="tt" id="lsTt">0:00</span></div>`;
   return `<div class="lbar" id="lsBar"><button id="lsPP" aria-label="Play">▶</button><button class="g" id="lsBk" title="−5 s">↺ 5</button><span class="pg" id="lsPgW" title="${T('Jump', 'Oʻtish')}"><i id="lsPg"></i></span><span class="tt" id="lsTt">0:00</span><select id="lsSp" style="width:auto;min-height:34px;padding:2px 6px;font-size:13px" aria-label="Speed"><option value="1">1×</option><option value="0.9">0.9×</option><option value="0.8">0.8×</option></select></div>`;
 }
+function lsPPSet(b, paused) { const k = paused ? 'p' : 'g'; if (b.dataset.st === k) return; b.dataset.st = k; b.textContent = paused ? '▶' : '⏸'; b.setAttribute('aria-pressed', paused ? 'false' : 'true') }
 function lsWireBar(E) {
   const a = lsAudio(), pg = $('#lsPg'), tt = $('#lsTt');
-  const upd = () => { if (LS.stopAt && a.currentTime > LS.stopAt) { LS.stopAt = 0; a.pause() } const p0 = $('#lsPP'); if (p0) { p0.textContent = a.paused ? '▶' : '⏸'; p0.disabled = E.mode === 'mock' && !E.rev && !E.ap } if (!pg || !a.duration) return; pg.style.width = (a.currentTime / a.duration * 100) + '%'; tt.textContent = lsFmt(a.currentTime) + ' / ' + lsFmt(a.duration); const pp = $('#lsPP'); if (pp) pp.textContent = a.paused ? '▶' : '⏸'; lsHiTr(E, a.currentTime) };
+  const upd = () => { if (LS.stopAt && a.currentTime > LS.stopAt) { LS.stopAt = 0; a.pause() } const p0 = $('#lsPP'); if (p0) { lsPPSet(p0, a.paused); p0.disabled = E.mode === 'mock' && !E.rev && !E.ap } if (!pg || !a.duration) return; pg.style.width = (a.currentTime / a.duration * 100) + '%'; tt.textContent = lsFmt(a.currentTime) + ' / ' + lsFmt(a.duration); lsHiTr(E, a.currentTime) };
   a.ontimeupdate = upd; a.onplay = a.onpause = upd;
   const pp = $('#lsPP'); if (pp) pp.onclick = e => { e.preventDefault(); e.stopPropagation(); if (E.mode === 'mock' && !E.rev && !E.ap) return; if (a.paused) a.play().catch(() => lsNeedTap()); else { a.pause(); if (E.mode === 'mock' && !E.rev && E.ap) { E.apos = a.currentTime; store.set('lscur', { k: E.key, ans: E.ans, start: E.start, ap: E.ap, apos: E.apos, endAt: E.endAt }) } } upd() };
   const bk = $('#lsBk'); if (bk) bk.onclick = () => { a.currentTime = Math.max(0, a.currentTime - 5) };
