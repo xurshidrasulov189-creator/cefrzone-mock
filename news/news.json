@@ -2,6 +2,26 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "listening-maps",
+   "date": "2026-12-11",
+   "icon": "map",
+   "color": "#2f9e6f",
+   "go": "lpart",
+   "goid": "4",
+   "uz": {
+    "t": "Listening Part 4: xaritalar endi haqiqiy xaritaga oʻxshaydi",
+    "x": "Barcha 68 ta xarita qayta chizildi: yoʻllar, daraxtlar, koʻl va daryolar, binolar tomi, eshiklar, kompas va shartli belgilar. Bir-biriga oʻxshash xaritalar yangi koʻrinish oldi."
+   },
+   "en": {
+    "t": "Listening Part 4: maps now look like real maps",
+    "x": "All 68 maps were redrawn with roads, trees, lakes and rivers, roofs, doors, a compass and a legend. Maps that looked alike now each have their own layout."
+   },
+   "ru": {
+    "t": "Listening Part 4: карты теперь как настоящие",
+    "x": "Все 68 карт перерисованы: дороги, деревья, озёра и реки, крыши, двери, компас и легенда. Похожие карты получили свою схему."
+   }
+  },
+  {
    "id": "listening-pause",
    "date": "2026-12-11",
    "icon": "pause",
