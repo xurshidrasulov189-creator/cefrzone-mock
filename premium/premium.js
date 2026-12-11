@@ -151,7 +151,7 @@ const pmBen = () => [
   ['calendar-days', '📅', T('A personal plan for every day', 'Har kuni shaxsiy reja'), T('Day-by-day tasks up to your exam date, with Telegram reminders.', 'Imtihon sanangizgacha kunma-kun vazifalar, Telegramda eslatma.')],
   ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Speaking and Writing: score, mistakes and a better version.', 'Speaking va Writing: ball, xatolar va yaxshilangan variant.')],
   ['layout-grid', '📚', T('Every test is open', 'Hamma testlar ochiq'), T('70 Reading, 70 Listening, 70 Writing tests and a full Speaking mock.', '70 Reading, 70 Listening, 70 Writing testi va toʻliq Speaking mock.')],
-  ['sparkles', '🤖', T('AI tutor', 'AI tutor'), T('Ask any grammar or exam question and get an answer in your language.', 'Grammatika va imtihon boʻyicha istalgan savolga oʻz tilingizda javob.')],
+  ['layers', '🃏', T('My words: full card queue', 'Lugʻatim: toʻliq kartochkalar'), T('Every Speaking topic\'s words, idioms and linkers, plus questions about your feedback.', 'Har bir Speaking mavzusi soʻzlari, idioma va bogʻlovchilar, feedback boʻyicha savollar.')],
 ];
 /* "what opens for you": numbers of things that are locked for this student now */
 async function pmOpenCounts() {
