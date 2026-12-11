@@ -2,6 +2,25 @@
  "_how": "Most important first (the window shows the first 6 unseen). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' window, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "strong-password",
+   "date": "2026-12-11",
+   "icon": "shield-check",
+   "color": "#0f8a5f",
+   "go": "account",
+   "uz": {
+    "t": "Akkauntingiz endi kuchli parol bilan himoyalanadi",
+    "x": "4 xonali PIN oʻrniga telefon raqam va kuchli parol bilan kirasiz. Eski akkaunt boʻlsa, bir marta parol oʻrnating."
+   },
+   "en": {
+    "t": "Your account is now protected by a strong password",
+    "x": "Log in with your phone number and a strong password instead of a 4-digit PIN. Old account? Set a password once."
+   },
+   "ru": {
+    "t": "Теперь аккаунт защищён надёжным паролем",
+    "x": "Входите по номеру телефона и надёжному паролю вместо 4-значного PIN. Старый аккаунт? Установите пароль один раз."
+   }
+  },
+  {
    "id": "rl-70",
    "date": "2026-12-10",
    "icon": "layers",
