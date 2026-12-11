@@ -132,17 +132,16 @@
       ex: [
         has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons · rule, exercises, use', '30 ta dars · qoida, mashq, qoʻllash')],
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T('150 articles · B1–C1', '150 ta maqola · B1–C1')],
-        ['podcasts', 'podcast', '#d6336c', T('Podcasts', 'Podcastlar'), T('BBC episodes · B1–C1', 'BBC epizodlari · B1–C1')],
       ].filter(Boolean),
       me: [
-        ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari'), 1],
+        ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
         ['leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')],
         ['premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')],
       ],
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],
-        ex: ['puzzle', T('Exercises', 'Mashqlar'), T('Grammar, articles and podcasts for everyday practice', 'Har kunlik mashq: grammatika, maqolalar, podcastlar')],
-        tools: ['zap', T('Tools', 'Vositalar'), T('Level test, mistake book, prediction, AI tutor and more', 'Daraja testi, xato daftari, prognoz, AI tutor va boshqalar')],
+        ex: ['puzzle', T('Exercises', 'Mashqlar'), T('Grammar and articles for everyday practice', 'Har kunlik mashq: grammatika va maqolalar')],
+        tools: ['zap', T('Tools', 'Vositalar'), T('Level test, my score, mistake book, my words, shadowing', 'Daraja testi, Mening balim, Xato daftari, Lugʻatim, shadowing')],
         me: ['user', T('My plan and progress', 'Reja va natijalar'), T('Your study plan, the leaderboard and Premium', 'Shaxsiy reja, reyting va Premium')],
       },
     };
@@ -183,6 +182,7 @@
   }
 
   RV.tests = async function (id) {
+    if (window.SITE === 'prep') return go('home'); /* "All sections" page removed 2026-12-11: the menus already list everything */
     if (window.SITE === 'prep') {
       app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><h1 style="margin-bottom:4px">${T('All sections', 'Barcha boʻlimlar')}</h1><p class="note" style="margin:0;font-size:16px;color:var(--mut)">${T('Everything on CEFRprep, in four groups.', 'CEFRprep dagi hamma narsa toʻrt guruhda.')}</p><nav class="hjump" aria-label="${T('Groups', 'Guruhlar')}">${['ml', 'ex', 'tools', 'me'].map(k => { const [ic, h] = prepCats().head[k]; return `<button type="button" data-cat="${k}">${LIc(ic)}${esc(h)}</button>` }).join('')}</nav>${prepGroups({ all: 1 })}</div>`;
       app.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const t = app.querySelector('#cat-' + a.dataset.cat); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }) });
@@ -232,9 +232,9 @@
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
-    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', podcasts: 'ex', pod: 'ex',
-    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', tutor: 'tools', today: 'tools', map: 'tools', mistakes: 'tools', level: 'tools',
-    plan: 'plan', cards: 'plan', goal: 'plan', month: 'plan', leaders: 'leaders', premium: 'premium', account: 'me',
+    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex',
+    demo: 'tools', score: 'tools', words: 'tools', cards: 'tools', shadow: 'tools', map: 'tools', mistakes: 'tools', level: 'tools',
+    plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'leaders', premium: 'premium', account: 'me',
   };
   window.prepGroupOf = v => PG[v] || '';
   function prepNav(view, it, dd) {
@@ -242,7 +242,7 @@
     const li = ([go, ic, c, name, sub, pm]) => it(go, LIc(ic), c, name, sub, '', pm && !prem);
     const all = (id, l) => `<button class="ddall" data-go="tests" data-id="${id}">${l} →</button>`;
     return { g, html: `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>`
-      + dd('ml', 'Multilevel', C.ml.map(li).join('') + C.mlx.map(li).join('') + all('ml', T('All sections', 'Barcha boʻlimlar')))
+      + dd('ml', 'Multilevel', C.ml.map(li).join('') + C.mlx.map(li).join(''))
       + dd('ex', T('Exercises', 'Mashqlar'), C.ex.map(li).join(''))
       + (window.prepTools ? dd('tools', T('Tools', 'Vositalar'), prepTools().map(li).join('')) : '')
       + `<button data-go="plan" class="nt nx${g === 'plan' ? ' on' : ''}">${T('My plan', 'Mening rejam')}</button>`
@@ -271,7 +271,7 @@
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
       + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')) : '')
       + it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'))
-      + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language / Язык">${(window.SITE === 'prep' ? ['uz', 'en', 'ru'] : ['uz', 'en']).map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
+      + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
       + it('teacher', IC.teach, '#6f5f78', T('Teacher login', 'Oʻqituvchi kirishi'), '');
     const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
     if (P) { const N = prepNav(view, it, dd); return N.html + `<div class="dd ddp"><button type="button" class="ddb pbtn${N.g === 'me' ? ' on' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="${T('Profile', 'Profil')}">${pbtn}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${prof}</div></div>` }

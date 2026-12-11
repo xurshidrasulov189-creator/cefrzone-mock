@@ -94,26 +94,23 @@ body.inexam .nwbell{display:none!important}
   /* ---------- features: which sections this device has opened ---------- */
   const FEAT = [ // most useful first; [view, icon, colour, en, uz, en text, uz text, premium]
     ['mistakes', 'notebook-pen', '#d97706', 'Mistake book', 'Xato daftari', 'Your wrong answers come back until you fix them.', 'Xatolaringiz tuzatilguncha takrorlash uchun qaytib keladi.'],
-    ['today', 'zap', '#16a06a', 'Today\'s 20 minutes', 'Bugungi 20 daqiqa', 'Mistakes, weak part and words with one button.', 'Xatolar, zaif part va soʻzlar: bitta tugma.'],
-    ['map', 'map', '#e5484d', 'Level map', 'Daraja xaritasi', 'See where you lose the most points.', 'Eng koʻp ball qayerda ketayotganini koʻring.'],
+    ['today', 'zap', '#16a06a', 'Today\'s 20 minutes', 'Bugungi 20 daqiqa', 'Mistakes, weak part and word cards with one button.', 'Xatolar, zaif part va Lugʻatim kartalari: bitta tugma.'],
+    ['score', 'gauge', '#e5484d', 'My score', 'Mening balim', 'Predicted score, every exam part and the calculator.', 'Taxminiy ball, har bir part va kalkulyator.'],
+    ['words', 'layers', '#16a06a', 'My words', 'Lugʻatim', 'Every word you save, as daily cards.', 'Saqlagan har bir soʻzingiz, har kungi kartalarda.'],
     ['level', 'flag', '#0f2a4a', 'Level test', 'Daraja testi', '20 minutes, estimated 0–75 score.', '20 daqiqa, taxminiy 0–75 ball.'],
-    ['predict', 'trending-up', '#0f8a5f', 'Score prediction', 'Ball prognozi', 'Your likely exam score from your results.', 'Natijalaringizdan taxminiy imtihon bali.'],
     ['shadow', 'volume-2', '#14a39a', 'Shadowing and dictation', 'Shadowing va diktant', 'Repeat or write model answers sentence by sentence.', 'Namuna javoblarni gapma-gap takrorlang yoki yozing.'],
     ['grammar', 'ruler', '#5b8def', 'Grammar', 'Grammatika', '30 lessons: rule, exercises, use.', '30 ta dars: qoida, mashq, qoʻllash.'],
     ['learn', 'mic', '#9b4fc4', 'Speaking practice', 'Speaking mashqlari', 'Topics, sample answers, words and phrases.', 'Mavzular, namuna javoblar, soʻz va iboralar.'],
-    ['podcasts', 'podcast', '#d6336c', 'Podcasts', 'Podcastlar', 'BBC episodes with Uzbek word lists.', 'BBC epizodlari, oʻzbekcha soʻzlar bilan.'],
     ['articles', 'newspaper', '#0f8a5f', 'Articles', 'Maqolalar', '150 articles B1–C1 with exercises.', '150 ta maqola B1–C1, mashqlar bilan.'],
     ['leaders', 'trophy', '#b45309', 'Leaderboard', 'Reyting', 'Every exercise earns points this week.', 'Har bir mashq haftalik reytingga ball qoʻshadi.'],
-    ['calc', 'target', '#2f6fd6', 'Score calculator', 'Ball kalkulyatori', '0–75 points to B1, B2, C1.', '0–75 ball → B1, B2, C1.'],
-    ['tutor', 'message-circle', '#7c3aed', 'AI tutor', 'AI tutor', 'Ask anything about English and the exam.', 'Ingliz tili va imtihon haqida istalgan savol.', 1],
     ['plan', 'calendar-days', '#c2410c', 'My study plan', 'Mening rejam', 'A day-by-day plan with Telegram reminders.', 'Kunma-kun reja va Telegram eslatmalar.', 1],
   ];
   window.newsFeat = () => FEAT;
-  const ALIAS = { rtest: 'reading', rpart: 'reading', ltest: 'listening', lpart: 'listening', wtest: 'writing', wtask: 'writing', topic: 'learn', vocab: 'learn', cards: 'learn', gram: 'grammar', article: 'articles', pod: 'podcasts', goal: 'plan', month: 'plan' };
+  const ALIAS = { rtest: 'reading', rpart: 'reading', ltest: 'listening', lpart: 'listening', wtest: 'writing', wtask: 'writing', topic: 'learn', vocab: 'learn', cards: 'words', map: 'score', predict: 'score', calc: 'score', gram: 'grammar', article: 'articles', goal: 'plan', month: 'plan' };
   function used() {
     const U = get('used', null); if (U) return U;
     const S = {}, has = k => { const v = get(k, null); return v && (Array.isArray(v) ? v.length : Object.keys(v).length) };
-    [['mbook', 'mistakes'], ['today', 'today'], ['lvl', 'level'], ['patt', 'map'], ['grDone', 'grammar'], ['arDone', 'articles'], ['pcdone', 'podcasts'], ['rdbest', 'reading'], ['lsbest', 'listening'], ['wrdone', 'writing']].forEach(([k, v]) => { if (has(k)) S[v] = 1 });
+    [['mbook', 'mistakes'], ['today', 'today'], ['lvl', 'level'], ['patt', 'score'], ['rdwords', 'words'], ['grDone', 'grammar'], ['arDone', 'articles'], ['rdbest', 'reading'], ['lsbest', 'listening'], ['wrdone', 'writing']].forEach(([k, v]) => { if (has(k)) S[v] = 1 });
     set('used', S); return S;
   }
   function noteUse(v) { v = ALIAS[v] || v; if (!v || v === 'home') return; const U = used(); if (!U[v]) { U[v] = Date.now(); set('used', U) } const C = get('cnt', {}); C[v] = (C[v] || 0) + 1; C['@' + v] = Date.now(); set('cnt', C) }

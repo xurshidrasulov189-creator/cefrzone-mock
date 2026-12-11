@@ -1,10 +1,10 @@
-/* CEFRprep extra tools (2026-12-09), prep site only:
-   - free Speaking demo without sign-up (#demo), 0–75 score calculator (#calc)
+/* CEFRprep extra tools (2026-12-09, simplified 2026-12-11), prep site only:
+   - free Speaking demo without sign-up (#demo): only linked from the landing page
+   - "Mening balim" (#score): score prediction + level map + 0–75 calculator on one page (old #map, #predict, #calc open it)
    - shadowing and dictation with the question-bank audio (#shadow)
-   - score prediction (#predict); the parent report was removed 2026-12-11
-   - AI tutor chat, Premium (#tutor)
+   - askBox(): "ask a question about this feedback" under Writing and Speaking feedback (Premium; replaces the old tutor page)
    Uses the main script's helpers (T, esc, app, go, store, ME, rpc, CLOUD, bank, LANG …) at call time only.
-   The demo and the tutor go through the student-bot Edge Function; their limits are in new_features.sql. */
+   The demo and the questions go through the student-bot Edge Function; their limits are in new_features.sql. */
 (function () {
   if (window.SITE !== 'prep') return;
   const I = (n, c) => window.LI ? LI(n, c) : '';
@@ -131,7 +131,7 @@ html[data-pt=dark] .xtool{background:#13233a}
       <div class="xrec" id="dmR"><button class="pri big" id="dmGo">${I('mic')}${T('Turn on the microphone and speak', 'Mikrofonni yoqish va gapirish')}</button><button id="dmNew">${I('shuffle')}${T('Another question', 'Boshqa savol')}</button></div>
       <p class="note" style="margin:14px 0 0">${I('shield-check')} ${T('15 seconds · free · your voice is only used for the estimate and is not saved.', '15 soniya · bepul · ovozingiz faqat baholash uchun ishlatiladi va saqlanmaydi.')}</p></div>
      <div id="dmOut"></div>
-     <div class="row" style="margin-top:16px"><button data-go="calc">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button><button data-go="learn">${I('mic')}${T('Speaking practice', 'Speaking mashqlari')}</button></div>`);
+     <div class="row" style="margin-top:16px"><button data-go="score">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button><button data-go="learn">${I('mic')}${T('Speaking practice', 'Speaking mashqlari')}</button></div>`);
     q$('#dmNew').onclick = () => RV.demo();
     q$('#dmGo').onclick = () => demoRun(q);
   };
@@ -178,39 +178,39 @@ html[data-pt=dark] .xtool{background:#13233a}
       ${f.better ? `<p>${I('sparkles')} <b>${T('A stronger way to say it', 'Kuchliroq variant')}:</b> <i>${esc(f.better)}</i></p>` : ''}
       ${f.transcript ? `<details><summary>${T('What we heard', 'Biz eshitgan matn')}</summary><p class="note">${esc(f.transcript)}</p></details>` : ''}
       <p class="note">${T('This is a rough estimate from a 15-second sample, not an official result.', 'Bu 15 soniyalik namunadan olingan taxminiy baho, rasmiy natija emas.')}</p>
-      <div class="row">${ME() ? `<button class="pri" data-go="learn">${I('mic')}${T('Practise Speaking with feedback', 'Feedback bilan Speaking mashqi')}</button>` : `<button class="pri" data-go="account">${I('log-in')}${T('Sign up free and practise', 'Bepul roʻyxatdan oʻting va mashq qiling')}</button>`}<button data-go="predict">${I('trending-up')}${T('Score prediction', 'Ball prognozi')}</button></div></div>`;
+      <div class="row">${ME() ? `<button class="pri" data-go="learn">${I('mic')}${T('Practise Speaking with feedback', 'Feedback bilan Speaking mashqi')}</button>` : `<button class="pri" data-go="account">${I('log-in')}${T('Sign up free and practise', 'Bepul roʻyxatdan oʻting va mashq qiling')}</button>`}<button data-go="score">${I('trending-up')}${T('My score', 'Mening balim')}</button></div></div>`;
   }
 
   /* =====================================================================
      2. 0–75 score calculator
      ===================================================================== */
   const SKL = [['l', 'Listening', 'headphones', '#14a39a', 1], ['r', 'Reading', 'book-open', '#2f6fd6', 1], ['w', 'Writing', 'pen-line', '#e0702e', 0], ['s', 'Speaking', 'mic', '#9b4fc4', 0]];
-  RV.calc = async function () {
+  function calcInto(A) {
     const S = Object.assign({ l: { raw: 1, v: 20 }, r: { raw: 1, v: 20 }, w: { v: 50 }, s: { v: 50 } }, store.get('calc', {}));
-    app.innerHTML = page('calculator', T('Score calculator', 'Ball kalkulyatori'), T('Enter your scores (0–75) or correct answers and see your Multilevel level.', 'Ballaringizni (0–75) yoki toʻgʻri javoblar sonini kiriting va Multilevel darajangizni biling.'), `
+    A.innerHTML = `<p class="note" style="margin:0 0 12px">${T('Enter your scores (0–75) or correct answers and see your Multilevel level.', 'Ballaringizni (0–75) yoki toʻgʻri javoblar sonini kiriting va Multilevel darajangizni biling.')}</p>
      <div class="xdemo" style="align-items:start"><div class="card">${SKL.map(([k, n, ic, c, rl]) => `<div class="xsk" style="--c:${c};margin-bottom:18px"><span class="ic">${I(ic)}</span><b>${n}</b>
        ${rl ? `<span class="xseg" data-k="${k}"><button data-m="1">${T('Correct of 35', '35 tadan toʻgʻri')}</button><button data-m="0">${T('Score 0–75', 'Ball 0–75')}</button></span>` : `<span class="note">${T('Score 0–75', 'Ball 0–75')}</span>`}
        <div class="xin" style="grid-column:1/-1"><input type="number" inputmode="numeric" data-k="${k}" min="0"><input type="range" data-k="${k}" min="0"><span class="note" data-o="${k}"></span></div></div>`).join('')}</div>
-      <div class="card" id="clOut" style="position:sticky;top:90px"></div></div>
-     <p class="note">${T('Listening and Reading: correct answers are turned into points with the commonly used approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65); the official table is not published. The overall score is the average of the four skills.', 'Listening va Reading: toʻgʻri javoblar keng qoʻllanadigan taxminiy jadval boʻyicha ballga oʻtkaziladi (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), rasmiy jadval eʼlon qilinmagan. Umumiy ball toʻrt koʻnikmaning oʻrtachasi.')}</p>`);
+      <div class="card" id="clOut"></div></div>
+     <p class="note">${T('Listening and Reading: correct answers are turned into points with the commonly used approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65); the official table is not published. The overall score is the average of the four skills.', 'Listening va Reading: toʻgʻri javoblar keng qoʻllanadigan taxminiy jadval boʻyicha ballga oʻtkaziladi (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), rasmiy jadval eʼlon qilinmagan. Umumiy ball toʻrt koʻnikmaning oʻrtachasi.')}</p>`;
     const pts = k => { const x = S[k]; return x.raw ? conv75(x.v, 35) : x.v };
     const draw = () => {
       store.set('calc', S);
       SKL.forEach(([k, , , , rl]) => {
-        const x = S[k], mx = x.raw ? 35 : 75, n = app.querySelector(`input[type=number][data-k="${k}"]`), r = app.querySelector(`input[type=range][data-k="${k}"]`);
+        const x = S[k], mx = x.raw ? 35 : 75, n = A.querySelector(`input[type=number][data-k="${k}"]`), r = A.querySelector(`input[type=range][data-k="${k}"]`);
         n.max = r.max = mx; x.v = Math.max(0, Math.min(mx, +x.v || 0)); if (document.activeElement !== n) n.value = x.v; r.value = x.v;
-        if (rl) app.querySelectorAll(`.xseg[data-k="${k}"] button`).forEach(b => b.classList.toggle('on', +b.dataset.m === (x.raw ? 1 : 0)));
-        const p = pts(k); q$(`[data-o="${k}"]`).innerHTML = `${x.raw ? `= <b>${p}</b>/75 · ` : ''}${chip(lvOf(p))}`;
+        if (rl) A.querySelectorAll(`.xseg[data-k="${k}"] button`).forEach(b => b.classList.toggle('on', +b.dataset.m === (x.raw ? 1 : 0)));
+        const p = pts(k); A.querySelector(`[data-o="${k}"]`).innerHTML = `${x.raw ? `= <b>${p}</b>/75 · ` : ''}${chip(lvOf(p))}`;
       });
       const all = SKL.map(([k]) => pts(k)), o = Math.round(avg(all)), lv = lvOf(o), nx = o < 38 ? 38 : o < 51 ? 51 : o < 65 ? 65 : null;
-      q$('#clOut').innerHTML = `<span class="xtag">${I('gauge')} ${T('Overall', 'Umumiy')}</span><div class="row" style="align-items:flex-end;gap:16px;margin-top:8px"><div class="xbig">${o}<small> / 75</small></div>${chip(lv)}</div>${scoreBar(o)}
+      A.querySelector('#clOut').innerHTML = `<span class="xtag">${I('gauge')} ${T('Overall', 'Umumiy')}</span><div class="row" style="align-items:flex-end;gap:16px;margin-top:8px"><div class="xbig">${o}<small> / 75</small></div>${chip(lv)}</div>${scoreBar(o)}
         ${nx ? `<p>${T(`For ${lvOf(nx)} you need <b>${nx - o}</b> more points on average (<b>${(nx - o) * 4}</b> in total across the four skills).`, `${lvOf(nx)} uchun oʻrtacha yana <b>${nx - o}</b> ball kerak (toʻrt koʻnikma boʻyicha jami <b>${(nx - o) * 4}</b> ball).`)}</p>` : `<p>${T('This is the highest level of the exam. Excellent!', 'Bu imtihonning eng yuqori darajasi. Ajoyib!')}</p>`}
         <table class="tbl">${SKL.map(([k, n], i) => `<tr><td>${n}</td><td><b>${all[i]}</b></td><td>${chip(lvOf(all[i]))}</td></tr>`).join('')}</table>
         <p class="note">${T('Weakest skill', 'Eng zaif koʻnikma')}: <b>${SKL[all.indexOf(Math.min(...all))][1]}</b></p>
-        <div class="row"><button class="pri" data-go="predict">${I('trending-up')}${T('Predict from my results', 'Natijalarimdan prognoz')}</button></div>`;
+        `;
     };
-    app.querySelectorAll('input[data-k]').forEach(n => n.oninput = () => { S[n.dataset.k].v = +n.value || 0; draw() });
-    app.querySelectorAll('.xseg button').forEach(b => b.onclick = () => { const k = b.closest('.xseg').dataset.k, x = S[k], raw = +b.dataset.m === 1; if (!!x.raw === raw) return; x.v = raw ? Math.round(PTS.reduce((best, p) => Math.abs(conv75(p[0], 35) - x.v) < Math.abs(conv75(best, 35) - x.v) ? p[0] : best, 0)) : conv75(x.v, 35); if (raw) { let b2 = 0; for (let c = 0; c <= 35; c++) if (Math.abs(conv75(c, 35) - x.v) <= Math.abs(conv75(b2, 35) - x.v)) b2 = c; x.v = b2 } x.raw = raw ? 1 : 0; draw() });
+    A.querySelectorAll('input[data-k]').forEach(n => n.oninput = () => { S[n.dataset.k].v = +n.value || 0; draw() });
+    A.querySelectorAll('.xseg button').forEach(b => b.onclick = () => { const k = b.closest('.xseg').dataset.k, x = S[k], raw = +b.dataset.m === 1; if (!!x.raw === raw) return; x.v = raw ? Math.round(PTS.reduce((best, p) => Math.abs(conv75(p[0], 35) - x.v) < Math.abs(conv75(best, 35) - x.v) ? p[0] : best, 0)) : conv75(x.v, 35); if (raw) { let b2 = 0; for (let c = 0; c <= 35; c++) if (Math.abs(conv75(c, 35) - x.v) <= Math.abs(conv75(b2, 35) - x.v)) b2 = c; x.v = b2 } x.raw = raw ? 1 : 0; draw() });
     draw();
   };
 
@@ -389,70 +389,70 @@ html[data-pt=dark] .xtool{background:#13233a}
       ${p.weak ? `<div class="card" style="margin-top:14px"><b>${I('target')} ${T('Focus', 'Eʼtibor bering')}: ${p.weak[1]}</b><p class="note" style="margin:6px 0 0">${T('Raising your weakest skill raises the overall score fastest.', 'Eng zaif koʻnikmani koʻtarish umumiy ballni eng tez oshiradi.')}</p>${forParent ? '' : `<div class="row" style="margin-top:10px"><button class="pri" data-go="${GO[p.weak[0]]}">${p.weak[1]} ${I('arrow-right')}</button></div>`}</div>` : ''}`;
   }
   const needLogin = (icon, title, text) => page(icon, title, text, `<div class="card"><p style="margin:0 0 12px">${T('Log in to use this. It is free.', 'Buning uchun kiring. Bu bepul.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`);
-  RV.predict = async function () {
-    const me = ME();
-    if (!me) { app.innerHTML = needLogin('trending-up', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your test results.', 'Test natijalaringizdan taxminiy imtihon balingiz.')); return }
-    app.innerHTML = skel(3);
-    let rep; try { rep = await rpc('student_report', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { app.innerHTML = `<div class="card"><p>${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
-    if (__curView() !== 'predict') return;
-    app.innerHTML = page('trending-up', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your results on CEFRprep.', 'CEFRprep dagi natijalaringizdan taxminiy imtihon balingiz.'), predHTML(predict(rep)) + `<div class="row" style="margin-top:14px"><button data-go="calc">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button></div><p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`);
+  /* =====================================================================
+     4b. "Mening balim": prediction + level map + calculator on one screen
+     ===================================================================== */
+  RV.score = async function () {
+    const me = ME(), M = window.uxMap;
+    app.innerHTML = page('gauge', T('My score', 'Mening balim'), T('Your estimated exam score, every exam part and the 0–75 calculator on one page.', 'Taxminiy imtihon balingiz, imtihonning har bir parti va 0–75 kalkulyator bitta sahifada.'), `
+      <section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card"><p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon balingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
+      <section id="scMap" style="margin-top:26px">${M ? M.html() : ''}</section>
+      <details class="card scCalc" id="scCalc" style="margin-top:26px"><summary style="cursor:pointer;font-weight:800;font-size:18px">${I('calculator')} ${T('Score calculator', 'Ball kalkulyatori')} <span class="note" style="font-weight:400;font-size:14px">· ${T('type your scores and see the level', 'ballaringizni yozing va darajani biling')}</span></summary><div id="scCalcB" style="margin-top:14px"></div></details>`, 1);
+    if (M) M.bind(q$('#scMap'));
+    const cd = q$('#scCalc'); if (cd) { if (store.get('calc', null) && !me) cd.open = true; calcInto(q$('#scCalcB')) }
+    if (location.hash === '#calc') { cd.open = true; setTimeout(() => cd.scrollIntoView({ block: 'start' }), 60) }
+    if (!me) return;
+    let rep; try { rep = await rpc('student_report', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
+    const b = q$('#scPredB'); if (__curView() !== 'score' || !b) return;
+    b.innerHTML = predHTML(predict(rep)) + `<p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`;
   };
+  ['map', 'predict', 'calc'].forEach(k => { RV[k] = () => go('score') });
 
   /* =====================================================================
-     5. AI tutor (Premium)
+     5. Questions about feedback (Premium)
      ===================================================================== */
   const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
     .split(/\n/).reduce((a, l) => { const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/); if (m) { if (!a.ul) { a.h += '<ul>'; a.ul = 1 } a.h += `<li>${m[1]}</li>` } else { if (a.ul) { a.h += '</ul>'; a.ul = 0 } a.h += l.trim() ? `<p style="margin:4px 0">${l}</p>` : '' } return a }, { h: '', ul: 0 });
   const mdH = s => { const r = md(s); return r.h + (r.ul ? '</ul>' : '') };
-  RV.tutor = async function () {
-    const me = ME(), title = T('AI tutor', 'AI tutor'), sub = T('Ask about grammar, words, exam tasks or send your text for a check. Answers in your language.', 'Grammatika, soʻzlar, imtihon topshiriqlari haqida soʻrang yoki matningizni tekshirtiring. Javob oʻz tilingizda.');
-    if (!me) { app.innerHTML = needLogin('bot', title, sub); return }
-    app.innerHTML = skel(3);
-    let prem = false; try { prem = !!(await pmState()) } catch (e) { }
-    if (__curView() !== 'tutor') return;
-    if (!prem) { app.innerHTML = window.pmLockHTML ? pmLockHTML(title, sub) : page('bot', title, sub, `<div class="card"><button class="pri" data-go="premium">Premium</button></div>`); return }
-    const H = store.get('tutor', []);
-    const QS = [T('Explain Present Perfect vs Past Simple with examples', 'Present Perfect va Past Simple farqini misollar bilan tushuntiring'), T('How do I plan a Part 3 (for and against) answer?', 'Part 3 (for/against) javobini qanday rejalashtiraman?'), T('Give me 10 linking words for Writing Part 2', 'Writing Part 2 uchun 10 ta bogʻlovchi soʻz bering'), T('How do I start and end a formal email (Task 1.2)?', 'Rasmiy xatni (Task 1.2) qanday boshlash va tugatish kerak?'), T('Check my sentence: ', 'Gapimni tekshiring: ')];
-    app.innerHTML = page('bot', title, sub, `<div class="card"><div class="xchat" id="tuC"></div>
-      <div class="xchips" id="tuQ" style="margin-top:10px">${QS.map(q => `<button type="button">${esc(q)}</button>`).join('')}</div>
-      <div class="xsend"><textarea id="tuT" placeholder="${T('Write your question…', 'Savolingizni yozing…')}" maxlength="2000"></textarea><button class="pri" id="tuS" aria-label="${T('Send', 'Yuborish')}">${I('send')}</button></div>
-      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note" id="tuL"></span><button class="sm" id="tuX">${I('rotate-ccw')}${T('New chat', 'Yangi suhbat')}</button></div></div>`);
-    const C = q$('#tuC'), ta = q$('#tuT');
-    const draw = () => { C.innerHTML = H.length ? H.map(m => `<div class="xmsg ${m.r}">${m.r === 'a' ? mdH(m.t) : esc(m.t).replace(/\n/g, '<br>')}</div>`).join('') : `<div class="xmsg a">${T('Hello! I am your English tutor. What shall we work on today?', 'Salom! Men ingliz tili tutoringizman. Bugun nima ustida ishlaymiz?')}</div>`; C.scrollTop = C.scrollHeight };
-    draw();
-    const left = n => { const l = q$('#tuL'); if (l) l.textContent = n != null ? T(`Questions left today: ${n}`, `Bugun qolgan savollar: ${n}`) : '' };
-    rpc('tutor_left', { p_sid: me.sid, p_pin: me.pin }).then(r => left(r && r.left)).catch(() => { });
-    let busy = false;
-    const send = async () => {
-      const t = ta.value.trim(); if (!t || busy) return; busy = true; ta.value = ''; H.push({ r: 'u', t }); draw();
-      C.insertAdjacentHTML('beforeend', `<div class="xmsg a" id="tuW"><span class="spin" style="width:18px;height:18px;display:inline-block;vertical-align:middle"></span></div>`); C.scrollTop = C.scrollHeight;
-      const ctx = [store.get('plv', null) ? 'last Writing level ' + store.get('plv', null) : ''].filter(Boolean).join('; ');
-      const d = await fnPost({ tutor: { sid: me.sid, pin: me.pin, lang: LANG(), msgs: H.slice(-10), ctx } });
-      busy = false; if (!q$('#tuC')) return;
-      if (d.a) { H.push({ r: 'a', t: d.a }); store.set('tutor', H.slice(-40)); left(d.left) }
-      else { H.pop(); ta.value = t; store.set('tutor', H.slice(-40)) }
-      draw();
-      if (!d.a) C.insertAdjacentHTML('beforeend', `<div class="xmsg a">${{ limit: T('Today\'s questions are used up. Come back tomorrow!', 'Bugungi savollar tugadi. Ertaga qayting!'), premium: T('The tutor is a Premium feature.', 'Tutor Premium imkoniyati.'), login: T('Please log in again.', 'Iltimos, qaytadan kiring.'), net: T('No internet connection.', 'Internet aloqasi yoʻq.') }[d.error] || T('The tutor is busy right now. Try again in a minute.', 'Tutor hozir band. Bir daqiqadan keyin qayta urinib koʻring.')}</div>`);
+  /* "Ask a question about this feedback": a small box under Writing / Speaking feedback (Premium, uses the tutor limit). */
+  window.askBox = function (host, ctx) {
+    if (!host || host.querySelector('.xask')) return;
+    const box = document.createElement('div'); box.className = 'xask'; box.style.marginTop = '14px';
+    box.innerHTML = `<button type="button" class="xaskb">${I('message-circle')}${T('Ask a question about this feedback', 'Feedback boʻyicha savol berish')}${window.pmIsPrem && pmIsPrem() ? '' : ' <span class="xb">Premium</span>'}</button>`;
+    host.appendChild(box);
+    const H = [];
+    box.querySelector('.xaskb').onclick = async () => {
+      const me = ME(); if (!me) return go('account');
+      let prem = false; try { prem = !!(await pmState()) } catch (e) { }
+      if (!prem) { if (window.pmSheet) pmSheet(['message-circle', '💬', T('Ask about your feedback', 'Feedback boʻyicha savol'), T('Not sure why something is a mistake? Ask and get an answer in Uzbek, right under your feedback.', 'Nega xato ekani tushunarsizmi? Soʻrang va javobni shu feedback ostida oʻzbekcha oling.')]); else go('premium'); return }
+      box.innerHTML = `<div class="card" style="margin:0;padding:14px"><div class="xchat" style="max-height:340px"></div><div class="xsend"><textarea maxlength="800" placeholder="${T('For example: why is this wrong?', 'Masalan: nega bu xato?')}"></textarea><button class="pri" aria-label="${T('Send', 'Yuborish')}">${I('send')}</button></div><p class="note xl" style="margin:6px 0 0"></p></div>`;
+      const C = box.querySelector('.xchat'), ta = box.querySelector('textarea'), sb = box.querySelector('.xsend button');
+      const draw = () => { C.innerHTML = H.length ? H.map(m => `<div class="xmsg ${m.r}">${m.r === 'a' ? mdH(m.t) : esc(m.t).replace(/\n/g, '<br>')}</div>`).join('') : `<div class="xmsg a">${T('Ask anything about this feedback: a mistake, a word, how to say it better.', 'Shu feedback boʻyicha istalgan savol: xato, soʻz, qanday yaxshiroq aytish.')}</div>`; C.scrollTop = C.scrollHeight };
+      draw(); ta.focus();
+      let busy = false;
+      const send = async () => {
+        const t = ta.value.trim(); if (!t || busy) return; busy = true; ta.value = ''; H.push({ r: 'u', t }); draw();
+        C.insertAdjacentHTML('beforeend', `<div class="xmsg a"><span class="spin" style="width:18px;height:18px;display:inline-block;vertical-align:middle"></span></div>`); C.scrollTop = C.scrollHeight;
+        const d = await fnPost({ tutor: { sid: me.sid, pin: me.pin, lang: LANG(), msgs: H.slice(-8), ctx: String(ctx || '').slice(0, 3000) } });
+        busy = false; if (!box.isConnected) return;
+        if (d.a) H.push({ r: 'a', t: d.a }); else { H.pop(); ta.value = t }
+        draw();
+        if (d.left != null) box.querySelector('.xl').textContent = T(`Questions left today: ${d.left}`, `Bugun qolgan savollar: ${d.left}`);
+        if (!d.a) C.insertAdjacentHTML('beforeend', `<div class="xmsg a">${{ limit: T('Today\'s questions are used up. Come back tomorrow!', 'Bugungi savollar tugadi. Ertaga qayting!'), premium: T('This is a Premium feature.', 'Bu Premium imkoniyati.'), login: T('Please log in again.', 'Iltimos, qaytadan kiring.'), net: T('No internet connection.', 'Internet aloqasi yoʻq.') }[d.error] || T('Busy right now. Try again in a minute.', 'Hozir band. Bir daqiqadan keyin qayta urinib koʻring.')}</div>`);
+      };
+      sb.onclick = send; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } };
     };
-    q$('#tuS').onclick = send;
-    ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } };
-    q$('#tuQ').onclick = e => { const b = e.target.closest('button'); if (!b) return; ta.value = b.textContent; ta.focus(); if (!/: $/.test(b.textContent)) send() };
-    q$('#tuX').onclick = () => { H.length = 0; store.set('tutor', []); draw() };
   };
 
   /* =====================================================================
      6. Entry points on the landing page and the dashboard
      ===================================================================== */
   const TOOLS = () => [
-    ['today', 'zap', '#16a06a', T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), T('Mistakes, weak part, words: one button', 'Xatolar, zaif part, soʻzlar: bitta tugma')],
-    ['map', 'map', '#e5484d', T('Level map', 'Daraja xaritasi'), T('Where you lose the most points', 'Eng koʻp ball qayerda ketayotgani')],
-    ['mistakes', 'notebook-pen', '#d97706', T('Mistake book', 'Xato daftari'), T('Your mistakes come back until you fix them', 'Xatolar tuzatilguncha qaytib keladi')],
-    ['level', 'flag', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 minutes · estimated 0–75 score', '20 daqiqa · taxminiy 0–75 ball')],
-    ['predict', 'trending-up', '#0f8a5f', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your results', 'Natijalaringizdan taxminiy imtihon bali')],
+    ['level', 'flag', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 minutes · start here', '20 daqiqa · shu yerdan boshlang')],
+    ['score', 'gauge', '#e5484d', T('My score', 'Mening balim'), T('Predicted score, every part, calculator', 'Taxminiy ball, har bir part, kalkulyator')],
+    ['mistakes', 'notebook-pen', '#d97706', T('Mistake book', 'Xato daftari'), T('Reading, Listening, Writing, Speaking', 'Reading, Listening, Writing, Speaking')],
+    ['words', 'layers', '#16a06a', T('My words', 'Lugʻatim'), T('Every word you saved, as cards', 'Saqlagan barcha soʻzlaringiz, kartochkada')],
     ['shadow', 'audio-lines', '#14a39a', T('Shadowing and dictation', 'Shadowing va diktant'), T('Repeat or write model answers sentence by sentence', 'Namuna javoblarni gapma-gap takrorlang yoki yozing')],
-    ['tutor', 'bot', '#7c3aed', T('AI tutor', 'AI tutor'), T('Ask anything about English and the exam', 'Ingliz tili va imtihon haqida istalgan savol'), 1],
-    ['calc', 'calculator', '#2f6fd6', T('Score calculator', 'Ball kalkulyatori'), T('0–75 points to B1, B2, C1', '0–75 ball → B1, B2, C1')],
-    ['demo', 'mic', '#9b4fc4', T('Free Speaking demo', 'Bepul Speaking demo'), T('Your level in 15 seconds', '15 soniyada darajangiz')],
   ];
   const toolBtn = ([g, ic, c, n, s, pm]) => `<button class="xtool rv" data-go="${g}" style="--c:${c}"><span class="ic">${I(ic)}</span><span><b>${n}${pm ? '<span class="xb">Premium</span>' : ''}</b><small>${s}</small></span></button>`;
   window.prepTools = () => TOOLS();
@@ -460,12 +460,12 @@ html[data-pt=dark] .xtool{background:#13233a}
     if (where === 'landing') {
       const h = app.querySelector('.ph'); if (!h || app.querySelector('#xDemo')) return;
       h.insertAdjacentHTML('afterend', `<section class="ls" id="xDemo"><div class="card xdemo"><div><span class="xtag">${I('zap')} ${T('Instant demo', 'Tezkor demo')}</span><h2 style="margin:8px 0">${T('Find out your level without signing up', 'Roʻyxatdan oʻtmasdan darajangizni biling')}</h2><p class="note" style="font-size:16px">${T('Answer one Speaking question for 15 seconds and get your estimated level with tips. Free.', 'Bitta Speaking savoliga 15 soniya javob bering va maslahatlar bilan taxminiy darajangizni oling. Bepul.')}</p>
-        <div class="row"><button class="pri big" data-go="demo">${I('mic')}${T('Try the free demo', 'Bepul demoni sinash')}</button><button class="big" data-go="calc">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button></div></div>
+        <div class="row"><button class="pri big" data-go="demo">${I('mic')}${T('Try the free demo', 'Bepul demoni sinash')}</button><button class="big" data-go="score">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button></div></div>
         <div class="qbox"><span class="xtag">${I('audio-lines')} Part 1</span><p class="xq">"Tell me about your hometown. What do you like most about living there?"</p><p class="note" style="margin:0">${I('timer')} 15 ${T('seconds', 'soniya')} · ${I('shield-check')} ${T('no sign-up', 'roʻyxatdan oʻtmasdan')}</p></div></div></section>`);
     }
     if (where === 'dashboard') {
       const g = app.querySelector('#pdEnd') || app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
-      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('Prediction, shadowing, AI tutor and more.', 'Prognoz, shadowing, AI tutor va boshqalar.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['demo', 'today', 'map', 'mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
+      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('My score, my words and shadowing.', 'Mening balim, Lugʻatim va shadowing.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
     }
   };
 })();

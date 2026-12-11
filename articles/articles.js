@@ -145,7 +145,7 @@ RV.article = async function (id) {
   <div class="artb"><button class="arsay" id="arSay">🔊 ${T('Listen', 'Tinglash')}</button><button id="arFm">A−</button><button id="arFp">A+</button><button id="arHl">🖍 ${T('Words: on', 'Soʻzlar: yoniq')}</button><button id="arPdf">⬇ PDF</button></div>
   <div class="card artx" id="arTx">${paras.map(p => `<p>${p}</p>`).join('')}</div>
   <p class="note">💡 ${T('Tap a highlighted word to see its meaning.', 'Belgilangan soʻzni bossangiz, maʼnosi chiqadi.')}</p>
-  <div class="card" style="margin-top:14px"><h2 style="margin:0 0 8px">📒 ${T('Word list', 'Soʻzlar roʻyxati')} <span class="note">(${a.w.length})</span></h2>
+  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">📒 ${T('Word list', 'Soʻzlar roʻyxati')} <span class="note">(${a.w.length})</span></h2>${window.wordAdd ? `<button class="pri" id="arWords">🃏 ${T('Add all to My words', 'Hammasini Lugʻatimga qoʻshish')}</button>` : ''}</div>
    <table class="arwl">${a.w.map(w => `<tr><td>${esc(w[0])}<br><span class="ps">${esc(w[1])}</span></td><td>${esc(w[2])}<span class="ex">“${esc(arExample(a, w[0]))}”</span></td><td><button class="arsay" data-say="${esc(w[0])}" aria-label="Listen" style="padding:4px 9px">🔊</button></td></tr>`).join('')}</table></div>
   <div class="card arex" id="arEx" style="margin-top:14px"><h2 style="margin:0">✏️ ${T('Exercises', 'Mashqlar')}</h2>
    <h3>1. ${T('Choose the correct answer', 'Toʻgʻri javobni tanlang')}</h3>
@@ -163,6 +163,7 @@ RV.article = async function (id) {
   <div class="card arsc"><button class="pri" id="arChk">✅ ${T('Check answers', 'Javoblarni tekshirish')}</button><span id="arRes" style="flex:1;font-weight:700"></span><button id="arRst" class="hide">↺ ${T('Try again', 'Qayta ishlash')}</button></div>
   <div style="display:flex;justify-content:space-between;gap:8px;margin:18px 0 30px">${nav(prev, '← ' + T('Previous', 'Oldingi'))}<span></span>${nav(next, T('Next', 'Keyingi') + ' →')}</div></div>`;
 
+  { const b = $('#arWords'); if (b) b.onclick = () => { const n = window.wordAdd(a.w.map(w => ({ id: 'a:' + w[0].toLowerCase().slice(0, 60), w: w[0], uz: w[2] }))); b.disabled = true; b.textContent = '✅ ' + T(`${n} words added to My words.`, `${n} ta soʻz Lugʻatimga qoʻshildi.`) } }
   /* text size, highlight toggle, popover */
   const tx = $('#arTx'); let fs = store.get('arfs', 18); tx.style.setProperty('--afs', fs + 'px');
   $('#arFm').onclick = () => { fs = Math.max(14, fs - 2); store.set('arfs', fs); tx.style.setProperty('--afs', fs + 'px') };
