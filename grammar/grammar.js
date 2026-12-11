@@ -98,7 +98,7 @@ RV.grammar = async function (band) {
   if (typeof rdState === 'function') await rdState().catch(() => { });
   const D = grDone(), prem = grPrem(), full = L.filter(x => grFull(D[x.id])).length;
   const status = prem ? `<span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${T('All 30 lessons are open for you.', 'Barcha 30 ta dars siz uchun ochiq.')}</span>`
-    : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T('The first 3 lessons of each level are free. Premium opens all 30 lessons.', 'Har bir darajaning dastlabki 3 ta darsi bepul. Premium barcha 30 ta darsni ochadi.')}</span><button class="pri" data-go="premium">⭐ Premium</button>`;
+    : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T('The first 3 lessons of each level are free. Premium opens all 30 lessons.', 'Har bir darajaning dastlabki 3 ta darsi bepul. Premium barcha 30 ta darsni ochadi.')}</span><button class="pri prembtn" data-go="premium">⭐ Premium</button>`;
   const list = L.filter(x => x.band === band);
   app.innerHTML = `<section class="rhero grhero"><div class="in"><h1>📐 <span>${T('Grammar', 'Grammatika')}</span></h1>
    <p>${T('Every grammar topic from your study plan: a clear explanation in Uzbek, typical mistakes, exercises with instant checking, and practice using the structure in Speaking and Writing.', 'Rejangizdagi har bir grammatika mavzusi: oʻzbekcha tushuntirish, koʻp uchraydigan xatolar, darhol tekshiriladigan mashqlar va shu qoidani Speaking hamda Writingda qoʻllash.')}</p>
