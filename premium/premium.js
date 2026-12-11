@@ -178,7 +178,6 @@ const pmTour = () => [
   ['feedback', T('Feedback on your Writing', 'Writing javobingizga feedback')],
   ['reading', T('Explanations for every answer', 'Har bir javobga izoh')],
   ['speaking', T('Every Speaking topic with sample answers', 'Hamma Speaking mavzulari, namuna javoblar bilan')],
-  ['tutor', T('AI tutor answers your questions', 'AI tutor savollaringizga javob beradi')],
 ];
 function pmTourHTML() {
   const S = pmTour();
@@ -244,10 +243,8 @@ function pmCtx(view, el) {
     writing: ['pen-line', '✍️', T('All 70 Writing tests', 'Hamma 70 ta Writing testi'), T('Feedback on your Writing every day, all templates, model answers and exercises.', 'Har kuni Writing feedback, barcha shablonlar, namuna javoblar va mashqlar.')],
     grammar: ['ruler', '📐', T('All 30 grammar lessons', 'Hamma 30 ta grammatika darsi'), T('Every topic from your plan: the rule, exercises and using it in Speaking and Writing.', 'Rejangizdagi har bir mavzu: qoida, mashqlar, Speaking va Writing’da qoʻllash.')],
     articles: ['newspaper', '📰', T('All 150 articles', 'Hamma 150 ta maqola'), T('B1, B2 and C1, with Uzbek word lists, exercises and PDF.', 'B1, B2 va C1, oʻzbekcha soʻzlar roʻyxati, mashqlar va PDF bilan.')],
-    podcasts: ['podcast', '🎧', T('Every podcast episode', 'Hamma podkast epizodlari'), T('Word lists with Uzbek definitions, exercises and PDF for each episode.', 'Har bir epizodga oʻzbekcha izohli soʻzlar, mashqlar va PDF.')],
     plan: ['calendar-days', '📅', T('Your personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Tasks for every day up to your exam, reminders in Telegram, progress chart and word cards.', 'Imtihoningizgacha har kunlik vazifalar, Telegramda eslatma, progress grafigi va soʻz kartalari.')],
     mock: ['mic', '🎙', T('Full Speaking mock', 'Toʻliq Speaking mock'), T('Take a full Speaking mock on your own, any time. Results come to your Telegram.', 'Istalgan vaqtda mustaqil toʻliq Speaking mock. Natija Telegramingizga keladi.')],
-    tutor: ['sparkles', '🤖', 'AI tutor', T('Ask any grammar or exam question and get an answer in your language.', 'Grammatika va imtihon boʻyicha istalgan savolga oʻz tilingizda javob.')],
     all: ['star', '⭐', 'Premium', T('All tests, feedback and your personal plan for one payment.', 'Barcha testlar, feedback va shaxsiy reja bitta toʻlovda.')],
   };
   let k = 'all';
@@ -278,7 +275,7 @@ window.pmSheet = pmSheet;
 (function () {
   if (window.SITE !== 'prep') return;
   const SKIP = ['premium', 'rprem', 'rpay', 'home', 'account'];
-  const LIST = ['learn', 'practice', 'tests', 'reading', 'listening', 'writing', 'grammar', 'articles', 'podcasts'];
+  const LIST = ['learn', 'reading', 'listening', 'writing', 'grammar', 'articles'];
   let last = null;
   /* a tap on a locked item (data-go="premium"/"rprem") opens the short offer instead of the Premium page */
   document.addEventListener('click', e => {

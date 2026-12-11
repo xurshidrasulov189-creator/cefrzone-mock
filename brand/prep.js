@@ -118,12 +118,12 @@
     const dd = p => +(p && (p.d || p.m * 30)) || 0, len = p => { const d = dd(p); return d % 30 ? d + ' ' + T('days', 'kun') : d / 30 + ' ' + T(d === 30 ? 'month' : 'months', 'oy') };
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && dd(p) > 0 && p.price > 0).sort((a, b) => dd(a) - dd(b));
     const plans = P.length ? P : [{ d: 15, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
-    const free = [T('Level test, level map, mistake book, Today\'s 20 minutes', 'Daraja testi, daraja xaritasi, xato daftari, Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons, articles, BBC podcasts', 'Birinchi grammatika darslari, maqolalar, BBC podkastlar')];
+    const free = [T('Level test, My score, mistake book, My words, Today\'s 20 minutes', 'Daraja testi, Mening balim, Xato daftari, Lugʻatim, Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons, articles, BBC podcasts', 'Birinchi grammatika darslari, maqolalar, BBC podkastlar')];
     const prem = [T('All tests in every section', 'Har boʻlimda barcha testlar'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('All Speaking topics, sample answers, idioms', 'Barcha Speaking mavzulari, namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Word cards, progress chart, AI tutor', 'Soʻz kartalari, progress grafigi, AI tutor')];
     const li = (a, ok) => a.map(x => `<li>${I(ok ? 'circle-check' : 'check')}<span>${x}</span></li>`).join('');
     const one = plans.find(p => dd(p) === 30);
     const Q = [
-      [T('Is it free?', 'Bepulmi?'), T('Yes. The level test, level map, mistake book, Today\'s 20 minutes and part of every section are free forever. Premium opens all tests, full mocks and the personal plan.', 'Ha. Daraja testi, daraja xaritasi, xato daftari, Bugungi 20 daqiqa va har bir boʻlimning bir qismi doim bepul. Premium barcha testlar, toʻliq mocklar va shaxsiy rejani ochadi.')],
+      [T('Is it free?', 'Bepulmi?'), T('Yes. The level test, My score, the mistake book, My words, Today\'s 20 minutes and part of every section are free forever. Premium opens all tests, full mocks and the personal monthly plan.', 'Ha. Daraja testi, Mening balim, Xato daftari, Lugʻatim, Bugungi 20 daqiqa va har bir boʻlimning bir qismi doim bepul. Premium barcha testlar, toʻliq mocklar va shaxsiy oylik rejani ochadi.')],
       [T('Does it work on a phone?', 'Telefonda ishlaydimi?'), T('Yes. It opens in any browser and inside Telegram; there is a menu at the bottom on phones.', 'Ha. Istalgan brauzerda va Telegram ichida ochiladi, telefonda pastki menyu bor.')],
       [T('Which exam is it for?', 'Qaysi imtihon uchun?'), T('The Multilevel (CEFR) exam in Uzbekistan: Reading, Listening, Writing and Speaking, levels B1 to C1.', 'Oʻzbekistondagi Multilevel (CEFR) imtihoni uchun: Reading, Listening, Writing va Speaking, B1 dan C1 gacha.')],
       [T('How do I buy Premium?', 'Premiumni qanday olaman?'), T('Log in, open Premium, choose a plan and follow the steps on that page.', 'Kiring, Premium sahifasini oching, tarifni tanlang va oʻsha sahifadagi koʻrsatmaga amal qiling.')],
@@ -150,7 +150,6 @@
   }
 
   const dateLbl = () => { const d = new Date(Date.now() + 5 * 36e5), wd = d.getUTCDay(), m = d.getUTCMonth(), n = d.getUTCDate();
-    if (LANG() === 'ru') return ['Воскресенье', 'Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота'][wd] + ', ' + n + ' ' + ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'][m];
     if (LANG() !== 'uz') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
   /* ---------- dashboard (logged in): one main button, then level · weak spot · mistakes · streak ---------- */
@@ -159,24 +158,24 @@
     const s = streak(), wk = (DAY() + 3) % 7; // 0 = Monday (day 0 was a Thursday)
     const U = window.uxInfo ? uxInfo() : { tried: true, today: { s: [0, 0, 0] } };
     const dots = [...Array(7)].map((_, i) => { const d = DAY() - wk + i, S = sget('pdays', []); return `<i class="${S.includes(d) ? 'on' : ''}${d === DAY() ? ' td' : ''}"></i>` }).join('');
-    const WD = LANG() === 'ru' ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : LANG() !== 'uz' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+    const WD = LANG() !== 'uz' ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
     const fresh = !U.tried && !U.lv, tn = (U.today.s || []).filter(Boolean).length;
     const lead = fresh ? T('Start with the 20-minute level test: it shows where you lose points.', '20 daqiqalik daraja testidan boshlang: u qayerda ball yoʻqotayotganingizni koʻrsatadi.')
       : tn === 3 ? T('Today\'s 20 minutes are done. Great work!', 'Bugungi 20 daqiqa bajarildi. Barakalla!') : T('Today\'s plan: three short steps, about 20 minutes.', 'Bugungi reja: uchta qisqa qadam, taxminan 20 daqiqa.');
     const main = fresh ? `<button class="pri big" data-go="level">${I('flag')}${T('Start the level test · 20 min', 'Daraja testini boshlash · 20 daq')}</button>`
       : `<button class="pri big" data-go="today">${I('zap')}${tn === 3 ? T('Today: done', 'Bugun: bajarildi') + ' ✓' : T('Today\'s 20 minutes', 'Bugungi 20 daqiqa') + ` · ${tn}/3`}</button>`;
     const lvV = U.lv ? U.lv.v : U.eR || U.eL ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
-    const lvCard = lvV != null ? `<div class="pdv lvl3">${lvV}<small>/75</small></div><p class="note">${esc(lvLbl(lvV))} · ${U.lv ? T('level test', 'daraja testi') : T('from your tests', 'testlaringizdan')}</p><button class="sm" data-go="map">${T('Level map', 'Daraja xaritasi')} ${I('arrow-right')}</button>`
+    const lvCard = lvV != null ? `<div class="pdv lvl3">${lvV}<small>/75</small></div><p class="note">${esc(lvLbl(lvV))} · ${U.lv ? T('level test', 'daraja testi') : T('from your tests', 'testlaringizdan')}</p><button class="sm" data-go="score">${T('My score', 'Mening balim')} ${I('arrow-right')}</button>`
       : `<div class="pdv lvl3">—</div><p class="note">${T('The level test shows your estimated score.', 'Daraja testi taxminiy balingizni koʻrsatadi.')}</p><button class="sm" data-go="level">${T('Level test', 'Daraja testi')} ${I('arrow-right')}</button>`;
     const weakCard = U.w && U.w.lost ? `<b class="pdb">${esc(U.wname)}</b><p class="note">${T(`${Math.round(U.w.acc * 100)}% right · about −${U.w.lost} points`, `${Math.round(U.w.acc * 100)}% toʻgʻri · taxminan −${U.w.lost} ball`)}</p><button class="sm" id="pdWeak">${T('Practise', 'Mashq qilish')} ${I('arrow-right')}</button>`
-      : `<p class="note" style="margin:6px 0 10px">${T('After your first parts we show where you lose the most points.', 'Birinchi partlardan keyin eng koʻp ball qayerda ketayotganini koʻrsatamiz.')}</p><button class="sm" data-go="map">${T('Level map', 'Daraja xaritasi')} ${I('arrow-right')}</button>`;
+      : `<p class="note" style="margin:6px 0 10px">${T('After your first parts we show where you lose the most points.', 'Birinchi partlardan keyin eng koʻp ball qayerda ketayotganini koʻrsatamiz.')}</p><button class="sm" data-go="score">${T('My score', 'Mening balim')} ${I('arrow-right')}</button>`;
     const bookCard = U.mb ? `<div class="pdv">${U.mb}<small> ${T('mistakes', 'ta xato')}</small></div><p class="note">${U.due ? T(`${U.due} to review today`, `Bugun ${U.due} ta takrorlash`) : T('Nothing due today', 'Bugun takrorlash yoʻq')}${U.fixed ? ' · ' + T(`${U.fixed} fixed`, `${U.fixed} ta tuzatildi`) : ''}</p><button class="sm" data-go="mistakes"${U.due ? ' data-id="quiz"' : ''}>${U.due ? T('Review', 'Takrorlash') : T('Open', 'Ochish')} ${I('arrow-right')}</button>`
       : `<p class="note" style="margin:6px 0 10px">${T('Your wrong answers will be saved here with explanations.', 'Xato javoblaringiz izohi bilan shu yerda saqlanadi.')}</p><button class="sm" data-go="mistakes">${T('Open', 'Ochish')} ${I('arrow-right')}</button>`;
     app.innerHTML = `<section class="pdh"><div class="in">
       <div><span class="eyb"><i></i>${dateLbl()}</span>
       <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>
       <p class="lead">${lead}</p></div>
-      <div class="cta">${main}<button class="big ghost" data-go="tests">${I('layout-grid')}${T('Sections', 'Boʻlimlar')}</button></div>
+      <div class="cta">${main}<button class="big ghost" data-go="plan">${I('calendar-days')}${T('My plan', 'Mening rejam')}</button></div>
      </div></section>
      <div class="pdg">
       <div class="card pdt" id="pdLvl"><div class="pdl">${I('graduation-cap')}${T('My level', 'Darajam')}</div>${lvCard}</div>
@@ -204,7 +203,7 @@
     if (g && g.plan && typeof pmDayNo === 'function') {
       const dn = pmDayNo(g), D = g.plan.days || [], day = D[dn - 1];
       if (!day) tb = `<b class="pdb">${T('Your plan is finished.', 'Rejangiz tugadi.')}</b><p class="note">${T('Build next month\'s plan.', 'Keyingi oy uchun reja tuzing.')}</p><button class="pri" data-go="goal">${I('sparkles')}${T('New plan', 'Yangi reja')}</button>`;
-      else if (day.rest && !day.tasks.length) tb = `<b class="pdb">${T('Rest day', 'Dam olish kuni')}</b><p class="note">${T('If you like, review word cards for 10 minutes.', 'Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</p><button data-go="cards">${I('layers')}${T('Word cards', 'Soʻz kartalari')}</button>`;
+      else if (day.rest && !day.tasks.length) tb = `<b class="pdb">${T('Rest day', 'Dam olish kuni')}</b><p class="note">${T('If you like, review word cards for 10 minutes.', 'Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</p><button data-go="words">${I('layers')}${T('My words', 'Lugʻatim')}</button>`;
       else {
         const left = day.tasks.map((x, i) => [x, i]).filter(([, i]) => !g.done?.[dn + ':' + i]), dd = day.tasks.length - left.length;
         const nx = left[0] && left[0][0], k = nx && (SK[nx.s] || SK.review);
@@ -233,9 +232,8 @@
     const prem = !!(window.pmIsPrem && window.pmIsPrem());
     const it = ([go, n, c, name, sub, pm]) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><small>${sub}</small></span></button>`;
     const C = window.prepCats ? prepCats() : { ml: [], mlx: [], ex: [], me: [] };
-    const all = id => `<button class="shi shall" data-go="tests" data-id="${id}"><span class="dic" style="--c:#5b6b80">${I('layout-grid')}</span><span><b>${T('All sections', 'Barcha boʻlimlar')}</b><small>${T('Everything in one list', 'Hammasi bir roʻyxatda')}</small></span></button>`;
-    if (k === 'ml') return C.ml.map(it).join('') + C.mlx.map(it).join('') + all('ml');
-    if (k === 'ex') return C.ex.map(it).join('') + all('ex');
+    if (k === 'ml') return C.ml.map(it).join('') + C.mlx.map(it).join('');
+    if (k === 'ex') return C.ex.map(it).join('');
     if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') }
     return window.prepTools ? prepTools().map(it).join('') : '';
   }

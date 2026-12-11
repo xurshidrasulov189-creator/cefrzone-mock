@@ -109,8 +109,9 @@
       const body = r.length
         ? r.map((x, i) => `${i || x.w !== hit.w.toLowerCase() ? `<span class="tws">${i ? '' : e2(hit.w) + ' → '}${e2(x.w)}</span>` : ''}<span class="twu">${e2(x.uz)}</span>`).join('')
         : `<span class="twu">${/^[A-Z]/.test(hit.w) ? T2('Probably a name (person or place).', 'Bu ism yoki joy nomi boʻlishi mumkin.') : T2('Not in the dictionary yet.', 'Bu soʻz lugʻatda hali yoʻq.')}</span>`;
-      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
+      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add>➕ ${T2('My words', 'Lugʻatimga')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
       p.querySelector('[data-say]').onclick = ev => { ev.stopPropagation(); say(hit.w) };
+      const ad = p.querySelector('[data-add]'); if (ad) ad.onclick = ev => { ev.stopPropagation(); const x = r[0]; const n = window.wordAdd({ w: x.w || hit.w.toLowerCase(), uz: x.uz }); ad.disabled = true; ad.textContent = n ? '✅ ' + T2('Added', 'Qoʻshildi') : '✓ ' + T2('Already in My words', 'Lugʻatimda bor') };
       place();
     }).catch(() => { if (p.isConnected) { p.innerHTML = `<b>${e2(hit.w)}</b><span class="twu">${T2('Could not load the dictionary. Check the internet.', 'Lugʻat yuklanmadi. Internetni tekshiring.')}</span>`; place() } });
   }

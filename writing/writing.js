@@ -391,6 +391,12 @@ function wrResultHTML(R, who) {
 }
 function wrBindResult(R) {
   const t = WR.tests && wrTest(R.t);
+  if (!(window.isT && isT())) try {
+    const ks = R.m === 'mock' ? WR_KS : [R.k];
+    if (window.uxBookAddX) ks.forEach(k => { const tk = R.fb?.tasks?.[k]; if (tk && (tk.mistakes || []).length) uxBookAddX('w', wrKN(k), R.t, tk.mistakes.map(m => ({ y: m.wrong, ra: m.correct, uz: m.why_uz }))) });
+    const fbs = app.querySelectorAll('.wfb'), last = fbs[fbs.length - 1];
+    if (window.askBox && last && R.fb) askBox(last, 'Writing feedback. Test ' + R.t + ', ' + ks.map(k => wrKN(k)).join(', ') + '. Student text: ' + ks.map(k => R.answers?.[k] || '').join(' | ').slice(0, 1500) + '. Mistakes: ' + ks.flatMap(k => (R.fb?.tasks?.[k]?.mistakes || []).map(m => m.wrong + ' -> ' + m.correct)).join('; ').slice(0, 800));
+  } catch (e) { }
   app.querySelectorAll('[data-wv]').forEach(tb => tb.querySelectorAll('button').forEach(b => b.onclick = () => {
     const k = tb.dataset.wv, el = app.querySelector(`[data-wvt="${k}"]`); tb.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === b));
     el.textContent = b.dataset.v === 'imp' ? R.fb.tasks[k].improved : b.dataset.v === 'model' ? t.m[k] : (R.answers?.[k] || '');

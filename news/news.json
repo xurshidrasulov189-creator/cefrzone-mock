@@ -2,6 +2,102 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "simple-score",
+   "date": "2026-12-11",
+   "icon": "gauge",
+   "color": "#e5484d",
+   "go": "score",
+   "uz": {
+    "t": "«Mening balim»: hammasi bitta sahifada",
+    "x": "Taxminiy imtihon balingiz, imtihonning har bir parti boʻyicha xarita va 0–75 ball kalkulyatori endi bitta sahifada. Vositalar → Mening balim."
+   },
+   "en": {
+    "t": "My score: everything on one page",
+    "x": "Your predicted exam score, the map of every exam part and the 0–75 calculator are now on one page. Tools → My score."
+   },
+   "ru": {
+    "t": "My score: everything on one page",
+    "x": "Your predicted exam score, the map of every exam part and the 0–75 calculator are now on one page. Tools → My score."
+   }
+  },
+  {
+   "id": "simple-words",
+   "date": "2026-12-11",
+   "icon": "layers",
+   "color": "#16a06a",
+   "go": "words",
+   "uz": {
+    "t": "«Lugʻatim»: barcha soʻzlaringiz bitta joyda",
+    "x": "Testda yoki maqolada istalgan soʻzni bosing va «Lugʻatimga» ni bosing. Hammasi bitta kartochka navbatiga tushadi va har kuni takrorlanadi."
+   },
+   "en": {
+    "t": "My words: all your words in one place",
+    "x": "Tap any word in a test or article and press \"My words\". Everything goes into one card queue that you review every day."
+   },
+   "ru": {
+    "t": "My words: all your words in one place",
+    "x": "Tap any word in a test or article and press \"My words\". Everything goes into one card queue that you review every day."
+   }
+  },
+  {
+   "id": "simple-mbook",
+   "date": "2026-12-11",
+   "icon": "notebook-pen",
+   "color": "#d97706",
+   "go": "mistakes",
+   "uz": {
+    "t": "Xato daftari: endi Writing va Speaking ham",
+    "x": "Writing va Speaking feedbackidagi xatolar ham Xato daftariga tushadi. Reading, Listening, Writing, Speaking yorliqlari bilan."
+   },
+   "en": {
+    "t": "Mistake book: now Writing and Speaking too",
+    "x": "Mistakes from your Writing and Speaking feedback now go into the mistake book too, with Reading, Listening, Writing and Speaking tabs."
+   },
+   "ru": {
+    "t": "Mistake book: now Writing and Speaking too",
+    "x": "Mistakes from your Writing and Speaking feedback now go into the mistake book too, with Reading, Listening, Writing and Speaking tabs."
+   }
+  },
+  {
+   "id": "simple-plan",
+   "date": "2026-12-11",
+   "icon": "calendar-days",
+   "color": "#c2410c",
+   "go": "plan",
+   "uz": {
+    "t": "«Mening rejam» soddalashdi",
+    "x": "Bitta reja: oylik reja asos, «Bugungi 20 daqiqa» uning kunlik tugmasi. Telegram bot kuniga faqat bitta eslatma yuboradi."
+   },
+   "en": {
+    "t": "My plan is simpler",
+    "x": "One plan: the monthly plan is the base and Today's 20 minutes is its daily button. The Telegram bot sends just one reminder a day."
+   },
+   "ru": {
+    "t": "My plan is simpler",
+    "x": "One plan: the monthly plan is the base and Today's 20 minutes is its daily button. The Telegram bot sends just one reminder a day."
+   }
+  },
+  {
+   "id": "simple-ask",
+   "date": "2026-12-11",
+   "icon": "message-circle",
+   "color": "#7c3aed",
+   "go": "writing",
+   "uz": {
+    "t": "Feedback boʻyicha savol bering",
+    "x": "Writing va Speaking feedbackining ostida «Feedback boʻyicha savol berish» tugmasi bor: nega xato ekanini soʻrang va oʻzbekcha javob oling."
+   },
+   "en": {
+    "t": "Ask about your feedback",
+    "x": "Under your Writing and Speaking feedback there is now an \"Ask a question about this feedback\" button: ask why something is wrong and get an answer in Uzbek."
+   },
+   "ru": {
+    "t": "Ask about your feedback",
+    "x": "Under your Writing and Speaking feedback there is now an \"Ask a question about this feedback\" button: ask why something is wrong and get an answer in Uzbek."
+   },
+   "pm": 1
+  },
+  {
    "id": "writing-uz-en",
    "date": "2026-12-11",
    "icon": "languages",
@@ -159,8 +255,7 @@
    "date": "2026-12-10",
    "icon": "layers",
    "color": "#14a39a",
-   "go": "tests",
-   "goid": "ml",
+   "go": "reading",
    "uz": {
     "t": "70 ta Reading va 70 ta Listening testi",
     "x": "40 ta yangi test qoʻshildi: har biri yangi mavzu, yangi matn va yangi savollar."
@@ -251,25 +346,6 @@
    }
   },
   {
-   "id": "level-map",
-   "date": "2026-12-09",
-   "icon": "map",
-   "color": "#e5484d",
-   "go": "map",
-   "uz": {
-    "t": "Daraja xaritasi",
-    "x": "Har bir part boʻyicha natijangiz: eng koʻp ball qayerda ketayotgani bir qarashda."
-   },
-   "en": {
-    "t": "Level map",
-    "x": "Your result in every part: see at a glance where you lose the most points."
-   },
-   "ru": {
-    "t": "Карта уровня",
-    "x": "Ваш результат по каждой части: сразу видно, где теряется больше всего баллов."
-   }
-  },
-  {
    "id": "tg-fullscreen",
    "date": "2026-12-11",
    "icon": "smartphone",
@@ -312,7 +388,7 @@
    "date": "2026-12-10",
    "icon": "layout-grid",
    "color": "#0f2a4a",
-   "go": "tests",
+   "go": "home",
    "uz": {
     "t": "Yangi menyu: Multilevel, Mashqlar, Vositalar",
     "x": "Hamma boʻlimlar uch guruhga ajratildi, keraklisini topish ancha oson."
@@ -403,25 +479,6 @@
    }
   },
   {
-   "id": "predict",
-   "date": "2026-12-09",
-   "icon": "trending-up",
-   "color": "#0f8a5f",
-   "go": "predict",
-   "uz": {
-    "t": "Ball prognozi",
-    "x": "Natijalaringiz asosida imtihonda olishingiz mumkin boʻlgan taxminiy ball."
-   },
-   "en": {
-    "t": "Score prediction",
-    "x": "Your likely exam score, based on your results."
-   },
-   "ru": {
-    "t": "Прогноз балла",
-    "x": "Примерный балл на экзамене по вашим результатам."
-   }
-  },
-  {
    "id": "shadowing",
    "date": "2026-12-09",
    "icon": "volume-2",
@@ -438,45 +495,6 @@
    "ru": {
     "t": "Shadowing и диктант",
     "x": "Повторяйте образцы ответов по предложениям или записывайте на слух: растут и произношение, и аудирование."
-   }
-  },
-  {
-   "id": "ai-tutor",
-   "date": "2026-12-09",
-   "icon": "message-circle",
-   "color": "#7c3aed",
-   "go": "tutor",
-   "pm": 1,
-   "uz": {
-    "t": "AI tutor",
-    "x": "Ingliz tili va imtihon haqida istalgan savolingizga darhol javob. Premium bilan."
-   },
-   "en": {
-    "t": "AI tutor",
-    "x": "Instant answers to any question about English and the exam. With Premium."
-   },
-   "ru": {
-    "t": "AI-тьютор",
-    "x": "Мгновенные ответы на любые вопросы об английском и экзамене. С Premium."
-   }
-  },
-  {
-   "id": "calc",
-   "date": "2026-12-09",
-   "icon": "target",
-   "color": "#2f6fd6",
-   "go": "calc",
-   "uz": {
-    "t": "Ball kalkulyatori",
-    "x": "0–75 balldan B1, B2 yoki C1 ekanini bir zumda hisoblang."
-   },
-   "en": {
-    "t": "Score calculator",
-    "x": "Turn a 0–75 score into B1, B2 or C1 in a second."
-   },
-   "ru": {
-    "t": "Калькулятор баллов",
-    "x": "Переведите балл 0–75 в B1, B2 или C1 за секунду."
    }
   },
   {
@@ -534,25 +552,6 @@
    "ru": {
     "t": "150 статей B1–C1",
     "x": "Статьи вашего уровня со списком слов на узбекском и упражнениями."
-   }
-  },
-  {
-   "id": "podcasts",
-   "date": "2026-12-09",
-   "icon": "podcast",
-   "color": "#d6336c",
-   "go": "podcasts",
-   "uz": {
-    "t": "Podcastlar B1–C1",
-    "x": "BBC Learning English epizodlari, oʻzbekcha soʻzlar va mashqlar bilan."
-   },
-   "en": {
-    "t": "Podcasts B1–C1",
-    "x": "BBC Learning English episodes with Uzbek words and exercises."
-   },
-   "ru": {
-    "t": "Подкасты B1–C1",
-    "x": "Выпуски BBC Learning English со словами на узбекском и упражнениями."
    }
   }
  ]

@@ -3,6 +3,10 @@
 # Usage: tools/build_cz.sh SRC_REPO DEST_DIR
 # Same code as CEFRprep, with window.SITE='cz', its own localStorage prefix (czm_) and its own Supabase project.
 set -e
+# RETIRED 2026-12-11: the CEFR ZONE Speaking Mock site (repo xurshidrasulov189-creator/cefrzone) is now its own source.
+# CEFRprep no longer carries the teacher panel, groups or the Russian interface, so building from here would break it.
+# Edit the cefrzone repo directly. To build anyway (e.g. from an older commit), run with FORCE=1.
+[ "$FORCE" = 1 ] || { echo "build_cz.sh is retired: edit the cefrzone repo directly (FORCE=1 to override)"; exit 1; }
 SRC=$1; DST=$2
 CZ_URL=${CZ_URL:-$(cat "$SRC/tools/cz_cloud.txt" 2>/dev/null | sed -n 1p)}
 CZ_KEY=${CZ_KEY:-$(cat "$SRC/tools/cz_cloud.txt" 2>/dev/null | sed -n 2p)}
