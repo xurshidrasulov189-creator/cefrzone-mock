@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "listening-pause",
+   "date": "2026-12-11",
+   "icon": "pause",
+   "color": "#2f6fd6",
+   "go": "listening",
+   "uz": {
+    "t": "Listening mock: audioni toʻxtatib turish mumkin",
+    "x": "Toʻliq mock testda yuqoridagi ⏸ tugmasi audioni toʻxtatadi, ▶ esa shu joydan davom ettiradi. ✕ bilan chiqsangiz audio toʻxtaydi."
+   },
+   "en": {
+    "t": "Listening mock: you can pause the audio",
+    "x": "In the full mock the ⏸ button at the top pauses the audio and ▶ continues from the same place. Leaving with ✕ stops the audio."
+   },
+   "ru": {
+    "t": "Listening mock: аудио можно поставить на паузу",
+    "x": "В полном моке кнопка ⏸ вверху ставит аудио на паузу, ▶ продолжает с того же места. При выходе через ✕ аудио останавливается."
+   }
+  },
+  {
    "id": "wm-channel",
    "date": "2026-12-11",
    "icon": "badge-check",
