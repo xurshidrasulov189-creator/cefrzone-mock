@@ -223,7 +223,7 @@
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
     learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
     grammar: 'learn', gram: 'learn', articles: 'learn', article: 'learn', podcasts: 'learn', pod: 'learn',
-    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', family: 'tools', parent: 'tools', tutor: 'tools',
+    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', tutor: 'tools',
     today: 'tools', map: 'tools', mistakes: 'tools', level: 'tests', welcome: 'mock',
   };
   if (window.SITE === 'prep') Object.assign(NG, { learn: 'tests', topic: 'tests', vocab: 'tests' });
@@ -233,7 +233,7 @@
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
     grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', podcasts: 'ex', pod: 'ex',
-    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', family: 'tools', parent: 'tools', tutor: 'tools', today: 'tools', map: 'tools', mistakes: 'tools', level: 'tools',
+    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', tutor: 'tools', today: 'tools', map: 'tools', mistakes: 'tools', level: 'tools',
     plan: 'plan', cards: 'plan', goal: 'plan', month: 'plan', leaders: 'leaders', premium: 'premium', account: 'me',
   };
   window.prepGroupOf = v => PG[v] || '';
