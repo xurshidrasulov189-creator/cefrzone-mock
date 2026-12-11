@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "writing-uz-en",
+   "date": "2026-12-11",
+   "icon": "languages",
+   "color": "#7b2d8e",
+   "go": "writing",
+   "uz": {
+    "t": "Writing: oʻzbekcha soʻzni yozing, inglizchasini oling",
+    "x": "Yozayotganda soʻzni bilmay qoldingizmi? Matn oynasi ustidagi «Soʻz topish» tugmasini bosing, oʻzbekcha soʻzni yozing (masalan, muhim, taklif, menimcha) va kerakli inglizcha variantni bossangiz, matningizga qoʻyiladi."
+   },
+   "en": {
+    "t": "Writing: type an Uzbek word, get the English one",
+    "x": "Stuck on a word while writing? Press “Find a word” above your text, type the Uzbek word (e.g. muhim, taklif, menimcha) and tap the English option you need: it goes straight into your text."
+   },
+   "ru": {
+    "t": "Writing: напишите слово по-узбекски — получите английское",
+    "x": "Не знаете слово во время письма? Нажмите «Soʻz topish» над текстом, введите узбекское слово (например, muhim, taklif, menimcha) и нажмите нужный английский вариант — он сразу вставится в текст."
+   }
+  },
+  {
    "id": "listening-maps",
    "date": "2026-12-11",
    "icon": "map",
