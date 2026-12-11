@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "pw-reset",
+   "date": "2026-12-11",
+   "icon": "shield-check",
+   "color": "#2f6fd6",
+   "go": "account",
+   "uz": {
+    "t": "Parolni unutdingizmi? Endi oʻzingiz yangilaysiz",
+    "x": "Kirish sahifasida “Parolni unutdingizmi?” ni bosing: telefon raqam va ism-familiyangizni yozib, yangi parol qoʻying. Natijalaringiz saqlanadi."
+   },
+   "en": {
+    "t": "Forgot your password? Reset it yourself",
+    "x": "On the log-in page tap “Forgot your password?”, write your phone number and full name, and choose a new password. Your results stay."
+   },
+   "ru": {
+    "t": "Забыли пароль? Теперь можно сменить самому",
+    "x": "На странице входа нажмите «Забыли пароль?», введите номер и имя с фамилией и выберите новый пароль. Результаты сохранятся."
+   }
+  },
+  {
    "id": "speaking-70",
    "date": "2026-12-11",
    "icon": "mic",
