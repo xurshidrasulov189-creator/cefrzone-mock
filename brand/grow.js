@@ -10,6 +10,7 @@
    Loaded after news.js. Uses main-script globals at call time only. */
 (function () {
   if ((window.SITE || 'prep') !== 'prep') return;
+  (window.SYNC_KEYS = window.SYNC_KEYS || []).push('frz', 'exam', 'certs'); // brand/sync.js keeps them on the account
   const I = (n, c) => window.LI ? LI(n, c) : '';
   const q$ = s => document.querySelector(s);
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
