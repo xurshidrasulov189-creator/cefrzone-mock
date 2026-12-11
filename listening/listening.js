@@ -62,25 +62,187 @@ const lsAns = (t, q) => (t.ans[q]?.a || []).slice(0, 3).join(' / ');
 function lsOptText(t, q, k) { const P = lsPartOf(t, q); if (!P || !k) return ''; const qq = (P.qs || []).concat(...(P.groups || []).map(g => g.qs)).find(x => x.n === +q); const o = (qq?.opts || P.opts || []).find(o => o.k === k); return o ? k + ' — ' + o.text : k }
 const lsShow = (t, q, v) => /^[A-J]$/.test(v || '') ? lsOptText(t, q, v) : v;
 
-/* ---------- map (drawn from data, or a picture from the real paper) ---------- */
-function lsMapSVG(M) {
-  const fill = { road: '#e9e3ee', path: '#efe9f3', green: '#d6ecc9', water: '#bfdcf2', room: '#fff', bldg: '#f6f0fa', dark: '#d9cfe2', sand: '#f4ead2' };
-  const sh = (M.s || []).map(s => {
-    const [x, y, w, h] = s.r, c = s.c || (s.k ? 'room' : 'bldg');
-    const shape = s.o ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w / 2}" ry="${h / 2}" fill="${fill[c] || c}" stroke="${c === 'road' || c === 'path' || c === 'water' ? 'none' : '#4a2a57'}" stroke-width=".5"/>`
-      : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${s.rx ?? (c === 'road' || c === 'path' ? 0 : 1)}" fill="${fill[c] || c}" stroke="${c === 'road' || c === 'path' || c === 'water' ? 'none' : '#4a2a57'}" stroke-width=".5"/>`;
-    const cx = x + w / 2, cy = y + h / 2;
-    const lab = s.k ? `<circle cx="${cx}" cy="${cy}" r="3.4" fill="#340040"/><text x="${cx}" y="${cy + 1.55}" text-anchor="middle" font-size="4.3" font-weight="800" fill="#eaf205">${s.k}</text>`
-      : s.t ? `<text x="${cx}" y="${cy + 1}" text-anchor="middle" font-size="${s.fs || 2.7}" font-weight="600" fill="#3b2245"${s.v ? ` transform="rotate(-90 ${cx} ${cy})"` : ''}>${esc(s.t)}</text>` : '';
-    return shape + lab;
-  }).join('');
-  const tx = (M.t || []).map(([x, y, s, f]) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${f || 2.6}" font-weight="700" fill="#3b2245">${esc(s)}</text>`).join('');
-  const ar = (M.a || []).map(([x, y, d, s]) => `<g transform="translate(${x} ${y}) rotate(${d || 0})"><path d="M0 -3 L2.4 1 L0.8 1 L0.8 3 L-0.8 3 L-0.8 1 L-2.4 1 Z" fill="#340040"/></g>${s ? `<text x="${x}" y="${y + 6.5}" text-anchor="middle" font-size="2.6" font-weight="800" fill="#340040">${esc(s)}</text>` : ''}`).join('');
-  const W2 = M.w + (M.n ? 11 : 0), H2 = M.h + ((M.a || []).some(a => a[1] + 7 > M.h) ? 6 : 0);
-  const N = M.n ? `<g transform="translate(${M.w + 5.5} 8)"><circle r="4.2" fill="#fff" stroke="#4a2a57" stroke-width=".4"/><path d="M0 -3.4 L1.3 0.6 L0 0 L-1.3 0.6Z" fill="#340040"/><text y="-4.8" text-anchor="middle" font-size="2.6" font-weight="800">N</text></g>` : '';
-  return `<svg viewBox="0 0 ${W2} ${H2}" class="lmap" role="img" aria-label="${T('Map', 'Xarita')}" font-family="Onest,Arial,sans-serif"><rect width="${M.w}" height="${M.h}" rx="2" fill="${M.bg || '#fbf8fd'}" stroke="#4a2a57" stroke-width=".6"/>${sh}${tx}${ar}${N}</svg>`;
+/* ---------- map: drawn from data as a real-looking plan (ground, roads, trees, water, roofs, doors, compass, legend), or a picture from the real paper ---------- */
+const LS_MAPTH = {
+  park: { g: '#e4efd3', gp: 'grass', tree: .55, roofs: ['#c98b6b', '#b9795c', '#d6a07c', '#a87a62'], kind: 'o' },
+  garden: { g: '#e6f0d6', gp: 'grass', tree: .5, roofs: ['#d49a72', '#c4856a', '#e0b08a'], kind: 'o', flowers: 1 },
+  zoo: { g: '#e2ecc9', gp: 'grass', tree: .65, roofs: ['#b98a5a', '#a6764b', '#c99b68'], kind: 'o' },
+  farm: { g: '#eaeccd', gp: 'field', tree: .3, roofs: ['#b5553f', '#a34a36', '#c26a4f'], kind: 'o' },
+  vine: { g: '#efe8cc', gp: 'field', tree: .05, rows: 1, roofs: ['#c47a55', '#b5553f', '#d39a6e'], kind: 'o' },
+  town: { g: '#eeeae3', gp: 'pave', tree: .22, roofs: ['#9aa3b5', '#b6a08f', '#a8927f', '#8f9aab'], kind: 'o' },
+  coast: { g: '#f3ead2', gp: 'sand', tree: .18, roofs: ['#5f9fb8', '#e0a96d', '#7fb6c9', '#d98f6a'], kind: 'o', palm: 1 },
+  snow: { g: '#f2f6fa', gp: 'snow', tree: .3, roofs: ['#8a5a44', '#6f4a3a', '#9b6a50'], kind: 'o', pine: 1 },
+  mount: { g: '#e3ead6', gp: 'grass', tree: .45, roofs: ['#8a5a44', '#7a5a4a', '#a06c50'], kind: 'o', pine: 1 },
+  campus: { g: '#e8eedf', gp: 'grass', tree: .35, roofs: ['#b9a48c', '#a99a8c', '#c7ad8f', '#9fa6b4'], kind: 'o' },
+  indoor: { g: '#f6f1e8', gp: 'tile', kind: 'i', rooms: ['#fffdf8', '#fbf6ee', '#f8f3ff', '#f3f8fb'] },
+  ship: { g: '#eef3f7', gp: 'plank', kind: 'i', rooms: ['#ffffff', '#f6fafc', '#fbf7f1'] }
+};
+const LS_ICON = [[/toilet|wc\b/i, '🚻'], [/caf|coffee|restaurant|canteen|food|snack|kitchen/i, '☕'], [/supermarket|shop|store/i, '🛍️'], [/info|tourist office|reception/i, 'ℹ️'], [/lift|elevator/i, '🛗'], [/car park|parking/i, '🅿️'], [/library|book/i, '📚'], [/sports? hall|gym/i, '🏀'], [/hotel/i, '🏨'], [/school/i, '🏫'], [/platform|station/i, '🚆'], [/pier|harbour|quay|marina/i, '⚓'], [/fountain/i, '⛲'], [/playground/i, '🛝'], [/picnic/i, '🧺'], [/stage|theatre|seats/i, '🎭'], [/chairlift|ski/i, '🚡'], [/beach/i, '🏖️'], [/cloak/i, '🧥'], [/pharmacy/i, '💊'], [/sundial/i, '🕰️'], [/court|pitch/i, '🎾'], [/office/i, '💼'], [/lake|pond|sea|river/i, ''], [/visitor centre|ticket/i, '🎟️'], [/church|abbey/i, '⛪'], [/meadow|field|lawn|woodland/i, '']];
+let lsMapN = 0;
+function lsRng(s) { let h = 1779033703; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 3432918353), h = h << 13 | h >>> 19; return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296 } }
+function lsBlob(x, y, w, h, rnd, k = 14) { // organic outline for lakes and woods
+  const cx = x + w / 2, cy = y + h / 2, pts = [];
+  for (let i = 0; i < k; i++) { const a = i / k * Math.PI * 2, f = .86 + rnd() * .14; pts.push([cx + Math.cos(a) * w / 2 * f, cy + Math.sin(a) * h / 2 * f]) }
+  let d = ''; for (let i = 0; i < k; i++) { const p = pts[i], q = pts[(i + 1) % k], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; d += (i ? '' : `M${((pts[k - 1][0] + p[0]) / 2).toFixed(2)} ${((pts[k - 1][1] + p[1]) / 2).toFixed(2)}`) + `Q${p[0].toFixed(2)} ${p[1].toFixed(2)} ${m[0].toFixed(2)} ${m[1].toFixed(2)}` }
+  return d + 'Z';
 }
-const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xarita')}">` : lsMapSVG(P.map);
+function lsMapSVG(M, title) {
+  const id = 'lm' + (++lsMapN), th = Object.assign({}, LS_MAPTH[M.th] || LS_MAPTH[/floor|hall|museum|hospital|terminal|centre:|cinema|books|deck|airport|station|theatre|office|house/i.test(title || '') ? 'indoor' : 'park']), IN = th.kind === 'i'; if (M.fl) th.g = M.fl;
+  const rnd = lsRng((title || '') + M.w + JSON.stringify(M.s.map(s => s.r)));
+  const W = M.w, H = M.h, TOP = title ? 8 : 0, arrowLow = (M.a || []).some(a => a[1] + 7 > H), BOT = H + (arrowLow ? 8 : 1), FOOT = 9;
+  const isR = c => c === 'road' || c === 'path', used = new Set();
+  /* occupancy grid (1 unit cells) so trees and flowers only grow on free ground */
+  const occ = new Uint8Array(W * H), mark = (x, y, w, h, v = 1) => { for (let j = Math.max(0, Math.floor(y)); j < Math.min(H, Math.ceil(y + h)); j++) for (let i = Math.max(0, Math.floor(x)); i < Math.min(W, Math.ceil(x + w)); i++) occ[j * W + i] = v };
+  const free = (x, y, r) => { for (let j = Math.floor(y - r); j <= Math.ceil(y + r); j++) for (let i = Math.floor(x - r); i <= Math.ceil(x + r); i++) if (i < 1 || j < 1 || i >= W - 1 || j >= H - 1 || occ[j * W + i]) return false; return true };
+  const ss = M.s || [];
+  for (const s of ss) { const [x, y, w, h] = s.r; mark(x - 1, y - 1, w + 2, h + 2, s.c === 'green' && !s.k ? 2 : 1) }
+  const LW = { road: 5, path: 2.6, river: 5, rail: 2, hedge: 1.6, wall: 1, fence: .8 };
+  for (const L of (M.L || [])) { const p = L.p, r = (L.w || LW[L.c] || 2) / 2 + 1; for (let i = 0; i < p.length - 1; i++) for (let u = 0; u <= 1; u += .05) { const x = p[i][0] + (p[i + 1][0] - p[i][0]) * u, y = p[i][1] + (p[i + 1][1] - p[i][1]) * u; mark(x - r, y - r, 2 * r, 2 * r) } }
+  for (const [x, y, s, f] of (M.t || [])) { const tw = String(s).length * (f || 2.6) * .58; mark(x - tw / 2 - 1, y - (f || 2.6) - 1, tw + 2, (f || 2.6) + 2.5) }
+  for (const [x, y, , s] of (M.a || [])) { mark(x - 4, y - 4, 8, 8); if (s) { const tw = s.length * 1.6 + 4; mark(x - tw / 2, y + 3, tw, 6) } }
+  const tree = (x, y, r) => th.pine ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx=".5" cy="${(r * .95).toFixed(2)}" rx="${(r * .8).toFixed(2)}" ry="${(r * .3).toFixed(2)}" fill="#000" opacity=".12"/><path d="M0 ${(-r * 1.3).toFixed(2)}L${(r * .85).toFixed(2)} ${(r * .8).toFixed(2)}H${(-r * .85).toFixed(2)}Z" fill="#3f7a4e"/><path d="M0 ${(-r * 1.3).toFixed(2)}L${(r * .85).toFixed(2)} ${(r * .8).toFixed(2)}H0Z" fill="#2f6340"/></g>`
+    : th.palm ? `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx=".6" cy=".7" rx="${(r * .9).toFixed(2)}" ry="${(r * .35).toFixed(2)}" fill="#000" opacity=".12"/>${[0, 72, 144, 216, 288].map(d => `<ellipse rx="${(r * .95).toFixed(2)}" ry="${(r * .3).toFixed(2)}" cx="${(r * .6).toFixed(2)}" transform="rotate(${d + 20})" fill="#5d9a4a"/>`).join('')}<circle r="${(r * .25).toFixed(2)}" fill="#7a5a3a"/></g>`
+      : `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx=".7" cy=".8" rx="${r.toFixed(2)}" ry="${(r * .8).toFixed(2)}" fill="#000" opacity=".13"/><circle r="${r.toFixed(2)}" fill="${['#6fa35a', '#5f964d', '#7bb065', '#5a8d4a'][Math.floor(rnd() * 4)]}"/><circle cx="${(-r * .3).toFixed(2)}" cy="${(-r * .3).toFixed(2)}" r="${(r * .45).toFixed(2)}" fill="#fff" opacity=".18"/></g>`;
+  const grow = (x0, y0, w, h, p, rmin, rmax, inside) => { let o = ''; for (let y = y0 + 1.5; y < y0 + h - 1; y += 2.6) for (let x = x0 + 1.5 + (Math.round(y) % 2 ? 1.3 : 0); x < x0 + w - 1; x += 2.6) { if (rnd() > p) continue; const r = rmin + rnd() * (rmax - rmin), jx = x + (rnd() - .5) * 1.2, jy = y + (rnd() - .5) * 1.2; if (inside ? inside(jx, jy, r) : free(jx, jy, r)) { o += tree(jx, jy, r); if (!inside) mark(jx - r, jy - r, 2 * r, 2 * r) } } if (o) used.add('tree'); return o };
+  /* patterns */
+  const pat = `<defs>
+<pattern id="${id}g" width="4" height="4" patternUnits="userSpaceOnUse">${th.gp === 'grass' ? '<path d="M1 3.2l.3-1M2.8 1.4l.3-1" stroke="#9bbf7f" stroke-width=".25" opacity=".7"/>' : th.gp === 'field' ? '<path d="M0 3.5H4" stroke="#d7dbb0" stroke-width=".5"/>' : th.gp === 'pave' ? '<path d="M0 0H4V4" fill="none" stroke="#e2ddd3" stroke-width=".25"/>' : th.gp === 'sand' ? '<circle cx="1" cy="1" r=".18" fill="#d9c79c"/><circle cx="3" cy="2.6" r=".15" fill="#d9c79c"/>' : th.gp === 'snow' ? '<circle cx="1.2" cy="1.4" r=".2" fill="#dbe6f0"/>' : th.gp === 'plank' ? '<path d="M0 3.9H4M2 0V2" stroke="#dde6ee" stroke-width=".25"/>' : '<path d="M0 0H4V4" fill="none" stroke="#ebe3d6" stroke-width=".3"/>'}</pattern>
+<pattern id="${id}w" width="6" height="3" patternUnits="userSpaceOnUse"><path d="M.5 2Q2 .8 3.5 2" fill="none" stroke="#fff" stroke-width=".3" opacity=".55"/></pattern>
+<pattern id="${id}d" width="2" height="2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V2" stroke="#b9aec6" stroke-width=".5"/></pattern>
+<pattern id="${id}s" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".22" fill="#cdb98a"/><circle cx="2.4" cy="2.2" r=".18" fill="#cdb98a"/></pattern>
+<pattern id="${id}l" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5H3" stroke="#000" stroke-width=".5" opacity=".08"/></pattern>
+<filter id="${id}f" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx=".6" dy=".8" stdDeviation=".5" flood-opacity=".25"/></filter></defs>`;
+  const halo = 'paint-order="stroke" stroke="#fff" stroke-width=".9" stroke-linejoin="round"';
+  /* ground */
+  let g = IN ? `<rect width="${W}" height="${H}" fill="#e4dfe8"/><rect width="${W}" height="${H}" fill="url(#${id}d)" opacity=".55"/>` : `<rect width="${W}" height="${H}" fill="${th.g}"/><rect width="${W}" height="${H}" fill="url(#${id}g)"/>`;
+
+  /* areas first (water, green, sand, roads, paths), then buildings */
+  const order = s => s.k ? 3 : s.c === 'water' ? 0 : s.c === 'green' || s.c === 'sand' || (s.c && s.c[0] === '#') ? 1 : isR(s.c) || s.c === 'dark' ? 2 : 3;
+  let areas = '', roads = '', marks = '', bl = '', labels = '';
+  const smooth = (p, sm) => { if (!sm || p.length < 3) return 'M' + p.map(q => q.join(' ')).join('L'); let d = `M${p[0][0]} ${p[0][1]}`; for (let i = 0; i < p.length - 1; i++) { const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2; d += `C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(2)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(2)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(2)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(2)} ${p2[0]} ${p2[1]}` } return d };
+  let rk = '', rf = '', rm = '', pk = '', pf = '';
+  for (const L of (M.L || [])) {
+    const d = smooth(L.p, L.sm), w = L.w || LW[L.c] || 2, lc = 'stroke-linecap="round" stroke-linejoin="round" fill="none"';
+    if (L.c === 'river') { used.add('water'); areas += `<path d="${d}" stroke="#6fa9d1" stroke-width="${w + .8}" ${lc}/><path d="${d}" stroke="#9fcbe8" stroke-width="${w}" ${lc}/><path d="${d}" stroke="#fff" stroke-opacity=".45" stroke-width=".3" stroke-dasharray="1.2 2.2" ${lc}/>` }
+    else if (L.c === 'road') { used.add(IN ? 'corr' : 'road'); rk += `<path d="${d}" stroke="#f4f4f4" stroke-width="${w + .7}" ${lc}/>`; rf += `<path d="${d}" stroke="#9ea3ad" stroke-width="${w}" ${lc}/>`; if (w >= 4.5) rm += `<path d="${d}" stroke="#fff" stroke-width=".35" stroke-dasharray="2 1.6" ${lc}/>` }
+    else if (L.c === 'path') { used.add('path'); pk += `<path d="${d}" stroke="#c9ad7c" stroke-width="${w + .5}" ${lc}/>`; pf += `<path d="${d}" stroke="#ecd9b3" stroke-width="${w}" ${lc}/>` }
+    else if (L.c === 'rail') { used.add('rail'); roads += `<path d="${d}" stroke="#6b6470" stroke-width="${w}" stroke-dasharray=".35 1" ${lc.replace('round', 'butt')}/><path d="${d}" stroke="#4a4450" stroke-width=".45" ${lc}/>` }
+    else if (L.c === 'hedge') { used.add('hedge'); areas += `<path d="${d}" stroke="#5e8f4a" stroke-width="${w}" ${lc}/><path d="${d}" stroke="#7bb065" stroke-width="${w * .5}" stroke-dasharray=".6 .9" ${lc}/>` }
+    else { used.add('wall'); roads += `<path d="${d}" stroke="#7d6a5a" stroke-width="${L.c === 'wall' ? 1 : .45}" ${L.c === 'fence' ? 'stroke-dasharray="1.4 .6"' : ''} ${lc}/>` }
+    if (L.t) { const [tx, ty, td] = L.tp || L.p[Math.floor(L.p.length / 2)]; labels += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="central" font-size="${L.fs || 2.3}" font-weight="700" ${L.c === 'road' ? 'fill="#fff" paint-order="stroke" stroke="#9ea3ad" stroke-width="1.6"' : L.c === 'river' ? 'fill="#1f5f8a" font-style="italic"' : `fill="#3b2245" ${halo}`} transform="rotate(${td || 0} ${tx} ${ty})">${esc(L.t)}</text>` }
+  }
+  const roadRects = ss.filter(s => isR(s.c)).map(s => s.r);
+  roads += pk + pf + rk + rf + rm;
+  ss.forEach((s, i) => s._i = i);
+  for (const s of [...ss].sort((a, b) => order(a) - order(b) || a._i - b._i)) {
+    const [x, y, w, h] = s.r, cx = x + w / 2, cy = y + h / 2, c = s.c || (s.k ? (IN ? 'room' : 'bldg') : (IN ? 'room' : 'bldg'));
+    if (c === 'water') {
+      used.add('water');
+      const d = s.o ? lsBlob(x, y, w, h, rnd) : null;
+      areas += d ? `<path d="${d}" fill="#9fcbe8" stroke="#6fa9d1" stroke-width=".6"/><path d="${d}" fill="url(#${id}w)"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#9fcbe8"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}w)"/>`;
+      if (!s.o) { const hz = w >= h; areas += hz ? `<path d="M${x} ${y}H${x + w}M${x} ${y + h}H${x + w}" stroke="#6fa9d1" stroke-width=".5"/>` : `<path d="M${x} ${y}V${y + h}M${x + w} ${y}V${y + h}" stroke="#6fa9d1" stroke-width=".5"/>` }
+    } else if (c === 'green' && !s.k) {
+      used.add('green');
+      const d = s.o ? lsBlob(x, y, w, h, rnd) : null, wood = /wood|forest/i.test(s.t || '');
+      areas += d ? `<path d="${d}" fill="#c3dea6" stroke="#93bd73" stroke-width=".4"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="#c3dea6" stroke="#93bd73" stroke-width=".4"/>`;
+      const tl = (s.t || '').length * (s.fs || 2.7) * .3 + 1.5;
+      const inside = (px, py, r) => px - r > x + .5 && px + r < x + w - .5 && py - r > y + .5 && py + r < y + h - .5 && !(s.t && Math.abs(px - cx) < tl + r && Math.abs(py - cy) < 2.5 + r) && (!s.o || ((px - cx) / (w / 2)) ** 2 + ((py - cy) / (h / 2)) ** 2 < .62);
+      if (wood) areas += grow(x, y, w, h, .9, 1.4, 2.1, inside);
+      else if (/picnic|garden|park/i.test(s.t || '') || (!s.t && w * h > 60)) areas += grow(x, y, w, h, .16, 1.1, 1.6, inside);
+      else if (th.flowers || /lawn|meadow/i.test(s.t || '')) areas += grow(x, y, w, h, .05, 1, 1.4, inside);
+    } else if (c === 'sand' && !s.k) {
+      areas += s.o ? `<ellipse cx="${cx}" cy="${cy}" rx="${w / 2}" ry="${h / 2}" fill="#f1dfae" stroke="#d8bf82" stroke-width=".35"/>` : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="#f1dfae" stroke="#d8bf82" stroke-width=".35"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}s)"/>`;
+    } else if (c === 'road') {
+      const street = IN && /road|street|avenue|lane/i.test(s.t || '');
+      used.add(IN && !street ? 'corr' : 'road'); const hz = w >= h;
+      if (IN && !street) roads += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${th.g}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}g)"/>`;
+      else roads += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#9ea3ad"/>` + (hz ? `<path d="M${x} ${y + .25}H${x + w}M${x} ${y + h - .25}H${x + w}" stroke="#f4f4f4" stroke-width=".35"/>` : `<path d="M${x + .25} ${y}V${y + h}M${x + w - .25} ${y}V${y + h}" stroke="#f4f4f4" stroke-width=".35"/>`) + (Math.min(w, h) >= 4.5 ? (hz ? `<path d="M${x} ${cy}H${x + w}" stroke="#fff" stroke-width=".35" stroke-dasharray="2 1.6"/>` : `<path d="M${cx} ${y}V${y + h}" stroke="#fff" stroke-width=".35" stroke-dasharray="2 1.6"/>`) : '');
+    } else if (c === 'path') {
+      used.add(IN ? 'corr' : 'path'); const hz = w >= h;
+      roads += IN ? `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${th.g}"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}g)"/>`
+        : /chairlift|cable/i.test(s.t || '') ? (hz ? `<path d="M${x} ${cy}H${x + w}" stroke="#3b2245" stroke-width=".4"/>` : `<path d="M${cx} ${y}V${y + h}" stroke="#3b2245" stroke-width=".4"/>`) + Array.from({ length: 4 }, (_, k) => hz ? `<rect x="${x + (k + .5) * w / 4 - .5}" y="${cy - .5}" width="1" height="1" fill="#3b2245"/>` : `<rect x="${cx - .5}" y="${y + (k + .5) * h / 4 - .5}" width="1" height="1" fill="#3b2245"/>`).join('')
+        : `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ecd9b3"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}s)"/>` + (hz ? `<path d="M${x} ${y + .2}H${x + w}M${x} ${y + h - .2}H${x + w}" stroke="#c9ad7c" stroke-width=".3" stroke-dasharray="1 .8"/>` : `<path d="M${x + .2} ${y}V${y + h}M${x + w - .2} ${y}V${y + h}" stroke="#c9ad7c" stroke-width=".3" stroke-dasharray="1 .8"/>`);
+    } else if (c === 'dark' && !s.k) {
+      roads += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ddd5e4"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#${id}${IN ? 'l' : 'd'})"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="#7d6c8c" stroke-width=".4"/>`;
+    } else if (!s.k && /car park|parking/i.test(s.t || '') && !IN) {
+      used.add('road'); const hz = w >= h, n = Math.max(3, Math.floor((hz ? w : h) / 2.6));
+      areas += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".8" fill="#b4b8c0" stroke="#8c919a" stroke-width=".4"/>` + Array.from({ length: n + 1 }, (_, k) => hz ? `<path d="M${x + k * w / n} ${y}v${Math.min(3.4, h / 3)}M${x + k * w / n} ${y + h}v${-Math.min(3.4, h / 3)}" stroke="#fff" stroke-width=".3"/>` : `<path d="M${x} ${y + k * h / n}h${Math.min(3.4, w / 3)}M${x + w} ${y + k * h / n}h${-Math.min(3.4, w / 3)}" stroke="#fff" stroke-width=".3"/>`).join('');
+    } else if (!s.k && /pitch|court/i.test(s.t || '') && !IN) {
+      areas += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".5" fill="${/court/i.test(s.t) ? '#7fae8a' : '#7cbf6a'}"/><rect x="${x + 1}" y="${y + 1}" width="${w - 2}" height="${h - 2}" fill="none" stroke="#fff" stroke-width=".35"/>` + (w >= h ? `<path d="M${cx} ${y + 1}V${y + h - 1}" stroke="#fff" stroke-width=".35"/>` : `<path d="M${x + 1} ${cy}H${x + w - 1}" stroke="#fff" stroke-width=".35"/>`) + `<circle cx="${cx}" cy="${cy}" r="${Math.min(w, h) / 6}" fill="none" stroke="#fff" stroke-width=".35"/>`;
+    } else if (c[0] === '#' && !s.k) {
+      areas += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+      if (/ski|slope|snow/i.test(s.t || '')) { areas += `<path d="${Array.from({ length: 6 }, (_, k) => `M${x + 6 + k * w / 6} ${y + h - 2}l${3 + rnd() * 3} -${h * .55 + rnd() * h * .25}`).join('')}" stroke="#c9dbe8" stroke-width=".5" fill="none"/>`; th.pine = 1; areas += grow(x, y, w, h, .12, 1.1, 1.6, (px, py, r) => px > x + 1 && px < x + w - 1 && py > y + 1 && py < y + h - 1 && !(Math.abs(px - cx) < 9 && Math.abs(py - cy) < 3)) }
+    } else {
+      /* a building or room (lettered or named) */
+      const room = IN, tint = room ? th.rooms[s._i % th.rooms.length] : s.c === 'green' ? '#b9d99a' : s.c === 'water' ? '#9fcbe8' : s.c === 'sand' ? '#f1dfae' : th.roofs[Math.floor(rnd() * th.roofs.length)];
+      if (room) {
+        bl += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${tint}" stroke="#3b2a45" stroke-width=".7"/>`;
+        // a door on the side that touches a corridor
+        let door = '';
+        for (const [rx, ry, rw, rh] of roadRects) {
+          const ox = Math.min(x + w, rx + rw) - Math.max(x, rx), oy = Math.min(y + h, ry + rh) - Math.max(y, ry);
+          if (ox > 3 && Math.abs(y + h - ry) < 3) { const dx = Math.max(x, rx) + ox / 2; door = `M${dx - 1.6} ${y + h}H${dx + 1.6}`; break }
+          if (ox > 3 && Math.abs(ry + rh - y) < 3) { const dx = Math.max(x, rx) + ox / 2; door = `M${dx - 1.6} ${y}H${dx + 1.6}`; break }
+          if (oy > 3 && Math.abs(x + w - rx) < 3) { const dy = Math.max(y, ry) + oy / 2; door = `M${x + w} ${dy - 1.6}V${dy + 1.6}`; break }
+          if (oy > 3 && Math.abs(rx + rw - x) < 3) { const dy = Math.max(y, ry) + oy / 2; door = `M${x} ${dy - 1.6}V${dy + 1.6}`; break }
+        }
+        if (w >= 11 && h >= 9) { // furniture, kept clear of the letter / name in the middle
+          const kind = Math.floor(rnd() * 3), fc = 'fill="#ece3d3" stroke="#c9bba5" stroke-width=".25"'; let f = '';
+          const ok = (px, py) => Math.abs(px - cx) > 5.5 || Math.abs(py - cy) > (s.t ? 4.5 : 5);
+          if (kind === 0) for (let py = y + 3; py < y + h - 2.5; py += 4.5) for (let px = x + 3; px < x + w - 2.5; px += 5) { if (ok(px, py)) f += `<rect x="${(px - 1.1).toFixed(1)}" y="${(py - 1.1).toFixed(1)}" width="2.2" height="2.2" rx=".3" ${fc}/><circle cx="${(px - 1.8).toFixed(1)}" cy="${py.toFixed(1)}" r=".45" ${fc}/><circle cx="${(px + 1.8).toFixed(1)}" cy="${py.toFixed(1)}" r=".45" ${fc}/>` }
+          else if (kind === 1) for (let py = y + 2.5; py < y + h - 2; py += 3.2) { const ax = x + 2.2, bx = x + w - 2.2; if (ok(cx, py)) f += `<rect x="${ax}" y="${py.toFixed(1)}" width="${(bx - ax).toFixed(1)}" height="1" rx=".3" ${fc}/>`; else f += `<rect x="${ax}" y="${py.toFixed(1)}" width="${(cx - 6 - ax).toFixed(1)}" height="1" rx=".3" ${fc}/><rect x="${(cx + 6).toFixed(1)}" y="${py.toFixed(1)}" width="${(bx - cx - 6).toFixed(1)}" height="1" rx=".3" ${fc}/>` }
+          else { f += `<rect x="${x + 1.5}" y="${y + 1.5}" width="${Math.min(8, w / 3).toFixed(1)}" height="2.2" rx=".5" ${fc}/><rect x="${(x + w - 4).toFixed(1)}" y="${(y + h - 4).toFixed(1)}" width="2.5" height="2.5" rx="1.2" ${fc}/><circle cx="${(x + w - 2.6).toFixed(1)}" cy="${y + 2.6}" r="1.2" fill="#9cc27f" opacity=".8"/>` }
+          bl += f;
+        }
+        if (door) { bl += `<path d="${door}" stroke="${tint}" stroke-width="1"/><path d="${door}" stroke="#a7865a" stroke-width=".3" stroke-dasharray=".5 .4"/>`; used.add('door') }
+      } else if (s.c === 'green' || s.c === 'water' || s.c === 'sand') {
+        bl += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${tint}" stroke="#4f7a3a" stroke-width=".5" stroke-dasharray="1.4 .7"/>`;
+        if (s.c === 'green') bl += grow(x, y, w, h, .2, 1, 1.5, (px, py, r) => px - r > x + .5 && px + r < x + w - .5 && py - r > y + .5 && py + r < y + h - .5 && (Math.abs(px - cx) > 5 || Math.abs(py - cy) > 5));
+        used.add('encl');
+      } else {
+        const hz = w >= h, ins = 1.2;
+        bl += `<g filter="url(#${id}f)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx=".6" fill="${tint}" stroke="#4a3a40" stroke-width=".45"/></g>`
+          + (hz ? `<path d="M${x + ins} ${cy}H${x + w - ins}M${x} ${y}L${x + ins} ${cy}L${x} ${y + h}M${x + w} ${y}L${x + w - ins} ${cy}L${x + w} ${y + h}" stroke="#000" stroke-opacity=".18" stroke-width=".35" fill="none"/>` : `<path d="M${cx} ${y + ins}V${y + h - ins}M${x} ${y}L${cx} ${y + ins}L${x + w} ${y}M${x} ${y + h}L${cx} ${y + h - ins}L${x + w} ${y + h}" stroke="#000" stroke-opacity=".18" stroke-width=".35" fill="none"/>`)
+
+          + (hz ? `<rect x="${x}" y="${y}" width="${w}" height="${h / 2}" rx=".6" fill="#fff" opacity=".13"/>` : `<rect x="${x}" y="${y}" width="${w / 2}" height="${h}" rx=".6" fill="#fff" opacity=".13"/>`);
+        used.add('bldg');
+      }
+    }
+    /* labels */
+    if (s.k) {
+      labels += `<circle cx="${cx}" cy="${cy}" r="3.6" fill="#340040" stroke="#fff" stroke-width=".7"/><text x="${cx}" y="${cy + 1.55}" text-anchor="middle" font-size="4.3" font-weight="800" fill="#eaf205">${s.k}</text>`;
+    } else if (s.t) {
+      const ic = (LS_ICON.find(([re]) => re.test(s.t)) || [, ''])[1], fs = s.fs || 2.7, onRoad = c === 'road' && !IN;
+      const onSt = onRoad || (c === 'road' && /road|street|avenue|lane/i.test(s.t)), v = s.v || (isR(c) && h > w * 1.6), tx = `<text x="${cx}" y="${cy + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="${onSt ? 700 : 650}" fill="${onSt ? '#fff' : c === 'water' ? '#1f5f8a' : '#3b2245'}" ${onSt ? 'paint-order="stroke" stroke="#9ea3ad" stroke-width="1.6"' : halo}${v ? ` transform="rotate(-90 ${cx} ${cy})"` : ''}${c === 'water' ? ' font-style="italic"' : ''}>${esc(s.t)}</text>`;
+      if (ic && !isR(c) && c !== 'water' && h >= 7 && w >= 7) labels += `<text x="${cx}" y="${cy - fs * .55}" text-anchor="middle" font-size="${Math.min(4.2, h * .32)}">${ic}</text>` + tx.replace(`y="${cy + fs * .36}"`, `y="${cy + fs * 1.15}"`);
+      else labels += tx;
+    }
+  }
+  /* free text marks (fountain, bridge, street names...) */
+  for (const [x, y, s, f] of (M.t || [])) { const ic = (LS_ICON.find(([re]) => re.test(s)) || [, ''])[1]; marks += (ic && /fountain|sundial/i.test(s) ? `<circle cx="${x}" cy="${y - 3.6}" r="1.6" fill="#9fcbe8" stroke="#6fa9d1" stroke-width=".4"/>` : '') + `<text x="${x}" y="${y}" text-anchor="middle" font-size="${f || 2.6}" font-weight="700" fill="#3b2245" ${halo}>${esc(s)}</text>` }
+  /* trees and flowers on free outdoor ground */
+  let flora = '';
+  if (!IN) {
+    flora += grow(0, 0, W, H, th.tree, 1.1, 1.9);
+    if (th.rows) for (let y = 3; y < H - 2; y += 2.4) { let x = 2, d = ''; while (x < W - 2) { if (free(x, y, .8) && free(x + 2, y, .8)) { d += `M${x.toFixed(1)} ${y.toFixed(1)}h2.2`; x += 2.2 } else x += 1 } if (d) { flora += `<path d="${d}" stroke="#6f9a4e" stroke-width=".9" stroke-linecap="round"/><path d="${d}" stroke="#4f7a36" stroke-width=".35" stroke-dasharray=".4 .7"/>`; used.add('vines') } }
+    if (th.flowers) for (let k = 0; k < 40; k++) { const x = 2 + rnd() * (W - 4), y = 2 + rnd() * (H - 4); if (free(x, y, .6)) flora += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r=".45" fill="${['#e86a8a', '#f2c94c', '#b07ad6', '#ff9f5a'][k % 4]}"/>` }
+  }
+  for (const [x, y, d] of (M.b || [])) marks += `<g transform="translate(${x} ${y}) rotate(${d || 0})"><path d="M-2.2 -.8H1.4L2.4 0L1.4 .8H-2.2Z" fill="#fff" stroke="#4a6a85" stroke-width=".25"/><rect x="-1.2" y="-.4" width="1.6" height=".8" fill="#d6e4ee"/></g>`;
+  /* entrances / you are here */
+  const ar = (M.a || []).map(([x, y, d, s]) => { used.add('ent'); const gap = IN && (x < 3 || x > W - 3 || y < 3 || y > H - 3) ? `<rect x="${x < 3 || x > W - 3 ? (x < 3 ? 0 : W - 2.5) : x - 3}" y="${x < 3 || x > W - 3 ? y - 3 : y < 3 ? 0 : H - 2.5}" width="${x < 3 || x > W - 3 ? 2.5 : 6}" height="${x < 3 || x > W - 3 ? 6 : 2.5}" fill="${th.g}"/>` : ''; const tw = (s || '').length * 1.55 + 3; return gap + `<g transform="translate(${x} ${y}) rotate(${d || 0})"><path d="M0 -3.4 L2.7 1 L0.9 1 L0.9 3.4 L-0.9 3.4 L-0.9 1 L-2.7 1 Z" fill="#d6336c" stroke="#fff" stroke-width=".5"/></g>${s ? `<rect x="${Math.min(W - tw - .5, Math.max(.5, x - tw / 2))}" y="${y + 3.6}" width="${tw}" height="4.2" rx="2.1" fill="#fff" stroke="#d6336c" stroke-width=".4"/><text x="${Math.min(W - tw / 2 - .5, Math.max(.5 + tw / 2, x))}" y="${y + 6.6}" text-anchor="middle" font-size="2.6" font-weight="800" fill="#9b1d4c">${esc(s)}</text>` : ''}` }).join('');
+  /* frame, title, legend, compass, scale */
+  const win = IN ? `<rect x=".8" y=".8" width="${W - 1.6}" height="${H - 1.6}" fill="none" stroke="#3b2a45" stroke-width="1.6"/><rect x=".8" y=".8" width="${W - 1.6}" height="${H - 1.6}" fill="none" stroke="#cfe7f7" stroke-width=".5" stroke-dasharray="5 4"/>` : '';
+  const frame = `<rect width="${W}" height="${H}" rx="1.5" fill="none" stroke="#4a2a57" stroke-width=".7"/>`;
+  const head = title ? `<g transform="translate(0 ${-TOP})"><rect width="${W}" height="${TOP - 1.2}" rx="1.5" fill="#340040"/><text x="3" y="${TOP - 3.7}" font-size="3.3" font-weight="800" fill="#fff">${esc(title)}</text><text x="${W - 3}" y="${TOP - 3.7}" text-anchor="end" font-size="2.4" font-weight="700" fill="#eaf205">${IN ? 'FLOOR PLAN' : 'MAP'}</text></g>` : '';
+  const LG = [['bldg', 'Building', `<rect x="0" y="-1.6" width="4.4" height="3.2" rx=".4" fill="${(th.roofs || ['#c98b6b'])[0]}" stroke="#4a3a40" stroke-width=".35"/>`], ['road', 'Road', '<rect x="0" y="-1.2" width="4.4" height="2.4" fill="#9ea3ad"/><path d="M0 0H4.4" stroke="#fff" stroke-width=".3" stroke-dasharray="1 .7"/>'], ['path', 'Footpath', '<rect x="0" y="-1" width="4.4" height="2" fill="#ecd9b3" stroke="#c9ad7c" stroke-width=".25" stroke-dasharray=".8 .6"/>'], ['corr', 'Corridor', '<rect x="0" y="-1.2" width="4.4" height="2.4" fill="#efe6d6" stroke="#cbbca3" stroke-width=".25"/>'], ['door', 'Door', '<path d="M0 0H1.4M3 0H4.4" stroke="#3b2a45" stroke-width=".7"/><path d="M1.4 0H3" stroke="#a7865a" stroke-width=".3" stroke-dasharray=".5 .4"/>'], ['water', 'Water', '<rect x="0" y="-1.4" width="4.4" height="2.8" rx="1" fill="#9fcbe8" stroke="#6fa9d1" stroke-width=".3"/>'], ['green', 'Grass', '<rect x="0" y="-1.4" width="4.4" height="2.8" rx="1" fill="#c3dea6" stroke="#93bd73" stroke-width=".3"/>'], ['encl', 'Enclosure', '<rect x="0" y="-1.4" width="4.4" height="2.8" rx="1" fill="#b9d99a" stroke="#4f7a3a" stroke-width=".35" stroke-dasharray="1 .5"/>'], ['rail', 'Railway', '<path d="M0 0H4.4" stroke="#6b6470" stroke-width="1.6" stroke-dasharray=".35 1"/><path d="M0 0H4.4" stroke="#4a4450" stroke-width=".4"/>'], ['hedge', 'Hedge', '<path d="M.4 0H4" stroke="#5e8f4a" stroke-width="1.4" stroke-linecap="round"/>'], ['wall', 'Wall / fence', '<path d="M0 0H4.4" stroke="#7d6a5a" stroke-width=".6" stroke-dasharray="1.2 .5"/>'], ['vines', 'Vines', '<path d="M.4 0H4" stroke="#6f9a4e" stroke-width=".9" stroke-linecap="round"/>'], ['tree', 'Trees', th.pine ? '<path d="M2.2 -1.8L3.6 1.4H.8Z" fill="#3f7a4e"/>' : '<circle cx="2.2" r="1.5" fill="#6fa35a"/>'], ['ent', 'Entrance', '<path d="M2.2 -1.7 L3.6 .5 L2.7 .5 L2.7 1.7 L1.7 1.7 L1.7 .5 L.8 .5 Z" fill="#d6336c"/>']].filter(l => used.has(l[0]));
+  let lx = 2; const leg = LG.map(([, n, sw]) => { const o = `<g transform="translate(${lx} 0)">${sw}<text x="5.6" y=".9" font-size="2.4" font-weight="600" fill="#3b2245">${n}</text></g>`; lx += 7 + n.length * 1.35; return o }).join('');
+  const comp = M.n ? `<g transform="translate(${W - 5} 0)"><circle r="3.9" fill="#fff" stroke="#4a2a57" stroke-width=".35"/><path d="M0 -3.4L.9 0L0 3.4L-.9 0Z" fill="#c9bfd1"/><path d="M0 -3.4L.9 0H-.9Z" fill="#d6336c"/><path d="M-3.4 0L0 -.7L3.4 0L0 .7Z" fill="#c9bfd1" opacity=".7"/><text y="-4.5" text-anchor="middle" font-size="2.3" font-weight="800" fill="#340040">N</text></g>` : '';
+  const scale = IN ? '' : `<g transform="translate(${W - (M.n ? 26 : 18)} 0)"><path d="M0 0H12" stroke="#3b2245" stroke-width=".5"/><path d="M0 -.9V.9M6 -.6V.6M12 -.9V.9" stroke="#3b2245" stroke-width=".4"/><text x="6" y="2.9" text-anchor="middle" font-size="1.9" fill="#3b2245">${IN ? '10 m' : '100 m'}</text></g>`;
+  const room = W - (IN ? 12 : M.n ? 30 : 22), k = Math.min(1, room / lx);
+  const foot = `<g transform="translate(0 ${BOT + FOOT / 2})"><g transform="scale(${k.toFixed(3)})">${leg}</g>${scale}${comp}</g>`;
+  return `<svg viewBox="0 ${-TOP} ${W} ${TOP + BOT + FOOT}" class="lmap" role="img" aria-label="${esc(title || T('Map', 'Xarita'))}" font-family="Onest,Arial,sans-serif">${pat}<g><clipPath id="${id}c"><rect width="${W}" height="${H}" rx="1.5"/></clipPath><g clip-path="url(#${id}c)">${g}${areas}${roads}${flora}${bl}${win}${marks}${labels}</g>${frame}${ar}</g>${head}${foot}</svg>`;
+}
+const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xarita')}">` : lsMapSVG(P.map, P.title);
 
 /* ---------- styles ---------- */
 (function () {
@@ -385,7 +547,7 @@ async function lsPrint(n, btn) {
     if (P.type === 'reply') h += P.qs.map(q => `<p><b>${q.n}.</b></p>` + q.opts.map(opt).join('')).join('');
     else if (P.type === 'gap') h += (P.title ? `<h3 style="text-align:center">${esc(P.title)}</h3>` : '') + P.lines.map(l => l.h ? `<h4>${esc(l.h)}</h4>` : `<p>${gap(l.t)}</p>`).join('');
     else if (P.type === 'match') h += P.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)} ________</p>`).join('') + P.opts.map(opt).join('');
-    else if (P.type === 'map') h += `<div style="max-width:560px">${P.img ? `<img src="${new URL(P.img, location.href).href}" style="width:100%">` : lsMapSVG(P.map)}</div>` + P.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)} ________</p>`).join('');
+    else if (P.type === 'map') h += `<div style="max-width:560px">${P.img ? `<img src="${new URL(P.img, location.href).href}" style="width:100%">` : lsMapSVG(P.map, P.title)}</div>` + P.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)} ________</p>`).join('');
     else if (P.type === 'mcq') h += P.groups.map(g => `<h3>${esc(g.title)}</h3><p><i>${esc(g.ctx)}</i></p>` + g.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)}</p>` + q.opts.map(opt).join('')).join('')).join('');
     return h;
   };
