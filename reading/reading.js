@@ -502,8 +502,165 @@ function rdShrink(file) {
   return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const m = 1400, s = Math.min(1, m / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 900000 && q > .3) { q -= .15; d = c.toDataURL('image/jpeg', q) } res(d) }; i.onerror = rej; i.src = u });
 }
 
+/* ---------- sign up / log in (2026-12-11): phone + full name + strong password ----------
+   New accounts: phone, first name and surname, a strong password (8+ characters, letters and digits) typed twice.
+   Log in: phone + password (old accounts: their PIN, then the site asks them once to set a strong password).
+   After login the browser keeps a random session key (me.pin = "k:..."), not the password; st_check accepts both.
+   Needs account_security.sql; until it is run, the old PIN form (rdLoginOld) is shown. */
+const stNoFn = m => /could not find|schema cache|does not exist/i.test(m || '');
+function pwWeak(p, ph) {
+  p = p || '';
+  if (p.length < 8) return T('At least 8 characters.', 'Kamida 8 ta belgi.');
+  if (p.length > 64) return T('At most 64 characters.', 'Koʻpi bilan 64 ta belgi.');
+  if (!/[A-Za-zА-Яа-яЁёʻʼ]/.test(p) || !/\d/.test(p)) return T('Use letters and digits together.', 'Harf va raqamlarni birga ishlating.');
+  if (/^(.)\1+$/.test(p) || /^(password|parol|qwerty|asdfgh|abc|cefrprep|1234|0000)/i.test(p)) return T('This password is too easy to guess.', 'Bu parolni topish juda oson.');
+  if (ph && ph.length >= 7 && p.includes(ph.slice(-7))) return T('Do not use your phone number in the password.', 'Parolda telefon raqamingizni ishlatmang.');
+  return '';
+}
+function stErr(m) {
+  m = m || '';
+  if (/^locked/.test(m)) return stLockMsg(m);
+  if (/^weak/.test(m)) return T('The password is too weak: at least 8 characters, letters and digits, not your phone number.', 'Parol juda oddiy: kamida 8 ta belgi, harf va raqam, telefon raqamingiz emas.');
+  if (/wrong pin/i.test(m)) return T('Wrong password for this number.', 'Bu raqam uchun parol notoʻgʻri.');
+  if (/phone exists/i.test(m)) return T('This number already has an account. Log in instead.', 'Bu raqamda akkaunt bor. “Kirish” orqali kiring.');
+  if (/no account/i.test(m)) return T('No account with this number yet. Sign up first.', 'Bu raqamda hali akkaunt yoʻq. Avval roʻyxatdan oʻting.');
+  if (/bad name/i.test(m)) return T('Write your first name and surname.', 'Ism va familiyangizni yozing.');
+  if (/bad phone/i.test(m)) return T('Check the phone number.', 'Telefon raqamni tekshiring.');
+  if (/group code/i.test(m)) return T('Wrong group code.', 'Guruh kodi notoʻgʻri.');
+  if (/busy/i.test(m)) return T('Too many sign-ups right now. Try again in a minute.', 'Hozir juda koʻp roʻyxatdan oʻtish. Bir daqiqadan keyin urinib koʻring.');
+  if (/reload/i.test(m)) return T('Please reload the page.', 'Iltimos, sahifani yangilang.');
+  return m;
+}
+const pwEye = id => `<button type="button" class="sm pweye" data-eye="${id}" aria-label="${T('Show password', 'Parolni koʻrsatish')}" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:34px;padding:0 10px">👁</button>`;
+const pwBox = (id, lbl, ac) => `<label for="${id}">${lbl}</label><div style="position:relative"><input id="${id}" type="password" maxlength="64" autocomplete="${ac}" style="padding-right:56px">${pwEye(id)}</div>`;
+function pwWire(root) {
+  root.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => { const i = root.querySelector('#' + b.dataset.eye); i.type = i.type === 'password' ? 'text' : 'password' });
+}
+/* live rule list under a new-password field */
+function pwRules(inp, phF, out) {
+  const draw = () => {
+    const p = inp.value, ph = phF ? phF().slice(-7) : '';
+    const R = [[p.length >= 8, T('8+ characters', '8+ belgi')], [/[A-Za-zА-Яа-яЁёʻʼ]/.test(p) && /\d/.test(p), T('letters and digits', 'harf va raqam')], [!!p && !pwWeak(p, ph), T('not easy to guess', 'topish qiyin')]];
+    out.innerHTML = R.map(([ok, t]) => `<span style="display:inline-flex;gap:4px;align-items:center;margin-right:12px;color:${ok ? 'var(--ok,#0b7a4f)' : 'var(--mut,#667)'}">${ok ? '✓' : '○'} ${t}</span>`).join('');
+  };
+  inp.addEventListener('input', draw); draw();
+}
+function stDone(r, pw, isNew) {
+  setMe({ sid: r.sid, pin: r.tok || pw, name: r.name, group: r.group, phone: r.phone }); store.set('lastName', r.name); store.set('authMode', 'in'); RD.me = null; navUpdate();
+  const prep = window.SITE === 'prep';
+  const next = store.get('afterLogin', null); try { localStorage.removeItem('mls_afterLogin') } catch (x) { }
+  if (isNew && window.prepCelebrate) prepCelebrate(1, T('Account created. Keep your password safe.', 'Akkaunt yaratildi. Parolingizni yaxshi saqlang.'));
+  else if (isNew) alertBox('🎉 ' + T('Account created. Keep your password safe.', 'Akkaunt yaratildi. Parolingizni yaxshi saqlang.'));
+  if (r.pw === false || (r.tok && !r.phone)) setTimeout(() => stSecure(true), 400);
+  if (next) return go(next);
+  if (prep) return go('home');
+  accountView();
+}
+function rdLogin(mode) {
+  if (RD.legacyAuth) return rdLoginOld();
+  mode = mode || store.get('authMode', store.get('lastName', '') ? 'in' : 'up');
+  const up = mode === 'up';
+  const tab = (m, t) => `<button type="button" data-am="${m}" class="${mode === m ? 'pri' : ''}" style="flex:1">${t}</button>`;
+  app.innerHTML = `<form class="card" id="phF" style="max-width:480px;margin:4vh auto 0" autocomplete="on">
+  <div class="row" style="gap:6px;margin-bottom:14px">${tab('up', T('Sign up', 'Roʻyxatdan oʻtish'))}${tab('in', T('Log in', 'Kirish'))}</div>
+  <h1 style="font-size:28px;margin:0 0 6px">${up ? T('Create your account', 'Akkaunt yaratish') : T('Welcome back', 'Xush kelibsiz')}</h1>
+  <p class="note" style="margin-top:0">${up ? T('Phone number, your full name and a strong password. You will log in with the phone number and this password.', 'Telefon raqam, ism-familiya va kuchli parol. Keyin telefon raqam va shu parol bilan kirasiz.') : T('Your phone number and password. Old account? Use your PIN once and set a password.', 'Telefon raqamingiz va parolingiz. Eski akkauntmi? Bir marta PIN bilan kiring va parol oʻrnating.')}</p>
+  <label for="ph_n">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="font-size:16px;padding:10px 12px">+998</span><input id="ph_n" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national" value="${esc(store.get('lastPhone', ''))}"></div>
+  ${up ? `<label for="ph_name">${T('First name and surname', 'Ism va familiya')}</label><input id="ph_name" maxlength="80" autocomplete="name" placeholder="${T('e.g. Aziza Karimova', 'masalan: Aziza Karimova')}">
+  ${pwBox('ph_pw', T('Password', 'Parol'), 'new-password')}<div class="note" id="ph_rl" style="margin:6px 0 0;font-size:14px"></div>
+  ${pwBox('ph_pw2', T('Repeat the password', 'Parolni takrorlang'), 'new-password')}
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="ph_ok" style="width:auto;margin-top:4px"><span>${T('I wrote my password down in a safe place. I will not forget it.', 'Parolimni xavfsiz joyga yozib qoʻydim. Uni unutmayman.')}</span></label>`
+    : `${pwBox('ph_pw', T('Password (or old PIN)', 'Parol (yoki eski PIN)'), 'current-password')}`}
+  <p class="note" id="ph_err" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit" id="ph_go">${up ? T('Create my account', 'Akkaunt yaratish') : T('Log in', 'Kirish')}</button>
+  ${up ? '' : `<details style="margin-top:12px"><summary class="note">${T('Forgot your password?', 'Parolni unutdingizmi?')}</summary><p class="note">${T('Write to the CEFRprep admin from the phone number of your account. The admin resets it, and the next password you type becomes your new password.', 'Akkauntingiz raqamidan CEFRprep adminiga yozing. Admin parolni tiklaydi, keyingi kirishda yozgan parolingiz yangi parol boʻladi.')}</p></details>`}
+  <p class="note" style="text-align:center;margin:14px 0 0">${T('Studying at a learning centre with a group code?', 'Oʻquv markazida guruh kodi bilan oʻqiysizmi?')} <a href="#" id="toGrp">${T('Log in with the group code', 'Guruh kodi bilan kirish')}</a></p></form>`;
+  const F = $('#phF'); pwWire(F);
+  F.addEventListener('input', () => { $('#ph_err').textContent = '' });
+  F.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { store.set('authMode', b.dataset.am); rdLogin(b.dataset.am) });
+  $('#toGrp').onclick = e => { e.preventDefault(); store.set('loginMode', 'group'); accountView() };
+  const phv = () => $('#ph_n').value.replace(/\D/g, '').replace(/^998(?=\d{9}$)/, '');
+  if (up) pwRules($('#ph_pw'), phv, $('#ph_rl'));
+  F.onsubmit = async e => {
+    e.preventDefault(); const er = $('#ph_err'), ph = phv(), pw = $('#ph_pw').value;
+    if (!/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
+    let name = '';
+    if (up) {
+      name = $('#ph_name').value.trim().replace(/\s+/g, ' ');
+      if (name.length < 5 || name.split(' ').length < 2) return er.textContent = T('Write your first name and surname.', 'Ism va familiyangizni yozing.');
+      const w = pwWeak(pw, ph); if (w) return er.textContent = w;
+      if (pw !== $('#ph_pw2').value) return er.textContent = T('The two passwords are different.', 'Ikki parol bir xil emas.');
+      if (!$('#ph_ok').checked) return er.textContent = T('Write your password down, then tick the box.', 'Parolni yozib qoʻying va belgini qoʻying.');
+    } else if (!pw) return er.textContent = T('Write your password.', 'Parolingizni yozing.');
+    if (!cloudOn()) return er.textContent = T('Online store is not connected.', 'Onlayn baza ulanmagan.');
+    const btn = $('#ph_go'); btn.disabled = true; er.textContent = ''; store.set('lastPhone', ph);
+    try {
+      let r;
+      if (up) {
+        try { r = await rpc('student_signup2', { p_phone: ph, p_name: name, p_pw: pw }) }
+        catch (x) { if (stNoFn(x.message)) { RD.legacyAuth = true; return rdLoginOld() } throw x }
+      } else {
+        try { r = await rpc('student_login2', { p_phone: ph, p_pw: pw }) }
+        catch (x) { if (stNoFn(x.message)) r = await stLogin('student_login', 'student_signup', { p_phone: ph, p_name: '', p_pin: pw }); else throw x }
+        if (r && r.error) throw new Error(r.error === 'locked' ? 'locked ' + (r.mins || 15) : r.error);
+      }
+      stDone(r, pw, up);
+    } catch (x) {
+      btn.disabled = false;
+      if (/no account/i.test(x.message) && !up) { store.set('authMode', 'up'); rdLogin('up'); const e2 = $('#ph_err'); if (e2) e2.textContent = stErr(x.message); return }
+      er.textContent = /function|schema/i.test(x.message) ? T('Sign-up is not set up yet.', 'Roʻyxatdan oʻtish hali sozlanmagan.') : stErr(x.message);
+    }
+  };
+}
+/* Old accounts (4-digit PIN, or no phone): ask once for a strong password (and the phone number).
+   Also swaps a stored PIN for a session key. "Later" hides it for one day. */
+async function stSecure(force) {
+  const me = ME(); if (!me || !cloudOn() || document.getElementById('secO')) return;
+  if (!force && store.get('secLater', 0) > Date.now()) { if (/^k:/.test(me.pin || '')) return }
+  let a; try { a = await rpc('student_acc', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { return }
+  if (!a || !ME() || ME().sid !== me.sid) return;
+  if (a.pw && a.phone) {
+    if (!/^k:/.test(me.pin || '')) { try { const r = await rpc('student_secure', { p_sid: me.sid, p_pin: me.pin, p_phone: '', p_pw: '' }); if (r && r.tok) setMe(Object.assign({}, me, { pin: r.tok })) } catch (e) { } }
+    return;
+  }
+  if (!force && store.get('secLater', 0) > Date.now()) return;
+  const o = document.createElement('div'); o.id = 'secO';
+  o.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(10,20,35,.55);display:grid;place-items:center;padding:16px;overflow:auto';
+  o.innerHTML = `<form class="card" id="secF" style="max-width:460px;width:100%;margin:auto"><h2 style="margin:0 0 6px">🔒 ${T('Protect your account', 'Akkauntingizni himoyalang')}</h2>
+   <p class="note" style="margin-top:0">${a.pw ? T('Add your phone number: you will log in with it.', 'Telefon raqamingizni qoʻshing: u bilan kirasiz.') : T('CEFRprep now uses strong passwords instead of 4-digit PINs. Set yours once; next time log in with your phone number and this password.', 'CEFRprep endi 4 xonali PIN oʻrniga kuchli paroldan foydalanadi. Bir marta oʻrnating; keyingi safar telefon raqam va shu parol bilan kirasiz.')}</p>
+   <p style="margin:0 0 6px"><b>${esc(a.name || me.name || '')}</b></p>
+   ${a.phone ? '' : `<label for="sc_ph">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="font-size:16px;padding:10px 12px">+998</span><input id="sc_ph" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national"></div>`}
+   ${a.pw ? '' : `${pwBox('sc_pw', T('New password', 'Yangi parol'), 'new-password')}<div class="note" id="sc_rl" style="margin:6px 0 0;font-size:14px"></div>${pwBox('sc_pw2', T('Repeat the password', 'Parolni takrorlang'), 'new-password')}
+   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="sc_ok" style="width:auto;margin-top:4px"><span>${T('I wrote my password down in a safe place.', 'Parolimni xavfsiz joyga yozib qoʻydim.')}</span></label>`}
+   <p class="note" id="sc_err" role="alert" style="color:var(--red);min-height:22px"></p>
+   <button class="pri big" style="width:100%" type="submit" id="sc_go">${T('Save', 'Saqlash')}</button>
+   <button type="button" id="sc_later" style="width:100%;margin-top:8px;background:transparent;border:0;box-shadow:none" class="note">${T('Later', 'Keyinroq')}</button></form>`;
+  document.body.appendChild(o); pwWire(o);
+  const phv = () => { const i = o.querySelector('#sc_ph'); return i ? i.value.replace(/\D/g, '').replace(/^998(?=\d{9}$)/, '') : String(a.phone || '').replace(/^998/, '') };
+  if (!a.pw) pwRules(o.querySelector('#sc_pw'), phv, o.querySelector('#sc_rl'));
+  o.querySelector('#sc_later').onclick = () => { store.set('secLater', Date.now() + 864e5); o.remove() };
+  o.querySelector('#secF').onsubmit = async e => {
+    e.preventDefault(); const er = o.querySelector('#sc_err'), ph = phv(); let pw = '';
+    if (!a.phone && !/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
+    if (!a.pw) {
+      pw = o.querySelector('#sc_pw').value; const w = pwWeak(pw, ph); if (w) return er.textContent = w;
+      if (pw !== o.querySelector('#sc_pw2').value) return er.textContent = T('The two passwords are different.', 'Ikki parol bir xil emas.');
+      if (!o.querySelector('#sc_ok').checked) return er.textContent = T('Write your password down, then tick the box.', 'Parolni yozib qoʻying va belgini qoʻying.');
+    }
+    const b = o.querySelector('#sc_go'); b.disabled = true; er.textContent = '';
+    try {
+      const r = await rpc('student_secure', { p_sid: me.sid, p_pin: me.pin, p_phone: a.phone ? '' : ph, p_pw: pw });
+      setMe(Object.assign({}, ME() || me, { pin: r.tok || pw || me.pin, phone: r.phone, name: r.name })); if (r.phone) store.set('lastPhone', String(r.phone).replace(/^998/, ''));
+      o.remove(); alertBox('✅ ' + T('Saved. Log in with your phone number and password from now on.', 'Saqlandi. Endi telefon raqam va parol bilan kirasiz.'));
+    } catch (x) { b.disabled = false; er.textContent = stErr(x.message) }
+  };
+}
+window.stSecure = stSecure;
+/* on every visit: old PIN sessions get the prompt / a session key */
+setTimeout(() => { try { if (ME()) stSecure(false) } catch (e) { } }, 2500);
+
+/* the previous PIN form, used only until account_security.sql is run */
 /* ---------- sign up with a phone number (shown on the account page) ---------- */
-function rdLogin() {
+function rdLoginOld() {
   /* step 1: phone + PIN. A new number gets one more field (the name) only when the server says the number is new. */
   const prep = window.SITE === 'prep';
   app.innerHTML = `<form class="card" id="phF" style="max-width:460px;margin:4vh auto 0"><h1 style="font-size:30px">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</h1>

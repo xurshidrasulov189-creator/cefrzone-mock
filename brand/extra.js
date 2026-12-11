@@ -1,7 +1,7 @@
 /* CEFRprep extra tools (2026-12-09), prep site only:
    - free Speaking demo without sign-up (#demo), 0–75 score calculator (#calc)
    - shadowing and dictation with the question-bank audio (#shadow)
-   - score prediction (#predict), parent report (#family for the student, #parent=<link> for parents)
+   - score prediction (#predict); the parent report was removed 2026-12-11
    - AI tutor chat, Premium (#tutor)
    Uses the main script's helpers (T, esc, app, go, store, ME, rpc, CLOUD, bank, LANG …) at call time only.
    The demo and the tutor go through the student-bot Edge Function; their limits are in new_features.sql. */
@@ -348,7 +348,7 @@ html[data-pt=dark] .xtool{background:#13233a}
   }
 
   /* =====================================================================
-     4. Score prediction + parent report (same data: student_report / parent_report)
+     4. Score prediction (student_report)
      ===================================================================== */
   const LV2S = { C1: 68, B2: 57, B1: 44, 'below B1': 30 };
   function skillRL(arr) {
@@ -395,56 +395,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     app.innerHTML = skel(3);
     let rep; try { rep = await rpc('student_report', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { app.innerHTML = `<div class="card"><p>${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
     if (__curView() !== 'predict') return;
-    app.innerHTML = page('trending-up', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your results on CEFRprep.', 'CEFRprep dagi natijalaringizdan taxminiy imtihon balingiz.'), predHTML(predict(rep)) + `<div class="row" style="margin-top:14px"><button data-go="calc">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button><button data-go="family">${I('users')}${T('Report for parents', 'Ota-onalar uchun hisobot')}</button></div><p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`);
-  };
-
-  function reportHTML(rep) {
-    const p = predict(rep), K = rep.kinds30 || {};
-    const tbl = (A, f, h) => A && A.length ? `<table><tr>${h.map(x => `<th>${x}</th>`).join('')}</tr>${A.slice().reverse().slice(0, 8).map(f).join('')}</table>` : `<p class="note">${T('No results yet.', 'Hali natija yoʻq.')}</p>`;
-    const rl = a => `<tr><td>${fmtD(a.at)}</td><td>Test ${a.t}${a.m === 'part' ? ' · Part ' + (a.p || '') : ''}</td><td>${a.c}/${a.n}</td><td>${a.n >= 30 ? `<b>${conv75(a.c, a.n)}</b> ${chip(lvOf(conv75(a.c, a.n)))}` : Math.round(a.c / a.n * 100) + '%'}</td></tr>`;
-    const tests = (rep.reading || []).length + (rep.listening || []).length + (rep.writing || []).length + (rep.speaking || []).length;
-    const g = rep.goal, adv = [];
-    if ((rep.days30 || 0) < 8) adv.push(T('Practise at least 4 days a week; short daily practice works better than long rare sessions.', 'Haftasiga kamida 4 kun shugʻullaning: kam-kamdan har kuni mashq qilish kamdan-kam uzoq mashgʻulotdan samaraliroq.'));
-    else adv.push(T('Good regular practice. Keep the same rhythm.', 'Muntazam shugʻullanmoqda. Shu ritmni saqlang.'));
-    if (p.weak) adv.push(T(`The weakest skill now is ${p.weak[1]}: more practice here will raise the overall score fastest.`, `Hozir eng zaif koʻnikma ${p.weak[1]}: shu boʻyicha koʻproq mashq umumiy ballni eng tez oshiradi.`));
-    if (p.n < 4) adv.push(T('Some skills have no results yet; ask your child to try every section.', 'Baʼzi koʻnikmalar boʻyicha hali natija yoʻq; farzandingizga har bir boʻlimni sinab koʻrishni tavsiya qiling.'));
-    return `<div class="xrep"><div class="card"><div class="row" style="justify-content:space-between;align-items:center">${window.prepMark ? prepMark(36, true) : '<b>CEFRprep</b>'}<span class="note">${T('Report date', 'Hisobot sanasi')}: ${fmtD(rep.now || Date.now())}</span></div>
-      <h1 style="margin:16px 0 4px">${esc(rep.name)}</h1><p class="note" style="margin:0">${rep.group ? esc(rep.group) + ' · ' : ''}${T('Target', 'Maqsad')}: ${esc((g && g.target) || rep.target || '—')}${rep.premium ? ' · Premium' : ''}${g && g.exam ? ' · ' + T('Exam', 'Imtihon') + ': ' + esc(String(g.exam)) : ''}</p>
-      <div class="tiles" style="margin-top:14px"><div class="tile"><b>${rep.days30 || 0}</b><span>${T('active days in the last 30', 'oxirgi 30 kunda faol kun')}</span></div><div class="tile"><b>${tests}</b><span>${T('recent tests and mocks', 'yaqindagi test va mocklar')}</span></div><div class="tile"><b>${rep.week_points || 0}</b><span>${T('points this week', 'bu haftadagi ball')}</span></div>${g && g.tasks ? `<div class="tile"><b>${Math.round(g.done / g.tasks * 100)}%</b><span>${T('of the study plan done', 'oʻquv reja bajarildi')}</span></div>` : ''}</div></div>
-      <h2>${T('Level and prediction', 'Daraja va prognoz')}</h2>${predHTML(p, 1)}
-      <h2>Listening</h2><div class="card">${tbl(rep.listening, rl, [T('Date', 'Sana'), 'Test', T('Correct', 'Toʻgʻri'), T('Score', 'Ball')])}</div>
-      <h2>Reading</h2><div class="card">${tbl(rep.reading, rl, [T('Date', 'Sana'), 'Test', T('Correct', 'Toʻgʻri'), T('Score', 'Ball')])}</div>
-      <h2>Writing</h2><div class="card">${tbl(rep.writing, a => `<tr><td>${fmtD(a.at)}</td><td>Test ${a.t}${a.k ? ' · ' + esc({ t11: 'Task 1.1', t12: 'Task 1.2', t2: 'Part 2' }[a.k] || a.k) : ''}</td><td>${a.sc != null ? `<b>${a.sc}</b>/75` : Object.values(a.lv || {}).map(l => chip(l)).join(' ') || '—'}</td></tr>`, [T('Date', 'Sana'), 'Test', T('Result', 'Natija')])}</div>
-      <h2>Speaking</h2><div class="card">${tbl(rep.speaking, a => `<tr><td>${a.at ? fmtD(a.at) : ''}</td><td>Mock</td><td>${a.s75 != null ? `<b>${a.s75}</b>/75 ` : ''}${a.level ? chip(a.level) : ''}</td></tr>`, [T('Date', 'Sana'), '', T('Result', 'Natija')])}</div>
-      <h2>${T('Advice', 'Tavsiyalar')}</h2><div class="card"><ul style="margin:0">${adv.map(x => `<li>${x}</li>`).join('')}</ul><p class="note" style="margin:10px 0 0">${T('Scores are estimates from practice tests on CEFRprep, not official results.', 'Ballar CEFRprep dagi mashq testlaridan olingan taxminiy natija, rasmiy emas.')}</p></div></div>`;
-  }
-  RV.parent = async function (tok) {
-    tok = String(tok || '').replace(/[^a-f0-9]/gi, '');
-    app.innerHTML = skel(4);
-    let rep; try { rep = await rpc('parent_report', { p_tok: tok }) } catch (e) { app.innerHTML = page('users', T('Report for parents', 'Ota-onalar uchun hisobot'), '', `<div class="card"><p style="margin:0">${T('This link is not valid any more. Ask your child for a new link.', 'Bu havola endi ishlamaydi. Farzandingizdan yangi havola soʻrang.')}</p></div>`); return }
-    app.innerHTML = `<div class="xw"><div class="row noprint" style="justify-content:flex-end;margin-bottom:10px"><button id="rpPr">${I('printer')}${T('Print / PDF', 'Chop etish / PDF')}</button></div>${reportHTML(rep)}</div>`;
-    q$('#rpPr').onclick = () => print();
-  };
-  RV.family = async function () {
-    const me = ME();
-    if (!me) { app.innerHTML = needLogin('users', T('Report for parents', 'Ota-onalar uchun hisobot'), T('A private link that shows your parents your progress.', 'Ota-onangizga natijalaringizni koʻrsatadigan shaxsiy havola.')); return }
-    app.innerHTML = skel(2);
-    const mk = async nw => { try { return await rpc('parent_link', { p_sid: me.sid, p_pin: me.pin, p_new: !!nw }) } catch (e) { return { err: e.message } } };
-    let tok = await mk(false); if (__curView() !== 'family') return;
-    if (tok && tok.err) { app.innerHTML = `<div class="card"><p>${/function|schema/i.test(tok.err) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(tok.err)}</p></div>`; return }
-    const draw = () => {
-      const url = location.origin + location.pathname + '#parent=' + tok;
-      const msg = T('My English progress on CEFRprep:', 'CEFRprep dagi ingliz tili natijalarim:');
-      app.innerHTML = page('users', T('Report for parents', 'Ota-onalar uchun hisobot'), T('Send this private link to your parents. They see your activity, results and predicted level; no login needed.', 'Bu shaxsiy havolani ota-onangizga yuboring. Ular faolligingiz, natijalaringiz va taxminiy darajangizni koʻradi; kirish shart emas.'), `
-       <div class="card"><label for="fmU">${T('Your link', 'Havolangiz')}</label><input id="fmU" readonly value="${esc(url)}" onclick="this.select()">
-        <div class="row" style="margin-top:12px"><button class="pri" id="fmC">${I('copy')}${T('Copy', 'Nusxalash')}</button><a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(msg)}"><button type="button">${I('send')}Telegram</button></a><button id="fmO">${I('file-text')}${T('Open the report', 'Hisobotni ochish')}</button></div>
-        <p class="note" id="fmM" style="min-height:22px;margin:10px 0 0"></p>
-        <details style="margin-top:8px"><summary>${T('Stop the old link', 'Eski havolani oʻchirish')}</summary><p class="note">${T('Makes a new link. The old one stops working.', 'Yangi havola yaratiladi, eskisi ishlamay qoladi.')}</p><button id="fmN">${I('rotate-ccw')}${T('Make a new link', 'Yangi havola')}</button></details></div>`);
-      q$('#fmC').onclick = async () => { try { await navigator.clipboard.writeText(url) } catch (e) { q$('#fmU').select(); document.execCommand && document.execCommand('copy') } q$('#fmM').textContent = T('Copied.', 'Nusxalandi.') };
-      q$('#fmO').onclick = () => go('parent', tok);
-      q$('#fmN').onclick = async () => { const t2 = await mk(true); if (t2 && !t2.err) { tok = t2; draw(); q$('#fmM').textContent = T('New link made. The old one no longer works.', 'Yangi havola tayyor. Eskisi endi ishlamaydi.') } };
-    };
-    draw();
+    app.innerHTML = page('trending-up', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your results on CEFRprep.', 'CEFRprep dagi natijalaringizdan taxminiy imtihon balingiz.'), predHTML(predict(rep)) + `<div class="row" style="margin-top:14px"><button data-go="calc">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button></div><p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`);
   };
 
   /* =====================================================================
@@ -500,7 +451,6 @@ html[data-pt=dark] .xtool{background:#13233a}
     ['predict', 'trending-up', '#0f8a5f', T('Score prediction', 'Ball prognozi'), T('Your likely exam score from your results', 'Natijalaringizdan taxminiy imtihon bali')],
     ['shadow', 'audio-lines', '#14a39a', T('Shadowing and dictation', 'Shadowing va diktant'), T('Repeat or write model answers sentence by sentence', 'Namuna javoblarni gapma-gap takrorlang yoki yozing')],
     ['tutor', 'bot', '#7c3aed', T('AI tutor', 'AI tutor'), T('Ask anything about English and the exam', 'Ingliz tili va imtihon haqida istalgan savol'), 1],
-    ['family', 'users', '#c2410c', T('Report for parents', 'Ota-onalar uchun hisobot'), T('A private link with your progress', 'Natijalaringiz bilan shaxsiy havola')],
     ['calc', 'calculator', '#2f6fd6', T('Score calculator', 'Ball kalkulyatori'), T('0–75 points to B1, B2, C1', '0–75 ball → B1, B2, C1')],
     ['demo', 'mic', '#9b4fc4', T('Free Speaking demo', 'Bepul Speaking demo'), T('Your level in 15 seconds', '15 soniyada darajangiz')],
   ];
@@ -515,7 +465,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     }
     if (where === 'dashboard') {
       const g = app.querySelector('#pdEnd') || app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
-      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('Prediction, shadowing, AI tutor, a report for parents and more.', 'Prognoz, shadowing, AI tutor, ota-onalar uchun hisobot va boshqalar.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['demo', 'today', 'map', 'mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
+      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('Prediction, shadowing, AI tutor and more.', 'Prognoz, shadowing, AI tutor va boshqalar.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['demo', 'today', 'map', 'mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
     }
   };
 })();
