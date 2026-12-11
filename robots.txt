@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xurshidrasulov189-creator.github.io/cefrzone-mock/sitemap.xml

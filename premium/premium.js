@@ -131,14 +131,14 @@ function pmRows() {
     [T('Idioms and linking phrases', 'Idiomalar va bogʻlovchilar'), (pmFreePhr() ? T(`${pmFreePhr()} of each`, `${pmFreePhr()} tadan`) : '–'), T('100 of each', '100 tadan')],
     ...(prep ? [] : [[T('Mock parts practice', 'Mock qismlari mashqi'), '✅', '✅']]),
     [T('Feedback on every practice answer', 'Har bir mashq javobiga feedback'), '–', T('10 a day', 'kuniga 10 ta')],
-    [T('Full Speaking mock on your own, any time', 'Istalgan vaqtda mustaqil toʻliq Speaking mock'), '–', '✅'],
+    [T(`Full Speaking mock on your own, any time (${CN('speakingMocks')} mocks)`, `Istalgan vaqtda mustaqil toʻliq Speaking mock (${CN('speakingMocks')} ta mock)`), '–', '✅'],
     [T('Reading tests', 'Reading testlari'), T('3 tests', '3 ta test'), T('all tests + explanations + PDF', 'hammasi + izohlar + PDF')],
-    [T('Listening tests (real exam audio flow)', 'Listening testlari (haqiqiy imtihon audiosi tartibida)'), T('3 tests', '3 ta test'), T('all 70 tests + transcripts + explanations + PDF', 'hamma 70 ta test + transkript + izohlar + PDF')],
-    [T('Writing tests (Task 1.1, 1.2, Part 2, full mocks)', 'Writing testlari (Task 1.1, 1.2, Part 2, toʻliq mock)'), T('Tests 1–3', '1–3-testlar'), T('all 70 tests', 'hamma 70 ta test')],
+    [T('Listening tests (real exam audio flow)', 'Listening testlari (haqiqiy imtihon audiosi tartibida)'), T('3 tests', '3 ta test'), T(`all ${CN('listening')} tests + transcripts + explanations + PDF`, `hamma ${CN('listening')} ta test + transkript + izohlar + PDF`)],
+    [T('Writing tests (Task 1.1, 1.2, Part 2, full mocks)', 'Writing testlari (Task 1.1, 1.2, Part 2, toʻliq mock)'), T('Tests 1–3', '1–3-testlar'), T(`all ${CN('writing')} tests`, `hamma ${CN('writing')} ta test`)],
     [T('Feedback on your Writing (marks, mistakes, better version)', 'Writing yozuvlaringizga feedback (ball, xatolar, yaxshilangan variant)'), T(`${typeof wrFreeN === 'function' ? wrFreeN() : 3} texts`, `${typeof wrFreeN === 'function' ? wrFreeN() : 3} ta matn`), T('every day', 'har kuni')],
     [T('Writing templates and useful phrases', 'Writing shablonlari va foydali iboralar'), T('structure + Task 1.1', 'tuzilish + Task 1.1'), T('all tasks + model answers', 'hammasi + namuna javoblar')],
     [T('Template exercises and "build your answer"', 'Shablon mashqlari va «javob qurish»'), T('2 exercises', '2 ta mashq'), T('all exercises', 'hamma mashqlar')],
-    [T('Articles B1 / B2 / C1 with word lists and exercises', 'B1 / B2 / C1 maqolalar, soʻzlar roʻyxati va mashqlar'), T('5 per level', 'har darajada 5 ta'), T('all 150 + PDF', 'hamma 150 ta + PDF')],
+    [T('Articles B1 / B2 / C1 with word lists and exercises', 'B1 / B2 / C1 maqolalar, soʻzlar roʻyxati va mashqlar'), T('5 per level', 'har darajada 5 ta'), T(`all ${CN('articles')} + PDF`, `hamma ${CN('articles')} ta + PDF`)],
     [T('Personal 1-month study plan', 'Shaxsiy 1 oylik reja'), '–', '✅'],
     [T('Daily Telegram reminders of your tasks', 'Har kungi vazifalar Telegramda eslatiladi'), '–', '✅'],
     [T('Progress chart and frequent mistakes', 'Progress grafigi va takroriy xatolar'), '–', '✅'],
@@ -238,9 +238,9 @@ function pmCtx(view, el) {
     speaking: ['mic', '🎙', T('Every Speaking topic', 'Hamma Speaking mavzulari'), T(`Premium opens all${B ? ' ' + B : ''} topics with B2/C1 sample answers, vocabulary and feedback on your answers.`, `Premium bilan${B ? ' ' + B + ' ta' : ''} mavzuning hammasi ochiladi: B2/C1 namuna javoblar, lugʻat va javoblaringizga feedback.`)],
     phrases: ['message-circle', '💬', T('100 idioms, 100 linkers, 81 phrases by part, 60 phrasal verbs', '100 idioma, 100 bogʻlovchi, 81 ta qismlar boʻyicha ibora, 60 frazali feʼl'), T('With examples, word cards and quizzes. They lift your Speaking and Writing score.', 'Misollar, soʻz kartalari va testlar bilan. Speaking va Writing ballingizni oshiradi.')],
     feedback: ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Send your answer and get a score, your mistakes and a better version. Up to 10 a day.', 'Javobingizni yuborasiz: ball, xatolar va yaxshilangan variantni olasiz. Kuniga 10 tagacha.')],
-    reading: ['book-open', '📖', T('All 70 Reading tests', 'Hamma 70 ta Reading testi'), T('Every test with explanations for each answer and a PDF.', 'Har bir test, har bir javobga izoh va PDF bilan.')],
-    listening: ['headphones', '🎧', T('All 70 Listening tests', 'Hamma 70 ta Listening testi'), T('Real exam audio flow, with transcripts and explanations.', 'Haqiqiy imtihon tartibidagi audio, transkript va izohlar bilan.')],
-    writing: ['pen-line', '✍️', T('All 70 Writing tests', 'Hamma 70 ta Writing testi'), T('Feedback on your Writing every day, all templates, model answers and exercises.', 'Har kuni Writing feedback, barcha shablonlar, namuna javoblar va mashqlar.')],
+    reading: ['book-open', '📖', T(`All ${CN('reading')} Reading tests`, `Hamma ${CN('reading')} ta Reading testi`), T('Every test with explanations for each answer and a PDF.', 'Har bir test, har bir javobga izoh va PDF bilan.')],
+    listening: ['headphones', '🎧', T(`All ${CN('listening')} Listening tests`, `Hamma ${CN('listening')} ta Listening testi`), T('Real exam audio flow, with transcripts and explanations.', 'Haqiqiy imtihon tartibidagi audio, transkript va izohlar bilan.')],
+    writing: ['pen-line', '✍️', T(`All ${CN('writing')} Writing tests`, `Hamma ${CN('writing')} ta Writing testi`), T('Feedback on your Writing every day, all templates, model answers and exercises.', 'Har kuni Writing feedback, barcha shablonlar, namuna javoblar va mashqlar.')],
     grammar: ['ruler', '📐', T('All 30 grammar lessons', 'Hamma 30 ta grammatika darsi'), T('Every topic from your plan: the rule, exercises and using it in Speaking and Writing.', 'Rejangizdagi har bir mavzu: qoida, mashqlar, Speaking va Writing’da qoʻllash.')],
     articles: ['newspaper', '📰', T('All 150 articles', 'Hamma 150 ta maqola'), T('B1, B2 and C1, with Uzbek word lists, exercises and PDF.', 'B1, B2 va C1, oʻzbekcha soʻzlar roʻyxati, mashqlar va PDF bilan.')],
     plan: ['calendar-days', '📅', T('Your personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Tasks for every day up to your exam, reminders in Telegram, progress chart and word cards.', 'Imtihoningizgacha har kunlik vazifalar, Telegramda eslatma, progress grafigi va soʻz kartalari.')],
@@ -610,3 +610,27 @@ RV.month = async function () {
 })();
 
 window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock = pmFbLock; window.pmPlanBlock = pmPlanBlock; window.pmLockHTML = pmLockHTML; window.pmFreeN = pmFreeN; window.pmFreePhr = pmFreePhr; window.pmIsPrem = pmIsPrem;
+
+/* Telegram mini app: Telegram allows digital goods to be sold inside a mini app only for Stars, so there is no
+   card + receipt payment here. The payment steps are replaced by one button that opens the site in the browser. */
+(function () {
+  const W = () => window.Telegram && Telegram.WebApp, inTg = () => document.body.classList.contains('tg') || !!(W() && W().initData);
+  function swap() {
+    if (!inTg()) return; const F = document.getElementById('payF'); if (!F || F.dataset.tgout) return; F.dataset.tgout = 1;
+    const host = F.closest('.rpay') || F.parentNode;
+    host.querySelectorAll('.rcard').forEach(c => { const k = c.closest('.card'); if (k) k.style.display = 'none' });
+    F.style.display = 'none';
+    const url = location.href.split('#')[0].split('?')[0] + '#rprem';
+    const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin-top:16px;border:2px solid var(--plum);text-align:center';
+    box.innerHTML = `<div style="font-size:40px">🌐</div><h3 style="margin:6px 0">${T('Buy Premium on the website', 'Premium saytda olinadi')}</h3>
+     <p class="note" style="margin:0 0 12px">${T('Payments are not taken inside the Telegram app. Tap the button: CEFRprep opens in your browser. Log in with the same phone number and password and get Premium there. After payment Premium opens here too.', 'Telegram ilovasi ichida toʻlov qabul qilinmaydi. Tugmani bosing: CEFRprep brauzerda ochiladi. Oʻsha telefon raqam va parol bilan kiring va Premiumni oʻsha yerda oling. Toʻlovdan keyin Premium bu yerda ham ochiladi.')}</p>
+     <button class="pri big" style="width:100%" type="button" id="pmTgOut">🌐 ${T('Open the website', 'Saytni ochish')}</button>`;
+    F.parentNode.insertBefore(box, F);
+    box.querySelector('#pmTgOut').onclick = () => { try { W().openLink(url) } catch (e) { window.open(url, '_blank') } };
+  }
+  function offer() {
+    const F = document.getElementById('payF'); if (!F || F.dataset.of || F.style.display === 'none') return; F.dataset.of = 1;
+    F.insertAdjacentHTML('beforeend', `<p class="note" style="font-size:13.5px;margin:10px 0 0">${T('By paying you accept the <a href="oferta.html" target="_blank">public offer</a>.', 'Toʻlov qilib, <a href="oferta.html" target="_blank">ommaviy oferta</a> shartlariga rozilik bildirasiz.')}</p>`);
+  }
+  new MutationObserver(() => { swap(); if (window.SITE === 'prep') offer() }).observe(document.documentElement, { childList: true, subtree: true });
+})();

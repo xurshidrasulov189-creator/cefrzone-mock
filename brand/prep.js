@@ -99,8 +99,8 @@
 
   /* ---------- landing page (not logged in) ---------- */
   function landing() {
-    const nR = typeof RD !== 'undefined' && RD.n || 30, nL = typeof LS !== 'undefined' && LS.n || 30, nW = typeof WR !== 'undefined' && WR.tests && WR.tests.length || 70;
-    const st = [[nR, 'Reading'], [nL, 'Listening'], [nW, 'Writing'], ['30', T('Speaking topics', 'Speaking mavzu')]];
+    const C = window.COUNTS || {};
+    const st = [[C.reading, 'Reading'], [C.listening, 'Listening'], [C.writing, 'Writing'], [C.speakingMocks, 'Speaking mock']];
     /* the three things only CEFRprep does, each with a tiny picture of the screen */
     const mapArt = `<div class="lsa lsa-map">${[['P1', 88, '#12a36b'], ['P2', 72, '#f5b700'], ['P3', 34, '#e5484d'], ['P4', 61, '#f5b700'], ['P5', 80, '#12a36b']].map(([p, v, c]) => `<div><span>${p}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`).join('')}<small>${I('target')} ${T('Part 3 costs you ~8 points', 'Part 3 sizga ~8 ball yoʻqotmoqda')}</small></div>`;
     const bookArt = `<div class="lsa lsa-book"><span class="tg">Reading · Part 3</span><p>${T('Paragraph C: which heading fits?', 'C paragraf: qaysi sarlavha mos?')}</p><div><s>F</s>${I('arrow-right')}<b>D</b></div><small>${T('Comes back in 3 days', '3 kundan keyin qaytadi')}</small></div>`;

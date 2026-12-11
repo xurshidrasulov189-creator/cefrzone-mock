@@ -123,15 +123,15 @@
     const has = k => !!(window.RV && RV[k]);
     return {
       ml: [
-        ['reading', 'book-open', '#2f6fd6', 'Reading', T('70 tests · 5 parts and full tests', '70 ta test · 5 part va toʻliq test')],
-        ['listening', 'headphones', '#14a39a', 'Listening', T('70 tests with audio', '70 ta test · audio bilan')],
-        ['writing', 'pen-line', '#e0702e', 'Writing', T('70 tests · tasks and feedback', '70 ta test · topshiriq va feedback')],
+        ['reading', 'book-open', '#2f6fd6', 'Reading', T(`${CN('reading')} tests · 5 parts and full tests`, `${CN('reading')} ta test · 5 part va toʻliq test`)],
+        ['listening', 'headphones', '#14a39a', 'Listening', T(`${CN('listening')} tests with audio`, `${CN('listening')} ta test · audio bilan`)],
+        ['writing', 'pen-line', '#e0702e', 'Writing', T(`${CN('writing')} tests · tasks and feedback`, `${CN('writing')} ta test · topshiriq va feedback`)],
         ['learn', 'mic', '#9b4fc4', 'Speaking', T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
       ],
       mlx: [['pmock', 'clapperboard', '#6d28d9', 'Speaking mock', T('All parts in a row · 15 min', 'Barcha partlar ketma-ket · 15 daq'), 1]],
       ex: [
-        has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons · rule, exercises, use', '30 ta dars · qoida, mashq, qoʻllash')],
-        has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T('150 articles · B1–C1', '150 ta maqola · B1–C1')],
+        has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)],
+        has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
       me: [
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
@@ -164,15 +164,15 @@
     if (PREP) return prepGroups(o);
     const prem = !!(window.pmIsPrem && window.pmIsPrem());
     const C = [
-      ['home', 'mock', IC.mic, 'var(--blue)', T('Speaking mock', 'Speaking mock'), T('70 mocks · real exam format', '70 ta mock · haqiqiy format')],
-      ['reading', '', IC.book, '#2f6fd6', 'Reading', T('70 tests · parts and full mocks', '70 ta test · partlar va mock')],
-      ['listening', '', IC.head, '#14a39a', 'Listening', T('70 tests with audio', '70 ta test · audio bilan')],
-      ['writing', '', IC.pen, '#e0702e', 'Writing', T('70 tests · tasks and feedback', '70 ta test · topshiriq va feedback')],
+      ['home', 'mock', IC.mic, 'var(--blue)', T('Speaking mock', 'Speaking mock'), T(`${CN('speakingMocks')} mocks · real exam format`, `${CN('speakingMocks')} ta mock · haqiqiy format`)],
+      ['reading', '', IC.book, '#2f6fd6', 'Reading', T(`${CN('reading')} tests · parts and full mocks`, `${CN('reading')} ta test · partlar va mock`)],
+      ['listening', '', IC.head, '#14a39a', 'Listening', T(`${CN('listening')} tests with audio`, `${CN('listening')} ta test · audio bilan`)],
+      ['writing', '', IC.pen, '#e0702e', 'Writing', T(`${CN('writing')} tests · tasks and feedback`, `${CN('writing')} ta test · topshiriq va feedback`)],
       ['learn', '', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
       ['podcasts', '', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), T('BBC episodes · B1–C1', 'BBC epizodlari · B1–C1')],
     ];
-    if (window.RV && RV.grammar) C.push(['grammar', '', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons · rule, exercises, use', '30 ta dars · qoida, mashq, qoʻllash')]);
-    if (window.RV && RV.articles) C.push(['articles', '', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), T('150 articles · B1–C1', '150 ta maqola · B1–C1')]);
+    if (window.RV && RV.grammar) C.push(['grammar', '', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)]);
+    if (window.RV && RV.articles) C.push(['articles', '', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)]);
     if (PREP) C.shift();
     if (o.practice && !PREP) C.push(['practice', '', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')]);
     const card = ([g, id, ic, c, name, sub]) => `<button class="hubc" data-go="${g}"${id ? ` data-id="${id}"` : ''} style="--c:${c}"><span class="hi">${ic}</span><b>${esc(name)}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
@@ -255,13 +255,13 @@
     const dd = (key, label, items, cls) => `<div class="dd${cls ? ' ' + cls : ''}"><button type="button" class="ddb${g === key ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${label}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${items}</div></div>`;
     const P = window.SITE === 'prep';
     const tests = (P ? it('level', window.LI ? LI('flag') : '', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 min · where you lose points', '20 daq · qayerda ball yoʻqotyapsiz')) : '') + it('reading', IC.book, '#2f6fd6', 'Reading', T('70 tests · 5 parts', '70 ta test · 5 part'))
-      + it('listening', IC.head, '#14a39a', 'Listening', T('70 tests with audio', '70 ta test · audio bilan'))
-      + it('writing', IC.pen, '#e0702e', 'Writing', T('70 tests · feedback', '70 ta test · feedback'))
+      + it('listening', IC.head, '#14a39a', 'Listening', T(`${CN('listening')} tests with audio`, `${CN('listening')} ta test · audio bilan`))
+      + it('writing', IC.pen, '#e0702e', 'Writing', T(`${CN('writing')} tests · feedback`, `${CN('writing')} ta test · feedback`))
       + (P ? it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')) : it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('70 mocks · real format', '70 ta mock · haqiqiy format'), 'mock'))
       + `<button class="ddall" data-go="tests">${T('All sections', 'Barcha boʻlimlar')} →</button>`;
     const learn = (P ? '' : it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers', 'Mavzular, namuna javoblar')))
       + it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari'))
-      + (window.RV && RV.grammar ? it('grammar', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T('30 lessons', '30 ta dars')) : '')
+      + (window.RV && RV.grammar ? it('grammar', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons`, `${CN('grammar')} ta dars`)) : '')
       + (window.RV && RV.articles ? it('articles', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
       + it('podcasts', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1')
       + (window.__czPractice !== false && window.SITE !== 'prep' ? it('practice', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')) : '');
