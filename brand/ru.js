@@ -1293,4 +1293,13 @@ window.RU = {
 "Write your password.": "Введите пароль.",
 "Show password": "Показать пароль",
 "Prediction, shadowing, AI tutor and more.": "Прогноз, shadowing, ИИ-репетитор и другое.",
+"for those coming for the first time": "для тех, кто входит впервые",
+"already signed up, coming back": "для тех, кто уже зарегистрирован",
+"Forgot your password? Make a new one": "Забыли пароль? Создать новый",
+"Save the new password": "Сохранить новый пароль",
+"Back to log in": "Назад ко входу",
+"Write the phone number and the first name and surname of your account, then choose a new password. Your results stay.": "Введите номер телефона, имя и фамилию из аккаунта и выберите новый пароль. Результаты сохранятся.",
+"New password saved. Your results are kept.": "Новый пароль сохранён. Результаты сохранены.",
+"This number already had your account: it now has the new password, and your results are kept.": "На этот номер уже был ваш аккаунт: ему задан новый пароль, результаты сохранены.",
+"The first name and surname do not match this number’s account. Write them as on the account.": "Имя и фамилия не совпадают с аккаунтом этого номера. Введите их как в аккаунте.",
 };
