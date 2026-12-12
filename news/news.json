@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "writing-check-fast",
+   "date": "2026-12-12",
+   "icon": "zap",
+   "color": "#7c5cff",
+   "go": "writing",
+   "uz": {
+    "t": "Writing tekshiruvi tezlashdi",
+    "x": "Toʻliq Writing mock endi ancha tez tekshiriladi: uchala matn bir vaqtda tekshiriladi. «Yuborish» tugmasi Telegram ilovasida ham ishlaydi, kutish vaqti ekranda koʻrinadi."
+   },
+   "en": {
+    "t": "Faster Writing feedback",
+    "x": "A full Writing mock is now checked much faster: all three texts are checked at the same time. The Send button also works inside the Telegram app, and you can see the waiting time."
+   },
+   "ru": {
+    "t": "Faster Writing feedback",
+    "x": "A full Writing mock is now checked much faster: all three texts are checked at the same time. The Send button also works inside the Telegram app, and you can see the waiting time."
+   }
+  },
+  {
    "id": "level-share",
    "date": "2026-12-12",
    "icon": "flag",
