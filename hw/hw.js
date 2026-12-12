@@ -95,7 +95,7 @@
   /* ---------- student: main page ---------- */
   RV.hw = async function () {
     const me = ME();
-    if (!me) { app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${T('Log in to see the homework of your group.', 'Guruhingiz uyga vazifalarini koʻrish uchun akkauntingizga kiring.')}</p><button class="pri big" data-go="account">${T('Log in', 'Kirish')}</button></div>`; return }
+    if (!me) { app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${T('Log in first. Then type the group code your teacher gave you, once, and your group\'s homework appears here.', 'Avval akkauntingizga kiring. Keyin ustozingiz bergan guruh kodini bir marta kiritasiz va guruhingiz uyga vazifalari shu yerda chiqadi.')}</p><button class="pri big" data-go="account">${T('Log in', 'Kirish')}</button></div>`; return }
     app.innerHTML = skel(4);
     let d; try { d = await load(true) } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('This section is not switched on yet.', 'Bu boʻlim hali ishga tushirilmagan.') : esc(e.message)}</p></div>`; return }
     if (!d.group) {

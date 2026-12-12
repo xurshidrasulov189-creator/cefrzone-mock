@@ -134,9 +134,11 @@
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
       me: [
-        (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })() && ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Your group\'s homework', 'Guruhingiz vazifalari')],
+        /* group members: "Uyga vazifa"; everyone else: a clear way in to join with the teacher's code */
+        (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })() ? ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Your group\'s homework', 'Guruhingiz vazifalari')] : null,
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
         ['premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')],
+        (() => { try { return !(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return true } })() ? ['hw', 'users', '#7c3aed', T('Join a centre group', 'Markaz guruhiga qoʻshilish'), T('Homework with your teacher\'s group code', 'Ustoz bergan guruh kodi bilan uyga vazifa')] : null,
       ].filter(Boolean),
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],
@@ -267,6 +269,7 @@
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
       + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')) : '')
+      + (P ? (h => h ? it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4]) : '')(prepCats().me.find(x => x[0] === 'hw')) : '')
       + (P ? '' : it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
       + (window.admDev && admDev() ? it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')) : '');
