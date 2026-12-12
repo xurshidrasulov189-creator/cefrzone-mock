@@ -19,8 +19,16 @@
 .hx .hxp{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 3px;vertical-align:middle}
 .hx .hxp button{min-height:0;padding:2px 10px;font-size:15px;border-radius:99px;font-weight:600}
 .hx .hxp button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
-.hx select.hxs{width:auto;min-height:0;padding:3px 8px;display:inline-block}
-.hx .hxbank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.hx .hxbank span{background:var(--soft);border-radius:8px;padding:2px 10px;font-weight:700;font-size:14px}
+.hx select.hxs{width:auto;max-width:100%;min-height:0;padding:3px 8px;display:inline-block}
+.hx .hxbank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.hx .hxbank button{min-height:0;background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:4px 12px;font-weight:700;font-size:15px}.hx .hxbank button.used{opacity:.45}
+.hx .hxuz{font-size:14px;color:var(--mut);margin:-4px 0 8px}.hx .hxbank-n{font-size:13px;color:var(--mut);margin:-2px 0 6px}
+.hx .hxm{display:none}.hx.step .hxi.cur .hxm{display:flex;flex-direction:column;gap:8px;width:100%;margin:10px 0 0}.hx.step .hxi.cur select.hxs[data-m]{display:none}
+.hx .hxm button{text-align:left;justify-content:flex-start;min-height:48px;font-size:16px;font-weight:600;line-height:1.35;padding:8px 14px;border-radius:12px;white-space:normal}.hx .hxm button.on{background:var(--plum);color:#fff;border-color:var(--plum)}.hx .hxm button.used:not(.on){opacity:.5}
+.hx .hxsq,.hx.step .hxi.cur.hxsq{display:block}.hx .sqo{list-style:none;margin:0 0 10px;padding:0;counter-reset:q}.hx .sqo li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;margin:0 0 5px;font-size:14.5px;border:1.5px solid var(--line);border-radius:12px;background:var(--card,#fff);line-height:1.45;cursor:pointer}
+.hx .sqo li b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}.hx .sqo li.fx{opacity:.7;cursor:default}.hx .sqo li.fx b{background:var(--mut)}
+.hx .sqo li.hole{border-style:dashed;color:var(--mut);cursor:default}.hx .sqo li.hole b{background:var(--soft);color:var(--mut)}
+.hx .sqp{display:flex;flex-direction:column;gap:8px}.hx .sqp button{text-align:left;justify-content:flex-start;white-space:normal;line-height:1.4;min-height:48px;font-size:16px;font-weight:600;padding:8px 14px;border-radius:12px;border-style:dashed}
+.hx .sqh{font-size:14px;line-height:1.45;color:var(--mut);margin:0 0 8px}.hx .sqt{margin:14px 0 6px;font-weight:800}.hx.step .hxi.cur.hxsq{font-size:16px;line-height:1.45}.hx .sqp:empty{display:none}
 .hx .hxtx{background:var(--soft);border-radius:12px;padding:12px 16px;margin-bottom:10px;line-height:1.7;font-family:Georgia,serif}.hx .hxtx p{margin:0 0 .7em}
 .hx .ok{border-color:var(--a2)!important;background:color-mix(in srgb,var(--a2) 22%,transparent)!important}
 .hx .bad{border-color:#e11d48!important;background:color-mix(in srgb,#e11d48 14%,transparent)!important}
@@ -63,7 +71,10 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
       h += `<div class="card hxe" data-e="${esc2(e.id)}">${e.h ? `<h3>${esc2(e.h)}</h3>` : ''}<div class="hxq">${esc2(e.id)} · ${esc2(e.q)}</div>`;
       if (e.pic) h += `<canvas class="hxpic" data-pic="${e.pic.join(',')}"></canvas>`;
       if (e.text) h += `<div class="hxtx">${e.text.map(p => `<p>${esc2(p)}</p>`).join('')}</div>`;
-      if (e.bank) h += `<div class="hxbank">${e.bank.map(w => `<span>${esc2(w)}</span>`).join('')}</div>`;
+      const HINT = { pick: T('Tap the right option.', 'Toʻgʻri variantni bosing.'), gap: T('Type the missing word(s) in the gap.', 'Boʻsh joyga kerakli soʻzni yozing.'), text: T('Type your answer in the box.', 'Javobni katakka yozing.'), match: T('Choose the right ending for each sentence.', 'Har bir gapga mos davomini tanlang.'), mc: T('Tap the right answer.', 'Toʻgʻri javobni bosing.'), write: T('Write your own answer in English.', 'Oʻz javobingizni ingliz tilida yozing.') };
+      if (!ro && HINT[e.t]) h += `<p class="hxuz">💡 ${HINT[e.t]}</p>`;
+      if (e.bank) h += `<div class="hxbank">${e.bank.map(w => `<button type="button" data-w="${esc2(w)}" ${ro ? 'disabled' : ''}>${esc2(w)}</button>`).join('')}</div>${ro ? '' : `<div class="hxbank-n">${/form/i.test(e.q || '') ? T('Tap a word to put it in the gap, then change its form if needed (e.g. give → gave).', 'Soʻzni bosing — u boʻsh joyga tushadi. Keyin kerak boʻlsa shaklini oʻzgartiring (masalan give → gave).') : T('Tap a word to put it in the gap.', 'Soʻzni bosing — u boʻsh joyga tushadi.')}</div>`}`;
+      if (e.t === 'seq') { h += `<div class="hxi hxsq" data-i="-1"><span class="bd"><p class="sqh">${ro ? '' : T('Build the conversation: tap the lines below in the right order. A line you tap goes to the next number. Tap a numbered line to take it back.', 'Suhbatni tuzing: pastdagi gaplarni toʻgʻri tartibda bosing. Bosilgan gap keyingi raqamga tushadi. Raqamli gapni bossangiz, qaytib chiqadi.')}</p><ol class="sqo"></ol><p class="sqh sqt">${ro ? '' : T('Choose the next line:', 'Keyingi gapni tanlang:')}</p><div class="sqp"></div></span></div></div>`; continue }
       e.items.forEach((it, i) => {
         const exm = !!it.ex, dis = exm || ro ? 'disabled' : '';
         let b = '';
@@ -71,7 +82,7 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
         else if (e.t === 'gap') { let g = 0; b = esc2(it.s).replace(/_{3,}/g, () => { const k = g++, cur = exm ? [].concat(it.a[k])[0] : (val(e, i) || [])[k] || ''; return `<input class="hxg" data-g="${k}" value="${esc2(cur)}" size="${Math.max(6, String(cur).length + 1)}" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}>` }) }
         else if (e.t === 'text') b = `${esc2(it.s)}<input class="hxt" value="${esc2(exm ? it.a[0] : val(e, i) || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" ${dis}>`;
         else if (e.t === 'seq') b = `<select class="hxs" ${dis}><option value=""></option>${e.items.map((_, j) => `<option ${(exm ? it.a : +val(e, i)) === j + 1 ? 'selected' : ''}>${j + 1}</option>`).join('')}</select> ${esc2(it.s)}`;
-        else if (e.t === 'match') b = `${esc2(it.s)} <select class="hxs" ${dis}><option value=""></option>${e.opts.map((x, j) => `<option value="${j}" ${(exm ? it.a : val(e, i)) === j ? 'selected' : ''}>${esc2(x)}</option>`).join('')}</select>`;
+        else if (e.t === 'match') b = `${esc2(it.s)} <select class="hxs" data-m ${dis}><option value=""></option>${e.opts.map((x, j) => `<option value="${j}" ${(exm ? it.a : val(e, i)) === j ? 'selected' : ''}>${esc2(x)}</option>`).join('')}</select>${exm ? '' : `<span class="hxm">${e.opts.map((x, j) => `<button type="button" data-j="${j}" class="${val(e, i) === j ? 'on' : ''}" ${dis}>${esc2(x)}</button>`).join('')}</span>`}`;
         else if (e.t === 'mc') b = `${esc2(it.s)}<span class="hxp" data-g="0" style="display:flex;margin-top:4px">${it.o.map((x, j) => `<button type="button" data-j="${j}" class="${(exm ? it.a : val(e, i)) === j ? 'on' : ''}" ${dis}>${esc2(x)}</button>`).join('')}</span>`;
         else if (e.t === 'write') b = `${esc2(it.s)}<textarea class="hxw" ${dis} placeholder="${T('Write in English…', 'Ingliz tilida yozing…')}">${esc2(val(e, i) || '')}</textarea><span class="note" data-wc></span>`;
         h += `<div class="hxi${exm ? ' exm' : ''}" data-i="${i}"><span class="no">${e.t === "seq" ? "" : i + 1}</span><span class="bd">${b}</span></div>`;
@@ -80,17 +91,45 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
     }
     host.innerHTML = h + `</div>`;
     // events
+    /* put-in-order: tap lines into place (value per line = its position) */
+    const fixedPos = e => new Set(e.items.filter(it => it.ex).map(it => it.a));
+    function drawSeq(el, e) {
+      const N = e.items.length, ol = el.querySelector('.sqo'), pool = el.querySelector('.sqp'), at = {};
+      e.items.forEach((it, i) => { const p = it.ex ? it.a : val(e, i); if (p) at[p] = { it, i } });
+      let hole = false; // empty places are not drawn, only the next one, so the lines to choose stay in view
+      ol.innerHTML = [...Array(N)].map((_, k) => { const x = at[k + 1]; if (x) return `<li class="${x.it.ex ? 'fx' : ''}" data-i="${x.i}"><b>${k + 1}</b><span>${esc2(x.it.s)}</span></li>`; if (hole || ro) return ''; hole = true; return `<li class="hole"><b>${k + 1}</b><span>${T('next line — choose below', 'keyingi gap — pastdan tanlang')} ↓</span></li>` }).join('');
+      const left = e.items.map((it, i) => ({ it, i })).filter(x => !x.it.ex && !val(e, x.i));
+      pool.innerHTML = left.map(x => `<button type="button" data-i="${x.i}" ${ro ? 'disabled' : ''}>${esc2(x.it.s)}</button>`).join('');
+      if (ro) return;
+      pool.querySelectorAll('button').forEach(b => b.onclick = () => { const used = new Set([...fixedPos(e), ...e.items.map((_, i) => val(e, i)).filter(Boolean)]); let p = 1; while (used.has(p)) p++; set(e, +b.dataset.i, p); el.querySelector('.hxsq').classList.remove('emp'); drawSeq(el, e); const t = el.querySelector('.sqt'); if (t && pool.children.length) { const y = t.getBoundingClientRect().top; if (y > innerHeight * .55) scrollBy({ top: y - innerHeight * .3, behavior: 'smooth' }) } });
+      ol.querySelectorAll('li[data-i]:not(.fx)').forEach(li => li.onclick = () => { set(e, +li.dataset.i, null); drawSeq(el, e) });
+    }
     host.querySelectorAll('.hxe').forEach(el => {
       const e = page.ex.find(x => x.id === el.dataset.e);
+      if (e.t === 'seq') drawSeq(el, e);
+      if (e.bank && !ro) {
+        let last = null; el.addEventListener('focusin', ev => { if (ev.target.matches('input.hxg,input.hxt')) last = ev.target });
+        const mark = () => { const used = new Set(); el.querySelectorAll('input.hxg,input.hxt').forEach(x => x.value.trim() && used.add(norm(x.value))); el.querySelectorAll('.hxbank button').forEach(b => b.classList.toggle('used', used.has(norm(b.dataset.w)))) };
+        el.addEventListener('input', mark); mark();
+        el.querySelectorAll('.hxbank button').forEach(b => b.onclick = () => {
+          const rows = [...el.querySelectorAll('.hxi.cur')], scope = rows.length ? rows : [el];
+          const ins = scope.flatMap(x => [...x.querySelectorAll('input.hxg:not([disabled]),input.hxt:not([disabled])')]);
+          const t = (last && ins.includes(last) && !last.value.trim() ? last : null) || ins.find(x => !x.value.trim()) || (last && ins.includes(last) ? last : null) || ins[0];
+          if (!t) return; t.value = b.dataset.w; t.dispatchEvent(new Event('input', { bubbles: true })); last = ins[ins.indexOf(t) + 1] || t;
+        });
+      }
       el.querySelectorAll('.hxi').forEach(row => {
-        const i = +row.dataset.i, it = e.items[i]; if (it.ex || ro) return;
+        const i = +row.dataset.i, it = e.items[i]; if (i < 0 || it.ex || ro) return;
         row.querySelectorAll('.hxp').forEach(sp => sp.querySelectorAll('button').forEach(bt => bt.onclick = () => {
           sp.querySelectorAll('button').forEach(x => x.classList.remove('on', 'ok', 'bad')); bt.classList.add('on'); row.classList.remove('emp');
           if (e.t === 'mc') set(e, i, +bt.dataset.j); else { const v = (val(e, i) || []).slice(); v[+sp.dataset.g] = +bt.dataset.j; set(e, i, v) }
         }));
         row.querySelectorAll('input.hxg').forEach(inp => inp.oninput = () => { inp.size = Math.max(6, inp.value.length + 1); inp.classList.remove('ok', 'bad'); const v = (val(e, i) || []).slice(); v[+inp.dataset.g] = inp.value; set(e, i, v) });
         const t = row.querySelector('input.hxt'); if (t) t.oninput = () => { t.classList.remove('ok', 'bad'); set(e, i, t.value) };
-        const s = row.querySelector('select.hxs'); if (s) s.onchange = () => { s.classList.remove('ok', 'bad'); set(e, i, s.value === '' ? null : +s.value) };
+        const s = row.querySelector('select.hxs'), mb = row.querySelector('.hxm');
+        const usedM = () => { if (!mb) return; const u = new Set(e.items.map((it2, k) => k !== i ? (it2.ex ? it2.a : val(e, k)) : null).filter(x => x != null)); mb.querySelectorAll('button').forEach(b => b.classList.toggle('used', u.has(+b.dataset.j))) };
+        if (s) s.onchange = () => { s.classList.remove('ok', 'bad'); set(e, i, s.value === '' ? null : +s.value); mb && mb.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.j === s.value)) };
+        if (mb) { mb.querySelectorAll('button').forEach(b => b.onclick = () => { mb.querySelectorAll('button').forEach(x => x.classList.remove('on', 'ok', 'bad')); b.classList.add('on'); s.value = b.dataset.j; s.classList.remove('ok', 'bad'); row.classList.remove('emp'); set(e, i, +b.dataset.j) }); row.addEventListener('pointerenter', usedM); usedM(); row._usedM = usedM }
         const w = row.querySelector('textarea.hxw'); if (w) { const wc = () => { const n = (w.value.trim().match(/\S+/g) || []).length; row.querySelector('[data-wc]').textContent = n + ' ' + T('words', 'soʻz') + (it.min ? ` / ${it.min}` : '') }; w.oninput = () => { wc(); set(e, i, w.value) }; wc() }
       });
     });
@@ -99,8 +138,14 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
 
     /* one item: marks it and returns {s, n, empty} */
     function itemCheck(e, i, show) {
-      const it = e.items[i], r = { s: 0, n: 0, empty: 0 }; if (it.ex) return r;
-      const el = host.querySelector(`.hxe[data-e="${CSS.escape(e.id)}"]`), row = el.querySelector(`.hxi[data-i="${i}"]`), v = val(e, i);
+      const r = { s: 0, n: 0, empty: 0 }, el = host.querySelector(`.hxe[data-e="${CSS.escape(e.id)}"]`);
+      if (e.t === 'seq') {
+        const box = el.querySelector('.hxsq'); box.classList.remove('emp'); box.querySelectorAll('.ok,.bad').forEach(x => x.classList.remove('ok', 'bad'));
+        e.items.forEach((it, k) => { if (it.ex) return; r.n++; const v = val(e, k); if (!v) { r.empty++; box.classList.add('emp'); return } if (v === it.a) r.s++; if (show) box.querySelector(`.sqo li[data-i="${k}"]`)?.classList.add(v === it.a ? 'ok' : 'bad') });
+        return r;
+      }
+      const it = e.items[i]; if (it.ex) return r;
+      const row = el.querySelector(`.hxi[data-i="${i}"]`), v = val(e, i);
       row.classList.remove('emp'); row.querySelectorAll('.ok,.bad').forEach(x => x.classList.remove('ok', 'bad'));
       if (e.t === 'write') { const wn = (String(v || '').trim().match(/\S+/g) || []).length; if (wn < (it.min || 5)) { r.empty++; row.classList.add('emp') } return r }
       if (e.t === 'pick') { it.a.forEach((a, k) => { r.n++; const c = (v || [])[k]; const sp = row.querySelector(`.hxp[data-g="${k}"]`); if (c == null) { r.empty++; row.classList.add('emp'); return } if (c === a) r.s++; if (show) sp.querySelector('.on')?.classList.add(c === a ? 'ok' : 'bad') }); return r }
@@ -110,12 +155,13 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
       if (v == null || v === '' || (Array.isArray(v) && !v.length)) { r.empty++; row.classList.add('emp'); return r }
       const ok = e.t === 'text' ? same(v, it.a) : v === it.a; if (ok) r.s++;
       if (show && inp) inp.classList.add(ok ? 'ok' : 'bad');
+      if (show && e.t === 'match') row.querySelector('.hxm .on')?.classList.add(ok ? 'ok' : 'bad');
       return r;
     }
     function check(show) {
       let s = 0, n = 0, empty = 0;
       host.querySelectorAll('.key').forEach(x => x.remove());
-      for (const e of page.ex) e.items.forEach((it, i) => { const r = itemCheck(e, i, show); s += r.s; n += r.n; empty += r.empty });
+      for (const e of page.ex) (e.t === 'seq' ? [-1] : e.items.map((_, i) => i)).forEach(i => { const r = itemCheck(e, i, show); s += r.s; n += r.n; empty += r.empty });
       return { s, n, empty, ok: !empty && n > 0 && s >= Math.ceil(n * PASS) };
     }
 
@@ -123,12 +169,12 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
     let goStep = null, steps = [];
     if (o.step && !ro) {
       const hx = host.firstElementChild; hx.classList.add('step'); document.body.classList.add('hxstep');
-      for (const e of page.ex) e.items.forEach((it, i) => { if (!it.ex) steps.push({ e, i }) });
+      for (const e of page.ex) { if (e.t === 'seq') { if (e.items.some(it => !it.ex)) steps.push({ e, i: -1 }); continue } e.items.forEach((it, i) => { if (!it.ex) steps.push({ e, i }) }) }
       const bar = document.createElement('div'); bar.className = 'hxbar'; document.body.appendChild(bar);
       let cur = 0, checked = false;
       const exN = page.ex.filter(e => e.items.some(it => !it.ex));
       const draw = () => {
-        const { e, i } = steps[cur], ei = exN.indexOf(e), its = e.items.filter(it => !it.ex), qi = e.items.slice(0, i + 1).filter(it => !it.ex).length;
+        const { e, i } = steps[cur], ei = exN.indexOf(e), its = e.t === 'seq' ? [1] : e.items.filter(it => !it.ex), qi = e.t === 'seq' ? 1 : e.items.slice(0, i + 1).filter(it => !it.ex).length;
         hx.querySelectorAll('.hxe').forEach(x => x.classList.toggle('cur', x.dataset.e === e.id));
         hx.querySelectorAll('.hxi').forEach(x => x.classList.toggle('cur', x.closest('.hxe').dataset.e === e.id && +x.dataset.i === i));
         const last = cur === steps.length - 1;
@@ -144,7 +190,8 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
           m.textContent = '✅ ' + T('Right!', 'Toʻgʻri!'); m.style.color = 'var(--a2)';
           setTimeout(() => { if (steps[cur] && steps[cur].e === e && steps[cur].i === i) last ? (o.onEnd && o.onEnd()) : goStep(cur + 1) }, 650);
         };
-        const f = hx.querySelector('.hxi.cur input,.hxi.cur select,.hxi.cur textarea'); if (f && !/select/i.test(f.tagName)) setTimeout(() => f.focus({ preventScroll: true }), 50);
+        hx.querySelector('.hxi.cur')?._usedM?.();
+        const f = !e.bank && hx.querySelector('.hxi.cur input,.hxi.cur textarea'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 50);
         hx.querySelector('.hxe.cur').scrollIntoView({ block: 'start' }); window.scrollBy(0, -84);
       };
       goStep = k => { if (k < 0 || k >= steps.length) return; cur = k; draw() };
@@ -152,7 +199,7 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
       let x0 = null; hx.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX }, { passive: true });
       hx.addEventListener('touchend', ev => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70 && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) goStep(cur + (dx < 0 ? 1 : -1)) }, { passive: true });
       // start at the first unanswered question
-      const first = steps.findIndex(({ e, i }) => { const v = val(e, i); return v == null || v === '' || (Array.isArray(v) && v.some(x => x == null || x === '')) || (Array.isArray(v) && !v.length) });
+      const first = steps.findIndex(({ e, i }) => { if (i < 0) return e.items.some((it, k) => !it.ex && !val(e, k)); const v = val(e, i); return v == null || v === '' || (Array.isArray(v) && v.some(x => x == null || x === '')) || (Array.isArray(v) && !v.length) });
       goStep(first < 0 ? 0 : first);
       window.__hxCleanup = () => { bar.remove(); document.body.classList.remove('hxstep'); window.__hxCleanup = null };
     }
