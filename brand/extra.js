@@ -178,7 +178,7 @@ html[data-pt=dark] .xtool{background:#13233a}
       ${f.better ? `<p>${I('sparkles')} <b>${T('A stronger way to say it', 'Kuchliroq variant')}:</b> <i>${esc(f.better)}</i></p>` : ''}
       ${f.transcript ? `<details><summary>${T('What we heard', 'Biz eshitgan matn')}</summary><p class="note">${esc(f.transcript)}</p></details>` : ''}
       <p class="note">${T('This is a rough estimate from a 15-second sample, not an official result.', 'Bu 15 soniyalik namunadan olingan taxminiy baho, rasmiy natija emas.')}</p>
-      <div class="row">${ME() ? `<button class="pri" data-go="learn">${I('mic')}${T('Practise Speaking with feedback', 'Feedback bilan Speaking mashqi')}</button>` : `<button class="pri" data-go="account">${I('log-in')}${T('Sign up free and practise', 'Bepul roʻyxatdan oʻting va mashq qiling')}</button>`}<button data-go="score">${I('trending-up')}${T('My score', 'Mening balim')}</button></div></div>`;
+      <div class="row">${ME() ? `<button class="pri" data-go="learn">${I('mic')}${T('Practise Speaking with feedback', 'Feedback bilan Speaking mashqi')}</button>` : `<button class="pri" data-go="account">${I('log-in')}${T('Sign up free and practise', 'Bepul roʻyxatdan oʻting va mashq qiling')}</button>`}<button data-go="score">${I('trending-up')}${T('My level', 'Darajam')}</button></div></div>`;
   }
 
   /* =====================================================================

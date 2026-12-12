@@ -4,7 +4,7 @@
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
 <script src="brand/counts.js?v=1"></script>
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=8"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=16"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=9"><script src="brand/icons.js?v=2"><\/script><script src="brand/prep.js?v=17"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -374,13 +374,13 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="articles/articles.js?v=7"></script>
 <script src="grammar/grammar.js?v=3"></script>
 <script src="hub/hub.js?v=14"></script>
-<script src="brand/extra.js?v=8"></script>
-<script src="brand/ux.js?v=6"></script>
+<script src="brand/extra.js?v=9"></script>
+<script src="brand/ux.js?v=7"></script>
 <script src="brand/admin.js?v=4"></script>
 <script src="brand/admin_more.js?v=2"></script>
 <script src="brand/news.js?v=5"></script>
 <script src="brand/qr.js?v=1"></script>
-<script src="brand/grow.js?v=1"></script>
+<script src="brand/grow.js?v=2"></script>
 <script src="brand/funnel.js?v=1"></script>
 <script src="brand/sync.js?v=1"></script>
 <script src="hw/hwex.js?v=4"></script>
@@ -1330,7 +1330,7 @@ async function planView(){const me=ME();
  if(h){const ph=store.get('fbphr',[]),seen=new Set(ph.map(x=>x.id));hubPhrases(h).forEach(x=>{if(!seen.has(x.id)){seen.add(x.id);ph.push(x)}});store.set('fbphr',ph.slice(0,60))}
  app.innerHTML=`<div style="max-width:820px;margin:0 auto">${head}${today}${PB.html}
  ${h?`<div class="card pcard"><div class="row"><h2 style="margin:0">📈 ${T('Speaking progress','Speaking progress')}</h2><span class="sp" style="flex:1"></span><span class="note">${T('My target','Maqsadim')}:</span><div class="tsw">${['B1','B2','C1'].map(t=>`<button data-tg="${t}" class="${h.target===t?'on':''}">${t}</button>`).join('')}</div></div><div id="pch">${chartSVG(h,h.target)}</div></div>`:''}
- <div class="row" style="margin-top:4px"><button data-go="mistakes">📒 ${T('Mistake book','Xato daftari')}</button><button data-go="words">🃏 ${T('My words','Lugʻatim')}</button><button data-go="score">🎯 ${T('My score','Mening balim')}</button></div></div>`;PB.bind();
+ <div class="row" style="margin-top:4px"><button data-go="mistakes">📒 ${T('Review: mistakes','Takrorlash: xatolar')}</button><button data-go="words">🃏 ${T('Review: words','Takrorlash: soʻzlar')}</button><button data-go="score">🎯 ${T('My level','Darajam')}</button></div></div>`;PB.bind();
  app.querySelectorAll('[data-tg]').forEach(b=>b.onclick=async()=>{h.target=b.dataset.tg;app.querySelectorAll('[data-tg]').forEach(x=>x.classList.toggle('on',x===b));$('#pch').innerHTML=chartSVG(h,h.target);try{await rpc('student_set',{p_sid:me.sid,p_pin:me.pin,p_target:h.target,p_remind:null})}catch(e){}})}
 async function cardsView(){let prem=false;try{prem=!!(window.pmState&&await pmState())}catch(e){}let D;try{D=await srsDeck(prem)}catch(e){return go('words')}if(curView!=='cards')return;const S=store.get('srs',{}),day=tzDay();if(!S._m||S._m.d!==day)S._m={d:day,n:0};
  const Q=srsToday(D),I=[1,2,4,8,16,30],again=new Set();let i=0,known=0;const save=()=>store.set('srs',S);
