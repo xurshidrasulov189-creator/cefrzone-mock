@@ -12,8 +12,13 @@
   }
   function source() {
     let s = null; try { s = localStorage.getItem('mls_src') } catch (e) { }
-    const q = new URLSearchParams(location.search), u = (q.get('utm_source') || q.get('src') || q.get('ref') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    const q = new URLSearchParams(location.search), clean = x => String(x || '').toLowerCase().replace(/^src_/, '').replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    /* Telegram Mini App: t.me/<bot>?startapp=kanal arrives as tgWebAppStartParam in the hash (kept in sessionStorage mls_tgh) */
+    let th = location.hash + '&' + location.search; try { th += '&' + (sessionStorage.getItem('mls_tgh') || '') } catch (e) { }
+    const tg = /tgWebApp/.test(th), sp = (th.match(/tgWebAppStartParam=([^&#]+)/) || [])[1];
+    const u = clean(q.get('utm_source') || q.get('src') || q.get('ref') || (sp ? decodeURIComponent(sp) : ''));
     if (u) s = u;
+    else if (tg && (!s || s === 'direct')) s = 'tgapp';
     else if (!s) {
       const r = (document.referrer || '').toLowerCase();
       s = !r || r.includes(location.host) ? 'direct' : /instagram|ig\.me/.test(r) ? 'instagram' : /t\.me|telegram/.test(r) ? 'telegram' : /google\./.test(r) ? 'google' : /yandex/.test(r) ? 'yandex' : /facebook|fb\./.test(r) ? 'facebook' : /youtube/.test(r) ? 'youtube' : 'other';
@@ -37,7 +42,7 @@
   }
   window.addEventListener('load', () => {
     SRC = source();
-    setTimeout(() => track(true), 2500);
+    setTimeout(() => track(true), 700);
     setInterval(() => { if (document.visibilityState === 'visible') track(false) }, 15e3);
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') track(false) });
@@ -82,9 +87,9 @@
   const ago = s => { if (!s) return '—'; const m = Math.round((Date.now() - new Date(s)) / 60e3); return m < 1 ? T('now', 'hozir') : m < 60 ? m + ' ' + T('min ago', 'daq oldin') : m < 1440 ? Math.round(m / 60) + ' ' + T('h ago', 'soat oldin') : Math.round(m / 1440) + ' ' + T('d ago', 'kun oldin') };
   const delta = (a, b) => { if (!b) return ''; const p = Math.round((a - b) / b * 100); return p ? `<span class="dl ${p > 0 ? 'up' : 'dn'}">${p > 0 ? '+' : ''}${p}%</span>` : '' };
   const tg = ph => ph ? `<a href="https://t.me/+${esc(ph)}" target="_blank" rel="noopener">+${esc(ph)}</a>` : '';
-  const PAGES = { home: 'Bosh sahifa', reading: 'Reading', rtest: 'Reading test', rpart: 'Reading part', listening: 'Listening', ltest: 'Listening test', lpart: 'Listening part', writing: 'Writing', wtest: 'Writing test', wtask: 'Writing task', learn: 'Speaking', topic: 'Speaking mavzu', vocab: 'Iboralar', articles: 'Maqolalar', article: 'Maqola', podcasts: 'Podkastlar', pod: 'Podkast', grammar: 'Grammatika', gram: 'Grammatika dars', premium: 'Premium', rprem: 'Premium olish', account: 'Profil', plan: 'Mening rejam', leaders: 'Reyting', tests: 'Barcha boʻlimlar', demo: 'Demo', calc: 'Kalkulyator', shadow: 'Shadowing', predict: 'Prognoz', tutor: 'AI tutor', today: 'Bugungi 20 daqiqa', map: 'Daraja xaritasi', mistakes: 'Xato daftari', level: 'Daraja testi', welcome: 'Tanishuv', pmock: 'Premium mock', goal: 'Reja anketasi', month: 'Oylik reja' };
+  const PAGES = { home: 'Bosh sahifa', reading: 'Reading', rtest: 'Reading test', rpart: 'Reading part', listening: 'Listening', ltest: 'Listening test', lpart: 'Listening part', writing: 'Writing', wtest: 'Writing test', wtask: 'Writing task', learn: 'Speaking', topic: 'Speaking mavzu', vocab: 'Iboralar', articles: 'Maqolalar', article: 'Maqola', podcasts: 'Podkastlar', pod: 'Podkast', grammar: 'Grammatika', gram: 'Grammatika dars', premium: 'Premium', rprem: 'Premium olish', account: 'Profil', plan: 'Mening rejam', leaders: 'Reyting', tests: 'Barcha boʻlimlar', demo: 'Demo', calc: 'Kalkulyator', shadow: 'Shadowing', predict: 'Prognoz', tutor: 'AI tutor', today: 'Bugungi 20 daqiqa', map: 'Daraja xaritasi', mistakes: 'Xato daftari', level: 'Daraja testi', welcome: 'Tanishuv', pmock: 'Premium mock', goal: 'Reja anketasi', month: 'Oylik reja', f_signup_lvl: 'Roʻyxatdan oʻtib → daraja testi', f_lvl_welcome: 'Daraja testi taklifi koʻrildi', f_share_img: 'Natija rasmi olindi', f_share_ok: 'Natija ulashildi', f_share_tg: 'Natija Telegramda ulashildi', f_pm_r: 'Premium taklifi: Reading', f_pm_l: 'Premium taklifi: Listening', f_pm_w: 'Premium taklifi: Writing', f_pm_s: 'Premium taklifi: Speaking', f_pm_r_go: 'Premium taklifi bosildi: Reading', f_pm_l_go: 'Premium taklifi bosildi: Listening', f_pm_w_go: 'Premium taklifi bosildi: Writing', f_pm_s_go: 'Premium taklifi bosildi: Speaking' };
   const SEC = () => [['reading', 'Reading'], ['listening', 'Listening'], ['writing', 'Writing'], ['speaking', T('Speaking practice', 'Speaking mashq')], ['mock', 'Speaking mock'], ['cards', T('Word cards', 'Soʻz kartalari')], ['tutor', 'AI tutor']];
-  const SRCN = () => ({ direct: T('Direct / link', 'Toʻgʻridan-toʻgʻri'), instagram: 'Instagram', telegram: 'Telegram', google: 'Google', yandex: 'Yandex', facebook: 'Facebook', youtube: 'YouTube', other: T('Other sites', 'Boshqa saytlar') });
+  const SRCN = () => ({ direct: T('Direct / link', 'Toʻgʻridan-toʻgʻri'), instagram: 'Instagram', telegram: 'Telegram', google: 'Google', yandex: 'Yandex', facebook: 'Facebook', youtube: 'YouTube', other: T('Other sites', 'Boshqa saytlar'), ...(window.SRC_TAGS ? SRC_TAGS() : {}) });
 
   function hbars(rows, color) {
     const max = Math.max(1, ...rows.map(r => r[1]));
@@ -143,6 +148,7 @@
       app.innerHTML = `<div class="card" style="max-width:720px;margin:0 auto"><h3>📊 ${T('Statistics', 'Statistika')}</h3><p class="note">${/could not find|schema|does not exist/i.test(e.message) ? T('Run admin_dashboard.sql in Supabase (SQL Editor → New query → paste → Run), then open this page again.', 'Supabase’da admin_dashboard.sql ni ishga tushiring (SQL Editor → New query → paste → Run), keyin bu sahifani qayta oching.') : esc(e.message)}</p></div>`;
       return;
     }
+    try { const F2 = await rpc('admin_funnel', { pw: tpw(), p_days: days }); if (F2 && F2.signed != null) S.funnel = F2 } catch (e) { }
     if (window.__curView && window.__curView() !== 'stats') return;
     const P = { 1: T('today', 'bugun'), 7: T('7 days', '7 kun'), 30: T('30 days', '30 kun'), 90: T('90 days', '90 kun') }[days];
     const F = S.funnel || {}, fr = [[T('Visited the site', 'Saytga kirdi'), F.visitors], [T('Signed up', 'Roʻyxatdan oʻtdi'), F.signed], [T('Did a test or exercise', 'Test yoki mashq ishladi'), F.tried], [T('Paid for Premium', 'Premium toʻladi'), F.paid]];
@@ -169,7 +175,7 @@
 
      <div class="g2" style="margin-top:12px">
       <div class="card"><h3 style="margin-top:0">${T('What students use', 'Nimadan foydalanishyapti')} · ${P}</h3>${hbars(SEC().map(([k, l]) => [l, (S.sections || {})[k] || 0]))}<p class="note2" style="margin:10px 0 0">${T('Number of tests, checks and exercises.', 'Ishlangan test, tekshiruv va mashqlar soni.')}</p></div>
-      <div class="card"><h3 style="margin-top:0">${T('From visit to payment', 'Tashrifdan toʻlovgacha')} · ${P}</h3>${hbars(fpct, 'var(--s2)')}<p class="note2" style="margin:10px 0 0">${T('% = share of the step above.', '% = oldingi bosqichdan qancha qismi oʻtgani.')}</p></div>
+      <div class="card"><h3 style="margin-top:0">${T('From visit to payment', 'Tashrifdan toʻlovgacha')} · ${P}</h3>${hbars(fpct, 'var(--s2)')}<p class="note2" style="margin:10px 0 0">${T('% = share of the step above.', '% = oldingi bosqichdan qancha qismi oʻtgani.')}${F.devices != null ? ' ' + T('Visitors = devices seen + students who signed up before visits were counted.', 'Tashrif = koʻrilgan qurilmalar + tashriflar sanalishidan oldin roʻyxatdan oʻtganlar.') : ''}</p>${(F.by_src || []).length ? `<table style="margin-top:12px"><tr><th>${T('New students came from', 'Yangi oʻquvchilar qayerdan')}</th><th>${T('signed up', 'roʻyxat')}</th><th>${T('did a test', 'test ishladi')}</th><th>${T('paid', 'toʻladi')}</th></tr>${F.by_src.map(x => `<tr><td>${esc(SRCN()[x.s] || x.s)}</td><td>${fmt(x.n)}</td><td>${fmt(x.t)}</td><td><b>${fmt(x.p)}</b></td></tr>`).join('')}</table>` : ''}${F.nudged ? `<p class="note2" style="margin:8px 0 0">🔔 ${T(`First-test reminder sent: ${F.nudged}, then did a test: ${F.nudged_ok}`, `Birinchi test eslatmasi yuborildi: ${F.nudged}, keyin test ishladi: ${F.nudged_ok}`)}</p>` : ''}</div>
       <div class="card"><h3 style="margin-top:0">${T('Most opened pages', 'Eng koʻp ochilgan sahifalar')}</h3>${(S.pages || []).length ? hbars(S.pages.slice(0, 10).map(p => [PAGES[p.v] || p.v, p.n])) : `<p class="note2">${T('No data yet.', 'Hali maʼlumot yoʻq.')}</p>`}<p class="note2" style="margin:10px 0 0">${T('Devices that opened the page.', 'Sahifani ochgan qurilmalar soni.')}</p></div>${window.newsFeat ? (() => { const P = {}; (S.pages || []).forEach(p => P[p.v] = p.n); const low = newsFeat().map(f => [T(f[3], f[4]), P[f[0]] || 0]).sort((a, b) => a[1] - b[1]).slice(0, 8); return `<div class="card"><h3 style="margin-top:0">${T('Least used features', 'Eng kam ishlatilayotgan imkoniyatlar')}</h3>${low.map(([n, c]) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)"><span>${esc(n)}</span><b>${c ? fmt(c) : T('almost none', 'deyarli yoʻq')}</b></div>`).join('')}<p class="note2" style="margin:10px 0 0">${T('Students get a daily tip and a "Try these" row for features they have not opened.', 'Oʻquvchilar ochmagan boʻlimlari uchun har kuni maslahat va «Buni sinab koʻring» qatorini koʻradi.')}</p></div>` })() : ''}
       <div class="card"><h3 style="margin-top:0">${T('Where visitors come from', 'Qayerdan kelishyapti')}</h3>${(S.sources || []).length ? hbars(S.sources.map(s => [SRCN()[s.s] || s.s, s.n])) : `<p class="note2">${T('No data yet.', 'Hali maʼlumot yoʻq.')}</p>`}<p class="note2" style="margin:10px 0 0">${T('Tip: add ?src=insta1 to a post link to see which post brings students.', 'Maslahat: post havolasiga ?src=insta1 qoʻshsangiz, qaysi post oʻquvchi olib kelganini koʻrasiz.')}</p></div>
      </div>
