@@ -203,7 +203,7 @@
     return { ready: drawPage(cv, url, mark), zoom: z => { pg.style.width = (z * 100) + '%' } };
   }
   /* ---------- interactive exercises (hw/hwex.js); falls back to the page image when a page has none or the key SQL is not run ---------- */
-  async function exIndex() { if (!HW.exi) HW.exi = await fetch('hw/ex/index.json?v=' + Date.now().toString(36).slice(0, -4)).then(r => r.ok ? r.json() : []).catch(() => []); return HW.exi }
+  async function exIndex() { if (!HW.exi) HW.exi = await fetch('hw/ex/index.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []); return HW.exi }
   async function exKey(admin) {
     if (HW.exk) return HW.exk;
     const me = ME();
