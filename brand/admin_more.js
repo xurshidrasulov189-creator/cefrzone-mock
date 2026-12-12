@@ -26,7 +26,7 @@
   const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
   const none = () => `<p class="note2">${T('No data yet.', 'Hali maʼlumot yoʻq.')}</p>`;
   const KN = () => ({ reading: 'Reading', listening: 'Listening', writing: 'Writing', speaking: T('Speaking practice', 'Speaking mashq'), mock: 'Speaking mock', tutor: 'AI tutor', cards: T('Word cards', 'Soʻz kartalari'), article: T('Articles', 'Maqolalar'), podcast: T('Podcasts', 'Podkastlar'), grammar: T('Grammar', 'Grammatika'), mbook: T('Mistake book', 'Xato daftari'), words: T('Words', 'Soʻzlar'), hwitem: T('Homework', 'Uy vazifa'), pay: T('Payment', 'Toʻlov'), topic: 'Speaking', quiz: 'Speaking quiz', mfix: T('Mistake fix', 'Xato tuzatish'), srs: T('Word cards', 'Soʻz kartalari') });
-  const SRCN = () => ({ direct: T('Direct / link', 'Toʻgʻridan-toʻgʻri'), instagram: 'Instagram', telegram: 'Telegram', google: 'Google', yandex: 'Yandex', facebook: 'Facebook', youtube: 'YouTube', other: T('Other sites', 'Boshqa saytlar') });
+  const SRCN = () => ({ direct: T('Direct / link', 'Toʻgʻridan-toʻgʻri'), instagram: 'Instagram', telegram: 'Telegram', google: 'Google', yandex: 'Yandex', facebook: 'Facebook', youtube: 'YouTube', other: T('Other sites', 'Boshqa saytlar'), ...(window.SRC_TAGS ? SRC_TAGS() : {}) });
   const hb = (rows, color) => { const max = Math.max(1, ...rows.map(r => r[1])); return `<div class="hb">${rows.map(([l, n, sub]) => `<span>${esc(l)}</span><div><div class="b" style="width:${Math.max(1, n / max * 100)}%;${color ? 'background:' + color : ''}"></div></div><span class="n">${fmt(n)}${sub ? ` <span class="note2" style="font-weight:400">${sub}</span>` : ''}</span>`).join('')}</div>` };
 
   /* ---- small line chart for weekly results (0–100%) ---- */

@@ -12,7 +12,7 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const hash = String((e.notification.data && e.notification.data.url) || '#home');
-  const target = new URL('./' + (hash.startsWith('#') ? hash : '#' + hash), self.registration.scope).href;
+  const target = new URL('./?src=push' + (hash.startsWith('#') ? hash : '#' + hash), self.registration.scope).href;
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => {
     for (const c of L) if (c.url.startsWith(self.registration.scope)) { c.postMessage({ go: hash }); return c.focus() }
     return self.clients.openWindow(target);

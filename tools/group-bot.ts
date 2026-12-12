@@ -92,7 +92,7 @@ function taskList(d) {
   if (d?.dc) L.push(`🎧 <b>Diktant</b> — eshitib yozish (80%+)`);
   return L;
 }
-const btn = (site) => ({ reply_markup: { inline_keyboard: [[{ text: "📲 Platformada ochish", url: site + "#hw" }]] } });
+const btn = (site) => ({ reply_markup: { inline_keyboard: [[{ text: "📲 Platformada ochish", url: site + (String(site).includes("?") ? "&" : "?") + "src=guruh#hw" }]] } });
 
 async function sendJob(j) {
   await siteData(j.site);
