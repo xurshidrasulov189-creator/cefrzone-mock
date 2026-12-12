@@ -66,6 +66,8 @@
 .gb2 .steps{counter-reset:s;display:grid;gap:10px;margin:0;padding:0;list-style:none}.gb2 .steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}.gb2 .steps li:before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:#3ddc97;color:#0f2a4a;font-weight:800;display:grid;place-items:center}
 .gb2 .price{font-size:30px;font-weight:800;color:var(--ink)}.gb2 form{display:grid;gap:8px}
 .ginst{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.ginst .t{flex:1;min-width:220px}
+#gwIh{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,35,.55)}#gwIh .bx{background:var(--card,#fff);color:var(--ink);width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){#gwIh{align-items:center}#gwIh .bx{border-radius:18px}}#gwIh h3{margin:0 0 4px}#gwIh ol{margin:12px 0;padding-left:22px;display:grid;gap:8px;line-height:1.5}#gwIh .ib{display:inline-block;padding:0 6px;border-radius:6px;background:var(--soft,#eef2f7);font-weight:700}#gwIh .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#gwIh .row button{flex:1}
 .ad .gsec td,.ad .gsec th{font-variant-numeric:tabular-nums}.ad .gsec td:not(:first-child),.ad .gsec th:not(:first-child){text-align:right}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -195,9 +197,62 @@
      8. PWA install + web push
      ===================================================================== */
   let deferred = null;
-  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; const b = q$('#gwInst'); if (b) b.hidden = false });
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e });
+  window.addEventListener('appinstalled', () => { deferred = null; q$('#gwApp')?.remove() });
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const iOS = () => /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  /* Install: Chrome/Edge give a one-tap prompt (beforeinstallprompt). Every other browser (Safari, Samsung Internet,
+     Yandex, Opera, Telegram/Instagram in-app browsers, or Chrome before it decides to offer the prompt) gets step-by-step help. */
+  const UA = () => navigator.userAgent || '';
+  const inApp = () => /Instagram|FBAN|FBAV|FB_IAB|Telegram|TgWebView|Line\/|Snapchat|TikTok|musical_ly|; wv\)/i.test(UA());
+  const mobile = () => /Android|iPhone|iPad|iPod/i.test(UA()) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.gwCanInstall = () => !inMini() && !standalone();
+  function instHelp() {
+    const u = UA(), url = location.origin + location.pathname;
+    const k = (t, i) => `<span class="ib">${t}</span>`;
+    let h, steps;
+    if (inApp()) {
+      h = T('Open the site in your browser', 'Saytni brauzerda oching');
+      steps = [T('This page is open inside another app, which cannot install apps.', 'Sahifa boshqa ilova ichida ochilgan, u yerdan oʻrnatib boʻlmaydi.'),
+        T(`Tap ${k('⋯')} or ${k('⋮')} at the top and choose ${k('Open in browser')}.`, `Tepadagi ${k('⋯')} yoki ${k('⋮')} ni bosing va ${k('Brauzerda ochish')} (Open in browser) ni tanlang.`),
+        iOS() ? T('In Safari press Install again.', 'Safari’da yana «Oʻrnatish» ni bosing.') : T('In Chrome press Install again.', 'Chrome’da yana «Oʻrnatish» ni bosing.')];
+    } else if (iOS()) {
+      const saf = !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(u);
+      h = T('Add CEFRprep to the Home Screen', 'CEFRprep’ni bosh ekranga qoʻshing');
+      steps = [saf ? T(`Tap the Share button ${k('⬆️')} at the bottom of Safari.`, `Safari pastidagi Ulashish ${k('⬆️')} tugmasini bosing.`) : T(`Tap the Share button ${k('⬆️')} (in the address bar or the ${k('⋯')} menu).`, `Ulashish ${k('⬆️')} tugmasini bosing (manzil qatorida yoki ${k('⋯')} menyusida).`),
+        T(`Scroll down and tap ${k('Add to Home Screen')}.`, `Pastga suring va ${k('Add to Home Screen')} (Bosh ekranga qoʻshish) ni bosing.`),
+        T(`Tap ${k('Add')}. Open CEFRprep from the new icon.`, `${k('Add')} (Qoʻshish) ni bosing. Endi CEFRprep’ni yangi ikonkadan oching.`)];
+      if (!saf) steps.unshift(T('If you do not see it, open this page in Safari.', 'Agar topilmasa, sahifani Safari’da oching.'));
+    } else if (/SamsungBrowser/i.test(u)) {
+      h = T('Install in Samsung Internet', 'Samsung Internet’da oʻrnatish');
+      steps = [T(`Tap ${k('≡')} at the bottom right.`, `Pastki oʻngdagi ${k('≡')} ni bosing.`), T(`Tap ${k('+ Add page to')} → ${k('Home screen')}.`, `${k('+ Sahifani qoʻshish')} → ${k('Bosh ekran')} ni tanlang.`), T(`Tap ${k('Add')}.`, `${k('Qoʻshish')} ni bosing.`)];
+    } else if (/YaBrowser|YaSearch/i.test(u)) {
+      h = T('Install in Yandex Browser', 'Yandex Brauzerda oʻrnatish');
+      steps = [T(`Tap ${k('⋮')} (menu).`, `${k('⋮')} (menyu) ni bosing.`), T(`Choose ${k('Add to Home screen')}.`, `${k('Bosh ekranga qoʻshish')} (Add to Home screen) ni tanlang.`), T(`Or open the site in Chrome for one-tap install.`, `Yoki saytni Chrome’da oching: u yerda bir tugma bilan oʻrnatiladi.`)];
+    } else if (/Firefox|FxAndroid/i.test(u)) {
+      h = T('Install in Firefox', 'Firefox’da oʻrnatish');
+      steps = [T(`Tap ${k('⋮')} (menu).`, `${k('⋮')} (menyu) ni bosing.`), T(`Choose ${k('Install')} or ${k('Add to Home screen')}.`, `${k('Install')} yoki ${k('Add to Home screen')} ni tanlang.`)];
+    } else if (mobile()) {
+      h = T('Install from the browser menu', 'Brauzer menyusidan oʻrnating');
+      steps = [T(`Tap ${k('⋮')} at the top right of Chrome.`, `Chrome’ning yuqori oʻng burchagidagi ${k('⋮')} ni bosing.`), T(`Choose ${k('Install app')} or ${k('Add to Home screen')}.`, `${k('Ilovani oʻrnatish')} (Install app) yoki ${k('Bosh ekranga qoʻshish')} ni tanlang.`), T(`Tap ${k('Install')}. The CEFRprep icon appears on your home screen.`, `${k('Oʻrnatish')} ni bosing. Bosh ekranda CEFRprep ikonkasi paydo boʻladi.`)];
+    } else {
+      h = T('Install on the computer', 'Kompyuterga oʻrnatish');
+      steps = [T(`In Chrome or Edge click the install icon ${k('⊕')} at the right end of the address bar.`, `Chrome yoki Edge’da manzil qatorining oʻng chetidagi ${k('⊕')} belgisini bosing.`), T(`Or open the menu ${k('⋮')} → ${k('Cast, save and share')} → ${k('Install page as app')}.`, `Yoki ${k('⋮')} menyu → ${k('Saqlash va ulashish')} → ${k('Ilova sifatida oʻrnatish')}.`)];
+    }
+    const d = document.createElement('div'); d.id = 'gwIh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = `<div class="bx"><h3>${I('smartphone')} ${h}</h3><p class="note" style="margin:0">${T('The app opens full screen from an icon, with no app store.', 'Ilova ikonkadan toʻliq ekranda ochiladi, Play Market kerak emas.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inApp() ? `<button class="pri" id="gwIhCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : ''}<button id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
+    q$('#gwIh')?.remove(); document.body.appendChild(d);
+    d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
+    const cp = q$('#gwIhCp'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = '✅ ' + T('Copied', 'Nusxalandi') } catch (e) { prompt(T('Copy the link:', 'Havolani nusxalang:'), url) } };
+  }
+  window.gwInstall = async () => {
+    if (deferred) {
+      const ev = deferred; deferred = null;
+      try { await ev.prompt(); const c = await ev.userChoice.catch(() => null); if (c && c.outcome === 'accepted') { q$('#gwApp')?.remove(); alertBox('✅ ' + T('Installed. Open CEFRprep from your home screen.', 'Oʻrnatildi. CEFRprep’ni bosh ekrandan oching.')) } return } catch (e) { }
+    }
+    instHelp();
+  };
+  document.addEventListener('click', e => { if (e.target.closest('#shInst')) { e.preventDefault(); q$('#psheet .shb')?.click(); window.gwInstall() } });
   const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let swReg = null;
   if ('serviceWorker' in navigator && !inMini() && location.protocol === 'https:') {
@@ -232,10 +287,10 @@
     if (G('appHide', 0) > Date.now()) return '';
     const ios = iOS();
     return `<div class="card ginst" id="gwApp" style="margin-top:14px"><span class="pdi" style="--c:#2f6fd6">${I('smartphone')}</span><div class="t"><b>${inst ? T('Install CEFRprep as an app', 'CEFRprep’ni ilova qilib oʻrnating') : T('Turn on practice reminders', 'Mashq eslatmalarini yoqing')}</b><p class="note" style="margin:2px 0 0">${inst ? (ios ? T('In Safari tap Share ⬆️ → "Add to Home Screen". Then open it from the icon: it works like an app and can send reminders.', 'Safari’da Ulashish ⬆️ → «Add to Home Screen» (Bosh ekranga qoʻshish) ni bosing. Keyin ikonkadan oching: ilova kabi ishlaydi va eslatma yubora oladi.') : T('One tap: an icon on your home screen, full screen, no app store.', 'Bir tugma: bosh ekraningizda ikonka, toʻliq ekran, Play Market kerak emas.')) : T('A short notification when your streak is at risk or your exam is near.', 'Seriyangiz yoʻqolay deganda yoki imtihon yaqinlashganda qisqa bildirishnoma.')}</p></div>
-      <div class="row" style="gap:8px">${inst && !ios ? `<button class="pri" id="gwInst" ${deferred ? '' : 'hidden'}>${I('download')}${T('Install', 'Oʻrnatish')}</button>` : ''}${push && !(ios && inst) ? `<button id="gwPush">${I('bell')}${T('Reminders', 'Eslatmalar')}</button>` : ''}<button id="gwAppX" title="${T('Hide', 'Yashirish')}" aria-label="${T('Hide', 'Yashirish')}">✕</button></div></div>`;
+      <div class="row" style="gap:8px">${inst ? `<button class="pri" id="gwInst">${I('download')}${T('Install', 'Oʻrnatish')}</button>` : ''}${push && !(ios && inst) ? `<button id="gwPush">${I('bell')}${T('Reminders', 'Eslatmalar')}</button>` : ''}<button id="gwAppX" title="${T('Hide', 'Yashirish')}" aria-label="${T('Hide', 'Yashirish')}">✕</button></div></div>`;
   }
   function bindApp() {
-    const i = q$('#gwInst'); if (i) i.onclick = async () => { if (!deferred) return; deferred.prompt(); const c = await deferred.userChoice.catch(() => null); deferred = null; i.hidden = true; if (c && c.outcome === 'accepted') alertBox('✅ ' + T('Installed. Open CEFRprep from your home screen.', 'Oʻrnatildi. CEFRprep’ni bosh ekrandan oching.')) };
+    const i = q$('#gwInst'); if (i) i.onclick = () => window.gwInstall();
     const p = q$('#gwPush'); if (p) p.onclick = () => pushOn(p);
     const x = q$('#gwAppX'); if (x) x.onclick = () => { S('appHide', Date.now() + 14 * 864e5); q$('#gwApp')?.remove() };
   }
