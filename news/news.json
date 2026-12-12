@@ -9,15 +9,15 @@
    "go": "home",
    "uz": {
     "t": "Bosh sahifa tezroq ochiladi",
-    "x": "Bosh sahifa endi 250 KB kamroq yuklab oladi, shuning uchun sekin internetda ham tezroq ochiladi. Premium muddati tugayotgan boʻlsa, eslatma endi sahifaning yuqorirogʻida chiqadi."
+    "x": "Bosh sahifa endi 250 KB kamroq yuklab oladi, shuning uchun sekin internetda ham tezroq ochiladi. Premium muddati tugayotgan boʻlsa, eslatma endi sahifaning yuqorirogʻida chiqadi. Premium testlar roʻyxatda endi xira emas, nomlari aniq oʻqiladi."
    },
    "en": {
     "t": "The home page opens faster",
-    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page."
+    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page. Premium tests in the lists are no longer greyed out, so their names are easy to read."
    },
    "ru": {
     "t": "The home page opens faster",
-    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page."
+    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page. Premium tests in the lists are no longer greyed out, so their names are easy to read."
    }
   },
   {
