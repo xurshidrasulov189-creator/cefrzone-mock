@@ -344,3 +344,4 @@ html .nav button{white-space:nowrap}
 /* 2026-12-12 merge: 4-item phone tab bar; Speaking mock card on top of Speaking */
 html body.tabon .tabbar.ptab{grid-template-columns:repeat(var(--tabn,4),1fr)}
 html .spmock .xb{font-size:12px}
+html[data-pt=dark] .rpc .n{color:color-mix(in srgb,var(--c) 45%,#ffffff)} /* part labels: navy/blue part colours are unreadable on dark cards */
