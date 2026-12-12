@@ -171,6 +171,8 @@ html .hero p,html .fci .f2 i{color:#cfe0f2}html .hero .uz{color:#a9bcd1}html .he
 .ptoast.out{opacity:0;transform:translate(-50%,-10px);transition:.5s}
 .ptoast .pti{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--mint-s);color:var(--mint-d);flex:none}.ptoast .pti svg{width:24px;height:24px}
 .ptoast b{display:block;font-size:16px}.ptoast small{color:var(--mut);font-size:13.5px}
+@media(max-width:860px){.ptoast{top:auto;bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));padding:8px 14px 8px 8px;gap:10px;border-radius:14px;max-width:calc(100vw - 32px)}.ptoast .pti{width:32px;height:32px;border-radius:10px}.ptoast .pti svg{width:18px;height:18px}.ptoast b{font-size:14px}.ptoast small{font-size:12px}}
+.ptoast{cursor:pointer}
 @keyframes ptin{from{opacity:0;transform:translate(-50%,-20px) scale(.9)}}
 .pconf{position:fixed;inset:0;pointer-events:none;z-index:59;overflow:hidden}
 .pconf i{position:absolute;top:-20px;border-radius:2px;animation:pconf 2.4s cubic-bezier(.3,.6,.5,1) forwards}
@@ -335,3 +337,7 @@ html section.ph .art.hart{aspect-ratio:auto;display:flex;align-items:center;just
 @media(prefers-reduced-motion:reduce){.hphone,.hmap .hmc i b{animation:none}}
 @media(max-width:860px){html section.ph .art.hart{display:none}}
 html .nav button{white-space:nowrap}
+
+/* speaking topic tabs: one row on phones, scroll sideways */
+@media(max-width:600px){html body .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}html body .tabs::-webkit-scrollbar{display:none}html body .tabs button{flex:none;padding:10px 12px;min-height:44px}}
+.smshd{margin-top:10px;min-height:40px}

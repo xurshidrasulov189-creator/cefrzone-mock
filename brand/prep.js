@@ -62,7 +62,9 @@
     const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
     const msg = r >= .8 ? T('Excellent result!', 'Ajoyib natija!') : r >= .5 ? T('Well done!', 'Barakalla!') : T('Test finished. Check your mistakes below.', 'Test tugadi. Xatolaringizni koʻrib chiqing.');
     t.innerHTML = `<span class="pti">${I(r >= .5 ? 'party-popper' : 'target')}</span><span><b>${msg}</b><small>${esc(label || '')}</small></span>`;
-    document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 3600); setTimeout(() => t.remove(), 4200);
+    document.querySelectorAll('.ptoast').forEach(x => x.remove());
+    t.onclick = () => t.remove();
+    document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2200); setTimeout(() => t.remove(), 2700);
     if (calm || r < .5) return;
     const box = document.createElement('div'); box.className = 'pconf'; box.setAttribute('aria-hidden', 'true');
     const C = ['#3ddc97', '#0f2a4a', '#2f6fd6', '#f5b700', '#14a39a', '#ff7a59'];
@@ -70,6 +72,8 @@
     document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
   }
   window.prepCelebrate = celebrate;
+  /* a toast never follows the student to another page or test */
+  document.addEventListener('DOMContentLoaded', function () { const og = window.go; if (typeof og !== 'function' || og.__pt) return; const w = function () { document.querySelectorAll('.ptoast,.pconf').forEach(x => x.remove()); return og.apply(this, arguments) }; w.__pt = 1; window.go = w });
 
   /* ---------- hero art ---------- */
   const ic = (n, x, y, s, c) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${(window.LIP || {})[n] || ''}</svg>`;

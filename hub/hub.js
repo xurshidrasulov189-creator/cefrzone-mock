@@ -133,12 +133,13 @@
         has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)],
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
-      me: [
-        ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('For centre groups · workbook, words, speaking', 'Markaz guruhlari · workbook, lugʻat, speaking')],
+      me: (L => { const inG = (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })();
+        const hw = ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), inG ? T('Your group\'s homework', 'Guruhingiz vazifalari') : T('Only for centre groups · with your teacher\'s code', 'Faqat markaz guruhlari · ustoz bergan kod bilan')];
+        return inG ? [hw, ...L] : [...L, hw] })([
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
         ['leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')],
         ['premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')],
-      ],
+      ]),
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],
         ex: ['puzzle', T('Exercises', 'Mashqlar'), T('Grammar and articles for everyday practice', 'Har kunlik mashq: grammatika va maqolalar')],

@@ -2,6 +2,82 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "speaking-topics-first",
+   "date": "2026-12-12",
+   "icon": "mic",
+   "color": "#9b4fc4",
+   "go": "learn",
+   "uz": {
+    "t": "Speaking mashqlari: mavzular darhol",
+    "x": "Speaking sahifasi endi toʻgʻridan-toʻgʻri mavzulardan boshlanadi. Namuna javob ostida «Shadowing bilan takrorlash» tugmasi bor, telefonda Part tablari bir qatorda turadi."
+   },
+   "en": {
+    "t": "Speaking practice: topics first",
+    "x": "The Speaking page now opens straight on the topics. Under each sample answer there is a “Practise it with shadowing” button, and the Part tabs stay in one row on phones."
+   },
+   "ru": {
+    "t": "Speaking practice: topics first",
+    "x": "The Speaking page now opens straight on the topics. Under each sample answer there is a “Practise it with shadowing” button, and the Part tabs stay in one row on phones."
+   }
+  },
+  {
+   "id": "starter-words",
+   "date": "2026-12-12",
+   "icon": "layers",
+   "color": "#0f8a5f",
+   "go": "words",
+   "uz": {
+    "t": "Lugʻatim: 20 ta boshlangʻich soʻz",
+    "x": "Lugʻatim boʻsh boʻlsa, bitta tugma bilan 20 ta foydali Speaking soʻzini qoʻshib, kartochkalarni shu kuniyoq boshlang."
+   },
+   "en": {
+    "t": "My words: 20 starter words",
+    "x": "If My words is empty, one tap adds 20 useful Speaking words so you can start the cards today."
+   },
+   "ru": {
+    "t": "My words: 20 starter words",
+    "x": "If My words is empty, one tap adds 20 useful Speaking words so you can start the cards today."
+   }
+  },
+  {
+   "id": "mistakes-clean",
+   "date": "2026-12-12",
+   "icon": "notebook-pen",
+   "color": "#e0702e",
+   "go": "mistakes",
+   "uz": {
+    "t": "Xato daftari tozaroq",
+    "x": "Boʻsh qoldirilgan savollar endi Xato daftariga tushmaydi: daftarda faqat haqiqiy xatolaringiz qoladi. Mening balim sahifasi esa kirmasdan ham shu qurilmadagi testlardan taxminiy balingizni koʻrsatadi."
+   },
+   "en": {
+    "t": "A cleaner mistake book",
+    "x": "Questions you leave empty no longer go into the mistake book, so it holds only real mistakes. My score now shows an estimate from the tests on this device even before you log in."
+   },
+   "ru": {
+    "t": "A cleaner mistake book",
+    "x": "Questions you leave empty no longer go into the mistake book, so it holds only real mistakes. My score now shows an estimate from the tests on this device even before you log in."
+   }
+  },
+  {
+   "id": "writing-jump",
+   "date": "2026-12-12",
+   "icon": "pen-line",
+   "color": "#e0702e",
+   "go": "writing",
+   "uz": {
+    "t": "Writing sahifasi qisqaroq",
+    "x": "Writing sahifasida tepada «Bitta topshiriq · Shablonlar · Toʻliq mocklar» tugmalari bor, mocklar roʻyxati esa qisqa koʻrinishda ochiladi."
+   },
+   "en": {
+    "t": "A shorter Writing page",
+    "x": "The Writing page has quick buttons at the top (One task · Templates · Full mocks), and the mock list opens in a short view."
+   },
+   "ru": {
+    "t": "A shorter Writing page",
+    "x": "The Writing page has quick buttons at the top (One task · Templates · Full mocks), and the mock list opens in a short view."
+   }
+  },
+  {
    "id": "install-app-btn",
    "date": "2026-12-12",
    "icon": "download",

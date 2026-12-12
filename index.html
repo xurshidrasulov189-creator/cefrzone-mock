@@ -4,7 +4,7 @@
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
 <script src="brand/counts.js?v=1"></script>
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=6"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=14"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=7"><script src="brand/icons.js?v=1"><\/script><script src="brand/prep.js?v=15"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -368,14 +368,14 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="words/tap.js?v=2"></script>
 <script src="words/uzen.js?v=1"></script>
 <script src="reading/reading.js?v=19"></script>
-<script src="premium/premium.js?v=16"></script>
-<script src="writing/writing.js?v=9"></script>
+<script src="premium/premium.js?v=17"></script>
+<script src="writing/writing.js?v=10"></script>
 <script src="listening/listening.js?v=11"></script>
 <script src="articles/articles.js?v=7"></script>
 <script src="grammar/grammar.js?v=3"></script>
-<script src="hub/hub.js?v=12"></script>
-<script src="brand/extra.js?v=6"></script>
-<script src="brand/ux.js?v=4"></script>
+<script src="hub/hub.js?v=13"></script>
+<script src="brand/extra.js?v=7"></script>
+<script src="brand/ux.js?v=5"></script>
 <script src="brand/admin.js?v=4"></script>
 <script src="brand/admin_more.js?v=2"></script>
 <script src="brand/news.js?v=4"></script>
@@ -518,7 +518,7 @@ function wmHTML(html){const lg='url("data:image/svg+xml,'+encodeURIComponent(`<s
  const css=`<style>@page{margin-bottom:18mm;@bottom-center{content:${lg} "  ${WM.name} · Telegram: ${WM.url}";font:600 9px Arial,sans-serif;color:#5b6b80}}.cpwm{position:fixed;inset:0;pointer-events:none;z-index:9;background:${wmTile(WM.c)} repeat;opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`;
  const el=`<div class="cpwm" aria-hidden="true"></div>`;
  html=html.replace('</head>',css+'</head>');return html.includes('</body>')?html.replace('</body>',el+'</body>'):html+el}
-(function(){const st=document.createElement('style');st.textContent=`#cpWm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none;background:${wmTile(WM.c)} repeat;opacity:.06}
+(function(){const st=document.createElement('style');st.textContent=`#cpWm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none;background:${wmTile(WM.c)} repeat;opacity:.04}
 html[data-pt=dark] #cpWm{background-image:${wmTile('#ffffff')}}body.rdx-on #cpWm,body.inexam #cpWm{display:block}
 @media print{body.rdx-on #cpWm,body.inexam #cpWm{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;document.head.appendChild(st);
  const add=()=>{if(document.getElementById('cpWm'))return;const d=document.createElement('div');d.id='cpWm';d.setAttribute('aria-hidden','true');document.body.appendChild(d)};
@@ -1144,8 +1144,8 @@ async function recWidget(box,{prep=0,speak=30,onDone,q='',part=''}){
 async function learnView(){app.innerHTML=skel(3);let B;try{B=await bank();if(window.pmState)await pmState()}catch(e){app.innerHTML=`<div class="card"><h3>${T('Could not load the question bank.','Savollar bankini yuklab boʻlmadi.')}</h3><p class="note">${T('Open the platform from its web link with internet.','Platformani internet bilan, havola orqali oching.')} (${esc(e.message)})</p></div>`;return}
  const me=ME();const hw=me?await myHw():null;const pend=hw?(hw.homework||[]).filter(h=>(h.items||[]).some((_,i)=>!(hw.done||[]).includes(h.id+':'+i))).length:0;
  app.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1>${T('Speaking practice','Speaking mashqlari')}</h1><p class="note" style="margin:0;font-size:16px">${T('Choose a topic, answer real-style questions, then compare with B2 and C1 sample answers.','Mavzuni tanlang, savollarga javob bering va B2, C1 namuna javoblar bilan solishtiring.')}</p></div>
- ${me?`<button data-go="account" class="pri">${pend?`📌 ${T(pend+' homework to do',pend+' ta uyga vazifa')}`:`👤 ${esc(me.name.split(' ')[0])}`}</button>`:`<button data-go="account">${T('Student login','Oʻquvchi kirishi')}</button>`}</div>
- ${planBanner()}<button class="planb" data-go="grammar" style="margin-top:10px"><span class="pbi">📐</span><span><b>${T('Grammar','Grammatika')}</b><span>${T('30 lessons from your plan · rule · exercises · Speaking · Writing','Rejangizdagi 30 ta dars · qoida · mashqlar · Speaking · Writing')}</span></span><span class="go">${T('Open','Ochish')} →</span></button><h2>${T('Topics','Mavzular')}</h2><div class="tgrid">${B.topics.map(t=>{const n=['p11','p2','p3'].filter(p=>partDone(t.id,p)).length,lk=window.pmTopicLocked&&pmTopicLocked(B,t.id);return `<button class="card tcard${lk?' lk':''}" data-go="${lk?'premium':'topic'}" data-id="${t.id}">${lk?'<span class="pmlock">🔒 Premium</span>':''}<span class="ti">${t.icon}</span><b>${esc(LANG()!=='uz'?t.en:t.uz)}</b><span class="note">${esc(LANG()!=='uz'?t.uz:t.en)}</span><span class="tp"><i style="width:${n/3*100}%"></i></span></button>`}).join('')}</div>
+ ${me?`<button data-go="account" class="pri">${pend?`📌 ${T(pend+' homework to do',pend+' ta uyga vazifa')}`:`👤 ${esc(me.name.split(' ')[0])}`}</button>`:`<button data-go="account">${IS_PREP?T('Log in','Kirish'):T('Student login','Oʻquvchi kirishi')}</button>`}</div>
+ ${IS_PREP?'':planBanner()+`<button class="planb" data-go="grammar" style="margin-top:10px"><span class="pbi">📐</span><span><b>${T('Grammar','Grammatika')}</b><span>${T('30 lessons from your plan · rule · exercises · Speaking · Writing','Rejangizdagi 30 ta dars · qoida · mashqlar · Speaking · Writing')}</span></span><span class="go">${T('Open','Ochish')} →</span></button>`}<h2>${T('Topics','Mavzular')}</h2><div class="tgrid">${B.topics.map(t=>{const n=['p11','p2','p3'].filter(p=>partDone(t.id,p)).length,lk=window.pmTopicLocked&&pmTopicLocked(B,t.id);return `<button class="card tcard${lk?' lk':''}" data-go="${lk?'premium':'topic'}" data-id="${t.id}">${lk?'<span class="pmlock">🔒 Premium</span>':''}<span class="ti">${t.icon}</span><b>${esc(LANG()!=='uz'?t.en:t.uz)}</b><span class="note">${esc(LANG()!=='uz'?t.uz:t.en)}</span><span class="tp"><i style="width:${n/3*100}%"></i></span></button>`}).join('')}</div>
  <h2>${T('Language for speaking','Gapirish uchun til')}</h2><div class="tgrid">
   <button class="card tcard" data-go="pmock">${window.pmIsPrem&&pmIsPrem()?'':'<span class="pmlock">⭐ Premium</span>'}<span class="ti">🎙</span><b>${T('Full Speaking mock','Toʻliq Speaking mock')}</b><span class="note">${T('on your own, any time','mustaqil, istalgan vaqtda')}</span></button>
   ${(()=>{const lk=window.pmIsPrem&&!pmIsPrem()&&!(window.pmFreePhr&&pmFreePhr());return `<button class="card tcard${lk?' lk':''}" data-go="${lk?'premium':'vocab'}" data-id="linkers">${lk?'<span class="pmlock">🔒 Premium</span>':''}`})()}<span class="ti">🔗</span><b>${T('Linking words','Bogʻlovchilar')}</b><span class="note">${B.linkers.length} ${T('phrases','ibora')}${window.pmIsPrem&&!pmIsPrem()&&window.pmFreePhr&&pmFreePhr()?` · ${T('free','bepul')}: ${pmFreePhr()}`:''}</span></button>
@@ -1153,6 +1153,7 @@ async function learnView(){app.innerHTML=skel(3);let B;try{B=await bank();if(win
   ${(()=>{const lk=window.pmIsPrem&&!pmIsPrem()&&!(window.pmFreePhr&&pmFreePhr());return `<button class="card tcard${lk?' lk':''}" data-go="${lk?'premium':'vocab'}" data-id="phrases">${lk?'<span class="pmlock">🔒 Premium</span>':''}`})()}<span class="ti">🧩</span><b>${T('Phrases by part','Qismlar boʻyicha iboralar')}</b><span class="note">${(B.phrases||[]).length} ${T('phrases','ibora')}${window.pmIsPrem&&!pmIsPrem()&&window.pmFreePhr&&pmFreePhr()?` · ${T('free','bepul')}: ${pmFreePhr()}`:''}</span></button>
   ${(()=>{const lk=window.pmIsPrem&&!pmIsPrem()&&!(window.pmFreePhr&&pmFreePhr());return `<button class="card tcard${lk?' lk':''}" data-go="${lk?'premium':'vocab'}" data-id="phrasal">${lk?'<span class="pmlock">🔒 Premium</span>':''}`})()}<span class="ti">⚡</span><b>${T('Phrasal verbs','Frazali feʼllar')}</b><span class="note">${(B.phrasal||[]).length} ${T('phrasal verbs','feʼl')}${window.pmIsPrem&&!pmIsPrem()&&window.pmFreePhr&&pmFreePhr()?` · ${T('free','bepul')}: ${pmFreePhr()}`:''}</span></button>
   ${settings.practice===0?'':`<button class="card tcard" data-go="practice"><span class="ti">🎧</span><b>${T('Mock parts practice','Mock qismlari mashqi')}</b><span class="note">${T('with pictures, Part 1.2 too','rasmlar bilan, 1.2 ham')}</span></button>`}
+  ${IS_PREP?`<button class="card tcard" data-go="shadow"><span class="ti">🎧</span><b>${T('Shadowing','Shadowing')}</b><span class="note">${T('repeat sample answers sentence by sentence','namuna javoblarni gapma-gap takrorlang')}</span></button><button class="card tcard" data-go="grammar"><span class="ti">📐</span><b>${T('Grammar for speaking','Speaking uchun grammatika')}</b><span class="note">${T('rule, exercises, use','qoida, mashq, qoʻllash')}</span></button>`:''}
   <button class="card tcard" data-go="leaders"><span class="ti">🏆</span><b>${T('Weekly leaderboard','Haftalik reyting')}</b><span class="note">${T('most active students','eng faol oʻquvchilar')}</span></button></div>`}
 
 function mockSection(topic,tab){const L=(MOCK_TOPICS[topic]||{})[tab]||[],items=[];if(!L.length||tab==='vocab')return{html:'',items};
@@ -1172,7 +1173,7 @@ function wireMock(topic,tab,items){app.querySelectorAll('.mitem').forEach(el=>{c
  const rb=el.querySelector('.recbox');el.querySelector('.startrec').onclick=()=>recWidget(rb,{prep:o.prep,speak:o.speak,q:o.text,part:o.part,onDone:async({used})=>{if(used<5)return;const key=topic+':mock:'+o.key;markLocal(key);await logAct('topic',key,5)}})})}
 async function topicView(arg){let B;try{B=await bank()}catch(e){return learnView()}const [id,tab0]=String(arg||'').split('|');const t=B.topics.find(x=>x.id===id);if(!t)return learnView();if(window.pmState){await pmState();if(pmTopicLocked(B,id))return go('premium')}const tab=tab0||'p11';
  const tabs=[['p11','Part 1.1'],...((MOCK_TOPICS[id]?.p12||[]).length?[['p12','Part 1.2']]:[]),['p2','Part 2'],['p3','Part 3'],['vocab',T('Vocabulary','Lugʻat')]];
- const sample=(s,lvl)=>`<details class="smp"><summary><span class="chip" style="--c:${lvl==='b2'?'var(--b2)':'var(--c1)'}">${lvl.toUpperCase()}</span> ${T('sample answer','namuna javob')}</summary><audio controls preload="none" src="${esc(s.audio)}"></audio><p>${hl(s.text,s.phrases)}</p><div class="row" style="gap:6px">${s.phrases.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div></details>`;
+ const sample=(s,lvl)=>`<details class="smp"><summary><span class="chip" style="--c:${lvl==='b2'?'var(--b2)':'var(--c1)'}">${lvl.toUpperCase()}</span> ${T('sample answer','namuna javob')}</summary><audio controls preload="none" src="${esc(s.audio)}"></audio><p>${hl(s.text,s.phrases)}</p><div class="row" style="gap:6px">${s.phrases.map(p=>`<span class="pill">${esc(p)}</span>`).join('')}</div>${IS_PREP?`<button class="smshd" data-go="shadow" data-id="${t.id}">🎧 ${T('Practise it with shadowing','Shadowing bilan takrorlash')}</button>`:''}</details>`;
  const qcard=(q,n,prep,speak,extra)=>`<div class="card qcard"><div class="row"><span class="pill">${PNM[tab]}${tab==='p11'?' · Q'+n:''}</span><span class="note">${prep?T(prep+'s to prepare, ',prep+' s tayyorlanish, '):''}${speak>=60?speak/60+' min':speak+'s'}</span><span class="sp" style="flex:1"></span><button class="sayq" title="${T('Listen to the question','Savolni tinglash')}">🔊</button></div>${extra}<div class="recbox" data-n="${n}" data-prep="${prep}" data-speak="${speak}"><button class="pri big startrec">🎙 ${T('Answer','Javob berish')}</button></div>
  <div class="smps">${sample(q.b2,'b2')}${sample(q.c1,'c1')}</div></div>`;
  let body='';

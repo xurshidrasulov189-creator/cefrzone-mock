@@ -172,10 +172,12 @@
       seen.add(key);
       const part = partsOf(s, E), qs = s === 'r' ? rdQsOf(E) : lsQsOf(E), ok = q => s === 'r' ? rdOk(E.t, q, E.ans[q]) : lsOk(E.t, q, E.ans[q]);
       const A = attempts(); A.push({ s, t: E.t.id, m: E.mode, at: E.when, P: part }); S('patt', A.slice(-300));
-      try { fixed = bookAdd(s, E, qs.filter(q => !ok(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
+      const blank = q => { const v = E.ans[q]; return v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.filter(x => x != null && String(x).trim()).length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) };
+      /* a question left empty is not a mistake to learn from: it stays out of the book */
+      try { fixed = bookAdd(s, E, qs.filter(q => !ok(q) && !blank(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
       R = routeAfter(s, E, part);
       if (R && R.k === 'today' && R.i >= R.steps.length) { todayMark(1); try { localStorage.removeItem('mls_route') } catch (e) { } }
-      afterResult.last = { key, R, fixed, wrong: qs.filter(q => !ok(q)).length };
+      afterResult.last = { key, R, fixed, wrong: qs.filter(q => !ok(q) && !blank(q)).length, empty: qs.filter(q => !ok(q) && blank(q)).length };
     } else if (afterResult.last && afterResult.last.key === key) ({ R, fixed } = afterResult.last);
     const L = afterResult.last && afterResult.last.key === key ? afterResult.last : {};
     if (R && R.k === 'level') {
@@ -184,8 +186,9 @@
       else { const v = finishLevel(R); banner(`<div class="ubr"><span class="ubi">${I('party-popper')}</span><span><b>${T('Level test finished!', 'Daraja testi tugadi!')}</b><small>${T('Your estimated score', 'Taxminiy balingiz')}: ${v}/75 · ${esc(lvOf(v))}</small></span><button class="pri" data-go="level">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button></div>`) }
     } else if (R && R.k === 'today') {
       banner(`<div class="ubr"><span class="ubi">${I('zap')}</span><span><b>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}: ${todayDone()}/3</b><small>${T('The part is done. Keep going.', 'Part bajarildi. Davom eting.')}</small></span><button class="pri" data-go="today">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div>`);
-    } else if (L.wrong || L.fixed) {
-      banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato Xato daftariga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}</b><small>${T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.')}</small></span><button data-go="score">${I('gauge')}${T('My score', 'Mening balim')}</button></div>`);
+    } else if (L.wrong || L.fixed || L.empty) {
+      const em = L.empty ? T(`${L.empty} left empty (not added to the book)`, `${L.empty} ta savol boʻsh qoldi (daftarga qoʻshilmadi)`) : '';
+      banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato Xato daftariga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}${!L.wrong && !L.fixed ? em : ''}</b><small>${L.wrong && em ? em + '. ' : ''}${L.wrong || L.fixed ? T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.') : T('Next time try every question: a guess is better than an empty box.', 'Keyingi safar har bir savolga javob bering: taxmin boʻsh joydan yaxshiroq.')}</small></span><button data-go="score">${I('gauge')}${T('My score', 'Mening balim')}</button></div>`);
     }
   }
   function wrapResult(name, s) { const o = window[name]; if (typeof o !== 'function' || o.__ux) return; const f = function () { const r = o.apply(this, arguments); try { afterResult(s) } catch (e) { console.warn('ux', e) } return r }; f.__ux = 1; window[name] = f }
@@ -526,6 +529,12 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
         <p class="note" style="margin:10px 0 0">${prem ? I('star') + ' ' + T('Premium: the words of every Speaking topic, idioms and linkers are in your queue too.', 'Premium: har bir Speaking mavzusi soʻzlari, idioma va bogʻlovchilar ham navbatingizda.') : I('star') + ' ' + T('With Premium the words of every Speaking topic, idioms and linkers join your queue.', 'Premium bilan har bir Speaking mavzusi soʻzlari, idioma va bogʻlovchilar ham navbatga qoʻshiladi.') + ` <a href="#" data-go="premium">Premium →</a>`}</p></div>
       ${W.length ? `<h2>${T('Saved words', 'Saqlangan soʻzlar')} <span class="note">(${W.length})</span></h2><div class="card" style="padding:6px 14px"><table class="tbl">${W.slice(0, 300).map(x => `<tr data-wid="${esc(x.id)}"><td><b>${esc(x.w)}</b></td><td>${esc(x.uz || '')}</td><td class="note" style="white-space:nowrap">${st(x.id)}</td><td style="text-align:right;white-space:nowrap"><button class="sm" data-wsay="${esc(x.w)}" aria-label="${T('Listen', 'Tinglash')}">🔊</button> <button class="sm" data-wdel="${esc(x.id)}" aria-label="${T('Remove', 'Oʻchirish')}">✕</button></td></tr>`).join('')}</table></div>` : `<div class="card uempty" style="margin-top:12px"><span class="ubi">${I('layers')}</span><h2 style="margin:0 0 6px">${T('No saved words yet', 'Hali saqlangan soʻz yoʻq')}</h2><p class="note" style="margin:0 0 14px">${T('Open any Reading test or article and tap a word.', 'Istalgan Reading testi yoki maqolani oching va soʻzni bosing.')}</p><button class="pri big" data-go="articles">${T('Open articles', 'Maqolalarni ochish')}</button></div>`}
       <p class="note" style="margin-top:14px">${T('My words are kept on this device.', 'Lugʻatim shu qurilmada saqlanadi.')}</p></div>`;
+    /* empty list: one tap gives a starter deck from the free Speaking topics, so the cards work on day one */
+    const ue = app.querySelector('.uempty');
+    if (ue && !W.length && typeof bank === 'function') {
+      const b = document.createElement('button'); b.className = 'pri'; b.style.marginTop = '12px'; b.innerHTML = I('sparkles') + ' ' + T('Add 20 starter words', '20 ta boshlangʻich soʻz qoʻshish'); ue.appendChild(b);
+      b.onclick = async () => { b.disabled = true; try { const B = await bank(); const L = []; (B.topics || []).slice(0, 5).forEach(t => (t.vocab || []).slice(0, 4).forEach(v => L.push({ id: 'st:' + t.id + ':' + v.w, w: v.w, uz: v.uz, ex: v.ex }))); wordAdd(L); RV.words() } catch (e) { b.disabled = false } };
+    }
     app.querySelectorAll('[data-wsay]').forEach(b => b.onclick = () => { if (window.sayWord) sayWord(b.dataset.wsay) });
     app.querySelectorAll('[data-wdel]').forEach(b => b.onclick = () => { const id = b.dataset.wdel; S('rdwords', G('rdwords', []).filter(x => x.id !== id)); b.closest('tr').remove() });
   };
