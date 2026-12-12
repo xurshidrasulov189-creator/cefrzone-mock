@@ -22,7 +22,17 @@ const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.
 /* Premium plans: [{m: months, price}] or [{d: days, price}] (e.g. 15 days). Discount is against paying the 30-day price for the same time. */
 const pmD = p => +(p && (p.d || p.m * 30)) || 0;
 const pmSom = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
-function pmPlans() { const P = (PM.cfg?.plans || []).filter(p => p && pmD(p) > 0 && p.price > 0).sort((a, b) => pmD(a) - pmD(b)); return P.length ? P : [{ m: 1, price: (typeof RD !== 'undefined' && RD.cfg?.price) || 0 }] }
+/* never show "0 soʻm": last plans seen from the server, else the standard prices */
+const PM_DEF_PLANS = [{ d: 15, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
+function pmPlans() {
+  const ok = L => (L || []).filter(p => p && pmD(p) > 0 && p.price > 0).sort((a, b) => pmD(a) - pmD(b));
+  let P = ok(PM.cfg?.plans);
+  if (P.length) { try { localStorage.setItem('mls_pmplans', JSON.stringify(P)) } catch (e) { } return P }
+  try { P = ok(JSON.parse(localStorage.getItem('mls_pmplans') || '[]')) } catch (e) { P = [] }
+  if (P.length) return P;
+  const one = typeof RD !== 'undefined' && RD.cfg?.price;
+  return one > 0 ? [{ m: 1, price: one }] : PM_DEF_PLANS;
+}
 function pmDisc(p, P) { const b = (P || pmPlans()).find(x => pmD(x) === 30); if (!b || pmD(p) <= 30) return 0; return Math.max(0, Math.round((1 - p.price / (b.price * pmD(p) / 30)) * 100)) }
 const pmMon = m => m === 1 ? T('1 month', '1 oy') : T(m + ' months', m + ' oy');
 const pmPer = p => pmD(p) === 30 ? pmSom(p.price) + ' / ' + T('month', 'oy') : pmSom(p.price) + ' / ' + pmLen(p);
@@ -51,6 +61,7 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pmbar{height:10px;border-radius:99px;background:#efe6f3;overflow:hidden}.pmbar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),#8a3aa0);border-radius:99px}
 .pmmonth{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}.pmmonth .card{margin:0;padding:14px}.pmmonth .card.cur{border:2px solid var(--plum)}.pmmonth .card.past{opacity:.7}
 .pmmonth ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pmmonth li.ok{color:#0b7a4f;text-decoration:line-through}
+.pmjump{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--amb,#FFB547);background:var(--amb-s,#fff6e6);color:var(--ink);font-weight:600;min-height:44px;text-align:left}.pmjump b{font-size:17px}.pmjump .pjt{flex:1 1 200px}.pmjump .pjt b,.pmjump .pjt i{white-space:nowrap;font-style:normal}.pmjump .pjg{margin-left:auto;color:var(--amb-d,#b37400);font-weight:800}
 .pmplans{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmpl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;min-height:0;font-weight:600}
 .pmpl.on{border-color:var(--plum);background:#fbf6ff;box-shadow:0 0 0 3px rgba(52,0,64,.08)}.pmpl .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--plum);flex:none;display:grid;place-items:center}.pmpl.on .rd:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum)}
 .pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px}
@@ -216,7 +227,7 @@ RV.premium = async function () {
   const nm = me ? esc(String(me.name || '').split(' ')[0]) : '';
   const mine = cnt.length ? `<div class="card pmmine"><h3>${me ? T(`${nm}, this is what Premium opens for you`, `${nm}, Premium bilan sizga yana ochiladi`) : T('What Premium opens', 'Premium bilan ochiladi')}</h3>
    <div class="pmmg">${cnt.map(c => `<div class="pmmc"><span class="ic">${pmI(c[1], c[2])}</span><span class="tx"><b>${c[0]}</b><span>${T('', 'ta ')}${c[3]}</span></span></div>`).join('')}</div></div>` : '';
-  app.innerHTML = `<div class="pmw"><div class="pmhd"><h1>⭐ Premium</h1><p class="note">${T('One payment, every section opens.', 'Bitta toʻlov, hamma boʻlim ochiladi.')}</p></div>${cta}
+  app.innerHTML = `<div class="pmw"><div class="pmhd"><h1>⭐ Premium</h1><p class="note">${T('One payment, every section opens.', 'Bitta toʻlov, hamma boʻlim ochiladi.')}</p>${prem ? '' : (() => { const P = pmPlans(), lo = P.filter(x => pmD(x) >= 30).reduce((a, b) => (b.price / pmD(b) < a.price / pmD(a) ? b : a), P.find(x => pmD(x) >= 30) || P[0]), one = P.find(x => pmD(x) === 30) || P[0]; return `<button type="button" class="pmjump" onclick="document.querySelector('.pmbx')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="pjt"><b>${pmSom(one.price)}</b> / ${pmLen(one)}${lo !== one ? ` · <i>${T('from', 'oyiga')} ${pmSom(Math.round(lo.price / (pmD(lo) / 30) / 1000) * 1000)}${T('/month', 'dan')}</i>` : ''}</span><span class="pjg">${T('See plans', 'Tariflar')} ↓</span></button>` })()}</div>${cta}
   <div class="pmgrid">
    <div class="pmtw">${pmTourHTML()}</div>
    <div class="pmben">${pmBen().map(b => `<div class="pmb"><span class="ic">${pmI(b[0], b[1])}</span><span><b>${b[2]}</b><small>${b[3]}</small></span></div>`).join('')}</div>
