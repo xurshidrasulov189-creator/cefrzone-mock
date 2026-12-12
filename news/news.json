@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "menu-merge-4",
+   "date": "2026-12-12",
+   "icon": "layers",
+   "color": "#0f2a4a",
+   "go": "home",
+   "uz": {
+    "t": "Menyu soddalashdi: 4 ta boʻlim",
+    "x": "Pastki menyu endi 4 ta: Bosh · Multilevel · Mashq · Men. «Mashq» ichida Grammatika, Maqolalar, «Darajam» (daraja testi + taxminiy ball) va «Takrorlash» (xatolar + soʻzlar). Toʻliq Speaking mock va Shadowing endi Speaking sahifasida, reyting esa profilingizda."
+   },
+   "en": {
+    "t": "A simpler menu: 4 sections",
+    "x": "The bottom menu now has 4 items: Home · Multilevel · Practice · Me. Practice holds Grammar, Articles, “My level” (level test + predicted score) and “Review” (mistakes + words). The full Speaking mock and shadowing are on the Speaking page, the leaderboard is in your profile."
+   },
+   "ru": {
+    "t": "A simpler menu: 4 sections",
+    "x": "The bottom menu now has 4 items: Home · Multilevel · Practice · Me. Practice holds Grammar, Articles, “My level” (level test + predicted score) and “Review” (mistakes + words). The full Speaking mock and shadowing are on the Speaking page, the leaderboard is in your profile."
+   }
+  },
+  {
    "id": "speaking-topics-first",
    "date": "2026-12-12",
    "icon": "mic",

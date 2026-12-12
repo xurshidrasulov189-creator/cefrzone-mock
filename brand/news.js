@@ -93,10 +93,10 @@ body.inexam .nwbell{display:none!important}
 
   /* ---------- features: which sections this device has opened ---------- */
   const FEAT = [ // most useful first; [view, icon, colour, en, uz, en text, uz text, premium]
-    ['mistakes', 'notebook-pen', '#d97706', 'Mistake book', 'Xato daftari', 'Your wrong answers come back until you fix them.', 'Xatolaringiz tuzatilguncha takrorlash uchun qaytib keladi.'],
+    ['mistakes', 'notebook-pen', '#d97706', 'Review · Mistakes', 'Takrorlash · Xatolar', 'Your wrong answers come back until you fix them.', 'Xatolaringiz tuzatilguncha takrorlash uchun qaytib keladi.'],
     ['today', 'zap', '#16a06a', 'Today\'s 20 minutes', 'Bugungi 20 daqiqa', 'Mistakes, weak part and word cards with one button.', 'Xatolar, zaif part va Lugʻatim kartalari: bitta tugma.'],
-    ['score', 'gauge', '#e5484d', 'My score', 'Mening balim', 'Predicted score, every exam part and the calculator.', 'Taxminiy ball, har bir part va kalkulyator.'],
-    ['words', 'layers', '#16a06a', 'My words', 'Lugʻatim', 'Every word you save, as daily cards.', 'Saqlagan har bir soʻzingiz, har kungi kartalarda.'],
+    ['score', 'gauge', '#e5484d', 'My level', 'Darajam', 'Predicted score, every exam part and the calculator.', 'Taxminiy ball, har bir part va kalkulyator.'],
+    ['words', 'layers', '#16a06a', 'Review · Words', 'Takrorlash · Soʻzlar', 'Every word you save, as daily cards.', 'Saqlagan har bir soʻzingiz, har kungi kartalarda.'],
     ['level', 'flag', '#0f2a4a', 'Level test', 'Daraja testi', '20 minutes, estimated 0–75 score.', '20 daqiqa, taxminiy 0–75 ball.'],
     ['shadow', 'volume-2', '#14a39a', 'Shadowing and dictation', 'Shadowing va diktant', 'Repeat or write model answers sentence by sentence.', 'Namuna javoblarni gapma-gap takrorlang yoki yozing.'],
     ['grammar', 'ruler', '#5b8def', 'Grammar', 'Grammatika', '30 lessons: rule, exercises, use.', '30 ta dars: qoida, mashq, qoʻllash.'],

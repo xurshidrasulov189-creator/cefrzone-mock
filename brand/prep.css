@@ -341,3 +341,6 @@ html .nav button{white-space:nowrap}
 /* speaking topic tabs: one row on phones, scroll sideways */
 @media(max-width:600px){html body .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}html body .tabs::-webkit-scrollbar{display:none}html body .tabs button{flex:none;padding:10px 12px;min-height:44px}}
 .smshd{margin-top:10px;min-height:40px}
+/* 2026-12-12 merge: 4-item phone tab bar; Speaking mock card on top of Speaking */
+html body.tabon .tabbar.ptab{grid-template-columns:repeat(var(--tabn,4),1fr)}
+html .spmock .xb{display:inline-block;vertical-align:2px;margin-left:6px;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--amb);color:var(--amb-ink)}

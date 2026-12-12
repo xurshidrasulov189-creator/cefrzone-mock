@@ -238,16 +238,16 @@
     E.forEach((e, i) => { e.classList.add('rvh'); e.style.setProperty('--d', (i % 6) * 60 + 'ms'); io.observe(e) });
   }
 
-  /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashqlar ▴ · Vositalar ▴ · Men ▴ (plan, leaderboard, Premium, profile) ---------- */
-  const TABG = { ml: 'ml', ex: 'ex', tools: 'tools', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
+  /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashq ▴ · Men ▴ (profile, plan, Premium) ---------- */
+  const TABG = { ml: 'ml', ex: 'ex', tools: 'ex', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
   const tabOf = v => ['home', 'check', 'welcome'].includes(v) ? 'home' : TABG[window.prepGroupOf ? prepGroupOf(v) : ''] || 'home';
-  const SHT = () => ({ ml: 'Multilevel', ex: T('Exercises', 'Mashqlar'), tools: T('Tools', 'Vositalar'), me: T('Me', 'Men') });
+  const SHT = () => ({ ml: 'Multilevel', ex: T('Practice', 'Mashq'), me: T('Me', 'Men') });
   function sheetItems(k) {
     const prem = !!(window.pmIsPrem && window.pmIsPrem());
     const it = ([go, n, c, name, sub, pm]) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><small>${sub}</small></span></button>`;
     const C = window.prepCats ? prepCats() : { ml: [], mlx: [], ex: [], me: [] };
-    if (k === 'ml') return C.ml.map(it).join('') + C.mlx.map(it).join('');
-    if (k === 'ex') return C.ex.map(it).join('');
+    if (k === 'ml') return C.ml.map(it).join('');
+    if (k === 'ex') return C.ex.concat(window.prepTools ? prepTools() : []).map(it).join('');
     if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') + (window.gwCanInstall && gwCanInstall() ? `<button class="shi" id="shInst" type="button" style="--c:#2f6fd6"><span class="dic">${I('download')}</span><span><b>${T('Install as an app', 'Ilova qilib oʻrnatish')}</b><small>${T('Icon on your home screen', 'Bosh ekranda ikonka')}</small></span></button>` : '') + (window.admDev && admDev() ? it(['teacher', 'lock', '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')]) : '') }
     return window.prepTools ? prepTools().map(it).join('') : '';
   }
@@ -272,7 +272,7 @@
       bar.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) openSheet(b.dataset.sheet) }) }
     bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu'));
     const cur = tabOf(view), me = window.ME && ME();
-    const t = [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Exercises', 'Mashqlar'), 1], ['tools', 'zap', T('Tools', 'Vositalar'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
+    const t = [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Practice', 'Mashq'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
     bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
   }
   let origTabs = null;
