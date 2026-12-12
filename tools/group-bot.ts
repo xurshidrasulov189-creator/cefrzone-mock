@@ -79,15 +79,17 @@ async function siteData(site) {
   if (!ART) ART = await fetch(site + "articles/b1.json").then((r) => r.json()).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}));
   if (!VOC) VOC = await fetch(site + "hw/vocab.json").then((r) => r.json()).catch(() => ({}));
 }
-const TASK = { wb: "Workbook", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", sc: "Script", art: "Maqola" };
+const TASK = { wb: "Workbook", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
 function taskList(d) {
   const L = [];
   if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b> — platformada toʻliq bajariladi`);
   if (d?.vt) L.push(`🔤 <b>Vocabulary test</b> — Unit ${esc(d.vt)} (${VOC?.[d.vt]?.length || 50} ta soʻz, har biriga 5 soniya)`);
   if (d?.vocab?.length) L.push(`📝 <b>Lugʻat</b> — ${d.vocab.length} ta yangi soʻz`);
-  if (d?.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)}`);
-  if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b> — speaking mavzusi boʻyicha oʻz matningiz (kamida 50 soʻz)`);
+  if (d?.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
   if (d?.art) L.push(`📰 <b>Maqola (B1)</b> — «${esc(ART?.[d.art] || d.art)}» + mashqlar`);
+  if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b> — speaking mavzusi boʻyicha oʻz matningiz (taxminan 250 soʻz)`);
+  if (d?.sh) L.push(`🗣️ <b>Shadowing</b> — namuna javobni gapma-gap takrorlash (80%+)`);
+  if (d?.dc) L.push(`🎧 <b>Diktant</b> — eshitib yozish (80%+)`);
   return L;
 }
 const btn = (site) => ({ reply_markup: { inline_keyboard: [[{ text: "📲 Platformada ochish", url: site + "#hw" }]] } });

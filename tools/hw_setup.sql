@@ -126,7 +126,7 @@ language sql stable as $$
 $$;
 
 -- ---------- homework status ----------
--- the tasks of a lesson: wb (workbook pages), vt (vocabulary test of the unit), vocab (teacher's words), sp (speaking), sc (script), art (article)
+-- the tasks of a lesson: wb (workbook pages), vt (vocabulary test of the unit), vocab (teacher's words), sp (speaking), art (article), sc (script), sh (shadowing), dc (dictation)
 create or replace function public.hw_tasks(d jsonb) returns text[]
 language sql immutable as $$
   select array_remove(array[
@@ -134,8 +134,10 @@ language sql immutable as $$
     case when coalesce(d ->> 'vt', '') <> '' then 'vt' end,
     case when jsonb_array_length(coalesce(d -> 'vocab', '[]')) > 0 then 'vocab' end,
     case when coalesce(d -> 'sp' ->> 'topic', '') <> '' then 'sp' end,
+    case when coalesce(d ->> 'art', '') <> '' then 'art' end,
     case when coalesce(d -> 'sp' ->> 'topic', '') <> '' or coalesce(d ->> 'sc', '') <> '' then 'sc' end,
-    case when coalesce(d ->> 'art', '') <> '' then 'art' end], null);
+    case when coalesce(d ->> 'sh', '') <> '' then 'sh' end,
+    case when coalesce(d ->> 'dc', '') <> '' then 'dc' end], null);
 $$;
 
 create or replace function public.hw_lesson_d(p_lesson bigint) returns jsonb
@@ -225,10 +227,10 @@ begin
   return true;
 end $$;
 
--- finish a task (vt, vocab, sp, sc, art). Everything except the workbook opens only after the workbook of that lesson is 100 % done.
+-- finish a task. Tasks open strictly one by one (hw_tasks order), the workbook first.
 create or replace function public.hw_task(p_sid uuid, p_pin text, p_lesson bigint, p_task text, p_d jsonb) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare s students; d jsonb; st jsonb; w int;
+declare s students; d jsonb; st jsonb; w int; nq int;
 begin
   s := st_check(p_sid, p_pin);
   if not exists (select 1 from hw_lessons l join hw_members m on m.group_id = l.group_id where l.id = p_lesson and m.student_id = s.id) then
@@ -246,11 +248,19 @@ begin
   if octet_length(coalesce(p_d, '{}')::text) > 20000 then raise exception 'too large'; end if;
   if p_task in ('vt', 'vocab') and not coalesce((p_d ->> 'ok')::boolean, false) then raise exception 'not passed'; end if;
   if p_task = 'art' and coalesce((p_d ->> 's')::numeric, 0) < 0.6 * greatest(coalesce((p_d ->> 'n')::numeric, 1), 1) then raise exception 'not passed'; end if;
+  if p_task in ('sh', 'dc') and coalesce((p_d ->> 's')::numeric, 0) < 80 then raise exception 'not passed'; end if;
   if p_task = 'sc' then
     w := coalesce(array_length(regexp_split_to_array(trim(coalesce(p_d ->> 'text', '')), '\s+'), 1), 0);
     if w < 220 then raise exception 'too short'; end if;
   end if;
-  if p_task = 'sp' and coalesce(p_d ->> 'path', '') not like s.id::text || '/%' then raise exception 'no recording'; end if;
+  if p_task = 'sp' then
+    if jsonb_typeof(p_d -> 'paths') = 'array' then -- one recording per question (+ the cue card)
+      if exists (select 1 from jsonb_array_elements_text(p_d -> 'paths') x where x not like s.id::text || '/%') then raise exception 'no recording'; end if;
+      nq := greatest(jsonb_array_length(coalesce(d -> 'sp' -> 'qs', '[]')) + case when coalesce(d -> 'sp' ->> 'cue', '') <> '' then 1 else 0 end, 1);
+      if jsonb_array_length(p_d -> 'paths') < nq then raise exception 'answer every question'; end if;
+      p_d := p_d || jsonb_build_object('path', p_d -> 'paths' ->> 0);
+    elsif coalesce(p_d ->> 'path', '') not like s.id::text || '/%' then raise exception 'no recording'; end if;
+  end if;
   insert into hw_done (student_id, lesson_id, task, d) values (s.id, p_lesson, p_task, coalesce(p_d, '{}'))
   on conflict (student_id, lesson_id, task) do update set d = excluded.d, at = now();
   return hw_status(s.id, p_lesson);
@@ -482,8 +492,17 @@ create or replace function public.hw_old_audio(p_key text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform hw_key_ok(p_key);
-  return coalesce((select jsonb_agg(d ->> 'path') from (select d from hw_done where task = 'sp' and at < now() - interval '30 days'
-    and coalesce(d ->> 'path', '') <> '' and not coalesce((d ->> 'gone')::boolean, false) limit 200) x), '[]'::jsonb);
+  return coalesce((select jsonb_agg(distinct p) from (select d from hw_done where task = 'sp' and at < now() - interval '30 days'
+    and coalesce(d ->> 'path', '') <> '' and not coalesce((d ->> 'gone')::boolean, false) limit 100) x
+    cross join lateral jsonb_array_elements_text(case when jsonb_typeof(x.d -> 'paths') = 'array' then x.d -> 'paths' else jsonb_build_array(x.d ->> 'path') end) p), '[]'::jsonb);
+end $$;
+create or replace function public.hw_audio_gone(p_key text, p_paths jsonb) returns int
+language plpgsql security definer set search_path = public, extensions as $$
+declare n int;
+begin
+  perform hw_key_ok(p_key);
+  update hw_done set d = d || '{"gone": true}'::jsonb where task = 'sp' and d ->> 'path' in (select jsonb_array_elements_text(p_paths));
+  get diagnostics n = row_count; return n;
 end $$;
 create or replace function public.hw_audio_gone(p_key text, p_paths jsonb) returns int
 language plpgsql security definer set search_path = public, extensions as $$
