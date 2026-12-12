@@ -401,6 +401,8 @@
   function certBanner(skill) {
     const E = skill === 'reading' ? (typeof RD !== 'undefined' && RD.E) : (typeof LS !== 'undefined' && LS.E);
     if (!E || !E.rev || E.mode !== 'mock' || !E.tot || q$('#gwCertB')) return;
+    /* no certificate offer for a mostly blank mock (0/75 certificates are useless and look broken) */
+    const answered = Object.keys(E.ans || {}).filter(k => E.ans[k]).length; if (answered < Math.ceil(E.tot / 2) || !E.score) return;
     const s75 = window.cz75 ? cz75(E.score, 35) : Math.round(E.score / 35 * 75), d = { skill, t: E.t.id, c: E.score, tot: E.tot, s75, lvl: lvl75(s75) };
     const b = document.createElement('div'); b.className = 'card ubn'; b.id = 'gwCertB';
     b.innerHTML = `<div class="ubr"><span class="ubi">${I('award')}</span><span><b>${T('Get your mock certificate', 'Mock sertifikatingizni oling')}: ${s75}/75 · ${d.lvl === 'below B1' ? T('below B1', 'B1 dan past') : d.lvl}</b><small>${T('With a QR code: parents and teachers can check it.', 'QR kod bilan: ota-ona va oʻqituvchilar tekshira oladi.')}</small></span><button class="pri" id="gwCertGo">${I('award')}${T('Get certificate', 'Sertifikat olish')}</button></div>`;

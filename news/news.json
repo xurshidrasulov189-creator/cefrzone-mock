@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "test-finish-tg",
+   "date": "2026-12-13",
+   "icon": "circle-check",
+   "color": "#16a06a",
+   "go": "reading",
+   "uz": {
+    "t": "Testlar Telegram ichida ham muammosiz yakunlanadi",
+    "x": "Reading testidagi «Yakunlash» va «Chiqish» endi sayt ichidagi oyna bilan soʻraydi, shuning uchun Telegram ilovasida ham ishlaydi. Writing mockda pastdagi soʻz soni yozayotganingizda yangilanadi, yangiliklar kartasi esa test tepasini toʻsib qoʻymaydi."
+   },
+   "en": {
+    "t": "Tests now finish smoothly inside Telegram too",
+    "x": "“Finish” and “Leave” in Reading tests now ask in an in-page window, so they work in the Telegram app as well. In the Writing mock the word counts at the bottom update as you type, and the news card no longer covers the top of a test."
+   },
+   "ru": {
+    "t": "Tests now finish smoothly inside Telegram too",
+    "x": "“Finish” and “Leave” in Reading tests now ask in an in-page window, so they work in the Telegram app as well. In the Writing mock the word counts at the bottom update as you type, and the news card no longer covers the top of a test."
+   }
+  },
+  {
    "id": "menu-merge-4",
    "date": "2026-12-12",
    "icon": "layers",

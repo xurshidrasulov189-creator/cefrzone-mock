@@ -288,8 +288,8 @@ function rdRender() {
   x.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { E.mv = b.dataset.mt; x.querySelector('.rx-body').dataset.v = E.mv; x.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y === b)) });
   x.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => { const q = +b.dataset.rq, p = rdPartOf(q); if (E.rev) { if (p !== E.cur) { E.cur = p; rdRender() } rdExplain(q); return } if (p !== E.cur) { E.cur = p; rdRender() } rdFocus(q) });
   x.querySelectorAll('[data-rx]').forEach(b => b.onclick = e => { e.preventDefault(); rdExplain(+b.dataset.rx) });
-  const c = x.querySelector('#rxClose'); if (c) c.onclick = () => { if (!E.rev && Object.keys(E.ans).length && !confirm(T('Leave the test? Your answers are kept on this device and you can continue later.', 'Testdan chiqasizmi? Javoblaringiz shu qurilmada saqlanadi, keyin davom ettirishingiz mumkin.'))) return; rdClose(); go(E.back || 'reading', E.backId) };
-  const s = x.querySelector('#rxSub'); if (s) s.onclick = () => { const left = qs.filter(q => !E.ans[q]).length; if (confirm(left ? T(`${left} questions have no answer. Finish anyway?`, `${left} ta savolga javob berilmagan. Baribir yakunlaysizmi?`) : T('Finish the test and see your result?', 'Testni yakunlab, natijani koʻrasizmi?'))) rdSubmit() };
+  const c = x.querySelector('#rxClose'); if (c) c.onclick = async () => { if (!E.rev && Object.keys(E.ans).length && !await rdAsk(T('Leave the test? Your answers are kept on this device and you can continue later.', 'Testdan chiqasizmi? Javoblaringiz shu qurilmada saqlanadi, keyin davom ettirishingiz mumkin.'), T('Leave', 'Chiqish'), T('Stay', 'Qolish'))) return; rdClose(); go(E.back || 'reading', E.backId) };
+  const s = x.querySelector('#rxSub'); if (s) s.onclick = async () => { const left = qs.filter(q => !E.ans[q]).length; if (await rdAsk(left ? T(`${left} questions have no answer. Finish anyway?`, `${left} ta savolga javob berilmagan. Baribir yakunlaysizmi?`) : T('Finish the test and see your result?', 'Testni yakunlab, natijani koʻrasizmi?'), T('Finish', 'Yakunlash'), T('Back to the test', 'Testga qaytish'))) rdSubmit() };
   const r = x.querySelector('#rxRes'); if (r) r.onclick = () => { rdClose(); rdResult() };
   x.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const i = RD_FS.indexOf(rdFs()), n = RD_FS[Math.max(0, Math.min(RD_FS.length - 1, i + +b.dataset.fs))]; store.set('rdfs', n); x.style.setProperty('--rfs', n); x.querySelectorAll('[data-fs]').forEach(y => y.disabled = y.dataset.fs < 0 ? n <= RD_FS[0] : n >= RD_FS[RD_FS.length - 1]) });
   rdHlBind(x, E);
@@ -354,6 +354,9 @@ function rdTick() {
   f(); RD.timer = setInterval(f, 1000);
 }
 function rdClose() { rdStop(); document.querySelector('.rx')?.remove(); document.querySelector('.rmod')?.remove() }
+
+/* in-page yes/no (native confirm() is blocked or ignored in some Telegram clients) */
+function rdAsk(msg, yes, no) { return typeof lsAsk === 'function' ? lsAsk(msg, yes, no) : Promise.resolve(confirm(msg)) }
 
 RV.rtest = async function (id) {
   rdStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
@@ -782,7 +785,7 @@ RV.rpay = async function () {
   });
   app.querySelectorAll('[data-pd]').forEach(b => b.onclick = async () => { const [id, ok] = b.dataset.pd.split('|'); b.disabled = true; try { await rpc('a_pay_decide', { pw: tpw(), p_id: +id, p_ok: ok === '1' }); RV.rpay() } catch (e) { alertBox(e.message); b.disabled = false } });
   const pm = async (sid, days) => { try { await rpc('a_premium', { pw: tpw(), p_sid: sid, p_days: +days }); RV.rpay() } catch (e) { alertBox(e.message) } };
-  app.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { const [s, d] = b.dataset.pm.split('|'); if (+d === 0 && !confirm(T('Remove Premium from this student?', 'Bu oʻquvchidan Premiumni olib tashlaysizmi?'))) return; pm(s, d) });
+  app.querySelectorAll('[data-pm]').forEach(b => b.onclick = async () => { const [s, d] = b.dataset.pm.split('|'); if (+d === 0 && !await rdAsk(T('Remove Premium from this student?', 'Bu oʻquvchidan Premiumni olib tashlaysizmi?'), T('Remove', 'Olib tashlash'), T('Cancel', 'Bekor qilish'))) return; pm(s, d) });
   const find = async () => { const q = $('#fq').value.trim(), box = $('#fres'); if (q.length < 3) return box.innerHTML = `<p class="note">${T('Type at least 3 letters or digits.', 'Kamida 3 ta harf yoki raqam yozing.')}</p>`; try { const L = await rpc('a_find_student', { pw: tpw(), p_q: q }); box.innerHTML = L.length ? `<table class="tbl stack" style="margin-top:10px">${L.map(s => `<tr><td><b>${esc(s.name)}</b><div class="note" style="font-size:13px">${esc([s.group, s.phone ? '+' + s.phone : ''].filter(Boolean).join(' · '))}</div></td><td>${s.prem ? `⭐ ${s.until ? dd(s.until) : T('group', 'guruh')}` : '–'}</td><td><button class="pri" data-pm2="${s.sid}">+${c.days} ${T('days', 'kun')}</button></td></tr>`).join('')}</table>` : `<p class="note">${T('Nobody found.', 'Hech kim topilmadi.')}</p>`; box.querySelectorAll('[data-pm2]').forEach(b => b.onclick = async () => {
     const amt = +String($('#fam')?.value || '').replace(/\D/g, '') || 0;
     if (!amt) return pm(b.dataset.pm2, c.days);
