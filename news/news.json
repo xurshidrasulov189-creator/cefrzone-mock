@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "dark-part-labels",
+   "date": "2026-12-13",
+   "icon": "moon",
+   "color": "#1b3a60",
+   "go": "listening",
+   "uz": {
+    "t": "Qorongʻi rejimda Part nomlari aniq",
+    "x": "Reading va Listening sahifalarida qorongʻi rejimda «Part 2», «Part 6» kabi yozuvlar deyarli koʻrinmas edi. Endi ular aniq oʻqiladi."
+   },
+   "en": {
+    "t": "Part names are clear in dark mode",
+    "x": "On the Reading and Listening pages, labels like “Part 2” and “Part 6” were almost invisible in dark mode. Now they are easy to read."
+   },
+   "ru": {
+    "t": "Part names are clear in dark mode",
+    "x": "On the Reading and Listening pages, labels like “Part 2” and “Part 6” were almost invisible in dark mode. Now they are easy to read."
+   }
+  },
+  {
    "id": "home-lighter",
    "date": "2026-12-13",
    "icon": "zap",
