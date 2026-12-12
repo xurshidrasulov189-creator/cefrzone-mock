@@ -169,7 +169,7 @@
     return `<div class="card pdt" id="gwExam"><div class="pdl">${I('hourglass')}${T('Exam countdown', 'Imtihongacha')}</div>
       ${live ? `<div class="gw-ex"><div class="n">${n}<small>${T(n === 1 ? 'day' : 'days', 'kun')}</small></div><div style="flex:1;min-width:180px"><b>${fD(ex)}</b><p class="note" style="margin:2px 0 0">${tip}</p></div><button class="sm" id="gwExC">${T('Change', 'Oʻzgartirish')}</button></div>`
         : `<p class="note" style="margin:4px 0 10px">${ex ? T('Your exam date has passed. Set the next one.', 'Imtihon sanangiz oʻtib ketdi. Keyingisini kiriting.') : T('Write your exam date: we count the days and remind you.', 'Imtihon sanangizni kiriting: kunlarni sanaymiz va eslatib turamiz.')}</p>`}
-      <form class="gw-row" id="gwExF" ${live ? 'hidden' : ''} style="margin-top:6px"><input type="date" id="gwExD" min="${min}" max="${max}" value="${live ? ex : ''}" required><button class="pri" type="submit">${T('Save', 'Saqlash')}</button>${live ? `<button type="button" id="gwExX">${T('Remove', 'Olib tashlash')}</button>` : ''}</form>${bot}</div>`;
+      <form class="gw-row" id="gwExF" ${live ? 'hidden' : ''} style="margin-top:6px"><input type="date" id="gwExD" aria-label="${T('Exam date', 'Imtihon sanasi')}" min="${min}" max="${max}" value="${live ? ex : ''}" required><button class="pri" type="submit">${T('Save', 'Saqlash')}</button>${live ? `<button type="button" id="gwExX">${T('Remove', 'Olib tashlash')}</button>` : ''}</form>${bot}</div>`;
   }
   function bindExam() {
     const c = q$('#gwExC'), F = q$('#gwExF'); if (c && F) c.onclick = () => { F.hidden = false; c.hidden = true };
