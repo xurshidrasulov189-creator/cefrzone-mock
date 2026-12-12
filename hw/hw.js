@@ -226,7 +226,7 @@
     const me = ME(), sv = HW.me.wb?.[p], saved = (sv?.items || []).find(x => x.k === 'ex') || {}; let done = !!sv?.done, tm = 0, dirty = false;
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hwb'}" data-id="${lid || ''}">←</button>
       <b style="flex:1">Workbook ${esc(X.code || wbLabel(p))}${X.title ? ' · ' + esc(X.title) : ''}</b><span class="note" id="hwSv"></span><button class="pri sm" id="hwCk">${done ? '✅ ' + T('Done', 'Bajarildi') : T('Check ✓', 'Tekshirish ✓')}</button></div>
-      <p class="note" style="margin:0 0 6px">${T('Do every exercise, then press “Check”. You need all answers filled in and at least ' + Math.round(HWX.PASS * 100) + '% right.', 'Hamma mashqlarni bajaring va «Tekshirish» ni bosing. Hamma javob yozilgan va kamida ' + Math.round(HWX.PASS * 100) + '% toʻgʻri boʻlishi kerak.')}${saved.n ? ` · ${T('Last result', 'Oxirgi natija')}: <b>${saved.s}/${saved.n}</b>` : ''}</p>
+      <p class="note" style="margin:0 0 6px">${T('Do every exercise, then press “Check”. Every answer must be right (100%).', 'Hamma mashqlarni bajaring va «Tekshirish» ni bosing. Hamma javob toʻgʻri boʻlishi kerak (100%).')}${saved.n ? ` · ${T('Last result', 'Oxirgi natija')}: <b>${saved.s}/${saved.n}</b>` : ''}</p>
       <div id="hwX"></div>
       <div class="row" style="margin:16px 0"><button class="pri big" id="hwCk2" style="flex:1">${T('Check ✓', 'Tekshirish ✓')}</button><button class="big" id="hwPgB">📄 ${T('Book page', 'Kitob beti')}</button></div><div id="hwPgV"></div></div>`;
     const img = pageImg(p); img.catch(() => { });
@@ -240,7 +240,7 @@
     const check = async () => {
       const r = R.check(true);
       if (r.empty) { alertBox(T(`${r.empty} answer(s) are missing. Do every exercise completely: until the workbook is complete, the next homework stays locked.`, `${r.empty} ta javob yozilmagan. Hamma mashqlarni toʻliq bajaring: workbook toʻliq bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .emp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
-      if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. You need at least ${Math.round(HWX.PASS * 100)}%. Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Kamida ${Math.round(HWX.PASS * 100)}% kerak. Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
+      if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. Every answer must be right (100%). Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Hamma javob toʻgʻri boʻlishi kerak (100%). Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
       done = true; await save(r.s, r.n, true); $('#hwCk').textContent = '✅ ' + T('Done', 'Bajarildi');
       let msg = `✅ ${r.s}/${r.n} — ${T('page done!', 'bet bajarildi!')}`;
       if (lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.') }

@@ -6,7 +6,7 @@
    Item {ex:1} = the book's example (shown filled in, not scored). Listening/pronunciation tasks are left out (no audio).
    window.HWX.render(host, page, saved, opts) -> { check() -> {s, n, empty, ok}, answers() } */
 (function () {
-  const PASS = 0.8; // share of right answers needed to finish a page
+  const PASS = 1; // share of right answers needed to finish a page
   const css = `
 .hx{max-width:820px;margin:0 auto}
 .hx .hxe{margin-top:14px}.hx .hxe h3{margin:0 0 2px;font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
