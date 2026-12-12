@@ -21,6 +21,25 @@
    }
   },
   {
+   "id": "premium-faq-free-meter",
+   "date": "2026-12-13",
+   "icon": "gift",
+   "color": "#d97706",
+   "go": "premium",
+   "uz": {
+    "t": "Bepul qismingiz va Premium haqida savollar",
+    "x": "Bosh sahifada endi har boʻlimda bepul qismdan qanchasini ishlatganingiz koʻrinadi. Premium sahifasida esa uni qanday olish 4 qadamda va eng koʻp beriladigan savollarga javoblar bor."
+   },
+   "en": {
+    "t": "Your free part and Premium questions",
+    "x": "The home page now shows how much of the free part you have used in each section. The Premium page explains how to get it in 4 steps and answers the most common questions."
+   },
+   "ru": {
+    "t": "Your free part and Premium questions",
+    "x": "The home page now shows how much of the free part you have used in each section. The Premium page explains how to get it in 4 steps and answers the most common questions."
+   }
+  },
+  {
    "id": "menu-merge-4",
    "date": "2026-12-12",
    "icon": "layers",
