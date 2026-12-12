@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "install-app-btn",
+   "date": "2026-12-12",
+   "icon": "download",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "CEFRprep’ni telefonga ilova qilib oʻrnating",
+    "x": "«Men» menyusida yangi «Ilova qilib oʻrnatish» tugmasi bor. U har qanday telefonda ishlaydi: Chrome’da bir tugma bilan oʻrnatiladi, iPhone, Samsung, Yandex va Telegram/Instagram ichida esa qadam-baqadam koʻrsatma chiqadi."
+   },
+   "en": {
+    "t": "Install CEFRprep on your phone",
+    "x": "The Me menu has a new “Install as an app” button. It works on every phone: one tap in Chrome, and step-by-step help on iPhone, Samsung, Yandex and inside Telegram/Instagram."
+   },
+   "ru": {
+    "t": "Install CEFRprep on your phone",
+    "x": "The Me menu has a new “Install as an app” button. It works on every phone: one tap in Chrome, and step-by-step help on iPhone, Samsung, Yandex and inside Telegram/Instagram."
+   }
+  },
+  {
    "id": "writing-check-fast",
    "date": "2026-12-12",
    "icon": "zap",
