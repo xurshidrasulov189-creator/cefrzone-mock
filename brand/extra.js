@@ -178,7 +178,7 @@ html[data-pt=dark] .xtool{background:#13233a}
       ${f.better ? `<p>${I('sparkles')} <b>${T('A stronger way to say it', 'Kuchliroq variant')}:</b> <i>${esc(f.better)}</i></p>` : ''}
       ${f.transcript ? `<details><summary>${T('What we heard', 'Biz eshitgan matn')}</summary><p class="note">${esc(f.transcript)}</p></details>` : ''}
       <p class="note">${T('This is a rough estimate from a 15-second sample, not an official result.', 'Bu 15 soniyalik namunadan olingan taxminiy baho, rasmiy natija emas.')}</p>
-      <div class="row">${ME() ? `<button class="pri" data-go="learn">${I('mic')}${T('Practise Speaking with feedback', 'Feedback bilan Speaking mashqi')}</button>` : `<button class="pri" data-go="account">${I('log-in')}${T('Sign up free and practise', 'Bepul roʻyxatdan oʻting va mashq qiling')}</button>`}<button data-go="score">${I('trending-up')}${T('My score', 'Mening balim')}</button></div></div>`;
+      <div class="row">${ME() ? `<button class="pri" data-go="learn">${I('mic')}${T('Practise Speaking with feedback', 'Feedback bilan Speaking mashqi')}</button>` : `<button class="pri" data-go="account">${I('log-in')}${T('Sign up free and practise', 'Bepul roʻyxatdan oʻting va mashq qiling')}</button>`}<button data-go="score">${I('trending-up')}${T('My level', 'Darajam')}</button></div></div>`;
   }
 
   /* =====================================================================
@@ -417,8 +417,8 @@ html[data-pt=dark] .xtool{background:#13233a}
      ===================================================================== */
   RV.score = async function () {
     const me = ME(), M = window.uxMap;
-    app.innerHTML = page('gauge', T('My score', 'Mening balim'), T('Your estimated exam score, every exam part and the 0–75 calculator on one page.', 'Taxminiy imtihon balingiz, imtihonning har bir parti va 0–75 kalkulyator bitta sahifada.'), `
-      <section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card">${(() => { const U = window.uxInfo ? uxInfo() : {}; const ok = e => e && e.known >= 2 ? e : null, r = ok(U.eR), l = ok(U.eL); if (!r && !l) return ''; const box = (n, e) => e ? `<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:14px;background:var(--soft)"><span class="note">${n}</span><b style="display:block;font-size:28px">${e.v}<small style="font-size:14px;color:var(--mut)">/75</small></b><span class="note">${e.known}/${e.all} ${T('parts tried', 'part ishlangan')}</span></div>` : ''; return `<p style="margin:0 0 10px"><b>${T('From the tests on this device', 'Shu qurilmadagi testlaringizdan')}:</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${box('Reading', r)}${box('Listening', l)}</div>` })()}<p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon balingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
+    app.innerHTML = page('gauge', T('My level', 'Darajam'), T('Level test, your estimated exam score, every exam part and the 0–75 calculator on one page.', 'Daraja testi, taxminiy imtihon balingiz, imtihonning har bir parti va 0–75 kalkulyator bitta sahifada.'), `
+      ${window.uxLevelCard ? uxLevelCard() : ''}<section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card">${(() => { const U = window.uxInfo ? uxInfo() : {}; const ok = e => e && e.known >= 2 ? e : null, r = ok(U.eR), l = ok(U.eL); if (!r && !l) return ''; const box = (n, e) => e ? `<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:14px;background:var(--soft)"><span class="note">${n}</span><b style="display:block;font-size:28px">${e.v}<small style="font-size:14px;color:var(--mut)">/75</small></b><span class="note">${e.known}/${e.all} ${T('parts tried', 'part ishlangan')}</span></div>` : ''; return `<p style="margin:0 0 10px"><b>${T('From the tests on this device', 'Shu qurilmadagi testlaringizdan')}:</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${box('Reading', r)}${box('Listening', l)}</div>` })()}<p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon balingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
       <section id="scMap" style="margin-top:26px">${M ? M.html() : ''}</section>
       <details class="card scCalc" id="scCalc" style="margin-top:26px"><summary style="cursor:pointer;font-weight:800;font-size:18px">${I('calculator')} ${T('Score calculator', 'Ball kalkulyatori')} <span class="note" style="font-weight:400;font-size:14px">· ${T('type your scores and see the level', 'ballaringizni yozing va darajani biling')}</span></summary><div id="scCalcB" style="margin-top:14px"></div></details>`, 1);
     if (M) M.bind(q$('#scMap'));
@@ -470,12 +470,10 @@ html[data-pt=dark] .xtool{background:#13233a}
   /* =====================================================================
      6. Entry points on the landing page and the dashboard
      ===================================================================== */
+  /* 2026-12-12 merge: Level test + My score = "Darajam"; Mistake book + My words = "Takrorlash"; shadowing lives in Speaking */
   const TOOLS = () => [
-    ['level', 'flag', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 minutes · start here', '20 daqiqa · shu yerdan boshlang')],
-    ['score', 'gauge', '#e5484d', T('My score', 'Mening balim'), T('Predicted score, every part, calculator', 'Taxminiy ball, har bir part, kalkulyator')],
-    ['mistakes', 'notebook-pen', '#d97706', T('Mistake book', 'Xato daftari'), T('Reading, Listening, Writing, Speaking', 'Reading, Listening, Writing, Speaking')],
-    ['words', 'layers', '#16a06a', T('My words', 'Lugʻatim'), T('Every word you saved, as cards', 'Saqlagan barcha soʻzlaringiz, kartochkada')],
-    ['shadow', 'audio-lines', '#14a39a', T('Shadowing and dictation', 'Shadowing va diktant'), T('Repeat or write model answers sentence by sentence', 'Namuna javoblarni gapma-gap takrorlang yoki yozing')],
+    ['darajam', 'gauge', '#e5484d', T('My level', 'Darajam'), T('Level test, predicted score, every part, calculator', 'Daraja testi, taxminiy ball, har bir part, kalkulyator')],
+    ['mistakes', 'repeat', '#d97706', T('Review', 'Takrorlash'), T('Your mistakes and your words, as cards', 'Xatolaringiz va soʻzlaringiz, kartochkada')],
   ];
   const toolBtn = ([g, ic, c, n, s, pm]) => `<button class="xtool rv" data-go="${g}" style="--c:${c}"><span class="ic">${I(ic)}</span><span><b>${n}${pm ? '<span class="xb">Premium</span>' : ''}</b><small>${s}</small></span></button>`;
   window.prepTools = () => TOOLS();
@@ -486,7 +484,7 @@ html[data-pt=dark] .xtool{background:#13233a}
         <div class="row"><button class="pri big" data-go="demo">${I('mic')}${T('Try the free demo', 'Bepul demoni sinash')}</button><button class="big" data-go="score">${I('calculator')}${T('Score calculator', 'Ball kalkulyatori')}</button></div></div>
         <div class="qbox"><span class="xtag">${I('audio-lines')} Part 1</span><p class="xq">"Tell me about your hometown. What do you like most about living there?"</p><p class="note" style="margin:0">${I('timer')} 15 ${T('seconds', 'soniya')} · ${I('shield-check')} ${T('no sign-up', 'roʻyxatdan oʻtmasdan')}</p></div></div></section>`);
     }
-    if (where === 'dashboard') {
+    if (where === 'dashboard' && false) { /* Tools block merged into the "Mashq" group (2026-12-12) */
       const g = app.querySelector('#pdEnd') || app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
       g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('My score, my words and shadowing.', 'Mening balim, Lugʻatim va shadowing.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
     }

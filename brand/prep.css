@@ -195,7 +195,7 @@ html .hero p,html .fci .f2 i{color:#cfe0f2}html .hero .uz{color:#a9bcd1}html .he
 #psheet{position:fixed;inset:0;z-index:19}
 #psheet[hidden]{display:none}
 #psheet .shb{position:absolute;inset:0;background:rgba(8,19,34,.45);opacity:0;transition:opacity .25s;backdrop-filter:blur(2px)}
-#psheet .shp{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 14px calc(96px + env(safe-area-inset-bottom,0px));transform:translateY(100%);transition:transform .3s var(--ease);box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);max-height:80vh;overflow:auto}
+#psheet .shp{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));transform:translateY(100%);transition:transform .3s var(--ease);box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);max-height:80vh;overflow:auto}
 #psheet.open .shb{opacity:1}#psheet.open .shp{transform:none}
 #psheet .shg{display:block;width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 10px}
 #psheet h3{margin:0 4px 10px;font-size:18px}
@@ -274,7 +274,7 @@ html section.ph .lsub{color:#a9bcd1;font-size:14.5px;margin:14px 0 0;display:fle
 #pdToday{margin-top:16px}
 .pmpill{display:none}
 @media(max-width:860px){body.tabon .pmpill{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 10px;border-radius:99px;border:1px solid #e8d36a;background:#fff8d6;color:#6b5500;font-size:13px;font-weight:800;flex:none}html[data-pt=dark] body.tabon .pmpill{background:#3a3210;border-color:#6b5a14;color:#ffe27a}.pmpill svg{width:15px;height:15px}}
-.shi .xb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
+.shi .xb,.spmock .xb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
 html .pdg{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){html .pdg{grid-template-columns:1fr 1fr}html .pdg .pdt:last-child{grid-column:auto}}
 @media(max-width:440px){body.tabon .pmpill{padding:4px 8px}body.tabon .pmpill span{display:none}}
@@ -292,7 +292,7 @@ html .prembtn:hover{filter:brightness(1.04)}
 html .pmlock{background:var(--amb-s);color:var(--amb-d)}
 html .pill.rprem,html .rprem{background:var(--amb-s)!important;color:var(--amb-d)!important}
 html .pmshtag{background:var(--amb)!important;color:var(--amb-ink)!important}
-html .shi .xb,html .xtool .xb{background:var(--amb);color:var(--amb-ink)}
+html .shi .xb,html .xtool .xb,html .spmock .xb{background:var(--amb);color:var(--amb-ink)}
 @media(max-width:860px){html body.tabon .pmpill{background:var(--amb-s);border-color:#ffd59a;color:var(--amb-d)}}
 html #hdrNav .npm svg{color:#f59e1b}html #hdrNav .npm.on svg{color:#f59e1b}
 html .tabbar.ptab button.pm .ic{color:#f59e1b}html .tabbar.ptab button.pm.on .ic{background:var(--amb);color:var(--amb-ink)}
@@ -341,3 +341,6 @@ html .nav button{white-space:nowrap}
 /* speaking topic tabs: one row on phones, scroll sideways */
 @media(max-width:600px){html body .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}html body .tabs::-webkit-scrollbar{display:none}html body .tabs button{flex:none;padding:10px 12px;min-height:44px}}
 .smshd{margin-top:10px;min-height:40px}
+/* 2026-12-12 merge: 4-item phone tab bar; Speaking mock card on top of Speaking */
+html body.tabon .tabbar.ptab{grid-template-columns:repeat(var(--tabn,4),1fr)}
+html .spmock .xb{font-size:12px}

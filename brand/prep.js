@@ -131,12 +131,12 @@
     const dd = p => +(p && (p.d || p.m * 30)) || 0, len = p => { const d = dd(p); return d % 30 ? d + ' ' + T('days', 'kun') : d / 30 + ' ' + T(d === 30 ? 'month' : 'months', 'oy') };
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && dd(p) > 0 && p.price > 0).sort((a, b) => dd(a) - dd(b));
     const plans = P.length ? P : [{ d: 15, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
-    const free = [T('Level test, My score, mistake book, My words, Today\'s 20 minutes', 'Daraja testi, Mening balim, Xato daftari, Lugʻatim, Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons, articles, BBC podcasts', 'Birinchi grammatika darslari, maqolalar, BBC podkastlar')];
+    const free = [T('Level test, My level, Review (mistakes and words), Today\'s 20 minutes', 'Daraja testi, Darajam, Takrorlash (xatolar va soʻzlar), Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons, articles, BBC podcasts', 'Birinchi grammatika darslari, maqolalar, BBC podkastlar')];
     const prem = [T('All tests in every section', 'Har boʻlimda barcha testlar'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('All Speaking topics, sample answers, idioms', 'Barcha Speaking mavzulari, namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Full My words queue, progress chart, questions about feedback', 'Toʻliq Lugʻatim, progress grafigi, feedback boʻyicha savollar')];
     const li = (a, ok) => a.map(x => `<li>${I(ok ? 'circle-check' : 'check')}<span>${x}</span></li>`).join('');
     const one = plans.find(p => dd(p) === 30);
     const Q = [
-      [T('Is it free?', 'Bepulmi?'), T('Yes. The level test, My score, the mistake book, My words, Today\'s 20 minutes and part of every section are free forever. Premium opens all tests, full mocks and the personal monthly plan.', 'Ha. Daraja testi, Mening balim, Xato daftari, Lugʻatim, Bugungi 20 daqiqa va har bir boʻlimning bir qismi doim bepul. Premium barcha testlar, toʻliq mocklar va shaxsiy oylik rejani ochadi.')],
+      [T('Is it free?', 'Bepulmi?'), T('Yes. The level test, My level, Review (mistakes and words), Today\'s 20 minutes and part of every section are free forever. Premium opens all tests, full mocks and the personal monthly plan.', 'Ha. Daraja testi, Darajam, Takrorlash (xatolar va soʻzlar), Bugungi 20 daqiqa va har bir boʻlimning bir qismi doim bepul. Premium barcha testlar, toʻliq mocklar va shaxsiy oylik rejani ochadi.')],
       [T('Does it work on a phone?', 'Telefonda ishlaydimi?'), T('Yes. It opens in any browser and inside Telegram; there is a menu at the bottom on phones.', 'Ha. Istalgan brauzerda va Telegram ichida ochiladi, telefonda pastki menyu bor.')],
       [T('Which exam is it for?', 'Qaysi imtihon uchun?'), T('The Multilevel (CEFR) exam in Uzbekistan: Reading, Listening, Writing and Speaking, levels B1 to C1.', 'Oʻzbekistondagi Multilevel (CEFR) imtihoni uchun: Reading, Listening, Writing va Speaking, B1 dan C1 gacha.')],
       [T('How do I buy Premium?', 'Premiumni qanday olaman?'), T('Log in, open Premium, choose a plan and follow the steps on that page.', 'Kiring, Premium sahifasini oching, tarifni tanlang va oʻsha sahifadagi koʻrsatmaga amal qiling.')],
@@ -179,10 +179,10 @@
     const main = fresh ? `<button class="pri big" data-go="level">${I('flag')}${T('Start the level test · 20 min', 'Daraja testini boshlash · 20 daq')}</button>`
       : `<button class="pri big" data-go="today">${I('zap')}${tn === 3 ? T('Today: done', 'Bugun: bajarildi') + ' ✓' : T('Today\'s 20 minutes', 'Bugungi 20 daqiqa') + ` · ${tn}/3`}</button>`;
     const lvV = U.lv ? U.lv.v : U.eR || U.eL ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
-    const lvCard = lvV != null ? `<div class="pdv lvl3">${lvV}<small>/75</small></div><p class="note">${esc(lvLbl(lvV))} · ${U.lv ? T('level test', 'daraja testi') : T('from your tests', 'testlaringizdan')}</p><button class="sm" data-go="score">${T('My score', 'Mening balim')} ${I('arrow-right')}</button>`
+    const lvCard = lvV != null ? `<div class="pdv lvl3">${lvV}<small>/75</small></div><p class="note">${esc(lvLbl(lvV))} · ${U.lv ? T('level test', 'daraja testi') : T('from your tests', 'testlaringizdan')}</p><button class="sm" data-go="score">${T('My level', 'Darajam')} ${I('arrow-right')}</button>`
       : `<div class="pdv lvl3">—</div><p class="note">${T('The level test shows your estimated score.', 'Daraja testi taxminiy balingizni koʻrsatadi.')}</p><button class="sm" data-go="level">${T('Level test', 'Daraja testi')} ${I('arrow-right')}</button>`;
     const weakCard = U.w && U.w.lost ? `<b class="pdb">${esc(U.wname)}</b><p class="note">${T(`${Math.round(U.w.acc * 100)}% right · about −${U.w.lost} points`, `${Math.round(U.w.acc * 100)}% toʻgʻri · taxminan −${U.w.lost} ball`)}</p><button class="sm" id="pdWeak">${T('Practise', 'Mashq qilish')} ${I('arrow-right')}</button>`
-      : `<p class="note" style="margin:6px 0 10px">${T('After your first parts we show where you lose the most points.', 'Birinchi partlardan keyin eng koʻp ball qayerda ketayotganini koʻrsatamiz.')}</p><button class="sm" data-go="score">${T('My score', 'Mening balim')} ${I('arrow-right')}</button>`;
+      : `<p class="note" style="margin:6px 0 10px">${T('After your first parts we show where you lose the most points.', 'Birinchi partlardan keyin eng koʻp ball qayerda ketayotganini koʻrsatamiz.')}</p><button class="sm" data-go="score">${T('My level', 'Darajam')} ${I('arrow-right')}</button>`;
     const bookCard = U.mb ? `<div class="pdv">${U.mb}<small> ${T('mistakes', 'ta xato')}</small></div><p class="note">${U.due ? T(`${U.due} to review today`, `Bugun ${U.due} ta takrorlash`) : T('Nothing due today', 'Bugun takrorlash yoʻq')}${U.fixed ? ' · ' + T(`${U.fixed} fixed`, `${U.fixed} ta tuzatildi`) : ''}</p><button class="sm" data-go="mistakes"${U.due ? ' data-id="quiz"' : ''}>${U.due ? T('Review', 'Takrorlash') : T('Open', 'Ochish')} ${I('arrow-right')}</button>`
       : `<p class="note" style="margin:6px 0 10px">${T('Your wrong answers will be saved here with explanations.', 'Xato javoblaringiz izohi bilan shu yerda saqlanadi.')}</p><button class="sm" data-go="mistakes">${T('Open', 'Ochish')} ${I('arrow-right')}</button>`;
     app.innerHTML = `<section class="pdh"><div class="in">
@@ -194,7 +194,7 @@
      <div class="pdg">
       <div class="card pdt" id="pdLvl"><div class="pdl">${I('graduation-cap')}${T('My level', 'Darajam')}</div>${lvCard}</div>
       <div class="card pdt pd-weak"><div class="pdl">${I('target')}${T('Weakest spot', 'Eng zaif joy')}</div>${weakCard}</div>
-      <div class="card pdt"><div class="pdl">${I('notebook-pen')}${T('Mistake book', 'Xato daftari')}</div>${bookCard}</div>
+      <div class="card pdt"><div class="pdl">${I('repeat')}${T('Review · mistakes', 'Takrorlash · xatolar')}</div>${bookCard}</div>
       <div class="card pdt pd-str"><div class="pdl">${I('flame')}${T('Streak', 'Ketma-ket kunlar')}</div><div class="pdv">${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small></div><div class="wkd">${dots}</div><div class="wkl">${WD.map(x => `<span>${x}</span>`).join('')}</div></div>
      </div>
      ${fresh && !U.onb ? `<button class="card pdonb" data-go="welcome"><span class="pdi" style="--c:#16a06a">${I('sparkles')}</span><span><b>${T('Tell us your target · 1 minute', 'Maqsadingizni ayting · 1 daqiqa')}</b><small class="note">${T('5 questions: exam date, target level, what is hard', '5 ta savol: imtihon sanasi, maqsad daraja, nima qiyin')}</small></span>${I('arrow-right')}</button>` : ''}
@@ -238,16 +238,16 @@
     E.forEach((e, i) => { e.classList.add('rvh'); e.style.setProperty('--d', (i % 6) * 60 + 'ms'); io.observe(e) });
   }
 
-  /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashqlar ▴ · Vositalar ▴ · Men ▴ (plan, leaderboard, Premium, profile) ---------- */
-  const TABG = { ml: 'ml', ex: 'ex', tools: 'tools', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
+  /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashq ▴ · Men ▴ (profile, plan, Premium) ---------- */
+  const TABG = { ml: 'ml', ex: 'ex', tools: 'ex', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
   const tabOf = v => ['home', 'check', 'welcome'].includes(v) ? 'home' : TABG[window.prepGroupOf ? prepGroupOf(v) : ''] || 'home';
-  const SHT = () => ({ ml: 'Multilevel', ex: T('Exercises', 'Mashqlar'), tools: T('Tools', 'Vositalar'), me: T('Me', 'Men') });
+  const SHT = () => ({ ml: 'Multilevel', ex: T('Practice', 'Mashq'), me: T('Me', 'Men') });
   function sheetItems(k) {
     const prem = !!(window.pmIsPrem && window.pmIsPrem());
     const it = ([go, n, c, name, sub, pm]) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><small>${sub}</small></span></button>`;
     const C = window.prepCats ? prepCats() : { ml: [], mlx: [], ex: [], me: [] };
-    if (k === 'ml') return C.ml.map(it).join('') + C.mlx.map(it).join('');
-    if (k === 'ex') return C.ex.map(it).join('');
+    if (k === 'ml') return C.ml.map(it).join('');
+    if (k === 'ex') return C.ex.concat(window.prepTools ? prepTools() : []).map(it).join('');
     if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') + (window.gwCanInstall && gwCanInstall() ? `<button class="shi" id="shInst" type="button" style="--c:#2f6fd6"><span class="dic">${I('download')}</span><span><b>${T('Install as an app', 'Ilova qilib oʻrnatish')}</b><small>${T('Icon on your home screen', 'Bosh ekranda ikonka')}</small></span></button>` : '') + (window.admDev && admDev() ? it(['teacher', 'lock', '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')]) : '') }
     return window.prepTools ? prepTools().map(it).join('') : '';
   }
@@ -272,7 +272,7 @@
       bar.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) openSheet(b.dataset.sheet) }) }
     bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu'));
     const cur = tabOf(view), me = window.ME && ME();
-    const t = [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Exercises', 'Mashqlar'), 1], ['tools', 'zap', T('Tools', 'Vositalar'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
+    const t = [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Practice', 'Mashq'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
     bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
   }
   let origTabs = null;

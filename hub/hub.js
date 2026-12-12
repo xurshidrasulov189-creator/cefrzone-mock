@@ -128,23 +128,20 @@
         ['writing', 'pen-line', '#e0702e', 'Writing', T(`${CN('writing')} tests · tasks and feedback`, `${CN('writing')} ta test · topshiriq va feedback`)],
         ['learn', 'mic', '#9b4fc4', 'Speaking', T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
       ],
-      mlx: [['pmock', 'clapperboard', '#6d28d9', 'Speaking mock', T('All parts in a row · 15 min', 'Barcha partlar ketma-ket · 15 daq'), 1]],
+      mlx: [], /* Speaking mock now sits at the top of the Speaking page (2026-12-12 merge) */
       ex: [
         has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)],
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
-      me: (L => { const inG = (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })();
-        const hw = ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), inG ? T('Your group\'s homework', 'Guruhingiz vazifalari') : T('Only for centre groups · with your teacher\'s code', 'Faqat markaz guruhlari · ustoz bergan kod bilan')];
-        return inG ? [hw, ...L] : [...L, hw] })([
+      me: [
+        (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })() && ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Your group\'s homework', 'Guruhingiz vazifalari')],
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
-        ['leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')],
         ['premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')],
-      ]),
+      ].filter(Boolean),
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],
-        ex: ['puzzle', T('Exercises', 'Mashqlar'), T('Grammar and articles for everyday practice', 'Har kunlik mashq: grammatika va maqolalar')],
-        tools: ['zap', T('Tools', 'Vositalar'), T('Level test, my score, mistake book, my words, shadowing', 'Daraja testi, Mening balim, Xato daftari, Lugʻatim, shadowing')],
-        me: ['user', T('My plan and progress', 'Reja va natijalar'), T('Your study plan, the leaderboard and Premium', 'Shaxsiy reja, reyting va Premium')],
+        ex: ['puzzle', T('Practice', 'Mashq'), T('Grammar, articles, your level and review', 'Grammatika, maqolalar, darajangiz va takrorlash')],
+        me: ['user', T('My plan and progress', 'Reja va natijalar'), T('Your study plan and Premium', 'Shaxsiy reja va Premium')],
       },
     };
   }
@@ -153,8 +150,8 @@
     const C = prepCats(), prem = !!(window.pmIsPrem && window.pmIsPrem());
     const card = ([g, ic, c, name, sub, pm]) => `<button class="hubc" data-go="${g}" style="--c:${c}"><span class="hi">${LIc(ic)}</span><b>${esc(name)}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
     const grp = (k, items, n) => { const [ic, h, p] = C.head[k]; return `<section class="hub hgrp" id="cat-${k}"><div class="hh"><div><h2><span class="hgi">${LIc(ic)}</span>${esc(h)}</h2><p>${esc(p)}</p></div></div><div class="hubg hg${n}">${items.map(card).join('')}</div></section>` };
-    let h = grp('ml', C.ml, 4) + grp('ex', C.ex, 3);
-    if (o.all) h += grp('tools', window.prepTools ? prepTools() : [], 3) + grp('me', C.me, 3);
+    let h = grp('ml', C.ml, 4) + grp('ex', C.ex.concat(window.prepTools ? prepTools() : []), 4);
+    if (o.all) h += grp('me', C.me, 3);
     return h;
   }
   window.prepBanner = () => { const prem = !!(window.pmIsPrem && window.pmIsPrem()); return `<div class="hubg" style="margin-top:clamp(26px,4vw,40px)"><button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button></div>` };
@@ -230,13 +227,13 @@
   };
   if (window.SITE === 'prep') Object.assign(NG, { learn: 'tests', topic: 'tests', vocab: 'tests' });
   const NV = { reading: 'reading', rpart: 'reading', rtest: 'reading', rprem: 'reading', listening: 'listening', lpart: 'listening', ltest: 'listening', writing: 'writing', wtask: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', topic: 'learn', vocab: 'learn', cards: 'plan', goal: 'plan', month: 'plan', gram: 'grammar', article: 'articles', pod: 'podcasts' };
-  /* CEFRprep top nav: Bosh sahifa · Multilevel ▾ · Mashqlar ▾ · Vositalar ▾ · Mening rejam · Reyting · Premium · profile ▾ */
+  /* CEFRprep top nav: Bosh sahifa · Multilevel ▾ · Mashq ▾ · Mening rejam · Premium · profile ▾ (Reyting lives in the profile page) */
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
     grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex',
-    demo: 'tools', score: 'tools', words: 'tools', cards: 'tools', shadow: 'tools', map: 'tools', mistakes: 'tools', level: 'tools',
-    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'leaders', premium: 'premium', account: 'me',
+    demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
+    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', premium: 'premium', account: 'me',
   };
   window.prepGroupOf = v => PG[v] || '';
   function prepNav(view, it, dd) {
@@ -244,11 +241,9 @@
     const li = ([go, ic, c, name, sub, pm]) => it(go, LIc(ic), c, name, sub, '', pm && !prem);
     const all = (id, l) => `<button class="ddall" data-go="tests" data-id="${id}">${l} →</button>`;
     return { g, html: `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>`
-      + dd('ml', 'Multilevel', C.ml.map(li).join('') + C.mlx.map(li).join(''))
-      + dd('ex', T('Exercises', 'Mashqlar'), C.ex.map(li).join(''))
-      + (window.prepTools ? dd('tools', T('Tools', 'Vositalar'), prepTools().map(li).join('')) : '')
+      + dd('ml', 'Multilevel', C.ml.map(li).join(''))
+      + dd('ex', T('Practice', 'Mashq'), C.ex.concat(window.prepTools ? prepTools() : []).map(li).join(''))
       + `<button data-go="plan" class="nt nx${g === 'plan' ? ' on' : ''}">${T('My plan', 'Mening rejam')}</button>`
-      + `<button data-go="leaders" class="nt nx${g === 'leaders' ? ' on' : ''}">${T('Top', 'Reyting')}</button>`
       + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>` };
   }
   function hubNav(view) {
@@ -272,7 +267,7 @@
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
       + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')) : '')
-      + it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari'))
+      + (P ? '' : it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
       + (window.admDev && admDev() ? it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')) : '');
     const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
