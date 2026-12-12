@@ -1,6 +1,6 @@
 /* CEFRprep — interactive Workbook exercises (2026-12-12).
    Each workbook page used in homework is rebuilt as exercises with answer keys (hw/ex/pNNN.enc, AES-GCM;
-   the key comes from the server only for group members and the admin: hw_ex_key / t_hw_ex_key).
+   each page has its own key; the server gives students only the keys of pages already given as homework: hw_ex_keys / t_hw_ex_key).
    Exercise types (t): pick {a|b|c} choices · gap ___ blanks · text (one answer line) · seq (order lines) ·
    match (choose from opts) · mc (one option) · write (free text, not scored, only has to be written).
    Item {ex:1} = the book's example (shown filled in, not scored). Listening/pronunciation tasks are left out (no audio).
@@ -28,7 +28,18 @@
 .hx .emp{outline:2px dashed #e08a00;outline-offset:2px}
 .hx .key{display:block;font-size:13.5px;color:var(--a2);font-weight:700}
 .hx .hxpic{margin:6px 0 10px;max-width:100%;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.12)}
-.hx textarea.hxw{width:100%;min-height:110px}`;
+.hx textarea.hxw{width:100%;min-height:110px}
+.hx.step .hxe{display:none}.hx.step .hxe.cur{display:block}
+.hx.step .hxi{display:none}.hx.step .hxi.cur,.hx.step .hxi.exm{display:flex}
+.hx.step .hxi.cur{font-size:19px;line-height:2.1;border:0;padding:14px 0}
+.hx.step .hxi.cur .hxp{display:flex;width:100%;gap:8px;margin:8px 0}.hx.step .hxi.cur .hxp button{flex:1 1 40%;min-height:48px;font-size:17px;border-radius:12px}
+.hx.step .hxi.cur select.hxs{display:block;width:100%;min-height:48px;font-size:16px;margin:8px 0}
+.hx.step .hxi.cur input.hxg{min-height:40px;font-size:18px}.hx.step .hxi.cur input.hxt{min-height:48px;font-size:18px}
+body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}body.hxstep #hwCk,body.hxstep #hwCk2{display:none}body.hxstep>.card[style*="fixed"]{bottom:150px!important;z-index:70!important}.hxbar .bt [data-n]{font-size:16px;padding:0 4px;white-space:nowrap}body.hxstep{padding-bottom:130px}
+.hxbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.hxbar .pg{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.hxbar .pg i{display:block;height:100%;background:var(--acc,var(--plum))}
+.hxbar .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0;flex-wrap:wrap}.hxbar .ln [data-m]{font-weight:800}
+.hxbar .bt{display:flex;gap:8px}.hxbar .bt button{min-height:50px;font-size:18px;flex:1}.hxbar .bt .pri{flex:2}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* answer comparison: case, punctuation, curly quotes and contractions don't matter */
@@ -86,26 +97,71 @@
     // pictures: a part of the book page
     if (o.img) host.querySelectorAll('canvas[data-pic]').forEach(cv => { const [x, y, w, hh] = cv.dataset.pic.split(',').map(Number); o.img.then(im => { cv.width = Math.round(im.naturalWidth * w); cv.height = Math.round(im.naturalHeight * hh); cv.getContext('2d').drawImage(im, im.naturalWidth * x, im.naturalHeight * y, cv.width, cv.height, 0, 0, cv.width, cv.height); cv.style.width = Math.min(100, w * 160) + '%' }).catch(() => cv.remove()) });
 
+    /* one item: marks it and returns {s, n, empty} */
+    function itemCheck(e, i, show) {
+      const it = e.items[i], r = { s: 0, n: 0, empty: 0 }; if (it.ex) return r;
+      const el = host.querySelector(`.hxe[data-e="${CSS.escape(e.id)}"]`), row = el.querySelector(`.hxi[data-i="${i}"]`), v = val(e, i);
+      row.classList.remove('emp'); row.querySelectorAll('.ok,.bad').forEach(x => x.classList.remove('ok', 'bad'));
+      if (e.t === 'write') { const wn = (String(v || '').trim().match(/\S+/g) || []).length; if (wn < (it.min || 5)) { r.empty++; row.classList.add('emp') } return r }
+      if (e.t === 'pick') { it.a.forEach((a, k) => { r.n++; const c = (v || [])[k]; const sp = row.querySelector(`.hxp[data-g="${k}"]`); if (c == null) { r.empty++; row.classList.add('emp'); return } if (c === a) r.s++; if (show) sp.querySelector('.on')?.classList.add(c === a ? 'ok' : 'bad') }); return r }
+      if (e.t === 'gap') { it.a.forEach((a, k) => { r.n++; const c = (v || [])[k], inp = row.querySelector(`input[data-g="${k}"]`); if (!c || !String(c).trim()) { r.empty++; row.classList.add('emp'); return } const ok = same(c, a); if (ok) r.s++; if (show) inp.classList.add(ok ? 'ok' : 'bad') }); return r }
+      r.n++;
+      const inp = row.querySelector('input.hxt,select.hxs') || row.querySelector('.hxp .on');
+      if (v == null || v === '' || (Array.isArray(v) && !v.length)) { r.empty++; row.classList.add('emp'); return r }
+      const ok = e.t === 'text' ? same(v, it.a) : v === it.a; if (ok) r.s++;
+      if (show && inp) inp.classList.add(ok ? 'ok' : 'bad');
+      return r;
+    }
     function check(show) {
       let s = 0, n = 0, empty = 0;
-      host.querySelectorAll('.emp').forEach(x => x.classList.remove('emp')); host.querySelectorAll('.key').forEach(x => x.remove());
-      for (const e of page.ex) {
-        const el = host.querySelector(`.hxe[data-e="${CSS.escape(e.id)}"]`);
-        e.items.forEach((it, i) => {
-          if (it.ex) return; const row = el.querySelector(`.hxi[data-i="${i}"]`), v = val(e, i);
-          if (e.t === 'write') { const wn = (String(v || '').trim().match(/\S+/g) || []).length; if (wn < (it.min || 5)) { empty++; row.classList.add('emp') } return }
-          if (e.t === 'pick') { it.a.forEach((a, k) => { n++; const c = (v || [])[k]; const sp = row.querySelector(`.hxp[data-g="${k}"]`); if (c == null) { empty++; row.classList.add('emp'); return } if (c === a) s++; if (show) sp.querySelector('.on')?.classList.add(c === a ? 'ok' : 'bad') }); return }
-          if (e.t === 'gap') { it.a.forEach((a, k) => { n++; const c = (v || [])[k], inp = row.querySelector(`input[data-g="${k}"]`); if (!c || !String(c).trim()) { empty++; row.classList.add('emp'); return } const ok = same(c, a); if (ok) s++; if (show) inp.classList.add(ok ? 'ok' : 'bad') }); return }
-          n++;
-          const inp = row.querySelector('input.hxt,select.hxs') || row.querySelector('.hxp .on');
-          if (v == null || v === '' || (Array.isArray(v) && !v.length)) { empty++; row.classList.add('emp'); return }
-          const ok = e.t === 'text' ? same(v, it.a) : v === it.a; if (ok) s++;
-          if (show && inp) inp.classList.add(ok ? 'ok' : 'bad');
-        });
-      }
+      host.querySelectorAll('.key').forEach(x => x.remove());
+      for (const e of page.ex) e.items.forEach((it, i) => { const r = itemCheck(e, i, show); s += r.s; n += r.n; empty += r.empty });
       return { s, n, empty, ok: !empty && n > 0 && s >= Math.ceil(n * PASS) };
     }
-    return { check, answers: () => A };
+
+    /* phone: one question per screen, a bar at the bottom (exercise / question, Back, Check / Next) */
+    let goStep = null, steps = [];
+    if (o.step && !ro) {
+      const hx = host.firstElementChild; hx.classList.add('step'); document.body.classList.add('hxstep');
+      for (const e of page.ex) e.items.forEach((it, i) => { if (!it.ex) steps.push({ e, i }) });
+      const bar = document.createElement('div'); bar.className = 'hxbar'; document.body.appendChild(bar);
+      let cur = 0, checked = false;
+      const exN = page.ex.filter(e => e.items.some(it => !it.ex));
+      const draw = () => {
+        const { e, i } = steps[cur], ei = exN.indexOf(e), its = e.items.filter(it => !it.ex), qi = e.items.slice(0, i + 1).filter(it => !it.ex).length;
+        hx.querySelectorAll('.hxe').forEach(x => x.classList.toggle('cur', x.dataset.e === e.id));
+        hx.querySelectorAll('.hxi').forEach(x => x.classList.toggle('cur', x.closest('.hxe').dataset.e === e.id && +x.dataset.i === i));
+        const last = cur === steps.length - 1;
+        bar.innerHTML = `<div class="pg"><i style="width:${Math.round((cur + 1) / steps.length * 100)}%"></i></div>
+          <div class="ln"><span>${T('Exercise', 'Mashq')} <b>${esc2(e.id)}</b> (${ei + 1}/${exN.length}) · ${T('question', 'savol')} <b>${qi}/${its.length}</b></span><span class="note" data-m></span></div>
+          <div class="bt"><button type="button" data-b ${cur ? '' : 'disabled'}>◀</button><button type="button" class="pri" data-c>${T('Check', 'Tekshirish')}</button><button type="button" data-n>${last ? T('Finish', 'Yakunlash') : '▶'}</button></div>`;
+        bar.querySelector('[data-b]').onclick = () => goStep(cur - 1);
+        bar.querySelector('[data-n]').onclick = () => last ? (o.onEnd && o.onEnd()) : goStep(cur + 1);
+        bar.querySelector('[data-c]').onclick = () => {
+          const r = itemCheck(e, i, true), m = bar.querySelector('[data-m]');
+          if (r.empty) { m.textContent = T('Answer first.', 'Avval javob bering.'); m.style.color = '#e08a00'; return }
+          if (r.s < r.n) { m.textContent = '❌ ' + T('Wrong — try again.', 'Notoʻgʻri — qayta urinib koʻring.'); m.style.color = '#e11d48'; return }
+          m.textContent = '✅ ' + T('Right!', 'Toʻgʻri!'); m.style.color = 'var(--a2)';
+          setTimeout(() => { if (steps[cur] && steps[cur].e === e && steps[cur].i === i) last ? (o.onEnd && o.onEnd()) : goStep(cur + 1) }, 650);
+        };
+        const f = hx.querySelector('.hxi.cur input,.hxi.cur select,.hxi.cur textarea'); if (f && !/select/i.test(f.tagName)) setTimeout(() => f.focus({ preventScroll: true }), 50);
+        hx.querySelector('.hxe.cur').scrollIntoView({ block: 'start' }); window.scrollBy(0, -84);
+      };
+      goStep = k => { if (k < 0 || k >= steps.length) return; cur = k; draw() };
+      // swipe left / right
+      let x0 = null; hx.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX }, { passive: true });
+      hx.addEventListener('touchend', ev => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70 && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) goStep(cur + (dx < 0 ? 1 : -1)) }, { passive: true });
+      // start at the first unanswered question
+      const first = steps.findIndex(({ e, i }) => { const v = val(e, i); return v == null || v === '' || (Array.isArray(v) && v.some(x => x == null || x === '')) || (Array.isArray(v) && !v.length) });
+      goStep(first < 0 ? 0 : first);
+      window.__hxCleanup = () => { bar.remove(); document.body.classList.remove('hxstep'); window.__hxCleanup = null };
+    }
+    /* after a failed page check: jump to the first empty or wrong question */
+    const focusProblem = () => {
+      if (goStep) { const k = steps.findIndex(({ e, i }) => { const r = itemCheck(e, i, true); return r.empty || r.s < r.n }); if (k >= 0) goStep(k); return }
+      host.querySelector('.emp,.bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+    return { check, answers: () => A, focusProblem, step: !!goStep };
   }
   window.HWX = { render, PASS, norm, same };
 })();
