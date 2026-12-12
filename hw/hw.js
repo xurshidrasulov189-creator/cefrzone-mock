@@ -51,6 +51,10 @@
   const tasksOf = L => TK.filter(k => k in (L.st || {}));
   const isDone = L => tasksOf(L).every(k => L.st[k] === true);
   const wbOk = L => !('wb' in L.st) || L.st.wb === true;
+  /* strict chain: a task opens only when every task before it (TK order) is 100% done */
+  const prevOf = (L, k) => { const t = tasksOf(L); return t.slice(0, Math.max(0, t.indexOf(k))).find(x => L.st[x] !== true) || null };
+  const okUpTo = (L, k) => !prevOf(L, k);
+  const SC_MIN = 220, SC_AIM = 250;
 
   /* ---------- styles ---------- */
   const css = `
@@ -102,15 +106,35 @@
         try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { $('#hwE').textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : er.message; b.disabled = false } };
       return;
     }
-    const G = d.group, L = d.lessons || [], open = L.filter(l => !isDone(l)).length;
-    const days = (G.days || []).map(x => DS()[x]).join(', ');
+    const G = d.group, L = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), open = L.filter(l => !isDone(l)).length;
+    const days = (G.days || []).map(x => DS()[x]).join(', '), cur = L[0], rest = L.slice(1);
+    const A = cur ? await arts() : [], V = cur ? await vocab() : {}; if (cur) await exIndex().catch(() => { });
+    const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
+        <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${TN()[k]}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
-      <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div>
-      <button data-go="hwb">📗 ${T('Workbook', 'Workbook')}</button></div>
-      ${L.length ? `<p class="note" style="margin-top:14px">${open ? T(`${open} lesson(s) with unfinished homework.`, `${open} ta darsda vazifa tugallanmagan.`) : T('All homework is done. Well done!', 'Barcha vazifalar bajarilgan. Barakalla!')} ${T('Rule: finish the Workbook first, the other tasks open after it.', 'Qoida: avval Workbook, qolgan vazifalar undan keyin ochiladi.')}</p>` : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
-      <div class="hwls">${L.map(l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
-        <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${TN()[k]}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` }).join('')}</div></div>`;
+      <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
+      ${cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
+        : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
+      ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
+      <p style="margin-top:22px"><button class="sm" data-go="hwb">📗 ${T('The whole Workbook', 'Butun Workbook kitobi')}</button></p></div>`;
+    bindLocks();
   };
+
+  /* task list of one lesson (main page + lesson page): Workbook first, then the others one by one */
+  function taskList(L, A, V) {
+    const D = L.d || {};
+    const row = (k, sub, view, vid) => { const ok = L.st[k] === true, pv = prevOf(L, k), lk = !ok && pv; return `<button class="card hwt${ok ? ' ok' : ''}${lk ? ' lk' : ''}" ${lk ? `data-lock="${pv}"` : `data-go="${view}" data-id="${vid}"`}><span class="ic">${TI[k]}</span><span class="b"><b>${TN()[k]}</b><span class="note">${sub}</span></span><span class="hst">${ok ? '✅' : lk ? '🔒' : '○'}</span></button>` };
+    let h = '';
+    if ('wb' in L.st) h += (D.wb || []).map(p => { const w = HW.me.wb?.[p], ex = (HW.exi || []).includes(p), sc = (w?.items || []).find(x => x && x.k === 'ex'); return `<button class="card hwt${w?.done ? ' ok' : ''}" data-go="hwp" data-id="${p}_${L.id}"><span class="ic">📗</span><span class="b"><b>Workbook ${esc(wbLabel(p))}</b><span class="note">${w?.done ? T('Done', 'Bajarildi') + (sc ? ` · ${sc.s}/${sc.n}` : '') : ex ? (sc ? T(`Last check: ${sc.s}/${sc.n} · finish it and check again`, `Oxirgi tekshiruv: ${sc.s}/${sc.n} · toʻliq bajarib, qayta tekshiring`) : T('Do the exercises and press “Check”', 'Mashqlarni bajaring va «Tekshirish» ni bosing')) : w?.items?.length ? T(`${w.items.length} answers · tap “Finished” when the page is complete`, `${w.items.length} ta javob · bet tugagach «Tugatdim» ni bosing`) : T('Type your answers on the page', 'Javoblarni betning oʻziga yozing')}</span></span><span class="hst">${w?.done ? '✅' : '○'}</span></button>` }).join('');
+    if ('vt' in L.st) h += row('vt', T(`Unit ${D.vt}: ${(V[D.vt] || []).length} words, 5 seconds each. One mistake starts it again.`, `Unit ${D.vt}: ${(V[D.vt] || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan.`), 'hwv', L.id + '_vt');
+    if ('vocab' in L.st) h += row('vocab', T(`${D.vocab.length} new words, the same test`, `${D.vocab.length} ta yangi soʻz, xuddi shunday test`), 'hwv', L.id + '_vocab');
+    if ('sp' in L.st) h += row('sp', esc(D.sp.topic), 'hws', L.id);
+    if ('sc' in L.st) h += row('sc', T(`Write your own script for the speaking topic (about ${SC_AIM} words)`, `Speaking mavzusi boʻyicha oʻz scriptingizni yozing (taxminan ${SC_AIM} soʻz)`), 'hwsc', L.id);
+    if ('art' in L.st) { const a = A.find(x => x.id === D.art); h += row('art', esc(a ? a.t : D.art) + ' · ' + T('read it and do the exercises (60%+)', 'oʻqing va mashqlarni bajaring (60%+)'), 'hwart', L.id) }
+    const nx = tasksOf(L).find(k => L.st[k] !== true);
+    return `${nx && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
+  }
+  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => alertBox('🔒 ' + T(`First finish “${TN()[b.dataset.lock]}” 100%. Then this task opens.`, `Avval «${TN()[b.dataset.lock]}» ni 100% bajaring. Shundan keyin bu vazifa ochiladi.`)));
 
   /* ---------- student: one lesson ---------- */
   RV.hwl = async function (id) {
@@ -118,25 +142,16 @@
     app.innerHTML = skel(4);
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L) return go('hw');
-    const D = L.d || {}, A = await arts(), V = await vocab(), lockOthers = !wbOk(L);
-    const row = (k, sub, view, vid) => { const ok = L.st[k], lk = k !== 'wb' && lockOthers; return `<button class="card hwt${ok ? ' ok' : ''}${lk ? ' lk' : ''}" ${lk ? 'data-lock="1"' : `data-go="${view}" data-id="${vid}"`}><span class="ic">${TI[k]}</span><span class="b"><b>${TN()[k]}</b><span class="note">${sub}</span></span><span class="hst">${ok ? '✅' : lk ? '🔒' : '○'}</span></button>` };
-    let h = '';
-    if ('wb' in L.st) h += (D.wb || []).map(p => { const w = HW.me.wb?.[p]; return `<button class="card hwt${w?.done ? ' ok' : ''}" data-go="hwp" data-id="${p}_${L.id}"><span class="ic">📗</span><span class="b"><b>Workbook ${esc(wbLabel(p))}</b><span class="note">${w?.done ? T('Done', 'Bajarildi') : w?.items?.length ? T(`${w.items.length} answers · tap “Finished” when the page is complete`, `${w.items.length} ta javob · bet tugagach «Tugatdim» ni bosing`) : T('Type your answers on the page', 'Javoblarni betning oʻziga yozing')}</span></span><span class="hst">${w?.done ? '✅' : '○'}</span></button>` }).join('');
-    if ('vt' in L.st) h += row('vt', T(`Unit ${D.vt}: ${(V[D.vt] || []).length} words, 5 seconds each. One mistake starts it again.`, `Unit ${D.vt}: ${(V[D.vt] || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan.`), 'hwv', L.id + '_vt');
-    if ('vocab' in L.st) h += row('vocab', T(`${D.vocab.length} new words, the same test`, `${D.vocab.length} ta yangi soʻz, xuddi shunday test`), 'hwv', L.id + '_vocab');
-    if ('sp' in L.st) h += row('sp', esc(D.sp.topic), 'hws', L.id);
-    if ('sc' in L.st) h += row('sc', T('Write your own script for the speaking topic (50+ words)', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing (50+ soʻz)'), 'hwsc', L.id);
-    if ('art' in L.st) { const a = A.find(x => x.id === D.art); h += row('art', esc(a ? a.t : D.art) + ' · ' + T('read it and do the exercises (60%+)', 'oʻqing va mashqlarni bajaring (60%+)'), 'hwart', L.id) }
+    const D = L.d || {}, A = await arts(), V = await vocab(); await exIndex().catch(() => { });
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
       <h1 style="margin:12px 0 4px">${T('Lesson', 'Dars')} ${L.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</h1><p class="note" style="margin:0;font-size:16px">${esc(D.t || '')}${D.g ? ' · ' + esc(D.g) : ''}</p>
       ${L.due ? `<p class="note">⏰ ${T('Due', 'Muddat')}: <b>${fmtWhen(L.due)}</b></p>` : ''}
-      ${lockOthers && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('Finish the Workbook 100% first. The other tasks open after it.', 'Avval Workbookni 100% bajaring. Qolgan vazifalar shundan keyin ochiladi.')}</div>` : ''}
-      ${h}${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}</div>`;
-    app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => alertBox(T('Finish the Workbook first.', 'Avval Workbookni tugating.')));
+      ${taskList(L, A, V)}</div>`;
+    bindLocks();
   };
   RV.hwart = async function (id) {
     await load(false).catch(() => { }); const L = lesson(id); if (!L || !L.d?.art) return go('hw');
-    if (!wbOk(L)) return go('hwl', id);
+    if (!okUpTo(L, 'art')) return go('hwl', id);
     window.__hwArt = { lesson: L.id, id: L.d.art }; go('article', L.d.art);
   };
   /* called by articles.js after "Check" */
@@ -187,12 +202,62 @@
     if (!ro) cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); const it = { x: +((e.clientX - r.left) / r.width).toFixed(4), y: +((e.clientY - r.top) / r.height).toFixed(4), t: '' }; items.push(it); add(it, true) });
     return { ready: drawPage(cv, url, mark), zoom: z => { pg.style.width = (z * 100) + '%' } };
   }
+  /* ---------- interactive exercises (hw/hwex.js); falls back to the page image when a page has none or the key SQL is not run ---------- */
+  async function exIndex() { if (!HW.exi) HW.exi = await fetch('hw/ex/index.json?v=' + Date.now().toString(36).slice(0, -4)).then(r => r.ok ? r.json() : []).catch(() => []); return HW.exi }
+  async function exKey(admin) {
+    if (HW.exk) return HW.exk;
+    const me = ME();
+    HW.exk = admin ? await rpc('t_hw_ex_key', { pw: tpw() }) : await rpc('hw_ex_key', { p_sid: me.sid, p_pin: me.pin });
+    return HW.exk;
+  }
+  async function exPage(p, admin) {
+    if (!window.HWX || !(await exIndex()).includes(p)) return null;
+    HW.exc = HW.exc || {}; if (HW.exc[p]) return HW.exc[p];
+    const key = await exKey(admin); if (!key) return null;
+    const r = await fetch('hw/ex/p' + String(p).padStart(3, '0') + '.enc', { cache: 'no-cache' }); if (!r.ok) return null;
+    const [iv, ct] = (await r.text()).trim().split('.');
+    const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+    const k = await crypto.subtle.importKey('raw', u8(key), 'AES-GCM', false, ['decrypt']);
+    return HW.exc[p] = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u8(iv) }, k, u8(ct))));
+  }
+  window.hwExPage = exPage;
+  const pageImg = (p, admin) => pageUrls([p], admin).then(([u]) => { if (!u) throw new Error('no image'); const im = new Image(); im.src = u; return im.decode().then(() => im) });
+  async function exView(p, lid, X) {
+    const me = ME(), sv = HW.me.wb?.[p], saved = (sv?.items || []).find(x => x.k === 'ex') || {}; let done = !!sv?.done, tm = 0, dirty = false;
+    app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hwb'}" data-id="${lid || ''}">←</button>
+      <b style="flex:1">Workbook ${esc(X.code || wbLabel(p))}${X.title ? ' · ' + esc(X.title) : ''}</b><span class="note" id="hwSv"></span><button class="pri sm" id="hwCk">${done ? '✅ ' + T('Done', 'Bajarildi') : T('Check ✓', 'Tekshirish ✓')}</button></div>
+      <p class="note" style="margin:0 0 6px">${T('Do every exercise, then press “Check”. Every answer must be right (100%).', 'Hamma mashqlarni bajaring va «Tekshirish» ni bosing. Hamma javob toʻgʻri boʻlishi kerak (100%).')}${saved.n ? ` · ${T('Last result', 'Oxirgi natija')}: <b>${saved.s}/${saved.n}</b>` : ''}</p>
+      <div id="hwX"></div>
+      <div class="row" style="margin:16px 0"><button class="pri big" id="hwCk2" style="flex:1">${T('Check ✓', 'Tekshirish ✓')}</button><button class="big" id="hwPgB">📄 ${T('Book page', 'Kitob beti')}</button></div><div id="hwPgV"></div></div>`;
+    const img = pageImg(p); img.catch(() => { });
+    const save = async (s, n, ok) => {
+      clearTimeout(tm); dirty = false; $('#hwSv').textContent = T('Saving…', 'Saqlanmoqda…');
+      const it = [{ k: 'ex', a: R.answers(), s: s ?? saved.s ?? null, n: n ?? saved.n ?? null }];
+      try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; $('#hwSv').textContent = '✓ ' + T('Saved', 'Saqlandi') }
+      catch (e) { $('#hwSv').textContent = '⚠️ ' + e.message; dirty = true }
+    };
+    const R = HWX.render($('#hwX'), X, saved, { img, onChange: () => { dirty = true; if (done) { done = false; $('#hwCk').textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
+    const check = async () => {
+      const r = R.check(true);
+      if (r.empty) { alertBox(T(`${r.empty} answer(s) are missing. Do every exercise completely: until the workbook is complete, the next homework stays locked.`, `${r.empty} ta javob yozilmagan. Hamma mashqlarni toʻliq bajaring: workbook toʻliq bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .emp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
+      if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. Every answer must be right (100%). Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Hamma javob toʻgʻri boʻlishi kerak (100%). Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
+      done = true; await save(r.s, r.n, true); $('#hwCk').textContent = '✅ ' + T('Done', 'Bajarildi');
+      let msg = `✅ ${r.s}/${r.n} — ${T('page done!', 'bet bajarildi!')}`;
+      if (lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.') }
+      alertBox(msg);
+    };
+    $('#hwCk').onclick = check; $('#hwCk2').onclick = check;
+    $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(e.message) } };
+    window.__hwLeave = () => dirty ? save(null, null, false) : Promise.resolve();
+  }
   RV.hwp = async function (arg) {
     const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_N)) return go('hwb');
     const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
     if (!HW.me.group) return go('hw');
+    const X = await exPage(p).catch(() => null);
+    if (X) return exView(p, lid, X);
     const saved = HW.me.wb?.[p] || { items: [], done: false };
     const items = JSON.parse(JSON.stringify(saved.items || [])); let done = !!saved.done, z = 1, tm = 0, dirty = false;
     app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hwb'}" data-id="${lid || ''}">←</button>
@@ -227,7 +292,7 @@
     try { await load(false) } catch (e) { return RV.hw() }
     if (!HW.me.group) return go('hw');
     const W = HW.me.wb || {};
-    const units = [[T('Cover', 'Muqova'), [1, 2]], ...[...Array(12)].map((_, i) => ['Unit ' + (i + 1), [0, 1, 2, 3, 4, 5].map(k => 3 + 6 * i + k)]), ['Vox pop', [75, 76, 77, 78, 79, 80]]];
+    const units = [[T('Cover', 'Muqova'), [1, 2]], ...[...Array(12)].map((_, i) => ['Unit ' + (i + 1), [0, 1, 2, 4, 5].map(k => 3 + 6 * i + k)]), ['Vox pop', [75, 76, 77, 78, 79, 80]]];
     app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button><h1 style="margin:12px 0 4px">📗 Workbook · Pre-Intermediate</h1>
       <p class="note">${T('For students of our centre only. Do not share the pages.', 'Faqat markazimiz oʻquvchilari uchun. Betlarni boshqalarga tarqatmang.')}</p>
       ${units.map(([h, ps]) => `<h3 style="margin:18px 0 8px">${esc(h)}</h3><div class="hwgrid">${ps.map(p => `<button class="${W[p]?.done ? 'ok' : ''}" data-go="hwp" data-id="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p]?.done ? '✅' : W[p]?.items?.length ? '✏️ ' + W[p].items.length : T('p.', 'bet') + ' ' + p}</span></button>`).join('')}</div>`).join('')}</div>`;
@@ -238,7 +303,7 @@
     const [id, k] = String(arg || '').split('_'); const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
-    const L = lesson(id); if (!L || !(k in L.st)) return go('hw'); if (!wbOk(L)) return go('hwl', id);
+    const L = lesson(id); if (!L || !(k in L.st)) return go('hw'); if (!okUpTo(L, k)) return go('hwl', id);
     const V = await vocab(), D = L.d || {};
     const words = (k === 'vt' ? V[D.vt] || [] : (D.vocab || [])).filter(w => w && w[0] && w[1]);
     if (words.length < 4) { app.innerHTML = `<div class="card"><p>${T('No words yet.', 'Soʻzlar hali kiritilmagan.')}</p><button data-go="hwl" data-id="${id}">←</button></div>`; return }
@@ -286,7 +351,7 @@
     const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
-    const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!wbOk(L)) return go('hwl', id);
+    const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!okUpTo(L, 'sp')) return go('hwl', id);
     const S = L.d.sp, prev = L.done?.sp;
     app.innerHTML = `<div style="max-width:720px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">🎤 Speaking</h1>
       <div class="card"><h2 style="margin-top:0">${esc(S.topic)}</h2>${(S.qs || []).length ? `<ol>${S.qs.map(q => `<li style="margin:6px 0">${esc(q)}</li>`).join('')}</ol>` : ''}${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}</div>
@@ -327,7 +392,7 @@
     const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
-    const L = lesson(id); if (!L || !('sc' in L.st)) return go('hw'); if (!wbOk(L)) return go('hwl', id);
+    const L = lesson(id); if (!L || !('sc' in L.st)) return go('hw'); if (!okUpTo(L, 'sc')) return go('hwl', id);
     const D = L.d, prev = L.done?.sc?.text || store.get('hwsc_' + L.id, '');
     const wc = s => (s.trim().match(/\S+/g) || []).length;
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">✍️ Script</h1>
@@ -335,10 +400,10 @@
       <textarea id="hwS" rows="12" style="width:100%;font-size:17px;line-height:1.6" placeholder="${T('Write here in English…', 'Shu yerga ingliz tilida yozing…')}">${esc(prev)}</textarea>
       <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note" id="hwW"></span><button class="pri" id="hwSS">📤 ${T('Hand in', 'Topshirish')}</button></div></div>
       ${L.done?.sc && D.scm ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model script', 'Namuna script')}</h3><p style="white-space:pre-wrap">${esc(D.scm)}</p></div>` : ''}</div>`;
-    const upd = () => { const n = wc($('#hwS').value); $('#hwW').textContent = n + ' ' + T('words', 'soʻz') + (n < 50 ? ' · ' + T('at least 50', 'kamida 50') : ' ✓'); store.set('hwsc_' + L.id, $('#hwS').value) };
+    const upd = () => { const n = wc($('#hwS').value); $('#hwW').textContent = n + ' ' + T('words', 'soʻz') + ` / ~${SC_AIM}` + (n < SC_MIN ? ' · ' + T(`at least ${SC_MIN}`, `kamida ${SC_MIN}`) : ' ✓'); store.set('hwsc_' + L.id, $('#hwS').value) };
     $('#hwS').oninput = upd; upd();
     $('#hwSS').onclick = async () => {
-      const t = $('#hwS').value.trim(); if (wc(t) < 50) return alertBox(T('At least 50 words.', 'Kamida 50 soʻz yozing.'));
+      const t = $('#hwS').value.trim(); if (wc(t) < SC_MIN) return alertBox(T(`Write about ${SC_AIM} words (at least ${SC_MIN}). Now: ${wc(t)}.`, `Taxminan ${SC_AIM} soʻz yozing (kamida ${SC_MIN}). Hozir: ${wc(t)}.`));
       $('#hwSS').disabled = true;
       try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Script handed in!', 'Script topshirildi!')); await load(true); RV.hwsc(id) }
       catch (e) { $('#hwSS').disabled = false; alertBox(e.message) }
@@ -442,11 +507,13 @@
     let r; try { r = await rpc('hw_student', { pw: P(), p_sid: sid }) } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; return }
     const A = await arts(), W = r.wb || {}, pages = Object.keys(W).map(Number).sort((a, b) => a - b);
     app.innerHTML = `<button class="sm" data-go="hwadm" data-id="g">← ${T('Groups', 'Guruhlar')}</button><h1 style="margin:12px 0">${esc(r.name || '')}</h1>
-      <h2>📗 Workbook</h2><div class="hwgrid">${pages.length ? pages.map(p => `<button class="${W[p].done ? 'ok' : ''}" data-wp="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p].done ? '✅' : '✏️'} ${W[p].items.length}</span></button>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div><div id="hwWp" style="margin-top:12px"></div>
+      <h2>📗 Workbook</h2><div class="hwgrid">${pages.length ? pages.map(p => `<button class="${W[p].done ? 'ok' : ''}" data-wp="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p].done ? '✅' : '✏️'} ${(W[p].items.find(x => x.k === 'ex') || {}).n ? (W[p].items.find(x => x.k === 'ex').s ?? 0) + '/' + W[p].items.find(x => x.k === 'ex').n : W[p].items.length}</span></button>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div><div id="hwWp" style="margin-top:12px"></div>
       <h2>${T('Tasks', 'Vazifalar')}</h2>${(r.done || []).length ? (r.done || []).map(x => `<div class="card" style="margin-top:10px"><b>${x.n}-${T('lesson', 'dars')} · ${TI[x.task]} ${TN()[x.task]}</b> <span class="note">${new Date(x.at).toLocaleString('ru-RU')}</span>
         ${x.task === 'sc' ? `<p style="white-space:pre-wrap">${esc(x.d.text || '')}</p>` : x.task === 'sp' ? (x.d.gone ? `<p class="note">${T('Recording deleted after 30 days.', 'Yozuv 30 kundan keyin oʻchirilgan.')}</p>` : `<div><button class="sm" data-au="${esc(x.d.path)}">▶ ${T('Listen', 'Tinglash')} · ${x.d.sec || ''}s</button></div>`) : x.task === 'art' ? `<span class="note"> · ${esc(A.find(a => a.id === (x.d.id || ''))?.t || '')} ${x.d.s}/${x.d.n}</span>` : `<span class="note"> · ${x.d.n || ''} ${T('words, passed', 'soʻz, topshirildi')}</span>`}</div>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}`;
     app.querySelectorAll('[data-au]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ au: { pw: P(), path: b.dataset.au } }); b.insertAdjacentHTML('afterend', `<audio controls autoplay src="${esc(url)}" style="width:100%;margin-top:6px"></audio>`); b.remove() } catch (e) { b.disabled = false; alertBox(e.message) } });
-    app.querySelectorAll('[data-wp]').forEach(b => b.onclick = async () => { const p = +b.dataset.wp, h = $('#hwWp'); h.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p], true); const ed = pageEditor(h, u, 'Admin', JSON.parse(JSON.stringify(W[p].items)), true); await ed.ready; h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(e.message) } });
+    app.querySelectorAll('[data-wp]').forEach(b => b.onclick = async () => { const p = +b.dataset.wp, h = $('#hwWp'); h.innerHTML = '<p class="note">…</p>';
+      const exi = W[p].items.find(x => x.k === 'ex'); if (exi) { try { const X = await exPage(p, true); if (!X) throw new Error(T('Exercises not available.', 'Mashqlar topilmadi.')); h.innerHTML = `<p><b>Workbook ${esc(X.code || '')}</b> · ${T('result', 'natija')}: <b>${exi.s ?? '—'}/${exi.n ?? '—'}</b> ${W[p].done ? '✅' : ''}</p><div></div>`; const R = HWX.render(h.lastElementChild, X, exi, { ro: true }); R.check(true); h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(e.message) } return }
+      try { const [u] = await pageUrls([p], true); const ed = pageEditor(h, u, 'Admin', JSON.parse(JSON.stringify(W[p].items)), true); await ed.ready; h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(e.message) } });
   };
   /* syllabus editor */
   async function admSyl(h, lvIn) {
