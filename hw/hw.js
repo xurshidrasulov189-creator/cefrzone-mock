@@ -116,7 +116,7 @@
       ${cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
-      <p style="margin-top:22px"><button class="sm" data-go="hwb">📗 ${T('The whole Workbook', 'Butun Workbook kitobi')}</button></p></div>`;
+</div>`;
     bindLocks();
   };
 
@@ -204,16 +204,26 @@
   }
   /* ---------- interactive exercises (hw/hwex.js); falls back to the page image when a page has none or the key SQL is not run ---------- */
   async function exIndex() { if (!HW.exi) HW.exi = await fetch('hw/ex/index.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []); return HW.exi }
-  async function exKey(admin) {
-    if (HW.exk) return HW.exk;
-    const me = ME();
-    HW.exk = admin ? await rpc('t_hw_ex_key', { pw: tpw() }) : await rpc('hw_ex_key', { p_sid: me.sid, p_pin: me.pin });
-    return HW.exk;
+  /* every page has its own key. Students get keys only for the pages of the lessons their group has had (hw_ex_keys);
+     the admin gets the master key and derives the page key: HMAC-SHA256(master, "pNNN") */
+  async function exKey(p, admin) {
+    if (admin) {
+      if (!HW.exm) HW.exm = await rpc('t_hw_ex_key', { pw: tpw() });
+      if (!HW.exm) return null;
+      const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+      const k = await crypto.subtle.importKey('raw', u8(HW.exm), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('p' + String(p).padStart(3, '0'))));
+      return btoa(String.fromCharCode(...sig));
+    }
+    if (!HW.exks || (!HW.exks[p] && Date.now() - HW.exkt > 30e3)) { const me = ME(); HW.exks = await rpc('hw_ex_keys', { p_sid: me.sid, p_pin: me.pin }) || {}; HW.exkt = Date.now() }
+    return HW.exks[p] || null;
   }
+  /* pages a student may open: only the workbook pages of lessons the group has already had */
+  const myPages = () => new Set((HW.me?.lessons || []).flatMap(l => (l.d?.wb || []).map(Number)));
   async function exPage(p, admin) {
     if (!window.HWX || !(await exIndex()).includes(p)) return null;
     HW.exc = HW.exc || {}; if (HW.exc[p]) return HW.exc[p];
-    const key = await exKey(admin); if (!key) return null;
+    const key = await exKey(p, admin); if (!key) return null;
     const r = await fetch('hw/ex/p' + String(p).padStart(3, '0') + '.enc', { cache: 'no-cache' }); if (!r.ok) return null;
     const [iv, ct] = (await r.text()).trim().split('.');
     const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -224,7 +234,7 @@
   const pageImg = (p, admin) => pageUrls([p], admin).then(([u]) => { if (!u) throw new Error('no image'); const im = new Image(); im.src = u; return im.decode().then(() => im) });
   async function exView(p, lid, X) {
     const me = ME(), sv = HW.me.wb?.[p], saved = (sv?.items || []).find(x => x.k === 'ex') || {}; let done = !!sv?.done, tm = 0, dirty = false;
-    app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hwb'}" data-id="${lid || ''}">←</button>
+    app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hw'}" data-id="${lid || ''}">←</button>
       <b style="flex:1">Workbook ${esc(X.code || wbLabel(p))}${X.title ? ' · ' + esc(X.title) : ''}</b><span class="note" id="hwSv"></span><button class="pri sm" id="hwCk">${done ? '✅ ' + T('Done', 'Bajarildi') : T('Check ✓', 'Tekshirish ✓')}</button></div>
       <p class="note" style="margin:0 0 6px">${T('Do every exercise, then press “Check”. Every answer must be right (100%).', 'Hamma mashqlarni bajaring va «Tekshirish» ni bosing. Hamma javob toʻgʻri boʻlishi kerak (100%).')}${saved.n ? ` · ${T('Last result', 'Oxirgi natija')}: <b>${saved.s}/${saved.n}</b>` : ''}</p>
       <div id="hwX"></div>
@@ -236,11 +246,11 @@
       try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; $('#hwSv').textContent = '✓ ' + T('Saved', 'Saqlandi') }
       catch (e) { $('#hwSv').textContent = '⚠️ ' + e.message; dirty = true }
     };
-    const R = HWX.render($('#hwX'), X, saved, { img, onChange: () => { dirty = true; if (done) { done = false; $('#hwCk').textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
+    const R = HWX.render($('#hwX'), X, saved, { img, step: matchMedia('(max-width: 700px)').matches, onEnd: () => check(), onChange: () => { dirty = true; if (done) { done = false; $('#hwCk').textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
     const check = async () => {
       const r = R.check(true);
-      if (r.empty) { alertBox(T(`${r.empty} answer(s) are missing. Do every exercise completely: until the workbook is complete, the next homework stays locked.`, `${r.empty} ta javob yozilmagan. Hamma mashqlarni toʻliq bajaring: workbook toʻliq bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .emp')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
-      if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. Every answer must be right (100%). Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Hamma javob toʻgʻri boʻlishi kerak (100%). Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); $('#hwX .bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); await save(r.s, r.n, false); return }
+      if (r.empty) { alertBox(T(`${r.empty} answer(s) are missing. Do every exercise completely: until the workbook is complete, the next homework stays locked.`, `${r.empty} ta javob yozilmagan. Hamma mashqlarni toʻliq bajaring: workbook toʻliq bajarilmaguncha keyingi vazifalar ochilmaydi.`)); R.focusProblem(); await save(r.s, r.n, false); return }
+      if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. Every answer must be right (100%). Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Hamma javob toʻgʻri boʻlishi kerak (100%). Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); R.focusProblem(); await save(r.s, r.n, false); return }
       done = true; await save(r.s, r.n, true); $('#hwCk').textContent = '✅ ' + T('Done', 'Bajarildi');
       let msg = `✅ ${r.s}/${r.n} — ${T('page done!', 'bet bajarildi!')}`;
       if (lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.') }
@@ -248,19 +258,20 @@
     };
     $('#hwCk').onclick = check; $('#hwCk2').onclick = check;
     $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(e.message) } };
-    window.__hwLeave = () => dirty ? save(null, null, false) : Promise.resolve();
+    window.__hwLeave = () => { window.__hxCleanup && window.__hxCleanup(); return dirty ? save(null, null, false) : Promise.resolve() };
   }
   RV.hwp = async function (arg) {
-    const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_N)) return go('hwb');
+    const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_N)) return go('hw');
     const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
     if (!HW.me.group) return go('hw');
+    const MY = myPages(); if (!MY.has(p)) { HW.at = 0; await load(true).catch(() => { }); if (!myPages().has(p)) { alertBox(T('This page opens when your teacher gives it as homework.', 'Bu bet ustozingiz uni uyga vazifa qilib berganda ochiladi.')); return go('hw') } }
     const X = await exPage(p).catch(() => null);
     if (X) return exView(p, lid, X);
     const saved = HW.me.wb?.[p] || { items: [], done: false };
     const items = JSON.parse(JSON.stringify(saved.items || [])); let done = !!saved.done, z = 1, tm = 0, dirty = false;
-    app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hwb'}" data-id="${lid || ''}">←</button>
+    app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hw'}" data-id="${lid || ''}">←</button>
       <b style="flex:1">Workbook ${esc(wbLabel(p))}</b>
       <button class="sm" id="hwPv" ${p <= 1 ? 'disabled' : ''}>‹</button><button class="sm" id="hwNx" ${p >= WB_N ? 'disabled' : ''}>›</button>
       <button class="sm" id="hwZo">−</button><button class="sm" id="hwZi">+</button>
@@ -268,7 +279,8 @@
       <p class="note" style="margin:0 0 10px">✏️ ${T('Tap the place on the page where the answer goes and type. Tap “Finished” when the whole page is done.', 'Javob yoziladigan joyga bosing va yozing. Butun bet tugagach «Tugatdim» ni bosing.')}</p>
       <div id="hwPg"><div class="card" aria-busy="true"><span class="sk" style="height:60vh"></span></div></div></div>`;
     const go2 = q => go('hwp', q + (lid ? '_' + lid : ''));
-    $('#hwPv').onclick = () => go2(p - 1); $('#hwNx').onclick = () => go2(p + 1);
+    const MP = [...myPages()].sort((a, b) => a - b), pv = MP.filter(x => x < p).pop(), nx = MP.find(x => x > p);
+    $('#hwPv').disabled = !pv; $('#hwNx').disabled = !nx; $('#hwPv').onclick = () => pv && go2(pv); $('#hwNx').onclick = () => nx && go2(nx);
     const btn = () => { $('#hwDn').textContent = done ? '✅ ' + T('Finished', 'Tugatildi') : T('Finished ✓', 'Tugatdim ✓'); $('#hwDn').classList.toggle('pri', !done) }; btn();
     const save = async () => {
       clearTimeout(tm); if (!dirty) return; dirty = false; $('#hwSv').textContent = T('Saving…', 'Saqlanmoqda…');
@@ -286,17 +298,8 @@
     $('#hwZi').onclick = () => { z = Math.min(2.5, z + .5); ed.zoom(z) }; $('#hwZo').onclick = () => { z = Math.max(1, z - .5); ed.zoom(z) };
     window.__hwLeave = save;
   };
-  RV.hwb = async function () {
-    if (!ME()) return go('hw');
-    app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
-    if (!HW.me.group) return go('hw');
-    const W = HW.me.wb || {};
-    const units = [[T('Cover', 'Muqova'), [1, 2]], ...[...Array(12)].map((_, i) => ['Unit ' + (i + 1), [0, 1, 2, 4, 5].map(k => 3 + 6 * i + k)]), ['Vox pop', [75, 76, 77, 78, 79, 80]]];
-    app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button><h1 style="margin:12px 0 4px">📗 Workbook · Pre-Intermediate</h1>
-      <p class="note">${T('For students of our centre only. Do not share the pages.', 'Faqat markazimiz oʻquvchilari uchun. Betlarni boshqalarga tarqatmang.')}</p>
-      ${units.map(([h, ps]) => `<h3 style="margin:18px 0 8px">${esc(h)}</h3><div class="hwgrid">${ps.map(p => `<button class="${W[p]?.done ? 'ok' : ''}" data-go="hwp" data-id="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p]?.done ? '✅' : W[p]?.items?.length ? '✏️ ' + W[p].items.length : T('p.', 'bet') + ' ' + p}</span></button>`).join('')}</div>`).join('')}</div>`;
-  };
+  RV.hwb = () => go('hw'); // the whole book is closed: pages open only as homework
+
 
   /* ---------- vocabulary test: 5 s a word, a mistake starts again ---------- */
   RV.hwv = async function (arg) {

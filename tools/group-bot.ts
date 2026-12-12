@@ -170,7 +170,8 @@ async function setup(selfUrl) {
 /* ---------- requests from the site ---------- */
 async function onWb(b) {
   const who = await rpc("hw_auth", { p_sid: b.sid || null, p_pin: b.pin || null, p_pw: b.pw || null });
-  const pages = [...new Set((b.pages || []).map((x) => +x).filter((x) => x >= 1 && x <= 200))].slice(0, 12);
+  const given = who.admin ? null : new Set((who.pages || []).map(Number)); // students: only pages given as homework
+  const pages = [...new Set((b.pages || []).map((x) => +x).filter((x) => x >= 1 && x <= 200 && (!given || given.has(x))))].slice(0, 12);
   const s = await sign("workbook", pages.map(pageName), 900);
   return json({ name: who.name, urls: Object.fromEntries(pages.map((p) => [p, s[pageName(p)] || null])) });
 }

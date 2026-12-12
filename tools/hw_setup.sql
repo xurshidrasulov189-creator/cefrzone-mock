@@ -200,13 +200,25 @@ begin
   return jsonb_build_object('group', g.name);
 end $$;
 
+-- workbook pages given to this student's group so far
+create or replace function public.hw_pages(p_sid uuid) returns int[]
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce(array_agg(distinct p::int order by p::int), '{}'::int[])
+    from hw_members m join hw_groups g on g.id = m.group_id and g.active
+    join hw_lessons l on l.group_id = g.id
+    join hw_syllabus sy on sy.level = g.level and sy.n = l.n
+    cross join lateral jsonb_array_elements_text(coalesce(sy.d -> 'wb', '[]'::jsonb)) p
+   where m.student_id = p_sid;
+$$;
+revoke all on function public.hw_pages(uuid) from public, anon, authenticated;
+
 create or replace function public.hw_wb_save(p_sid uuid, p_pin text, p_page int, p_items jsonb, p_done boolean) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 declare s students;
 begin
   s := st_check(p_sid, p_pin);
   if not exists (select 1 from hw_members where student_id = s.id) then raise exception 'not in a group'; end if;
-  if p_page < 1 or p_page > 200 then raise exception 'bad page'; end if;
+  if not (p_page = any (hw_pages(s.id))) then raise exception 'page not given'; end if;
   if jsonb_typeof(p_items) <> 'array' or octet_length(p_items::text) > 30000 then raise exception 'too large'; end if;
   insert into hw_wb (student_id, page, items, done, at) values (s.id, p_page, p_items, p_done and jsonb_array_length(p_items) > 0, now())
   on conflict (student_id, page) do update set items = excluded.items, done = excluded.done, at = now();
@@ -257,7 +269,7 @@ begin
   if not exists (select 1 from hw_members m join hw_groups g on g.id = m.group_id where m.student_id = s.id and g.active) then
     raise exception 'not in a group';
   end if;
-  return jsonb_build_object('sid', s.id, 'name', s.name);
+  return jsonb_build_object('sid', s.id, 'name', s.name, 'pages', to_jsonb(hw_pages(s.id)));
 end $$;
 
 -- ---------- admin ----------

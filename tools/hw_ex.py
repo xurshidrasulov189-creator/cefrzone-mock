@@ -4,9 +4,10 @@
 Usage: python3 tools/hw_ex.py SRC_DIR REPO_DIR
 SRC_DIR (outside the public repo) holds pNNN.json (one workbook page each) and key.txt (base64 AES-256 key).
 Writes REPO_DIR/hw/ex/pNNN.enc and hw/ex/index.json (the list of pages that have exercises).
-The site gets the key from the server only for group members and the admin (hw_ex_key / t_hw_ex_key, tools/hw_ex.sql).
+Each page is encrypted with HMAC-SHA256(master, 'pNNN'). Students get only the keys of pages their group was given
+(hw_ex_keys); the admin gets the master (t_hw_ex_key). SQL: hw_ex.sql, kept outside the repo.
 """
-import base64, glob, json, os, re, sys
+import base64, glob, hashlib, hmac, json, os, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 src, repo = sys.argv[1], sys.argv[2]
@@ -26,7 +27,8 @@ for f in sorted(glob.glob(os.path.join(src, 'p[0-9][0-9][0-9].json'))):
             if e['t'] == 'match': assert 0 <= it['a'] < len(e['opts']), (f, e['id'], i)
             if e['t'] == 'mc': assert 0 <= it['a'] < len(it['o']), (f, e['id'], i)
     iv = os.urandom(12)
-    ct = AESGCM(key).encrypt(iv, json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), None)
+    pk = hmac.new(key, b'p%03d' % p, hashlib.sha256).digest()  # per-page key; server hands out only the given pages' keys
+    ct = AESGCM(pk).encrypt(iv, json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), None)
     open(os.path.join(out, 'p%03d.enc' % p), 'w').write(base64.b64encode(iv).decode() + '.' + base64.b64encode(ct).decode())
     pages.append(p)
 json.dump(pages, open(os.path.join(out, 'index.json'), 'w'))
