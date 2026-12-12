@@ -20,7 +20,7 @@ const WR_FREE_T = 3, wrOpen = n => wrPrem() || +n <= WR_FREE_T;
 const wrLockBtn = () => `<button class="prembtn" data-go="rprem">🔒 Premium</button>`;
 const wrLeft = () => wrPrem() ? Infinity : (WR.me ? WR.me.left : wrFreeN());
 function wrStop() { clearInterval(WR.timer); WR.timer = 0; document.body.classList.remove('rdx-on') }
-function wrClose() { wrStop(); document.querySelector('.wx')?.remove(); document.querySelector('.wmod')?.remove() }
+function wrClose() { wrStop(); document.querySelector('.wx')?.remove(); document.querySelector('.wmod')?.remove(); document.querySelector('.wask')?.remove() }
 
 /* ---------- data ---------- */
 async function wrState(force) {
@@ -292,7 +292,7 @@ function wrRender() {
   wc();
   const ins = s => { const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a, v = ta.value, pre = v.slice(0, a), sp = pre && !/[\s(]$/.test(pre) ? ' ' : ''; ta.value = pre + sp + s + v.slice(b); const p = (pre + sp + s).length; ta.focus(); ta.setSelectionRange(p, p); ta.oninput() };
   x.querySelectorAll('[data-ph]').forEach(b => b.onclick = () => ins(b.dataset.ph.replace(/\s*…\s*$/, ' ').replace(/…/g, '…')));
-  const ti = x.querySelector('#wTplIns'); if (ti) ti.onclick = () => { if (ta.value.trim() && !confirm(T('Replace your text with the template?', 'Matningiz shablon bilan almashtirilsinmi?'))) return; ta.value = wrTplOf(t, k).text; ta.oninput(); ta.focus() };
+  const ti = x.querySelector('#wTplIns'); if (ti) ti.onclick = async () => { if (ta.value.trim() && !(await wrAsk(T('Replace your text with the template?', 'Matningiz shablon bilan almashtirilsinmi?')))) return; ta.value = wrTplOf(t, k).text; ta.oninput(); ta.focus() };
   wrTrBind(x, ta, ins);
   const hb = x.querySelector('#wxHelp'); if (hb) hb.onclick = () => { E.help = !E.help; wrRender() };
   x.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { E.htab = b.dataset.ht; wrRender(); });
@@ -301,7 +301,7 @@ function wrRender() {
   x.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { E.cur = b.dataset.wk; E.mv = 'p'; wrRender(); x.querySelector('#wxA')?.scrollTo(0, 0) });
   x.querySelectorAll('[data-mt]').forEach(b => b.onclick = () => { E.mv = b.dataset.mt; x.querySelector('.rx-body').dataset.v = E.mv; x.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y === b)) });
   x.querySelectorAll('[data-wtp]').forEach(a => a.onclick = e => { e.preventDefault(); wrTplModal(a.dataset.wtp) });
-  x.querySelector('#wxClose').onclick = () => { if (Object.values(E.ans).some(v => String(v || '').trim()) && !confirm(T('Leave? Your text is kept on this device and you can continue later.', 'Chiqasizmi? Matningiz shu qurilmada saqlanadi, keyin davom ettirishingiz mumkin.'))) return; wrClose(); go(E.back, E.backId) };
+  x.querySelector('#wxClose').onclick = async () => { if (Object.values(E.ans).some(v => String(v || '').trim()) && !(await wrAsk(T('Leave? Your text is kept on this device and you can continue later.', 'Chiqasizmi? Matningiz shu qurilmada saqlanadi, keyin davom ettirishingiz mumkin.')))) return; if (WR.E !== E) return; wrClose(); go(E.back, E.backId) };
   x.querySelector('#wxSub').onclick = () => wrSubmitAsk();
   wrTick();
 }
@@ -317,40 +317,74 @@ function wrTplModal(k) {
   m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📋 ${esc(wrKN(k))}</h3><button id="wmX" aria-label="Close">✕</button></div><div class="wtpl" style="margin-top:10px">${wrSlots(tp.skeleton)}</div><p class="note">${esc(tp.intro)}</p></div>`;
   document.body.appendChild(m); const c = () => m.remove(); m.onclick = e => { if (e.target === m) c() }; m.querySelector('#wmX').onclick = c;
 }
+/* in-page Yes/No (window.confirm is blocked or does nothing in some Telegram Mini App clients, so "Send" did nothing there) */
+function wrAsk(msg, yes, no) {
+  return new Promise(res => {
+    document.querySelector('.wask')?.remove();
+    const m = document.createElement('div'); m.className = 'rmod wask'; m.style.zIndex = 60;
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true" style="max-width:440px"><p style="white-space:pre-line;font-size:17px;margin:0 0 14px">${esc(msg)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button id="waN">${no || T('Cancel', 'Bekor qilish')}</button><button class="pri" id="waY">${yes || T('Yes', 'Ha')}</button></div></div>`;
+    document.body.appendChild(m);
+    const done = v => { m.remove(); res(v) };
+    m.onclick = e => { if (e.target === m) done(false) };
+    m.querySelector('#waN').onclick = () => done(false); m.querySelector('#waY').onclick = () => done(true);
+    m.querySelector('#waY').focus();
+  });
+}
 const wrSlots = s => esc(s).replace(/\[([^\]]+)\]/g, '<span class="s">[$1]</span>');
 
-function wrSubmitAsk() {
-  const E = WR.E, ks = E.mode === 'mock' ? WR_KS : [E.k];
+async function wrSubmitAsk() {
+  const E = WR.E; if (!E || WR.sending) return;
+  const ks = E.mode === 'mock' ? WR_KS : [E.k];
   const filled = ks.filter(k => wrWC(E.ans[k]) >= 10);
   if (!filled.length) return alertBox(T('Write at least a few sentences first.', 'Avval bir nechta gap yozing.'));
   const short = ks.filter(k => wrWC(E.ans[k]) < WR_K[k].min).map(k => WR_K[k].n);
   const left = wrLeft();
   const msg = [short.length ? T(`Too short: ${short.join(', ')}.`, `Qisqa: ${short.join(', ')}.`) : '', ME() && !wrPrem() ? T(`This uses 1 of your free checks (${left} left).`, `Bu bepul tekshiruvlaringizdan 1 tasini ishlatadi (${left} ta qoldi).`) : '', E.mode === 'mock' ? T('Finish the mock and get feedback?', 'Mockni yakunlab, feedback olasizmi?') : T('Send your text for feedback?', 'Matningizni feedback uchun yuborasizmi?')].filter(Boolean).join('\n');
-  if (confirm(msg)) wrSubmit();
+  if (await wrAsk(msg, E.mode === 'mock' ? T('Finish', 'Yakunlash') : T('Send', 'Yuborish')) && WR.E === E) wrSubmit();
 }
 async function wrSubmit() {
-  const E = WR.E; if (WR.sending) return;
+  const E = WR.E; if (!E || WR.sending) return;
   const me = ME();
   if (!me) { store.set('wrcur', { key: E.key, ans: E.ans, start: E.start }); store.set('afterLogin', 'writing'); wrClose(); alertBox(T('Log in to get feedback. Your text is kept.', 'Feedback olish uchun kiring. Matningiz saqlangan.')); return go('account') }
   if (!cloudOn()) return alertBox(T('Online store is not connected.', 'Onlayn baza ulanmagan.'));
   const ks = E.mode === 'mock' ? WR_KS : [E.k], A = {};
   ks.forEach(k => { if (String(E.ans[k] || '').trim()) A[k] = String(E.ans[k]).trim() });
-  if (E.mode === 'task' && !A[E.k]) return;
+  if (!Object.keys(A).some(k => wrWC(A[k]) >= 10)) { store.set('wrcur', { key: E.key, ans: E.ans, start: E.start }); return alertBox(T('There is nothing to check yet: write at least a few sentences.', 'Hali tekshiradigan matn yoʻq: kamida bir nechta gap yozing.')) }
   clearInterval(WR.timer); WR.sending = true;
-  const ov = document.createElement('div'); ov.className = 'wsend'; ov.innerHTML = `<div class="card"><div class="spin" style="margin:6px auto 12px"></div><h3 style="margin:0 0 6px">${T('Checking your writing…', 'Yozuvingiz tekshirilmoqda…')}</h3><p class="note" style="margin:0">${T('This takes 20–60 seconds. Do not close the page.', 'Bu 20–60 soniya oladi. Sahifani yopmang.')}</p></div>`; document.body.appendChild(ov);
-  const t = E.t, tasks = {}; Object.keys(A).forEach(k => tasks[k] = wrTaskText(t, k));
-  const ctx = Object.keys(A).some(k => k !== 't2') ? [t.intro, t.msg.to, ...t.msg.body, t.msg.end, t.msg.from].filter(Boolean).join('\n') : '';
-  let r, d;
-  try { const c = CLOUD(); r = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify({ writing: { sid: me.sid, pin: me.pin, test: t.id, mode: E.mode, task: E.k, answers: A, tasks, ctx, secs: Math.round((Date.now() - E.start) / 1000) } }) }); d = await r.json().catch(() => ({})) } catch (e) { d = { error: 'net' } }
-  ov.remove(); WR.sending = false;
+  store.set('wrcur', { key: E.key, ans: E.ans, start: E.start });
+  const ov = document.createElement('div'); ov.className = 'wsend'; ov.innerHTML = `<div class="card"><div class="spin" style="margin:6px auto 12px"></div><h3 style="margin:0 0 6px">${T('Checking your writing…', 'Yozuvingiz tekshirilmoqda…')}</h3><p class="note" style="margin:0">${E.mode === 'mock' ? T('This takes up to 1–2 minutes. Do not close the page.', 'Bu 1–2 daqiqagacha oladi. Sahifani yopmang.') : T('This takes 20–60 seconds. Do not close the page.', 'Bu 20–60 soniya oladi. Sahifani yopmang.')} <b id="wsT">0:00</b></p></div>`; document.body.appendChild(ov);
+  const t0 = Date.now(), tk = setInterval(() => { const el = document.getElementById('wsT'); if (el) el.textContent = wrFmt((Date.now() - t0) / 1000) }, 1000);
+  let r, d = {};
+  try {
+    const t = E.t, tasks = {}; Object.keys(A).forEach(k => tasks[k] = wrTaskText(t, k) || '');
+    const ctx = Object.keys(A).some(k => k !== 't2') ? [t.intro, t.msg?.to, ...(t.msg?.body || []), t.msg?.end, t.msg?.from].filter(Boolean).join('\n') : '';
+    const c = CLOUD(), ac = new AbortController(), to = setTimeout(() => ac.abort(), 170000);
+    try {
+      r = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify({ writing: { sid: me.sid, pin: me.pin, test: t.id, mode: E.mode, task: E.k, answers: A, tasks, ctx, secs: Math.round((Date.now() - E.start) / 1000) } }) });
+      d = await r.json().catch(() => ({}));
+    } catch (e) { d = { error: e.name === 'AbortError' ? 'slow' : (navigator.onLine === false ? 'net' : 'busy') } }
+    finally { clearTimeout(to) }
+  } catch (e) { console.error('wrSubmit', e); d = { error: 'app' } }
+  finally { clearInterval(tk); ov.remove(); WR.sending = false }
+  if (WR.E !== E) return;
   if (!r || !r.ok || !d.fb) {
     if (d.error === 'premium') { WR.me = null; wrClose(); app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T('Your text is kept on this device. Get Premium to send it for feedback.', 'Matningiz shu qurilmada saqlandi. Feedback olish uchun Premium oling.')); return }
-    const m = { login: T('Please log in again.', 'Iltimos, qaytadan kiring.'), limit: T(`Today's limit (${d.limit || ''}) is used up. Your text is kept: send it tomorrow.`, `Bugungi limit (${d.limit || ''} ta) tugadi. Matningiz saqlandi: ertaga yuboring.`), net: T('No internet connection. Your text is kept.', 'Internet aloqasi yoʻq. Matningiz saqlandi.'), short: T('The text is too short.', 'Matn juda qisqa.') }[d.error] || T('Feedback is busy right now. Your text is kept: try again in a minute.', 'Hozir band. Matningiz saqlandi: bir daqiqadan keyin qayta urinib koʻring.');
-    alertBox(m); wrTick(); return;
+    if (!d.error && r) d.error = r.status === 546 || r.status === 504 ? 'slow' : '';
+    const m = {
+      login: T('Please log in again. Your text is kept.', 'Iltimos, qaytadan kiring. Matningiz saqlandi.'),
+      limit: T(`Today's limit (${d.limit || ''}) is used up. Your text is kept: send it tomorrow.`, `Bugungi limit (${d.limit || ''} ta) tugadi. Matningiz saqlandi: ertaga yuboring.`),
+      net: T('No internet connection. Your text is kept: try again.', 'Internet aloqasi yoʻq. Matningiz saqlandi: qayta yuboring.'),
+      short: T('The text is too short: write at least a few sentences.', 'Matn juda qisqa: kamida bir nechta gap yozing.'),
+      empty: T('There is nothing to check yet.', 'Hali tekshiradigan matn yoʻq.'),
+      'too long': T('The text is too long. Make it shorter and send again.', 'Matn juda uzun. Qisqartirib, qayta yuboring.'),
+      slow: T('Checking took too long. Your text is kept. Look in "My writing" in a minute; if the feedback is not there, send again.', 'Tekshirish juda uzoq davom etdi. Matningiz saqlandi. Bir daqiqadan keyin «Mening yozganlarim»ga qarang; feedback boʻlmasa, qayta yuboring.'),
+    }[d.error] || T('Feedback is busy right now. Your text is kept: try again in a minute.', 'Hozir band. Matningiz saqlandi: bir daqiqadan keyin qayta urinib koʻring.');
+    alertBox(m); E.auto = false; wrTick(); return;
   }
+  const t = E.t;
   try { localStorage.removeItem('mls_wrcur') } catch (e) { }
   wrMarkDone(t.id, E.mode, E.k, d.score, d.fb.level || d.fb.tasks?.[E.k]?.level);
-  WR.me = null; RD.me = RD.me; wrClose();
+  WR.me = null; wrClose();
   WR.R = { t: t.id, m: E.mode, k: E.k, answers: A, fb: d.fb, s: d.score, secs: Math.round((Date.now() - E.start) / 1000), at: new Date().toISOString(), left: d.left, premium: d.premium, back: E.back, backId: E.backId };
   go('wres');
 }
