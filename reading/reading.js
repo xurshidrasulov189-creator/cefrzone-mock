@@ -126,7 +126,7 @@ const rdAns = (t, q) => (t.ans[q]?.a || []).map(a => rdShow(t, q, a)).join(' / '
 .rtc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.rtc .hd b{font-size:18px}
 .rtc .pp{display:flex;gap:6px;flex-wrap:wrap}.rtc .pp button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px}
 .rtc .pp button.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
-.rtc.lk{opacity:.92}.rtc.lk .hd b::after{content:' 🔒'}
+.rtc.lk{opacity:1}.rtc.lk .hd b::after{content:' 🔒'}
 .rfree{background:var(--acc);color:var(--acc-ink)}.rprem{background:var(--plum);color:#fff}
 .rdl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
 .rdl .card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px}.rdl .card b{flex:1}
