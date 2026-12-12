@@ -10,9 +10,9 @@
 (function () {
   const HW = { me: null, at: 0, voc: null, arts: null, urls: {} };
   const WB_N = 81;
-  const TK = ['wb', 'vt', 'vocab', 'sp', 'sc', 'art'];
-  const TN = () => ({ wb: 'Workbook', vt: 'Vocabulary test', vocab: T('Words', 'Lugʻat'), sp: 'Speaking', sc: 'Script', art: T('Article', 'Maqola') });
-  const TI = { wb: '📗', vt: '🔤', vocab: '📝', sp: '🎤', sc: '✍️', art: '📰' };
+  const TK = ['wb', 'vt', 'vocab', 'sp', 'art', 'sc', 'sh', 'dc'];
+  const TN = () => ({ wb: 'Workbook', vt: 'Vocabulary test', vocab: T('Words', 'Lugʻat'), sp: 'Speaking', sc: 'Script', art: T('Article', 'Maqola'), sh: 'Shadowing', dc: T('Dictation', 'Diktant') });
+  const TI = { wb: '📗', vt: '🔤', vocab: '📝', sp: '🎤', sc: '✍️', art: '📰', sh: '🗣️', dc: '🎧' };
   const DAYS = () => LANG() !== 'uz' ? ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'];
   const DS = () => LANG() !== 'uz' ? ['', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
   const sqlMissing = e => /could not find|schema cache|does not exist/i.test(e?.message || '');
@@ -129,8 +129,10 @@
     if ('vt' in L.st) h += row('vt', T(`Unit ${D.vt}: ${(V[D.vt] || []).length} words, 5 seconds each. One mistake starts it again.`, `Unit ${D.vt}: ${(V[D.vt] || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan.`), 'hwv', L.id + '_vt');
     if ('vocab' in L.st) h += row('vocab', T(`${D.vocab.length} new words, the same test`, `${D.vocab.length} ta yangi soʻz, xuddi shunday test`), 'hwv', L.id + '_vocab');
     if ('sp' in L.st) h += row('sp', esc(D.sp.topic), 'hws', L.id);
-    if ('sc' in L.st) h += row('sc', T(`Write your own script for the speaking topic (about ${SC_AIM} words)`, `Speaking mavzusi boʻyicha oʻz scriptingizni yozing (taxminan ${SC_AIM} soʻz)`), 'hwsc', L.id);
     if ('art' in L.st) { const a = A.find(x => x.id === D.art); h += row('art', esc(a ? a.t : D.art) + ' · ' + T('read it and do the exercises (60%+)', 'oʻqing va mashqlarni bajaring (60%+)'), 'hwart', L.id) }
+    if ('sc' in L.st) h += row('sc', T(`Write your own script for the speaking topic (about ${SC_AIM} words)`, `Speaking mavzusi boʻyicha oʻz scriptingizni yozing (taxminan ${SC_AIM} soʻz)`), 'hwsc', L.id);
+    if ('sh' in L.st) h += row('sh', T('Listen and repeat a model answer sentence by sentence (80%+)', 'Namuna javobni gapma-gap tinglab, takrorlang (80%+)') + (L.done?.sh?.s ? ` · ${L.done.sh.s}%` : ''), 'hwsh', L.id + '_sh');
+    if ('dc' in L.st) h += row('dc', T('Listen and write every sentence (80%+)', 'Har bir gapni tinglab, yozing (80%+)') + (L.done?.dc?.s ? ` · ${L.done.dc.s}%` : ''), 'hwsh', L.id + '_dc');
     const nx = tasksOf(L).find(k => L.st[k] !== true);
     return `${nx && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
   }
@@ -162,6 +164,16 @@
     catch (e) { alertBox(e.message) }
   };
   window.hwArtOpen = id => window.__hwArt && window.__hwArt.id === id;
+  /* shadowing / dictation: brand/extra.js RV.shadow does the work, calls hwShDone(H, pct) at the end */
+  RV.hwsh = async function (arg) {
+    const [id, k] = String(arg || '').split('_'); if (!ME()) return go('hw');
+    await load(false).catch(() => { }); const L = lesson(id); if (!L || !(k in L.st) || !L.d?.[k]) return go('hw');
+    if (!okUpTo(L, k)) return go('hwl', id);
+    window.__hwSh = { lesson: L.id, task: k, key: L.d[k] }; go('shadow', L.d[k]);
+  };
+  window.hwShDone = async function (H, pct) {
+    const me = ME(); await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: H.task, p_d: { s: pct, key: H.key } }); HW.at = 0;
+  };
 
   /* ---------- workbook pages ---------- */
   async function pageUrls(pages, admin) {
@@ -350,42 +362,60 @@
   };
 
   /* ---------- speaking: record an answer ---------- */
+  /* Speaking: one recording per question (Part 1) + one for the cue card (Part 2); a "Sample" button under each */
   RV.hws = async function (id) {
     const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!okUpTo(L, 'sp')) return go('hwl', id);
-    const S = L.d.sp, prev = L.done?.sp, SP_MIN = S.cue ? 60 : 30, SP_MAX = S.cue ? 480 : 240;
+    const S = L.d.sp, prev = L.done?.sp;
+    const Q = [...(S.qs || []).map((q, i) => ({ q, ma: (S.ma || [])[i] || '', min: 8, max: 120, p: 1 })), ...(S.cue ? [{ q: S.cue, ma: S.cm || '', min: 45, max: 240, p: 2 }] : [])];
+    if (!Q.length) Q.push({ q: S.topic, ma: '', min: 30, max: 240, p: 0 });
+    const B = Q.map(() => null), fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     app.innerHTML = `<div style="max-width:720px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">🎤 Speaking</h1>
-      <div class="card"><h2 style="margin-top:0">${esc(S.topic)}</h2>${(S.qs || []).length ? `${S.cue ? '<h3>Part 1 · Questions</h3>' : ''}<ol>${S.qs.map(q => `<li style="margin:6px 0">${esc(q)}</li>`).join('')}</ol>` : ''}${S.cue ? `<h3>Part 2 · Cue card</h3><p style="padding:12px 14px;border:2px dashed var(--line);border-radius:12px;margin:0">${esc(S.cue)}</p>` : ''}${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}</div>
-      <div class="card" style="text-align:center"><p class="note" style="margin-top:0">${S.cue ? T(`Answer the Part 1 questions, then talk about the cue card, in one recording (at least ${SP_MIN / 60} minute, up to ${SP_MAX / 60} minutes).`, `Part 1 savollariga javob bering, keyin cue card haqida gapiring: hammasi bitta yozuvda (kamida ${SP_MIN / 60} daqiqa, ${SP_MAX / 60} daqiqagacha).`) : T(`Answer all the questions in one recording (at least ${SP_MIN} seconds, up to ${SP_MAX / 60} minutes).`, `Barcha savollarga bitta yozuvda javob bering (kamida ${SP_MIN} soniya, ${SP_MAX / 60} daqiqagacha).`)}</p>
-      <div class="hwrec" id="hwT">0:00</div><div class="row" style="justify-content:center"><button class="pri big" id="hwR">⏺ ${T('Record', 'Yozish')}</button></div>
-      <div id="hwA" style="margin-top:12px"></div>${prev ? `<p class="note">✅ ${T('Already handed in. You can record again.', 'Topshirilgan. Xohlasangiz qayta yozishingiz mumkin.')}</p>` : ''}</div>
-      ${(S.ma || S.cm) ? (prev ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model answers', 'Namuna javoblar')}</h3>${(S.ma || []).length ? `<ol>${S.qs.map((q, i) => `<li style="margin:8px 0"><b>${esc(q)}</b><br>${esc(S.ma[i] || '')}</li>`).join('')}</ol>` : ''}${S.cm ? `<h3>Part 2</h3><p style="white-space:pre-wrap">${esc(S.cm)}</p>` : ''}</div>` : `<p class="note" style="text-align:center">🔒 ${T('Model answers open after you hand in your recording.', 'Namuna javoblar yozuvni topshirganingizdan keyin ochiladi.')}</p>`) : ''}</div>`;
-    let rec, chunks = [], t0 = 0, iv = 0, blob = null, sec = 0, stream;
-    const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    const stop = () => { if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(iv) };
-    $('#hwR').onclick = async () => {
-      if (rec && rec.state === 'recording') return stop();
-      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return alertBox(T('Allow the microphone and try again.', 'Mikrofonga ruxsat bering va qayta urinib koʻring.')) }
+      <div class="card"><h2 style="margin:0 0 6px">${esc(S.topic)}</h2><p class="note" style="margin:0">${T('Record an answer to every question (a voice message for each). Use “Sample” only if you need help. Then press “Hand in”.', 'Har bir savolga alohida ovozli javob yozing. «Namuna» ni faqat kerak boʻlsa oching. Hammasi tayyor boʻlgach «Topshirish» ni bosing.')}</p>${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}
+      ${prev ? `<p class="note" style="margin-bottom:0">✅ ${T('Already handed in. You can record again.', 'Topshirilgan. Xohlasangiz qayta yozishingiz mumkin.')}</p>` : ''}</div>
+      ${Q.map((x, i) => `${x.p === 2 ? '<h3 style="margin:18px 0 6px">Part 2 · Cue card</h3>' : x.p === 1 && i === 0 && S.cue ? '<h3 style="margin:18px 0 6px">Part 1</h3>' : ''}<div class="card hwq" data-q="${i}" style="margin-top:10px;text-align:left">
+        <p style="margin:0 0 10px;font-weight:700;${x.p === 2 ? 'white-space:pre-wrap;padding:12px 14px;border:2px dashed var(--line);border-radius:12px' : ''}">${x.p === 1 ? (i + 1) + '. ' : ''}${esc(x.q)}</p>
+        <div class="row" style="align-items:center;flex-wrap:wrap"><button class="pri" data-r="${i}">⏺ ${T('Record', 'Yozish')}</button><span class="hwrec" data-t="${i}" style="font-size:18px;margin:0 8px">0:00</span><span data-ok="${i}"></span>${x.ma ? `<button class="sm" data-ma="${i}" style="margin-left:auto">📄 ${T('Sample', 'Namuna')}</button>` : ''}</div>
+        <div data-a="${i}" style="margin-top:8px"></div>${x.ma ? `<p data-mt="${i}" hidden style="white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0 0">${esc(x.ma)}</p>` : ''}</div>`).join('')}
+      <div class="card" style="margin-top:14px;text-align:center"><p class="note" id="hwN" style="margin-top:0"></p><button class="pri big" id="hwU" style="width:100%" disabled>📤 ${T('Hand in', 'Topshirish')}</button></div></div>`;
+    const cnt = () => { const n = B.filter(Boolean).length; $('#hwN').textContent = T(`${n} of ${Q.length} answers recorded`, `${Q.length} tadan ${n} ta javob yozildi`); $('#hwU').disabled = n < Q.length };
+    cnt();
+    app.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { const p = app.querySelector(`[data-mt="${b.dataset.ma}"]`); p.hidden = !p.hidden });
+    let cur = null; // the recording in progress
+    const stop = () => { if (cur && cur.rec.state !== 'inactive') cur.rec.stop() };
+    window.__hwLeave = () => { stop(); return Promise.resolve() };
+    app.querySelectorAll('[data-r]').forEach(btn => btn.onclick = async () => {
+      const i = +btn.dataset.r, x = Q[i];
+      if (cur) { const was = cur.i; stop(); if (was === i) return }
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return alertBox(T('Allow the microphone and try again.', 'Mikrofonga ruxsat bering va qayta urinib koʻring.')) }
       const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-      rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})); chunks = [];
+      const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})), chunks = [], t0 = Date.now();
+      const tEl = app.querySelector(`[data-t="${i}"]`), aEl = app.querySelector(`[data-a="${i}"]`), okEl = app.querySelector(`[data-ok="${i}"]`);
+      cur = { i, rec }; btn.textContent = '⏹ ' + T('Stop', 'Toʻxtatish'); btn.classList.add('rec'); aEl.innerHTML = ''; B[i] = null; okEl.textContent = ''; cnt();
+      const iv = setInterval(() => { const s = (Date.now() - t0) / 1000; tEl.textContent = fmt(s); if (s >= x.max) stop() }, 250);
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       rec.onstop = () => {
-        stream.getTracks().forEach(t => t.stop()); sec = (Date.now() - t0) / 1000; blob = new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] });
-        $('#hwR').textContent = '⏺ ' + T('Record again', 'Qayta yozish');
-        $('#hwA').innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio>${sec < SP_MIN ? `<p class="note" style="color:var(--red)">${T(`Too short: at least ${SP_MIN} seconds.`, `Juda qisqa: kamida ${SP_MIN} soniya.`)}</p>` : `<button class="pri big" id="hwU" style="width:100%;margin-top:10px">📤 ${T('Hand in', 'Topshirish')}</button>`}`;
-        const u = $('#hwU'); if (u) u.onclick = send;
+        clearInterval(iv); stream.getTracks().forEach(t => t.stop()); cur = null; btn.classList.remove('rec');
+        const sec = (Date.now() - t0) / 1000, blob = new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] });
+        btn.textContent = '⏺ ' + T('Record again', 'Qayta yozish');
+        if (sec < x.min) { aEl.innerHTML = `<p class="note" style="color:var(--red);margin:0">${T(`Too short: at least ${x.min} seconds.`, `Juda qisqa: kamida ${x.min} soniya.`)}</p>`; cnt(); return }
+        B[i] = { blob, sec }; okEl.textContent = '✅'; aEl.innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio>`; cnt();
+        const nx = Q.findIndex((_, k) => !B[k]); if (nx >= 0) app.querySelector(`[data-q="${nx}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
-      rec.start(1000); t0 = Date.now(); $('#hwA').innerHTML = ''; $('#hwR').textContent = '⏹ ' + T('Stop', 'Toʻxtatish');
-      iv = setInterval(() => { const s = (Date.now() - t0) / 1000; $('#hwT').textContent = fmt(s); if (s >= SP_MAX) stop() }, 250);
-    };
-    const send = async () => {
-      const u = $('#hwU'); u.disabled = true; u.textContent = T('Uploading…', 'Yuklanmoqda…');
+      rec.start(1000);
+    });
+    $('#hwU').onclick = async () => {
+      const u = $('#hwU'); if (B.some(x => !x)) return; u.disabled = true;
       try {
-        const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob) });
-        const up = await fnCall({ up: { sid: me.sid, pin: me.pin, lesson: L.id, mime: blob.type, b64 } });
-        await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sp', p_d: { path: up.path, sec: Math.round(sec) } });
+        const paths = [];
+        for (let i = 0; i < B.length; i++) {
+          u.textContent = T(`Uploading ${i + 1}/${B.length}…`, `Yuklanmoqda ${i + 1}/${B.length}…`);
+          const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(B[i].blob) });
+          paths.push((await fnCall({ up: { sid: me.sid, pin: me.pin, lesson: L.id, mime: B[i].blob.type, b64 } })).path);
+        }
+        await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sp', p_d: { paths, path: paths[0], cue: !!S.cue, sec: Math.round(B.reduce((s, x) => s + x.sec, 0)) } });
         HW.at = 0; alertBox('✅ ' + T('Speaking handed in!', 'Speaking topshirildi!')); go('hwl', id);
       } catch (e) { u.disabled = false; u.textContent = '📤 ' + T('Try again', 'Qayta urinish'); alertBox(e.message) }
     };
@@ -513,7 +543,7 @@
     app.innerHTML = `<button class="sm" data-go="hwadm" data-id="g">← ${T('Groups', 'Guruhlar')}</button><h1 style="margin:12px 0">${esc(r.name || '')}</h1>
       <h2>📗 Workbook</h2><div class="hwgrid">${pages.length ? pages.map(p => `<button class="${W[p].done ? 'ok' : ''}" data-wp="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p].done ? '✅' : '✏️'} ${(W[p].items.find(x => x.k === 'ex') || {}).n ? (W[p].items.find(x => x.k === 'ex').s ?? 0) + '/' + W[p].items.find(x => x.k === 'ex').n : W[p].items.length}</span></button>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div><div id="hwWp" style="margin-top:12px"></div>
       <h2>${T('Tasks', 'Vazifalar')}</h2>${(r.done || []).length ? (r.done || []).map(x => `<div class="card" style="margin-top:10px"><b>${x.n}-${T('lesson', 'dars')} · ${TI[x.task]} ${TN()[x.task]}</b> <span class="note">${new Date(x.at).toLocaleString('ru-RU')}</span>
-        ${x.task === 'sc' ? `<p style="white-space:pre-wrap">${esc(x.d.text || '')}</p>` : x.task === 'sp' ? (x.d.gone ? `<p class="note">${T('Recording deleted after 30 days.', 'Yozuv 30 kundan keyin oʻchirilgan.')}</p>` : `<div><button class="sm" data-au="${esc(x.d.path)}">▶ ${T('Listen', 'Tinglash')} · ${x.d.sec || ''}s</button></div>`) : x.task === 'art' ? `<span class="note"> · ${esc(A.find(a => a.id === (x.d.id || ''))?.t || '')} ${x.d.s}/${x.d.n}</span>` : `<span class="note"> · ${x.d.n || ''} ${T('words, passed', 'soʻz, topshirildi')}</span>`}</div>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}`;
+        ${x.task === 'sc' ? `<p style="white-space:pre-wrap">${esc(x.d.text || '')}</p>` : x.task === 'sp' ? (x.d.gone ? `<p class="note">${T('Recording deleted after 30 days.', 'Yozuv 30 kundan keyin oʻchirilgan.')}</p>` : `<div class="row" style="flex-wrap:wrap;gap:6px">${(x.d.paths || [x.d.path]).map((p, k, a) => `<button class="sm" data-au="${esc(p)}">▶ ${a.length > 1 ? (x.d.cue && k === a.length - 1 ? 'Part 2' : (k + 1) + '-' + T('question', 'savol')) : T('Listen', 'Tinglash') + ' · ' + (x.d.sec || '') + 's'}</button>`).join('')}</div>`) : x.task === 'art' ? `<span class="note"> · ${esc(A.find(a => a.id === (x.d.id || ''))?.t || '')} ${x.d.s}/${x.d.n}</span>` : x.task === 'sh' || x.task === 'dc' ? `<span class="note"> · ${x.d.s}%</span>` : `<span class="note"> · ${x.d.n || ''} ${T('words, passed', 'soʻz, topshirildi')}</span>`}</div>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}`;
     app.querySelectorAll('[data-au]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ au: { pw: P(), path: b.dataset.au } }); b.insertAdjacentHTML('afterend', `<audio controls autoplay src="${esc(url)}" style="width:100%;margin-top:6px"></audio>`); b.remove() } catch (e) { b.disabled = false; alertBox(e.message) } });
     app.querySelectorAll('[data-wp]').forEach(b => b.onclick = async () => { const p = +b.dataset.wp, h = $('#hwWp'); h.innerHTML = '<p class="note">…</p>';
       const exi = W[p].items.find(x => x.k === 'ex'); if (exi) { try { const X = await exPage(p, true); if (!X) throw new Error(T('Exercises not available.', 'Mashqlar topilmadi.')); h.innerHTML = `<p><b>Workbook ${esc(X.code || '')}</b> · ${T('result', 'natija')}: <b>${exi.s ?? '—'}/${exi.n ?? '—'}</b> ${W[p].done ? '✅' : ''}</p><div></div>`; const R = HWX.render(h.lastElementChild, X, exi, { ro: true }); R.check(true); h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(e.message) } return }

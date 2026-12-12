@@ -263,12 +263,13 @@ html[data-pt=dark] .xtool{background:#13233a}
     app.innerHTML = page('audio-lines', `${clip[1]} · ${lvl.toUpperCase()}`, esc(clip[2]), `<div class="card"><div class="spin" style="margin:10px auto"></div><p class="note" style="text-align:center">${T('Preparing the audio…', 'Audio tayyorlanmoqda…')}</p></div>`);
     let seg; try { seg = await segment(`bank/audio/${t.id}_${ck}_${lvl}.mp3`, S.length) } catch (e) { q$('.card').innerHTML = `<p>${T('Could not load the audio. Check your internet.', 'Audioni yuklab boʻlmadi. Internetni tekshiring.')}</p>`; return }
     if (__curView() !== 'shadow') return;
-    SH = Object.assign(seg, { S, i: 0, rate: 1, mode: store.get('shmode', 'sh'), key, my: null, dict: [], with: false });
+    const HWS = window.__hwSh && window.__hwSh.key === key ? window.__hwSh : null; // opened as homework (hw/hw.js): one mode, 80% to pass
+    SH = Object.assign(seg, { S, i: 0, rate: 1, mode: HWS ? (HWS.task === 'dc' ? 'dc' : 'sh') : store.get('shmode', 'sh'), key, my: null, dict: [], shp: [], with: false, hw: HWS });
     shRender(t, clip, lvl);
   };
   function shRender(t, clip, lvl) {
-    const S = SH.S, i = SH.i, back = `<button data-go="shadow" data-id="${t.id}">${I('chevron-left')}${T('Recordings', 'Audiolar')}</button>`;
-    const top = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><span class="xseg" id="shM"><button data-m="sh" class="${SH.mode === 'sh' ? 'on' : ''}">${I('mic')} Shadowing</button><button data-m="dc" class="${SH.mode === 'dc' ? 'on' : ''}">${I('pen-line')} ${T('Dictation', 'Diktant')}</button></span>
+    const S = SH.S, i = SH.i, back = SH.hw ? `<button data-go="hwl" data-id="${SH.hw.lesson}">${I('chevron-left')}${T('Homework', 'Uyga vazifa')}</button>` : `<button data-go="shadow" data-id="${t.id}">${I('chevron-left')}${T('Recordings', 'Audiolar')}</button>`;
+    const top = `<div class="row" style="justify-content:space-between;margin-bottom:12px">${SH.hw ? `<b>📚 ${T('Homework', 'Uyga vazifa')} · ${SH.mode === 'dc' ? T('Dictation', 'Diktant') : 'Shadowing'} · ${T('80% to pass', '80% kerak')}</b>` : ''}<span class="xseg" id="shM"${SH.hw ? ' hidden' : ''}><button data-m="sh" class="${SH.mode === 'sh' ? 'on' : ''}">${I('mic')} Shadowing</button><button data-m="dc" class="${SH.mode === 'dc' ? 'on' : ''}">${I('pen-line')} ${T('Dictation', 'Diktant')}</button></span>
       <span class="xseg" id="shR"><button data-r="1" class="${SH.rate === 1 ? 'on' : ''}">1×</button><button data-r="0.8" class="${SH.rate === .8 ? 'on' : ''}">0.8×</button><button data-r="0.65" class="${SH.rate === .65 ? 'on' : ''}">0.65×</button></span></div>`;
     const nav = `<div class="row" style="justify-content:space-between;margin-top:14px"><button id="shP" ${i ? '' : 'disabled'}>${I('chevron-left')}${T('Back', 'Orqaga')}</button><b>${i + 1} / ${S.length}</b><button class="pri" id="shN">${i < S.length - 1 ? T('Next', 'Keyingisi') + ' ' + I('arrow-right') : T('Finish', 'Tugatish') + ' ' + I('check')}</button></div>`;
     let body;
@@ -310,18 +311,39 @@ html[data-pt=dark] .xtool{background:#13233a}
       const btn = q$('#shRec'), res = q$('#shRes'), [s, e] = SH.seg[i], len = (e - s) / SH.rate; btn.disabled = true;
       if (!SH.with) { res.textContent = T('Listen…', 'Tinglang…'); await shPlay(i) }
       let rec; try { rec = await recStart() } catch (er) { res.textContent = micErr(er); btn.disabled = false; return }
-      let heard = ''; const SRc = window.SpeechRecognition || window.webkitSpeechRecognition; let sr = null;
-      if (SRc) { try { sr = new SRc(); sr.lang = 'en-GB'; sr.interimResults = false; sr.continuous = true; sr.onresult = ev => { heard = [...ev.results].map(x => x[0].transcript).join(' ') }; sr.start() } catch (er) { sr = null } }
+      let heard = '', srErr = false; const SRc = window.SpeechRecognition || window.webkitSpeechRecognition; let sr = null;
+      if (SRc) { try { sr = new SRc(); sr.lang = 'en-GB'; sr.interimResults = false; sr.continuous = true; sr.onresult = ev => { heard = [...ev.results].map(x => x[0].transcript).join(' ') }; sr.onerror = ev => { if (ev.error !== 'no-speech') srErr = true }; sr.start() } catch (er) { sr = null } }
       res.innerHTML = `${I('mic', 't-bad')} <b>${T('Say it now…', 'Endi ayting…')}</b>`;
       if (SH.with) shPlay(i);
       await new Promise(r => setTimeout(r, len * 1000 * (SH.with ? 1 : 1.5) + 1400));
       SH.my = await rec.stop(); if (sr) { try { sr.stop() } catch (er) { } await new Promise(r => setTimeout(r, 700)) }
       if (!q$('#shRec')) return;
       q$('#shMy').disabled = q$('#shCmp').disabled = false; btn.disabled = false;
+      // score: speech recognition when it works; otherwise (no SR, SR error or SR silent, e.g. in Telegram) a recording with a voice in it counts as done
+      SH.shp[i] = heard ? diff(S[i], heard).pct : (await voiced(SH.my)) ? 100 : 0;
       if (heard) { const d = diff(S[i], heard); res.innerHTML = `${T('Match', 'Mos kelish')}: <b>${d.pct}%</b> · <span class="xdiff">${d.ref.map(w => `<span class="${w.ok ? 'ok' : 'miss'}">${esc(w.w)}</span>`).join(' ')}</span>` }
       else res.textContent = T('Recorded. Press "My voice" or "Compare".', 'Yozib olindi. "Mening ovozim" yoki "Solishtirish" ni bosing.');
+      if (SH.hw && SH.shp[i] === 0) res.textContent = T('No voice was heard. Say it again, clearly and a bit louder.', 'Ovozingiz eshitilmadi. Aniqroq va balandroq qayta ayting.');
+      else if (SH.hw && !heard) res.textContent = '✅ ' + T('Recorded. Press "Compare" to check yourself, then go on.', 'Yozib olindi. «Solishtirish» bilan oʻzingizni tekshiring va davom eting.');
     };
     setTimeout(() => shPlay(i), 250);
+  }
+  async function voiced(blob) {
+    try { const b = await ac().decodeAudioData(await blob.arrayBuffer()), ch = b.getChannelData(0), fl = Math.round(b.sampleRate * .02); let hit = 0;
+      for (let i = 0; i + fl <= ch.length; i += fl) { let q = 0; for (let j = 0; j < fl; j++) q += ch[i + j] * ch[i + j]; if (Math.sqrt(q / fl) > .02) hit++ }
+      return hit * .02 >= .5 } catch (e) { return true }
+  }
+  /* homework (hw/hw.js): score = average of every sentence (a skipped one counts 0), 80% to pass */
+  async function shHwFinish(t, clip, lvl) {
+    const H = SH.hw, dc = SH.mode === 'dc', S = SH.S, sc = S.map((_, k) => dc ? (SH.dict[k] ? SH.dict[k].pct : 0) : (SH.shp[k] ?? 0)), pct = Math.round(avg(sc));
+    const miss = sc.map((v, k) => v < 80 ? k + 1 : 0).filter(Boolean), name = dc ? T('Dictation', 'Diktant') : 'Shadowing';
+    let ok = pct >= 80, err = '';
+    if (ok && window.hwShDone) { try { await window.hwShDone(H, pct) } catch (e) { ok = false; err = e.message } }
+    if (ok && window.prepCelebrate) prepCelebrate(pct / 100, name + ' · ' + pct + '%');
+    app.innerHTML = page('audio-lines', ok ? T('Well done!', 'Barakalla!') : name, esc(clip[2]), `<div class="card"><div class="xbig">${pct}%<small> ${dc ? T('correct words', 'toʻgʻri soʻz') : T('match', 'mos kelish')}</small></div>
+      <p style="font-size:18px">${ok ? '✅ ' + T('Homework done! The next task is open.', 'Vazifa bajarildi! Keyingi vazifa ochildi.') : err ? '⚠️ ' + esc(err) : '❌ ' + T(`You need at least 80%. Do these sentences again: ${miss.join(', ')}.`, `Kamida 80% kerak. Shu gaplarni qayta bajaring: ${miss.join(', ')}.`)}</p>
+      <div class="row" style="margin-top:12px">${ok ? `<button class="pri" data-go="hwl" data-id="${H.lesson}">${T('Homework', 'Uyga vazifa')} ${I('arrow-right')}</button>` : `<button class="pri" id="shAg">${I('rotate-ccw')}${T('Try again', 'Qayta urinish')}</button><button data-go="hwl" data-id="${H.lesson}">${T('Homework', 'Uyga vazifa')}</button>`}</div></div>`);
+    const ag = q$('#shAg'); if (ag) ag.onclick = () => { SH.i = miss.length ? miss[0] - 1 : 0; SH.my = null; shRender(t, clip, lvl) };
   }
   /* word diff (longest common subsequence) */
   const norm = s => String(s).toLowerCase().replace(/[’`]/g, "'").replace(/[^a-z0-9' -]/g, ' ').split(/\s+/).filter(Boolean);
@@ -340,6 +362,7 @@ html[data-pt=dark] .xtool{background:#13233a}
   }
   const dictHTML = r => `<p style="font-size:18px;line-height:1.7;margin:0">${r.out.map(x => `<span class="${x.t}">${esc(x.w)}</span>`).join(' ')}</p><p style="margin:8px 0 0"><b>${r.pct}%</b> · <span class="ok">${T('correct', 'toʻgʻri')}</span> · <span class="miss">${T('missing', 'tushib qolgan')}</span> · <span class="bad">${T('wrong / extra', 'xato / ortiqcha')}</span></p>`;
   function shFinish(t, clip, lvl) {
+    if (SH.hw) return shHwFinish(t, clip, lvl);
     const done = store.get('shdone', {}), D = SH.dict.filter(Boolean), pct = D.length ? Math.round(avg(D.map(x => x.pct))) : null;
     done[SH.key] = { at: Date.now(), m: SH.mode, pct }; store.set('shdone', done); if (window.exPts) exPts(SH.mode === 'dc' ? 'dictation' : 'shadow', SH.key, SH.mode === 'dc' ? Math.max(3, Math.round((pct || 0) / 10)) : 5);
     if (window.prepCelebrate) prepCelebrate(pct == null ? 1 : pct / 100, SH.mode === 'dc' ? T('Dictation', 'Diktant') + (pct != null ? ` · ${pct}%` : '') : 'Shadowing');
