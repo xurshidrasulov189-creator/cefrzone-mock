@@ -352,12 +352,13 @@
     app.innerHTML = skel(3);
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!okUpTo(L, 'sp')) return go('hwl', id);
-    const S = L.d.sp, prev = L.done?.sp;
+    const S = L.d.sp, prev = L.done?.sp, SP_MIN = S.cue ? 60 : 30, SP_MAX = S.cue ? 480 : 240;
     app.innerHTML = `<div style="max-width:720px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">🎤 Speaking</h1>
-      <div class="card"><h2 style="margin-top:0">${esc(S.topic)}</h2>${(S.qs || []).length ? `<ol>${S.qs.map(q => `<li style="margin:6px 0">${esc(q)}</li>`).join('')}</ol>` : ''}${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}</div>
-      <div class="card" style="text-align:center"><p class="note" style="margin-top:0">${T('Answer all the questions in one recording (at least 30 seconds, up to 4 minutes).', 'Barcha savollarga bitta yozuvda javob bering (kamida 30 soniya, 4 daqiqagacha).')}</p>
+      <div class="card"><h2 style="margin-top:0">${esc(S.topic)}</h2>${(S.qs || []).length ? `${S.cue ? '<h3>Part 1 · Questions</h3>' : ''}<ol>${S.qs.map(q => `<li style="margin:6px 0">${esc(q)}</li>`).join('')}</ol>` : ''}${S.cue ? `<h3>Part 2 · Cue card</h3><p style="padding:12px 14px;border:2px dashed var(--line);border-radius:12px;margin:0">${esc(S.cue)}</p>` : ''}${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}</div>
+      <div class="card" style="text-align:center"><p class="note" style="margin-top:0">${S.cue ? T(`Answer the Part 1 questions, then talk about the cue card, in one recording (at least ${SP_MIN / 60} minute, up to ${SP_MAX / 60} minutes).`, `Part 1 savollariga javob bering, keyin cue card haqida gapiring: hammasi bitta yozuvda (kamida ${SP_MIN / 60} daqiqa, ${SP_MAX / 60} daqiqagacha).`) : T(`Answer all the questions in one recording (at least ${SP_MIN} seconds, up to ${SP_MAX / 60} minutes).`, `Barcha savollarga bitta yozuvda javob bering (kamida ${SP_MIN} soniya, ${SP_MAX / 60} daqiqagacha).`)}</p>
       <div class="hwrec" id="hwT">0:00</div><div class="row" style="justify-content:center"><button class="pri big" id="hwR">⏺ ${T('Record', 'Yozish')}</button></div>
-      <div id="hwA" style="margin-top:12px"></div>${prev ? `<p class="note">✅ ${T('Already handed in. You can record again.', 'Topshirilgan. Xohlasangiz qayta yozishingiz mumkin.')}</p>` : ''}</div></div>`;
+      <div id="hwA" style="margin-top:12px"></div>${prev ? `<p class="note">✅ ${T('Already handed in. You can record again.', 'Topshirilgan. Xohlasangiz qayta yozishingiz mumkin.')}</p>` : ''}</div>
+      ${(S.ma || S.cm) ? (prev ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model answers', 'Namuna javoblar')}</h3>${(S.ma || []).length ? `<ol>${S.qs.map((q, i) => `<li style="margin:8px 0"><b>${esc(q)}</b><br>${esc(S.ma[i] || '')}</li>`).join('')}</ol>` : ''}${S.cm ? `<h3>Part 2</h3><p style="white-space:pre-wrap">${esc(S.cm)}</p>` : ''}</div>` : `<p class="note" style="text-align:center">🔒 ${T('Model answers open after you hand in your recording.', 'Namuna javoblar yozuvni topshirganingizdan keyin ochiladi.')}</p>`) : ''}</div>`;
     let rec, chunks = [], t0 = 0, iv = 0, blob = null, sec = 0, stream;
     const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
     const stop = () => { if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(iv) };
@@ -370,11 +371,11 @@
       rec.onstop = () => {
         stream.getTracks().forEach(t => t.stop()); sec = (Date.now() - t0) / 1000; blob = new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] });
         $('#hwR').textContent = '⏺ ' + T('Record again', 'Qayta yozish');
-        $('#hwA').innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio>${sec < 30 ? `<p class="note" style="color:var(--red)">${T('Too short: at least 30 seconds.', 'Juda qisqa: kamida 30 soniya.')}</p>` : `<button class="pri big" id="hwU" style="width:100%;margin-top:10px">📤 ${T('Hand in', 'Topshirish')}</button>`}`;
+        $('#hwA').innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio>${sec < SP_MIN ? `<p class="note" style="color:var(--red)">${T(`Too short: at least ${SP_MIN} seconds.`, `Juda qisqa: kamida ${SP_MIN} soniya.`)}</p>` : `<button class="pri big" id="hwU" style="width:100%;margin-top:10px">📤 ${T('Hand in', 'Topshirish')}</button>`}`;
         const u = $('#hwU'); if (u) u.onclick = send;
       };
       rec.start(1000); t0 = Date.now(); $('#hwA').innerHTML = ''; $('#hwR').textContent = '⏹ ' + T('Stop', 'Toʻxtatish');
-      iv = setInterval(() => { const s = (Date.now() - t0) / 1000; $('#hwT').textContent = fmt(s); if (s >= 240) stop() }, 250);
+      iv = setInterval(() => { const s = (Date.now() - t0) / 1000; $('#hwT').textContent = fmt(s); if (s >= SP_MAX) stop() }, 250);
     };
     const send = async () => {
       const u = $('#hwU'); u.disabled = true; u.textContent = T('Uploading…', 'Yuklanmoqda…');
@@ -396,7 +397,7 @@
     const D = L.d, prev = L.done?.sc?.text || store.get('hwsc_' + L.id, '');
     const wc = s => (s.trim().match(/\S+/g) || []).length;
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">✍️ Script</h1>
-      <div class="card"><p style="margin-top:0"><b>${esc(D.sc || T('Write your own script for the speaking topic:', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing:'))}</b></p>${D.sp?.topic ? `<p>🎤 ${esc(D.sp.topic)}</p>${(D.sp.qs || []).length ? `<ol>${D.sp.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}` : ''}
+      <div class="card"><p style="margin-top:0"><b>${esc(D.sc || T('Write your own script for the speaking topic:', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing:'))}</b></p>${D.sp?.topic ? `<p>🎤 ${esc(D.sp.topic)}</p>${D.sp.cue ? `<p style="padding:12px 14px;border:2px dashed var(--line);border-radius:12px">${esc(D.sp.cue)}</p>` : (D.sp.qs || []).length ? `<ol>${D.sp.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}` : ''}
       <textarea id="hwS" rows="12" style="width:100%;font-size:17px;line-height:1.6" placeholder="${T('Write here in English…', 'Shu yerga ingliz tilida yozing…')}">${esc(prev)}</textarea>
       <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note" id="hwW"></span><button class="pri" id="hwSS">📤 ${T('Hand in', 'Topshirish')}</button></div></div>
       ${L.done?.sc && D.scm ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model script', 'Namuna script')}</h3><p style="white-space:pre-wrap">${esc(D.scm)}</p></div>` : ''}</div>`;
@@ -551,7 +552,7 @@
         const vocab = F.vocab.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.split(/\s+[-–—=]\s+|\t/); return [m[0].trim(), (m.slice(1).join(' - ') || '').trim()] });
         if (vocab.some(w => !w[1])) return $('#hsE').textContent = T('Each word needs a translation: “word - translation”.', 'Har bir soʻzga tarjima kerak: «soʻz - tarjima».');
         if (vocab.length && vocab.length < 4) return $('#hsE').textContent = T('At least 4 words (the test has 4 answers).', 'Kamida 4 ta soʻz (testda 4 ta javob bor).');
-        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt.value || undefined, art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) } : undefined });
+        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt.value || undefined, art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? Object.assign({}, d.sp || {}, { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) }) : undefined });
         try { await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: JSON.parse(JSON.stringify(nd)) }); admSyl(h, lv) } catch (er) { $('#hsE').textContent = er.message }
       };
     };
@@ -565,7 +566,10 @@
       <label class="btn pri" style="display:inline-flex;margin:0">📦 ${T('Upload the workbook zip', 'Workbook zip faylini yuklash')}<input type="file" id="hwZ" accept=".zip,application/zip" class="hide"></label>
       <p class="note" id="hwZs"></p><div id="hwZp"></div></div>
       <div class="card"><h3 style="margin-top:0">${T('Check a page', 'Betni tekshirish')}</h3><div class="row"><input id="hwCp" type="number" min="1" max="${WB_N}" value="3" style="width:110px"><button id="hwCb">${T('Show', 'Koʻrsatish')}</button></div><div id="hwCv" style="margin-top:12px;max-width:600px"></div></div>`;
-    $('#hwCb').onclick = async () => { const p = +$('#hwCp').value, v = $('#hwCv'); v.innerHTML = '…'; try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
+    $('#hwCb').onclick = async () => { const p = +$('#hwCp').value, v = $('#hwCv'); v.innerHTML = '…';
+      const X = await exPage(p, true).catch(() => null);
+      if (X) { v.innerHTML = `<p><b>Workbook ${esc(X.code || '')}</b> · ${T('exercises as the student sees them (try them):', 'mashqlar oʻquvchi koʻradigandek (sinab koʻring):')}</p><div></div><div class="row" style="margin-top:10px"><button class="pri" data-ck>${T('Check ✓', 'Tekshirish ✓')}</button><span class="note" data-r></span></div>`; const R = HWX.render(v.children[1], X, {}, { img: pageImg(p, true) }); v.querySelector('[data-ck]').onclick = () => { const r = R.check(true); v.querySelector('[data-r]').textContent = `${r.s}/${r.n}` + (r.empty ? ` · ${r.empty} ${T('empty', 'boʻsh')}` : '') }; return }
+      try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
     $('#hwZ').onchange = async e => {
       const f = e.target.files[0]; if (!f) return; const s = $('#hwZs');
       if (!window.JSZip) { s.textContent = T('Loading…', 'Yuklanmoqda…'); for (let i = 0; i < 40 && !window.JSZip; i++) await new Promise(r => setTimeout(r, 250)) }
