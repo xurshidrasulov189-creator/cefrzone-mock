@@ -98,7 +98,7 @@ async function sendJob(j) {
     const d = j.d || {}, L = taskList(d);
     const text = `📚 <b>${esc(j.group)} · ${j.n}-dars uyga vazifasi</b>${d.u ? " (Unit " + esc(d.u) + ")" : ""}\n${d.t ? "<i>" + esc(d.t) + "</i>\n" : ""}\n`
       + L.map((x, i) => `${i + 1}. ${x}`).join("\n")
-      + (d.wb?.length && L.length > 1 ? "\n\n⚠️ Avval <b>Workbook 100%</b> bajariladi — qolgan vazifalar shundan keyin ochiladi." : "")
+      + (d.wb?.length && L.length > 1 ? "\n\n⚠️ Vazifalar ketma-ket ochiladi: avval <b>Workbook</b>, u 100% boʻlgach keyingisi va hokazo." : "")
       + (j.due ? `\n\n⏰ Muddat: keyingi dars — <b>${when(j.due)}</b>` : "");
     return say(j.chat, text, btn(j.site));
   }

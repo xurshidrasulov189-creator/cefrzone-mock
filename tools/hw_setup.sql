@@ -226,12 +226,17 @@ begin
   if not (p_task = any (hw_tasks(d))) or p_task = 'wb' then raise exception 'bad task'; end if;
   st := hw_status(s.id, p_lesson);
   if st ? 'wb' and not (st ->> 'wb')::boolean then raise exception 'workbook first'; end if;
+  -- strict chain: every task before this one must be done
+  if exists (select 1 from unnest(hw_tasks(d)) with ordinality t(k, i)
+             where i < array_position(hw_tasks(d), p_task) and not coalesce((st ->> k)::boolean, false)) then
+    raise exception 'previous task first';
+  end if;
   if octet_length(coalesce(p_d, '{}')::text) > 20000 then raise exception 'too large'; end if;
   if p_task in ('vt', 'vocab') and not coalesce((p_d ->> 'ok')::boolean, false) then raise exception 'not passed'; end if;
   if p_task = 'art' and coalesce((p_d ->> 's')::numeric, 0) < 0.6 * greatest(coalesce((p_d ->> 'n')::numeric, 1), 1) then raise exception 'not passed'; end if;
   if p_task = 'sc' then
     w := coalesce(array_length(regexp_split_to_array(trim(coalesce(p_d ->> 'text', '')), '\s+'), 1), 0);
-    if w < 50 then raise exception 'too short'; end if;
+    if w < 220 then raise exception 'too short'; end if;
   end if;
   if p_task = 'sp' and coalesce(p_d ->> 'path', '') not like s.id::text || '/%' then raise exception 'no recording'; end if;
   insert into hw_done (student_id, lesson_id, task, d) values (s.id, p_lesson, p_task, coalesce(p_d, '{}'))

@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Encrypt the interactive Workbook exercises for the Homework section.
+
+Usage: python3 tools/hw_ex.py SRC_DIR REPO_DIR
+SRC_DIR (outside the public repo) holds pNNN.json (one workbook page each) and key.txt (base64 AES-256 key).
+Writes REPO_DIR/hw/ex/pNNN.enc and hw/ex/index.json (the list of pages that have exercises).
+The site gets the key from the server only for group members and the admin (hw_ex_key / t_hw_ex_key, tools/hw_ex.sql).
+"""
+import base64, glob, json, os, re, sys
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+src, repo = sys.argv[1], sys.argv[2]
+key = base64.b64decode(open(os.path.join(src, 'key.txt')).read().strip())
+out = os.path.join(repo, 'hw', 'ex'); os.makedirs(out, exist_ok=True)
+TYPES = {'pick', 'gap', 'text', 'seq', 'match', 'mc', 'write'}
+pages = []
+for f in sorted(glob.glob(os.path.join(src, 'p[0-9][0-9][0-9].json'))):
+    d = json.load(open(f, encoding='utf-8'))
+    p = int(re.search(r'p(\d{3})\.json$', f).group(1)); assert d['p'] == p, f
+    for e in d['ex']:
+        assert e['t'] in TYPES, (f, e['id'])
+        for i, it in enumerate(e['items']):
+            if e['t'] == 'pick': assert it['s'].count('{') == len(it['a']), (f, e['id'], i)
+            if e['t'] == 'gap': assert len(re.findall(r'_{3,}', it['s'])) == len(it['a']), (f, e['id'], i)
+            if e['t'] == 'seq': assert sorted(x['a'] for x in e['items']) == list(range(1, len(e['items']) + 1)), (f, e['id'])
+            if e['t'] == 'match': assert 0 <= it['a'] < len(e['opts']), (f, e['id'], i)
+            if e['t'] == 'mc': assert 0 <= it['a'] < len(it['o']), (f, e['id'], i)
+    iv = os.urandom(12)
+    ct = AESGCM(key).encrypt(iv, json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), None)
+    open(os.path.join(out, 'p%03d.enc' % p), 'w').write(base64.b64encode(iv).decode() + '.' + base64.b64encode(ct).decode())
+    pages.append(p)
+json.dump(pages, open(os.path.join(out, 'index.json'), 'w'))
+print('pages', pages)
