@@ -70,12 +70,13 @@
 
   /* ================= 2 + 3. dashboard ================= */
   async function usage() {
-    const U = [];
+    const U = [], wait = (f) => typeof f === 'function' ? Promise.race([f().catch(() => { }), new Promise(r => setTimeout(r, 5000))]) : null;
     try {
+      await Promise.all([wait(window.lsState), wait(window.wrState)]);
       const done = (best, n, parts) => { if (best(n, 'mock')) return true; for (let p = 1; p <= parts; p++) if (best(n, 'part', p)) return true; return false };
       if (typeof rdBest === 'function' && typeof rdFree === 'function') { const f = rdFree(); let c = 0; for (let n = 1; n <= f; n++) if (done(rdBest, n, 5)) c++; U.push(['book-open', 'Reading', c, f, T('tests', 'test')]) }
       if (typeof lsBest === 'function' && typeof lsFree === 'function') { const f = lsFree(); let c = 0; for (let n = 1; n <= f; n++) if (done(lsBest, n, 6)) c++; U.push(['headphones', 'Listening', c, f, T('tests', 'test')]) }
-      if (typeof wrState === 'function' && typeof wrFreeN === 'function') { await Promise.race([wrState(), new Promise(r => setTimeout(r, 5000))]); const f = wrFreeN(); if (typeof WR !== 'undefined' && WR.me && WR.me.left != null) U.push(['pen-line', 'Writing', Math.max(0, f - WR.me.left), f, T('checks', 'tekshiruv')]) }
+      if (typeof wrState === 'function' && typeof wrFreeN === 'function') { const f = wrFreeN(); if (typeof WR !== 'undefined' && WR.me && WR.me.left != null) U.push(['pen-line', 'Writing', Math.max(0, f - WR.me.left), f, T('checks', 'tekshiruv')]) }
       if (typeof bank === 'function' && typeof partDone === 'function') { const B = await bank().catch(() => null), F = typeof pmFreeN === 'function' ? pmFreeN() : 5; if (B && B.topics) { const L = B.topics.slice(0, F); U.push(['mic', 'Speaking', L.filter(t => ['p11', 'p2', 'p3'].some(p => partDone(t.id, p))).length, L.length, T('topics', 'mavzu')]) } }
     } catch (e) { }
     return U;
@@ -135,8 +136,8 @@
 .sfaq .ar{color:var(--mut);transition:transform .2s}.sfaq details[open] .ar{transform:rotate(180deg)}.sfaq p{margin:0 2px 12px;color:var(--mut);font-size:15px;line-height:1.55}
 .sfree{position:relative;margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.sfree .sx{position:absolute;top:8px;right:8px;width:34px;min-height:34px;padding:0;border-radius:99px;background:transparent;border:0;color:var(--mut)}
 .sfm{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 8px}@media (max-width:560px){.sfm{grid-template-columns:1fr}}
-.sfr{display:grid;grid-template-columns:24px 82px 1fr auto;align-items:center;gap:8px;font-size:14px}.sfi svg{width:18px;height:18px;color:var(--mut)}.sfn{font-weight:700}
-.sfr i{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.sfr i b{display:block;height:100%;border-radius:99px;background:var(--amb-g,#ffb547)}.sfc{font-weight:800;white-space:nowrap}.sfc small{font-weight:600;color:var(--mut)}
+.sfr{display:grid;grid-template-columns:24px 82px 1fr 104px;align-items:center;gap:8px;font-size:14px}.sfi svg{width:18px;height:18px;color:var(--mut)}.sfn{font-weight:700}
+.sfr i{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.sfr i b{display:block;height:100%;border-radius:99px;background:var(--amb-g,#ffb547)}.sfc{font-weight:800;white-space:nowrap;text-align:right}.sfc small{font-weight:600;color:var(--mut)}
 .sfree .note{margin:6px 0 12px}.sfree .sgo{width:100%}
 .send{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border:1.5px solid var(--amb,#FFB547);background:var(--amb-s,#fff4df)}.send>div{flex:1;min-width:0}.send b{display:block;font-size:16px}.send small{display:block;margin-top:2px;font-size:14px;line-height:1.45}.send .sgo{flex:none}
 @media (max-width:560px){.send{flex-wrap:wrap}.send .sgo{width:100%}}`;
