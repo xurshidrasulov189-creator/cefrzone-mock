@@ -77,7 +77,7 @@
       if (typeof rdBest === 'function' && typeof rdFree === 'function') { const f = rdFree(); let c = 0; for (let n = 1; n <= f; n++) if (done(rdBest, n, 5)) c++; U.push(['book-open', 'Reading', c, f, T('tests', 'test')]) }
       if (typeof lsBest === 'function' && typeof lsFree === 'function') { const f = lsFree(); let c = 0; for (let n = 1; n <= f; n++) if (done(lsBest, n, 6)) c++; U.push(['headphones', 'Listening', c, f, T('tests', 'test')]) }
       if (typeof wrState === 'function' && typeof wrFreeN === 'function') { const f = wrFreeN(); if (typeof WR !== 'undefined' && WR.me && WR.me.left != null) U.push(['pen-line', 'Writing', Math.max(0, f - WR.me.left), f, T('checks', 'tekshiruv')]) }
-      if (typeof bank === 'function' && typeof partDone === 'function') { const B = await bank().catch(() => null), F = typeof pmFreeN === 'function' ? pmFreeN() : 5; if (B && B.topics) { const L = B.topics.slice(0, F); U.push(['mic', 'Speaking', L.filter(t => ['p11', 'p2', 'p3'].some(p => partDone(t.id, p))).length, L.length, T('topics', 'mavzu')]) } }
+      if (typeof bank === 'function' && typeof partDone === 'function') { const F = typeof pmFreeN === 'function' ? pmFreeN() : 5, ids = (window.COUNTS || {}).topicIds, B = ids && ids.length >= F ? { topics: ids.slice(0, F).map(id => ({ id })) } : await bank().catch(() => null); /* COUNTS.topicIds avoids a 250 KB download on the dashboard */ if (B && B.topics) { const L = B.topics.slice(0, F); U.push(['mic', 'Speaking', L.filter(t => ['p11', 'p2', 'p3'].some(p => partDone(t.id, p))).length, L.length, T('topics', 'mavzu')]) } }
     } catch (e) { }
     return U;
   }
@@ -105,7 +105,7 @@
     const M = typeof RD !== 'undefined' ? RD.me : null;
     const e = endCard(M);
     if (e && !$q('#sEnd')) {
-      anchor().insertAdjacentHTML('beforebegin', e);
+      ($q('.pdg') ? $q('.pdg').insertAdjacentHTML('afterend', e) : anchor().insertAdjacentHTML('beforebegin', e)); /* ending / ended Premium is urgent: show it right under the first cards */
       const c = $q('#sEnd'), k = c.dataset.k; ev(k);
       c.querySelector('.sgo').onclick = () => { ev(k + '_go'); if (typeof pmBuyGo === 'function') pmBuyGo(); else go('premium') };
     }
@@ -139,7 +139,7 @@
 .sfr{display:grid;grid-template-columns:24px 82px 1fr 104px;align-items:center;gap:8px;font-size:14px}.sfi svg{width:18px;height:18px;color:var(--mut)}.sfn{font-weight:700}
 .sfr i{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.sfr i b{display:block;height:100%;border-radius:99px;background:var(--amb-g,#ffb547)}.sfc{font-weight:800;white-space:nowrap;text-align:right}.sfc small{font-weight:600;color:var(--mut)}
 .sfree .note{margin:6px 0 12px}.sfree .sgo{width:100%}
-.send{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px;border:1.5px solid var(--amb,#FFB547);background:var(--amb-s,#fff4df)}.send>div{flex:1;min-width:0}.send b{display:block;font-size:16px}.send small{display:block;margin-top:2px;font-size:14px;line-height:1.45}.send .sgo{flex:none}
+.send{display:flex;align-items:center;gap:14px;margin-top:14px;margin-bottom:14px;padding:14px 16px;border:1.5px solid var(--amb,#FFB547);background:var(--amb-s,#fff4df)}.send>div{flex:1;min-width:0}.send b{display:block;font-size:16px}.send small{display:block;margin-top:2px;font-size:14px;line-height:1.45}.send .sgo{flex:none}
 @media (max-width:560px){.send{flex-wrap:wrap}.send .sgo{width:100%}}`;
   document.head.appendChild(st);
 })();

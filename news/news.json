@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "home-lighter",
+   "date": "2026-12-13",
+   "icon": "zap",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "Bosh sahifa tezroq ochiladi",
+    "x": "Bosh sahifa endi 250 KB kamroq yuklab oladi, shuning uchun sekin internetda ham tezroq ochiladi. Premium muddati tugayotgan boʻlsa, eslatma endi sahifaning yuqorirogʻida chiqadi."
+   },
+   "en": {
+    "t": "The home page opens faster",
+    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page."
+   },
+   "ru": {
+    "t": "The home page opens faster",
+    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page."
+   }
+  },
+  {
    "id": "test-finish-tg",
    "date": "2026-12-13",
    "icon": "circle-check",

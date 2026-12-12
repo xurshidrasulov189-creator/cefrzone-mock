@@ -281,7 +281,7 @@
   /* ---------- header theme button, start-up ---------- */
   function boot() {
     hooks();
-    const h = $q('header'); if (h && !$q('#pmPill')) { const p = document.createElement('button'); p.id = 'pmPill'; p.type = 'button'; p.className = 'pmpill'; p.dataset.go = 'premium'; p.innerHTML = I('star') + '<span>Premium</span>'; h.appendChild(p) }
+    const h = $q('header'); if (h && !$q('#pmPill')) { const p = document.createElement('button'); p.id = 'pmPill'; p.type = 'button'; p.className = 'pmpill'; p.dataset.go = 'premium'; p.setAttribute('aria-label', 'Premium'); p.innerHTML = I('star') + '<span>Premium</span>'; h.appendChild(p) }
     if (h && !$q('#thBtn')) { const b = document.createElement('button'); b.id = 'thBtn'; b.className = 'thb'; b.type = 'button'; b.onclick = window.prepToggleTheme; h.appendChild(b); applyTheme() }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
