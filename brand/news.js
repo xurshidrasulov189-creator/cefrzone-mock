@@ -118,7 +118,7 @@ body.inexam .nwbell{display:none!important}
   const featCard = f => `<button class="xtool nwf" data-go="${f[0]}" style="--c:${f[2]}"><span class="ic">${I(f[1])}</span><span><b>${T(f[3], f[4])}</b><small>${T(f[5], f[6])}</small></span></button>`;
 
   /* ---------- notification that slides in from the top (news and daily tips) ---------- */
-  function hideNote(b) { b = b || $q('#nwNote'); if (!b || b.dataset.out) return; b.dataset.out = 1; clearInterval(b._t); clearTimeout(b._h); b.classList.remove('in'); setTimeout(() => b.remove(), 450) }
+  function hideNote(b) { b = b || $q('#nwNote'); if (!b || b.dataset.out) return; b.dataset.out = 1; clearInterval(b._t); clearInterval(b._w); clearTimeout(b._h); b.classList.remove('in'); setTimeout(() => b.remove(), 450) }
   function note(cfg) { // {kind, head, slides:[{icon,color,t,x,go,goid,act,pm}], all, onDone}
     if ($q('#nwNote') || document.body.classList.contains('inexam')) return;
     const S = cfg.slides, many = S.length > 1, me = window.ME && ME(), first = me && me.name ? esc(String(me.name).trim().split(/\s+/)[0]) : '';
@@ -137,6 +137,8 @@ body.inexam .nwbell{display:none!important}
     const done = () => { cfg.onDone && cfg.onDone(); hideNote(b) };
     if (many) b._t = setInterval(() => show((k + 1) % S.length), 4200);
     b._h = setTimeout(done, Math.max(16000, Math.min(S.length, 8) * 4200 + 2000));
+    // leave quietly (not marked seen) when the student opens a test or another page: the card must never cover a test's timer / Finish / ✕
+    b._w = setInterval(() => { const bc = document.body.classList; if (bc.contains('rdx-on') || bc.contains('inexam') || document.querySelector('.rx') || cv() !== 'home') hideNote(b) }, 400);
     b.addEventListener('click', e => {
       const d = e.target.closest('.nwprev,.nwnext'); if (d) { clearInterval(b._t); show((k + (d.classList.contains('nwnext') ? 1 : S.length - 1)) % S.length); return }
       if (e.target.closest('.nwx') || e.target.closest('.nwall')) return done();

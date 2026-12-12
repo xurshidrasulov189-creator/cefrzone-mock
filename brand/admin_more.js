@@ -81,7 +81,7 @@
       const csv = '﻿' + [head, ...L].map(r => r.map(c).join(';')).join('\r\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       a.download = 'cefrprep_oquvchilar_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000);
-    } catch (e) { alert(e.message) }
+    } catch (e) { alertBox(e.message) }
     btn.disabled = false;
   }
 
