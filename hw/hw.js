@@ -1,0 +1,518 @@
+/* CEFRprep — "Uyga vazifa": homework for centre groups (2026-12-11).
+   Students enter their group code once. After every lesson the group bot posts that lesson's homework:
+   Workbook pages (typed straight on the page), the unit Vocabulary test (5 seconds a word, a mistake starts it again),
+   the teacher's own words, Speaking (recorded), Script (written) and a B1 article with exercises.
+   Rule: until the lesson's Workbook is 100 % done, the other tasks stay locked.
+   The workbook images live in a PRIVATE Storage bucket; the group bot (Edge Function "group-bot") hands out
+   15-minute links only to group members and the admin. Pages are drawn on a canvas with the student's name.
+   Admin part: RV.hwadm (groups, lesson times, Telegram link, progress, syllabus editor, workbook upload).
+   Server: hw_setup.sql. Uses the main script's globals at call time: app, $, T, esc, rpc, ME, go, store, skel, alertBox, CLOUD, isT, tpw. */
+(function () {
+  const HW = { me: null, at: 0, voc: null, arts: null, urls: {} };
+  const WB_N = 81;
+  const TK = ['wb', 'vt', 'vocab', 'sp', 'sc', 'art'];
+  const TN = () => ({ wb: 'Workbook', vt: 'Vocabulary test', vocab: T('Words', 'Lugʻat'), sp: 'Speaking', sc: 'Script', art: T('Article', 'Maqola') });
+  const TI = { wb: '📗', vt: '🔤', vocab: '📝', sp: '🎤', sc: '✍️', art: '📰' };
+  const DAYS = () => LANG() !== 'uz' ? ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] : ['', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba', 'Yakshanba'];
+  const DS = () => LANG() !== 'uz' ? ['', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['', 'Du', 'Se', 'Ch', 'Pa', 'Ju', 'Sh', 'Ya'];
+  const sqlMissing = e => /could not find|schema cache|does not exist/i.test(e?.message || '');
+  const FN = () => CLOUD().url.replace(/\/+$/, '') + '/functions/v1/group-bot';
+  async function fnCall(body) {
+    let r; try { r = await fetch(FN(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLOUD().key }, body: JSON.stringify(body) }) }
+    catch (e) { throw new Error(T('No connection to the homework server.', 'Uyga vazifa serveriga ulanib boʻlmadi.')) }
+    const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
+    if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status);
+    return j;
+  }
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]] } return a };
+  const fmtWhen = iso => { if (!iso) return ''; const d = new Date(iso), now = new Date(); const t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent' }); const key = x => x.toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' }); const dd = Math.round((new Date(key(d)) - new Date(key(now))) / 864e5); const dow = (new Date(key(d)).getUTCDay() + 6) % 7 + 1; return (dd === 0 ? T('today', 'bugun') : dd === 1 ? T('tomorrow', 'ertaga') : dd === -1 ? T('yesterday', 'kecha') : DAYS()[dow] + ' ' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Tashkent' })) + ', ' + t };
+
+  /* workbook pages: 1 cover, 2 inside cover, then 6 pages a unit (A, B, C, D, Reading & listening, Review), 75–80 Vox pop, 81 back */
+  function wbLabel(p) {
+    if (p === 1) return T('Cover', 'Muqova'); if (p === 2) return T('Inside cover', 'Ichki muqova'); if (p === 81) return T('Back cover', 'Orqa muqova');
+    if (p >= 75) return 'Vox pop ' + (p - 74);
+    const u = Math.floor((p - 3) / 6) + 1, k = (p - 3) % 6;
+    return [u + 'A', u + 'B', u + 'C', u + 'D', u + ' · Reading & listening', u + ' · Review'][k];
+  }
+  function wbCode(c) { c = String(c || '').trim(); let m = /^(\d{1,2})\s*([A-D])$/i.exec(c); if (m && +m[1] >= 1 && +m[1] <= 12) return 3 + 6 * (m[1] - 1) + 'ABCD'.indexOf(m[2].toUpperCase()); m = /^p?(\d{1,3})$/i.exec(c); return m && +m[1] >= 1 && +m[1] <= WB_N ? +m[1] : null }
+  window.hwWbLabel = wbLabel;
+
+  async function vocab() { if (!HW.voc) HW.voc = await fetch('hw/vocab.json?v=1').then(r => r.json()).catch(() => ({})); return HW.voc }
+  async function arts() { if (!HW.arts) HW.arts = await fetch('articles/b1.json?v=1').then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => []); return HW.arts }
+
+  async function load(force) {
+    const me = ME(); if (!me || !cloudOn()) return null;
+    if (HW.me && !force && Date.now() - HW.at < 15000 && HW.me._sid === me.sid) return HW.me;
+    HW.me = await rpc('hw_me', { p_sid: me.sid, p_pin: me.pin }); HW.me._sid = me.sid; HW.at = Date.now();
+    store.set('hwg', HW.me.group ? HW.me.group.name : '');
+    return HW.me;
+  }
+  const lesson = id => (HW.me?.lessons || []).find(l => String(l.id) === String(id));
+  const tasksOf = L => TK.filter(k => k in (L.st || {}));
+  const isDone = L => tasksOf(L).every(k => L.st[k] === true);
+  const wbOk = L => !('wb' in L.st) || L.st.wb === true;
+
+  /* ---------- styles ---------- */
+  const css = `
+.hwh{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-end}
+.hwls{display:grid;gap:12px;margin-top:14px}
+.hwlc{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;width:100%}
+.hwlc .n{flex:none;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-weight:900;font-size:20px;background:var(--soft)}
+.hwlc.ok .n{background:color-mix(in srgb,var(--a2) 30%,transparent)}.hwlc.no .n{background:color-mix(in srgb,#e11d48 16%,transparent)}
+.hwlc .b{flex:1;min-width:0}.hwlc .b b{display:block;font-size:17px}.hwlc .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.hwch{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);font-weight:700}.hwch.ok{background:color-mix(in srgb,var(--a2) 26%,transparent)}
+.hwt{display:flex;gap:14px;align-items:center;padding:14px 16px;text-align:left;width:100%;margin-top:10px}
+.hwt .ic{font-size:28px;flex:none}.hwt .b{flex:1}.hwt .b b{display:block;font-size:17px}.hwt.lk{opacity:.6}.hwt.ok{border-color:color-mix(in srgb,var(--a2) 60%,transparent)}
+.hwt .hst{font-weight:800;white-space:nowrap}
+.hwpg{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hwpg canvas{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.15);background:#fff}
+.hwsc{overflow:auto;max-width:100%;border-radius:8px}
+.hwi{position:absolute;transform:translate(-2px,-55%);font:600 var(--fs,14px)/1.15 'Segoe Print','Comic Sans MS',cursive,sans-serif;color:#1d4ed8;background:rgba(255,255,160,.85);border:1px dashed #1d4ed8;border-radius:4px;padding:1px 3px;min-height:0!important;height:auto;width:auto;min-width:2.5em;margin:0;outline:none;z-index:2}
+.hwi:focus{background:#fff;border-style:solid;box-shadow:0 0 0 3px rgba(29,78,216,.25)}
+.hwro .hwi{pointer-events:none}
+.hwbar{position:sticky;top:64px;z-index:5;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;margin-bottom:10px}
+.hwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.hwgrid button{padding:10px 6px;font-size:14px;display:flex;flex-direction:column;gap:2px;align-items:center}.hwgrid button.ok{border-color:var(--a2)}
+.hwq{max-width:620px;margin:0 auto;text-align:center}
+.hwq .w{font-size:clamp(28px,6vw,44px);font-weight:900;margin:18px 0 8px;line-height:1.15}
+.hwq .tm{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:10px 0 18px}.hwq .tm i{display:block;height:100%;background:var(--acc);width:100%}
+.hwq .op{display:grid;gap:10px}.hwq .op button{text-align:left;font-size:18px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:flex-start}
+.hwq .op button b{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--soft)}
+.hwq .op button.ok{background:color-mix(in srgb,var(--a2) 35%,transparent);border-color:var(--a2)}.hwq .op button.bad{background:color-mix(in srgb,#e11d48 22%,transparent);border-color:#e11d48}
+.hwlock{padding:12px 16px;border-left:4px solid #e08a00;background:color-mix(in srgb,#e08a00 10%,transparent);border-radius:10px;margin-top:12px}
+.hwban{display:flex;gap:14px;align-items:center;text-align:left;width:100%;margin:14px 0 0;padding:14px 18px;border:2px solid color-mix(in srgb,var(--acc) 70%,transparent)}
+.hwban .ic{font-size:30px}.hwban b{display:block;font-size:17px}
+.hwmx{overflow:auto}.hwmx td,.hwmx th{text-align:center!important;white-space:nowrap}.hwmx td:first-child,.hwmx th:first-child{text-align:left!important}
+.hwrec{font-size:22px;font-weight:900;margin:10px 0}
+@media(max-width:700px){.hwbar{top:56px}}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  /* ---------- student: main page ---------- */
+  RV.hw = async function () {
+    const me = ME();
+    if (!me) { app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${T('Log in to see the homework of your group.', 'Guruhingiz uyga vazifalarini koʻrish uchun akkauntingizga kiring.')}</p><button class="pri big" data-go="account">${T('Log in', 'Kirish')}</button></div>`; return }
+    app.innerHTML = skel(4);
+    let d; try { d = await load(true) } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('This section is not switched on yet.', 'Bu boʻlim hali ishga tushirilmagan.') : esc(e.message)}</p></div>`; return }
+    if (!d.group) {
+      app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1>
+      <p>${T('This section is for students of our centre groups. Type the group code your teacher gave you. You do it only once.', 'Bu boʻlim markazimiz guruhlari oʻquvchilari uchun. Ustozingiz bergan guruh kodini kiriting. Bu faqat bir marta qilinadi.')}</p>
+      <form id="hwJ"><label for="hwC">${T('Group code', 'Guruh kodi')}</label><input id="hwC" maxlength="20" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:.06em" placeholder="PI-01">
+      <p class="note" id="hwE" role="alert" style="color:var(--red);min-height:20px"></p><button class="pri big" style="width:100%">${T('Join the group', 'Guruhga qoʻshilish')}</button></form></div>`;
+      $('#hwJ').onsubmit = async e => { e.preventDefault(); const c = $('#hwC').value.trim(); if (!c) return $('#hwC').focus(); const b = e.target.querySelector('button'); b.disabled = true;
+        try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { $('#hwE').textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : er.message; b.disabled = false } };
+      return;
+    }
+    const G = d.group, L = d.lessons || [], open = L.filter(l => !isDone(l)).length;
+    const days = (G.days || []).map(x => DS()[x]).join(', ');
+    app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
+      <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div>
+      <button data-go="hwb">📗 ${T('Workbook', 'Workbook')}</button></div>
+      ${L.length ? `<p class="note" style="margin-top:14px">${open ? T(`${open} lesson(s) with unfinished homework.`, `${open} ta darsda vazifa tugallanmagan.`) : T('All homework is done. Well done!', 'Barcha vazifalar bajarilgan. Barakalla!')} ${T('Rule: finish the Workbook first, the other tasks open after it.', 'Qoida: avval Workbook, qolgan vazifalar undan keyin ochiladi.')}</p>` : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
+      <div class="hwls">${L.map(l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
+        <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${TN()[k]}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` }).join('')}</div></div>`;
+  };
+
+  /* ---------- student: one lesson ---------- */
+  RV.hwl = async function (id) {
+    if (!ME()) return go('hw');
+    app.innerHTML = skel(4);
+    try { await load(false) } catch (e) { return RV.hw() }
+    const L = lesson(id); if (!L) return go('hw');
+    const D = L.d || {}, A = await arts(), V = await vocab(), lockOthers = !wbOk(L);
+    const row = (k, sub, view, vid) => { const ok = L.st[k], lk = k !== 'wb' && lockOthers; return `<button class="card hwt${ok ? ' ok' : ''}${lk ? ' lk' : ''}" ${lk ? 'data-lock="1"' : `data-go="${view}" data-id="${vid}"`}><span class="ic">${TI[k]}</span><span class="b"><b>${TN()[k]}</b><span class="note">${sub}</span></span><span class="hst">${ok ? '✅' : lk ? '🔒' : '○'}</span></button>` };
+    let h = '';
+    if ('wb' in L.st) h += (D.wb || []).map(p => { const w = HW.me.wb?.[p]; return `<button class="card hwt${w?.done ? ' ok' : ''}" data-go="hwp" data-id="${p}_${L.id}"><span class="ic">📗</span><span class="b"><b>Workbook ${esc(wbLabel(p))}</b><span class="note">${w?.done ? T('Done', 'Bajarildi') : w?.items?.length ? T(`${w.items.length} answers · tap “Finished” when the page is complete`, `${w.items.length} ta javob · bet tugagach «Tugatdim» ni bosing`) : T('Type your answers on the page', 'Javoblarni betning oʻziga yozing')}</span></span><span class="hst">${w?.done ? '✅' : '○'}</span></button>` }).join('');
+    if ('vt' in L.st) h += row('vt', T(`Unit ${D.vt}: ${(V[D.vt] || []).length} words, 5 seconds each. One mistake starts it again.`, `Unit ${D.vt}: ${(V[D.vt] || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan.`), 'hwv', L.id + '_vt');
+    if ('vocab' in L.st) h += row('vocab', T(`${D.vocab.length} new words, the same test`, `${D.vocab.length} ta yangi soʻz, xuddi shunday test`), 'hwv', L.id + '_vocab');
+    if ('sp' in L.st) h += row('sp', esc(D.sp.topic), 'hws', L.id);
+    if ('sc' in L.st) h += row('sc', T('Write your own script for the speaking topic (50+ words)', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing (50+ soʻz)'), 'hwsc', L.id);
+    if ('art' in L.st) { const a = A.find(x => x.id === D.art); h += row('art', esc(a ? a.t : D.art) + ' · ' + T('read it and do the exercises (60%+)', 'oʻqing va mashqlarni bajaring (60%+)'), 'hwart', L.id) }
+    app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
+      <h1 style="margin:12px 0 4px">${T('Lesson', 'Dars')} ${L.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</h1><p class="note" style="margin:0;font-size:16px">${esc(D.t || '')}${D.g ? ' · ' + esc(D.g) : ''}</p>
+      ${L.due ? `<p class="note">⏰ ${T('Due', 'Muddat')}: <b>${fmtWhen(L.due)}</b></p>` : ''}
+      ${lockOthers && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('Finish the Workbook 100% first. The other tasks open after it.', 'Avval Workbookni 100% bajaring. Qolgan vazifalar shundan keyin ochiladi.')}</div>` : ''}
+      ${h}${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}</div>`;
+    app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => alertBox(T('Finish the Workbook first.', 'Avval Workbookni tugating.')));
+  };
+  RV.hwart = async function (id) {
+    await load(false).catch(() => { }); const L = lesson(id); if (!L || !L.d?.art) return go('hw');
+    if (!wbOk(L)) return go('hwl', id);
+    window.__hwArt = { lesson: L.id, id: L.d.art }; go('article', L.d.art);
+  };
+  /* called by articles.js after "Check" */
+  window.hwArtDone = async function (artId, s, n) {
+    const H = window.__hwArt, me = ME(); if (!H || H.id !== artId || !me) return;
+    if (s < 0.6 * n) { alertBox(T(`${s}/${n}. You need 60% for the homework. Read again and try once more.`, `${s}/${n}. Uyga vazifa uchun 60% kerak. Qayta oʻqib, yana urinib koʻring.`)); return }
+    try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done!', 'Maqola vazifasi bajarildi!')) }
+    catch (e) { alertBox(e.message) }
+  };
+  window.hwArtOpen = id => window.__hwArt && window.__hwArt.id === id;
+
+  /* ---------- workbook pages ---------- */
+  async function pageUrls(pages, admin) {
+    const need = pages.filter(p => !HW.urls[p] || HW.urls[p].exp < Date.now());
+    if (need.length) {
+      const me = ME();
+      const r = await fnCall({ wb: admin ? { pw: tpw(), pages: need } : { sid: me.sid, pin: me.pin, pages: need } });
+      HW.wmName = r.name; for (const p of need) if (r.urls[p]) HW.urls[p] = { u: r.urls[p], exp: Date.now() + 12 * 60e3 };
+    }
+    return pages.map(p => HW.urls[p]?.u || null);
+  }
+  async function drawPage(cv, url, mark) {
+    const img = new Image(); img.src = url; await img.decode();
+    cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+    const x = cv.getContext('2d'); x.drawImage(img, 0, 0);
+    x.save(); x.globalAlpha = .09; x.fillStyle = '#5a1470'; x.font = `bold ${Math.round(cv.width / 32)}px sans-serif`;
+    x.translate(cv.width / 2, cv.height / 2); x.rotate(-Math.PI / 6);
+    const s = mark + ' · CEFRprep', w = x.measureText(s).width + cv.width / 8;
+    for (let y = -cv.height; y < cv.height; y += cv.width / 7) for (let i = -2; i < 3; i++) x.fillText(s, i * w + (y / (cv.width / 7) % 2 ? w / 2 : 0) - w / 2, y);
+    x.restore();
+  }
+  /* page view with typed answers; ro = read-only (admin) */
+  function pageEditor(host, url, mark, items, ro, onChange) {
+    host.innerHTML = `<div class="hwsc"><div class="hwpg${ro ? ' hwro' : ''}"><canvas></canvas></div></div>`;
+    const pg = host.querySelector('.hwpg'), cv = pg.querySelector('canvas');
+    pg.addEventListener('contextmenu', e => e.preventDefault()); cv.addEventListener('dragstart', e => e.preventDefault());
+    const fs = () => pg.style.setProperty('--fs', Math.max(9, pg.clientWidth * .0165) + 'px');
+    new ResizeObserver(fs).observe(pg); fs();
+    const add = (it, focus) => {
+      const i = document.createElement('input'); i.className = 'hwi'; i.value = it.t || ''; i.size = Math.max(3, (it.t || '').length + 1); i.readOnly = !!ro;
+      i.style.left = (it.x * 100) + '%'; i.style.top = (it.y * 100) + '%'; i._it = it; i.setAttribute('autocomplete', 'off'); i.spellcheck = false;
+      i.oninput = () => { it.t = i.value; i.size = Math.max(3, i.value.length + 1); onChange && onChange() };
+      i.onblur = () => { if (!i.value.trim()) { items.splice(items.indexOf(it), 1); i.remove(); onChange && onChange() } };
+      i.onkeydown = e => { if (e.key === 'Enter') i.blur() };
+      pg.appendChild(i); if (focus) setTimeout(() => i.focus(), 0);
+    };
+    items.forEach(it => add(it));
+    if (!ro) cv.addEventListener('click', e => { const r = cv.getBoundingClientRect(); const it = { x: +((e.clientX - r.left) / r.width).toFixed(4), y: +((e.clientY - r.top) / r.height).toFixed(4), t: '' }; items.push(it); add(it, true) });
+    return { ready: drawPage(cv, url, mark), zoom: z => { pg.style.width = (z * 100) + '%' } };
+  }
+  RV.hwp = async function (arg) {
+    const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_N)) return go('hwb');
+    const me = ME(); if (!me) return go('hw');
+    app.innerHTML = skel(3);
+    try { await load(false) } catch (e) { return RV.hw() }
+    if (!HW.me.group) return go('hw');
+    const saved = HW.me.wb?.[p] || { items: [], done: false };
+    const items = JSON.parse(JSON.stringify(saved.items || [])); let done = !!saved.done, z = 1, tm = 0, dirty = false;
+    app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hwb'}" data-id="${lid || ''}">←</button>
+      <b style="flex:1">Workbook ${esc(wbLabel(p))}</b>
+      <button class="sm" id="hwPv" ${p <= 1 ? 'disabled' : ''}>‹</button><button class="sm" id="hwNx" ${p >= WB_N ? 'disabled' : ''}>›</button>
+      <button class="sm" id="hwZo">−</button><button class="sm" id="hwZi">+</button>
+      <span class="note" id="hwSv"></span><button class="pri sm" id="hwDn"></button></div>
+      <p class="note" style="margin:0 0 10px">✏️ ${T('Tap the place on the page where the answer goes and type. Tap “Finished” when the whole page is done.', 'Javob yoziladigan joyga bosing va yozing. Butun bet tugagach «Tugatdim» ni bosing.')}</p>
+      <div id="hwPg"><div class="card" aria-busy="true"><span class="sk" style="height:60vh"></span></div></div></div>`;
+    const go2 = q => go('hwp', q + (lid ? '_' + lid : ''));
+    $('#hwPv').onclick = () => go2(p - 1); $('#hwNx').onclick = () => go2(p + 1);
+    const btn = () => { $('#hwDn').textContent = done ? '✅ ' + T('Finished', 'Tugatildi') : T('Finished ✓', 'Tugatdim ✓'); $('#hwDn').classList.toggle('pri', !done) }; btn();
+    const save = async () => {
+      clearTimeout(tm); if (!dirty) return; dirty = false; $('#hwSv').textContent = T('Saving…', 'Saqlanmoqda…');
+      const clean = items.filter(i => (i.t || '').trim()).map(i => ({ x: i.x, y: i.y, t: i.t.trim().slice(0, 200) }));
+      if (!clean.length) done = false;
+      try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: clean, p_done: done }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: clean, done }; HW.at = 0; $('#hwSv').textContent = '✓ ' + T('Saved', 'Saqlandi') }
+      catch (e) { $('#hwSv').textContent = '⚠️ ' + e.message; dirty = true }
+      btn();
+    };
+    const changed = () => { dirty = true; $('#hwSv').textContent = ''; clearTimeout(tm); tm = setTimeout(save, 1200) };
+    $('#hwDn').onclick = async () => { if (!done && !items.some(i => (i.t || '').trim())) return alertBox(T('Type your answers on the page first.', 'Avval javoblarni betga yozing.')); done = !done; dirty = true; await save(); if (done && lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) alertBox('✅ ' + T('Workbook done! The other tasks are open now.', 'Workbook bajarildi! Endi qolgan vazifalar ochildi.')) } };
+    let ed;
+    try { const [u] = await pageUrls([p]); if (!u) throw new Error(T('This page is not uploaded yet.', 'Bu bet hali yuklanmagan.')); ed = pageEditor($('#hwPg'), u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), items, false, changed); await ed.ready }
+    catch (e) { $('#hwPg').innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return }
+    $('#hwZi').onclick = () => { z = Math.min(2.5, z + .5); ed.zoom(z) }; $('#hwZo').onclick = () => { z = Math.max(1, z - .5); ed.zoom(z) };
+    window.__hwLeave = save;
+  };
+  RV.hwb = async function () {
+    if (!ME()) return go('hw');
+    app.innerHTML = skel(3);
+    try { await load(false) } catch (e) { return RV.hw() }
+    if (!HW.me.group) return go('hw');
+    const W = HW.me.wb || {};
+    const units = [[T('Cover', 'Muqova'), [1, 2]], ...[...Array(12)].map((_, i) => ['Unit ' + (i + 1), [0, 1, 2, 3, 4, 5].map(k => 3 + 6 * i + k)]), ['Vox pop', [75, 76, 77, 78, 79, 80]]];
+    app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button><h1 style="margin:12px 0 4px">📗 Workbook · Pre-Intermediate</h1>
+      <p class="note">${T('For students of our centre only. Do not share the pages.', 'Faqat markazimiz oʻquvchilari uchun. Betlarni boshqalarga tarqatmang.')}</p>
+      ${units.map(([h, ps]) => `<h3 style="margin:18px 0 8px">${esc(h)}</h3><div class="hwgrid">${ps.map(p => `<button class="${W[p]?.done ? 'ok' : ''}" data-go="hwp" data-id="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p]?.done ? '✅' : W[p]?.items?.length ? '✏️ ' + W[p].items.length : T('p.', 'bet') + ' ' + p}</span></button>`).join('')}</div>`).join('')}</div>`;
+  };
+
+  /* ---------- vocabulary test: 5 s a word, a mistake starts again ---------- */
+  RV.hwv = async function (arg) {
+    const [id, k] = String(arg || '').split('_'); const me = ME(); if (!me) return go('hw');
+    app.innerHTML = skel(3);
+    try { await load(false) } catch (e) { return RV.hw() }
+    const L = lesson(id); if (!L || !(k in L.st)) return go('hw'); if (!wbOk(L)) return go('hwl', id);
+    const V = await vocab(), D = L.d || {};
+    const words = (k === 'vt' ? V[D.vt] || [] : (D.vocab || [])).filter(w => w && w[0] && w[1]);
+    if (words.length < 4) { app.innerHTML = `<div class="card"><p>${T('No words yet.', 'Soʻzlar hali kiritilmagan.')}</p><button data-go="hwl" data-id="${id}">←</button></div>`; return }
+    const pool = [...new Set([...words.map(w => w[1]), ...Object.values(V).flat().map(w => w[1])])];
+    const title = k === 'vt' ? 'Vocabulary test · Unit ' + esc(D.vt) : TN().vocab;
+    const best = store.get('hwvbest', {}), bk = L.id + '_' + k;
+    let order, i, timer, raf, t0, busy;
+    const intro = () => {
+      cancelAnimationFrame(raf); clearTimeout(timer);
+      app.innerHTML = `<div class="hwq card"><button class="sm" data-go="hwl" data-id="${id}" style="float:left">←</button><h1 style="clear:both">${title}</h1>
+        <p style="font-size:18px">${T(`${words.length} words. A word appears on the screen: pick the right meaning from a, b, c, d within <b>5 seconds</b>.`, `${words.length} ta soʻz. Ekranda soʻz chiqadi: <b>5 soniya</b> ichida a, b, c, d dan toʻgʻri maʼnosini tanlang.`)}</p>
+        <p class="note">${T('One mistake or a missed word, and the test starts again from the beginning.', 'Bitta xato yoki vaqt tugasa — test boshidan boshlanadi.')}${best[bk] ? ' ' + T('Your best', 'Eng yaxshi natijangiz') + `: ${best[bk]}/${words.length}` : ''}${L.st[k] ? ' ✅ ' + T('Passed', 'Topshirilgan') : ''}</p>
+        <button class="pri big" id="hwGo" style="width:100%">▶ ${T('Start', 'Boshlash')}</button></div>`;
+      $('#hwGo').onclick = start;
+    };
+    const start = () => { order = shuffle(words); i = 0; q() };
+    const q = () => {
+      busy = false; const w = order[i], wrong = shuffle(pool.filter(x => x !== w[1] && x.toLowerCase() !== w[1].toLowerCase())).slice(0, 3), ops = shuffle([w[1], ...wrong]);
+      app.innerHTML = `<div class="hwq card"><div class="row" style="justify-content:space-between"><span class="pill">${i + 1} / ${order.length}</span><button class="sm" id="hwX">✕</button></div>
+        <div class="w" lang="en">${esc(w[0])}</div><div class="tm"><i id="hwTm"></i></div>
+        <div class="op">${ops.map((o, j) => `<button data-o="${esc(o)}"><b>${'abcd'[j]}</b><span>${esc(o)}</span></button>`).join('')}</div></div>`;
+      $('#hwX').onclick = intro;
+      app.querySelectorAll('[data-o]').forEach(b => b.onclick = () => pick(b));
+      t0 = performance.now(); const bar = $('#hwTm');
+      const step = () => { const f = 1 - (performance.now() - t0) / 5000; if (!bar.isConnected) return; bar.style.width = Math.max(0, f * 100) + '%'; if (f <= 0) return pick(null); raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step);
+    };
+    const pick = b => {
+      if (busy) return; busy = true; cancelAnimationFrame(raf);
+      const w = order[i], ok = b && b.dataset.o === w[1];
+      app.querySelectorAll('[data-o]').forEach(x => { x.disabled = true; if (x.dataset.o === w[1]) x.classList.add('ok') }); if (b && !ok) b.classList.add('bad');
+      if (ok) { i++; if (i > (best[bk] || 0)) { best[bk] = i; store.set('hwvbest', best) } if (i >= order.length) return pass(); timer = setTimeout(q, 350); return }
+      app.querySelector('.hwq').insertAdjacentHTML('beforeend', `<p style="font-size:18px;color:var(--red);font-weight:800;margin-top:14px">${b ? '❌ ' + T('Wrong!', 'Xato!') : '⏱ ' + T('Time is up!', 'Vaqt tugadi!')} ${T('Starting again…', 'Boshidan boshlanadi…')}</p>`);
+      timer = setTimeout(start, 2200);
+    };
+    const pass = async () => {
+      app.innerHTML = `<div class="hwq card"><div style="font-size:64px">🎉</div><h1>${T('All words right!', 'Hamma soʻz toʻgʻri!')}</h1><p class="note" id="hwPs">${T('Saving…', 'Saqlanmoqda…')}</p><button class="pri big" data-go="hwl" data-id="${id}">← ${T('Back to the lesson', 'Darsga qaytish')}</button></div>`;
+      try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: { ok: true, n: words.length } }); HW.at = 0; $('#hwPs').textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
+      catch (e) { $('#hwPs').textContent = '⚠️ ' + e.message }
+    };
+    intro();
+  };
+
+  /* ---------- speaking: record an answer ---------- */
+  RV.hws = async function (id) {
+    const me = ME(); if (!me) return go('hw');
+    app.innerHTML = skel(3);
+    try { await load(false) } catch (e) { return RV.hw() }
+    const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!wbOk(L)) return go('hwl', id);
+    const S = L.d.sp, prev = L.done?.sp;
+    app.innerHTML = `<div style="max-width:720px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">🎤 Speaking</h1>
+      <div class="card"><h2 style="margin-top:0">${esc(S.topic)}</h2>${(S.qs || []).length ? `<ol>${S.qs.map(q => `<li style="margin:6px 0">${esc(q)}</li>`).join('')}</ol>` : ''}${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}</div>
+      <div class="card" style="text-align:center"><p class="note" style="margin-top:0">${T('Answer all the questions in one recording (at least 30 seconds, up to 4 minutes).', 'Barcha savollarga bitta yozuvda javob bering (kamida 30 soniya, 4 daqiqagacha).')}</p>
+      <div class="hwrec" id="hwT">0:00</div><div class="row" style="justify-content:center"><button class="pri big" id="hwR">⏺ ${T('Record', 'Yozish')}</button></div>
+      <div id="hwA" style="margin-top:12px"></div>${prev ? `<p class="note">✅ ${T('Already handed in. You can record again.', 'Topshirilgan. Xohlasangiz qayta yozishingiz mumkin.')}</p>` : ''}</div></div>`;
+    let rec, chunks = [], t0 = 0, iv = 0, blob = null, sec = 0, stream;
+    const fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+    const stop = () => { if (rec && rec.state !== 'inactive') rec.stop(); clearInterval(iv) };
+    $('#hwR').onclick = async () => {
+      if (rec && rec.state === 'recording') return stop();
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return alertBox(T('Allow the microphone and try again.', 'Mikrofonga ruxsat bering va qayta urinib koʻring.')) }
+      const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+      rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})); chunks = [];
+      rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+      rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop()); sec = (Date.now() - t0) / 1000; blob = new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] });
+        $('#hwR').textContent = '⏺ ' + T('Record again', 'Qayta yozish');
+        $('#hwA').innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio>${sec < 30 ? `<p class="note" style="color:var(--red)">${T('Too short: at least 30 seconds.', 'Juda qisqa: kamida 30 soniya.')}</p>` : `<button class="pri big" id="hwU" style="width:100%;margin-top:10px">📤 ${T('Hand in', 'Topshirish')}</button>`}`;
+        const u = $('#hwU'); if (u) u.onclick = send;
+      };
+      rec.start(1000); t0 = Date.now(); $('#hwA').innerHTML = ''; $('#hwR').textContent = '⏹ ' + T('Stop', 'Toʻxtatish');
+      iv = setInterval(() => { const s = (Date.now() - t0) / 1000; $('#hwT').textContent = fmt(s); if (s >= 240) stop() }, 250);
+    };
+    const send = async () => {
+      const u = $('#hwU'); u.disabled = true; u.textContent = T('Uploading…', 'Yuklanmoqda…');
+      try {
+        const b64 = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = no; r.readAsDataURL(blob) });
+        const up = await fnCall({ up: { sid: me.sid, pin: me.pin, lesson: L.id, mime: blob.type, b64 } });
+        await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sp', p_d: { path: up.path, sec: Math.round(sec) } });
+        HW.at = 0; alertBox('✅ ' + T('Speaking handed in!', 'Speaking topshirildi!')); go('hwl', id);
+      } catch (e) { u.disabled = false; u.textContent = '📤 ' + T('Try again', 'Qayta urinish'); alertBox(e.message) }
+    };
+  };
+
+  /* ---------- script: write your own ---------- */
+  RV.hwsc = async function (id) {
+    const me = ME(); if (!me) return go('hw');
+    app.innerHTML = skel(3);
+    try { await load(false) } catch (e) { return RV.hw() }
+    const L = lesson(id); if (!L || !('sc' in L.st)) return go('hw'); if (!wbOk(L)) return go('hwl', id);
+    const D = L.d, prev = L.done?.sc?.text || store.get('hwsc_' + L.id, '');
+    const wc = s => (s.trim().match(/\S+/g) || []).length;
+    app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">✍️ Script</h1>
+      <div class="card"><p style="margin-top:0"><b>${esc(D.sc || T('Write your own script for the speaking topic:', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing:'))}</b></p>${D.sp?.topic ? `<p>🎤 ${esc(D.sp.topic)}</p>${(D.sp.qs || []).length ? `<ol>${D.sp.qs.map(q => `<li>${esc(q)}</li>`).join('')}</ol>` : ''}` : ''}
+      <textarea id="hwS" rows="12" style="width:100%;font-size:17px;line-height:1.6" placeholder="${T('Write here in English…', 'Shu yerga ingliz tilida yozing…')}">${esc(prev)}</textarea>
+      <div class="row" style="justify-content:space-between;margin-top:8px"><span class="note" id="hwW"></span><button class="pri" id="hwSS">📤 ${T('Hand in', 'Topshirish')}</button></div></div>
+      ${L.done?.sc && D.scm ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model script', 'Namuna script')}</h3><p style="white-space:pre-wrap">${esc(D.scm)}</p></div>` : ''}</div>`;
+    const upd = () => { const n = wc($('#hwS').value); $('#hwW').textContent = n + ' ' + T('words', 'soʻz') + (n < 50 ? ' · ' + T('at least 50', 'kamida 50') : ' ✓'); store.set('hwsc_' + L.id, $('#hwS').value) };
+    $('#hwS').oninput = upd; upd();
+    $('#hwSS').onclick = async () => {
+      const t = $('#hwS').value.trim(); if (wc(t) < 50) return alertBox(T('At least 50 words.', 'Kamida 50 soʻz yozing.'));
+      $('#hwSS').disabled = true;
+      try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Script handed in!', 'Script topshirildi!')); await load(true); RV.hwsc(id) }
+      catch (e) { $('#hwSS').disabled = false; alertBox(e.message) }
+    };
+  };
+
+  /* ---------- dashboard banner and top-nav link for group members ---------- */
+  function banner() {
+    if (!ME() || !store.get('hwg', '') || (window.isT && isT())) return;
+    const at = document.querySelector('.pdh'); if (!at || document.querySelector('.hwban')) return;
+    const b = document.createElement('button'); b.className = 'card hwban'; b.dataset.go = 'hw';
+    b.innerHTML = `<span class="ic">📚</span><span style="flex:1"><b>${T('Homework', 'Uyga vazifa')} · ${esc(store.get('hwg', ''))}</b><span class="note" id="hwBn">${T('Workbook, words, speaking, script, article', 'Workbook, lugʻat, speaking, script, maqola')}</span></span><span>→</span>`;
+    at.insertAdjacentElement('afterend', b);
+    load(false).then(d => { if (!d?.group) { b.remove(); return } const n = (d.lessons || []).filter(l => !isDone(l)).length; const s = $('#hwBn'); if (s) s.textContent = n ? T(`${n} lesson(s) with unfinished homework`, `${n} ta darsda vazifa tugallanmagan`) + ' 🔴' : T('All done', 'Hammasi bajarilgan') + ' 🟢' }).catch(() => { });
+  }
+  const ph = window.prepHome; if (ph) window.prepHome = function () { const r = ph.apply(this, arguments); Promise.resolve(r).then(banner); return r };
+  document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const j = 'abcd'.indexOf((e.key || '').toLowerCase()); const b = j >= 0 && app.querySelectorAll('.hwq [data-o]')[j]; if (b && !b.disabled) b.click() });
+  /* flush an unsaved workbook page when leaving it */
+  window.addEventListener('load', () => { const g0 = window.go; if (typeof g0 === 'function') window.go = function () { const f = window.__hwLeave; window.__hwLeave = null; if (f) f().catch(() => { }); return g0.apply(this, arguments) } });
+  window.addEventListener('load', () => setTimeout(() => { if (ME() && cloudOn()) load(false).catch(() => { }) }, 2500));
+
+  /* =====================================================================
+     ADMIN: groups, lesson times, Telegram, progress, syllabus, workbook
+     ===================================================================== */
+  const P = () => tpw();
+  let AD = null;
+  async function adm() { AD = await rpc('hw_adm', { pw: P() }); return AD }
+  RV.hwadm = async function (arg) {
+    if (!isT()) return go('teacher');
+    app.innerHTML = skel(4);
+    try { await adm() } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('Run hw_setup.sql in Supabase first (see the guide).', 'Avval Supabase da hw_setup.sql ni ishga tushiring (yoʻriqnomaga qarang).') : esc(e.message)}</p></div>`; return }
+    const tab = arg || 'g';
+    app.innerHTML = `<h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1><p class="note" style="margin:0 0 6px">${T('Centre groups: homework after every lesson, reports and reminders in Telegram.', 'Markaz guruhlari: har darsdan keyin uyga vazifa, Telegramda hisobot va eslatmalar.')}</p>
+      <div class="tabs">${[['g', T('Groups', 'Guruhlar')], ['s', 'Syllabus'], ['w', 'Workbook'], ['b', T('Bot', 'Bot')]].map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-go="hwadm" data-id="${k}">${l}</button>`).join('')}</div><div id="hwAd"></div>`;
+    ({ g: admGroups, s: admSyl, w: admWb, b: admBot })[tab]?.($('#hwAd'));
+  };
+  function admBot(h) {
+    const c = AD.cfg || {};
+    h.innerHTML = `<div class="card"><h2 style="margin-top:0">🤖 ${T('Group bot', 'Guruh boti')}</h2>
+      <p>${c.bot ? `✅ ${T('Connected', 'Ulangan')}: <a href="https://t.me/${esc(c.bot)}" target="_blank" rel="noopener"><b>@${esc(c.bot)}</b></a>` : `⚠️ ${T('Not connected yet. Follow the guide: BotFather → secret GROUP_BOT_TOKEN → deploy group-bot → open the setup link.', 'Hali ulanmagan. Yoʻriqnoma boʻyicha: BotFather → GROUP_BOT_TOKEN sekreti → group-bot ni deploy → setup havolasini ochish.')}`}</p>
+      <p class="note">${T('Setup link', 'Setup havolasi')}: <code>${esc((c.fn || '') + '?setup=1')}</code></p>
+      <ol style="line-height:1.7"><li>${T('Add the bot to each Telegram group of the centre and make it an admin.', 'Botni markazning har bir Telegram guruhiga qoʻshing va admin qiling.')}</li>
+      <li>${T('In the group, send the command shown on the group card here, e.g. ', 'Guruhga shu yerdagi guruh kartasidagi buyruqni yozing, masalan ')}<code>/ulash 3FA9C2</code>.</li>
+      <li>${T('Students: Homework section → group code (once).', 'Oʻquvchilar: Uyga vazifa boʻlimi → guruh kodi (bir marta).')}</li></ol>
+      <p class="note">${T('The bot posts the homework when a lesson ends, sends 3 reports (🟢/🔴) before the next lesson and reminds the group 3 hours and 1 hour before it. Messages go out only from 08:00 to 22:00 (reports) and only for active groups.', 'Bot dars tugaganda vazifani yuboradi, keyingi darsgacha 3 ta hisobot (🟢/🔴) beradi va darsdan 3 soat va 1 soat oldin eslatadi. Hisobotlar faqat 08:00–22:00 oraligʻida va faqat faol guruhlarga.')}</p></div>`;
+  }
+  function admGroups(h) {
+    const G = AD.groups || [];
+    h.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">${T('Groups', 'Guruhlar')} (${G.length})</h2><button class="pri" id="hgN">+ ${T('New group', 'Yangi guruh')}</button></div><div id="hgF"></div>
+      ${G.length ? G.map(g => `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">${esc(g.name)} ${g.active ? '' : '<span class="pill">' + T('paused', 'toʻxtatilgan') + '</span>'}</h3>
+        <p class="note" style="margin:4px 0">${esc(g.level)} · ${(g.days || []).map(x => DS()[x]).join(', ')} · ${esc(g.t_start)} · ${g.dur} ${T('min', 'daq')} · ${T('next lesson no.', 'keyingi dars №')} ${g.next_n}</p>
+        <p style="margin:6px 0">${T('Student code', 'Oʻquvchi kodi')}: <b style="font-size:18px;letter-spacing:.05em">${esc(g.code)}</b> · ${T('students', 'oʻquvchi')}: <b>${g.members}</b></p>
+        <p style="margin:6px 0">Telegram: ${g.chat ? `✅ <b>${esc(g.chat_title || g.chat)}</b> <button class="sm" data-unl="${g.id}">${T('Unlink', 'Uzish')}</button>` : `⚠️ ${T('not linked · send in the group', 'ulanmagan · guruhga yozing')}: <code style="font-size:16px">/ulash ${esc(g.link)}</code>`}</p>
+        <p class="note" style="margin:0">${g.next ? T('Next lesson', 'Keyingi dars') + ': ' + fmtWhen(g.next) : ''}</p></div>
+        <div class="row"><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gvh="${g.id}"></div></div>`).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}`;
+    $('#hgN').onclick = () => groupForm($('#hgF'), null);
+    h.querySelectorAll('[data-ge]').forEach(b => b.onclick = () => { const f = $('#hgF'); groupForm(f, G.find(g => g.id === b.dataset.ge)); f.scrollIntoView({ behavior: 'smooth' }) });
+    h.querySelectorAll('[data-gd]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } await rpc('hw_group_del', { pw: P(), p_id: b.dataset.gd }).catch(e => alertBox(e.message)); RV.hwadm('g') });
+    h.querySelectorAll('[data-unl]').forEach(b => b.onclick = async () => { await rpc('hw_unlink', { pw: P(), p_id: b.dataset.unl }).catch(e => alertBox(e.message)); RV.hwadm('g') });
+    h.querySelectorAll('[data-gp]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Sure?', 'Aniqmi?'); return } try { const n = await rpc('hw_post_now', { pw: P(), p_id: b.dataset.gp }); alertBox(T(`Lesson ${n} homework is given. The bot posts it within 5 minutes.`, `${n}-dars vazifasi berildi. Bot uni 5 daqiqa ichida guruhga yuboradi.`)); RV.hwadm('g') } catch (e) { alertBox(e.message) } });
+    h.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => groupView(h.querySelector(`[data-gvh="${b.dataset.gv}"]`), b.dataset.gv));
+  }
+  function groupForm(f, g) {
+    const lv = [...new Set(['Pre-Intermediate', ...Object.keys(AD.levels || {})])];
+    g = g || { name: '', code: '', level: 'Pre-Intermediate', days: [1, 3, 5], t_start: '14:00', dur: 90, start_date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' }), next_n: 1, active: true };
+    f.innerHTML = `<form class="card" id="hgFF" style="margin-top:12px"><h3 style="margin-top:0">${g.id ? T('Edit group', 'Guruhni tahrirlash') : T('New group', 'Yangi guruh')}</h3>
+      <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px">
+      <div><label>${T('Group name', 'Guruh nomi')}</label><input name="name" value="${esc(g.name)}" placeholder="Pre-Int 14:00" required></div>
+      <div><label>${T('Code for students', 'Oʻquvchilar uchun kod')}</label><input name="code" value="${esc(g.code)}" placeholder="PI-1400" style="text-transform:uppercase" required></div>
+      <div><label>${T('Level (syllabus)', 'Daraja (syllabus)')}</label><select name="level">${lv.map(l => `<option ${l === g.level ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+      <div><label>${T('Lesson starts', 'Dars boshlanishi')}</label><input name="t_start" type="time" value="${esc(g.t_start)}" required></div>
+      <div><label>${T('Length, minutes', 'Davomiyligi, daqiqa')}</label><input name="dur" type="number" min="15" max="600" value="${g.dur}"></div>
+      <div><label>${T('First lesson date', 'Birinchi dars sanasi')}</label><input name="start_date" type="date" value="${esc(g.start_date)}"></div>
+      <div><label>${T('Next lesson no. (syllabus)', 'Keyingi dars № (syllabus)')}</label><input name="next_n" type="number" min="1" value="${g.next_n}"></div>
+      </div><label>${T('Lesson days', 'Dars kunlari')}</label><div class="row">${[1, 2, 3, 4, 5, 6, 7].map(d => `<label class="pill" style="margin:0;cursor:pointer"><input type="checkbox" name="d" value="${d}" ${(g.days || []).includes(d) ? 'checked' : ''} style="width:auto;min-height:0"> ${DS()[d]}</label>`).join('')}</div>
+      <label class="row" style="margin-top:14px"><input type="checkbox" name="active" ${g.active ? 'checked' : ''} style="width:auto;min-height:0"> ${T('Active (the bot works for this group)', 'Faol (bot shu guruh uchun ishlaydi)')}</label>
+      <p class="note" id="hgE" style="color:var(--red)"></p><div class="row"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="hgC">${T('Cancel', 'Bekor qilish')}</button></div></form>`;
+    $('#hgC').onclick = () => f.innerHTML = '';
+    $('#hgFF').onsubmit = async e => {
+      e.preventDefault(); const F = e.target, days = [...F.querySelectorAll('[name=d]:checked')].map(x => +x.value);
+      if (!days.length) return $('#hgE').textContent = T('Pick the lesson days.', 'Dars kunlarini tanlang.');
+      const p = { id: g.id || null, name: F.name.value, code: F.code.value, level: F.level.value, t_start: F.t_start.value, dur: +F.dur.value, start_date: F.start_date.value, next_n: +F.next_n.value, days, active: F.active.checked };
+      try { await rpc('hw_group_save', { pw: P(), p }); RV.hwadm('g') } catch (er) { $('#hgE').textContent = /duplicate|unique/.test(er.message) ? T('This code is taken.', 'Bu kod band.') : er.message }
+    };
+  }
+  async function groupView(h, id) {
+    if (h.innerHTML) { h.innerHTML = ''; return }
+    h.innerHTML = '<p class="note">…</p>';
+    let r; try { r = await rpc('hw_group_view', { pw: P(), p_id: id }) } catch (e) { h.innerHTML = esc(e.message); return }
+    const L = r.lessons || [], M = r.members || [];
+    if (!M.length) { h.innerHTML = `<p class="note">${T('No students yet.', 'Hali oʻquvchi yoʻq.')}</p>`; return }
+    const cell = st => { if (!st) return '—'; const ks = TK.filter(k => k in st), ok = ks.every(k => st[k] === true); return `<span title="${ks.map(k => (st[k] ? '✓ ' : '✗ ') + TN()[k]).join('\n')}">${ok ? '🟢' : '🔴'}${'wb' in st && st.wbt > 1 ? `<small> ${st.wbn}/${st.wbt}</small>` : ''}</span>` };
+    h.innerHTML = `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>${T('Student', 'Oʻquvchi')}</th>${L.map(l => `<th>${l.n}-${T('l.', 'dars')}<br><small class="note">${new Date(l.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</small></th>`).join('')}<th></th></tr>
+      ${M.map(m => `<tr><td><a href="#" data-go="hwst" data-id="${m.sid}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>${L.map(l => `<td>${cell(m.st[l.id])}</td>`).join('')}<td><button class="sm" data-md="${m.sid}">✕</button></td></tr>`).join('')}</table></div>`;
+    h.querySelectorAll('[data-md]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Remove?', 'Chiqarilsinmi?'); return } await rpc('hw_member_del', { pw: P(), p_sid: b.dataset.md }).catch(e => alertBox(e.message)); h.innerHTML = ''; groupView(h, id) });
+  }
+  /* one student's work */
+  RV.hwst = async function (sid) {
+    if (!isT()) return go('teacher');
+    app.innerHTML = skel(4);
+    let r; try { r = await rpc('hw_student', { pw: P(), p_sid: sid }) } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; return }
+    const A = await arts(), W = r.wb || {}, pages = Object.keys(W).map(Number).sort((a, b) => a - b);
+    app.innerHTML = `<button class="sm" data-go="hwadm" data-id="g">← ${T('Groups', 'Guruhlar')}</button><h1 style="margin:12px 0">${esc(r.name || '')}</h1>
+      <h2>📗 Workbook</h2><div class="hwgrid">${pages.length ? pages.map(p => `<button class="${W[p].done ? 'ok' : ''}" data-wp="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p].done ? '✅' : '✏️'} ${W[p].items.length}</span></button>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div><div id="hwWp" style="margin-top:12px"></div>
+      <h2>${T('Tasks', 'Vazifalar')}</h2>${(r.done || []).length ? (r.done || []).map(x => `<div class="card" style="margin-top:10px"><b>${x.n}-${T('lesson', 'dars')} · ${TI[x.task]} ${TN()[x.task]}</b> <span class="note">${new Date(x.at).toLocaleString('ru-RU')}</span>
+        ${x.task === 'sc' ? `<p style="white-space:pre-wrap">${esc(x.d.text || '')}</p>` : x.task === 'sp' ? (x.d.gone ? `<p class="note">${T('Recording deleted after 30 days.', 'Yozuv 30 kundan keyin oʻchirilgan.')}</p>` : `<div><button class="sm" data-au="${esc(x.d.path)}">▶ ${T('Listen', 'Tinglash')} · ${x.d.sec || ''}s</button></div>`) : x.task === 'art' ? `<span class="note"> · ${esc(A.find(a => a.id === (x.d.id || ''))?.t || '')} ${x.d.s}/${x.d.n}</span>` : `<span class="note"> · ${x.d.n || ''} ${T('words, passed', 'soʻz, topshirildi')}</span>`}</div>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}`;
+    app.querySelectorAll('[data-au]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ au: { pw: P(), path: b.dataset.au } }); b.insertAdjacentHTML('afterend', `<audio controls autoplay src="${esc(url)}" style="width:100%;margin-top:6px"></audio>`); b.remove() } catch (e) { b.disabled = false; alertBox(e.message) } });
+    app.querySelectorAll('[data-wp]').forEach(b => b.onclick = async () => { const p = +b.dataset.wp, h = $('#hwWp'); h.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p], true); const ed = pageEditor(h, u, 'Admin', JSON.parse(JSON.stringify(W[p].items)), true); await ed.ready; h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(e.message) } });
+  };
+  /* syllabus editor */
+  async function admSyl(h, lvIn) {
+    const lv = lvIn || store.get('hwlv', 'Pre-Intermediate'), levels = [...new Set(['Pre-Intermediate', ...Object.keys(AD.levels || {}), lv])];
+    h.innerHTML = '<p class="note">…</p>';
+    let S; try { S = await rpc('hw_syl_get', { pw: P(), p_level: lv }) } catch (e) { h.innerHTML = esc(e.message); return }
+    const A = await arts(), V = await vocab();
+    h.innerHTML = `<div class="row"><label style="margin:0">${T('Level', 'Daraja')}</label><select id="hsL" style="width:auto">${levels.map(l => `<option ${l === lv ? 'selected' : ''}>${esc(l)}</option>`).join('')}<option value="+">+ ${T('new level…', 'yangi daraja…')}</option></select><button class="pri sm" id="hsN">+ ${T('Lesson', 'Dars')}</button></div><div id="hsF"></div>
+      <div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>№</th><th>Unit</th><th>Workbook</th><th>Vocab test</th><th>${T('Words', 'Lugʻat')}</th><th>Speaking</th><th>${T('Article', 'Maqola')}</th><th></th></tr>
+      ${S.map(x => { const d = x.d || {}; return `<tr><td><b>${x.n}</b></td><td>${esc(d.u || '')}<br><small class="note">${esc((d.t || '').slice(0, 40))}</small></td><td>${esc((d.wbl || []).join(', '))}</td><td>${d.vt ? 'Unit ' + esc(d.vt) + ` (${(V[d.vt] || []).length})` : '—'}</td><td>${(d.vocab || []).length || '—'}</td><td>${d.sp?.topic ? '✅' : '<span style="color:#e08a00">—</span>'}</td><td>${d.art ? esc(d.art) : '—'}</td><td><button class="sm" data-se="${x.n}">✏️</button></td></tr>` }).join('')}</table></div>
+      <p class="note">${T('Speaking (topic + questions), your own words and the model script are added here for each lesson. Lessons already given keep showing the latest version.', 'Speaking (mavzu + savollar), oʻz soʻzlaringiz va namuna script har bir dars uchun shu yerda qoʻshiladi. Berib boʻlingan darslarda ham eng soʻnggi variant koʻrinadi.')}</p>`;
+    $('#hsL').onchange = e => { let v = e.target.value; if (v === '+') { v = (prompt(T('Level name', 'Daraja nomi'), 'Intermediate') || '').trim(); if (!v) return admSyl(h, lv) } store.set('hwlv', v); admSyl(h, v) };
+    const form = (n, d) => {
+      const f = $('#hsF'); d = d || {};
+      f.innerHTML = `<form class="card" id="hsFF" style="margin-top:12px"><h3 style="margin-top:0">${lv} · ${n}-${T('lesson', 'dars')}</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">
+        <div><label>Unit</label><input name="u" value="${esc(d.u || '')}" placeholder="1B/C"></div>
+        <div><label>${T('Lesson aim', 'Dars maqsadi')}</label><input name="t" value="${esc(d.t || '')}"></div>
+        <div><label>Workbook ${T('(codes or page numbers)', '(kodlar yoki bet raqami)')}</label><input name="wbl" value="${esc((d.wbl || []).join(', '))}" placeholder="1B, 1C"></div>
+        <div><label>Vocabulary test (Unit)</label><select name="vt"><option value="">—</option>${Object.keys(V).sort((a, b) => a - b).map(u => `<option value="${u}" ${String(d.vt) === u ? 'selected' : ''}>Unit ${u} (${V[u].length})</option>`).join('')}</select></div>
+        <div><label>${T('B1 article', 'B1 maqola')}</label><select name="art"><option value="">—</option>${A.map(a => `<option value="${a.id}" ${a.id === d.art ? 'selected' : ''}>${esc(a.id + ' · ' + a.t)}</option>`).join('')}</select></div></div>
+        <label>${T('Your words for this lesson: one per line, “word - translation”', 'Shu dars uchun soʻzlaringiz: har qatorga bittadan, «soʻz - tarjima»')}</label><textarea name="vocab" rows="5" placeholder="get on well with - yaxshi chiqishmoq">${esc((d.vocab || []).map(w => w[0] + ' - ' + w[1]).join('\n'))}</textarea>
+        <label>Speaking: ${T('topic', 'mavzu')}</label><input name="spt" value="${esc(d.sp?.topic || '')}" placeholder="Talk about your last holiday">
+        <label>Speaking: ${T('questions, one per line', 'savollar, har qatorga bittadan')}</label><textarea name="spq" rows="4">${esc((d.sp?.qs || []).join('\n'))}</textarea>
+        <label>Script: ${T('task (optional)', 'topshiriq (ixtiyoriy)')}</label><input name="sc" value="${esc(d.sc || '')}" placeholder="${T('Write your own script for the speaking topic', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing')}">
+        <label>${T('Model script (shown after the student hands in)', 'Namuna script (oʻquvchi topshirgandan keyin koʻrinadi)')}</label><textarea name="scm" rows="4">${esc(d.scm || '')}</textarea>
+        <p class="note" id="hsE" style="color:var(--red)"></p><div class="row"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="hsC">${T('Cancel', 'Bekor qilish')}</button>${d.u !== undefined ? `<button type="button" id="hsD" style="margin-left:auto">🗑 ${T('Delete lesson', 'Darsni oʻchirish')}</button>` : ''}</div></form>`;
+      f.scrollIntoView({ behavior: 'smooth' });
+      $('#hsC').onclick = () => f.innerHTML = '';
+      if ($('#hsD')) $('#hsD').onclick = async e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: null }).catch(er => alertBox(er.message)); admSyl(h, lv) };
+      $('#hsFF').onsubmit = async e => {
+        e.preventDefault(); const F = e.target;
+        const codes = F.wbl.value.split(/[,;\s]+/).filter(Boolean), pages = codes.map(wbCode);
+        if (pages.some(p => !p)) return $('#hsE').textContent = T('Workbook: use codes like 1A, 2B or page numbers.', 'Workbook: 1A, 2B kabi kod yoki bet raqamini yozing.');
+        const vocab = F.vocab.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.split(/\s+[-–—=]\s+|\t/); return [m[0].trim(), (m.slice(1).join(' - ') || '').trim()] });
+        if (vocab.some(w => !w[1])) return $('#hsE').textContent = T('Each word needs a translation: “word - translation”.', 'Har bir soʻzga tarjima kerak: «soʻz - tarjima».');
+        if (vocab.length && vocab.length < 4) return $('#hsE').textContent = T('At least 4 words (the test has 4 answers).', 'Kamida 4 ta soʻz (testda 4 ta javob bor).');
+        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt.value || undefined, art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) } : undefined });
+        try { await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: JSON.parse(JSON.stringify(nd)) }); admSyl(h, lv) } catch (er) { $('#hsE').textContent = er.message }
+      };
+    };
+    $('#hsN').onclick = () => form((S.length ? Math.max(...S.map(x => x.n)) : 0) + 1, null);
+    h.querySelectorAll('[data-se]').forEach(b => b.onclick = () => { const x = S.find(y => y.n === +b.dataset.se); form(x.n, x.d) });
+  }
+  /* workbook upload: the zip with p001.webp … p081.webp */
+  function admWb(h) {
+    h.innerHTML = `<div class="card"><h2 style="margin-top:0">📗 Workbook ${T('pages', 'betlari')}</h2>
+      <p>${T('The pages are kept in a private store: only group members (with their name on the page) and the admin can open them, through 15-minute links. Nothing is in the public site files.', 'Betlar yopiq omborda saqlanadi: faqat guruh aʼzolari (betda ismi bilan) va admin 15 daqiqalik havola orqali ochadi. Ochiq sayt fayllarida hech narsa yoʻq.')}</p>
+      <label class="btn pri" style="display:inline-flex;margin:0">📦 ${T('Upload the workbook zip', 'Workbook zip faylini yuklash')}<input type="file" id="hwZ" accept=".zip,application/zip" class="hide"></label>
+      <p class="note" id="hwZs"></p><div id="hwZp"></div></div>
+      <div class="card"><h3 style="margin-top:0">${T('Check a page', 'Betni tekshirish')}</h3><div class="row"><input id="hwCp" type="number" min="1" max="${WB_N}" value="3" style="width:110px"><button id="hwCb">${T('Show', 'Koʻrsatish')}</button></div><div id="hwCv" style="margin-top:12px;max-width:600px"></div></div>`;
+    $('#hwCb').onclick = async () => { const p = +$('#hwCp').value, v = $('#hwCv'); v.innerHTML = '…'; try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
+    $('#hwZ').onchange = async e => {
+      const f = e.target.files[0]; if (!f) return; const s = $('#hwZs');
+      if (!window.JSZip) { s.textContent = T('Loading…', 'Yuklanmoqda…'); for (let i = 0; i < 40 && !window.JSZip; i++) await new Promise(r => setTimeout(r, 250)) }
+      if (!window.JSZip) return s.textContent = T('Zip reader did not load. Refresh the page.', 'Zip oʻquvchi yuklanmadi. Sahifani yangilang.');
+      let z; try { z = await JSZip.loadAsync(f) } catch (er) { return s.textContent = '⚠️ ' + er.message }
+      const files = Object.values(z.files).filter(x => !x.dir && /(?:^|\/)p(\d{3})\.webp$/i.test(x.name)).sort((a, b) => a.name.localeCompare(b.name));
+      if (!files.length) return s.textContent = T('No p001.webp … files in this zip.', 'Bu zipda p001.webp … fayllari yoʻq.');
+      let ok = 0, bad = [];
+      for (const x of files) {
+        const p = +/p(\d{3})\.webp$/i.exec(x.name)[1]; s.textContent = `${T('Uploading', 'Yuklanmoqda')} ${ok + bad.length + 1}/${files.length}…`;
+        try { const b64 = await x.async('base64'); await fnCall({ wbup: { pw: P(), page: p, b64 } }); ok++ } catch (er) { bad.push(p + ': ' + er.message) }
+      }
+      HW.urls = {};
+      s.innerHTML = `✅ ${ok} ${T('pages uploaded', 'ta bet yuklandi')}.` + (bad.length ? `<br>⚠️ ${bad.map(esc).join('<br>')}` : '');
+    };
+  }
+})();

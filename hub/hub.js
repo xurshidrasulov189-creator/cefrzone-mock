@@ -134,6 +134,7 @@
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
       me: [
+        ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('For centre groups · workbook, words, speaking', 'Markaz guruhlari · workbook, lugʻat, speaking')],
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
         ['leaders', 'trophy', '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')],
         ['premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')],
@@ -234,7 +235,7 @@
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
     grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex',
     demo: 'tools', score: 'tools', words: 'tools', cards: 'tools', shadow: 'tools', map: 'tools', mistakes: 'tools', level: 'tools',
-    plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'leaders', premium: 'premium', account: 'me',
+    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'leaders', premium: 'premium', account: 'me',
   };
   window.prepGroupOf = v => PG[v] || '';
   function prepNav(view, it, dd) {
