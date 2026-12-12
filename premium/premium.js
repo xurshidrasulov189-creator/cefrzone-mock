@@ -169,9 +169,9 @@ async function pmOpenCounts() {
   let topics = 0; try { const B = window.bank ? await bank() : null; topics = Math.max(0, (B?.topics?.length || 0) - pmFreeN()) } catch (e) { }
   const rd = typeof RD !== 'undefined' ? RD.n - (typeof rdFree === 'function' ? rdFree() : 3) : 27;
   const ls = typeof LS !== 'undefined' ? LS.n - (typeof lsFree === 'function' ? lsFree() : 3) : 27;
-  const wr = (typeof WR !== 'undefined' && WR.tests ? WR.tests.length : 30) - (typeof WR_FREE_T !== 'undefined' ? WR_FREE_T : 3);
-  const gr = (typeof GR !== 'undefined' && GR.L ? (GR.L.lessons || GR.L).length || 30 : 30) - (typeof GR_FREE !== 'undefined' ? GR_FREE.length : 9);
-  const ar = 150 - 3 * (typeof AR_FREE !== 'undefined' ? AR_FREE : 5);
+  const wr = (typeof WR !== 'undefined' && WR.tests ? WR.tests.length : (+CN('writing') || 70)) - (typeof WR_FREE_T !== 'undefined' ? WR_FREE_T : 3);
+  const gr = (typeof GR !== 'undefined' && GR.L ? (GR.L.lessons || GR.L).length || 30 : (+CN('grammar') || 30)) - (typeof GR_FREE !== 'undefined' ? GR_FREE.length : 9);
+  const ar = (+CN('articles') || 150) - 3 * (typeof AR_FREE !== 'undefined' ? AR_FREE : 5);
   const ph = 341 - 4 * pmFreePhr();
   return [
     [topics, 'mic', '🎙', T('Speaking topics', 'Speaking mavzusi')],
