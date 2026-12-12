@@ -566,7 +566,10 @@
       <label class="btn pri" style="display:inline-flex;margin:0">📦 ${T('Upload the workbook zip', 'Workbook zip faylini yuklash')}<input type="file" id="hwZ" accept=".zip,application/zip" class="hide"></label>
       <p class="note" id="hwZs"></p><div id="hwZp"></div></div>
       <div class="card"><h3 style="margin-top:0">${T('Check a page', 'Betni tekshirish')}</h3><div class="row"><input id="hwCp" type="number" min="1" max="${WB_N}" value="3" style="width:110px"><button id="hwCb">${T('Show', 'Koʻrsatish')}</button></div><div id="hwCv" style="margin-top:12px;max-width:600px"></div></div>`;
-    $('#hwCb').onclick = async () => { const p = +$('#hwCp').value, v = $('#hwCv'); v.innerHTML = '…'; try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
+    $('#hwCb').onclick = async () => { const p = +$('#hwCp').value, v = $('#hwCv'); v.innerHTML = '…';
+      const X = await exPage(p, true).catch(() => null);
+      if (X) { v.innerHTML = `<p><b>Workbook ${esc(X.code || '')}</b> · ${T('exercises as the student sees them (try them):', 'mashqlar oʻquvchi koʻradigandek (sinab koʻring):')}</p><div></div><div class="row" style="margin-top:10px"><button class="pri" data-ck>${T('Check ✓', 'Tekshirish ✓')}</button><span class="note" data-r></span></div>`; const R = HWX.render(v.children[1], X, {}, { img: pageImg(p, true) }); v.querySelector('[data-ck]').onclick = () => { const r = R.check(true); v.querySelector('[data-r]').textContent = `${r.s}/${r.n}` + (r.empty ? ` · ${r.empty} ${T('empty', 'boʻsh')}` : '') }; return }
+      try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
     $('#hwZ').onchange = async e => {
       const f = e.target.files[0]; if (!f) return; const s = $('#hwZs');
       if (!window.JSZip) { s.textContent = T('Loading…', 'Yuklanmoqda…'); for (let i = 0; i < 40 && !window.JSZip; i++) await new Promise(r => setTimeout(r, 250)) }
