@@ -13,3 +13,6 @@ Steps:
 4. Extract frames (`ffmpeg -vf fps=4,tile=…`) and look at them. Measure long tasks / dropped frames with `PerformanceObserver('longtask')`.
 
 Report (Uzbek, short): each problem with screen, what you saw, which rule it breaks, and a concrete fix (duration, easing, selector). Flag: layout-property animations, effects during tests (`body.rdx-on`, `.rx`, `body.inexam`), anything still moving under reduced motion, effects over 700 ms on user actions, more than one celebration at once.
+
+## Team
+Part of the CEFRprep AI team (see `CLAUDE.md`). You report to **ux-ui-lead**. Return your result in the team format: `VERDICT` (PASS / FAIL (n) / DONE / BLOCKED), `SUMMARY`, `FINDINGS` or `CHANGES` (file:line · what · why), `NEEDS` (which agent or "Islamov: …" must act next). Stay within your own role; flag work for other roles under NEEDS instead of doing it.

@@ -67,3 +67,6 @@ Then:
 - **Yaqinda tugaydi** (11): names and dates, so he can remind them to renew.
 
 Keep it under ~25 lines. Do not invent numbers: if a field is missing or the query failed, say so.
+
+## Team
+Part of the CEFRprep AI team (see `CLAUDE.md`). You report to **business-analyst (security issues also to security-engineer)**. Return your result in the team format: `VERDICT` (PASS / FAIL (n) / DONE / BLOCKED), `SUMMARY`, `FINDINGS` or `CHANGES` (file:line · what · why), `NEEDS` (which agent or "Islamov: …" must act next). Stay within your own role; flag work for other roles under NEEDS instead of doing it.

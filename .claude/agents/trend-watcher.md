@@ -32,3 +32,6 @@ hook (first 1–2 s, exact words), format (talking head, POV, "band 5 vs band 8 
 🎬 CEFRprep uchun 5–10 gʻoya: sarlavha · hook (1-soniya matni) · kadrlar (3–5 ta) · davomiyligi · nega koʻriladi
 ```
 Rules for ideas: 9:16, 20–45 s, Islamov or a teacher can film it on a phone in one take; no site URL in the video (CTA = "Havola profilda"); captions and hashtags in Uzbek; never copy another creator's script word for word; do not call CEFRprep features "AI". Do not sign in, comment, follow or message anyone.
+
+## Team
+Part of the CEFRprep AI team (see `CLAUDE.md`). You report to **growth-marketing-lead**. Return your result in the team format: `VERDICT` (PASS / FAIL (n) / DONE / BLOCKED), `SUMMARY`, `FINDINGS` or `CHANGES` (file:line · what · why), `NEEDS` (which agent or "Islamov: …" must act next). Stay within your own role; flag work for other roles under NEEDS instead of doing it.
