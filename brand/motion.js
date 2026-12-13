@@ -143,17 +143,7 @@
         const run = () => { clearInterval(tm); if (!calm()) tm = setInterval(() => { if (!document.contains(box)) return clearInterval(tm); show((i + 1) % I2.length) }, 3200) };
         L.forEach(li => li.addEventListener('click', () => { show(+li.dataset.i); run() })); run() }
     }
-    /* 11. Premium page: what Premium gives, as a stack of cards (3) */
-    const pmw = $q('.pmw .pmhd');
-    if (pmw && !$q('#astk')) {
-      const B = [['book-open', '#2f6fd6', T2('All 70 tests in every section', 'Har boʻlimda barcha 70 ta test'), T2('Reading, Listening, Writing, Speaking', 'Reading, Listening, Writing, Speaking')], ['flag', '#3ddc97', T2('Full timed mocks', 'Vaqtli toʻliq mocklar'), T2('Like the real exam, with a 0–75 score', 'Haqiqiy imtihondek, 0–75 ball bilan')], ['calendar-days', '#7c5cff', T2('Personal monthly plan', 'Shaxsiy oylik reja'), T2('Day by day to your exam date', 'Imtihon sanangizgacha kunma-kun')], ['pen-line', '#ff7a59', T2('More Writing feedback', 'Koʻproq Writing feedback'), T2('Every letter and essay checked', 'Har bir xat va esse tekshiriladi')], ['mic', '#FFB547', T2('All Speaking topics', 'Barcha Speaking mavzulari'), T2('Sample answers, idioms, words', 'Namuna javoblar, iboralar, soʻzlar')]];
-      pmw.insertAdjacentHTML('afterend', `<div class="astk" id="astk" role="list" aria-label="Premium">${B.map(([ic, c, b, sm], i) => `<div class="astc" role="listitem" style="--c:${c};--i:${i}"><span class="asti">${window.LI ? LI(ic) : ''}</span><b>${b}</b><small>${sm}</small></div>`).join('')}<button type="button" class="astn sm" aria-label="${T2('Next', 'Keyingisi')}">${window.LI ? LI('arrow-right') : '→'}</button></div>`);
-      const st = $q('#astk'), C2 = $a('.astc', st); let top = 0, tm2 = 0;
-      const lay = () => C2.forEach((c, j) => { const d = (j - top + C2.length) % C2.length; c.dataset.d = d; c.style.zIndex = 10 - d });
-      const nxt = () => { const c = C2[top]; if (!calm()) { c.classList.add('fly'); setTimeout(() => c.classList.remove('fly'), 520) } top = (top + 1) % C2.length; setTimeout(lay, calm() ? 0 : 180) };
-      lay(); st.querySelector('.astn').onclick = () => { clearInterval(tm2); nxt() }; st.addEventListener('click', e => { if (e.target.closest('.astc')) { clearInterval(tm2); nxt() } });
-      if (!calm()) tm2 = setInterval(() => { if (!document.contains(st)) return clearInterval(tm2); nxt() }, 2600);
-    }
+    /* 11. Premium page stack: removed 2026-12-14 (the Aurora Premium page has its own hero, calculator and path) */
     /* 7. empty ranking */
     const emp = $q('.wmv #wmB > .card:only-child .note');
     if (emp && !emp.parentNode.querySelector('.prepi')) emp.insertAdjacentHTML('beforebegin', prepi('wave', 56));

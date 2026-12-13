@@ -48,7 +48,6 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .prembtn{background:linear-gradient(135deg,#ffe94d,#f6c400)!important;color:#340040!important;border-color:#e8b800!important;font-weight:800!important}
 .pmlock{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:var(--plum);color:#fff;border-radius:99px;padding:3px 9px}
 .tcard{position:relative}.tcard.lk{opacity:1}.tcard.lk .ti{filter:grayscale(.6)}
-.pmcmp{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}@media(max-width:760px){.pmcmp{grid-template-columns:1fr}}
 .pmt{border-radius:22px;padding:22px;border:2px solid var(--line);background:#fff}.pmt.pp{border-color:var(--plum);background:linear-gradient(180deg,#fbf6ff,#fff);box-shadow:0 14px 40px -18px rgba(52,0,64,.45)}
 .pmt h2{margin:0;display:flex;align-items:center;gap:10px}.pmt .pr{font-size:26px;font-weight:800;margin:6px 0 2px}.pmt .pr small{font-size:15px;font-weight:600;color:var(--mut)}
 .pmt table{width:100%;border-collapse:collapse;margin-top:12px}.pmt td{padding:9px 4px;border-top:1px solid var(--line);font-size:15px;vertical-align:top}.pmt td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
@@ -75,8 +74,8 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pmhero{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#340040,#5d1a70);color:#fff;border-radius:22px;padding:18px 22px;margin-top:14px}.pmhero b{font-size:19px}.pmhero .note{color:#e9d8f0;margin:2px 0 0}
 .pmw{max-width:1040px;margin:0 auto}.pmhd h1{margin:0 0 2px}.pmhd .note{margin:0;font-size:17px}
 .pmok{margin-top:14px!important;text-align:center;border:2px solid var(--acc)!important}
-.pmgrid{display:grid;grid-template-columns:330px 1fr;grid-template-areas:"tour ben" "tour mine" "tour cmp" "tour buy";grid-template-rows:auto auto auto 1fr;gap:16px 22px;margin-top:16px;align-items:start}
-.pmtw{grid-area:tour;position:sticky;top:12px}.pmben{grid-area:ben}.pmmw{grid-area:mine}.pmbx{grid-area:buy;margin:0!important}.pmcmp{grid-area:cmp;margin:0!important}
+.pmgrid{display:grid;grid-template-columns:330px 1fr;grid-template-areas:"tour ben" "tour mine" "tour scl" "tour buy";grid-template-rows:auto auto auto 1fr;gap:16px 22px;margin-top:16px;align-items:start}
+.pmtw{grid-area:tour;position:sticky;top:12px}.pmben{grid-area:ben}.pmmw{grid-area:mine}.pmbx{grid-area:buy;margin:0!important}.pmscale{grid-area:scl;margin:0!important}
 .pmben{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pmb{display:flex;gap:12px;align-items:flex-start;background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:14px}
 .pmb .ic,.pmmc .ic,.pmshi{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--mint-s,#fbf6ff);color:var(--mint-d,var(--plum));font-size:22px}
@@ -98,16 +97,68 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pvpay{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:12px 0 2px}.pvpay span{font-weight:700;color:var(--mut)}.pvpay b{font-size:22px;font-weight:800}.pvpay b small{font-size:13px;color:var(--mut)}
 .pvone{display:flex;gap:8px;align-items:center;margin:8px 0 0;padding:8px 12px;border-radius:12px;border:1.5px dashed var(--amb);color:var(--ink);font-size:14.5px;font-weight:600;transform:rotate(-1.2deg)}.pvone .li{flex:none;color:var(--amb-d);font-size:18px}.pvone b{color:var(--amb-d);font-size:18px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.pmval.go .pvl li{animation:none}}
-.pmcmp{display:block!important;padding:16px!important}.pmcmp h3{display:flex;gap:8px;align-items:center;margin:0 0 12px;font-size:17px;line-height:1.3}.pmcmp h3>.li{flex:none;color:var(--amb-d)}.pmcmp h3 b{color:var(--amb-d)}
-.pcl{display:flex;flex-direction:column;gap:8px}
-.pcr{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:14px;border:1px solid var(--line);background:var(--card2,#f7f9fb)}
-.pcr .ic{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:10px;background:var(--card,#fff);color:var(--mut);font-size:17px}
-.pct{flex:1;min-width:0;display:block}.pct b{display:block;font-size:14.5px}.pct>span{display:block;font-size:13.5px;color:var(--mut);line-height:1.3}
-.pcb{display:block;height:8px;margin-top:6px;border-radius:99px;background:var(--line);overflow:hidden}.pcb i{display:block;height:100%;width:0;border-radius:99px;background:var(--mut);transition:width 1s var(--ease,ease-out);transition-delay:calc(var(--i)*120ms)}
-.pmcmp.go .pcb i{width:var(--w)}
-.pcr.me{border:2px solid var(--amb);background:var(--amb-s)}.pcr.me .ic{background:var(--amb);color:var(--amb-ink)}.pcr.me b{color:var(--amb-d)}.pcr.me .pct>span{color:var(--ink);font-weight:700}.pcr.me .pcb i{background:var(--amb-g)}
-.pcn{margin:12px 0 0;font-size:14px;line-height:1.4;font-weight:600}.pcs{margin:6px 0 0;font-size:11.5px;line-height:1.35;color:var(--mut)}
-@media(prefers-reduced-motion:reduce){.pcb i{transition:none}}
+.pmcalc{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;margin-top:16px!important;padding:20px!important;border:2px solid var(--amb)!important;background:linear-gradient(160deg,var(--amb-s),var(--card,#fff) 55%)!important}
+.pmcalc h2{margin:8px 0 6px;font-size:22px;line-height:1.2;letter-spacing:-.02em}.pcin label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin:10px 0 5px}
+.pcs{display:flex;gap:6px;flex-wrap:wrap}.pcs button{flex:1 1 0;min-width:58px;min-height:44px;padding:6px 8px;border-radius:12px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);font-weight:700;font-size:14.5px;box-shadow:none}
+html .pmcalc .pcs button.on{border-color:var(--amb-d)!important;background:var(--amb)!important;color:var(--amb-ink)!important;box-shadow:0 8px 18px -10px rgba(255,164,46,.9)}
+.pcout{background:var(--card,#fff);border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.pco1{display:flex;flex-direction:column;gap:2px}.pcpath{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--amb-d);font-size:15px}.pcpath small{font-weight:700;color:var(--mut)}
+.pcbig{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.03em}.pcbig span{font-variant-numeric:tabular-nums}.pcsub{color:var(--mut);font-size:14px}
+.pcg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pcg span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--card2,#f7f9fb);border:1px solid var(--line)}
+.pcg i{font-style:normal;color:var(--mint-d,#0b7a4f);font-size:17px;display:grid}.pcg b{font-size:19px;font-weight:800}.pcg small{font-size:11.5px;color:var(--mut);font-weight:600}
+.pcfb,.pchave p{display:flex;gap:8px;align-items:flex-start;margin:0;font-size:14px;line-height:1.4}.pcfb .li{flex:none;margin-top:2px;color:var(--mint-d,#0b7a4f)}
+.pchave{border-top:1px dashed var(--line);padding-top:10px}.pchl{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:700;color:var(--mut)}.pchl b{color:var(--ink);font-size:16px}
+.pcbar{display:block;height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:6px 0 8px}.pcbar i{display:block;height:100%;border-radius:99px;background:var(--amb-g);transition:width .6s var(--ease,ease-out)}
+.pchave p .li{flex:none;margin-top:2px;color:var(--ok,#16a06a)}.pcnote{margin:0;font-size:12px;color:var(--mut)}
+.pmpath{margin-top:16px!important;padding:18px 20px!important;overflow:hidden}.pphd{display:flex;align-items:center;gap:10px;margin-bottom:14px}.pphd h3{margin:0;font-size:18px}
+.ppsm{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 8px}
+.ppl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:10px;position:relative}
+.ppl:before,.ppl:after{content:'';position:absolute;left:22px;right:22px;top:21px;height:4px;border-radius:4px;background:var(--line)}
+.ppl:after{background:var(--amb-g);transform-origin:left;transform:scaleX(0);transition:transform 1.8s var(--ease,ease-out)}.pmpath.go .ppl:after{transform:scaleX(1)}
+.ppl li{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;opacity:.25;transform:translateY(8px);transition:opacity .4s,transform .4s;transition-delay:calc(var(--i)*300ms)}
+.pmpath.go .ppl li{opacity:1;transform:none}
+.ppd{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--card,#fff);border:3px solid var(--amb);color:var(--amb-d);font-size:20px;margin-bottom:4px}
+.ppl li:last-child .ppd{background:var(--amb);color:var(--amb-ink)}
+.ppk{font-size:12px;font-weight:800;color:var(--amb-d);text-transform:uppercase;letter-spacing:.04em}.ppl b{font-size:14px;line-height:1.25}.ppl small{font-size:12.5px;color:var(--mut);line-height:1.35}
+.pmscale{padding:16px!important}.pmscale h3{display:flex;gap:8px;align-items:center;margin:0 0 6px;font-size:17px}.pmscale h3>.li{color:var(--amb-d);flex:none}
+.psw{position:relative;height:270px;margin:0 4px}.psbeam{position:absolute;left:19%;right:19%;top:34px;height:6px;border-radius:6px;background:var(--ink);transition:transform 1s cubic-bezier(.34,1.4,.64,1)}
+.psbeam i{position:absolute;left:50%;top:-9px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--amb);border:3px solid var(--ink)}
+.psfoot{position:absolute;left:50%;top:40px;bottom:6px;width:6px;margin-left:-3px;background:var(--ink);border-radius:3px}.psfoot:after{content:'';position:absolute;bottom:-4px;left:-30px;width:66px;height:8px;border-radius:6px;background:var(--ink)}
+.pspan{position:absolute;top:72px;width:38%;text-align:center;border-radius:0 0 22px 22px;padding:10px 8px 12px;border:2px solid var(--line);border-top:4px solid var(--ink);background:var(--card2,#f7f9fb);transition:transform 1s cubic-bezier(.34,1.4,.64,1)}
+.pspan:before{content:'';position:absolute;left:50%;top:-42px;width:2px;height:38px;margin-left:-1px;background:var(--ink);opacity:.7}.pspan.l{left:0}.pspan.r{right:0;border-color:var(--amb);border-top-color:var(--ink);background:var(--amb-s)}
+.pspan .psic{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:10px;background:var(--card,#fff);color:var(--mut);font-size:17px}.pspan.r .psic{background:var(--amb);color:var(--amb-ink)}
+.pspan b{display:block;font-size:17px}.pspan.r b{color:var(--amb-d)}.pspan ul{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px;line-height:1.45;color:var(--mut)}.pspan.r ul{color:var(--ink);font-weight:600}
+.pmscale.go .psbeam{transform:rotate(6deg)}.pmscale.go .pspan.l{transform:translateY(-15px)}.pmscale.go .pspan.r{transform:translateY(15px)}
+.pmscale .pcn{margin:8px 0 0;font-size:14px;line-height:1.4;font-weight:600}
+@media(max-width:760px){.pmcalc{grid-template-columns:1fr;gap:14px;padding:14px!important}.pmcalc h2{font-size:20px}.pcbig{font-size:32px}
+.ppl{grid-template-columns:1fr;gap:14px;padding-left:0}.ppl:before,.ppl:after{left:21px;right:auto;top:22px;bottom:22px;width:4px;height:auto}.ppl:after{transform:scaleY(0);transform-origin:top}.pmpath.go .ppl:after{transform:scaleY(1)}
+.ppl li{display:grid;grid-template-columns:46px 1fr;column-gap:12px;row-gap:1px}.ppl li .ppd{grid-row:1/4;margin:0}.pspan{width:38%}.psw{height:290px}.pspan ul{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.ppl li,.ppl:after,.psbeam,.pspan,.pcbar i{transition:none!important}}
+/* ---- AURORA Premium (2026-12-14): navy hero with moving amber/violet/mint light, glass cards, motion ---- */
+.pmaur{position:relative;overflow:hidden;isolation:isolate;display:flex;gap:22px;align-items:center;padding:28px 28px 24px;border-radius:28px;color:#fff;background:linear-gradient(150deg,#173f6b 0%,#0f2a4a 55%,#081a2e 100%);box-shadow:0 30px 60px -34px rgba(8,26,46,.9),0 0 0 1px rgba(255,255,255,.08) inset}
+html[data-pt=dark] .pmaur{background:linear-gradient(150deg,rgba(23,63,107,.75),rgba(8,26,46,.6));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.pao{position:absolute;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.75;pointer-events:none;animation:paoM 14s ease-in-out infinite alternate}
+.pao.a{width:340px;height:260px;right:-60px;top:-90px;background:rgba(255,181,71,.55)}.pao.b{width:320px;height:260px;left:-90px;bottom:-120px;background:rgba(124,92,255,.55);animation-delay:-5s}.pao.c{width:240px;height:200px;left:45%;top:-110px;background:rgba(61,220,151,.4);animation-delay:-9s}
+@keyframes paoM{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-30px,20px,0) scale(1.15)}100%{transform:translate3d(25px,-10px,0) scale(.95)}}
+.pastar{position:relative;flex:none;display:grid;place-items:center;width:92px;height:92px;border-radius:28px;font-size:42px;color:var(--amb-ink,#3d2400);background:var(--amb-g);box-shadow:0 0 0 6px rgba(255,181,71,.18),0 18px 40px -12px rgba(255,164,46,.8);animation:paStar 3.6s ease-in-out infinite}
+.pastar i{position:absolute;inset:-10px;border-radius:34px;background:conic-gradient(from 0deg,transparent,rgba(255,213,140,.9),transparent 30%,transparent 50%,rgba(169,155,255,.8),transparent 80%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;animation:paSpin 6s linear infinite}
+@keyframes paStar{50%{transform:translateY(-5px) rotate(-4deg)}}@keyframes paSpin{to{transform:rotate(360deg)}}
+.patx{flex:1;min-width:0}.pakick{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a9c1dc}
+.pmaur h1{margin:0 0 2px!important;font-size:44px;line-height:1.05;letter-spacing:-.03em;color:#fff}.pmaur h1 span{background:linear-gradient(90deg,#FFB547,#ffd98a 45%,#ffb0c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pmaur .note{color:#d5e3f3!important}.pmaur .sexam{color:#d5e3f3}.pmaur .sexam b{color:#fff}.pmaur .sexam .li{color:#FFB547}
+.pmaur .pmjump{background:rgba(255,255,255,.1)!important;border-color:rgba(255,181,71,.6)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.pmaur .pmjump .pjg{color:#FFB547!important}
+.pachips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.pachips span{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font-size:13px;font-weight:700;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);animation:paChip .5s var(--ease,ease-out) both;animation-delay:calc(.15s + var(--i)*90ms)}.pachips .li{color:#7ef3c0}
+@keyframes paChip{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.pmw .prembtn.big{position:relative;overflow:hidden}.pmw .prembtn.big:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:paShine 3.2s ease-in-out infinite}
+@keyframes paShine{0%,55%{left:-40%}100%{left:130%}}
+.pmbx{border-width:2px!important;border-color:rgba(255,181,71,.7)!important;box-shadow:0 0 0 6px rgba(255,181,71,.1),0 30px 60px -30px rgba(255,164,46,.55)!important}
+.pmpl{background:var(--card,#fff)!important;color:var(--ink)}.pmpl.on{border-color:var(--amb)!important;background:var(--amb-s)!important;box-shadow:0 0 0 3px rgba(255,181,71,.2)!important}.pmpl .rd{border-color:var(--amb-d)!important}.pmpl.on .rd:after{background:var(--amb-d)!important}
+.pmb,.pmmc{transition:transform .25s var(--ease,ease-out),box-shadow .25s}@media(hover:hover){.pmb:hover,.pmmc:hover{transform:translateY(-3px);box-shadow:0 16px 30px -18px rgba(109,76,255,.55)}}
+.pmb .ic{background:linear-gradient(135deg,rgba(61,220,151,.18),rgba(124,92,255,.16))!important}
+.pmx{background:var(--card,#fff)}html[data-pt=dark] .pmx th{background:var(--card2)}html[data-pt=dark] .pmx td:nth-child(3){background:rgba(255,181,71,.08)}
+@media(max-width:760px){.pmaur{flex-direction:column;align-items:flex-start;gap:14px;padding:20px 18px;border-radius:24px}.pastar{width:64px;height:64px;border-radius:20px;font-size:30px}.pmaur h1{font-size:34px}.pachips span{font-size:12px;padding:5px 9px}}
+@media(prefers-reduced-motion:reduce){.pao,.pastar,.pastar i,.pachips span,.pmw .prembtn.big:after{animation:none!important}}
+html.mlite .pao{display:none}
 .pmdet{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);padding:4px 14px 14px}
 .pmdet summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:16px;padding:12px 2px 8px}.pmdet summary::-webkit-details-marker{display:none}
 .pmdet .ar{transition:transform .2s;color:var(--mut)}.pmdet[open] .ar{transform:rotate(180deg)}
@@ -122,7 +173,7 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pmshx{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
 .pmlk{max-width:620px;margin:4vh auto 0!important;text-align:center}
 @media(max-width:560px){.pmtk{flex-wrap:wrap;row-gap:6px}.pmtk .tt{flex:1 1 calc(100% - 90px)}.pmtk .tm{margin-left:auto}}
-@media(max-width:760px){.pmgrid{grid-template-columns:1fr;grid-template-areas:"ben" "mine" "tour" "cmp" "buy";gap:12px}.pmtw{position:static;width:100%;margin:0}
+@media(max-width:760px){.pmgrid{grid-template-columns:1fr;grid-template-areas:"ben" "mine" "tour" "scl" "buy";gap:12px}.pmtw{position:static;width:100%;margin:0}
 .pmben{grid-template-columns:1fr 1fr;gap:8px}.pmb{flex-direction:column;gap:8px;padding:12px}.pmb b{font-size:15px}.pmb small{font-size:12.5px}.pmb .ic{width:38px;height:38px;font-size:19px}
 .pmmg{grid-template-columns:1fr 1fr}.pmmc .tx b{font-size:18px}.pmhd h1{font-size:26px}.pmhd .note{font-size:15px}.pmdet{padding:2px 8px 10px}}
 `;
@@ -248,41 +299,89 @@ function pmValRun(prem) {
     const month = Math.round(p.price / Math.max(1, pmD(p) / 30));
     const o = $('#pvOne'), all = +R.dataset.all; if (o && all) o.innerHTML = T(`That is about <b>${pmSom(Math.max(10, Math.round(month / all / 5) * 5))}</b> for one thing to learn from`, `Bitta material taxminan <b>${pmSom(Math.max(10, Math.round(month / all / 5) * 5))}</b>ga tushadi`);
     pr.innerHTML = pmD(p) === 30 ? pmSom(p.price) : `${pmSom(month)} <small>/ ${T('month', 'oy')}</small>`;
-    pmCmpUpd(month);
   };
   upd();
   $('#pmPl')?.addEventListener('click', () => setTimeout(upd, 0));
 }
 
-/* "Where does 49 000 soʻm go further?" — the same money with a tutor, an official mock, a course, and Premium.
-   Prices are the LOW end of public numbers (edit here if they change):
-   tutor 60 000/hour (repet.uz price table, online lesson), official DTM rehearsal mock 100 000 (oliygoh.uz, 2023),
-   learning centre 350 000/month (afisha.uz 2023 list, cheapest). Not against teachers: Premium is for the days between lessons. */
-const PM_CMP = { tutor: 60000, mock: 100000, course: 350000 };
-function pmCmpHTML() {
-  return `<div class="card pmcmp" id="pmCmp"><h3>${pmI('scale', '⚖️')}<span>${T('Where does <b class="pcm">49 000 soʻm</b> go further?', '<b class="pcm">49 000 soʻm</b> qayerda koʻproq yetadi?')}</span></h3>
-   <div class="pcl" id="pcl"></div>
-   <p class="pcn">${T('Lessons and mocks matter too. Premium covers the other days: every day, any time, as much as you want.', 'Dars ham, mock ham kerak. Premium qolgan kunlarni toʻldiradi: har kuni, istalgan soatda, xohlagancha.')}</p>
-   <p class="pcs">${T('Low end of public prices: tutor from 60 000 soʻm an hour, official rehearsal mock 100 000 soʻm, course from 350 000 soʻm a month.', 'Ochiq manbalardagi eng past narxlar: repetitor soatiga 60 000 soʻmdan, rasmiy repetitsion mock 100 000 soʻm, kurs oyiga 350 000 soʻmdan.')}</p></div>`;
+/* ===== Premium value blocks v2 (2026-12-14, Islamov chose: calculator on top, the 30-day path under it, the scale instead of the price comparison).
+   Honest: the calculator is a plan estimate (days × tasks a day), never a promised score; the path is labelled as a sample. ===== */
+const pmNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const PMC_LV = ['A2', 'B1', 'B2', 'C1'];
+const pmCalcGet = () => { const d = store.get('pmcalc', null) || {}; const ex = store.get('exam', null); let days = d.days || 30;
+  if (!d.days && typeof ex === 'string' && /^\d{4}-\d\d-\d\d$/.test(ex)) { const n = Math.ceil((Date.parse(ex + 'T00:00:00Z') - Date.now()) / 864e5); if (n >= 7 && n <= 120) days = n }
+  const my = (store.get('lvl', null) || {}).lv; const cur = d.cur || (PMC_LV.includes(my) ? my : 'B1');
+  return { cur, goal: d.goal || PMC_LV[Math.min(3, PMC_LV.indexOf(cur) + 1)], days, min: d.min || 40 } };
+function pmCalcHTML() {
+  const c = pmCalcGet(), seg = (k, opts, v) => `<div class="pcs" role="radiogroup" data-k="${k}">${opts.map(o => `<button type="button" role="radio" aria-checked="${o[0] == v}" class="${o[0] == v ? 'on' : ''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
+  return `<div class="card pmcalc" id="pmCalc"><div class="pcin">
+   <span class="pvtag">${pmI('target', '🎯')} ${T('Your path', 'Sizning yoʻlingiz')}</span>
+   <h2>${T('How much practice does your goal need?', 'Maqsadingizga qancha mashq kerak?')}</h2>
+   <label>${T('My level now', 'Hozirgi darajam')}</label>${seg('cur', PMC_LV.slice(0, 3).map(x => [x, x]), c.cur)}
+   <label>${T('My goal', 'Maqsadim')}</label>${seg('goal', PMC_LV.slice(1).map(x => [x, x]), c.goal)}
+   <label>${T('Days to the exam', 'Imtihongacha')}</label>${seg('days', [[14, T('2 weeks', '2 hafta')], [30, T('1 month', '1 oy')], [60, T('2 months', '2 oy')], [90, T('3 months', '3 oy')]], [14, 30, 60, 90].includes(c.days) ? c.days : 0)}
+   <label>${T('Time a day', 'Kuniga vaqtim')}</label>${seg('min', [[20, '20 ' + T('min', 'daq')], [40, '40 ' + T('min', 'daq')], [60, '1 ' + T('h', 'soat')], [90, '1,5 ' + T('h', 'soat')]], c.min)}
+  </div><div class="pcout" id="pcOut" aria-live="polite"></div></div>`;
 }
-function pmCmpUpd(m) {
-  const L = $('#pcl'); if (!L) return;
-  app.querySelectorAll('.pcm').forEach(e => e.textContent = pmSom(m));
-  const min = Math.round(m / PM_CMP.tutor * 60), mk = m / PM_CMP.mock, cd = Math.round(m / (PM_CMP.course / 30) * 10) / 10;
-  const R = [
-    ['user', T('Tutor', 'Repetitor'), min >= 60 ? T(`${Math.round(min / 6) / 10} hours of one lesson`, `${Math.round(min / 6) / 10} soat dars`) : T(`${min} minutes of one lesson`, `${min} daqiqalik bitta dars`), Math.max(2, 100 / 30)],
-    ['clipboard-check', T('Official mock', 'Rasmiy mock'), mk >= 1 ? T(`${Math.floor(mk)} mock, once`, `${Math.floor(mk)} ta mock, bir marta`) : T(`half of one mock`, `bitta mockning ${mk >= .45 && mk <= .55 ? 'yarmi' : Math.round(mk * 100) + '%'}`), Math.max(2, mk * 100 / 30)],
-    ['school', T('Learning centre', 'Oʻquv markazi'), T(`about ${String(cd).replace('.', ',')} days of a course`, `kursning taxminan ${String(cd).replace('.', ',')} kuni`), Math.max(2, cd / 30 * 100)],
-    ['star', 'CEFRprep Premium', T('30 days, 24 hours a day, every section', '30 kun, kuniga 24 soat, hamma boʻlim'), 100, 1],
+function pmCalcRun(avail) {
+  const W = $('#pmCalc'); if (!W) return;
+  const draw = () => {
+    const c = pmCalcGet(), O = $('#pcOut'); if (!O) return;
+    const tpd = { 20: 1, 40: 2, 60: 3, 90: 4 }[c.min] || 2, need = c.days * tpd, gap = Math.max(1, PMC_LV.indexOf(c.goal) - PMC_LV.indexOf(c.cur));
+    const q = Math.floor(need / 4), r = need % 4, S = [['book-open', 'Reading', q + (r > 0)], ['headphones', 'Listening', q + (r > 1)], ['pen-line', 'Writing', q + (r > 2)], ['mic', 'Speaking', q]];
+    const fb = S[2][2] + S[3][2], fill = Math.min(100, need / avail * 100);
+    const n0 = +O.dataset.n || 0; O.dataset.n = need;
+    O.innerHTML = `<div class="pco1"><span class="pcpath">${c.cur} ${pmI('arrow-right', '→')} ${c.goal}${gap > 1 ? ` <small>${T(`${gap} steps`, `${gap} pogʻona`)}</small>` : ''}</span>
+      <b class="pcbig"><span id="pcN">${need}</span> ${T('tasks', 'ta mashq')}</b><span class="pcsub">${T(`${c.days} days × ${tpd} a day`, `${c.days} kun × kuniga ${tpd} ta`)}</span></div>
+     <div class="pcg">${S.map(s => `<span><i>${pmI(s[0], '•')}</i><b>${s[2]}</b><small>${s[1]}</small></span>`).join('')}</div>
+     <p class="pcfb">${pmI('message-square-quote', '📝')}<span>${T(`<b>${fb}</b> of them come back with feedback: score, mistakes and a better version.`, `Shundan <b>${fb}</b> tasiga feedback keladi: ball, xatolar va yaxshilangan variant.`)}</span></p>
+     <div class="pchave"><div class="pchl"><span>${T('In Premium', 'Premiumda bor')}</span><b>${avail} ${T('tasks', 'ta mashq')}</b></div><i class="pcbar"><i style="width:${fill.toFixed(1)}%"></i></i>
+      <p>${pmI('circle-check', '✅')}<span>${need <= avail ? T(`Everything you need is there, with <b>${avail - need}</b> to spare.`, `Kerakli hammasi bor, yana <b>${avail - need}</b> tasi zaxirada qoladi.`) : T('Everything is there, and you can repeat any test as often as you like.', 'Hammasi bor, istalgan testni xohlagancha qayta ishlash mumkin.')}</span></p></div>
+     <p class="pcnote">${T('A plan estimate, not a promised score: the result depends on your practice.', 'Bu reja hisobi, ball kafolati emas: natija mashqingizga bogʻliq.')}</p>`;
+    const el = $('#pcN'); if (el && n0 && n0 !== need && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const t0 = performance.now(); const st = t => { const p = Math.min(1, (t - t0) / 450); el.textContent = Math.round(n0 + (need - n0) * p); if (p < 1) requestAnimationFrame(st) }; requestAnimationFrame(st) }
+    pmPathDraw(c);
+  };
+  const snd = k => { try { window.prepTap && prepTap(k) } catch (e) { } };
+  W.querySelectorAll('.pcs').forEach(g => g.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const k = g.dataset.k, d = { ...pmCalcGet() };
+    d[k] = k === 'cur' || k === 'goal' ? b.dataset.v : +b.dataset.v;
+    if (PMC_LV.indexOf(d.goal) <= PMC_LV.indexOf(d.cur)) { if (k === 'cur') d.goal = PMC_LV[Math.min(3, PMC_LV.indexOf(d.cur) + 1)]; else d.cur = PMC_LV[Math.max(0, PMC_LV.indexOf(d.goal) - 1)] }
+    store.set('pmcalc', d); setTimeout(() => snd('xp'), 120);
+    W.querySelectorAll('.pcs').forEach(G => G.querySelectorAll('button').forEach(x => { const on = String(d[G.dataset.k]) === x.dataset.v; x.classList.toggle('on', on); x.setAttribute('aria-checked', on) }));
+    draw();
+  }));
+  draw();
+}
+/* "Your 30 days" — a sample path, drawn when it scrolls into view */
+function pmPathHTML() { return `<div class="card pmpath" id="pmPath"><div class="pphd"><h3 id="ppT"></h3><span class="ppsm">${T('sample', 'namuna')}</span></div><ol class="ppl" id="ppL"></ol></div>` }
+function pmPathDraw(c) {
+  const L = $('#ppL'), H = $('#ppT'); if (!L) return; const D = c.days, at = f => Math.max(2, Math.round(D * f));
+  H.textContent = T(`Your ${D} days with Premium`, `Premium bilan sizning ${D} kuningiz`);
+  const S = [
+    [1, 'calendar-days', T('Day-by-day plan to your exam', 'Imtihongacha kunma-kun reja'), T('Reminders come to Telegram at your hour.', 'Eslatma oʻzingiz tanlagan soatda Telegramga keladi.')],
+    [at(.1), 'message-square-quote', T('First Writing feedback', 'Birinchi Writing feedback'), T('You see exactly which mistakes cost you points.', 'Qaysi xato ball olib ketayotganini aniq koʻrasiz.')],
+    [at(.3), 'book-x', T('Your mistake book fills up', 'Xato daftaringiz toʻladi'), T('Repeated mistakes stand out, you fix them one by one.', 'Takroriy xatolar koʻrinadi, birma-bir tuzatasiz.')],
+    [at(.55), 'mic', T('Speaking with sample answers', 'Namuna javoblar bilan Speaking'), T('Every topic, B2/C1 answers and new words in your cards.', 'Har bir mavzu, B2/C1 javoblar, yangi soʻzlar kartochkalarda.')],
+    [at(.8), 'clipboard-check', T('A full mock on your own', 'Mustaqil toʻliq mock'), T('Exam timing, the result comes to Telegram.', 'Imtihon vaqtida, natija Telegramga keladi.')],
+    [D, 'flag', T(`Exam day: ready for ${c.goal}`, `Imtihon kuni: ${c.goal} sari tayyor`), T('Every part practised, your mistakes familiar.', 'Har bir part mashq qilingan, xatolaringiz tanish.')],
   ];
-  L.innerHTML = R.map((r, i) => `<div class="pcr${r[4] ? ' me' : ''}" style="--i:${i}"><span class="ic">${pmI(r[0], '•')}</span><span class="pct"><b>${r[1]}</b><span>${r[2]}</span><i class="pcb"><i style="--w:${r[3].toFixed(1)}%"></i></i></span></div>`).join('');
-  const C = $('#pmCmp'); if (C && !C.dataset.io) { C.dataset.io = 1; if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) C.classList.add('go'); else { const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); C.classList.add('go') } }, { threshold: .35 }); io.observe(C) } }
+  L.innerHTML = S.map((s, i) => `<li style="--i:${i}"><span class="ppd">${pmI(s[1], '•')}</span><span class="ppk">${T('Day', '')} ${s[0]}${T('', '-kun')}</span><b>${s[2]}</b><small>${s[3]}</small></li>`).join('');
+  const P = $('#pmPath'); if (P && !P.dataset.io) { P.dataset.io = 1; if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) P.classList.add('go'); else { const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); P.classList.add('go') } }, { threshold: .25 }); io.observe(P) } }
 }
+/* the scale: one mock vs a month of Premium (no prices) */
+function pmScaleHTML(tests) {
+  return `<div class="card pmscale" id="pmScale"><h3>${pmI('scale', '⚖️')}<span>${T('One mock, or a whole month of practice?', 'Bitta mockmi yoki bir oylik mashqmi?')}</span></h3>
+   <div class="psw"><div class="psbeam"><i></i></div><span class="psfoot"></span>
+    <div class="pspan l"><span class="psic">${pmI('clipboard-check', '📋')}</span><b>${T('1 mock', '1 ta mock')}</b><ul><li>${T('once', 'bir marta')}</li><li>${T('a score only', 'faqat ball')}</li><li>${T('no explanations', 'izohsiz')}</li></ul></div>
+    <div class="pspan r"><span class="psic">${pmI('star', '⭐')}</span><b>${tests} ${T('tests', 'ta test')}</b><ul><li>${T('explanation for every answer', 'har javobga izoh')}</li><li>${T('up to 300 feedback', '300 tagacha feedback')}</li><li>${T('mistake book + plan', 'xato daftari + reja')}</li></ul></div></div>
+   <p class="pcn">${T('A mock shows what exam day feels like. Premium prepares you every day until then.', 'Mock imtihon kuni qanday boʻlishini koʻrsatadi. Premium esa shu kungacha har kuni tayyorlaydi.')}</p></div>`;
+}
+function pmScaleRun() { const P = $('#pmScale'); if (!P) return; if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return P.classList.add('go'); const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); setTimeout(() => { P.classList.add('go'); try { window.prepTap && prepTap('open') } catch (x) { } }, 250) } }, { threshold: .5 }); io.observe(P) }
 RV.premium = async function () {
   app.innerHTML = skel(3);
   const prem = await pmState(true), me = ME(), M = RD.me || {};
   if (curViewIs() !== 'premium') return;
-  const rows = pmRows(), [cnt, vrows] = await Promise.all([prem ? [] : pmOpenCounts(), pmValRows()]);
+  const rows = pmRows(), [cnt, vrows] = await Promise.all([prem ? [] : pmOpenCounts(), pmValRows()]), vtot = vrows.reduce((a, r) => a + r[0], 0);
   if (curViewIs() !== 'premium') return;
   const cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
   const cta = prem
@@ -291,12 +390,16 @@ RV.premium = async function () {
   const nm = me ? esc(String(me.name || '').split(' ')[0]) : '';
   const mine = cnt.length ? `<div class="card pmmine"><h3>${me ? T(`${nm}, this is what Premium opens for you`, `${nm}, Premium bilan sizga yana ochiladi`) : T('What Premium opens', 'Premium bilan ochiladi')}</h3>
    <div class="pmmg">${cnt.map(c => `<div class="pmmc"><span class="ic">${pmI(c[1], c[2])}</span><span class="tx"><b>${c[0]}</b><span>${T('', 'ta ')}${c[3]}</span></span></div>`).join('')}</div></div>` : '';
-  app.innerHTML = `<div class="pmw"><div class="pmhd"><h1>⭐ Premium</h1><p class="note">${T('One payment, every section opens.', 'Bitta toʻlov, hamma boʻlim ochiladi.')}</p>${prem ? '' : (() => { const P = pmPlans(), lo = P.filter(x => pmD(x) >= 30).reduce((a, b) => (b.price / pmD(b) < a.price / pmD(a) ? b : a), P.find(x => pmD(x) >= 30) || P[0]), one = P.find(x => pmD(x) === 30) || P[0]; return `<button type="button" class="pmjump" onclick="document.querySelector('.pmbx')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="pjt"><b>${pmSom(one.price)}</b> / ${pmLen(one)}${lo !== one ? ` · <i>${T('from', 'oyiga')} ${pmSom(Math.round(lo.price / (pmD(lo) / 30) / 1000) * 1000)}${T('/month', 'dan')}</i>` : ''}</span><span class="pjg">${T('See plans', 'Tariflar')} ↓</span></button>` })()}</div>${cta}
+  app.innerHTML = `<div class="pmw"><div class="pmhd pmaur"><i class="pao a"></i><i class="pao b"></i><i class="pao c"></i>
+  <span class="pastar" aria-hidden="true"><i></i>${pmI('crown', '👑')}</span>
+  <div class="patx"><span class="pakick">CEFRprep</span><h1><span>Premium</span></h1><p class="note">${T('One payment, every section opens.', 'Bitta toʻlov, hamma boʻlim ochiladi.')}</p>
+  <div class="pachips">${[['layers', T(`${pmNum(vtot)}+ things to learn from`, `${pmNum(vtot)}+ ta material`)], ['message-square-quote', T('10 feedback a day', 'kuniga 10 ta feedback')], ['calendar-days', T('personal plan', 'shaxsiy reja')], ['smartphone', T('phone, computer, Telegram', 'telefon, kompyuter, Telegram')]].map((c, i) => `<span style="--i:${i}">${pmI(c[0], '•')}${c[1]}</span>`).join('')}</div></div>${prem ? '' : (() => { const P = pmPlans(), lo = P.filter(x => pmD(x) >= 30).reduce((a, b) => (b.price / pmD(b) < a.price / pmD(a) ? b : a), P.find(x => pmD(x) >= 30) || P[0]), one = P.find(x => pmD(x) === 30) || P[0]; return `<button type="button" class="pmjump" onclick="document.querySelector('.pmbx')?.scrollIntoView({behavior:'smooth',block:'center'})"><span class="pjt"><b>${pmSom(one.price)}</b> / ${pmLen(one)}${lo !== one ? ` · <i>${T('from', 'oyiga')} ${pmSom(Math.round(lo.price / (pmD(lo) / 30) / 1000) * 1000)}${T('/month', 'dan')}</i>` : ''}</span><span class="pjg">${T('See plans', 'Tariflar')} ↓</span></button>` })()}</div>${cta}
+  ${prem ? '' : pmCalcHTML() + pmPathHTML()}
   <div class="pmgrid">
    <div class="pmtw">${pmValHTML(vrows, prem)}</div>
    <div class="pmben">${pmBen().map(b => `<div class="pmb"><span class="ic">${pmI(b[0], b[1])}</span><span><b>${b[2]}</b><small>${b[3]}</small></span></div>`).join('')}</div>
    ${mine ? `<div class="pmmw">${mine}</div>` : ''}
-   ${prem ? '' : pmCmpHTML()}
+   ${prem ? '' : pmScaleHTML(vrows.filter(r => r[3]).reduce((a, r) => a + r[0], 0))}
    <div class="pmt pp pmbx"><div class="pr" id="pmPr"></div><div id="pmPl">${pmPlansHTML(pmSel())}</div><button class="pri big prembtn pmbuy" style="width:100%;margin-top:12px"></button>${!prem && !me ? `<button class="big" style="width:100%;margin-top:8px" data-go="account">${T('Sign up free', 'Bepul roʻyxatdan oʻtish')}</button>` : ''}</div>
   </div>
   <details class="pmdet"><summary><span>${T('More: full Free vs Premium comparison', 'Batafsil: Bepul va Premium toʻliq solishtirish')}</span><span class="ar">▾</span></summary>
@@ -305,6 +408,7 @@ RV.premium = async function () {
   const prd = p => { const e = $('#pmPr'); if (e) e.innerHTML = `${pmSom(p.price)} <small>/ ${pmLen(p)}</small>`; app.querySelectorAll('.pmbuy').forEach(b => b.textContent = `🛒 ${prem ? T('Extend', 'Muddatni uzaytirish') : T('Get Premium', 'Premium olish')} · ${pmSom(p.price)}`) }; prd(pmSel()); pmBindPlans($('#pmPl'), prd);
   app.querySelectorAll('.pmbuy').forEach(b => b.onclick = pmBuyGo);
   pmValRun(prem);
+  if (!prem) { pmCalcRun(vrows.filter(r => !['message-square-quote', 'message-circle', 'calendar-days'].includes(r[1])).reduce((a, r) => a + r[0], 0)); pmScaleRun() }
 };
 
 /* ---------- contextual offer: tapping a 🔒 shows one line about that feature, not the whole page ---------- */
