@@ -1,0 +1,39 @@
+---
+name: target-ad-video
+description: Use when making CEFRprep paid target ad videos (Instagram/Facebook Reels ads, 9:16) with an Uzbek voice-over and real platform screens, or when re-rendering one with a new hook, script or voice. Covers formats that work, script rules, the record → voice → render → mix pipeline, and checks.
+---
+
+# CEFRprep target ad videos
+
+Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline/`, `videos/`, `README.md`). First batch: 6 videos, 2026-12-14.
+
+## Formats that work for language-learning apps (researched 2026-12)
+Pick one per video; borrow the format, never another brand's content, voice, logo or characters.
+- **Rate your level → test** (daraja testi), **correction** (wrong sentence → fixed, the app catches it), **"Stop saying X, say Y"** (phrase lesson), **problem → fix** (no time → 20 min/day), **listicle / wall of text** ("5 ta qoida", last one = the product), **challenge / social** (duel with a friend), **POV result**.
+- Hook in the first 2–3 s, motion on frame 1, product on screen by second 4–8, CTA in the last 5–10 s. 25–45 s.
+- Safe zones (9:16): keep key text out of the top ~14 % and bottom ~35 %; captions sit at y≈300–500 of 1920.
+- Value-first ("saqlab qoʻying", "doʻstingizga yuboring") grows followers; soft CTA ("Pastdagi tugmani bosing", "bepul") sells without pressure. No site URL inside the video; the ad's link carries `?src=target_NN`.
+- Facts: only real features and real numbers (`brand/counts.js`), prices 49 000 / 129 000, no discount, no trial, no guarantee.
+
+## Script rules (`pipeline/specs.py`)
+- Each scene: `vo=[(lang,text),…]` + `v=dict(t=type,…)`. Types: `hook` (icon, kicker, big 2-line text), `chips`, `stat`, `strike`, `phrase`, `compare`, `vs`, `vs2`, `tip`, `clip` (phone with a real screen recording: `clip`, `at` seconds, `rate`, `label`, optional `zoom=[cx,cy,scale]`), `end` (logo, CTA button, sub).
+- Short spoken Uzbek sentences (Latin, ʻ ʼ). English phrases as separate `('en', …)` items (read by en-GB-RyanNeural).
+- `tts_all.py` respells for the Uzbek voice: CEFRprep→Sefrprep, Reading→Riding, Listening→Lisning, Writing→Rayting, Speaking→Spiking, Multilevel→Maltilevel, B1/B2/C1→bi van/bi tu/si van, mock→mok. Add new English words there.
+
+## Voice
+- Default: edge-tts `uz-UZ-SardorNeural`, rate +10 %, pitch +6 Hz (env UZV/UZR/UZP to change), word timings drive the captions.
+- Cloning a real person's voice: only with that person's consent (Islamov's own voice or someone who agreed). Never clone a voice from someone else's ad.
+
+## Pipeline (paths are hard-coded to the container; copy back first)
+```
+mkdir -p /home/user/cap /home/user/ad/build /home/user/ad/eng /home/user/adtools
+cp pipeline/cap/* /home/user/cap/; cp pipeline/build/* /home/user/ad/build/; cp pipeline/eng/* /home/user/ad/eng/; cp pipeline/adtools/* /home/user/adtools/
+pip install edge-tts faster-whisper librosa scipy; fonts: /mnt/project-files/reels/pipeline/fonts/*.ttf → ~/.fonts + fc-cache
+```
+1. **Record real screens**: serve the repo `python3 -m http.server 8811` (in the repo), then `cd /home/user/cap && node rec.js <scenario>` → `clips/<name>.mp4` (CDP screencast, phone 390×844 @2x, Supabase mocked by `mock.js` + per-scenario mocks in `scen.js`, green tap rings). Check with `./sheet.sh clips/x.mp4 out.jpg 1 8`.
+2. Frames: `ffmpeg -i clips/x.mp4 -vf fps=30,scale=576:-2 -q:v 3 /home/user/ad/eng/frames/x/%05d.jpg`.
+3. **Voice**: `cd /home/user/ad/build && python3 tts_all.py [VID]` (edge-tts needs the proxy CA: `adtools/tts.py` patches certifi). Delete `tts/VID_*` to regenerate.
+4. **Timeline**: `cd /home/user/ad/eng && python3 build.py VID` → `out/VID/timeline.json` + `vo.wav`.
+5. **Check stills**: `node render.js VID 1.5,6,12` → `out/VID/pv_*.jpg`. Look at them.
+6. **Render + mix**: `node render.js VID && python3 mix.py VID C` (≈3 min per 40 s; music key C/D/E/F/G; self-made bed ducked under the voice, SFX, loudnorm −14 LUFS).
+7. QA: `ffmpeg -i out/VID/VID.mp4 -af ebur128 -f null -` (≈ −14 LUFS), contact sheet, transcribe the voice with `adtools/tr.py` to catch mispronounced words.
