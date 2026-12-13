@@ -131,6 +131,7 @@
       mlx: [], /* Speaking mock now sits at the top of the Speaking page (2026-12-12 merge) */
       ex: [
         has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)],
+        has('duel') && ['duel', 'swords', '#e0702e', T('Duel with a friend', 'Doʻst bilan duel'), T('Same Reading / Listening part at the same time', 'Bir xil Reading / Listening part, bir vaqtda')],
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
       me: [
@@ -233,7 +234,7 @@
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
-    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex',
+    grammar: 'ex', gram: 'ex', duel: 'ex', articles: 'ex', article: 'ex',
     demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
     hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', premium: 'premium', account: 'me',
   };

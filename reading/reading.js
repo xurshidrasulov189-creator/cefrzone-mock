@@ -216,7 +216,7 @@ RV.reading = async function () {
   app.innerHTML = `<section class="rhero"><div class="in"><h1>Multilevel <span>Reading</span></h1>
    <p>${T('Real exam format: 5 parts, 35 questions, 60 minutes. After each test you see your mistakes with short explanations and a word list.', 'Haqiqiy imtihon formati: 5 ta part, 35 ta savol, 60 daqiqa. Har bir testdan keyin xatolaringiz qisqa izoh bilan va soʻzlar roʻyxati chiqadi.')}</p>
    <div class="facts"><div><b>${RD.n}</b>${T('full tests', 'toʻliq test')}</div><div><b>${RD.n * 35}</b>${T('questions', 'savol')}</div><div><b>${free}</b>${T('free tests', 'bepul test')}</div><div><b>${mocksDone}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
-  <div class="rstat">${status}</div>${window.weekHub ? weekHub() : ''}
+  <div class="rstat">${status}</div>${window.weekHub ? weekHub() : ''}${window.duelHub ? duelHub('r') : ''}
   <h2>🧩 ${T('Practise by part', 'Partlar boʻyicha mashq')}</h2>
   <div class="rparts">${[1, 2, 3, 4, 5].map(p => `<button class="card rpc" style="--c:${C[p]}" data-go="rpart" data-id="${p}"><span class="n">Part ${p} · ${T('Q', 'Savol')} ${RD_P[p].q.join('–')}</span><b>${RD_P[p].ic} ${esc(rdPN(p))}</b><span class="note">${esc(T(...RD_P[p].d))} · ${RD_P[p].lv}</span><span class="note">${partDone(p)}/${RD.n} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${partDone(p) / RD.n * 100}%"></i></span></button>`).join('')}</div>
   <h2>📝 ${T('Full mock tests', 'Toʻliq mock testlar')}</h2><p class="note" style="margin-top:-6px">${T('Like the real exam: 60 minutes for all 5 parts. P1–P5 open one part.', 'Haqiqiy imtihondek: 5 ta part uchun 60 daqiqa. P1–P5 tugmalari bitta partni ochadi.')}</p>
