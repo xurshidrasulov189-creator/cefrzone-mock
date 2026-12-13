@@ -55,7 +55,7 @@
   function addSwitch() {
     const th = document.querySelector('#psheet #shTheme'); if (!th || document.getElementById('shSfx')) return;
     const v = on();
-    th.insertAdjacentHTML('afterend', `<button class="shi" id="shSfx" type="button" style="--c:#7c5cff"><span class="dic">${window.I ? I(v ? 'volume-2' : 'bell-off') : ''}</span><span><b>${T2('Sound and vibration', 'Ovoz va titrash')}</b><small>${v ? T2('On · tap to turn off', 'Yoqilgan · oʻchirish uchun bosing') : T2('Off · tap to turn on', 'Oʻchirilgan · yoqish uchun bosing')}</small></span></button>`);
+    th.insertAdjacentHTML('afterend', `<button class="shi" id="shSfx" type="button" style="--c:#7c5cff"><span class="dic">${window.LI ? LI(v ? 'volume-2' : 'volume-x') : ''}</span><span><b>${T2('Sound and vibration', 'Ovoz va titrash')}</b><small>${v ? T2('On · tap to turn off', 'Yoqilgan · oʻchirish uchun bosing') : T2('Off · tap to turn on', 'Oʻchirilgan · yoqish uchun bosing')}</small></span></button>`);
     document.getElementById('shSfx').onclick = e => { e.stopPropagation(); try { localStorage.setItem('mls_sfx', on() ? '0' : '1') } catch (x) { } const b = document.getElementById('shSfx'); b.remove(); addSwitch(); if (on()) play('good') };
   }
   new MutationObserver(addSwitch).observe(document.body, { childList: true, subtree: true });
