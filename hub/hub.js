@@ -244,7 +244,7 @@
     const all = (id, l) => `<button class="ddall" data-go="tests" data-id="${id}">${l} →</button>`;
     return { g, html: `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>`
       + dd('ml', 'Multilevel', C.ml.map(li).join(''))
-      + dd('ex', T('Practice', 'Mashq'), C.ex.concat(window.prepTools ? prepTools() : []).map(li).join(''))
+      + (window.prepSimple && prepSimple() ? '' : dd('ex', T('Practice', 'Mashq'), C.ex.concat(window.prepTools ? prepTools() : []).map(li).join('')))
       + `<button data-go="plan" class="nt nx${g === 'plan' ? ' on' : ''}">${T('My plan', 'Mening rejam')}</button>`
       + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>` };
   }

@@ -4,7 +4,7 @@
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
 <script src="brand/counts.js?v=2"></script>
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=14"><script src="brand/icons.js?v=2"><\/script><script src="brand/prep.js?v=21"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=15"><script src="brand/icons.js?v=2"><\/script><script src="brand/prep.js?v=22"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -373,7 +373,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="listening/listening.js?v=13"></script>
 <script src="articles/articles.js?v=8"></script>
 <script src="grammar/grammar.js?v=3"></script>
-<script src="hub/hub.js?v=15"></script>
+<script src="hub/hub.js?v=16"></script>
 <script src="brand/extra.js?v=9"></script>
 <script src="brand/ux.js?v=7"></script>
 <script src="brand/admin.js?v=5"></script>
@@ -382,7 +382,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/qr.js?v=1"></script>
 <script src="brand/grow.js?v=4"></script>
 <script src="brand/funnel.js?v=1"></script>
-<script src="brand/sell.js?v=3"></script><script src="brand/week.js?v=1"></script><script src="brand/motion.js?v=2"></script><script src="brand/soffit.js?v=2"></script><script src="brand/testui.js?v=1"></script><script src="brand/micro.js?v=1"></script>
+<script src="brand/sell.js?v=3"></script><script src="brand/week.js?v=1"></script><script src="brand/motion.js?v=2"></script><script src="brand/soffit.js?v=2"></script><script src="brand/testui.js?v=1"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=1"></script>
 <script src="brand/sync.js?v=1"></script>
 <script src="hw/hwex.js?v=4"></script>
 <script src="hw/hw.js?v=11"></script>
@@ -520,8 +520,8 @@ function wmHTML(html){const lg='url("data:image/svg+xml,'+encodeURIComponent(`<s
  const el=`<div class="cpwm" aria-hidden="true"></div>`;
  html=html.replace('</head>',css+'</head>');return html.includes('</body>')?html.replace('</body>',el+'</body>'):html+el}
 (function(){const st=document.createElement('style');st.textContent=`#cpWm{position:fixed;inset:0;pointer-events:none;z-index:2147483000;display:none;background:${wmTile(WM.c)} repeat;opacity:.04}
-html[data-pt=dark] #cpWm{background-image:${wmTile('#ffffff')}}body.rdx-on #cpWm,body.inexam #cpWm{display:block}
-@media print{body.rdx-on #cpWm,body.inexam #cpWm{-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;document.head.appendChild(st);
+html[data-pt=dark] #cpWm{background-image:${wmTile('#ffffff')}}
+@media print{body.rdx-on #cpWm,body.inexam #cpWm{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}}`;document.head.appendChild(st);
  const add=()=>{if(document.getElementById('cpWm'))return;const d=document.createElement('div');d.id='cpWm';d.setAttribute('aria-hidden','true');document.body.appendChild(d)};
  document.body?add():document.addEventListener('DOMContentLoaded',add)})();
 function mark(b,sz=40,full=false){if(IS_PREP&&window.prepMark)return prepMark(sz,full);if(b.logo)return `<img src="${esc(b.logo)}" alt="" style="height:${sz}px;width:auto;max-width:${sz*5}px;object-fit:contain;display:block">`;

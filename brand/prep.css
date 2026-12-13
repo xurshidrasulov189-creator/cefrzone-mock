@@ -454,3 +454,10 @@ html:not([data-pt=dark]) .amqr span{background:rgba(255,255,255,.75);-webkit-bac
 html body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;will-change:transform;animation:aurmove 18s ease-in-out infinite alternate}
 @keyframes aurmove{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}33%{transform:translate3d(9%,-6%,0) rotate(10deg) scale(1.1)}66%{transform:translate3d(-7%,5%,0) rotate(-8deg) scale(1.04)}100%{transform:translate3d(5%,8%,0) rotate(6deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){html body::before{animation:none}}
+
+/* new students (body.psimple): fewer choices on the home page; Mashq opens after the level test or 3 study days */
+body.psimple #app #nwTry,body.psimple #app #cat-ex,body.psimple #app #xTools{display:none}
+html .tabbar.ptab button.tpm .ic{color:#b97800}html[data-pt=dark] .tabbar.ptab button.tpm .ic{color:#FFB547}
+html .tabbar.ptab button.tpm.on .ic{color:#FFB547}
+html .tabbar.ptab button.pnew .ic{animation:pnew 1s ease-in-out 4}@keyframes pnew{50%{box-shadow:0 0 0 7px rgba(61,220,151,.35);transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){html .tabbar.ptab button.pnew .ic{animation:none;box-shadow:0 0 0 4px rgba(61,220,151,.35)}}

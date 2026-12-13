@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "calm-tests-sound",
+   "date": "2026-12-13",
+   "icon": "volume-2",
+   "color": "#7c5cff",
+   "go": "home",
+   "uz": {
+    "t": "Testlar koʻzga yengilroq, javobga ovoz",
+    "x": "Test ishlayotganda ekrandagi fon yozuvlari (watermark) olib tashlandi. Toʻgʻri va xato javobga qisqa ovoz va telefon titrashi bor, oʻchirish: profil tugmasi → «Ovoz va titrash». Yangi oʻquvchilar uchun menyu soddaroq: Bugun, Testlar, Premium, Men."
+   },
+   "en": {
+    "t": "Calmer tests, sound on answers",
+    "x": "The background watermark is gone from test screens. Right and wrong answers get a short sound and vibration (turn off: profile button → Sound and vibration). New students see a simpler menu: Today, Tests, Premium, Me."
+   },
+   "ru": {
+    "t": "Тесты спокойнее, звук на ответы",
+    "x": "Фоновые водяные знаки убраны с экранов тестов. Правильный и неправильный ответ — короткий звук и вибрация (выключить: кнопка профиля → Звук и вибрация). Новым ученикам — простое меню: Сегодня, Тесты, Premium, Я."
+   }
+  },
+  {
    "id": "micro-motion",
    "date": "2026-12-13",
    "icon": "sparkles",
