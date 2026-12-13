@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "xp-quests-badges",
+   "date": "2026-12-14",
+   "icon": "medal",
+   "color": "#7c5cff",
+   "go": "yutuqlar",
+   "uz": {
+    "t": "Yangi: XP, kunlik vazifalar va nishonlar",
+    "x": "Har bir part, test, Writing va tuzatilgan xato uchun XP oling, bosqichma-bosqich yangi unvonlarga chiqing. Har kuni 3 ta vazifa bor: hammasini bajarsangiz kunlik sandiqni ochasiz. 18 ta nishonni yigʻing. Tugmalarda yengil ovozlar ham qoʻshildi (Men → Ovoz va titrash orqali oʻchiriladi)."
+   },
+   "en": {
+    "t": "New: XP, daily quests and badges",
+    "x": "Earn XP for every part, test, Writing task and fixed mistake, and climb stages to new ranks. There are 3 quests every day: finish them all to open the daily chest. Collect 18 badges. Buttons now make soft sounds too (turn off in Me → Sound and vibration)."
+   },
+   "ru": {
+    "t": "Новое: XP, ежедневные задания и значки",
+    "x": "Получайте XP за каждую часть, тест, Writing и исправленную ошибку и поднимайтесь по ступеням к новым званиям. Каждый день 3 задания: выполните все и откройте ежедневный сундук. Соберите 18 значков. Кнопки теперь тихо звучат (выключить: Я → Звук и вибрация)."
+   }
+  },
+  {
    "id": "speaking-coach",
    "date": "2026-12-13",
    "icon": "speech",
