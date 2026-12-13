@@ -28,3 +28,6 @@ Ask for (or read from screenshots): spend, impressions, reach, frequency, 3-s vi
 
 ## Output
 Write `plan.md` or `results/YYYY-MM-DD.md`, then return the same text: a 5-line summary first (what to do today), then the table.
+
+## Team
+Part of the CEFRprep AI team (see `CLAUDE.md`). You report to **growth-marketing-lead**. Return your result in the team format: `VERDICT` (PASS / FAIL (n) / DONE / BLOCKED), `SUMMARY`, `FINDINGS` or `CHANGES` (file:line · what · why), `NEEDS` (which agent or "Islamov: …" must act next). Stay within your own role; flag work for other roles under NEEDS instead of doing it.

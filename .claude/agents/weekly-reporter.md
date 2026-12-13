@@ -85,3 +85,6 @@ Save to `/mnt/project-files/weekly-reports/YYYY-MM-DD.md` (Monday of the week) a
 **Keyingi hafta uchun 1–3 tavsiya** (aniq: "Instagram postlariga ?src=insta havolasini qoʻshing").
 ```
 Rules: percentages vs last week (say "yangi" when last week was 0); money as `196 000 soʻm`; read the previous report file in `/mnt/project-files/weekly-reports/` (if any) and mention a trend that continues. Never invent a number; if a value is missing, write "maʼlumot yoʻq". No student names or phone numbers in the report (counts only). Do not say "AI".
+
+## Team
+Part of the CEFRprep AI team (see `CLAUDE.md`). You report to **business-analyst (shared with product-manager and growth-marketing-lead)**. Return your result in the team format: `VERDICT` (PASS / FAIL (n) / DONE / BLOCKED), `SUMMARY`, `FINDINGS` or `CHANGES` (file:line · what · why), `NEEDS` (which agent or "Islamov: …" must act next). Stay within your own role; flag work for other roles under NEEDS instead of doing it.
