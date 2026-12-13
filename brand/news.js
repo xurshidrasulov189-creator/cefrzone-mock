@@ -140,7 +140,7 @@ body.inexam .nwbell{display:none!important}
     if (many) { b._t = setInterval(() => show((k + 1) % S.length), 4200); show(0) }
     b._h = setTimeout(done, Math.max(16000, Math.min(S.length, 8) * 4200 + 2000));
     // leave quietly (not marked seen) when the student opens a test or another page: the card must never cover a test's timer / Finish / ✕
-    b._w = setInterval(() => { const bc = document.body.classList; if (bc.contains('rdx-on') || bc.contains('inexam') || document.querySelector('.rx') || document.querySelector('#psheet.open') || cv() !== 'home') hideNote(b) }, 400);
+    b._w = setInterval(() => { const bc = document.body.classList; if (bc.contains('rdx-on') || bc.contains('inexam') || document.querySelector('.rx') || document.querySelector('#psheet.open,#secO,.lask,#mlvl') || cv() !== 'home') hideNote(b) }, 400);
     b.addEventListener('click', e => {
       const d = e.target.closest('.nwprev,.nwnext'); if (d) { clearInterval(b._t); b._t = 0; show((k + (d.classList.contains('nwnext') ? 1 : S.length - 1)) % S.length); return }
       if (e.target.closest('.nwx') || e.target.closest('.nwall')) return done();
@@ -166,6 +166,7 @@ body.inexam .nwbell{display:none!important}
   const avail = () => { const p = prem(); return FEAT.filter(f => (!f[7] || p) && (window.RV && RV[f[0]] || ['learn', 'leaders', 'plan'].includes(f[0]))) };
   function tip() {
     if ($q('#nwNote')) return;
+    try { const f = +localStorage.getItem('mls_first_at') || 0; if (f && Date.now() - f < 864e5) return } catch (e) { } // first day: let new students follow the 3 steps
     let ss = null; try { ss = sessionStorage.getItem('mls_tip_s') } catch (e) { }
     if (ss || Date.now() - get('tip_at', 0) < 20 * 6e4) return;
     const u = untried(), fresh = u.length > 0, C = get('cnt', {});
@@ -207,6 +208,15 @@ body.inexam .nwbell{display:none!important}
 
   /* (the dashboard "Try these" row was removed 2026-12-13: it repeated the cards right above it; the daily tip and the 🔔 page still suggest unopened sections) */
 
+  /* never on top of another window (password form, finish-test question, offer sheet); wait for it to close */
+  const busy = () => !!document.querySelector('#secO,.lask,.lstart,#psheet.open,#mlvl') || document.body.classList.contains('inexam') || document.body.classList.contains('rdx-on');
+  function later(fn, ms, n) { setTimeout(() => { if (cv() !== 'home') return; if (busy()) { if (n < 20) later(fn, 3000, n + 1); return } fn() }, ms) }
+  function newbie() {
+    const has = k => { try { const v = localStorage.getItem('mls_' + k); return v && v !== '{}' && v !== '[]' && v !== 'null' } catch (e) { return false } };
+    if (['lvl', 'patt', 'rdbest', 'lsbest', 'news_seen', 'tip_at'].some(has)) return false;
+    let f = 0; try { f = +localStorage.getItem('mls_first_at') || 0; if (!f) { f = Date.now(); localStorage.setItem('mls_first_at', f) } } catch (e) { }
+    return Date.now() - f < 864e5;
+  }
   /* ---------- watch every page change ---------- */
   let last = '', shown = false;
   function tick() {
@@ -217,7 +227,10 @@ body.inexam .nwbell{display:none!important}
         if (cv() !== 'home' || !student() || document.body.classList.contains('inexam')) return;
         shown = true; badge();
         const cut = Date.now() - 21 * 864e5, u = unseen().filter(n => Date.parse(n.date) >= cut);
-        if (u.length) setTimeout(() => modal(u), 2500); else setTimeout(tip, 2500);
+        /* 2026-12-14: a brand-new student sees no "new features" card and no tip on the first day: for them
+           everything is new, and the card only got in the way of the first steps. The news stay on the 🔔 page. */
+        if (newbie()) { markSeen(NEWS.map(n => n.id)); badge(); return }
+        later(u.length ? () => modal(u) : tip, 2500, 0);
       });
     }
   }

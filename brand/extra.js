@@ -427,7 +427,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     if (!me) return;
     let rep; try { rep = await rpc('student_report', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
     const b = q$('#scPredB'); if (__curView() !== 'score' || !b) return;
-    b.innerHTML = predHTML(predict(rep)) + `<p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`;
+    b.innerHTML = predHTML(predict(rep || {})) + `<p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`;
   };
   ['map', 'predict', 'calc'].forEach(k => { RV[k] = () => go('score') });
 

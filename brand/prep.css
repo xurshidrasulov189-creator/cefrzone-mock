@@ -461,3 +461,4 @@ html .tabbar.ptab button.tpm .ic{color:#b97800}html[data-pt=dark] .tabbar.ptab b
 html .tabbar.ptab button.tpm.on .ic{color:#FFB547}
 html .tabbar.ptab button.pnew .ic{animation:pnew 1s ease-in-out 4}@keyframes pnew{50%{box-shadow:0 0 0 7px rgba(61,220,151,.35);transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){html .tabbar.ptab button.pnew .ic{animation:none;box-shadow:0 0 0 4px rgba(61,220,151,.35)}}
+html[data-pt=dark] .ptoday{background:#2b2410;border-color:#5a4a1a;color:#f7e7b0}
