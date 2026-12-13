@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "premium-value",
+   "date": "2026-12-14",
+   "icon": "receipt",
+   "color": "#a35f00",
+   "go": "premium",
+   "uz": {
+    "t": "Premium sahifasi: bir oylik narxga nima olasiz",
+    "x": "Premium sahifasida endi bir oylik narxga nimalar kirishi chek koʻrinishida: 1 000 dan ortiq material, kuniga 10 ta feedback, 30 kunlik reja. Yana 49 000 soʻm repetitor, mock va kurs bilan qayerda koʻproq yetishini solishtirib koʻring."
+   },
+   "en": {
+    "t": "Premium page: what a month gets you",
+    "x": "The Premium page now shows, like a receipt, everything a month includes: over 1 000 things to learn from, 10 feedback a day and a 30-day plan. You can also compare where 49 000 soʻm goes further: tutor, mock, course or Premium."
+   },
+   "ru": {
+    "t": "Страница Premium: что вы получаете за месяц",
+    "x": "На странице Premium теперь в виде чека видно всё, что входит в месяц: более 1 000 материалов, 10 разборов в день и план на 30 дней. Можно также сравнить, где 49 000 сумов дают больше: репетитор, мок, курс или Premium."
+   }
+  },
+  {
    "id": "landing-orbit-mini",
    "date": "2026-12-14",
    "icon": "zap",
