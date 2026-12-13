@@ -91,6 +91,17 @@
         <span class="gmxb gmfood"><i style="width:${pct}%"></i></span>
         <div class="gmpg"><small>${I('trending-up')}${E(grow)}</small>${p.food >= 30 && p.gap === 0 ? '' : stepBtn(nextStep(), 'pri sm', T2('Feed', 'Boqish'))}</div></div></div>`;
   }
+  /* compact Prepi row inside the daily quests card on the home page (2026-12-13 compact home) */
+  function petMini() {
+    const p = petState(), s = STG[p.st], pct = Math.min(100, Math.round(p.food / 30 * 100));
+    let svg = window.prepPrepi ? prepPrepi(p.mood === 'sleep' || p.mood === 'sad' ? 'sad' : p.mood, 56) : '';
+    const at = svg.lastIndexOf('</g></svg>'); if (at > 0) svg = svg.slice(0, at) + extras(p.st) + svg.slice(at);
+    return `<div class="gmpet gmpetm m-${p.mood}" id="gmPet">
+      <button type="button" class="gmpa" aria-label="Prepi" style="--ps:${s[3]}" data-nosnd>${svg}</button>
+      <div class="gmpb"><div class="gmph"><b>Prepi</b><span class="gmps">${E(T2(s[1], s[2]))}</span><em>${I('heart')}${Math.min(p.food, 30)}/30 XP</em></div>
+        <p class="gmpsay">${E(p.say)}</p><span class="gmxb gmfood"><i style="width:${pct}%"></i></span></div>
+      ${p.food >= 30 && p.gap === 0 ? '' : stepBtn(nextStep(), 'sm gmfeed', T2('Feed', 'Boqish'))}</div>`;
+  }
   const PHR = () => [T2('Every part makes me bigger!', 'Har bir part meni kattalashtiradi!'), T2('Mistakes are food too: fix them!', 'Xatolar ham ovqat: ularni tuzating!'), T2('Let\'s reach B2 together.', 'Birga B2 ga chiqamiz.'), T2('Tickles!', 'Qitiq boʻldi!'), T2('20 minutes a day is enough.', 'Kuniga 20 daqiqa yetadi.')];
   function bindPet(root) {
     const a = root.querySelector('.gmpa'), say = root.querySelector('.gmpsay'); if (a) a.onclick = () => {
@@ -110,7 +121,8 @@
     liveAt = Date.now();
     try { const m = me(); live = await Promise.race([rpc('live_now', { p_sid: m && m.sid || null }), new Promise((_, j) => setTimeout(() => j(new Error('t')), 6000))]) }
     catch (e) { if (/could not find|schema cache|does not exist|404/i.test(e && (e.message + ' ' + e.status) || '')) liveMissing = true }
-    const c = $q('#gmLive'); if (c) { const w = document.createElement('div'); w.innerHTML = liveCard(); c.replaceWith(w.firstElementChild) }
+    const c = $q('#gmLive'); if (c) { if (!liveUseful()) { c.remove(); return } const w = document.createElement('div'); w.innerHTML = liveCard(); c.replaceWith(w.firstElementChild) }
+    else placeLive();
   }
   function liveCard() {
     const L = live || {}, feed = (L.feed || []).slice(0, 4), online = +L.online || 0, today = +L.today || 0;
@@ -122,16 +134,21 @@
       <button type="button" class="gmduel" data-go="duel"><span class="gmbi" style="--c:#e0702e">${I('swords')}</span><span><b>${T2('Quick duel', 'Tez duel')}</b><small>${T2('Same part as a friend, at the same time', 'Doʻstingiz bilan bir xil part, bir vaqtda')}</small></span>${I('arrow-right')}</button></div>`;
   }
 
-  /* ---------- dashboard ---------- */
+  /* ---------- dashboard (compact home 2026-12-13) ----------
+     Prepi: one row at the top of the daily quests card. Live activity: only when it has real numbers, as a small card
+     under the section links (the quick duel button already lives in that row). */
+  const liveUseful = () => { const L = live || {}; return (+L.online || 0) >= 2 || (+L.today || 0) >= 3 || (L.feed || []).length > 0 };
+  function placeLive() {
+    if (cv() !== 'home' || $q('#gmLive') || !liveUseful()) return;
+    const a = $q('#pdLinks'); if (a) a.insertAdjacentHTML('afterend', liveCard());
+  }
   function inject() {
     if (cv() !== 'home' || !me() || !G()) return;
-    const anchor = $q('#gmCard'); if (!anchor) return;
-    if (!$q('#gmRow')) {
-      anchor.insertAdjacentHTML('afterend', `<div class="gmrow" id="gmRow">${petCard()}${liveCard()}</div>`); bindPet($q('#gmPet'));
-      loadLive();
-    }
+    const card = $q('#gmCard'); if (!card) return;
+    if (!card.querySelector('#gmPet')) { card.insertAdjacentHTML('afterbegin', petMini()); bindPet(card.querySelector('#gmPet')) }
+    placeLive(); loadLive();
   }
-  function refreshPet() { const c = $q('#gmPet'); if (!c) return; const w = document.createElement('div'); w.innerHTML = petCard(); const n = w.firstElementChild; c.replaceWith(n); bindPet(n) }
+  function refreshPet() { const c = $q('#gmPet'); if (!c) return; const w = document.createElement('div'); w.innerHTML = c.classList.contains('gmpetm') ? petMini() : petCard(); const n = w.firstElementChild; c.replaceWith(n); bindPet(n) }
 
   /* finished work → next step (+ pet refresh) */
   function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__lv) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; w.__lv = 1; window[name] = w }
@@ -149,7 +166,7 @@
     const app = document.getElementById('app'); let t = 0;
     if (app) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { hook(); inject() }, 120) }).observe(app, { childList: true });
     /* keep the numbers fresh while the home page is open; the pet follows new XP */
-    liveT = setInterval(() => { if (cv() === 'home' && document.visibilityState === 'visible' && $q('#gmLive')) loadLive() }, 60000);
+    liveT = setInterval(() => { if (cv() === 'home' && document.visibilityState === 'visible' && ($q('#gmLive') || $q('#pdLinks'))) loadLive() }, 60000);
     let lastXp = -1; setInterval(() => { const g = G(); if (g && g.xp !== lastXp) { if (lastXp >= 0) refreshPet(); lastXp = g.xp } }, 2000);
     setTimeout(inject, 300);
   }

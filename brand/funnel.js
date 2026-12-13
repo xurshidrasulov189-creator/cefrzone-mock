@@ -17,7 +17,9 @@
   window.SRC_TAGS = () => ({
     kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
     bot: T('Bot reminders', 'Bot eslatmalari'), nudge: T('Bot: first-test reminder', 'Bot: birinchi test eslatmasi'), guruh: T('Group bot (homework)', 'Guruh boti (uyga vazifa)'),
-    push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', reels: 'Reels', '?': T('Unknown (before tracking)', 'Nomaʼlum (kuzatuvdan oldin)')
+    push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', reels: 'Reels',
+    target_01: 'Target reklama 1', target_02: 'Target reklama 2', target_03: 'Target reklama 3', target_04: 'Target reklama 4', target_05: 'Target reklama 5', target_06: 'Target reklama 6',
+    qollanma: T('Guide pages', 'Qoʻllanma sahifalari'), tgpay: T('Telegram → payment', 'Telegram → toʻlov'), '?': T('Unknown (before tracking)', 'Nomaʼlum (kuzatuvdan oldin)')
   });
 
   /* tiny event log in the same visits table (view names start with "f_"), so the admin can count them */
@@ -40,12 +42,16 @@
   }
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */
+  /* RV.level ("Daraja testi") is owned by brand/ux.js; this file loads later and wraps it once, on purpose. */
   const oLevel = RV.level;
-  RV.level = async function () {
-    const r = await oLevel.apply(this, arguments);
-    try { levelExtras() } catch (e) { console.warn('funnel', e) }
-    return r;
-  };
+  if (typeof oLevel === 'function' && !oLevel.__fn) {
+    RV.level = async function () {
+      const r = await oLevel.apply(this, arguments);
+      try { levelExtras() } catch (e) { console.warn('funnel', e) }
+      return r;
+    };
+    RV.level.__fn = 1;
+  }
   function levelExtras() {
     if (cv() !== 'level') return;
     const lv = G('lvl', null), R = G('route', null), on = R && R.k === 'level';
@@ -101,7 +107,7 @@
     let P; try { P = await levelPNG(lv) } catch (e) { if (btn) btn.disabled = false; return alertBox(e.message) }
     if (btn) btn.disabled = false;
     ev('share_img');
-    const text = T(`My Multilevel level: ${lv.lv}, ${lv.v}/75. Check yours free: `, `Mening Multilevel darajam: ${lv.lv}, ${lv.v}/75. Siz ham bepul tekshirib koʻring: `) + SITE_URL() + '?src=share';
+    const text = T(`My Multilevel level: ${lv.lv}, ${lv.v}/75 (estimate). Check yours free: `, `Mening Multilevel darajam: ${lv.lv}, ${lv.v}/75 (taxminiy). Siz ham bepul tekshirib koʻring: `) + SITE_URL() + '?src=share';
     const file = new File([P.blob], 'cefrprep-daraja.png', { type: 'image/png' });
     const tgw = window.Telegram && window.Telegram.WebApp;
     if (!tgw && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); ev('share_ok'); return } catch (e) { if (e && e.name === 'AbortError') return } }

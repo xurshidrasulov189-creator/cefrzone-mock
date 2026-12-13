@@ -462,3 +462,80 @@ html .tabbar.ptab button.tpm.on .ic{color:#FFB547}
 html .tabbar.ptab button.pnew .ic{animation:pnew 1s ease-in-out 4}@keyframes pnew{50%{box-shadow:0 0 0 7px rgba(61,220,151,.35);transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){html .tabbar.ptab button.pnew .ic{animation:none;box-shadow:0 0 0 4px rgba(61,220,151,.35)}}
 html[data-pt=dark] .ptoday{background:#2b2410;border-color:#5a4a1a;color:#f7e7b0}
+
+/* ---------- compact home dashboard (2026-12-13): hero + one "Keyingi qadam" card, quests, small tiles, link row ---------- */
+.pdh.pdhc{padding-top:clamp(20px,4vw,48px);padding-bottom:clamp(64px,7vw,96px)}
+.pdh.pdhc .in{grid-template-columns:1fr}
+.pdh.pdhc h1{font-size:clamp(28px,4vw,46px);margin:12px 0 10px}
+.pdh.pdhc .achips{margin:0}
+.achips button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 11px;border-radius:99px;font:inherit;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:none;cursor:pointer}
+.achips button.lv{color:#7ef3c0}.achips button.ex{color:#FFD18A}.achips button.ex.exs{color:#c8d6e6;border-style:dashed}
+.achips button:active{scale:.96}
+.pdg.pdgc{grid-template-columns:1fr;gap:14px}
+.pdg.pdgc>#gmCard{grid-column:auto;margin:0}
+@media(min-width:900px){.pdg.pdgc{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}}
+.pdnx{display:flex;flex-direction:column;gap:12px;padding:18px;margin:0;box-shadow:var(--sh)!important;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.pdnxr{display:flex;align-items:center;gap:14px}
+.pdnxr b{display:block;font-size:19px;line-height:1.25;color:var(--ink)}.pdnxr small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--mut)}
+.pdnxi{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--mint-s);color:var(--mint-d)}.pdnxi svg{width:24px;height:24px}
+html[data-pt=dark] .pdnxi{background:rgba(61,220,151,.14);color:#7ef3c0}
+.pdnxs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pdnxs li>span,.pdnxs li>button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:36px;padding:4px 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;box-shadow:none}
+.pdnxs li>button{cursor:pointer;color:var(--ink)}
+.pdnxs svg{width:15px;height:15px;flex:none}
+.pdnxs li.ok>span{color:var(--mint-d);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.pdnxs li.cur>span{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
+html[data-pt=dark] .pdnxs li.ok>span{color:#7ef3c0}
+.pdnxa{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pdnxa .pri{flex:1 1 100%;justify-content:center}
+.pdnxa .sm{flex:none}
+.pdms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.pdm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;margin:0;text-align:left;min-height:44px;font:inherit;color:var(--ink);cursor:pointer}
+.pdm .pdl{font-size:11.5px;letter-spacing:.04em}.pdm .pdl svg{width:15px;height:15px}
+.pdmv{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}.pdmv small{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:0}
+.pdm>small{font-size:12.5px;line-height:1.35;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%}
+.pdm-str .pdmv{color:var(--warn)}.pdm-str .pdl svg{color:var(--warn)}
+.pdm .wkd{display:grid;margin-top:5px;gap:4px}.pdm .wkd i{height:7px}
+.pdm:active{scale:.97}
+@media(max-width:760px){.pdms{grid-template-columns:1fr 1fr;gap:10px}}
+.pdlk{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-top:16px}
+.pdlk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;min-width:0;padding:8px 2px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;box-shadow:var(--sh-1);cursor:pointer}
+.pdlk button>span:last-of-type{font-size:12.5px;line-height:1.2;text-align:center}
+.pdlk button small{font-size:11px;font-weight:700;color:var(--mut)}
+.pdlki{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--mint-d)}.pdlki svg{width:19px;height:19px}
+html[data-pt=dark] .pdlki{color:#7ef3c0}
+.pdlk button:active{scale:.96}
+#app>.gmlive{max-width:1100px;margin:14px auto 0;padding:16px!important}
+#app>.pd-today:not([hidden]){margin-top:14px}
+#gwExam.gwexo{position:relative;z-index:2;margin:calc(-1*clamp(48px,6vw,80px)) 0 calc(clamp(48px,6vw,80px) + 14px);min-height:0}
+/* Prepi as one row inside the daily quests card */
+.gmdc .gmqh{margin-top:12px}.gmdc .gmqh .gmtd{margin-left:auto}
+.gmbl{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--vio-s,var(--soft));color:var(--ink);font:inherit;font-size:12.5px;font-weight:800;box-shadow:none;cursor:pointer}.gmbl svg{width:15px;height:15px;color:var(--vio,#7c5cff)}
+.gmdc .gmpet.gmpetm{display:flex;align-items:center;gap:10px;padding:0 0 12px;margin:0;border-bottom:1px solid var(--line);overflow:visible;background:none;box-shadow:none}
+.gmdc .gmpet.gmpetm::before{display:none}
+.gmdc .gmpetm .gmpa{width:56px;height:58px;flex:none;padding:0;border:0;background:none;box-shadow:none}
+.gmdc .gmpetm .gmpa .prepi{width:56px;height:56px}
+.gmdc .gmpetm .gmpb{flex:1;min-width:0}
+.gmdc .gmpetm .gmph{display:flex;align-items:center;gap:8px}.gmdc .gmpetm .gmph em{margin-left:auto;font-style:normal;font-size:12px;font-weight:800;color:var(--mut);display:inline-flex;align-items:center;gap:3px}.gmdc .gmpetm .gmph em svg{width:13px;height:13px;color:#e5484d}
+.gmdc .gmpetm .gmpsay{margin:2px 0 6px;font-size:13px;line-height:1.35;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gmdc .gmpetm .gmfeed{flex:none;white-space:nowrap;min-height:40px}.gmdc .gmpetm .gmfeed svg{display:none}
+.gmdc .gmpetm .gmph em{white-space:nowrap}
+@media(max-width:400px){.gmdc .gmpetm .gmpa{width:48px;height:50px}.gmdc .gmpetm .gmpa .prepi{width:48px;height:48px}.pdnxr b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.pdm:active,.pdlk button:active,.achips button:active{scale:none}}
+/* Darajam page: jump tabs (score · map · calculator) */
+.sctabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.sctabs button{display:inline-flex;align-items:center;gap:6px;min-height:44px}.sctabs svg{width:16px;height:16px}
+#scTop,#scMap,#scCalc,#scPred{scroll-margin-top:80px}
+/* compact quests card: one column on every width (game.css' old desktop 2-column layout expected .gmtop) */
+@media(min-width:900px){
+ #gmCard.gmdc{display:block;padding:18px!important}
+ #gmCard.gmdc .gmql{display:flex;flex-direction:column;gap:8px}
+ #gmCard.gmdc .gmql button{height:auto;align-items:center;flex-wrap:nowrap}
+ #gmCard.gmdc .gmql .gmqt{flex-basis:auto}
+ #gmCard.gmdc .gmqh{margin-top:12px}
+}
+/* 2026-12-14 ux-ui-lead review fixes */
+@media(max-width:420px){.pdlk{grid-template-columns:repeat(3,1fr)}}
+.pdm-str>small{overflow:visible;white-space:normal}
+.pdnxa{margin-top:auto}
+.achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:40px}
+html .sctabs button.sm{min-height:44px}

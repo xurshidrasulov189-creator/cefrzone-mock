@@ -25,6 +25,7 @@ footer{border-top:1px solid #e3e9f1;background:#fff;padding:20px 16px;font-size:
 def page(path, title, desc, body, faq=None, kind='Article'):
     depth = path.count('/')
     up = '../' * depth
+    q = '?src=qollanma' if path.startswith('qollanma/') else ''  # guide pages tag their app links for the admin funnel
     url = BASE + path.replace('index.html', '')
     ld = [{"@context": "https://schema.org", "@type": kind, "headline": title, "description": desc, "inLanguage": "uz",
            "url": url, "dateModified": TODAY, "publisher": {"@type": "Organization", "name": "CEFRprep", "url": BASE}}]
@@ -39,16 +40,16 @@ def page(path, title, desc, body, faq=None, kind='Article'):
 <meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}brand/og.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="{up}brand/favicon-32.png"><style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script></head><body>
-<header><div class="in"><a href="{up}"><img src="{up}brand/icon-192.png" alt="">CEFRprep</a><nav><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}#level">Daraja testi</a><a href="{up}#premium">Premium</a></nav></div></header>
+<header><div class="in"><a href="{up}{q}"><img src="{up}brand/icon-192.png" alt="">CEFRprep</a><nav><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}{q}#level">Daraja testi</a><a href="{up}{q}#premium">Premium</a></nav></div></header>
 <main>{body}</main>
-<footer><div class="in"><a href="{up}">CEFRprep platformasi</a><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}oferta.html">Ommaviy oferta</a><a href="{up}maxfiylik.html">Maxfiylik siyosati</a><a href="https://t.me/cefrpre_p">Telegram</a><p style="margin:10px 0 0">© {TODAY[:4]} CEFRprep · by Xurshidbek Rasulov</p></div></footer>
+<footer><div class="in"><a href="{up}{q}">CEFRprep platformasi</a><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}oferta.html">Ommaviy oferta</a><a href="{up}maxfiylik.html">Maxfiylik siyosati</a><a href="https://t.me/cefrpre_p">Telegram</a><p style="margin:10px 0 0">© {TODAY[:4]} CEFRprep · by Xurshidbek Rasulov</p></div></footer>
 </body></html>
 """
     p = os.path.join(R, path); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w').write(doc)
     return url
 
-CTA = lambda up='../': f'<p><a class="cta" href="{up}#level">Bepul daraja testini boshlash</a><a class="cta s" href="{up}">CEFRprep ni ochish</a></p>'
+CTA = lambda up='../', q='?src=qollanma': f'<p><a class="cta" href="{up}{q}#level">Bepul daraja testini boshlash</a><a class="cta s" href="{up}{q}">CEFRprep ni ochish</a></p>'
 
 # ---------- score table (same approximate bands as the app: brand/extra.js conv75) ----------
 PTS = [(0, 0), (10, 38), (18, 51), (28, 65), (35, 75)]

@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "home-compact-darajam",
+   "date": "2026-12-14",
+   "icon": "gauge",
+   "color": "#16a06a",
+   "go": "score",
+   "uz": {
+    "t": "Bosh sahifa soddalashdi, «Darajam» bitta joyda",
+    "x": "Bosh sahifada endi bitta «Keyingi qadam» tugmasi: nima qilish kerakligini oʻzi tanlaydi. Balingiz, daraja xaritasi, prognoz va kalkulyator «Darajam» sahifasida. 0–75 ball hamma joyda bir xil hisoblanadi va taxminiy ekani yozilgan."
+   },
+   "en": {
+    "t": "A simpler home page, \"My level\" in one place",
+    "x": "The home page now has one \"Next step\" button that picks what to do for you. Your score, level map, prediction and calculator are on the \"My level\" page. The 0–75 score is counted the same way everywhere and is marked as an estimate."
+   }
+  },
+  {
    "id": "premium-aurora",
    "date": "2026-12-14",
    "icon": "target",

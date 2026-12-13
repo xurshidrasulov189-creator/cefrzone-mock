@@ -180,9 +180,32 @@
     S('exam', v); const m = me();
     if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }) } catch (e) { if (!noFn(e.message)) alertBox(e.message) } }
     const box = q$('#gwExam'); if (box) { box.outerHTML = examCard(); bindExam() }
+    examChip(); if (v && q$('#pdExamChip')) { const b = q$('#gwExam'); if (b) b.remove() } /* saved: the hero chip shows the countdown */
+  }
+  /* compact home (2026-12-13): the exam countdown is a chip in the hero; tapping it opens the full card under the hero */
+  function examChip() {
+    const c = q$('#pdExamChip'); if (!c) return;
+    const ex = G('exam', null), n = ex ? s2d(ex) - DAY() : null, live = ex && n >= 0;
+    c.outerHTML = `<button type="button" id="pdExamChip" class="ex${live ? '' : ' exs'}" aria-expanded="${q$('#gwExam') ? 'true' : 'false'}">${I('hourglass')}${live ? (n === 0 ? T('Exam today', 'Imtihon bugun') : T(`Exam in ${n} ${n === 1 ? 'day' : 'days'}`, `Imtihongacha ${n} kun`)) : T('Exam date', 'Imtihon sanasi')}</button>`;
+    q$('#pdExamChip').onclick = () => {
+      const open = q$('#gwExam');
+      if (open) { open.remove(); q$('#pdExamChip').setAttribute('aria-expanded', 'false'); return }
+      const h = q$('section.pdh'); if (!h) return;
+      h.insertAdjacentHTML('afterend', examCard()); bindExam(); const e = q$('#gwExam'); e.classList.add('gwexo'); e.querySelectorAll('.pri').forEach(x => x.classList.remove('pri')); /* the home keeps one main button */
+      q$('#pdExamChip').setAttribute('aria-expanded', 'true'); const d = q$('#gwExD'); if (d && !d.closest('[hidden]')) d.focus();
+    };
+  }
+  /* compact home: install / reminders are one small item in the section links row, not a card */
+  function appLink() {
+    const row = q$('#pdLinks'); if (!row || q$('#pdAppL') || inMini()) return;
+    const inst = !standalone(), push = pushOK() && !(G('push', 0) && Notification.permission === 'granted');
+    if ((!inst && !push) || G('appHide', 0) > Date.now()) return;
+    row.insertAdjacentHTML('beforeend', `<button type="button" id="pdAppL"><span class="pdlki">${I(inst ? 'download' : 'bell')}</span><span>${inst ? T('App', 'Ilova') : T('Reminders', 'Eslatma')}</span></button>`);
+    const b = q$('#pdAppL'); b.onclick = () => inst ? window.gwInstall() : pushOn(b);
   }
 
   function streakExtra() {
+    const m = q$('.pdm-str'); if (m && !m.querySelector('.gfz')) { const F = new Set(G('frz', [])), wk = (DAY() + 3) % 7; m.querySelectorAll('.wkd i').forEach((el, i) => { if (F.has(DAY() - wk + i)) el.classList.add('fz') }); m.title = T(`Freezes left: ${Math.max(0, frzMax() - frzUsed())}/${frzMax()}. A missed day is covered automatically.`, `Muzlatish: ${Math.max(0, frzMax() - frzUsed())}/${frzMax()}. Oʻtkazib yuborilgan kun avtomatik saqlanadi.`); m.insertAdjacentHTML('beforeend', '<i class="gfz" hidden></i>') }
     const c = q$('.pd-str'); if (!c || c.querySelector('.gfz')) return;
     const F = new Set(G('frz', [])), wk = (DAY() + 3) % 7;
     c.querySelectorAll('.wkd i').forEach((el, i) => { const d = DAY() - wk + i; if (F.has(d)) { el.classList.add('fz'); el.title = T('Freeze', 'Muzlatish') } });
@@ -302,13 +325,14 @@
     if (cv() !== 'home' || !q$('.pdg')) return;
     const fz = autoFreeze();
     const g = q$('.pdg');
-    if (!q$('#gwExam')) { g.insertAdjacentHTML('afterend', examCard()); bindExam() }
+    if (q$('#pdExamChip')) examChip(); else if (!q$('#gwExam')) { g.insertAdjacentHTML('afterend', examCard()); bindExam() }
     streakExtra();
-    if (!q$('#gwApp')) { const h = appCard(); if (h) { (q$('#gwExam') || g).insertAdjacentHTML('afterend', h); bindApp() } }
+    if (q$('#pdLinks')) appLink(); else if (!q$('#gwApp')) { const h = appCard(); if (h) { (q$('#gwExam') || g).insertAdjacentHTML('afterend', h); bindApp() } }
     if (fz.length) setTimeout(() => freezeToast(fz), 900);
     const r = await serverSync(fz);
     if (r && cv() === 'home' && q$('.pdg')) {
-      const e = q$('#gwExam'); if (e) { e.outerHTML = examCard(); bindExam() }
+      const e = q$('#gwExam'); if (e) { e.outerHTML = examCard(); bindExam(); q$('#gwExam').classList.add('gwexo') } examChip();
+      const ms = q$('.pdm-str .pdmv'); if (ms && window.prepStreak) { const n = prepStreak().n; ms.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const fl = q$('.pdh .achips .fl'); if (fl) fl.innerHTML = `${I('flame')}${n} ${T(n === 1 ? 'day' : 'days', 'kun')}` }
       const sc = q$('.pd-str'); if (sc && window.prepStreak) { const v = sc.querySelector('.pdv'); const n = prepStreak().n; if (v) v.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const old = sc.querySelector('.gfz'); if (old) old.remove(); sc.querySelectorAll('.wkd i').forEach((el, i) => { const d = DAY() - (DAY() + 3) % 7 + i; el.classList.toggle('on', G('pdays', []).includes(d)) }); streakExtra() }
     }
   }
@@ -356,7 +380,7 @@
     <div class="gcert" id="gwCert"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">${window.prepMark ? prepMark(40, true) : '<b>CEFRprep</b>'}<span class="mut" style="font-size:13px">${T('Certificate no.', 'Sertifikat raqami')} <b style="color:#0f2a4a">${esc(c.code)}</b></span></div>
       <h1>${T('Mock exam certificate', 'Mock imtihon sertifikati')}</h1><div class="mut">Multilevel (CEFR) · ${SKN[c.skill] || esc(c.skill)} · ${T('full mock', 'toʻliq mock')}${c.test ? ' · Test ' + esc(c.test) : ''}</div>
       <div class="nm">${esc(c.name)}</div><div class="mut">${T('completed the full mock test on CEFRprep', 'CEFRprep platformasida toʻliq mock testni topshirdi')}</div>
-      <div class="sc"><div><div class="mut" style="font-size:13px">${T('Score', 'Ball')}</div><div class="v">${+c.score}<small>/75</small></div></div><div><div class="mut" style="font-size:13px">${T('Level', 'Daraja')}</div><span class="lv">${esc(c.lvl === 'below B1' ? T('below B1', 'B1 dan past') : c.lvl)}</span></div>${c.tot ? `<div><div class="mut" style="font-size:13px">${T('Correct answers', 'Toʻgʻri javoblar')}</div><div style="font-size:28px;font-weight:800">${+c.c}/${+c.tot}</div></div>` : ''}</div>
+      <div class="sc"><div><div class="mut" style="font-size:13px">${T('Score (estimate)', 'Ball (taxminiy)')}</div><div class="v">${+c.score}<small>/75</small></div></div><div><div class="mut" style="font-size:13px">${T('Level', 'Daraja')}</div><span class="lv">${esc(c.lvl === 'below B1' ? T('below B1', 'B1 dan past') : c.lvl)}</span></div>${c.tot ? `<div><div class="mut" style="font-size:13px">${T('Correct answers', 'Toʻgʻri javoblar')}</div><div style="font-size:28px;font-weight:800">${+c.c}/${+c.tot}</div></div>` : ''}</div>
       <div class="ft"><div><div class="mut" style="font-size:13px">${T('Date', 'Sana')}</div><b>${dt ? fD(dt) : ''}</b><p class="mut" style="font-size:12px;max-width:430px;margin:10px 0 0">${T('This is a CEFRprep practice (mock) result, not the official Multilevel certificate. Scan the QR code to check it.', 'Bu CEFRprep mashq (mock) natijasi, rasmiy Multilevel sertifikati emas. Tekshirish uchun QR kodni skanerlang.')}</p></div>
       <div class="qr">${qrSvg(certUrl(c.code))}<div>${T('Scan to verify', 'Tekshirish uchun skanerlang')}</div></div></div></div>
     <div class="row" style="justify-content:center;gap:8px;margin-top:14px">${!verify ? `<button class="pri" id="gwPrint">${I('download')}${T('Save as PDF / print', 'PDF qilib saqlash / chop etish')}</button><button id="gwShare">${I('send')}${T('Share the link', 'Havolani ulashish')}</button><button data-go="certs">${T('All my certificates', 'Barcha sertifikatlarim')}</button>` : `<button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprep’ni ochish')}</button>`}</div>`;
@@ -403,9 +427,9 @@
     if (!E || !E.rev || E.mode !== 'mock' || !E.tot || q$('#gwCertB')) return;
     /* no certificate offer for a mostly blank mock (0/75 certificates are useless and look broken) */
     const answered = Object.keys(E.ans || {}).filter(k => E.ans[k]).length; if (answered < Math.ceil(E.tot / 2) || !E.score) return;
-    const s75 = window.cz75 ? cz75(E.score, 35) : Math.round(E.score / 35 * 75), d = { skill, t: E.t.id, c: E.score, tot: E.tot, s75, lvl: lvl75(s75) };
+    const s75 = window.rl75 ? rl75(E.score, 35) : Math.round(E.score / 35 * 75), d = { skill, t: E.t.id, c: E.score, tot: E.tot, s75, lvl: lvl75(s75) };
     const b = document.createElement('div'); b.className = 'card ubn'; b.id = 'gwCertB';
-    b.innerHTML = `<div class="ubr"><span class="ubi">${I('award')}</span><span><b>${T('Get your mock certificate', 'Mock sertifikatingizni oling')}: ${s75}/75 · ${d.lvl === 'below B1' ? T('below B1', 'B1 dan past') : d.lvl}</b><small>${T('With a QR code: parents and teachers can check it.', 'QR kod bilan: ota-ona va oʻqituvchilar tekshira oladi.')}</small></span><button class="pri" id="gwCertGo">${I('award')}${T('Get certificate', 'Sertifikat olish')}</button></div>`;
+    b.innerHTML = `<div class="ubr"><span class="ubi">${I('award')}</span><span><b>${T('Get your mock certificate', 'Mock sertifikatingizni oling')}: ${s75}/75 · ${d.lvl === 'below B1' ? T('below B1', 'B1 dan past') : d.lvl} (${T('estimate', 'taxminiy')})</b><small>${T('With a QR code: parents and teachers can check it.', 'QR kod bilan: ota-ona va oʻqituvchilar tekshira oladi.')}</small></span><button class="pri" id="gwCertGo">${I('award')}${T('Get certificate', 'Sertifikat olish')}</button></div>`;
     const w = app.firstElementChild; (w || app).insertBefore(b, w ? w.firstChild : null);
     b.querySelector('#gwCertGo').onclick = e => issueCert(e.currentTarget, d);
   }

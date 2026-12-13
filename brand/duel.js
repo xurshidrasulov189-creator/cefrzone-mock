@@ -271,15 +271,12 @@
   /* entry points: Reading / Listening hubs and the Mashq group */
   window.duelHub = k => `<button class="card dlhub" data-go="duel" onclick="try{localStorage.setItem('mls_duelK',JSON.stringify('${k}'))}catch(e){}"><span class="dlhi">${I('swords')}</span><span><b>${T('Duel with a friend', 'Doʻst bilan duel')}</b><small>${T(`Do the same ${kindName(k)} part at the same time. Who is faster and more correct?`, `Bir xil ${kindName(k)} partini bir vaqtda ishlang. Kim tezroq va toʻgʻriroq?`)}</small></span>${I('arrow-right')}</button>`;
 
-  /* its own section: on the dashboard right after Multilevel (desktop nav button + Multilevel sheet item live in hub.js / prep.js) */
+  /* compact home (2026-12-13): the Duel band moved into the home "section links" row (#pdLinks, brand/prep.js).
+     Here we only add the student's duel record under that link when there is one. */
   async function dashSec() {
-    if (cv() !== 'home' || !ME() || $q('#cat-duel')) return;
-    const anchor = $q('#cat-ml') || $q('#wmCard') || $q('.pdg'); if (!anchor) return;
-    anchor.insertAdjacentHTML('afterend', `<section class="hub hgrp dlsec" id="cat-duel"><div class="hh"><div><h2><span class="hgi">${I('swords')}</span>${T('Duel', 'Duel')}</h2><p>${T('Practise with a friend: the same part at the same time.', 'Doʻstingiz bilan bellashing: bir xil part, bir vaqtda.')}</p></div></div>
-      <div class="card dlband"><div class="dlvs dlvs2"><div class="dlpl me"><span class="dlav">${ini(ME().name)}</span></div><span class="dlx">VS</span><div class="dlpl"><span class="dlav">?</span></div></div>
-      <div class="dlbt"><b>${T('Who is faster and more correct?', 'Kim tezroq va toʻgʻriroq?')}</b><small id="dlBandSc">${T('Reading or Listening · one part · 10–15 min', 'Reading yoki Listening · bitta part · 10–15 daq')}</small></div>
-      <button class="pri" data-go="duel">${I('swords')}${T('Start a duel', 'Duel boshlash')}</button></div></section>`);
-    try { const m = await call('duel_my', {}); const sc = $q('#dlBandSc'); if (sc && m && (m.w + m.l + m.d)) sc.textContent = T(`My duels: ${m.w} won · ${m.l} lost · ${m.d} draw`, `Duellarim: ${m.w} gʻalaba · ${m.l} magʻlubiyat · ${m.d} durrang`) } catch (e) { }
+    if (cv() !== 'home' || !ME()) return;
+    const b = $q('#pdLinks [data-go="duel"]'); if (!b || b.querySelector('small')) return;
+    try { const m = await call('duel_my', {}); if (m && (m.w + m.l + m.d) && cv() === 'home' && !b.querySelector('small')) b.insertAdjacentHTML('beforeend', `<small>${m.w}–${m.l}–${m.d}</small>`) } catch (e) { }
   }
   const pe = window.prepExtra;
   window.prepExtra = function (where) {
