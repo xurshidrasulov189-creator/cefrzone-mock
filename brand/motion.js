@@ -134,7 +134,7 @@
       const row = F.map(([ic, t]) => `<span>${window.LI ? LI(ic) : ''}${t}</span>`).join('');
       hero.insertAdjacentHTML('afterend', `<div class="amq" id="amq" aria-hidden="true"><div class="amqr">${row}${row}</div></div>`);
       const sig = $q('.lsig'), sec = sig && sig.closest('section');
-      const SC = [['dash', T2('Your day on one screen', 'Kuningiz bitta ekranda')], ['week', T2('Free mock every week + ranking', 'Har hafta bepul mock + reyting')], ['today', T2('20 minutes a day, step by step', 'Kuniga 20 daqiqa, qadamma-qadam')], ['reading', T2('70 tests in every section', 'Har boʻlimda 70 ta test')]];
+      const SC = [['dash', T2('Your day on one screen', 'Kuningiz bitta ekranda')], ['week', T2('Free mock every week + ranking', 'Har hafta bepul mock + reyting')], ['today', T2('20 minutes a day, step by step', 'Kuniga 20 daqiqa, qadamma-qadam')], ['reading', T2(`${CN('reading') || 70} tests in every section`, `Har boʻlimda ${CN('reading') || 70} ta test`)]];
       if (sec) sec.insertAdjacentHTML('afterend', `<section class="ls ascr" id="ascr"><div class="lsh"><h2>${T2('See the platform', 'Platformani koʻring')}</h2><p>${T2('Real screens of CEFRprep (sample data).', 'CEFRprep ning haqiqiy ekranlari (namuna maʼlumotlar).')}</p></div>
         <div class="ascw"><div class="aphn">${SC.map(([k], i) => `<img src="brand/screens/${k}.webp?v=1" alt="" loading="lazy" class="${i ? '' : 'on'}">`).join('')}</div><ol class="ascl">${SC.map(([k, t], i) => `<li class="${i ? '' : 'on'}" data-i="${i}"><b>${t}</b><i><u></u></i></li>`).join('')}</ol></div></section>`);
       const box = $q('#ascr');
@@ -304,7 +304,7 @@ html[data-pt=dark] .amqr span{background:rgba(255,255,255,.06)}html[data-pt=dark
 .astc{position:absolute;inset:0 0 auto 0;height:168px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px 22px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;cursor:pointer}
 html[data-pt=dark] .astc{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),#12233d}
 .astc[data-d="0"]{transform:none}.astc[data-d="1"]{transform:translateY(12px) scale(.95)}.astc[data-d="2"]{transform:translateY(24px) scale(.9);opacity:.8}.astc[data-d="3"],.astc[data-d="4"]{transform:translateY(30px) scale(.86);opacity:0}
-.astc.fly{transform:translateX(-120%) rotate(-14deg)!important;opacity:0!important}
+.astc.fly{transform:translateY(-14px) scale(1.04)!important;opacity:0!important}
 .asti{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}.asti svg{width:22px;height:22px}.astc b{font-size:18px}.astc small{color:var(--mut);font-size:14px}
 .astn{position:absolute;right:10px;bottom:0;z-index:20;width:40px;min-height:40px!important;padding:0!important;border-radius:99px!important}
 /* off switches */

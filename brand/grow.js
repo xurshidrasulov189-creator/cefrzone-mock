@@ -243,7 +243,7 @@
     d.innerHTML = `<div class="bx"><h3>${I('smartphone')} ${h}</h3><p class="note" style="margin:0">${T('The app opens full screen from an icon, with no app store.', 'Ilova ikonkadan toʻliq ekranda ochiladi, Play Market kerak emas.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inApp() ? `<button class="pri" id="gwIhCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : ''}<button id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
     q$('#gwIh')?.remove(); document.body.appendChild(d);
     d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
-    const cp = q$('#gwIhCp'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = '✅ ' + T('Copied', 'Nusxalandi') } catch (e) { prompt(T('Copy the link:', 'Havolani nusxalang:'), url) } };
+    const cp = q$('#gwIhCp'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = '✅ ' + T('Copied', 'Nusxalandi') } catch (e) { window.rdCopyDlg && rdCopyDlg(url, T('Copy the link:', 'Havolani nusxalang:')) } };
   }
   window.gwInstall = async () => {
     if (deferred) {
@@ -366,7 +366,7 @@
     const s = q$('#gwShare'); if (s) s.onclick = async () => {
       const u = certUrl(c.code), txt = T(`My CEFRprep mock result: ${c.score}/75 (${c.lvl})`, `CEFRprep mock natijam: ${c.score}/75 (${c.lvl})`);
       try { if (navigator.share) return await navigator.share({ title: 'CEFRprep', text: txt, url: u }) } catch (e) { return }
-      try { await navigator.clipboard.writeText(u); alertBox('🔗 ' + T('Link copied.', 'Havola nusxalandi.')) } catch (e) { prompt('Link', u) }
+      if (window.rdCopy) rdCopy(u)
     };
   }
   RV.cert = async function (code) {
