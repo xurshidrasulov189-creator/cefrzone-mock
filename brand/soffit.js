@@ -1,6 +1,6 @@
 /* CEFRprep: "Soffit" animated WebGL2 gradient behind the landing hero.
    Source: GetLayers AI free layer "Soffit" (getlayers.ai/layer/soffit), commercial use allowed by its terms.
-   Plain WebGL2, one triangle, one fragment shader. Only on the landing hero (section.ph).
+   Plain WebGL2, one triangle, one fragment shader. On the landing hero (section.ph) and the logged-in dashboard hero (.pdh).
    Off: prefers-reduced-motion (one still frame), html.mlite / no WebGL2 (CSS hero stays), pauses when off-screen or tab hidden. */
 (function () {
   if (window.SITE && window.SITE !== 'prep') return;
@@ -138,16 +138,18 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Positio
   }
 
   function check() {
-    const hero = document.querySelector('#app section.ph');
+    const hero = document.querySelector('#app section.ph, #app .pdh');
     if (cur && (!hero || cur.hero !== hero || !hero.contains(cur.canvas))) { cur.stop(); cur = null }
     if (!hero || cur || document.documentElement.classList.contains('mlite')) return;
     try { cur = mount(hero) } catch (e) { cur = null }
   }
   const st = document.createElement('style');
   st.textContent = `.sfgl{position:absolute;inset:0;width:100%;height:100%;z-index:-2;display:block;opacity:0;transition:opacity .9s ease;pointer-events:none}.sfgl.on{opacity:1}
-section.ph.sfon .mblobs{display:none}
-section.ph.sfon::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(6,20,38,.55),rgba(6,20,38,.2) 55%,transparent),linear-gradient(0deg,rgba(8,20,38,.5),transparent 30%)}
-@media (max-width:720px){section.ph.sfon::after{background:linear-gradient(180deg,rgba(6,20,38,.45),rgba(6,20,38,.35) 45%,rgba(8,20,38,.7))}}`;
+section.ph.sfon .mblobs,.pdh.sfon .mblobs{display:none}
+.pdh .sfgl{transform:scaleY(-1)}
+.pdh.sfon{position:relative;overflow:hidden;isolation:isolate;background:#062334!important}
+section.ph.sfon::after,.pdh.sfon::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(6,20,38,.55),rgba(6,20,38,.2) 55%,transparent),linear-gradient(0deg,rgba(8,20,38,.5),transparent 30%)}
+@media (max-width:720px){section.ph.sfon::after,.pdh.sfon::after{background:linear-gradient(180deg,rgba(6,20,38,.45),rgba(6,20,38,.35) 45%,rgba(8,20,38,.7))}}`;
   document.head.appendChild(st);
   const go = () => { const app = document.getElementById('app'); if (!app) return setTimeout(go, 300); new MutationObserver(check).observe(app, { childList: true }); check() };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
