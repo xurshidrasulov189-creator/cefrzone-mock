@@ -138,7 +138,7 @@ body.inexam .nwbell{display:none!important}
     if (many) b._t = setInterval(() => show((k + 1) % S.length), 4200);
     b._h = setTimeout(done, Math.max(16000, Math.min(S.length, 8) * 4200 + 2000));
     // leave quietly (not marked seen) when the student opens a test or another page: the card must never cover a test's timer / Finish / ✕
-    b._w = setInterval(() => { const bc = document.body.classList; if (bc.contains('rdx-on') || bc.contains('inexam') || document.querySelector('.rx') || cv() !== 'home') hideNote(b) }, 400);
+    b._w = setInterval(() => { const bc = document.body.classList; if (bc.contains('rdx-on') || bc.contains('inexam') || document.querySelector('.rx') || document.querySelector('#psheet.open') || cv() !== 'home') hideNote(b) }, 400);
     b.addEventListener('click', e => {
       const d = e.target.closest('.nwprev,.nwnext'); if (d) { clearInterval(b._t); show((k + (d.classList.contains('nwnext') ? 1 : S.length - 1)) % S.length); return }
       if (e.target.closest('.nwx') || e.target.closest('.nwall')) return done();
@@ -150,11 +150,13 @@ body.inexam .nwbell{display:none!important}
     b.addEventListener('touchend', e => { const dy = (e.changedTouches[0].clientY - (y0 ?? 0)); y0 = null; b.style.transform = ''; if (dy < -40) done() });
     requestAnimationFrame(() => requestAnimationFrame(() => b.classList.add('in')));
   }
-  function modal(items) {
+  function modal(all) {
+    /* 2026-12-13: never more than the 3 newest at once (50 at a time was too much); the rest wait on the 🔔 page */
+    const items = all.slice(0, 3);
     note({ kind: 'news', icon: 'party-popper', slides: items.map(n => Object.assign({}, L(n), { icon: n.icon, color: n.color, go: n.go, goid: n.goid, act: n.act, pm: n.pm })),
       head: f => items.length === 1 ? T(`Congratulations${f ? ', ' + f : ''}! You have a new feature`, `Tabriklaymiz${f ? ', ' + f : ''}! Sizda yangi imkoniyat bor`)
         : T(`Congratulations${f ? ', ' + f : ''}! ${items.length} new features`, `Tabriklaymiz${f ? ', ' + f : ''}! ${items.length} ta yangi imkoniyat`),
-      all: items.length > 1 ? T('All news', 'Hammasi') : '', onDone: () => markSeen(items.map(n => n.id)) });
+      all: all.length > 1 ? T('All news', 'Hammasi') : '', onDone: () => markSeen(all.map(n => n.id)) });
   }
 
   /* ---------- one tip a day: a section this student has never opened ---------- */
@@ -218,7 +220,7 @@ body.inexam .nwbell{display:none!important}
         if (cv() !== 'home' || !student() || document.body.classList.contains('inexam')) return;
         shown = true; badge();
         const cut = Date.now() - 21 * 864e5, u = unseen().filter(n => Date.parse(n.date) >= cut);
-        if (u.length) setTimeout(() => modal(u), 1200); else setTimeout(tip, 1800);
+        if (u.length) setTimeout(() => modal(u), 2500); else setTimeout(tip, 2500);
       });
     }
   }

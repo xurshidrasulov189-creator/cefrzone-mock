@@ -12,7 +12,7 @@ const RD_P = {
 };
 const rdPN = p => (LANG() !== 'uz' ? RD_P[p].en : RD_P[p].uz);
 const rdFree = () => (RD.cfg?.free ?? 3);
-const rdLocked = n => n > rdFree() && !RD.me?.premium;
+const rdLocked = n => n > rdFree() && !RD.me?.premium && n !== window.WEEK?.r; // WEEK: this week's free mock (brand/week.js)
 const rdQs = p => { const [a, b] = RD_P[p].q, r = []; for (let i = a; i <= b; i++) r.push(i); return r };
 const rdPartOf = q => +Object.keys(RD_P).find(p => q >= RD_P[p].q[0] && q <= RD_P[p].q[1]);
 /* 35 questions → 0–75: approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), shared with brand/extra.js on CEFRprep */
@@ -28,6 +28,7 @@ async function rdState(force) {
   const me = ME();
   if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }) }).catch(e => { if (/wrong pin/i.test(e.message)) setMe(null); RD.me = null }));
   if (!me) RD.me = null;
+  if (window.weekLoad) tasks.push(weekLoad().catch(() => { }));
   await Promise.all(tasks);
   rdPayNotice();
 }
@@ -208,14 +209,14 @@ RV.reading = async function () {
       : `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${M?.pay?.status === 'new' ? '⏳ ' + T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.') : T(`Tests 1–${free} are free. Premium opens all ${RD.n} tests, explanations and downloads.`, `1–${free}-testlar bepul. Premium barcha ${RD.n} ta testni, izohlar va yuklab olishni ochadi.`)}</span><button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
   const testCard = n => {
     const lk = rdLocked(n), bm = rdBest(n, 'mock');
-    return `<div class="card rtc ${lk ? 'lk' : ''}"><div class="hd"><b>Reading Test ${n}</b>${n <= free ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</div>
+    return `<div class="card rtc ${lk ? 'lk' : ''}"><div class="hd"><b>Reading Test ${n}</b>${n <= free ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : n === window.WEEK?.r ? `<span class="pill rfree wmp">${T('Free this week', 'Shu hafta bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</div>
     <button class="${lk ? '' : 'pri'}" data-go="${lk ? 'rprem' : 'rtest'}" data-id="${n}|mock">📝 ${T('Full mock · 60 min', 'Toʻliq mock · 60 daq')}${bm ? ` · ${bm.c}/35` : ''}</button>
     <div class="pp">${[1, 2, 3, 4, 5].map(p => { const b = rdBest(n, 'part', p); return `<button class="${b ? 'ok' : ''}" data-go="${lk ? 'rprem' : 'rtest'}" data-id="${n}|part|${p}" title="${esc(rdPN(p))}">P${p}${b ? ' ✓' : ''}</button>` }).join('')}</div></div>`;
   };
   app.innerHTML = `<section class="rhero"><div class="in"><h1>Multilevel <span>Reading</span></h1>
    <p>${T('Real exam format: 5 parts, 35 questions, 60 minutes. After each test you see your mistakes with short explanations and a word list.', 'Haqiqiy imtihon formati: 5 ta part, 35 ta savol, 60 daqiqa. Har bir testdan keyin xatolaringiz qisqa izoh bilan va soʻzlar roʻyxati chiqadi.')}</p>
    <div class="facts"><div><b>${RD.n}</b>${T('full tests', 'toʻliq test')}</div><div><b>${RD.n * 35}</b>${T('questions', 'savol')}</div><div><b>${free}</b>${T('free tests', 'bepul test')}</div><div><b>${mocksDone}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
-  <div class="rstat">${status}</div>
+  <div class="rstat">${status}</div>${window.weekHub ? weekHub() : ''}
   <h2>🧩 ${T('Practise by part', 'Partlar boʻyicha mashq')}</h2>
   <div class="rparts">${[1, 2, 3, 4, 5].map(p => `<button class="card rpc" style="--c:${C[p]}" data-go="rpart" data-id="${p}"><span class="n">Part ${p} · ${T('Q', 'Savol')} ${RD_P[p].q.join('–')}</span><b>${RD_P[p].ic} ${esc(rdPN(p))}</b><span class="note">${esc(T(...RD_P[p].d))} · ${RD_P[p].lv}</span><span class="note">${partDone(p)}/${RD.n} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${partDone(p) / RD.n * 100}%"></i></span></button>`).join('')}</div>
   <h2>📝 ${T('Full mock tests', 'Toʻliq mock testlar')}</h2><p class="note" style="margin-top:-6px">${T('Like the real exam: 60 minutes for all 5 parts. P1–P5 open one part.', 'Haqiqiy imtihondek: 5 ta part uchun 60 daqiqa. P1–P5 tugmalari bitta partni ochadi.')}</p>
@@ -233,7 +234,7 @@ RV.rpart = async function (p) {
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="reading">← Reading</button>
   <h1 style="margin:14px 0 4px">${RD_P[p].ic} Part ${p}: ${esc(rdPN(p))}</h1><p class="note" style="margin:0;font-size:16px">${T('Questions', 'Savollar')} ${RD_P[p].q.join('–')} · ${RD_P[p].lv} · ${esc(T(...RD_P[p].d))}</p>
   ${tips.length ? `<div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
-  <h2>${T('Choose a test', 'Testni tanlang')}</h2><div class="rtests">${Array.from({ length: RD.n }, (_, i) => { const n = i + 1, lk = rdLocked(n), b = rdBest(n, 'part', p); return `<button class="card rtc ${lk ? 'lk' : ''}" style="text-align:left" data-go="${lk ? 'rprem' : 'rtest'}" data-id="${n}|part|${p}"><span class="hd"><b>Test ${n}</b>${n <= rdFree() ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</span><span class="note">${b ? `✅ ${T('Best', 'Eng yaxshi')}: <b>${b.c}/${b.n}</b>` : T('Not done yet', 'Hali ishlanmagan')}</span></button>` }).join('')}</div></div>`;
+  <h2>${T('Choose a test', 'Testni tanlang')}</h2><div class="rtests">${Array.from({ length: RD.n }, (_, i) => { const n = i + 1, lk = rdLocked(n), b = rdBest(n, 'part', p); return `<button class="card rtc ${lk ? 'lk' : ''}" style="text-align:left" data-go="${lk ? 'rprem' : 'rtest'}" data-id="${n}|part|${p}"><span class="hd"><b>Test ${n}</b>${n <= rdFree() ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : n === window.WEEK?.r ? `<span class="pill rfree wmp">${T('Free this week', 'Shu hafta bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</span><span class="note">${b ? `✅ ${T('Best', 'Eng yaxshi')}: <b>${b.c}/${b.n}</b>` : T('Not done yet', 'Hali ishlanmagan')}</span></button>` }).join('')}</div></div>`;
 };
 
 /* ---------- exam / review ---------- */

@@ -2,6 +2,63 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "week-mock",
+   "date": "2026-12-13",
+   "icon": "trophy",
+   "color": "#0b8a5a",
+   "go": "weekly",
+   "uz": {
+    "t": "Hafta mocki: har hafta bepul toʻliq mock",
+    "x": "Har dushanba bitta toʻliq Reading va bitta toʻliq Listening mock hammaga bepul ochiladi. Ishlang va haftalik reytingdagi oʻrningizni koʻring."
+   },
+   "en": {
+    "t": "Mock of the week: a free full mock every week",
+    "x": "Every Monday one full Reading and one full Listening mock open free for everyone. Do them and see your place in the weekly ranking."
+   },
+   "ru": {
+    "t": "Mock of the week: a free full mock every week",
+    "x": "Every Monday one full Reading and one full Listening mock open free for everyone. Do them and see your place in the weekly ranking."
+   }
+  },
+  {
+   "id": "start-3-steps",
+   "date": "2026-12-13",
+   "icon": "rocket",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Yangi boshlaganlar uchun 3 qadam",
+    "x": "Bosh sahifada endi aniq yoʻl bor: maqsad, daraja testi va Bugungi 20 daqiqa. Har bir qadam bajarilganda belgilanadi."
+   },
+   "en": {
+    "t": "3 steps for new students",
+    "x": "The home page now shows a clear route: your target, the level test and Today's 20 minutes. Each step is ticked when done."
+   },
+   "ru": {
+    "t": "3 steps for new students",
+    "x": "The home page now shows a clear route: your target, the level test and Today's 20 minutes. Each step is ticked when done."
+   }
+  },
+  {
+   "id": "faster-second-open",
+   "date": "2026-12-13",
+   "icon": "zap",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "Sayt ikkinchi marta tezroq ochiladi",
+    "x": "Saytni brauzerda ochsangiz, uning fayllari telefoningizda saqlanadi: keyingi kirishlarda sekin internetda ham tez ochiladi."
+   },
+   "en": {
+    "t": "The site opens faster next time",
+    "x": "When you open the site in a browser, its files are kept on your phone, so later visits open quickly even on slow internet."
+   },
+   "ru": {
+    "t": "The site opens faster next time",
+    "x": "When you open the site in a browser, its files are kept on your phone, so later visits open quickly even on slow internet."
+   }
+  },
+  {
    "id": "dark-part-labels",
    "date": "2026-12-13",
    "icon": "moon",
