@@ -163,41 +163,10 @@
   }
   window.prepBanner = () => { const prem = !!(window.pmIsPrem && window.pmIsPrem()); return `<div class="hubg" style="margin-top:clamp(26px,4vw,40px)"><button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button></div>` };
 
-  /* the section cards; `more` = extra cards (practice mode), Articles appears once its script is on the site */
-  function hubCards(o) {
-    o = o || {};
-    const PREP = window.SITE === 'prep';
-    if (PREP) return prepGroups(o);
-    const prem = !!(window.pmIsPrem && window.pmIsPrem());
-    const C = [
-      ['home', 'mock', IC.mic, 'var(--blue)', T('Speaking mock', 'Speaking mock'), T(`${CN('speakingMocks')} mocks · real exam format`, `${CN('speakingMocks')} ta mock · haqiqiy format`)],
-      ['reading', '', IC.book, '#2f6fd6', 'Reading', T(`${CN('reading')} tests · parts and full mocks`, `${CN('reading')} ta test · partlar va mock`)],
-      ['listening', '', IC.head, '#14a39a', 'Listening', T(`${CN('listening')} tests with audio`, `${CN('listening')} ta test · audio bilan`)],
-      ['writing', '', IC.pen, '#e0702e', 'Writing', T(`${CN('writing')} tests · tasks and feedback`, `${CN('writing')} ta test · topshiriq va feedback`)],
-      ['learn', '', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
-      ['podcasts', '', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), T('BBC episodes · B1–C1', 'BBC epizodlari · B1–C1')],
-    ];
-    if (window.RV && RV.grammar) C.push(['grammar', '', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)]);
-    if (window.RV && RV.articles) C.push(['articles', '', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)]);
-    if (PREP) C.shift();
-    if (o.practice && !PREP) C.push(['practice', '', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')]);
-    const card = ([g, id, ic, c, name, sub]) => `<button class="hubc" data-go="${g}"${id ? ` data-id="${id}"` : ''} style="--c:${c}"><span class="hi">${ic}</span><b>${esc(name)}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
-    const banner = `<button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button>`;
-    const title = o.title === undefined ? T('Sections', 'Boʻlimlar') : o.title;
-    return `<section class="hub"${o.id ? ` id="${o.id}"` : ''}>${title ? `<div class="hh"><div><h2>${title}</h2>${o.sub ? `<p>${o.sub}</p>` : ''}</div></div>` : ''}<div class="hubg">${banner}${C.map(card).join('')}</div>${window.admDev && admDev() ? `<button class="hubt" data-go="teacher">${IC.user}${T('Admin panel', 'Admin panel')}</button>` : ''}</section>`;
-  }
+  /* the section cards (2026-12-13: the old CEFR ZONE list with Podcasts and Practice mode was removed; this repo only serves CEFRprep) */
+  function hubCards(o) { return prepGroups(o || {}) }
 
-  RV.tests = async function (id) {
-    if (window.SITE === 'prep') return go('home'); /* "All sections" page removed 2026-12-11: the menus already list everything */
-    if (window.SITE === 'prep') {
-      app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><h1 style="margin-bottom:4px">${T('All sections', 'Barcha boʻlimlar')}</h1><p class="note" style="margin:0;font-size:16px;color:var(--mut)">${T('Everything on CEFRprep, in four groups.', 'CEFRprep dagi hamma narsa toʻrt guruhda.')}</p><nav class="hjump" aria-label="${T('Groups', 'Guruhlar')}">${['ml', 'ex', 'tools', 'me'].map(k => { const [ic, h] = prepCats().head[k]; return `<button type="button" data-cat="${k}">${LIc(ic)}${esc(h)}</button>` }).join('')}</nav>${prepGroups({ all: 1 })}</div>`;
-      app.querySelectorAll('[data-cat]').forEach(a => a.onclick = () => { const t = app.querySelector('#cat-' + a.dataset.cat); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }) });
-      const t = id && app.querySelector('#cat-' + id); if (t) setTimeout(() => t.scrollIntoView({ block: 'start' }), 60);
-      return;
-    }
-    app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><h1 style="margin-bottom:4px">${window.SITE === 'prep' ? T('All sections', 'Barcha boʻlimlar') : T('Tests', 'Testlar')}</h1><p class="note" style="margin:0;font-size:16px;color:var(--mut)">${T('Pick a section and start.', 'Boʻlimni tanlang va boshlang.')}</p>${hubCards({ title: '', practice: window.__czPractice !== false })}</div>`;
-    const h = app.querySelector('.hub'); if (h) h.style.marginTop = '18px';
-  };
+  RV.tests = async function () { return go('home') }; /* "All sections" page removed 2026-12-11: the menus already list everything */
 
   const TAB = {
     home: 'home', check: 'home', tests: 'tests',

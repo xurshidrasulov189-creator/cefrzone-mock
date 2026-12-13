@@ -41,7 +41,7 @@ body.inexam .nwbell{display:none!important}
 .nwt{flex:1;min-width:0}.nwt b{display:block;font-size:15.5px;line-height:1.3}.nwt small{display:block;color:var(--mut,#5b6b80);font-size:13.5px;line-height:1.4;margin-top:2px}.nwt em{display:block;font-style:normal;color:var(--mut,#5b6b80);font-size:12px;margin-top:3px;opacity:.8}
 .nwn{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#16a06a;color:#fff;vertical-align:2px}
 #nwModal .nwp{display:flex;flex-direction:column}#nwModal .nwl{overflow:auto;min-height:0;flex:1 1 auto;margin-right:-6px;padding-right:6px}#nwModal .nwt em{display:none}
-.nwf{justify-content:flex-start!important;text-align:left!important}#nwTry .xtl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:760px){#nwTry .xtl{grid-template-columns:1fr}}
+.nwf{justify-content:flex-start!important;text-align:left!important}
 .nwft{justify-content:flex-end;margin-top:14px;gap:8px}
 .nwtip{gap:10px;max-width:min(560px,calc(100vw - 20px));padding-right:10px}.nwtip .nwx{width:32px;height:32px;min-height:32px!important}.nwtip .sm{flex:none}
 .nwpage{max-width:900px;margin:0 auto}.nwpage h1{display:flex;align-items:center;gap:10px}.nwpage h1 svg{width:28px;height:28px}.nwpage h2{display:flex;align-items:center;gap:8px;margin:26px 0 10px;font-size:20px}.nwpage h2 svg{width:20px;height:20px}
@@ -205,17 +205,12 @@ body.inexam .nwbell{display:none!important}
   };
   document.addEventListener('click', e => { const a = e.target.closest('.nwpage [data-nact="theme"]'); if (a && window.prepToggleTheme) prepToggleTheme() });
 
-  /* ---------- dashboard row: three sections you have not opened ---------- */
-  function dashRow() {
-    if (cv() !== 'home' || !student() || $q('#nwTry')) return;
-    const u = untried().slice(0, 3), g = $q('.pdg'); if (!u.length || !g) return;
-    g.insertAdjacentHTML('afterend', `<section class="hub hgrp" id="nwTry"><div class="hh"><div><h2><span class="hgi">${I('lightbulb')}</span>${T('Try these', 'Buni sinab koʻring')}</h2><p>${T('Useful sections you have not opened yet.', 'Siz hali ochmagan foydali boʻlimlar.')}</p></div></div><div class="xtl">${u.map(featCard).join('')}</div></section>`);
-  }
+  /* (the dashboard "Try these" row was removed 2026-12-13: it repeated the cards right above it; the daily tip and the 🔔 page still suggest unopened sections) */
 
   /* ---------- watch every page change ---------- */
   let last = '', shown = false;
   function tick() {
-    bell(); badge(); dashRow();
+    bell(); badge();
     const v = cv(); if (v === last) return; last = v; noteUse(v);
     if (v === 'home' && student()) {
       if (!shown) load().then(() => {
