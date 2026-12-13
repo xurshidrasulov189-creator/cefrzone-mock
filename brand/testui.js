@@ -42,7 +42,7 @@
     if (tm) { const v = secs(tm.textContent); if (v != null) { if (v > S.max) S.max = v; tm.style.setProperty('--axt', S.max ? (v / S.max).toFixed(3) : 1); if (!rev && S.max >= 600 && v > 0 && v <= 300 && !S.five) { S.five = 1; say(T2('5 minutes left. Don\'t leave any answer empty!', '5 daqiqa qoldi. Hech bir javobni boʻsh qoldirmang!'), 'think') } } }
     /* part change → slide */
     const key = (rx.querySelector('.rx-tabs .on') || {}).textContent + '|' + ((rx.querySelector('.rx-nav') || {}).dataset || {}).cur + '|' + ((top.querySelector('.pill') || {}).textContent || '');
-    if (S.key && key.split('|')[0] !== S.key.split('|')[0] && !calm()) { const body = rx.querySelector('.rx-body'); if (body) { body.classList.remove('axsw'); void body.offsetWidth; body.classList.add('axsw') } }
+    if (S.key && key.split('|')[0] !== S.key.split('|')[0] && !calm()) { const body = rx.querySelector('.rx-body'); const n0 = parseInt((/\d+/.exec(S.key) || [0])[0]), n1 = parseInt((/\d+/.exec(key) || [0])[0]); if (body) { body.classList.remove('axsw', 'axswL'); void body.offsetWidth; body.classList.add(n1 < n0 ? 'axswL' : 'axsw') } }
     S.key = key;
     if (rev) { if (!S.rev) { S.rev = 1; say(T2('Tap the red numbers: every mistake has an explanation in Uzbek.', 'Qizil raqamlarni bosing: har bir xatoning oʻzbekcha izohi bor.'), 'think', 6000) } return }
     if (!S.open) {
@@ -112,6 +112,7 @@ html .rx-nav button[data-rp]{border-radius:99px}
 html .rx-mt button{border-radius:99px}
 .rx-body.axsw>.rx-pane{animation:axsw .38s cubic-bezier(.2,.8,.2,1)}
 @keyframes axsw{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+.rx-body.axswL>.rx-pane{animation:axswL .38s cubic-bezier(.2,.8,.2,1)}@keyframes axswL{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
 #axCoach{position:fixed;z-index:35;left:12px;bottom:calc(var(--rxnav,64px) + 16px);max-width:min(340px,calc(100vw - 24px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;opacity:0;transform:translateY(14px) scale(.96);transition:opacity .25s,transform .35s cubic-bezier(.2,1.3,.4,1)}
 body:not(.rdx-on) #axCoach{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 #axCoach.on{opacity:1;transform:none;pointer-events:auto}
@@ -127,7 +128,7 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
 .exam .stp .ln.done,.exam .stp .c.done{background:linear-gradient(90deg,#3ddc97,#7c5cff)}
 .pd-str{position:relative}.axstp{position:absolute;right:8px;top:6px;pointer-events:none}.axstp .prepi{display:block}
 .axubi{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important}
-@media(prefers-reduced-motion:reduce){.rx-body.axsw>.rx-pane,#axCoach.on .prepi{animation:none}#axCoach{transition:opacity .2s}html .rx-top::after{transition:none}}
+@media(prefers-reduced-motion:reduce){.rx-body.axsw>.rx-pane,.rx-body.axswL>.rx-pane,#axCoach.on .prepi{animation:none}#axCoach{transition:opacity .2s}html .rx-top::after{transition:none}}
 `;
   const s = document.createElement('style'); s.id = 'axcss'; s.textContent = css; document.head.appendChild(s);
 })();
