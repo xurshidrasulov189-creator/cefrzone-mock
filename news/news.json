@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "prepi-pet-live",
+   "date": "2026-12-14",
+   "icon": "heart",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Yangi: Prepi'ni boqing, jonli faollik va keyingi qadam",
+    "x": "Prepi endi sizning mashqingiz bilan oʻsadi: har kuni 30 XP bilan uni boqing, kirmay qolsangiz xafa boʻladi. Bosh sahifada hozir kim mashq qilayotgani va tez duel tugmasi bor. Har bir ishdan keyin keyingi 2 daqiqalik qadam darhol taklif qilinadi."
+   },
+   "en": {
+    "t": "New: feed Prepi, live activity and next step",
+    "x": "Prepi now grows with your practice: feed him 30 XP a day, and he gets sad if you skip days. The home page shows who is practising now and a quick duel button. After every task you get the next 2-minute step right away."
+   },
+   "ru": {
+    "t": "Новое: корми Prepi, живая активность и следующий шаг",
+    "x": "Prepi теперь растёт вместе с вашей практикой: кормите его 30 XP в день, а если пропускаете дни, он грустит. На главной видно, кто занимается сейчас, и есть кнопка быстрой дуэли. После каждого задания сразу предлагается следующий шаг на 2 минуты."
+   }
+  },
+  {
    "id": "help-hints",
    "date": "2026-12-14",
    "icon": "circle-help",
