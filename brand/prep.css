@@ -499,7 +499,7 @@ html[data-pt=dark] .pdnxs li.ok>span{color:#7ef3c0}
 .pdm:active{scale:.97}
 @media(max-width:760px){.pdms{grid-template-columns:1fr 1fr;gap:10px}}
 .pdlk{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-top:16px}
-.pdlk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;min-width:0;padding:8px 2px;overflow-wrap:anywhere;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;box-shadow:var(--sh-1);cursor:pointer}
+.pdlk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;min-width:0;padding:8px 2px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;box-shadow:var(--sh-1);cursor:pointer}
 .pdlk button>span:last-of-type{font-size:12.5px;line-height:1.2;text-align:center}
 .pdlk button small{font-size:11px;font-weight:700;color:var(--mut)}
 .pdlki{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--mint-d)}.pdlki svg{width:19px;height:19px}
@@ -533,3 +533,9 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
  #gmCard.gmdc .gmql .gmqt{flex-basis:auto}
  #gmCard.gmdc .gmqh{margin-top:12px}
 }
+/* 2026-12-14 ux-ui-lead review fixes */
+@media(max-width:420px){.pdlk{grid-template-columns:repeat(3,1fr)}}
+.pdm-str>small{overflow:visible;white-space:normal}
+.pdnxa{margin-top:auto}
+.achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:40px}
+html .sctabs button.sm{min-height:44px}
