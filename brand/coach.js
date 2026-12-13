@@ -400,7 +400,7 @@
   }
 
   /* leaving the page stops the mic and the voice */
-  setInterval(() => { if (S && cv() !== 'coach') { cleanup(); const s = document.getElementById('cchSh'); if (s) s.remove() } }, 700);
+  setInterval(() => { if (S && !document.hidden && cv() !== 'coach') { cleanup(); const s = document.getElementById('cchSh'); if (s) s.remove() } }, 700);
 
   /* ---------- styles ---------- */
   const st = document.createElement('style');
