@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "landing-orbit-mini",
+   "date": "2026-12-14",
+   "icon": "zap",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Yangi bosh sahifa: daraja halqasi va 60 soniyalik mini test",
+    "x": "Bosh sahifada Reading, Listening, Writing va Speaking darajangiz atrofida aylanadi: bosilgan boʻlim ochiladi. Ostidagi 3 ta savol bilan taxminiy darajangizni 60 soniyada bilib oling."
+   },
+   "en": {
+    "t": "New home page: level ring and a 60-second mini test",
+    "x": "On the home page Reading, Listening, Writing and Speaking orbit around your level: tap one to open it. Answer the 3 questions below to see your rough level in 60 seconds."
+   },
+   "ru": {
+    "t": "Новая главная: кольцо уровня и мини-тест за 60 секунд",
+    "x": "На главной Reading, Listening, Writing и Speaking вращаются вокруг вашего уровня: нажмите, чтобы открыть раздел. Ответьте на 3 вопроса ниже и узнайте примерный уровень за 60 секунд."
+   }
+  },
+  {
    "id": "free-signup-gate",
    "date": "2026-12-14",
    "icon": "gift",
