@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "speaking-coach",
+   "date": "2026-12-13",
+   "icon": "speech",
+   "color": "#16a06a",
+   "go": "coach",
+   "uz": {
+    "t": "Yangi: Jonli Speaking murabbiy",
+    "x": "Gapni ovoz chiqarib oʻqing: aytgan soʻzlaringiz shu zahoti yashil boʻladi, aniq aytilmaganlari qizil. Soʻzni bossangiz, sekin aytib beradi va th, w, -ed kabi tovushlar uchun oʻzbekcha maslahat beradi. Premium: haqiqiy Multilevel savoliga javob bering, talaffuz, grammatika va tuzatilgan javobingizni ovozda olasiz. Yangi «Jonli» boʻlimida, doʻst bilan duel yonida."
+   },
+   "en": {
+    "t": "New: Live Speaking coach",
+    "x": "Read a sentence aloud: words you say turn green at once, unclear ones turn red. Tap a word to hear it slowly with a tip for sounds like th, w and -ed. Premium: answer a real Multilevel question and get pronunciation, grammar and your corrected answer read aloud. In the new \"Live\" section, next to the duel."
+   },
+   "ru": {
+    "t": "Новое: живой тренер Speaking",
+    "x": "Читайте предложение вслух: произнесённые слова сразу становятся зелёными, нечёткие — красными. Нажмите на слово, чтобы услышать его медленно, с советом по звукам th, w, -ed. Premium: ответьте на настоящий вопрос Multilevel и получите произношение, грамматику и исправленный ответ голосом."
+   }
+  },
+  {
    "id": "duel-friends",
    "date": "2026-12-13",
    "icon": "swords",

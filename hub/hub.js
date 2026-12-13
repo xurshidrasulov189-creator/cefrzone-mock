@@ -128,10 +128,13 @@
         ['writing', 'pen-line', '#e0702e', 'Writing', T(`${CN('writing')} tests · tasks and feedback`, `${CN('writing')} ta test · topshiriq va feedback`)],
         ['learn', 'mic', '#9b4fc4', 'Speaking', T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
       ],
+      live: [
+        has('coach') && ['coach', 'speech', '#16a06a', T('Live Speaking coach', 'Jonli Speaking murabbiy'), T('Every word checked as you speak', 'Har bir soʻz darhol tekshiriladi')],
+        has('duel') && ['duel', 'swords', '#e0702e', T('Duel with a friend', 'Doʻst bilan duel'), T('Same Reading / Listening part at the same time', 'Bir xil Reading / Listening part, bir vaqtda')],
+      ].filter(Boolean),
       mlx: [], /* Speaking mock now sits at the top of the Speaking page (2026-12-12 merge) */
       ex: [
         has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)],
-        has('duel') && ['duel', 'swords', '#e0702e', T('Duel with a friend', 'Doʻst bilan duel'), T('Same Reading / Listening part at the same time', 'Bir xil Reading / Listening part, bir vaqtda')],
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
       ].filter(Boolean),
       me: [
@@ -143,6 +146,7 @@
       ].filter(Boolean),
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],
+        live: ['zap', T('Live', 'Jonli'), T('Speak with a coach, compete with a friend in real time', 'Murabbiy bilan gapiring, doʻst bilan jonli bellashing')],
         ex: ['puzzle', T('Practice', 'Mashq'), T('Grammar, articles, your level and review', 'Grammatika, maqolalar, darajangiz va takrorlash')],
         me: ['user', T('My plan and progress', 'Reja va natijalar'), T('Your study plan and Premium', 'Shaxsiy reja va Premium')],
       },
@@ -153,7 +157,7 @@
     const C = prepCats(), prem = !!(window.pmIsPrem && window.pmIsPrem());
     const card = ([g, ic, c, name, sub, pm]) => `<button class="hubc" data-go="${g}" style="--c:${c}"><span class="hi">${LIc(ic)}</span><b>${esc(name)}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><span class="hs">${esc(sub)}</span><span class="ha" aria-hidden="true">→</span></button>`;
     const grp = (k, items, n) => { const [ic, h, p] = C.head[k]; return `<section class="hub hgrp" id="cat-${k}"><div class="hh"><div><h2><span class="hgi">${LIc(ic)}</span>${esc(h)}</h2><p>${esc(p)}</p></div></div><div class="hubg hg${n}">${items.map(card).join('')}</div></section>` };
-    let h = grp('ml', C.ml, 4) + grp('ex', C.ex.concat(window.prepTools ? prepTools() : []), 4);
+    let h = grp('ml', C.ml, 4) + (C.live.length ? grp('live', C.live, 4) : '') + grp('ex', C.ex.concat(window.prepTools ? prepTools() : []), 4);
     if (o.all) h += grp('me', C.me, 3);
     return h;
   }
@@ -225,7 +229,7 @@
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
     learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
     grammar: 'learn', gram: 'learn', articles: 'learn', article: 'learn', podcasts: 'learn', pod: 'learn',
-    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', tutor: 'tools',
+    coach: 'learn', demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', tutor: 'tools',
     today: 'tools', map: 'tools', mistakes: 'tools', level: 'tests', welcome: 'mock',
   };
   if (window.SITE === 'prep') Object.assign(NG, { learn: 'tests', topic: 'tests', vocab: 'tests' });
@@ -234,7 +238,7 @@
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
-    grammar: 'ex', gram: 'ex', duel: 'ex', articles: 'ex', article: 'ex',
+    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', coach: 'live', duel: 'live',
     demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
     hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', premium: 'premium', account: 'me',
   };
@@ -245,6 +249,7 @@
     const all = (id, l) => `<button class="ddall" data-go="tests" data-id="${id}">${l} →</button>`;
     return { g, html: `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>`
       + dd('ml', 'Multilevel', C.ml.map(li).join(''))
+      + (C.live.length ? dd('live', T('Live', 'Jonli'), C.live.map(li).join('')) : '')
       + (window.prepSimple && prepSimple() ? '' : dd('ex', T('Practice', 'Mashq'), C.ex.concat(window.prepTools ? prepTools() : []).map(li).join('')))
       + `<button data-go="plan" class="nt nx${g === 'plan' ? ' on' : ''}">${T('My plan', 'Mening rejam')}</button>`
       + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>` };
