@@ -93,8 +93,9 @@
       ['star', 'Premium', T2('All tests, full mocks, unlimited Writing checks and the monthly plan.', 'Barcha testlar, toʻliq mocklar, cheksiz Writing tekshiruvi va oylik reja.')],
       ['user', T2('Me', 'Men'), T2('Log in, your profile, plan, theme, sound and this help page.', 'Kirish, profilingiz, reja, rejim, ovoz va shu yordam sahifasi.')]];
     const faq = [
-      [T2('Where do I start?', 'Nimadan boshlayman?'), T2('With the free level test. It shows which parts lose you points; then "Today\'s 20 minutes" leads you every day.', 'Bepul daraja testidan. U qaysi partlarda ball yoʻqotayotganingizni koʻrsatadi, keyin «Bugungi 20 daqiqa» sizni har kuni olib boradi.')],
-      [T2('Do I need to sign up?', 'Roʻyxatdan oʻtish shartmi?'), T2('No, you can try first. Sign up with your phone number (or Telegram) to keep your results on every device.', 'Yoʻq, avval sinab koʻrishingiz mumkin. Natijalaringiz har qanday qurilmada saqlanishi uchun telefon raqam (yoki Telegram) bilan roʻyxatdan oʻting.')],
+      [T2('Where do I start?', 'Nimadan boshlayman?'), T2('Sign up free, then take the free level test. It shows which parts lose you points; then "Today\'s 20 minutes" leads you every day.', 'Bepul roʻyxatdan oʻting va bepul daraja testini ishlang. U qaysi partlarda ball yoʻqotayotganingizni koʻrsatadi, keyin «Bugungi 20 daqiqa» sizni har kuni olib boradi.')],
+      [T2('Do I need to sign up?', 'Roʻyxatdan oʻtish shartmi?'), T2('Yes, and it is free: 1 minute with your phone number or one tap with Telegram. Then every result, mistake and word is saved on every device.', 'Ha, va u bepul: telefon raqam bilan 1 daqiqa yoki Telegram orqali bitta tugma. Keyin har bir natija, xato va soʻz istalgan qurilmada saqlanadi.')],
+
       [T2('How do I leave a test?', 'Testdan qanday chiqaman?'), T2('Tap ✕ at the top. Your answers are kept for at least an hour, so you can come back and continue.', 'Yuqoridagi ✕ ni bosing. Javoblaringiz kamida 1 soat saqlanadi, qaytib kelib davom ettirishingiz mumkin.')],
       [T2('What is free?', 'Nimalar bepul?'), T2('The level test, the first tests of every part, the weekly mock and a few Writing checks. Premium opens everything.', 'Daraja testi, har bir boʻlimning birinchi testlari, hafta mocki va bir nechta Writing tekshiruvi. Premium hammasini ochadi.')],
       [T2('I forgot my password', 'Parolni unutdim'), T2('On the log-in page tap "Forgot your password? Make a new one": the code comes to your Telegram.', 'Kirish sahifasida «Parolni unutdingizmi? Yangilash» ni bosing: kod Telegramingizga keladi.')]];
@@ -151,4 +152,55 @@
     setTimeout(hint, 600);
   }
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', boot) : boot();
+})();
+
+/* ---------- free sign-up before using the site (2026-12-14, Islamov: guests must sign up for free before tests and sections) ----------
+   Guests keep: landing (with its 15-second Speaking demo), sign-up/log-in, the 5 onboarding questions, Help, News, Premium prices, centre offer, certificate check.
+   Any other page → the sign-up page with a short "free, 1 minute" card; after sign-up the student lands on exactly what they tapped
+   (view + id kept in mls_gateNext for 1 hour; stDone() calls go(afterLogin) without the id, so go() puts the id back). */
+(function () {
+  if (window.SITE && window.SITE !== 'prep') return;
+  const T2 = (en, uz) => (typeof window.T === 'function' ? window.T(en, uz) : uz);
+  const I = n => (window.LI ? LI(n) : '');
+  const GATED = new Set(['reading', 'rpart', 'rtest', 'rres', 'listening', 'lpart', 'ltest', 'lres', 'writing', 'wtask', 'wtest', 'wres', 'whist', 'wtpl', 'wdrill', 'wbuild',
+    'learn', 'topic', 'vocab', 'pmock', 'coach', 'leaders', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
+    'shadow', 'duel', 'weekly', 'articles', 'article', 'grammar', 'gram', 'hw', 'hwb', 'hwl', 'hwp', 'hws', 'hwsc', 'hwsh', 'hwv', 'hwart', 'certs', 'yutuqlar']);
+  const NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', learn: 'Speaking', coach: 'Speaking coach', pmock: 'Speaking mock', duel: T2('Duel', 'Duel'),
+    weekly: T2('Mock of the week', 'Hafta mocki'), level: T2('Level test', 'Daraja testi'), articles: T2('Articles', 'Maqolalar'), grammar: T2('Grammar', 'Grammatika'),
+    words: T2('My words', 'Lugʻatim'), today: T2('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), plan: T2('My plan', 'Mening rejam'), demo: 'Speaking demo', hw: T2('Homework', 'Uyga vazifa') };
+  const fam = v => /^r(part|test|res)$/.test(v) ? 'reading' : /^l(part|test|res)$/.test(v) ? 'listening' : /^w(task|test|res|hist|tpl|drill|build)$/.test(v) ? 'writing' : /^(topic|vocab)$/.test(v) ? 'learn' : /^(gram)$/.test(v) ? 'grammar' : /^(article)$/.test(v) ? 'articles' : /^hw/.test(v) ? 'hw' : /^(map|score|calc|predict)$/.test(v) ? 'darajam' : v;
+  const st = { get(k) { try { return JSON.parse(localStorage.getItem('mls_' + k)) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('mls_' + k, JSON.stringify(v)) } catch (e) { } }, del(k) { try { localStorage.removeItem('mls_' + k) } catch (e) { } } };
+  window.prepGate = function (view, id) {
+    const me = window.ME && ME();
+    if (me || (window.isT && isT())) {
+      const g = st.get('gateNext'); // back to exactly what they tapped, once
+      if (g && g.v === view && id === undefined && Date.now() - g.at < 36e5) { st.del('gateNext'); return { id: g.id } }
+      return false;
+    }
+    if (!GATED.has(view)) { if (view !== 'account') try { sessionStorage.removeItem('mls_gate_for') } catch (e) { } return false }
+    st.set('gateNext', { v: view, id: id === undefined ? undefined : id, at: Date.now() }); st.set('afterLogin', view);
+    try { sessionStorage.setItem('mls_gate_for', fam(view)) } catch (e) { }
+    if (window.prepEv) try { prepEv('gate_' + fam(view)) } catch (e) { }
+    go('account');
+    return true;
+  };
+  /* the card on top of the sign-up page */
+  function card() {
+    let f = null; try { f = sessionStorage.getItem('mls_gate_for') } catch (e) { }
+    const app = document.getElementById('app');
+    if (!f || (window.ME && ME()) || (window.__curView && __curView() !== 'account') || !app || document.getElementById('gtCard')) return;
+    const n = NAME[f] || T2('this section', 'bu boʻlim');
+    const c = document.createElement('div'); c.id = 'gtCard'; c.className = 'gtc';
+    c.innerHTML = `<span class="gti">${I('gift')}</span><div><b>${T2(`Sign up free to open ${n}`, `${n} uchun bepul roʻyxatdan oʻting`)}</b>
+      <p>${T2('Takes 1 minute, no card needed. Your results, mistakes and words are saved, and you go straight back to what you tapped.', '1 daqiqa, karta kerak emas. Natijalaringiz, xatolaringiz va soʻzlaringiz saqlanadi, keyin bosgan joyingizga darhol qaytasiz.')}</p>
+      <small>${I('check')}${T2('All tests start free', 'Barcha boʻlimlar bepul boshlanadi')} · ${I('check')}${T2('Uzbek explanations', 'Oʻzbekcha izohlar')} · ${I('check')}${T2('Telegram reminders', 'Telegram eslatmalar')}</small></div>`;
+    app.prepend(c);
+  }
+  const watch = () => { const a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); new MutationObserver(() => card()).observe(a, { childList: true }); card() };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch();
+  const css = document.createElement('style');
+  css.textContent = `.gtc{display:flex;gap:12px;align-items:flex-start;max-width:560px;margin:0 auto 14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,#3ddc97 10%,var(--card));border:1.5px solid color-mix(in srgb,#3ddc97 55%,transparent);color:var(--ink)}
+.gtc .gti{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#3ddc97;color:#04140d}.gtc .gti svg{width:22px;height:22px}
+.gtc b{font-size:16.5px;line-height:1.35}.gtc p{margin:4px 0 6px;font-size:14.5px;line-height:1.5;color:var(--mut)}.gtc small{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:13px;font-weight:600}.gtc small svg{width:14px;height:14px;color:#16a06a}`;
+  document.head.appendChild(css);
 })();

@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "free-signup-gate",
+   "date": "2026-12-14",
+   "icon": "gift",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Barcha boʻlimlar bepul akkaunt bilan",
+    "x": "Testlar va boʻlimlar endi bepul akkaunt bilan ochiladi: natijalaringiz, xatolaringiz va soʻzlaringiz har qanday qurilmada saqlanadi. Roʻyxatdan oʻtish 1 daqiqa yoki Telegram orqali bitta tugma."
+   },
+   "en": {
+    "t": "Every section now with a free account",
+    "x": "Tests and sections now open with a free account, so your results, mistakes and words are saved on every device. Signing up takes 1 minute, or one tap with Telegram."
+   },
+   "ru": {
+    "t": "Все разделы — с бесплатным аккаунтом",
+    "x": "Тесты и разделы теперь открываются с бесплатным аккаунтом: результаты, ошибки и слова сохраняются на любом устройстве. Регистрация — 1 минута или одно нажатие через Telegram."
+   }
+  },
+  {
    "id": "prepi-pet-live",
    "date": "2026-12-14",
    "icon": "heart",
