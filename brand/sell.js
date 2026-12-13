@@ -52,7 +52,7 @@
       const pd = perDay();
       const hd = w.querySelector('.pmhd');
       const n = examLeft();
-      if (hd && n != null) hd.insertAdjacentHTML('beforeend', `<p class="sexam">${I('hourglass')}<span>${n === 0 ? T('Your exam is today. Good luck!', 'Imtihoningiz bugun. Omad!') : T(`<b>${n} days</b> to your exam. The personal plan spreads them day by day.`, `Imtihoningizgacha <b>${n} kun</b> qoldi. Shaxsiy reja shu kunlarni kunma-kun taqsimlaydi.`)}</span></p>`);
+      if (hd && n != null && !w.classList.contains('pmc')) hd.insertAdjacentHTML('beforeend', `<p class="sexam">${I('hourglass')}<span>${n === 0 ? T('Your exam is today. Good luck!', 'Imtihoningiz bugun. Omad!') : T(`<b>${n} days</b> to your exam. The personal plan spreads them day by day.`, `Imtihoningizgacha <b>${n} kun</b> qoldi. Shaxsiy reja shu kunlarni kunma-kun taqsimlaydi.`)}</span></p>`);
       const pl = $q('#pmPl');
       if (pl && pd) {
         pl.insertAdjacentHTML('afterend', `<p class="spd" id="sPd"></p>`);
@@ -61,7 +61,7 @@
       }
     }
     const det = w.querySelector('.pmdet');
-    const html = (isP ? '' : steps()) + faq();
+    const html = (isP || w.classList.contains('pmc') ? '' : steps()) + faq(); /* compact page (2026-12-14): no steps card */
     if (det) det.insertAdjacentHTML('beforebegin', html); else w.insertAdjacentHTML('beforeend', html);
     w.querySelectorAll('.sfaq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) ev('faq' + d.dataset.i) }));
   }
