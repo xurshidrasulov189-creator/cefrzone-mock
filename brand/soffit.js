@@ -101,6 +101,8 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Positio
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hex = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255] };
   let cur = null; /* {hero, canvas, stop} */
+  /* 2026-12-14 lag fix: on phones the gradient is drawn at half resolution (it is a soft blur, nobody sees the difference) and ~30 fps */
+  const PHONE = matchMedia('(pointer: coarse)').matches || innerWidth < 700;
 
   function mount(hero) {
     const canvas = document.createElement('canvas'); canvas.className = 'sfgl'; canvas.setAttribute('aria-hidden', 'true');
@@ -116,7 +118,7 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Positio
     Object.keys(CONFIG).forEach(k => { if (typeof CONFIG[k] === 'number' && !['cursor', 'maxDpr'].includes(k)) u1('u' + k[0].toUpperCase() + k.slice(1), CONFIG[k]) });
     hero.prepend(canvas); hero.classList.add('sfon');
     let W = 0, H = 0;
-    const resize = () => { const dpr = Math.min(devicePixelRatio || 1, CONFIG.maxDpr); const r = hero.getBoundingClientRect(); const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr)); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; gl.viewport(0, 0, w, h); u2('iResolution', w, h); u1('uScale', CONFIG.scale * Math.max(1, h / w * 1)) } };
+    const resize = () => { const dpr = Math.min(devicePixelRatio || 1, CONFIG.maxDpr) * (PHONE ? .5 : 1); const r = hero.getBoundingClientRect(); const w = Math.max(1, Math.round(r.width * dpr)), h = Math.max(1, Math.round(r.height * dpr)); if (w !== W || h !== H) { W = canvas.width = w; H = canvas.height = h; gl.viewport(0, 0, w, h); u2('iResolution', w, h); u1('uScale', CONFIG.scale * Math.max(1, h / w * 1)) } };
     const ro = new ResizeObserver(() => requestAnimationFrame(resize)); ro.observe(hero); resize();
     const m = { x: 0, y: 0, ax: 0, ay: 0, tx: 0, ty: 0 };
     const aim = e => { const r = hero.getBoundingClientRect(); if (!r.height) return; m.tx = ((e.clientX - r.left) / r.width - .5) * (r.width / r.height); m.ty = .5 - (e.clientY - r.top) / r.height };
@@ -127,6 +129,7 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Positio
     const still = calm();
     function frame(now) {
       if (dead) return; raf = requestAnimationFrame(frame);
+      if (PHONE && now - prev < 30) return; // phones: ~30 fps is enough for a slow gradient and halves the GPU work
       const raw = now - prev; prev = now; if (!vis || document.hidden) return;
       const ms = raw > 50 ? 50 : raw < 4.167 ? 4.167 : raw, s = ms > 36.7 ? 2.2 : ms * .06; clock += ms * .001;
       m.ax += (m.tx - m.ax) * .105 * s; m.ay += (m.ty - m.ay) * .105 * s; m.x += (m.ax - m.x) * .043 * s; m.y += (m.ay - m.y) * .043 * s;

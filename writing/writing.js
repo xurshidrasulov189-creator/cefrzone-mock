@@ -102,7 +102,7 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 .wtpl{white-space:pre-wrap;background:#fbf8e1;border:1px solid #efe7a8;border-radius:14px;padding:14px 16px;font:15px/1.65 Onest,system-ui,sans-serif;color:#2e0836}
 .wtpl .s{background:var(--acc);border-radius:6px;padding:0 4px;font-weight:700}
 .wtbl{width:100%;border-collapse:collapse;margin:8px 0}.wtbl td,.wtbl th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top;font-size:15px}.wtbl th{font-size:13px;color:var(--mut)}
-.wgold{border:2px solid var(--acc);background:#fdffe0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.wgold{border:2px solid var(--acc);background:#fdffe0;border-radius:14px;padding:12px 14px;margin:12px 0}html[data-pt=dark] .wgold{background:rgba(61,220,151,.08);color:var(--ink)}
 .wq{margin:0 0 14px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
 .wq .qt{font-weight:600;margin-bottom:8px;line-height:1.5}.wq .ops{display:flex;flex-wrap:wrap;gap:8px}.wq .ops button{min-height:38px;border-radius:12px}
 .wq .ops button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.wq .ops button.bad{background:var(--red);color:#fff;border-color:var(--red)}

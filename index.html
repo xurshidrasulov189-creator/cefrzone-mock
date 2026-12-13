@@ -4,7 +4,7 @@
 <meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
 <script src="brand/counts.js?v=2"></script>
-<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=15"><script src="brand/icons.js?v=4"><\/script><script src="brand/prep.js?v=24"><\/script>')</script>
+<script>window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=16"><script src="brand/icons.js?v=4"><\/script><script src="brand/prep.js?v=24"><\/script>')</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#0f2a4a">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -369,22 +369,22 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="words/uzen.js?v=1"></script>
 <script src="reading/reading.js?v=24"></script>
 <script src="premium/premium.js?v=19"></script>
-<script src="writing/writing.js?v=12"></script>
+<script src="writing/writing.js?v=13"></script>
 <script src="listening/listening.js?v=14"></script>
 <script src="articles/articles.js?v=8"></script>
 <script src="grammar/grammar.js?v=3"></script>
 <script src="hub/hub.js?v=19"></script>
-<script src="brand/extra.js?v=9"></script>
+<script src="brand/extra.js?v=10"></script>
 <script src="brand/ux.js?v=7"></script>
 <script src="brand/admin.js?v=7"></script>
-<script src="brand/news.js?v=9"></script>
+<script src="brand/news.js?v=10"></script>
 <script src="brand/qr.js?v=1"></script>
 <script src="brand/grow.js?v=5"></script>
 <script src="brand/funnel.js?v=1"></script>
-<script src="brand/sell.js?v=3"></script><script src="brand/week.js?v=1"></script><script src="brand/duel.js?v=2"></script><script src="brand/motion.js?v=2"></script><script src="brand/soffit.js?v=2"></script><script src="brand/testui.js?v=1"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
+<script src="brand/sell.js?v=3"></script><script src="brand/week.js?v=2"></script><script src="brand/duel.js?v=2"></script><script src="brand/motion.js?v=2"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=2"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=1"></script>
 <script src="brand/coach.js?v=2"></script>
-<link rel="stylesheet" href="brand/game.css?v=1"><script src="brand/game.js?v=1"></script>
+<link rel="stylesheet" href="brand/game.css?v=1"><script src="brand/game.js?v=1"></script><script src="brand/guide.js?v=1"></script>
 <script src="hw/hwex.js?v=4"></script>
 <script src="hw/hw.js?v=11"></script>
 <script>
@@ -539,7 +539,7 @@ function heroLogo(b){
  <g class="cm" transform="translate(107 6)"><circle class="glow" cx="22" cy="26" r="24"/><path class="arc" d="M37 9A21 21 0 1 0 37 43" fill="none" stroke-width="10" stroke-linecap="butt" pathLength="100"/><rect class="czb" x="17.5" y="15" width="7.5" height="22" rx="1.5"/></g>
  <text class="w2" x="152" y="45" font-family="Onest,sans-serif" font-weight="800" font-size="40">ZONE</text></svg>
  <div class="city"><span></span>${esc((b.city||'').toUpperCase())}</div></div>`}
-function applyBrand(){const b=BR(),hx=v=>/^#[0-9a-f]{6}$/i.test(v||'');const R=document.documentElement.style;R.setProperty('--blue',hx(b.color)?b.color:DEF_BRAND.color);R.setProperty('--acc',hx(b.accent)?b.accent:DEF_BRAND.accent);
+function applyBrand(){const b=BR(),hx=v=>/^#[0-9a-f]{6}$/i.test(v||'');const R=document.documentElement.style;if(IS_PREP){R.removeProperty('--blue');R.removeProperty('--acc')}else{R.setProperty('--blue',hx(b.color)?b.color:DEF_BRAND.color);R.setProperty('--acc',hx(b.accent)?b.accent:DEF_BRAND.accent)}
  const full=IS_PREP||b.logo||b.name.trim().toUpperCase()==='CEFR ZONE';$('#brandBtn').innerHTML=full?(IS_PREP?mark(b,34,true):`${mark(b,34,true)}<small style="margin-left:6px;align-self:center" class="hdrsub">${esc(b.sub)}</small>`):`${mark(b,38)}<span><b>${esc(b.name)}</b><small>${esc(b.sub)}</small></span>`;document.title=IS_PREP?'CEFRprep — Multilevel / CEFR tayyorlov':b.name+' '+b.sub;
  let f=$('#foot');if(!f){f=document.createElement('footer');f.id='foot';document.body.appendChild(f)}f.innerHTML=`<div class="in"><div class="row" style="gap:12px">${IS_PREP||b.logo||b.name.trim().toUpperCase()==='CEFR ZONE'?mark(b,28,true):mark(b,30)+'<b>'+esc(b.name)+'</b>'}</div>${IS_PREP?`<nav class="flinks" style="display:flex;gap:6px 16px;flex-wrap:wrap"><a href="qollanma/">${T('Exam guide','Qoʻllanma')}</a><a href="oferta.html">${T('Public offer','Ommaviy oferta')}</a><a href="maxfiylik.html">${T('Privacy policy','Maxfiylik siyosati')}</a></nav>`:''}<span>${esc(b.contact)}</span></div>`}
 const PC={'1.1':'var(--a2)','1.2':'var(--b1)','2':'var(--b2)','3':'var(--c1)'},PL={'1.1':'A2','1.2':'B1','2':'B2','3':'C1'};
@@ -1227,7 +1227,7 @@ async function vocabView(arg){const [id,sec0]=String(arg||'').split('|');let B;t
  app.querySelectorAll('[data-sec]').forEach(b=>b.onclick=()=>{sec=b.dataset.sec;draw()});
  var lockCard=locked?`<div class="card" style="text-align:center;margin-top:16px"><div style="font-size:40px">🔒</div><h2 style="margin:6px 0">${T(`${locked} more ${DM[3]} in Premium`,`Yana ${locked} ta ${DM[4]} Premiumda`)}</h2><p class="note" style="font-size:16px">${T(`Free: ${FP} of ${FP+locked}. Premium opens all ${FP+locked} with examples, word cards and quizzes.`,`Bepul: ${FP+locked} tadan ${FP} tasi. Premium hammasini ochadi: misollar, kartochkalar va testlar bilan.`)}</p><p class="note" style="filter:blur(4px);user-select:none;pointer-events:none">${B[id].slice(FP,FP+6).map(x=>esc(x.w)).join(' · ')}</p><button class="pri big prembtn" data-go="premium">⭐ ${T('See Premium','Premium haqida')}</button></div>`:'';draw()}
 
-async function leadersView(){app.innerHTML=skel(5);let L=[];let err='';if(!cloudOn())err=T('Online store is not connected.','Onlayn baza ulanmagan.');else try{L=await rpc('leaderboard',{})}catch(e){err=/function|schema/i.test(e.message)?T('The leaderboard is not set up yet.','Reyting hali sozlanmagan.'):e.message}
+async function leadersView(){app.innerHTML=skel(5);let L=[];let err='';if(!cloudOn())err=T('Online store is not connected.','Onlayn baza ulanmagan.');else try{L=(await rpc('leaderboard',{}))||[]}catch(e){err=/function|schema/i.test(e.message)?T('The leaderboard is not set up yet.','Reyting hali sozlanmagan.'):e.message}
  const me=ME(),M=['🥇','🥈','🥉'];let GB=null;if(me&&cloudOn())try{GB=await rpc('group_board',{p_sid:me.sid,p_pin:me.pin})}catch(e){}
  const gl=GB?(GB.list||[]).filter(x=>x.points>0||x.me):[];
  app.innerHTML=`<div style="max-width:760px;margin:0 auto"><h1>🏆 ${T('Weekly leaderboard','Haftalik reyting')}</h1>${GB?`<div class="row lbtabs" style="margin:4px 0 12px"><button class="pri" id="lbA">${T('Whole centre','Butun markaz')}</button><button id="lbG">${T('My group','Guruhim')}: ${esc(GB.group||'')}</button></div>`:''}<p class="note" style="margin-top:0;font-size:16px">${T('Points for practice this week (Monday to Sunday). Answer questions, finish flashcards, pass quizzes and take mocks to earn points.','Shu haftadagi mashqlar uchun ballar (dushanbadan yakshanbagacha). Savollarga javob bering, kartochkalarni tugating, testlardan oʻting va mock topshiring.')}</p>

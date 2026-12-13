@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "help-hints",
+   "date": "2026-12-14",
+   "icon": "circle-help",
+   "color": "#16a06a",
+   "go": "help",
+   "uz": {
+    "t": "Yangi: Yordam sahifasi va sahifa izohlari",
+    "x": "Endi har bir asosiy sahifada bir marta qisqa izoh chiqadi: bu yerda nima qilasiz va qaysi tugmadan boshlaysiz («Koʻrsat» tugmani yoritadi). «Men» menyusida «Yordam»: 3 qadamli yoʻl, nima qayerda va qisqa javoblar. Qorongʻi rejimdagi bir nechta koʻrinmaydigan yozuvlar ham tuzatildi."
+   },
+   "en": {
+    "t": "New: Help page and page hints",
+    "x": "Every main page now shows a short hint once: what the page is for and which button to tap first (\"Show me\" lights it up). \"Help\" in the Me menu: the 3-step path, where everything is and short answers. Some hard-to-read texts in dark mode were fixed too."
+   },
+   "ru": {
+    "t": "Новое: страница помощи и подсказки",
+    "x": "На каждой главной странице один раз появляется короткая подсказка: для чего страница и какую кнопку нажать первой («Показать» подсвечивает её). «Помощь» в меню «Я»: путь из 3 шагов, где что находится и короткие ответы. Исправлены плохо читаемые тексты в тёмной теме."
+   }
+  },
+  {
    "id": "xp-quests-badges",
    "date": "2026-12-14",
    "icon": "medal",

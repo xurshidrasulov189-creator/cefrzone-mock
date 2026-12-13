@@ -67,6 +67,7 @@
   let raf = 0;
   function run() {
     raf = 0; const rx = document.querySelector('.rx');
+    if (document.querySelector('.lask')) { hide(); page(); return }
     if (rx) tick(rx);
     else if (document.querySelector('.exam .stp')) { if (!ss.get('ax_hi_s')) { ss.set('ax_hi_s', 1); say(T2('Hi, I\'m Prepi! Take a breath, speak clearly and use the whole time.', 'Salom, men Prepi! Chuqur nafas oling, aniq gapiring va butun vaqtdan foydalaning.'), 'wave') } }
     else hide();
