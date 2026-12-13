@@ -271,6 +271,22 @@
   /* entry points: Reading / Listening hubs and the Mashq group */
   window.duelHub = k => `<button class="card dlhub" data-go="duel" onclick="try{localStorage.setItem('mls_duelK',JSON.stringify('${k}'))}catch(e){}"><span class="dlhi">${I('swords')}</span><span><b>${T('Duel with a friend', 'Doʻst bilan duel')}</b><small>${T(`Do the same ${kindName(k)} part at the same time. Who is faster and more correct?`, `Bir xil ${kindName(k)} partini bir vaqtda ishlang. Kim tezroq va toʻgʻriroq?`)}</small></span>${I('arrow-right')}</button>`;
 
+  /* its own section: on the dashboard right after Multilevel (desktop nav button + Multilevel sheet item live in hub.js / prep.js) */
+  async function dashSec() {
+    if (cv() !== 'home' || !ME() || $q('#cat-duel')) return;
+    const anchor = $q('#cat-ml') || $q('#wmCard') || $q('.pdg'); if (!anchor) return;
+    anchor.insertAdjacentHTML('afterend', `<section class="hub hgrp dlsec" id="cat-duel"><div class="hh"><div><h2><span class="hgi">${I('swords')}</span>${T('Duel', 'Duel')}</h2><p>${T('Practise with a friend: the same part at the same time.', 'Doʻstingiz bilan bellashing: bir xil part, bir vaqtda.')}</p></div></div>
+      <div class="card dlband"><div class="dlvs dlvs2"><div class="dlpl me"><span class="dlav">${ini(ME().name)}</span></div><span class="dlx">VS</span><div class="dlpl"><span class="dlav">?</span></div></div>
+      <div class="dlbt"><b>${T('Who is faster and more correct?', 'Kim tezroq va toʻgʻriroq?')}</b><small id="dlBandSc">${T('Reading or Listening · one part · 10–15 min', 'Reading yoki Listening · bitta part · 10–15 daq')}</small></div>
+      <button class="pri" data-go="duel">${I('swords')}${T('Start a duel', 'Duel boshlash')}</button></div></section>`);
+    try { const m = await call('duel_my', {}); const sc = $q('#dlBandSc'); if (sc && m && (m.w + m.l + m.d)) sc.textContent = T(`My duels: ${m.w} won · ${m.l} lost · ${m.d} draw`, `Duellarim: ${m.w} gʻalaba · ${m.l} magʻlubiyat · ${m.d} durrang`) } catch (e) { }
+  }
+  const pe = window.prepExtra;
+  window.prepExtra = function (where) {
+    if (pe) try { pe.apply(this, arguments) } catch (e) { console.warn(e) }
+    if (where === 'dashboard') setTimeout(() => dashSec().catch(e => console.warn('duel dash', e)), 0);
+  };
+
   function boot() {
     wrap('rdRender', chip); wrap('lsRender', chip);
     wrap('rdNavMark', push); wrap('lsNavMark', push);
@@ -337,6 +353,12 @@ html[data-pt=dark] .dlls em.dlw{color:#3ddc97}
 .dlchip{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}.dlchip>span{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;white-space:nowrap}
 .dlchip svg{width:15px;height:15px}.dlchip .dltm b{font:800 17px ui-monospace,Menlo,monospace}.dlchip .dltm.low{background:var(--red,#e5484d)}.dlchip .dlop b{max-width:7em;overflow:hidden;text-overflow:ellipsis}
 body.dlsend #app{visibility:hidden}
+#hdrNav .ndl{display:inline-flex;align-items:center;gap:6px}#hdrNav .ndl svg{width:17px;height:17px;color:#e0702e}
+.dlband{display:flex;align-items:center;gap:16px;padding:16px 18px;background:radial-gradient(120% 160% at 100% 0,rgba(255,181,71,.16),transparent 60%),radial-gradient(100% 140% at 0 100%,rgba(61,220,151,.14),transparent 60%),var(--card)}
+.dlvs2{margin:0;gap:6px;flex:none;display:flex}.dlvs2 .dlav{width:44px;height:44px;font-size:18px}.dlvs2 .dlx{font-size:14px}
+.dlbt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.dlbt b{font-size:16.5px}.dlbt small{color:var(--mut);font-size:13.5px}
+.dlband .pri{flex:none;display:inline-flex;align-items:center;gap:6px}
+@media (max-width:560px){.dlband{flex-wrap:wrap}.dlband .pri{width:100%;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.dlpulse i,.dlpl.wait .dlav,.dlnum.pop{animation:none}}`;
   document.head.appendChild(st);
 })();
