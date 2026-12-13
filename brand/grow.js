@@ -459,59 +459,13 @@
     f.__gw = 1; RV.premium = f;
   }
 
-  /* =====================================================================
-     9. admin Statistika: sections, new features, centre requests, broadcast
-     ===================================================================== */
-  const VN = () => ({ home: T('Home / dashboard', 'Bosh sahifa'), reading: 'Reading', rtest: 'Reading · test', listening: 'Listening', ltest: 'Listening · test', writing: 'Writing', wtest: 'Writing · test', wtpl: T('Writing templates', 'Writing shablonlar'), wdrill: T('Writing drills', 'Writing mashqlar'), whist: T('Writing history', 'Writing tarixi'), learn: T('Speaking practice', 'Speaking mashq'), topic: T('Speaking topic', 'Speaking mavzu'), pmock: T('Speaking self mock', 'Speaking mock'), articles: T('Articles', 'Maqolalar'), article: T('Article', 'Maqola'), grammar: T('Grammar', 'Grammatika'), words: T('My words', 'Lugʻatim'), cards: T('Word cards', 'Soʻz kartalari'), vocab: T('Vocabulary', 'Soʻz boyligi'), score: T('My level', 'Darajam'), level: T('Level test', 'Daraja testi'), mistakes: T('Mistake book', 'Xato daftari'), today: T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), plan: T('My plan', 'Mening rejam'), goal: T('Monthly plan', 'Oylik reja'), month: T('Monthly plan', 'Oylik reja'), leaders: T('Leaderboard', 'Reyting'), premium: 'Premium', rprem: T('Premium payment', 'Premium toʻlov'), account: T('Log in / account', 'Kirish / akkaunt'), demo: T('Speaking demo', 'Speaking demo'), shadow: 'Shadowing', news: T('News', 'Yangiliklar'), welcome: T('Onboarding', 'Tanishuv'), centers: T('Learning centres page', 'Markazlar sahifasi'), cert: T('Certificate', 'Sertifikat'), certs: T('My certificates', 'Sertifikatlarim') });
-  function adminHTML(A) {
-    const fmt = n => String(Math.round(+n || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '), N = VN();
-    const secs = (A.sections || []).filter(x => !['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach'].includes(x.v));
-    const max = Math.max(1, ...secs.map(x => x.n));
-    const rows = secs.map(x => `<tr><td>${esc(N[x.v] || x.v)}</td><td><div style="display:flex;gap:8px;align-items:center;justify-content:flex-end"><span style="display:inline-block;height:8px;border-radius:4px;background:var(--s1,#2f6fd6);width:${Math.max(2, x.n / max * 120)}px"></span>${fmt(x.n)}</div></td><td>${fmt(x.dev)}</td><td>${fmt(x.st)}</td></tr>`).join('');
-    const S2 = A.streaks || {};
-    const k = (l, v, s) => `<div class="k"><div class="l">${l}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
-    const leads = (A.leads || []).map(l => `<tr><td>${esc(String(l.created_at).slice(0, 10))}</td><td><b>${esc(l.center)}</b>${l.note ? `<br><small class="note2">${esc(l.note)}</small>` : ''}</td><td>${esc(l.person || '')}</td><td><a href="tel:+${esc(l.phone)}">+${esc(l.phone)}</a></td><td>${l.students || '—'}</td></tr>`).join('');
-    const bc = (A.bcasts || []).map(b => `<li>${esc(String(b.at).slice(0, 16).replace('T', ' '))} · ${b.sent == null ? T('sending…', 'yuborilmoqda…') : T(`sent to ${b.sent}`, `${b.sent} kishiga yuborildi`)} · ${esc(b.text)}</li>`).join('');
-    return `<h2>📈 ${T('How often each section is opened', 'Boʻlimlar qancha ochilmoqda')}</h2>
-     <div class="card"><p class="note2" style="margin-top:0">${T('Opens = page opens (the same page within 10 minutes counts once). Devices and logged-in students are unique.', 'Ochilish = sahifa ochilishi (10 daqiqa ichida bir xil sahifa bir marta sanaladi). Qurilma va oʻquvchilar takrorlanmaydi.')}</p>
-      ${rows ? `<div class="cow"><table class="gsec"><tr><th>${T('Section', 'Boʻlim')}</th><th>${T('Opens', 'Ochilish')}</th><th>${T('Devices', 'Qurilma')}</th><th>${T('Students', 'Oʻquvchi')}</th></tr>${rows}</table></div>` : `<p class="note2">${T('No data yet.', 'Hali maʼlumot yoʻq.')}</p>`}</div>
-     <h2>🚀 ${T('New growth features', 'Yangi oʻsish imkoniyatlari')}</h2>
-     <div class="kp">${k(T('Telegram login accounts', 'Telegram orqali kirganlar'), fmt(A.tg_login), T(`${fmt(A.tg_new)} new in this period`, `shu davrda ${fmt(A.tg_new)} ta yangi`))}${k(T('Streak 3+ days', 'Seriya 3+ kun'), fmt(S2.s3), `7+: ${fmt(S2.s7)} · 30+: ${fmt(S2.s30)} · ${T('best', 'eng uzun')} ${fmt(S2.best)}`)}${k(T('Freezes used', 'Ishlatilgan muzlatish'), fmt(A.freezes))}${k(T('Push subscriptions', 'Push obunalar'), fmt(A.push), T(`${fmt(A.push_st)} students`, `${fmt(A.push_st)} oʻquvchi`))}${k(T('Certificates', 'Sertifikatlar'), fmt(A.certs))}${k(T('Exam date set', 'Imtihon sanasi kiritgan'), fmt(A.exam_set))}</div>
-     <h2>🏫 ${T('Learning-centre requests', 'Oʻquv markazlari soʻrovlari')} (${(A.leads || []).length})</h2>
-     <div class="card">${leads ? `<div class="cow"><table><tr><th>${T('Date', 'Sana')}</th><th>${T('Centre', 'Markaz')}</th><th>${T('Name', 'Ism')}</th><th>${T('Phone', 'Telefon')}</th><th>${T('Students', 'Oʻquvchi')}</th></tr>${leads}</table></div>` : `<p class="note2" style="margin:0">${T('No requests yet. Page:', 'Hali soʻrov yoʻq. Sahifa:')} <a href="#" data-go="centers">${T('Learning centres', 'Oʻquv markazlari')}</a></p>`}</div>
-     <h2>📢 ${T('Message to all students', 'Barcha oʻquvchilarga xabar')}</h2>
-     <div class="card"><p class="note2" style="margin-top:0">${T('For example when registration for the exam opens. Goes to every student with the Telegram bot and every device with reminders on.', 'Masalan, imtihonga roʻyxatdan oʻtish ochilganda. Telegram boti ulangan har bir oʻquvchiga va eslatmalar yoqilgan har bir qurilmaga boradi.')}</p>
-      <textarea id="gwBc" rows="4" style="width:100%" maxlength="3000">${esc(T('Registration for the Multilevel exam is open! Register on the UZBMB website (my.uzbmb.uz) and keep practising on CEFRprep every day.', 'Multilevel imtihoniga roʻyxatdan oʻtish ochildi! UZBMB saytida (my.uzbmb.uz) roʻyxatdan oʻting va CEFRprep’da har kuni mashq qilishda davom eting.'))}</textarea>
-      <div class="row" style="margin-top:8px;gap:8px;align-items:center"><button class="pri" id="gwBcGo">${I('megaphone')}${T('Send to everyone', 'Hammaga yuborish')}</button><span class="note2" id="gwBcE"></span></div>${bc ? `<ul class="note2" style="margin:10px 0 0;padding-left:18px">${bc}</ul>` : ''}</div>`;
-  }
-  function wrapStats() {
-    const o = RV.stats; if (typeof o !== 'function' || o.__gw) return;
-    const f = async function (arg) {
-      await o.apply(this, arguments);
-      const ad = app.querySelector('.ad'); if (!ad || cv() !== 'stats') return;
-      const box = document.createElement('div'); box.innerHTML = skel(2);
-      const top = ad.querySelector('.kp'); if (top) top.after(box); else ad.appendChild(box);
-      let A; try { A = await rpc('admin_grow', { pw: tpw(), p_days: store.get('adDays', 7) || 7 }) }
-      catch (e) { box.innerHTML = `<div class="card" style="margin-top:20px"><p class="note2" style="margin:0">📈 ${noFn(e.message) ? T('Run grow_features.sql in Supabase to see section usage, centre requests and the broadcast.', 'Boʻlimlar statistikasi, markaz soʻrovlari va umumiy xabar uchun Supabase’da grow_features.sql ni ishga tushiring.') : esc(e.message)}</p></div>`; return }
-      if (!document.body.contains(box)) return;
-      box.innerHTML = adminHTML(A);
-      const b = box.querySelector('#gwBcGo'); if (b) b.onclick = async () => {
-        const t = box.querySelector('#gwBc').value.trim(), er = box.querySelector('#gwBcE');
-        if (t.length < 10) return er.textContent = T('Write the message.', 'Xabarni yozing.');
-        if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Tap again to send to everyone', 'Hammaga yuborish uchun yana bosing'); b.classList.add('rec'); return }
-        b.disabled = true;
-        try { const r = await rpc('admin_bcast', { pw: tpw(), p_text: t }); er.textContent = '✅ ' + T(`Sending: Telegram ${r.tg}, push ${r.push}.`, `Yuborilmoqda: Telegram ${r.tg}, push ${r.push}.`) }
-        catch (x) { b.disabled = false; delete b.dataset.sure; er.textContent = x.message }
-      };
-    };
-    f.__gw = 1; RV.stats = f;
-  }
+  /* 9. admin Statistika (sections, growth numbers, centre requests, broadcast) moved into brand/admin.js (2026-12-14 redesign). */
 
   /* =====================================================================
      boot
      ===================================================================== */
   function boot() {
-    wrapLogin(); wrapSecure(); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium(); wrapStats();
+    wrapLogin(); wrapSecure(); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
     const c = new URLSearchParams(location.search).get('cert');
     if (c) setTimeout(() => go('cert', c), 0);
   }
