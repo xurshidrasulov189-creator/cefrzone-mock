@@ -285,6 +285,17 @@
     document.querySelectorAll('#tabbar [data-sheet]').forEach(b => b.setAttribute('aria-expanded', b.dataset.sheet === k));
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() });
+  /* new students see a shorter menu (Bugun · Testlar · Premium · Men) until they take the level test
+     or study on 3 different days; then "Mashq" opens with a small "new section" toast */
+  function prepSimple() { if (sget('unl_ex', 0)) return false; const me = window.ME && ME(); if (!me) return true; return !sget('lvl', null) && sget('pdays', []).length < 3 }
+  window.prepSimple = prepSimple;
+  function unlockToast() {
+    const t = document.createElement('div'); t.className = 'ptoast punl'; t.setAttribute('role', 'status');
+    t.innerHTML = `<span class="pti">${I('puzzle')}</span><span><b>${T('New section unlocked: Practice', 'Yangi boʻlim ochildi: Mashq')}</b><small>${T('Grammar, articles, words and review are in the bottom menu.', 'Grammatika, maqolalar, soʻzlar va takrorlash pastki menyuda.')}</small></span>`;
+    document.querySelectorAll('.ptoast').forEach(x => x.remove()); t.onclick = () => t.remove();
+    document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 4200); setTimeout(() => t.remove(), 4800);
+    const b = document.querySelector('#tabbar [data-sheet="ex"]'); if (b) { b.classList.add('pnew'); setTimeout(() => b.classList.remove('pnew'), 6000) }
+  }
   function tabs(view) {
     let bar = document.getElementById('tabbar');
     const on = !(window.isT && isT());
@@ -294,9 +305,14 @@
     if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar ptab'; document.body.appendChild(bar);
       bar.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) openSheet(b.dataset.sheet) }) }
     bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu'));
-    const cur = tabOf(view), me = window.ME && ME();
-    const t = [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Practice', 'Mashq'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
-    bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
+    const me = window.ME && ME(), simple = prepSimple(), cur = simple && view === 'premium' ? 'premium' : tabOf(view);
+    document.body.classList.toggle('psimple', simple);
+    const t = simple
+      ? [['home', 'house', T('Today', 'Bugun')], ['ml', 'layers', T('Tests', 'Testlar'), 1], ['premium', 'star', 'Premium'], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]]
+      : [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['ex', 'puzzle', T('Practice', 'Mashq'), 1], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]];
+    bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}${k === 'premium' ? ' tpm' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
+    if (!simple && sget('simpled', 0) && !sget('unl_ex', 0)) { sset('unl_ex', 1); setTimeout(() => unlockToast(), 600) }
+    if (simple) sset('simpled', 1);
   }
   let origTabs = null;
   try { Object.defineProperty(window, 'hubTabs', { configurable: true, get: () => tabs, set: v => { origTabs = v } }) } catch (e) { }
