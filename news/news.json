@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "premium-aurora",
+   "date": "2026-12-14",
+   "icon": "target",
+   "color": "#a35f00",
+   "go": "premium",
+   "uz": {
+    "t": "Premium sahifasi yangilandi: maqsadingizni hisoblang",
+    "x": "Darajangiz, maqsadingiz va imtihongacha vaqtni tanlang: qancha mashq kerakligi va ularning hammasi Premiumda borligi darhol koʻrinadi. Sahifa ixcham boʻldi: kalkulyator, tariflar va Premium ichidagi hamma narsa bitta joyda."
+   },
+   "en": {
+    "t": "New Premium page: work out your goal",
+    "x": "Pick your level, your goal and the time to your exam: you see right away how much practice you need and that all of it is in Premium. The page is now compact: calculator, plans and everything inside Premium in one place."
+   },
+   "ru": {
+    "t": "Новая страница Premium: посчитайте свою цель",
+    "x": "Выберите уровень, цель и время до экзамена: сразу видно, сколько практики нужно и что всё это есть в Premium. Страница стала компактной: калькулятор, тарифы и всё, что входит в Premium, в одном месте."
+   }
+  },
+  {
    "id": "premium-value",
    "date": "2026-12-14",
    "icon": "receipt",
