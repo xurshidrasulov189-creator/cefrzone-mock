@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "aurora",
+   "date": "2026-12-13",
+   "icon": "sparkles",
+   "color": "#7c5cff",
+   "go": "home",
+   "uz": {
+    "t": "Yangi Aurora dizayn",
+    "x": "Tungi shishasimon koʻrinish, bosh sahifada «Bugungi yoʻl» (3 qadam), darajangizgacha qolgan ball chizigʻi, boʻlimlar aylanuvchi kartalarda va yangiliklar hikoya (stories) koʻrinishida. Yorugʻ rejim kerak boʻlsa: pastki menyuda profil tugmasi → «Yorugʻ rejim»."
+   },
+   "en": {
+    "t": "New Aurora design",
+    "x": "A night glass look, \"Today's path\" (3 steps) on the home page, a bar showing points to your next level, sections in sliding cards and news as stories. Prefer light? Profile button in the bottom menu → Light mode."
+   },
+   "ru": {
+    "t": "Новый дизайн Aurora",
+    "x": "Ночной стеклянный стиль, «Путь на сегодня» (3 шага) на главной, полоска баллов до следующего уровня, разделы в листаемых карточках и новости в виде историй. Светлая тема: кнопка профиля в нижнем меню → «Светлая тема»."
+   }
+  },
+  {
    "id": "motion",
    "date": "2026-12-13",
    "icon": "sparkles",
