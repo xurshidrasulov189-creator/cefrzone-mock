@@ -26,12 +26,39 @@ async function rdState(force) {
   const tasks = [];
   if (!RD.cfg || force) tasks.push(cloudOn() ? rpc('pay_cfg', {}).then(c => { RD.cfg = c }).catch(() => { RD.cfg = RD.cfg || { free: 3 } }) : Promise.resolve(RD.cfg = { free: 3 }));
   const me = ME();
-  if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }) }).catch(e => { if (/wrong pin/i.test(e.message)) setMe(null); RD.me = null }));
+  if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid || RD.me._old)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }); RD.off = 0; rdMeSave(me.sid, r) }).catch(e => { if (/wrong pin/i.test(e.message)) { setMe(null); rdMeSave(null); RD.me = null; return } RD.me = rdMeLast(me.sid); RD.off = Date.now() }));
   if (!me) RD.me = null;
   if (window.weekLoad) tasks.push(weekLoad().catch(() => { }));
   await Promise.all(tasks);
+  if (me && RD.off) rdNetNote(!!RD.me);
   rdPayNotice();
 }
+/* last known Premium state (mls_rdme): when the server cannot be reached, a Premium student keeps Premium for up to 3 days
+   instead of seeing tests 4-70 locked with no reason; the stored "until" still ends it on time */
+function rdMeSave(sid, r) { try { if (sid && r) localStorage.setItem('mls_rdme', JSON.stringify({ sid, at: Date.now(), me: r })); else localStorage.removeItem('mls_rdme') } catch (e) { } }
+function rdMeLast(sid) {
+  try {
+    const c = JSON.parse(localStorage.getItem('mls_rdme') || 'null');
+    if (!c || c.sid !== sid || !c.me || Date.now() - c.at > 3 * 864e5) return null;
+    const m = Object.assign({}, c.me, { _sid: sid, _old: c.at });
+    if (m.premium && m.until && new Date(m.until).getTime() < Date.now()) m.premium = false;
+    if (m.pay && m.pay.status === 'new') m.pay = null; // no 20 s polling while offline
+    return m;
+  } catch (e) { return null }
+}
+/* small toast (prep.css .ptoast); never during a test */
+function rdToast(icon, title, sub, ms) {
+  if (document.body.classList.contains('inexam')) return;
+  document.querySelectorAll('.ptoast').forEach(x => x.remove());
+  const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
+  t.innerHTML = `<span class="pti">${window.LI ? LI(icon) : ''}</span><span><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>`;
+  t.onclick = () => t.remove(); document.body.appendChild(t);
+  setTimeout(() => t.classList.add('out'), ms || 3800); setTimeout(() => t.remove(), (ms || 3800) + 500);
+}
+const rdNetMsg = had => [T('No connection', 'Internet aloqasi yoʻq'), had ? T('Showing last known status', 'Oxirgi maʼlum holat koʻrsatilmoqda') : T('Could not check your Premium status', 'Premium holatini tekshirib boʻlmadi')];
+let rdNetK = '';
+/* once per page (the Premium page shows it inline next to the buy button instead); called after the page has drawn */
+function rdNetNote(had) { setTimeout(() => { const v = window.__curView ? __curView() : ''; if (v === 'premium' || rdNetK === v + had || document.getElementById('rdNetR')) return; rdNetK = v + had; const [a, b] = rdNetMsg(had); rdToast('wifi-off', a, b, 4200) }, 600) }
 /* tell the student when the admin confirms or rejects their payment (checks every 20 s while it is pending) */
 let rdPollT = 0;
 function rdPayNotice() {
@@ -357,14 +384,43 @@ function rdTick() {
 function rdClose() { rdStop(); document.querySelector('.rx')?.remove(); document.querySelector('.rmod')?.remove() }
 
 /* in-page yes/no (native confirm() is blocked or ignored in some Telegram clients) */
-function rdAsk(msg, yes, no) { return typeof lsAsk === 'function' ? lsAsk(msg, yes, no) : Promise.resolve(confirm(msg)) }
+function rdAsk(msg, yes, no) { return typeof lsAsk === 'function' ? lsAsk(msg, yes, no) : rdDlg({ msg, yes, no }) }
+/* in-page OK/Cancel, text input or "copy this" dialog (native confirm/prompt are blocked in Telegram).
+   rdDlg({msg, input?, ro?, yes?, no?}) → true/false, or the typed text / null when input is given */
+function rdDlg(o) {
+  return new Promise(res => {
+    document.querySelector('.rdlg')?.remove();
+    const inp = o.input != null, m = document.createElement('div'); m.className = 'rmod rdlg'; m.style.zIndex = 70;
+    m.innerHTML = `<div class="card" role="dialog" aria-modal="true" style="max-width:440px;width:100%;box-sizing:border-box"><p style="white-space:pre-line;font-size:17px;margin:0 0 12px">${esc(o.msg)}</p>${inp ? `<input class="rdlgi" value="${esc(o.input)}"${o.ro ? ' readonly' : ''} style="width:100%;box-sizing:border-box;margin:0 0 14px">` : ''}<div class="row" style="justify-content:flex-end;gap:8px">${o.no === false ? '' : `<button data-a="0">${esc(o.no || T('Cancel', 'Bekor qilish'))}</button>`}<button class="pri" data-a="1">${esc(o.yes || 'OK')}</button></div></div>`;
+    document.body.appendChild(m);
+    const i = m.querySelector('.rdlgi');
+    const kd = e => { if (e.key === 'Escape') done(false); else if (e.key === 'Enter' && i && document.activeElement === i) done(true) };
+    const done = ok => { m.remove(); document.removeEventListener('keydown', kd); res(inp ? (ok ? i.value : null) : ok) };
+    document.addEventListener('keydown', kd);
+    m.onclick = e => { const b = e.target.closest('[data-a]'); if (b) done(b.dataset.a === '1'); else if (e.target === m) done(false) };
+    if (i) { i.focus(); i.select() } else m.querySelector('[data-a="1"]').focus();
+  });
+}
+function rdText(msg, def) { return rdDlg({ msg, input: def == null ? '' : String(def) }) }
+function rdCopyDlg(text, msg) { return rdDlg({ msg: msg || T('Copy this link:', 'Bu havolani nusxalang:'), input: text, ro: true, no: false, yes: T('Done', 'Tayyor') }) }
+/* copy to the clipboard with a toast; if the clipboard is blocked (Telegram, old WebView) show the text to copy by hand */
+async function rdCopy(text, msg) {
+  try { await navigator.clipboard.writeText(text); rdToast('link', T('Link copied', 'Havola nusxalandi'), '', 2200); return true } catch (e) { }
+  await rdCopyDlg(text, msg); return false;
+}
+/* the key for an encrypted test comes from the server: offline, say so instead of a bare error */
+function rdNetCard(back, view, id) {
+  const [a] = rdNetMsg(true);
+  app.innerHTML = `<div class="card" role="status" style="max-width:560px;margin:4vh auto;text-align:center"><p style="font-size:17px;margin:4px 0 6px"><b>${window.LI ? LI('wifi-off') : ''} ${esc(a)}</b></p><p class="note" style="margin:0 0 14px">${T('Premium tests open with a key from the server. Check your internet and try again.', 'Premium testlar serverdan kalit bilan ochiladi. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri" id="rdNetR">${T('Try again', 'Qayta urinish')}</button><button data-go="${esc(back)}">${T('Back', 'Orqaga')}</button></div></div>`;
+  const r = $('#rdNetR'); if (r) r.onclick = () => go(view, id);
+}
 
 RV.rtest = async function (id) {
   rdStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
   if (!n || !['mock', 'part'].includes(mode)) return go('reading');
   app.innerHTML = skel(3); await rdState();
   if (rdLocked(n)) return go('rprem');
-  let t; try { t = await rdLoad(n) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) return go('account'); if (/premium/i.test(e.message)) return go('rprem'); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(e.message)}</p><button data-go="reading">← Reading</button></div>`; return }
+  let t; try { t = await rdLoad(n) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) return go('account'); if (/premium/i.test(e.message)) return go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(e.message)}</p><button data-go="reading">← Reading</button></div>`; return }
   const key = rdKey(n, mode, part), cur = store.get('rdcur', null), resume = cur && cur.k === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3);
   RD.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? cur.start : Date.now(), rev: false, back: mode === 'part' ? 'rpart' : 'reading', backId: mode === 'part' ? part : undefined };
   app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p class="note">${T('The test is open.', 'Test ochiq.')}</p><button class="pri" id="rdBack">${T('Back to the test', 'Testga qaytish')}</button></div>`;

@@ -560,7 +560,7 @@
       <div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>№</th><th>Unit</th><th>Workbook</th><th>Vocab test</th><th>${T('Words', 'Lugʻat')}</th><th>Speaking</th><th>${T('Article', 'Maqola')}</th><th></th></tr>
       ${S.map(x => { const d = x.d || {}; return `<tr><td><b>${x.n}</b></td><td>${esc(d.u || '')}<br><small class="note">${esc((d.t || '').slice(0, 40))}</small></td><td>${esc((d.wbl || []).join(', '))}</td><td>${d.vt ? 'Unit ' + esc(d.vt) + ` (${(V[d.vt] || []).length})` : '—'}</td><td>${(d.vocab || []).length || '—'}</td><td>${d.sp?.topic ? '✅' : '<span style="color:#e08a00">—</span>'}</td><td>${d.art ? esc(d.art) : '—'}</td><td><button class="sm" data-se="${x.n}">✏️</button></td></tr>` }).join('')}</table></div>
       <p class="note">${T('Speaking (topic + questions), your own words and the model script are added here for each lesson. Lessons already given keep showing the latest version.', 'Speaking (mavzu + savollar), oʻz soʻzlaringiz va namuna script har bir dars uchun shu yerda qoʻshiladi. Berib boʻlingan darslarda ham eng soʻnggi variant koʻrinadi.')}</p>`;
-    $('#hsL').onchange = e => { let v = e.target.value; if (v === '+') { v = (prompt(T('Level name', 'Daraja nomi'), 'Intermediate') || '').trim(); if (!v) return admSyl(h, lv) } store.set('hwlv', v); admSyl(h, v) };
+    $('#hsL').onchange = async e => { let v = e.target.value; if (v === '+') { v = ((await rdText(T('Level name', 'Daraja nomi'), 'Intermediate')) || '').trim(); if (!v) return admSyl(h, lv) } store.set('hwlv', v); admSyl(h, v) };
     const form = (n, d) => {
       const f = $('#hsF'); d = d || {};
       f.innerHTML = `<form class="card" id="hsFF" style="margin-top:12px"><h3 style="margin-top:0">${lv} · ${n}-${T('lesson', 'dars')}</h3>

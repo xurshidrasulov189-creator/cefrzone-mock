@@ -560,7 +560,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
       const d = e.target.closest('[data-done]'); if (d) { const id = d.dataset.done, s = doneSet(); s.has(id) ? s.delete(id) : s.add(id); store.set(DONE_KEY(), [...s]); if (window.prepSfx && s.has(id)) try { prepSfx('good') } catch (x) { } render(C, 'home', false); return }
     };
     ad.querySelectorAll('.k[data-tab]').forEach(k => k.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); k.click() } });
-    const gb = ad.querySelector('#adGoalB'); if (gb) gb.onclick = () => { const v = prompt(T('Monthly revenue goal (soʻm):', 'Oylik daromad maqsadi (soʻm):'), store.get('adGoal', '') || ''); if (v == null) return; const n = +String(v).replace(/\D/g, ''); store.set('adGoal', n || 0); render(C, 'home', true) };
+    const gb = ad.querySelector('#adGoalB'); if (gb) gb.onclick = async () => { const v = await rdText(T('Monthly revenue goal (soʻm):', 'Oylik daromad maqsadi (soʻm):'), store.get('adGoal', '') || ''); if (v == null) return; const n = +String(v).replace(/\D/g, ''); store.set('adGoal', n || 0); render(C, 'home', true) };
     const f = ad.querySelector('#adFind'); if (f) { const out = ad.querySelector('#adRes'); f.onsubmit = e => { e.preventDefault(); find(ad.querySelector('#adQ').value, out) }; ad.querySelector('#adCsv').onclick = e => exportCsv(e.currentTarget) }
     const b = ad.querySelector('#gwBcGo'); if (b) b.onclick = async () => {
       const t = ad.querySelector('#gwBc').value.trim(), er = ad.querySelector('#gwBcE');

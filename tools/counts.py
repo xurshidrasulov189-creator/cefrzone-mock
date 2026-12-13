@@ -29,6 +29,11 @@ C = {
     'grammar': jl('grammar/lessons.json', 'lessons') or jl('grammar/lessons.json'),
     'articles': arts(),
 }
+try:  # Speaking phrase lists in the bank (Premium page): linkers + idioms + phrases by part + phrasal verbs
+    _b = json.load(open(p('bank', 'bank_pub.json')))
+    C['phrases'] = sum(len(_b.get(k) or []) for k in ('linkers', 'idioms', 'phrases', 'phrasal'))
+except Exception:
+    pass
 try:  # ids of the first Speaking topics (free ones come first): lets the dashboard count free Speaking use without downloading the 250 KB bank
     C['topicIds'] = [t['id'] for t in json.load(open(p('bank', 'bank_pub.json')))['topics'][:10]]
 except Exception:
