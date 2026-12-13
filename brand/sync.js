@@ -86,7 +86,7 @@
 
   setTimeout(() => window.syncNow().catch(() => { }), 2500);
   let sidSeen = (me() || {}).sid || '';
-  setInterval(() => { const s = (me() || {}).sid || ''; if (s && s !== sidSeen) { sidSeen = s; window.syncNow().catch(() => { }) } else sidSeen = s }, 3000);
+  setInterval(() => { if (document.hidden) return; const s = (me() || {}).sid || ''; if (s && s !== sidSeen) { sidSeen = s; window.syncNow().catch(() => { }) } else sidSeen = s }, 3000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') push().catch(() => { });
     else if (Date.now() - lastPull > 60000) window.syncNow().catch(() => { });

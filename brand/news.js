@@ -237,7 +237,8 @@ body.inexam .nwbell{display:none!important}
   function boot() {
     load().then(badge);
     if (typeof window.go === 'function' && !window.go.__nw) { const o = window.go; window.go = function () { const r = o.apply(this, arguments); setTimeout(tick, 0); return r }; window.go.__nw = 1 }
-    tick(); setInterval(tick, 1500);
+    tick(); setInterval(() => { if (!document.hidden) tick() }, 1500);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() });
   }
   if (document.readyState === 'complete') boot(); else addEventListener('load', boot);
 })();

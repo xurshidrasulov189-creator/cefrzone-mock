@@ -167,7 +167,7 @@
     if (app) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { hook(); inject() }, 120) }).observe(app, { childList: true });
     /* keep the numbers fresh while the home page is open; the pet follows new XP */
     liveT = setInterval(() => { if (cv() === 'home' && document.visibilityState === 'visible' && ($q('#gmLive') || $q('#pdLinks'))) loadLive() }, 60000);
-    let lastXp = -1; setInterval(() => { const g = G(); if (g && g.xp !== lastXp) { if (lastXp >= 0) refreshPet(); lastXp = g.xp } }, 2000);
+    let lastXp = -1; setInterval(() => { if (document.hidden) return; const g = G(); if (g && g.xp !== lastXp) { if (lastXp >= 0) refreshPet(); lastXp = g.xp } }, 2000);
     setTimeout(inject, 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 20)); else setTimeout(start, 20);

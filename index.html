@@ -378,17 +378,17 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="hub/hub.js?v=19"></script>
 <script src="brand/extra.js?v=11"></script>
 <script src="brand/ux.js?v=9"></script>
-<script src="brand/admin.js?v=8"></script>
-<script src="brand/news.js?v=10"></script>
+<script src="brand/admin.js?v=9"></script>
+<script src="brand/news.js?v=11"></script>
 <script src="brand/qr.js?v=1"></script>
 <script src="brand/grow.js?v=7"></script>
 <script src="brand/funnel.js?v=2"></script>
 <script src="brand/sell.js?v=4"></script><script src="brand/week.js?v=2"></script><script src="brand/duel.js?v=3"></script><script src="brand/motion.js?v=4"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=2"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
-<script src="brand/sync.js?v=1"></script>
-<script src="brand/coach.js?v=2"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=2"></script><script src="brand/live.js?v=2"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=1"></script><script src="brand/guide.js?v=3"></script>
+<script src="brand/sync.js?v=2"></script>
+<script src="brand/coach.js?v=3"></script>
+<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=2"></script><script src="brand/live.js?v=3"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=1"></script><script src="brand/guide.js?v=3"></script>
 <script src="hw/hwex.js?v=4"></script>
-<script src="hw/hw.js?v=12"></script>
+<script src="hw/hw.js?v=13"></script>
 <script>
 {
 const $=s=>document.querySelector(s), app=$('#app');
@@ -809,6 +809,7 @@ function resultsView(a){
  $('#aiBtn').onclick=async()=>{const b=$('#aiBtn');if(!store.get('apikey',''))return go('settings');b.disabled=true;$('#aiStat').textContent='Marking with Claude… this usually takes under a minute.';
   try{a.scores.ai=await aiMark(a);const y=scrollY;resultsView(a);scrollTo(0,y)}catch(e){b.disabled=false;$('#aiStat').innerHTML='<b style="color:var(--red)">AI marking failed:</b> '+esc(e.message||String(e))}};
  $('#zip').onclick=async()=>{const ok=a.answers.filter(x=>x.blob);if(!ok.length)return alertBox('No recordings to download.');
+  if(!window.JSZip&&window.loadJSZip)await loadJSZip().catch(()=>{});
   if(window.JSZip){const z=new JSZip();ok.forEach(x=>z.file(fname(a,x),x.blob));const tx=a.answers.map(x=>`Part ${x.part} Q${x.n}: ${x.q}\n${x.text||'(no transcript)'}\n`).join('\n');z.file('transcripts.txt',tx);const bl=await z.generateAsync({type:'blob'});dl(bl,slug(a.t.title)+'_speaking.zip')}
   else ok.forEach((x,i)=>setTimeout(()=>dl(x.blob,fname(a,x)),i*400))};
 }
@@ -1372,7 +1373,8 @@ applyLang();applyBrand();navUpdate();if(/^#admin$/.test(location.hash)||/[?&]adm
 setTimeout(()=>syncPending().catch(()=>{}),1500);setTimeout(()=>auGC().catch(()=>{}),9000);addEventListener('online',()=>syncPending().catch(()=>{}));
 }
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" async></script>
+<script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
+window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 <script>
 //---------------------------------------------------------------------
 //

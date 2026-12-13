@@ -606,7 +606,7 @@
       try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
     $('#hwZ').onchange = async e => {
       const f = e.target.files[0]; if (!f) return; const s = $('#hwZs');
-      if (!window.JSZip) { s.textContent = T('Loading…', 'Yuklanmoqda…'); for (let i = 0; i < 40 && !window.JSZip; i++) await new Promise(r => setTimeout(r, 250)) }
+      if (!window.JSZip) { s.textContent = T('Loading…', 'Yuklanmoqda…'); if (window.loadJSZip) await window.loadJSZip().catch(() => { }) }
       if (!window.JSZip) return s.textContent = T('Zip reader did not load. Refresh the page.', 'Zip oʻquvchi yuklanmadi. Sahifani yangilang.');
       let z; try { z = await JSZip.loadAsync(f) } catch (er) { return s.textContent = '⚠️ ' + er.message }
       const files = Object.values(z.files).filter(x => !x.dir && /(?:^|\/)p(\d{3})\.webp$/i.test(x.name)).sort((a, b) => a.name.localeCompare(b.name));
