@@ -27,15 +27,9 @@
   const page = (icon, title, sub, body, wide) => `<div class="xw${wide ? ' xwide' : ''}"><div class="xhd"><span class="xhi">${I(icon)}</span><div><h1>${title}</h1>${sub ? `<p class="note">${sub}</p>` : ''}</div></div>${body}</div>`;
   const fmtD = at => { const d = new Date(at); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear() };
 
-  /* ---------- the 0–75 scale ----------
-     Listening / Reading have 35 questions. UZBMB does not publish its table (it uses a Rasch model), so this follows the
-     commonly used approximate bands: 10 correct ≈ 38 (B1), 18 ≈ 51 (B2), 28 ≈ 65 (C1), 35 = 75, straight lines between. */
-  const PTS = [[0, 0], [10, 38], [18, 51], [28, 65], [35, 75]];
-  function conv75(c, tot) {
-    if (!tot) return null; const r = Math.max(0, Math.min(35, c / tot * 35));
-    for (let i = 1; i < PTS.length; i++) { const [x0, y0] = PTS[i - 1], [x1, y1] = PTS[i]; if (r <= x1) return Math.round(y0 + (r - x0) / (x1 - x0) * (y1 - y0)) }
-    return 75;
-  }
+  /* ---------- the 0–75 scale: one curve for the whole site, window.rl75 in brand/prep.js (loaded first) ---------- */
+  const PTS = window.RL75_PTS || [[0, 0], [6, 20], [13, 38], [20, 51], [29, 65], [35, 75]];
+  function conv75(c, tot) { if (!tot) return null; return window.rl75 ? rl75(c, tot) : Math.round(Math.max(0, Math.min(1, c / tot)) * 75) }
   window.cz75 = conv75;
 
   /* ---------- Edge Function call ---------- */
@@ -192,7 +186,7 @@ html[data-pt=dark] .xtool{background:#13233a}
        ${rl ? `<span class="xseg" data-k="${k}"><button data-m="1">${T('Correct of 35', '35 tadan toʻgʻri')}</button><button data-m="0">${T('Score 0–75', 'Ball 0–75')}</button></span>` : `<span class="note">${T('Score 0–75', 'Ball 0–75')}</span>`}
        <div class="xin" style="grid-column:1/-1"><input type="number" inputmode="numeric" data-k="${k}" min="0"><input type="range" data-k="${k}" min="0"><span class="note" data-o="${k}"></span></div></div>`).join('')}</div>
       <div class="card" id="clOut"></div></div>
-     <p class="note">${T('Listening and Reading: correct answers are turned into points with the commonly used approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65); the official table is not published. The overall score is the average of the four skills.', 'Listening va Reading: toʻgʻri javoblar keng qoʻllanadigan taxminiy jadval boʻyicha ballga oʻtkaziladi (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), rasmiy jadval eʼlon qilinmagan. Umumiy ball toʻrt koʻnikmaning oʻrtachasi.')}</p>`;
+     <p class="note">${T('Listening and Reading: correct answers are turned into points with an approximate table (6 ≈ 20, 13 ≈ 38, 20 ≈ 51, 29 ≈ 65); the official table is not published, so every score here is an estimate. The overall score is the average of the four skills.', 'Listening va Reading: toʻgʻri javoblar taxminiy jadval boʻyicha ballga oʻtkaziladi (6 ≈ 20, 13 ≈ 38, 20 ≈ 51, 29 ≈ 65); rasmiy jadval eʼlon qilinmagan, shuning uchun bu yerdagi har bir ball taxminiy. Umumiy ball toʻrt koʻnikmaning oʻrtachasi.')}</p>`;
     const pts = k => { const x = S[k]; return x.raw ? conv75(x.v, 35) : x.v };
     const draw = () => {
       store.set('calc', S);
@@ -418,18 +412,24 @@ html[data-pt=dark] .xtool{background:#13233a}
   RV.score = async function () {
     const me = ME(), M = window.uxMap;
     app.innerHTML = page('gauge', T('My level', 'Darajam'), T('Level test, your estimated exam score, every exam part and the 0–75 calculator on one page.', 'Daraja testi, taxminiy imtihon balingiz, imtihonning har bir parti va 0–75 kalkulyator bitta sahifada.'), `
-      ${window.uxLevelCard ? uxLevelCard() : ''}<section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card">${(() => { const U = window.uxInfo ? uxInfo() : {}; const ok = e => e && e.known >= 2 ? e : null, r = ok(U.eR), l = ok(U.eL); if (!r && !l) return ''; const box = (n, e) => e ? `<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:14px;background:var(--soft)"><span class="note">${n}</span><b style="display:block;font-size:28px">${e.v}<small style="font-size:14px;color:var(--mut)">/75</small></b><span class="note">${e.known}/${e.all} ${T('parts tried', 'part ishlangan')}</span></div>` : ''; return `<p style="margin:0 0 10px"><b>${T('From the tests on this device', 'Shu qurilmadagi testlaringizdan')}:</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${box('Reading', r)}${box('Listening', l)}</div>` })()}<p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon balingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
+      <nav class="sctabs" aria-label="${T('Sections', 'Boʻlimlar')}">${[['scTop', 'gauge', T('My score', 'Balim')], ['scMap', 'map', T('Level map', 'Xarita')], ['scCalc', 'calculator', T('Calculator', 'Kalkulyator')]].map(([id, ic, l]) => `<button type="button" class="sm" data-sc="${id}">${I(ic)}${l}</button>`).join('')}</nav>
+      <span id="scTop"></span>${window.uxLevelCard ? uxLevelCard() : ''}<section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card">${(() => { const U = window.uxInfo ? uxInfo() : {}; const ok = e => e && e.known >= 2 ? e : null, r = ok(U.eR), l = ok(U.eL); if (!r && !l) return ''; const box = (n, e) => e ? `<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:14px;background:var(--soft)"><span class="note">${n}</span><b style="display:block;font-size:28px">${e.v}<small style="font-size:14px;color:var(--mut)">/75</small></b><span class="note">${e.known}/${e.all} ${T('parts tried', 'part ishlangan')}</span></div>` : ''; return `<p style="margin:0 0 10px"><b>${T('From the tests on this device', 'Shu qurilmadagi testlaringizdan')}:</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${box('Reading', r)}${box('Listening', l)}</div>` })()}<p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon balingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
       <section id="scMap" style="margin-top:26px">${M ? M.html() : ''}</section>
       <details class="card scCalc" id="scCalc" style="margin-top:26px"><summary style="cursor:pointer;font-weight:800;font-size:18px">${I('calculator')} ${T('Score calculator', 'Ball kalkulyatori')} <span class="note" style="font-weight:400;font-size:14px">· ${T('type your scores and see the level', 'ballaringizni yozing va darajani biling')}</span></summary><div id="scCalcB" style="margin-top:14px"></div></details>`, 1);
     if (M) M.bind(q$('#scMap'));
     const cd = q$('#scCalc'); if (cd) { if (store.get('calc', null) && !me) cd.open = true; calcInto(q$('#scCalcB')) }
-    if (location.hash === '#calc') { cd.open = true; setTimeout(() => cd.scrollIntoView({ block: 'start' }), 60) }
+    const jump = id => { const el = q$('#' + id); if (!el) return; if (id === 'scCalc' && cd) cd.open = true; el.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) };
+    app.querySelectorAll('[data-sc]').forEach(b => b.onclick = () => jump(b.dataset.sc));
+    /* old deep links (#calc, #map, #predict) open this page at the right section */
+    const old = { '#calc': 'scCalc', '#map': 'scMap', '#predict': 'scPred' }[location.hash]; if (old) setTimeout(() => jump(old), 60);
     if (!me) return;
     let rep; try { rep = await rpc('student_report', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
     const b = q$('#scPredB'); if (__curView() !== 'score' || !b) return;
     b.innerHTML = predHTML(predict(rep || {})) + `<p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`;
   };
-  ['map', 'predict', 'calc'].forEach(k => { RV[k] = () => go('score') });
+  /* "Darajam" has ONE owner: RV.score (this file). Old routes are aliases; #darajam is not in index.html's start-up list, so it is handled here. */
+  ['map', 'predict', 'calc', 'darajam'].forEach(k => { RV[k] = () => go('score') });
+  addEventListener('load', () => setTimeout(() => { try { if (/^#(darajam|mylevel)$/.test(location.hash) && __curView() === 'home') go('score') } catch (e) { } }, 0));
 
   /* =====================================================================
      5. Questions about feedback (Premium)

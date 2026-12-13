@@ -16,7 +16,7 @@ const rdLocked = n => n > rdFree() && !RD.me?.premium && n !== window.WEEK?.r; /
 const rdQs = p => { const [a, b] = RD_P[p].q, r = []; for (let i = a; i <= b; i++) r.push(i); return r };
 const rdPartOf = q => +Object.keys(RD_P).find(p => q >= RD_P[p].q[0] && q <= RD_P[p].q[1]);
 /* 35 questions → 0–75: approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), shared with brand/extra.js on CEFRprep */
-const rd75 = c => window.cz75 ? cz75(c, 35) : Math.round(c / 35 * 75);
+const rd75 = c => window.rl75 ? rl75(c, 35) : Math.round(c / 35 * 75); /* one curve site-wide: brand/prep.js */
 const rdFmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const rdSom = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
 function rdStop() { clearInterval(RD.timer); RD.timer = 0; document.body.classList.remove('rdx-on') }

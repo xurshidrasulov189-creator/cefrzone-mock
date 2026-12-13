@@ -40,7 +40,17 @@ const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun'
 function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; return P.find(p => pmD(p) === d) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
   return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmdisc">−${d}%</span>` : ''}${p === best && d ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
-function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); root.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(pmSel()) }) }
+/* payment funnel events in the visits table (same rpc 'track' as brand/funnel.js and sell.js); never throws, no UI */
+function pmEv(name) {
+  try {
+    if (typeof cloudOn !== 'function' || !cloudOn()) return;
+    const d = localStorage.getItem('mls_dev'); if (!d) return;
+    const me = typeof ME === 'function' ? ME() : null;
+    rpc('track', { p_dev: d, p_view: String(name).slice(0, 30), p_src: localStorage.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: me && me.sid || null }).catch(() => { });
+  } catch (e) { }
+}
+const pmEvLen = d => d % 30 ? d + 'd' : d / 30 + 'm';
+function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); root.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(pmSel()) }) }
 
 (function () {
   const s = document.createElement('style');
@@ -253,6 +263,7 @@ RV.premium = async function () {
   if (curViewIs() !== 'premium') return;
   const rows = pmRows(), vrows = await pmValRows(), vtot = vrows.reduce((a, r) => a + r[0], 0);
   if (curViewIs() !== 'premium') return;
+  pmEv('pm_view');
   const cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
   const cta = prem
     ? `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
@@ -346,7 +357,7 @@ window.pmSheet = pmSheet;
 function pmBuyGo() { store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
 function pmPayBind(F, onDone) {
   const me = ME(); let img = null;
-  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
+  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); pmEv('pm_receipt') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
   F.onsubmit = async e => {
     e.preventDefault(); const er = $('#payE'), b = e.submitter || F.querySelector('button[type=submit]');
     if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');
@@ -359,7 +370,7 @@ function pmPayBind(F, onDone) {
         if (p.m && pmD(p) % 30 === 0) { try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: pmD(p) / 30 }) } catch (y) { if (/function|schema|bad plan/i.test(y.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw y } }
         else await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img })
       }
-      store.set('pmExt', 0); RD.me = null; onDone()
+      pmEv('pm_sent'); store.set('pmExt', 0); RD.me = null; onDone()
     } catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
   };
 }
@@ -451,7 +462,8 @@ RV.goal = async function () {
     if (A.exam && A.exam < today) return er.textContent = T('The exam date is in the past.', 'Imtihon sanasi oʻtib ketgan.');
     const btn = e.submitter || $('#pmF button[type=submit]'); btn.disabled = true; btn.textContent = T('Building…', 'Tuzilmoqda…');
     try {
-      const B = await bank().catch(() => null), plan = pmGen(A, B);
+      await Promise.all([typeof lsState === 'function' && lsState(), typeof wrState === 'function' && wrState()].map(x => Promise.resolve(x).catch(() => { })));
+      const [B, AR] = await Promise.all([bank().catch(() => null), pmArts()]), plan = pmGen(A, B, AR);
       PM.goal = await rpc('goal_save', { p_sid: me.sid, p_pin: me.pin, p_answers: A, p_plan: plan, p_hour: +A.hour }); PM.gsid = me.sid;
       store.set('pmNew', 1); go('plan');
     } catch (x) { btn.disabled = false; btn.textContent = T('Build my plan', 'Rejamni tuzish'); er.textContent = /premium/i.test(x.message) ? T('Premium is needed.', 'Premium kerak.') : /function|schema/i.test(x.message) ? T('The plan is not set up yet (premium_setup.sql).', 'Reja hali sozlanmagan (premium_setup.sql).') : x.message }
@@ -487,7 +499,29 @@ const PM_WR = [
   ['Writing Part 2: esse (180–200 soʻz) — «Shaharda yashash qishloqdan afzalmi?»', 'Writing 2'],
   ['Writing Task 1.2: rasmiy xat (120–150 soʻz) — mahalla kutubxonasiga taklif', 'Writing 1.2'],
 ];
-function pmGen(A, B) {
+/* 2026-12-13 plan rotation: every Reading/Listening/Writing test (brand/counts.js), tests the student already did are skipped,
+   1–2 graded articles a week, Writing tasks open the real task, vocabulary goes through every topic.
+   Plan data shape is unchanged ({v,len,made,days:[{date,focus,rest?,tasks:[{s,t,m,go?,id?}]}]}), so saved plans render as before. */
+const PM_WK = { t11: ['Task 1.1', 'norasmiy email, ~50 soʻz'], t12: ['Task 1.2', 'rasmiy email, 120–150 soʻz'], t2: ['Part 2', 'esse, 180–200 soʻz'] };
+const pmCnt = (k, d) => Math.max(1, +((window.COUNTS || {})[k]) || d);
+/* next test number from a rotating cursor: not used in this plan yet and not done before (falls back to "not used", then any) */
+function pmNext(cur, total, used, done) {
+  for (const strict of [true, false]) for (let i = 0; i < total; i++) {
+    const n = (cur.i + i) % total + 1;
+    if (used.has(n) || (strict && done(n))) continue;
+    cur.i = n % total; used.add(n); return n;
+  }
+  const n = cur.i % total + 1; cur.i = n % total; return n;
+}
+/* article titles for the plan (articles/b1|b2|c1.json); missing lists just give a task without the title */
+async function pmArts() {
+  const R = {};
+  await Promise.all(['b1', 'b2', 'c1'].map(async l => {
+    try { R[l] = typeof arLoad === 'function' ? await arLoad(l) : (await (await fetch('articles/' + l + '.json')).json()).a } catch (e) { }
+  }));
+  return R;
+}
+function pmGen(A, B, AR) {
   const today = pmToday(), M = Math.max(20, +A.min || 30), per = +A.days || 6;
   let len = 30, toExam = null;
   if (A.exam) { toExam = Math.round((Date.parse(A.exam) - Date.parse(today)) / 864e5); if (toExam >= 3 && toExam < 30) len = toExam }
@@ -497,16 +531,38 @@ function pmGen(A, B) {
   const sumW = Object.values(W).reduce((a, b) => a + b, 0), cred = Object.fromEntries(Object.keys(W).map(k => [k, Math.random() * .1]));
   const topics = (B?.topics || []).map(t => ({ id: t.id, name: t.uz || t.en })), gl = lv <= 1 ? PM_GR.low : lv === 2 ? PM_GR.low.slice(4).concat(PM_GR.mid) : lv === 3 ? PM_GR.mid.slice(2).concat(PM_GR.high) : PM_GR.high;
   const lis = PM_LI.filter(x => x[1] === 'all' || (lv <= 2 ? x[1] === 'low' : x[1] === 'mid'));
-  const C = { sp: 0, rd: 0, gr: 0, li: 0, wr: 0, vo: 0 }, rdParts = lv <= 1 ? [1, 2, 1, 2, 3] : lv === 2 ? [1, 2, 3, 4, 2, 3] : [3, 4, 5, 4, 5, 2];
+  const C = { sp: 0, rd: 0, gr: 0, li: 0, wr: 0, vo: 0, ar: 0 }, rdParts = lv <= 1 ? [1, 2, 1, 2, 3] : lv === 2 ? [1, 2, 3, 4, 2, 3] : [3, 4, 5, 4, 5, 2];
   const restDow = per >= 7 ? [] : per === 6 ? [6] : [3, 6];
   const nMain = M <= 20 ? 1 : M <= 45 ? 2 : M <= 75 ? 3 : 4, cardsM = M <= 30 ? 5 : 10, slot = Math.max(10, Math.round((M - cardsM) / nMain / 5) * 5);
+  const safe = f => { try { return !!f() } catch (e) { return false } };
+  const nRd = pmCnt('reading', 70), nLs = pmCnt('listening', 70), nWr = pmCnt('writing', 70);
+  const rdC = { i: 0 }, lsC = { i: 0 }, wrC = { i: 0 }, mkC = { i: Math.floor(nRd / 2) }, rdU = new Set(), lsU = new Set(), wrU = new Set(), mkU = new Set();
+  const rdDone = (n, p) => safe(() => typeof rdBest === 'function' && (rdBest(n, 'part', p) || rdBest(n, 'mock', 0)));
+  const lsDone = (n, p) => safe(() => typeof lsBest === 'function' && (lsBest(n, 'part', p) || lsBest(n, 'mock', 0)));
+  const wrIsDone = (n, k) => safe(() => typeof wrDone === 'function' && (wrDone(n, 'task', k) || wrDone(n, 'mock')));
+  const wrKs = lv <= 1 ? ['t11', 't12', 't11', 't2'] : lv === 2 ? ['t11', 't12', 't2', 't12', 't2'] : ['t12', 't2', 't2', 't11', 't2'];
+  /* articles: one at the student's level and one a level above (A1/A2: only B1) */
+  const arAt = lv <= 2 ? 'b1' : lv === 3 ? 'b2' : 'c1', arUp = lv <= 1 ? '' : lv === 2 ? 'b2' : 'c1';
+  let arSeen = {}; try { arSeen = store.get('arDone', {}) || {} } catch (e) { }
+  const arC = { b1: { i: 0 }, b2: { i: 0 }, c1: { i: 0 } }, arU = { b1: new Set(), b2: new Set(), c1: new Set() };
+  const art = l => {
+    const L = (AR && AR[l]) || [], N = L.length || 50, n = pmNext(arC[l], N, arU[l], i => !!arSeen[l + '-' + String(i).padStart(2, '0')]);
+    const id = l + '-' + String(n).padStart(2, '0'), a = L.find(x => x.id === id);
+    return { s: 'reading', t: `Maqola (${l.toUpperCase()})${a ? ': «' + a.t + '»' : ' №' + n} — oʻqing, yangi soʻzlarni yozing va mashqlarni bajaring`, m: 15, go: 'article', id };
+  };
   const task = (s, m) => {
     if (s === 'speaking') { const L = Math.max(1, topics.length), t = topics[C.sp % L], p = ['p11', 'p2', 'p3'][(C.sp + Math.floor(C.sp / L)) % 3]; C.sp++; if (!t) return { s, t: 'Speaking: mock qismlari mashqi', m, go: 'practice' }; return { s, t: `Speaking: «${t.name}» — ${{ p11: 'Part 1.1 (3 savol)', p2: 'Part 2 (rasm, 3 savol)', p3: 'Part 3 (for / against)' }[p]}, keyin B2/C1 namuna bilan solishtiring`, m, go: 'topic', id: t.id + '|' + p } }
-    if (s === 'reading') { const n = C.rd % 10 + 1, p = rdParts[C.rd % rdParts.length]; C.rd++; return { s, t: `Reading Test ${n} — Part ${p}, xatolaringizning izohini oʻqing`, m, go: 'rtest', id: `${n}|part|${p}` } }
+    if (s === 'reading') { const p = rdParts[C.rd % rdParts.length], n = pmNext(rdC, nRd, rdU, x => rdDone(x, p)); C.rd++; return { s, t: `Reading Test ${n} — Part ${p}, xatolaringizning izohini oʻqing`, m, go: 'rtest', id: `${n}|part|${p}` } }
     if (s === 'grammar') { const g = gl[C.gr++ % gl.length], gid = window.grFind && grFind(g); return gid ? { s, t: `Grammar: ${g} — Grammatika boʻlimida dars: qoida, mashqlar, Speaking va Writingda qoʻllash`, m, go: 'gram', id: gid } : { s, t: `Grammar: ${g} — qoidani oʻrganing, 10 ta gap yozing va 3 tasini gapirib ayting`, m } }
-    if (s === 'listening') { if (typeof LS === 'undefined') return { s, t: lis[C.li++ % lis.length][0], m }; const lp = lv <= 1 ? [1, 2, 3, 1, 2, 4] : lv === 2 ? [2, 3, 4, 5, 1, 6] : [4, 5, 6, 3, 5, 6], n = C.li % 30 + 1, p = lp[C.li % lp.length]; C.li++; return { s, t: `Listening Test ${n} — Part ${p}, xatolaringizni transkript bilan tekshiring`, m, go: 'ltest', id: `${n}|part|${p}` } }
-    if (s === 'writing') return { s, t: PM_WR[C.wr++ % PM_WR.length][0], m };
-    const t = topics[(C.vo++ * 3 + 1) % Math.max(1, topics.length)]; return t ? { s: 'vocabulary', t: `Lugʻat: «${t.name}» mavzusidagi 12 ta soʻz — kartochka va test (7/10 dan yuqori)`, m, go: 'topic', id: t.id + '|vocab' } : { s: 'vocabulary', t: 'Lugʻat: 15 ta yangi soʻz va misollar', m };
+    if (s === 'listening') { if (typeof LS === 'undefined') return { s, t: lis[C.li++ % lis.length][0], m }; const lp = lv <= 1 ? [1, 2, 3, 1, 2, 4] : lv === 2 ? [2, 3, 4, 5, 1, 6] : [4, 5, 6, 3, 5, 6], p = lp[C.li % lp.length], n = pmNext(lsC, nLs, lsU, x => lsDone(x, p)); C.li++; return { s, t: `Listening Test ${n} — Part ${p}, xatolaringizni transkript bilan tekshiring`, m, go: 'ltest', id: `${n}|part|${p}` } }
+    if (s === 'writing') {
+      const i = C.wr++, k = wrKs[i % wrKs.length], K = PM_WK[k];
+      /* every 4th Writing slot: the template and phrases for that task type, the rest: a real task with feedback */
+      if (i % 4 === 3) return { s, t: `Writing ${K[0]}: shablon va foydali iboralarni oʻrganing, keyin shablon mashqini bajaring`, m, go: 'wtpl', id: k };
+      const n = pmNext(wrC, nWr, wrU, x => wrIsDone(x, k));
+      return { s, t: `Writing Test ${n} — ${K[0]} (${K[1]}), yozing va feedback oling`, m, go: 'wtest', id: `${n}|task|${k}` };
+    }
+    const VL = Math.max(1, topics.length), t = topics[(C.vo++ + Math.floor(VL / 2)) % VL]; return t ? { s: 'vocabulary', t: `Lugʻat: «${t.name}» mavzusidagi 12 ta soʻz — kartochka va test (7/10 dan yuqori)`, m, go: 'topic', id: t.id + '|vocab' } : { s: 'vocabulary', t: 'Lugʻat: 15 ta yangi soʻz va misollar', m };
   };
   const days = [];
   for (let d = 1; d <= len; d++) {
@@ -518,7 +574,7 @@ function pmGen(A, B) {
     const mockDay = dow === (restDow.includes(6) ? 5 : 6) && M >= 30;
     if (mockDay) {
       if (wk % 2 === 0 || M >= 60) tasks.push({ s: 'mock', t: 'Toʻliq Speaking mock (15 daq) — natija va feedback Telegramga keladi', m: 20, go: 'pmock' });
-      if (wk % 2 === 1 || M >= 60) { const n = (wk * 3) % 10 + 1; tasks.push({ s: 'mock', t: `Reading Test ${n} — toʻliq mock (60 daq)${M < 60 ? ', vaqtingiz kam boʻlsa 2 kunga boʻling' : ''}`, m: 60, go: 'rtest', id: `${n}|mock` }) }
+      if (wk % 2 === 1 || M >= 60) { const n = pmNext(mkC, nRd, mkU, x => rdU.has(x) || safe(() => typeof rdBest === 'function' && rdBest(x, 'mock', 0))); rdU.add(n); tasks.push({ s: 'mock', t: `Reading Test ${n} — toʻliq mock (60 daq)${M < 60 ? ', vaqtingiz kam boʻlsa 2 kunga boʻling' : ''}`, m: 60, go: 'rtest', id: `${n}|mock` }) }
       tasks.push({ s: 'vocabulary', t: 'Bugungi soʻz kartalari', m: cardsM, go: 'cards' });
       days.push({ date, focus: T('Mock day', 'Mock kuni'), tasks }); continue;
     }
@@ -528,6 +584,9 @@ function pmGen(A, B) {
       const s = Object.keys(cred).filter(k => !used.has(k)).sort((a, b) => cred[b] - cred[a])[0];
       cred[s] -= sumW; used.add(s); tasks.push(task(s, s === 'reading' || s === 'writing' ? Math.max(slot, 20) : slot));
     }
+    /* articles: day 2 of the week at level, day 5 one level above (only when there is time for it) */
+    if (dow === 1) tasks.push(art(arAt));
+    if (dow === 4 && arUp && M >= 30) tasks.push(art(arUp));
     tasks.push({ s: 'vocabulary', t: 'Bugungi soʻz kartalari', m: cardsM, go: 'cards' });
     days.push({ date, focus: [...used].map(k => PM_SK[k][1]).join(' + '), tasks });
   }
@@ -602,7 +661,7 @@ async function pmPlanBlock() {
       const rm = $('#pmRm'); if (rm) rm.onclick = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: !g.remind, p_hour: null })); draw() } catch (e) { alertBox(e.message) } };
     };
     draw();
-    if (store.get('pmNew', 0)) { try { localStorage.removeItem('mls_pmNew') } catch (e) { } const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'border:2px solid var(--acc);background:#fdffe0'; c.innerHTML = '<b>🎉 ' + T('Your plan is ready!', 'Rejangiz tayyor!') + '</b> ' + T('Connect Telegram below so the bot reminds you every day.', 'Bot har kuni eslatib turishi uchun pastda Telegramni ulang.'); el.prepend(c) }
+    if (store.get('pmNew', 0)) { try { localStorage.removeItem('mls_pmNew') } catch (e) { } const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'border:2px solid var(--acc);background:#fdffe0;color:#1d2433'; c.innerHTML = '<b>🎉 ' + T('Your plan is ready!', 'Rejangiz tayyor!') + '</b> ' + T('Connect Telegram below so the bot reminds you every day.', 'Bot har kuni eslatib turishi uchun pastda Telegramni ulang.'); el.prepend(c) }
   };
   return box;
 }
@@ -660,13 +719,13 @@ window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock 
     const host = F.closest('.rpay') || F.parentNode;
     host.querySelectorAll('.rcard').forEach(c => { const k = c.closest('.card'); if (k) k.style.display = 'none' });
     F.style.display = 'none';
-    const url = location.href.split('#')[0].split('?')[0] + '#rprem';
+    const url = location.href.split('#')[0].split('?')[0] + '?src=tgpay#rprem';
     const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin-top:16px;border:2px solid var(--plum);text-align:center';
     box.innerHTML = `<div style="font-size:40px">🌐</div><h3 style="margin:6px 0">${T('Buy Premium on the website', 'Premium saytda olinadi')}</h3>
      <p class="note" style="margin:0 0 12px">${T('Payments are not taken inside the Telegram app. Tap the button: CEFRprep opens in your browser. Log in with the same phone number and password and get Premium there. After payment Premium opens here too.', 'Telegram ilovasi ichida toʻlov qabul qilinmaydi. Tugmani bosing: CEFRprep brauzerda ochiladi. Oʻsha telefon raqam va parol bilan kiring va Premiumni oʻsha yerda oling. Toʻlovdan keyin Premium bu yerda ham ochiladi.')}</p>
      <button class="pri big" style="width:100%" type="button" id="pmTgOut">🌐 ${T('Open the website', 'Saytni ochish')}</button>`;
     F.parentNode.insertBefore(box, F);
-    box.querySelector('#pmTgOut').onclick = () => { try { W().openLink(url) } catch (e) { window.open(url, '_blank') } };
+    box.querySelector('#pmTgOut').onclick = () => { pmEv('pm_tgout'); try { W().openLink(url) } catch (e) { window.open(url, '_blank') } };
   }
   function offer() {
     const F = document.getElementById('payF'); if (!F || F.dataset.of || F.style.display === 'none') return; F.dataset.of = 1;

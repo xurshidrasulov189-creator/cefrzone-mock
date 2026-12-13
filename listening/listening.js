@@ -496,7 +496,7 @@ function lsResult() {
   const E = LS.E; if (!E || !E.rev) return go('listening');
   const t = E.t, parts = E.mode === 'mock' ? t.parts : [t.parts[E.part - 1]];
   const wrong = lsQsOf(E).filter(q => !lsOk(t, q, E.ans[q]));
-  const pct = Math.round(E.score / E.tot * 100), s75 = (window.cz75 ? cz75(E.score, 35) : (window.cz75 ? cz75(E.score, 35) : Math.round(E.score / 35 * 75)));
+  const pct = Math.round(E.score / E.tot * 100), s75 = window.rl75 ? rl75(E.score, 35) : Math.round(E.score / 35 * 75); /* one curve site-wide: brand/prep.js */
   const bars = parts.map(P => { const q = lsQs(P), c = q.filter(x => lsOk(t, x, E.ans[x])).length; return `<div><span>Part ${P.n}</span><i><b style="width:${c / q.length * 100}%"></b></i><span><b>${c}</b>/${q.length}</span></div>` }).join('');
   const words = parts.flatMap(P => (P.words || []).map((w, i) => Object.assign({ id: 'l:' + t.id + ':' + P.n + ':' + i }, w)));
   const me = ME();

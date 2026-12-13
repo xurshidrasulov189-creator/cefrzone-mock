@@ -280,14 +280,15 @@
   }
   function dashCard() {
     const nb = Object.keys(G.b).length, today = G.log[DAY()] || 0;
-    return `<div class="card gmdash" id="gmCard">
-      <div class="gmtop">${lvBlock()}<button type="button" class="gmbadges" data-go="yutuqlar"><span>${I('medal')}</span><b>${nb}<small>/${BADGES.length}</small></b><em>${T2('Badges', 'Nishonlar')}</em></button></div>
-      <div class="gmqh"><h3>${I('list-checks')}${T2('Daily quests', 'Kunlik vazifalar')}</h3><span class="gmtd">${I('zap')}${T2(`${today} XP today`, `Bugun ${today} XP`)}</span></div>
+    /* compact home card (2026-12-13): stage + XP live in the hero chip (.gmchip → Yutuqlar); badges are a small link here;
+       Prepi (live.js) sits inside this card as one row */
+    return `<div class="card gmdash gmdc" id="gmCard">
+      <div class="gmqh"><h3>${I('list-checks')}${T2('Daily quests', 'Kunlik vazifalar')}</h3><span class="gmtd">${I('zap')}${T2(`${today} XP today`, `Bugun ${today} XP`)}</span><button type="button" class="gmbl" data-go="yutuqlar" aria-label="${T2('Badges', 'Nishonlar')}">${I('medal')}${nb}/${BADGES.length}</button></div>
       <div class="gmqw">${questList()}${chestBtn()}</div></div>`;
   }
   function bindChest(root) { const c = root.querySelector('#gmChest'); if (c) c.onclick = e => { e.stopPropagation(); if (c.classList.contains('ready')) openChest(c); else snd('tap') } }
   function refresh() {
-    const c = $q('#gmCard'); if (c) { const w = document.createElement('div'); w.innerHTML = dashCard(); const n = w.firstElementChild; n.classList.add('nomo'); c.replaceWith(n); bindChest(n) }
+    const c = $q('#gmCard'); if (c) { const w = document.createElement('div'); w.innerHTML = dashCard(); const n = w.firstElementChild, pet = c.querySelector('#gmPet'); n.classList.add('nomo'); if (pet) n.insertBefore(pet, n.firstChild); c.replaceWith(n); bindChest(n) }
     const ch = $q('.pdh .achips .gmchip'); if (ch) ch.outerHTML = chip();
     if (cv() === 'yutuqlar' && $q('#gmPage')) RV.yutuqlar(1);
   }

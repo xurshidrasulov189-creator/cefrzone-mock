@@ -17,7 +17,7 @@
   const lvOf = s => s == null ? '—' : s >= 65 ? 'C1' : s >= 51 ? 'B2' : s >= 38 ? 'B1' : T('below B1', 'B1 dan past');
   const LVC = { C1: '#7c3aed', B2: '#2f6fd6', B1: '#14a39a' };
   const chip = l => `<span class="xlv" style="--c:${LVC[l] || '#9a6b00'}">${esc(l)}</span>`;
-  const to75 = (c, n) => window.cz75 ? cz75(c, n) : Math.round(c / n * 75);
+  const to75 = (c, n) => window.rl75 ? rl75(c, n) : Math.round(c / n * 75); /* one curve site-wide: brand/prep.js */
   const SKN = { r: 'Reading', l: 'Listening', w: 'Writing', s: 'Speaking' };
   const SKC = { r: '#2f6fd6', l: '#14a39a', w: '#e0702e', s: '#9b4fc4' };
   const SKI = { r: 'book-open', l: 'headphones', w: 'pen-line', s: 'mic' };
@@ -403,7 +403,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       <p class="note" style="margin-top:16px">${T('Each bar is your last 3 attempts of that part, in any test. Points are an estimate on the 0–75 scale. Your map is kept on this device.', 'Har bir chiziq shu partdagi oxirgi 3 ta urinishingiz (istalgan testda). Ballar 0–75 shkalasida taxminiy. Xarita shu qurilmada saqlanadi.')}</p>`;
   }
   window.uxMap = { html: mapHTML, bind: root => root.querySelectorAll('[data-ux]').forEach(b => b.onclick = () => { const [s, p] = b.dataset.ux.split('|'); b.disabled = true; practisePart(s, +p) }) };
-  RV.map = () => go('score');
+  /* #map, #predict, #calc, #darajam → RV.score: aliases live in brand/extra.js (the owner of the Darajam page) */
 
   /* =====================================================================
      4. mistake book
@@ -551,10 +551,9 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const w = app.firstElementChild; (w || app).insertBefore(nav, w ? w.firstChild : null);
   }
   ['mistakes', 'words'].forEach(k => { const o = RV[k]; if (typeof o !== 'function' || o.__rv) return; const f = async function (arg) { const r = await o.apply(this, arguments); if (arg !== 'quiz' && arg !== 'today') try { revTabs(k) } catch (e) { } return r }; f.__rv = 1; RV[k] = f });
-  RV.darajam = function () { return go(G('lvl', null) ? 'score' : 'level') };
   window.uxLevelCard = function () {
-    const lv = G('lvl', null); if (!lv) return ''; /* no test yet: the level map below already has the start button */
-    return `<div class="card ubn" style="margin-bottom:18px"><div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${lv ? T('Level test', 'Daraja testi') + `: ${lv.v}/75 · ${esc(lv.lv || lvOf(lv.v))}` : T('Start with the level test', 'Daraja testidan boshlang')}</b><small>${lv ? T('Taken', 'Topshirilgan') + ' ' + new Date(lv.at).toLocaleDateString('ru-RU') + '. ' + T('Take it again in a few weeks to see your progress.', 'Bir necha haftadan keyin qayta topshirib, oʻsishingizni koʻring.') : T('20 minutes, 3 short parts, free.', '20 daqiqa, 3 ta qisqa part, bepul.')}</small></span><button class="${lv ? '' : 'pri'}" data-go="level">${lv ? T('Retake', 'Qayta topshirish') : T('Start', 'Boshlash')} ${I('arrow-right')}</button></div></div>`;
+    const lv = G('lvl', null); if (!lv && !(window.uxInfo && uxInfo().tried)) return ''; /* nothing yet: the empty level map below has the start button */
+    return `<div class="card ubn" style="margin-bottom:18px"><div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${lv ? T('Level test', 'Daraja testi') + `: ${lv.v}/75 · ${esc(lv.lv || lvOf(lv.v))} (${T('estimate', 'taxminiy')})` : T('Start with the level test', 'Daraja testidan boshlang')}</b><small>${lv ? T('Taken', 'Topshirilgan') + ' ' + new Date(lv.at).toLocaleDateString('ru-RU') + '. ' + T('Take it again in a few weeks to see your progress.', 'Bir necha haftadan keyin qayta topshirib, oʻsishingizni koʻring.') : T('20 minutes, 3 short parts, free.', '20 daqiqa, 3 ta qisqa part, bepul.')}</small></span><button data-go="level">${lv ? T('Retake', 'Qayta topshirish') : T('Start', 'Boshlash')} ${I('arrow-right')}</button></div></div>`;
   };
   const rvSt = document.createElement('style');
   rvSt.textContent = `.revtabs{margin:0 0 18px}.revk{margin:0 0 8px;color:var(--mut);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}.revt{display:flex;gap:6px;padding:4px;border-radius:var(--r-md);background:var(--soft);border:1px solid var(--line);max-width:420px}.revt button{flex:1;min-height:44px;border:0;border-radius:var(--r-sm);background:none;font-weight:700;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:none}.revt button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh-1)}.revc{font-size:12px;min-width:20px;padding:1px 6px;border-radius:999px;background:var(--mint-s);color:var(--mint-d)}`;
@@ -574,7 +573,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const tl = (ic, b, sub, go) => `<button class="card stat" data-go="${go}" style="text-align:left"><div class="big2">${b}</div><div class="note">${I(ic)} ${sub}</div></button>`;
     const fmt = at => { const d = new Date(at); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') };
     const A = attempts().slice(-8).reverse();
-    return `<div class="stats">${tl('graduation-cap', v != null ? v + '<small style="font-size:16px">/75</small>' : '—', v != null ? T('level test', 'daraja testi') + ' · ' + esc(lvOf(v)) : T('take the level test', 'daraja testini ishlang'), v != null ? 'score' : 'level')}${tl('notebook-pen', U.mb, T('in the mistake book', 'ta xato daftarda'), 'mistakes')}${tl('flame', st, T('days in a row', 'kun ketma-ket'), 'today')}${tl('trophy', r?.total ?? 0, T('points · leaderboard', 'ball · reyting'), 'leaders')}</div>
+    return `<div class="stats">${tl('graduation-cap', v != null ? v + '<small style="font-size:16px">/75</small>' : '—', v != null ? T('level test', 'daraja testi') + ' · ' + esc(lvOf(v)) + ' (' + T('estimate', 'taxminiy') + ')' : T('take the level test', 'daraja testini ishlang'), v != null ? 'score' : 'level')}${tl('notebook-pen', U.mb, T('in the mistake book', 'ta xato daftarda'), 'mistakes')}${tl('flame', st, T('days in a row', 'kun ketma-ket'), 'today')}${tl('trophy', r?.total ?? 0, T('points · leaderboard', 'ball · reyting'), 'leaders')}</div>
       ${A.length ? `<h2>${T('Recent results', 'Oxirgi natijalar')}</h2><div class="card" style="padding:6px 14px"><table class="tbl">${A.map(a => { const c = Object.values(a.P).reduce((x, y) => x + y[0], 0), n = Object.values(a.P).reduce((x, y) => x + y[1], 0); return `<tr><td class="note">${fmt(a.at)}</td><td>${SKN[a.s]} Test ${a.t} · ${a.m === 'mock' ? T('full mock', 'toʻliq mock') : 'Part ' + Object.keys(a.P)[0]}</td><td style="text-align:right"><b>${c}/${n}</b></td></tr>` }).join('')}</table></div>` : ''}`;
   };
 
