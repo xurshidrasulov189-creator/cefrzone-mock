@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "aurora-light",
+   "date": "2026-12-13",
+   "icon": "sun",
+   "color": "#6d4cff",
+   "go": "home",
+   "uz": {
+    "t": "Aurora endi yorugʻ rejimda ham",
+    "x": "Yorugʻ rejimda ham yumshoq rangli fon, shishasimon oq kartalar va yangi menyu. Tungi rejim kerak boʻlsa: profil tugmasi → «Qorongʻi rejim»."
+   },
+   "en": {
+    "t": "Aurora now in light mode too",
+    "x": "Light mode gets the soft colour background, frosted white cards and the new menu. Prefer dark? Profile button → Dark mode."
+   },
+   "ru": {
+    "t": "Aurora теперь и в светлой теме",
+    "x": "Мягкий цветной фон, матовые белые карточки и новое меню в светлой теме. Нужна тёмная: кнопка профиля → Тёмная тема."
+   }
+  },
+  {
    "id": "aurora",
    "date": "2026-12-13",
    "icon": "sparkles",

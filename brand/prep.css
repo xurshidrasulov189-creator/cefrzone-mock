@@ -415,3 +415,35 @@ html[data-pt=dark] .apath li.gift .ad{background:rgba(255,181,71,.14);color:#FFB
 /* streak chip in the dashboard greeting */
 .achips{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.achips span{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
 .achips svg{width:16px;height:16px}.achips .fl{color:#FFB547}.achips .lv{color:#7ef3c0}
+
+/* ===================================================================
+   AURORA LIGHT (2026-12-13, Islamov uses light mode): the same Aurora idea on a pale sky:
+   soft mint / violet / blue light in the page, frosted white glass cards, glass header + tab bar,
+   navy heroes with aurora glows, violet "current step", mint → violet progress.
+   =================================================================== */
+html:not([data-pt=dark]):root{--bg:#f3f6fc;--line:rgba(15,42,74,.10);--vio:#6d4cff;--vio-s:rgba(109,76,255,.12);--glass:rgba(255,255,255,.66);--glass-b:rgba(255,255,255,.9)}
+html:not([data-pt=dark]) body{background:
+  radial-gradient(60vmax 45vmax at 100% 5%,rgba(61,220,151,.5),transparent 62%),
+  radial-gradient(55vmax 50vmax at -15% 45%,rgba(124,92,255,.42),transparent 62%),
+  radial-gradient(55vmax 45vmax at 105% 100%,rgba(47,111,214,.38),transparent 60%),
+  radial-gradient(40vmax 30vmax at 30% 110%,rgba(255,181,71,.2),transparent 60%),
+  #eef3fb;background-attachment:fixed}
+html:not([data-pt=dark]) .card{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.55) 70%,rgba(240,236,255,.6)),var(--glass);border-color:var(--glass-b);box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 0 0 1px rgba(109,76,255,.07),0 22px 44px -26px rgba(76,60,190,.38);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
+html.mlite:not([data-pt=dark]) .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
+html:not([data-pt=dark]) header{background:rgba(255,255,255,.7)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom-color:rgba(15,42,74,.08)!important}
+html:not([data-pt=dark]) body.tabon .tabbar.ptab{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-color:rgba(255,255,255,.95)!important;box-shadow:0 0 0 1px rgba(15,42,74,.06),0 18px 40px -14px rgba(15,42,74,.35)!important}
+html:not([data-pt=dark]) #psheet .shp{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+/* heroes stay deep navy (white text) but get the aurora light instead of a flat band */
+html:not([data-pt=dark]) .pdh,html:not([data-pt=dark]) .rhero{background:radial-gradient(700px 380px at 90% 0%,rgba(61,220,151,.30),transparent 62%),radial-gradient(620px 380px at 0% 100%,rgba(124,92,255,.34),transparent 62%),radial-gradient(500px 300px at 50% 120%,rgba(47,111,214,.35),transparent 70%),#0b1f3a!important}
+html:not([data-pt=dark]) section.ph h1 span,html:not([data-pt=dark]) .pdh h1 span,html:not([data-pt=dark]) .rhero h1 span{background:linear-gradient(90deg,#3ddc97,#7ef3c0 45%,#a99bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* the hero melts into the pale page instead of a hard edge */
+html:not([data-pt=dark]) .pdh{border-radius:0 0 28px 28px}
+/* buttons */
+html:not([data-pt=dark]) button.pri,html:not([data-pt=dark]) .btn.pri{box-shadow:0 10px 26px -12px rgba(18,163,107,.7)}
+html:not([data-pt=dark]) main .card button:not(.pri):not(.prembtn):not(.ghost):not(.nwgo):not([role=tab]),html:not([data-pt=dark]) main .card .btn:not(.pri):not(.ghost){background-color:rgba(255,255,255,.7);border-color:rgba(15,42,74,.12)}
+/* Today's path + 3-step card: violet current step */
+html:not([data-pt=dark]) .pdsl button.nx,html:not([data-pt=dark]) .apath li.cur{border-color:rgba(109,76,255,.45);background:rgba(109,76,255,.07);box-shadow:0 0 0 1px rgba(109,76,255,.15),0 12px 30px -16px rgba(109,76,255,.6)}
+html:not([data-pt=dark]) .pdsl button.nx .pdsn{background:linear-gradient(135deg,#7c5cff,#2f6fd6);color:#fff}
+html:not([data-pt=dark]) .pdring circle.on{stroke:url(#auroraG)}
+html:not([data-pt=dark]) .tp i,html:not([data-pt=dark]) .albar i{background:linear-gradient(90deg,#3ddc97,#7c5cff)!important}
+html:not([data-pt=dark]) .amqr span{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
