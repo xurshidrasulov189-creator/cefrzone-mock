@@ -368,11 +368,12 @@ html .pdg.pdg1{grid-template-columns:1fr}
    glass cards, gradient highlights. Lives on the dark theme, which is now the default.
    =================================================================== */
 html[data-pt=dark]:root{--bg:#081426;--card:#0f1f36;--card2:#0c1a2e;--soft:#14263f;--line:rgba(255,255,255,.11);--mut:#93a8c2;--vio:#7c5cff;--vio-s:rgba(124,92,255,.18);--glass:rgba(16,32,56,.62);--glass-b:rgba(255,255,255,.12);--hero:transparent}
-html[data-pt=dark] body{background:
+html[data-pt=dark] body{background:#081426}
+html[data-pt=dark] body::before{background:
   radial-gradient(60vmax 45vmax at 95% -10%,rgba(61,220,151,.20),transparent 60%),
   radial-gradient(55vmax 50vmax at -15% 40%,rgba(124,92,255,.20),transparent 60%),
   radial-gradient(55vmax 45vmax at 105% 100%,rgba(47,111,214,.24),transparent 60%),
-  #081426;background-attachment:fixed}
+  transparent}
 /* glass surfaces */
 html[data-pt=dark] .card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)),var(--glass);border-color:var(--glass-b);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -24px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.mlite[data-pt=dark] .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#10223b}
@@ -422,12 +423,13 @@ html[data-pt=dark] .apath li.gift .ad{background:rgba(255,181,71,.14);color:#FFB
    navy heroes with aurora glows, violet "current step", mint → violet progress.
    =================================================================== */
 html:not([data-pt=dark]):root{--bg:#f3f6fc;--line:rgba(15,42,74,.10);--vio:#6d4cff;--vio-s:rgba(109,76,255,.12);--glass:rgba(255,255,255,.66);--glass-b:rgba(255,255,255,.9)}
-html:not([data-pt=dark]) body{background:
+html:not([data-pt=dark]) body{background:#eef3fb}
+html:not([data-pt=dark]) body::before{background:
   radial-gradient(60vmax 45vmax at 100% 5%,rgba(61,220,151,.5),transparent 62%),
   radial-gradient(55vmax 50vmax at -15% 45%,rgba(124,92,255,.42),transparent 62%),
   radial-gradient(55vmax 45vmax at 105% 100%,rgba(47,111,214,.38),transparent 60%),
   radial-gradient(40vmax 30vmax at 30% 110%,rgba(255,181,71,.2),transparent 60%),
-  #eef3fb;background-attachment:fixed}
+  transparent}
 html:not([data-pt=dark]) .card{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.55) 70%,rgba(240,236,255,.6)),var(--glass);border-color:var(--glass-b);box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 0 0 1px rgba(109,76,255,.07),0 22px 44px -26px rgba(76,60,190,.38);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
 html.mlite:not([data-pt=dark]) .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
 html:not([data-pt=dark]) header{background:rgba(255,255,255,.7)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom-color:rgba(15,42,74,.08)!important}
@@ -447,3 +449,8 @@ html:not([data-pt=dark]) .pdsl button.nx .pdsn{background:linear-gradient(135deg
 html:not([data-pt=dark]) .pdring circle.on{stroke:url(#auroraG)}
 html:not([data-pt=dark]) .tp i,html:not([data-pt=dark]) .albar i{background:linear-gradient(90deg,#3ddc97,#7c5cff)!important}
 html:not([data-pt=dark]) .amqr span{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+
+/* moving aurora: the light layer drifts slowly behind everything (transform only, GPU) */
+html body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;will-change:transform;animation:aurmove 18s ease-in-out infinite alternate}
+@keyframes aurmove{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}33%{transform:translate3d(9%,-6%,0) rotate(10deg) scale(1.1)}66%{transform:translate3d(-7%,5%,0) rotate(-8deg) scale(1.04)}100%{transform:translate3d(5%,8%,0) rotate(6deg) scale(1.12)}}
+@media(prefers-reduced-motion:reduce){html body::before{animation:none}}

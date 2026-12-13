@@ -9,15 +9,15 @@
    "go": "home",
    "uz": {
     "t": "Aurora endi yorugʻ rejimda ham",
-    "x": "Yorugʻ rejimda ham yumshoq rangli fon, shishasimon oq kartalar va yangi menyu. Tungi rejim kerak boʻlsa: profil tugmasi → «Qorongʻi rejim»."
+    "x": "Yorugʻ rejimda ham yumshoq rangli fon, shishasimon oq kartalar va yangi menyu. Tungi rejim kerak boʻlsa: profil tugmasi → «Qorongʻi rejim». Fon ranglari endi sekin suzadi, bosh sahifa tepasida jonli yorugʻlik bor."
    },
    "en": {
     "t": "Aurora now in light mode too",
-    "x": "Light mode gets the soft colour background, frosted white cards and the new menu. Prefer dark? Profile button → Dark mode."
+    "x": "Light mode gets the soft colour background, frosted white cards and the new menu. Prefer dark? Profile button → Dark mode. The background light now drifts slowly, with a live light on the home page top."
    },
    "ru": {
     "t": "Aurora теперь и в светлой теме",
-    "x": "Мягкий цветной фон, матовые белые карточки и новое меню в светлой теме. Нужна тёмная: кнопка профиля → Тёмная тема."
+    "x": "Мягкий цветной фон, матовые белые карточки и новое меню в светлой теме. Нужна тёмная: кнопка профиля → Тёмная тема. Фон теперь медленно переливается, вверху главной живой свет."
    }
   },
   {
