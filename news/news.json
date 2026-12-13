@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "duel-friends",
+   "date": "2026-12-13",
+   "icon": "swords",
+   "color": "#e0702e",
+   "go": "duel",
+   "uz": {
+    "t": "Yangi: Doʻst bilan duel",
+    "x": "Doʻstingizga havola yuboring va bir xil Reading yoki Listening partini bir vaqtda ishlang. Koʻproq toʻgʻri javob bergan yutadi, teng boʻlsa tezroq tugatgan. Mashq boʻlimida va Reading/Listening sahifalarida."
+   },
+   "en": {
+    "t": "New: Duel with a friend",
+    "x": "Send a link to a friend and do the same Reading or Listening part at the same time. More correct answers wins; if equal, the faster one. In Practice and on the Reading/Listening pages."
+   },
+   "ru": {
+    "t": "Новое: дуэль с другом",
+    "x": "Отправьте другу ссылку и решайте одну и ту же часть Reading или Listening одновременно. Побеждает тот, у кого больше правильных ответов, при равенстве — кто быстрее."
+   }
+  },
+  {
    "id": "calm-tests-sound",
    "date": "2026-12-13",
    "icon": "volume-2",
