@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "motion",
+   "date": "2026-12-13",
+   "icon": "sparkles",
+   "color": "#9b4fc4",
+   "go": "home",
+   "uz": {
+    "t": "Sayt jonlandi: animatsiyalar va Prepi",
+    "x": "Toʻgʻri javobda yashil effekt, natijada toʻladigan halqa, yangi darajada bayram va yordamchi maskot Prepi maslahat beradi. Telefoningiz sekin boʻlsa, effektlar yengillashadi."
+   },
+   "en": {
+    "t": "The site came alive: animations and Prepi",
+    "x": "A green pop for right answers, a filling score ring, a celebration for a new level, and Prepi the mascot with tips. On slow phones the effects stay light."
+   },
+   "ru": {
+    "t": "The site came alive: animations and Prepi",
+    "x": "A green pop for right answers, a filling score ring, a celebration for a new level, and Prepi the mascot with tips. On slow phones the effects stay light."
+   }
+  },
+  {
    "id": "week-mock",
    "date": "2026-12-13",
    "icon": "trophy",
