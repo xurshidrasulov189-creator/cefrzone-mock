@@ -2,6 +2,44 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "micro-motion",
+   "date": "2026-12-13",
+   "icon": "sparkles",
+   "color": "#3ddc97",
+   "go": "home",
+   "uz": {
+    "t": "Sayt yanada jonli: 13 ta yangi harakat",
+    "x": "Pastki menyuda tanlangan boʻlim belgisi suzib oʻtadi, sahifalar yoʻnalish boʻyicha suriladi, menyuni barmoq bilan pastga tortib yopish mumkin. Lugʻatimdan soʻz oʻchirsangiz, 5 soniya ichida «Bekor qilish» mumkin. Readingdagi sarlavha savollarida harfni bosing, keyin savol raqamini bosing (kompyuterda sudrab qoʻyish ham mumkin)."
+   },
+   "en": {
+    "t": "13 new motions",
+    "x": "The bottom menu marker glides, pages slide by direction, pull the menu down to close it. Removing a word can be undone for 5 s. In Reading heading questions tap a letter, then a question (or drag it on a computer)."
+   },
+   "ru": {
+    "t": "13 новых анимаций",
+    "x": "Метка нижнего меню скользит, страницы сдвигаются по направлению, меню можно смахнуть вниз. Удаление слова можно отменить 5 секунд. В Reading нажмите букву, затем номер вопроса (на компьютере можно перетащить)."
+   }
+  },
+  {
+   "id": "test-aurora-prepi",
+   "date": "2026-12-13",
+   "icon": "sparkles",
+   "color": "#7c5cff",
+   "go": "reading",
+   "uz": {
+    "t": "Test ekranlari yangilandi, Prepi yoningizda",
+    "x": "Testlarda tepada nechtasiga javob berganingizni koʻrsatadigan chiziq, halqa koʻrinishidagi taymer, savollar alohida kartalarda. Prepi test boshida maslahat beradi, yarmidan oʻtganda va 5 daqiqa qolganda eslatadi."
+   },
+   "en": {
+    "t": "New test screens, with Prepi",
+    "x": "A progress line at the top, a ring timer and questions on cards. Prepi gives a tip at the start, cheers at halfway and reminds you when 5 minutes are left."
+   },
+   "ru": {
+    "t": "Новые экраны тестов и Prepi",
+    "x": "Полоса прогресса сверху, таймер-кольцо, вопросы в карточках. Prepi даёт совет в начале, хвалит на полпути и напоминает за 5 минут до конца."
+   }
+  },
+  {
    "id": "aurora-light",
    "date": "2026-12-13",
    "icon": "sun",
