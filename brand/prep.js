@@ -160,12 +160,23 @@
      ${sec(T('Questions', 'Savollar'), '', `<div class="lq">${Q.map(([q, a]) => `<details class="card"><summary>${q}${I('chevron-right')}</summary><p>${a}</p></details>`).join('')}</div>`)}
      <section class="lcta"><div><h2>${T('Your next level starts today.', 'Keyingi darajangiz bugundan boshlanadi.')}</h2><p>${T('Five questions, then the level test.', 'Beshta savol, keyin daraja testi.')}</p></div><button class="pri big" data-go="welcome">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></section>`;
     reveal();
+    if (window.prepLandingAfter) try { prepLandingAfter() } catch (e) { console.warn(e) }
     if (!P.length && typeof pmState === 'function' && typeof cloudOn === 'function' && cloudOn()) within(pmState(), 5000).then(() => { if (cv() === 'home' && !ME() && PM.cfg && (PM.cfg.plans || []).length) landing() });
   }
 
   const dateLbl = () => { const d = new Date(Date.now() + 5 * 36e5), wd = d.getUTCDay(), m = d.getUTCMonth(), n = d.getUTCDate();
     if (LANG() !== 'uz') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
+  /* new student: one clear route instead of four empty tiles (2026-12-13 design pass) */
+  function startCard(U, tn) {
+    const S = [[!!U.onb, 'welcome', 'clipboard-list', T('Tell us your target', 'Maqsadingizni ayting'), T('5 questions · 1 min', '5 ta savol · 1 daq')],
+      [!!U.lv, 'level', 'flag', T('Take the level test', 'Daraja testini ishlang'), T('Estimated 0–75 score + level map · 20 min', 'Taxminiy 0–75 ball + daraja xaritasi · 20 daq')],
+      [tn > 0, 'today', 'zap', T('Do Today\'s 20 minutes', 'Bugungi 20 daqiqani bajaring'), T('Mistakes, weakest part, new words', 'Xatolar, eng zaif part, yangi soʻzlar')]];
+    const d = S.filter(x => x[0]).length, nx = S.findIndex(x => !x[0]), C = 2 * Math.PI * 26;
+    return `<div class="card pdt pdst"><div class="pdsh"><svg class="pdring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="on" cx="32" cy="32" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d / 3)}"/></svg><b class="pdrn">${d}/3</b>
+      <div><div class="pdl">${I('rocket')}${T('Start here', 'Shu yerdan boshlang')}</div><b class="pdb">${T('3 steps to your plan', 'Rejangizgacha 3 qadam')}</b><p class="note">${T('After these you know your score, your weakest part and what to do every day.', 'Shundan keyin balingizni, eng zaif partingizni va har kuni nima qilishni bilasiz.')}</p></div></div>
+      <ol class="pdsl">${S.map(([ok, g, ic, b, sm], i) => `<li><button type="button" class="${ok ? 'ok' : ''}${i === nx ? ' nx' : ''}" data-go="${g}"><span class="pdsn">${ok ? I('check') : I(ic)}</span><span><b>${b}</b><small>${sm}</small></span>${ok ? `<em>${T('done', 'bajarildi')}</em>` : I('arrow-right')}</button></li>`).join('')}</ol></div>`;
+  }
   /* ---------- dashboard (logged in): one main button, then level · weak spot · mistakes · streak ---------- */
   function dashboard(me) {
     const first = esc(me.name.trim().split(/\s+/)[0]);
@@ -191,13 +202,13 @@
       <p class="lead">${lead}</p></div>
       <div class="cta">${main}<button class="big ghost" data-go="plan">${I('calendar-days')}${T('My plan', 'Mening rejam')}</button></div>
      </div></section>
-     <div class="pdg">
+     <div class="pdg${fresh ? ' pdg1' : ''}">${fresh ? startCard(U, tn) : `
       <div class="card pdt" id="pdLvl"><div class="pdl">${I('graduation-cap')}${T('My level', 'Darajam')}</div>${lvCard}</div>
       <div class="card pdt pd-weak"><div class="pdl">${I('target')}${T('Weakest spot', 'Eng zaif joy')}</div>${weakCard}</div>
       <div class="card pdt"><div class="pdl">${I('repeat')}${T('Review · mistakes', 'Takrorlash · xatolar')}</div>${bookCard}</div>
-      <div class="card pdt pd-str"><div class="pdl">${I('flame')}${T('Streak', 'Ketma-ket kunlar')}</div><div class="pdv">${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small></div><div class="wkd">${dots}</div><div class="wkl">${WD.map(x => `<span>${x}</span>`).join('')}</div></div>
+      <div class="card pdt pd-str"><div class="pdl">${I('flame')}${T('Streak', 'Ketma-ket kunlar')}</div><div class="pdv">${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small></div><div class="wkd">${dots}</div><div class="wkl">${WD.map(x => `<span>${x}</span>`).join('')}</div></div>`}
      </div>
-     ${fresh && !U.onb ? `<button class="card pdonb" data-go="welcome"><span class="pdi" style="--c:#16a06a">${I('sparkles')}</span><span><b>${T('Tell us your target · 1 minute', 'Maqsadingizni ayting · 1 daqiqa')}</b><small class="note">${T('5 questions: exam date, target level, what is hard', '5 ta savol: imtihon sanasi, maqsad daraja, nima qiyin')}</small></span>${I('arrow-right')}</button>` : ''}
+     ${false ? `<button class="card pdonb" data-go="welcome"><span class="pdi" style="--c:#16a06a">${I('sparkles')}</span><span><b>${T('Tell us your target · 1 minute', 'Maqsadingizni ayting · 1 daqiqa')}</b><small class="note">${T('5 questions: exam date, target level, what is hard', '5 ta savol: imtihon sanasi, maqsad daraja, nima qiyin')}</small></span>${I('arrow-right')}</button>` : ''}
      <div class="card pdt pd-today" id="pdToday" hidden></div>
      ${window.hubCards ? hubCards({ title: T('Sections', 'Boʻlimlar') }) : ''}<span id="pdEnd"></span>${window.prepBanner ? prepBanner() : ''}`;
     const pw = $q('#pdWeak'); if (pw && U.w) pw.onclick = () => { pw.disabled = true; uxPractise(U.w.s, U.w.p) };
@@ -246,16 +257,16 @@
     const prem = !!(window.pmIsPrem && window.pmIsPrem());
     const it = ([go, n, c, name, sub, pm]) => `<button class="shi" data-go="${go}" style="--c:${c}"><span class="dic">${I(n)}</span><span><b>${name}${pm && !prem ? ' <span class="xb">Premium</span>' : ''}</b><small>${sub}</small></span></button>`;
     const C = window.prepCats ? prepCats() : { ml: [], mlx: [], ex: [], me: [] };
-    if (k === 'ml') return C.ml.map(it).join('');
+    if (k === 'ml') return C.ml.map(it).join('') + (window.WEEK && (WEEK.r || WEEK.l) ? it(['weekly', 'trophy', '#0b8a5a', T('Mock of the week', 'Hafta mocki'), T('Free full mock + ranking', 'Bepul toʻliq mock + reyting')]) : '');
     if (k === 'ex') return C.ex.concat(window.prepTools ? prepTools() : []).map(it).join('');
-    if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') + (window.gwCanInstall && gwCanInstall() ? `<button class="shi" id="shInst" type="button" style="--c:#2f6fd6"><span class="dic">${I('download')}</span><span><b>${T('Install as an app', 'Ilova qilib oʻrnatish')}</b><small>${T('Icon on your home screen', 'Bosh ekranda ikonka')}</small></span></button>` : '') + (window.admDev && admDev() ? it(['teacher', 'lock', '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')]) : '') }
+    if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') + (window.gwCanInstall && gwCanInstall() ? `<button class="shi" id="shInst" type="button" style="--c:#2f6fd6"><span class="dic">${I('download')}</span><span><b>${T('Install as an app', 'Ilova qilib oʻrnatish')}</b><small>${T('Icon on your home screen', 'Bosh ekranda ikonka')}</small></span></button>` : '') + (window.admDev && admDev() ? it(['teacher', 'lock', '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')]) : '') + (() => { const d = document.documentElement.dataset.pt === 'dark'; return `<button class="shi shtheme" id="shTheme" type="button" style="--c:#5b6b80"><span class="dic">${I(d ? 'sun' : 'moon')}</span><span><b>${d ? T('Light mode', 'Yorugʻ rejim') : T('Dark mode', 'Qorongʻi rejim')}</b><small>${T('Easier on the eyes at night', 'Kechasi koʻzga yengil')}</small></span></button>` })() }
     return window.prepTools ? prepTools().map(it).join('') : '';
   }
   function closeSheet() { const s = $q('#psheet'); if (!s) return; s.classList.remove('open'); document.querySelectorAll('#tabbar [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false')); setTimeout(() => { if (!s.classList.contains('open')) s.hidden = true }, 260) }
   function openSheet(k) {
     let s = $q('#psheet');
     if (!s) { s = document.createElement('div'); s.id = 'psheet'; s.hidden = true; s.innerHTML = '<div class="shb"></div><div class="shp" role="dialog" aria-modal="true"><span class="shg"></span><h3></h3><div class="shl"></div></div>'; document.body.appendChild(s);
-      s.querySelector('.shb').onclick = closeSheet; s.addEventListener('click', e => { if (e.target.closest('[data-go]')) closeSheet() }) }
+      s.querySelector('.shb').onclick = closeSheet; s.addEventListener('click', e => { if (e.target.closest('[data-go]')) closeSheet(); if (e.target.closest('#shTheme')) { window.prepToggleTheme && prepToggleTheme(); closeSheet() } }) }
     if (s.classList.contains('open') && s.dataset.k === k) return closeSheet();
     s.dataset.k = k; s.querySelector('h3').textContent = SHT()[k]; s.querySelector('.shl').innerHTML = sheetItems(k);
     s.hidden = false; requestAnimationFrame(() => s.classList.add('open'));

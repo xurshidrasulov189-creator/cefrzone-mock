@@ -15,7 +15,7 @@ const LS_P = {
 const LS_C = { 1: 'var(--a2)', 2: 'var(--b1)', 3: 'var(--b2)', 4: '#d97706', 5: 'var(--c1)', 6: 'var(--plum)' };
 const lsPN = p => (LANG() !== 'uz' ? LS_P[p].en : LS_P[p].uz);
 const lsFree = () => (RD.cfg?.free ?? 3);
-const lsLocked = n => n > lsFree() && !RD.me?.premium;
+const lsLocked = n => n > lsFree() && !RD.me?.premium && n !== window.WEEK?.l; // WEEK: this week's free mock (brand/week.js)
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const lsAfter = 180; /* seconds to check answers after the last recording in a mock */
 function lsStop() { clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
@@ -287,15 +287,15 @@ RV.listening = async function () {
       : `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T(`Tests 1–${free} are free. Premium opens all ${LS.n} tests, explanations and downloads.`, `1–${free}-testlar bepul. Premium barcha ${LS.n} ta testni, izohlar va yuklab olishni ochadi.`)}</span><button class="pri prembtn" data-go="premium">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
   const testCard = n => {
     const lk = lsLocked(n), bm = lsBest(n, 'mock');
-    return `<div class="card rtc ${lk ? 'lk' : ''}"><div class="hd"><b>Listening Test ${n}</b>${n <= free ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</div>
+    return `<div class="card rtc ${lk ? 'lk' : ''}"><div class="hd"><b>Listening Test ${n}</b>${n <= free ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : n === window.WEEK?.l ? `<span class="pill rfree wmp">${T('Free this week', 'Shu hafta bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</div>
     <button class="${lk ? '' : 'pri'}" data-go="${lk ? 'premium' : 'ltest'}" data-id="${n}|mock">🎧 ${T('Full mock · ~35 min', 'Toʻliq mock · ~35 daq')}${bm ? ` · ${bm.c}/35` : ''}</button>
     <div class="pp">${[1, 2, 3, 4, 5, 6].map(p => { const b = lsBest(n, 'part', p); return `<button class="${b ? 'ok' : ''}" data-go="${lk ? 'premium' : 'ltest'}" data-id="${n}|part|${p}" title="${esc(lsPN(p))}">P${p}${b ? ' ✓' : ''}</button>` }).join('')}</div></div>`;
   };
   app.innerHTML = `<section class="rhero lhero"><div class="in"><h1>Multilevel <span>Listening</span></h1>
    <p>${T('Real exam format: 6 parts, 35 questions, every recording played twice. After each test you see your mistakes with the transcript, an explanation in Uzbek and the exact moment in the audio.', 'Haqiqiy imtihon formati: 6 ta part, 35 ta savol, har bir yozuv ikki marta eshittiriladi. Testdan keyin xatolaringiz transkript, oʻzbekcha izoh va audiodagi aynan oʻsha joy bilan chiqadi.')}</p>
    <div class="facts"><div><b>${LS.n}</b>${T('full tests', 'toʻliq test')}</div><div><b>${LS.n * 35}</b>${T('questions', 'savol')}</div><div><b>${free}</b>${T('free tests', 'bepul test')}</div><div><b>${mocksDone}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
-  <div class="rstat">${status}</div>
-  <p class="note" style="margin:14px 0 0">🎧 ${T('Use headphones. Tests 1 and 2 are recordings of real mock exams; the other tests are new, written for CEFRprep in the same format.', 'Quloqchin taqing. 1 va 2-testlar haqiqiy mock imtihon yozuvlari; qolganlari xuddi shu formatda CEFR ZONE uchun yozilgan yangi testlar.')}</p>
+  <div class="rstat">${status}</div>${window.weekHub ? weekHub() : ''}
+  <p class="note" style="margin:14px 0 0">🎧 ${T('Use headphones. Tests 1 and 2 are recordings of real mock exams; the other tests are new, written for CEFRprep in the same format.', 'Quloqchin taqing. 1 va 2-testlar haqiqiy mock imtihon yozuvlari; qolganlari xuddi shu formatda CEFRprep uchun yozilgan yangi testlar.')}</p>
   <h2>🧩 ${T('Practise by part', 'Partlar boʻyicha mashq')}</h2>
   <div class="rparts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))">${[1, 2, 3, 4, 5, 6].map(p => `<button class="card rpc" style="--c:${LS_C[p]}" data-go="lpart" data-id="${p}"><span class="n">Part ${p}</span><b>${LS_P[p].ic} ${esc(lsPN(p))}</b><span class="note">${esc(T(...LS_P[p].d))} · ${LS_P[p].lv}</span><span class="note">${partDone(p)}/${LS.n} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${partDone(p) / LS.n * 100}%"></i></span></button>`).join('')}</div>
   <h2>🎧 ${T('Full mock tests', 'Toʻliq mock testlar')}</h2><p class="note" style="margin-top:-6px">${T('Like the real exam: the audio plays by itself, part after part, and you can pause it with ⏸. P1–P6 open one part with a full player.', 'Haqiqiy imtihondek: audio oʻzi partma-part ijro etiladi, ⏸ bilan toʻxtatib turish mumkin. P1–P6 tugmalari bitta partni toʻliq pleer bilan ochadi.')}</p>
@@ -319,7 +319,7 @@ RV.lpart = async function (p) {
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="listening">← Listening</button>
   <h1 style="margin:14px 0 4px">${LS_P[p].ic} Part ${p}: ${esc(lsPN(p))}</h1><p class="note" style="margin:0;font-size:16px">${LS_P[p].lv} · ${esc(T(...LS_P[p].d))}</p>
   <div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${LS_TIPS[p].map(x => `<li>${esc(T(...x))}</li>`).join('')}</ol></div>
-  <h2>${T('Choose a test', 'Testni tanlang')}</h2><div class="rtests">${Array.from({ length: LS.n }, (_, i) => { const n = i + 1, lk = lsLocked(n), b = lsBest(n, 'part', p); return `<button class="card rtc ${lk ? 'lk' : ''}" style="text-align:left" data-go="${lk ? 'premium' : 'ltest'}" data-id="${n}|part|${p}"><span class="hd"><b>Test ${n}</b>${n <= lsFree() ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</span><span class="note">${b ? `✅ ${T('Best', 'Eng yaxshi')}: <b>${b.c}/${b.n}</b>` : T('Not done yet', 'Hali ishlanmagan')}</span></button>` }).join('')}</div></div>`;
+  <h2>${T('Choose a test', 'Testni tanlang')}</h2><div class="rtests">${Array.from({ length: LS.n }, (_, i) => { const n = i + 1, lk = lsLocked(n), b = lsBest(n, 'part', p); return `<button class="card rtc ${lk ? 'lk' : ''}" style="text-align:left" data-go="${lk ? 'premium' : 'ltest'}" data-id="${n}|part|${p}"><span class="hd"><b>Test ${n}</b>${n <= lsFree() ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : n === window.WEEK?.l ? `<span class="pill rfree wmp">${T('Free this week', 'Shu hafta bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</span><span class="note">${b ? `✅ ${T('Best', 'Eng yaxshi')}: <b>${b.c}/${b.n}</b>` : T('Not done yet', 'Hali ishlanmagan')}</span></button>` }).join('')}</div></div>`;
 };
 
 /* ---------- exam ---------- */
