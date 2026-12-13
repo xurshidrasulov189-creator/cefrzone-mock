@@ -11,9 +11,9 @@
   const pref = () => { try { return localStorage.getItem(TK) } catch (e) { return null } };
   const isDark = () => document.documentElement.dataset.pt === 'dark';
   function applyTheme() {
-    const p = pref(), d = p ? p === 'dark' : sys.matches;
+    const p = pref(), d = p ? p === 'dark' : true; // 2026-12-13 Aurora: night theme is the default; a saved 'light' choice is kept
     document.documentElement.dataset.pt = d ? 'dark' : 'light';
-    const m = $q('meta[name=theme-color]'); if (m) m.content = d ? '#0b1625' : '#0f2a4a';
+    const m = $q('meta[name=theme-color]'); if (m) m.content = d ? '#081426' : '#0f2a4a';
     const b = document.getElementById('thBtn');
     if (b) { b.innerHTML = I(d ? 'sun' : 'moon'); const l = window.T ? T(d ? 'Light mode' : 'Dark mode', d ? 'Yorugʻ rejim' : 'Qorongʻi rejim') : 'Theme'; b.title = l; b.setAttribute('aria-label', l) }
   }
@@ -167,13 +167,23 @@
   const dateLbl = () => { const d = new Date(Date.now() + 5 * 36e5), wd = d.getUTCDay(), m = d.getUTCMonth(), n = d.getUTCDate();
     if (LANG() !== 'uz') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
+  /* Aurora "Bugungi yoʻl": today's three steps as a path; the current one gets the button (opens Today) */
+  function pathCard(U) {
+    const S = (U.today && U.today.s) || [0, 0, 0], n = S.filter(Boolean).length, cur = S.findIndex(v => !v);
+    const R = [['repeat', T('Old mistakes', 'Eski xatolar'), U.due ? T(`${Math.min(5, U.due)} to review · ~4 min`, `${Math.min(5, U.due)} ta takrorlash · ~4 daq`) : T('From your mistake book', 'Xato daftaridan')],
+      ['target', U.wname ? esc(U.wname) : T('Your weakest part', 'Eng zaif partingiz'), T('Biggest point loss · ~6 min', 'Eng koʻp ball yoʻqotayotgan joy · ~6 daq')],
+      ['layers', T('My words', 'Lugʻatim'), T('Word cards · ~5 min', 'Soʻz kartalari · ~5 daq')]];
+    const li = R.map(([ic, b, sm], i) => `<li class="${S[i] ? 'ok' : i === cur ? 'cur' : 'lock'}"><span class="ad">${S[i] ? I('check') : I(ic)}</span><span class="at"><b>${b}</b><small>${sm}</small></span><span class="ab"><button class="pri sm" data-go="today">${T('Start', 'Boshlash')} ${I('arrow-right')}</button></span></li>`).join('')
+      + `<li class="gift ${n === 3 ? 'ok' : 'lock'}"><span class="ad">${I(n === 3 ? 'party-popper' : 'flag')}</span><span class="at"><b>${n === 3 ? T('Today is done!', 'Bugun bajarildi!') : T('Day complete', 'Kun yakuni')}</b><small>${T('+1 day to your streak', 'Ketma-ket kunlarga +1')}</small></span></li>`;
+    return `<div class="card apath"><div class="aph"><h2>${T('Today\'s path', 'Bugungi yoʻl')}</h2><span>${n}/3 · 20 ${T('min', 'daq')}</span></div><ol>${li}</ol></div>`;
+  }
   /* new student: one clear route instead of four empty tiles (2026-12-13 design pass) */
   function startCard(U, tn) {
     const S = [[!!U.onb, 'welcome', 'clipboard-list', T('Tell us your target', 'Maqsadingizni ayting'), T('5 questions · 1 min', '5 ta savol · 1 daq')],
       [!!U.lv, 'level', 'flag', T('Take the level test', 'Daraja testini ishlang'), T('Estimated 0–75 score + level map · 20 min', 'Taxminiy 0–75 ball + daraja xaritasi · 20 daq')],
       [tn > 0, 'today', 'zap', T('Do Today\'s 20 minutes', 'Bugungi 20 daqiqani bajaring'), T('Mistakes, weakest part, new words', 'Xatolar, eng zaif part, yangi soʻzlar')]];
     const d = S.filter(x => x[0]).length, nx = S.findIndex(x => !x[0]), C = 2 * Math.PI * 26;
-    return `<div class="card pdt pdst"><div class="pdsh"><svg class="pdring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26"/><circle class="on" cx="32" cy="32" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d / 3)}"/></svg><b class="pdrn">${d}/3</b>
+    return `<div class="card pdt pdst"><div class="pdsh"><svg class="pdring" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="auroraG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><circle cx="32" cy="32" r="26"/><circle class="on" cx="32" cy="32" r="26" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - d / 3)}"/></svg><b class="pdrn">${d}/3</b>
       <div><div class="pdl">${I('rocket')}${T('Start here', 'Shu yerdan boshlang')}</div><b class="pdb">${T('3 steps to your plan', 'Rejangizgacha 3 qadam')}</b><p class="note">${T('After these you know your score, your weakest part and what to do every day.', 'Shundan keyin balingizni, eng zaif partingizni va har kuni nima qilishni bilasiz.')}</p></div></div>
       <ol class="pdsl">${S.map(([ok, g, ic, b, sm], i) => `<li><button type="button" class="${ok ? 'ok' : ''}${i === nx ? ' nx' : ''}" data-go="${g}"><span class="pdsn">${ok ? I('check') : I(ic)}</span><span><b>${b}</b><small>${sm}</small></span>${ok ? `<em>${T('done', 'bajarildi')}</em>` : I('arrow-right')}</button></li>`).join('')}</ol></div>`;
   }
@@ -190,7 +200,8 @@
     const main = fresh ? `<button class="pri big" data-go="level">${I('flag')}${T('Start the level test · 20 min', 'Daraja testini boshlash · 20 daq')}</button>`
       : `<button class="pri big" data-go="today">${I('zap')}${tn === 3 ? T('Today: done', 'Bugun: bajarildi') + ' ✓' : T('Today\'s 20 minutes', 'Bugungi 20 daqiqa') + ` · ${tn}/3`}</button>`;
     const lvV = U.lv ? U.lv.v : U.eR || U.eL ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
-    const lvCard = lvV != null ? `<div class="pdv lvl3">${lvV}<small>/75</small></div><p class="note">${esc(lvLbl(lvV))} · ${U.lv ? T('level test', 'daraja testi') : T('from your tests', 'testlaringizdan')}</p><button class="sm" data-go="score">${T('My level', 'Darajam')} ${I('arrow-right')}</button>`
+    const nx = lvV == null ? null : lvV < 38 ? [38, 'B1', 0] : lvV < 51 ? [51, 'B2', 38] : lvV < 65 ? [65, 'C1', 51] : null;
+    const lvCard = lvV != null ? `<div class="pdv lvl3">${lvV}<small>/75</small></div>${nx ? `<div class="albar"><i style="width:${Math.round((lvV - nx[2]) / (nx[0] - nx[2]) * 100)}%"></i></div><p class="alnx">${T(`<b>${nx[0] - lvV} points</b> to ${nx[1]}`, `${nx[1]} gacha <b>${nx[0] - lvV} ball</b>`)}</p>` : ''}<p class="note">${esc(lvLbl(lvV))} · ${U.lv ? T('level test', 'daraja testi') : T('from your tests', 'testlaringizdan')}</p><button class="sm" data-go="score">${T('My level', 'Darajam')} ${I('arrow-right')}</button>`
       : `<div class="pdv lvl3">—</div><p class="note">${T('The level test shows your estimated score.', 'Daraja testi taxminiy balingizni koʻrsatadi.')}</p><button class="sm" data-go="level">${T('Level test', 'Daraja testi')} ${I('arrow-right')}</button>`;
     const weakCard = U.w && U.w.lost ? `<b class="pdb">${esc(U.wname)}</b><p class="note">${T(`${Math.round(U.w.acc * 100)}% right · about −${U.w.lost} points`, `${Math.round(U.w.acc * 100)}% toʻgʻri · taxminan −${U.w.lost} ball`)}</p><button class="sm" id="pdWeak">${T('Practise', 'Mashq qilish')} ${I('arrow-right')}</button>`
       : `<p class="note" style="margin:6px 0 10px">${T('After your first parts we show where you lose the most points.', 'Birinchi partlardan keyin eng koʻp ball qayerda ketayotganini koʻrsatamiz.')}</p><button class="sm" data-go="score">${T('My level', 'Darajam')} ${I('arrow-right')}</button>`;
@@ -199,10 +210,11 @@
     app.innerHTML = `<section class="pdh"><div class="in">
       <div><span class="eyb"><i></i>${dateLbl()}</span>
       <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>
+      ${!fresh ? `<div class="achips"><span class="fl">${I('flame')}${s.n} ${T(s.n === 1 ? 'day' : 'days', 'kun')}</span>${lvV != null ? `<span class="lv">${I('gauge')}${lvV}/75 · ${esc(lvLbl(lvV))}</span>` : ''}</div>` : ''}
       <p class="lead">${lead}</p></div>
       <div class="cta">${main}<button class="big ghost" data-go="plan">${I('calendar-days')}${T('My plan', 'Mening rejam')}</button></div>
      </div></section>
-     <div class="pdg${fresh ? ' pdg1' : ''}">${fresh ? startCard(U, tn) : `
+     <div class="pdg${fresh ? ' pdg1' : ''}">${fresh ? startCard(U, tn) : pathCard(U) + `
       <div class="card pdt" id="pdLvl"><div class="pdl">${I('graduation-cap')}${T('My level', 'Darajam')}</div>${lvCard}</div>
       <div class="card pdt pd-weak"><div class="pdl">${I('target')}${T('Weakest spot', 'Eng zaif joy')}</div>${weakCard}</div>
       <div class="card pdt"><div class="pdl">${I('repeat')}${T('Review · mistakes', 'Takrorlash · xatolar')}</div>${bookCard}</div>

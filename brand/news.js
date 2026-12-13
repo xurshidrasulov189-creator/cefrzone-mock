@@ -65,6 +65,7 @@ body.inexam .nwbell{display:none!important}
 @keyframes nwsl{from{opacity:0;transform:translateX(18px)}}
 .nwnote .nwi{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 30%,transparent);color:#fff}.nwnote .nwi svg{width:18px;height:18px}
 .nws b{display:block;font-size:14.5px;line-height:1.3}.nws small{display:block;font-size:12.8px;line-height:1.4;color:rgba(255,255,255,.75);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nwbars{display:flex;gap:4px;width:120px}.nwbars i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.nwbars i b{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#3ddc97,#9b8cff)}.nwbars i.f b{width:100%}.nwbars i.run b{animation:nwbar 4.2s linear forwards}@keyframes nwbar{to{width:100%}}@media(prefers-reduced-motion:reduce){.nwbars i.run b{animation:none;width:100%}}
 .nwdots{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0 0;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}.nwdots button{width:28px;height:28px;min-height:28px!important;padding:0!important;border-radius:99px!important;background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;font-size:18px;line-height:1}
 .nwbtn{position:relative;display:flex;gap:8px;margin-top:10px}.nwbtn button{flex:1;min-height:40px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px!important;font-weight:800}
 .nwbtn svg{width:17px;height:17px}.nwnote .nwgo{background:#3ddc97!important;color:#0b2540!important;border:0!important}.nwnote .nwall{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.14)!important}
@@ -126,21 +127,21 @@ body.inexam .nwbell{display:none!important}
     b.innerHTML = `<div class="nwglow" aria-hidden="true"></div>
       <div class="nwh"><span class="nwapp">${window.prepMark ? prepMark(18) : ''}<b>CEFRprep</b><span>· ${T('now', 'hozir')}</span></span><button class="nwx" type="button" aria-label="${T('Close', 'Yopish')}">${I('x')}</button></div>
       <div class="nwm"><span class="nwbig">${I(cfg.icon || 'party-popper')}</span><div class="nwc"><b class="nwhd">${cfg.head(first)}</b></div></div><div class="nwsl"></div>
-      ${many ? `<div class="nwdots"><button type="button" class="nwprev" aria-label="‹">‹</button><span class="nwcnt"></span><button type="button" class="nwnext" aria-label="›">›</button></div>` : ''}
+      ${many ? `<div class="nwdots"><button type="button" class="nwprev" aria-label="‹">‹</button><span class="nwcnt nwbars" role="img" aria-label="">${S.map(() => '<i><b></b></i>').join('')}</span><button type="button" class="nwnext" aria-label="›">›</button></div>` : ''}
       <div class="nwbtn"><button class="nwgo pri" type="button">${T('Open', 'Ochish')} ${I('arrow-right')}</button>${cfg.all ? `<button class="nwall" type="button" data-go="news">${I('bell')} ${cfg.all}</button>` : ''}</div>`;
     document.body.appendChild(b);
     let k = 0;
     const show = i => { k = i; const s = S[i], sl = b.querySelector('.nwsl');
       sl.innerHTML = `<div class="nws"><span class="nwi" style="--c:${esc(s.color || '#16a06a')}">${I(s.icon || 'sparkles')}</span><span><b>${esc(s.t)}${s.pm ? ' <span class="xb">Premium</span>' : ''}</b><small>${esc(s.x)}</small></span></div>`;
-      const c = b.querySelector('.nwcnt'); if (c) c.textContent = (i + 1) + ' / ' + S.length };
+      const c = b.querySelector('.nwcnt'); if (c) { c.setAttribute('aria-label', (i + 1) + ' / ' + S.length); c.querySelectorAll('i').forEach((x, j) => { x.className = j < i ? 'f' : j === i ? (b._t || !b.isConnected ? 'run' : 'f') : ''; const y = x.firstChild; if (j === i && y) { y.style.animation = 'none'; void y.offsetWidth; y.style.animation = '' } }) } };
     show(0);
     const done = () => { cfg.onDone && cfg.onDone(); hideNote(b) };
-    if (many) b._t = setInterval(() => show((k + 1) % S.length), 4200);
+    if (many) { b._t = setInterval(() => show((k + 1) % S.length), 4200); show(0) }
     b._h = setTimeout(done, Math.max(16000, Math.min(S.length, 8) * 4200 + 2000));
     // leave quietly (not marked seen) when the student opens a test or another page: the card must never cover a test's timer / Finish / ✕
     b._w = setInterval(() => { const bc = document.body.classList; if (bc.contains('rdx-on') || bc.contains('inexam') || document.querySelector('.rx') || document.querySelector('#psheet.open') || cv() !== 'home') hideNote(b) }, 400);
     b.addEventListener('click', e => {
-      const d = e.target.closest('.nwprev,.nwnext'); if (d) { clearInterval(b._t); show((k + (d.classList.contains('nwnext') ? 1 : S.length - 1)) % S.length); return }
+      const d = e.target.closest('.nwprev,.nwnext'); if (d) { clearInterval(b._t); b._t = 0; show((k + (d.classList.contains('nwnext') ? 1 : S.length - 1)) % S.length); return }
       if (e.target.closest('.nwx') || e.target.closest('.nwall')) return done();
       if (e.target.closest('.nwgo')) { const s = S[k]; if (s.act === 'theme') { window.prepToggleTheme && prepToggleTheme() } else if (s.go) go(s.go, s.goid); done() }
     });
