@@ -14,3 +14,8 @@ Run through this before merging any change to the site (repo `cefrzone-mock` = C
 - `weekly-reporter`: weekly summary in Uzbek (visits, sign-ups, ?src sources, tried, paid, revenue) → `/mnt/project-files/weekly-reports/`.
 - `competitor-watcher`: Uzbek CEFR platforms + top teacher Telegram channels, only what changed → `/mnt/project-files/competitor-watch/`.
 - None of them may store passwords, keys or tokens: `.claude/` is public on GitHub Pages.
+
+## AI team (since 2026-12-14)
+- The orchestrator is `CLAUDE.md` + skill `cefrprep-orchestrate`; planning agent `cto-orchestrator`.
+- Before merge collect the verdicts the review matrix in `CLAUDE.md` asks for (qa-engineer always; security-engineer for auth/RPC/bot/payments; design-checker + mobile-ux-checker for UI; test-checker + cefr-academic-director for content).
+- After editing any agent or skill file run `python3 .claude/check_team.py` (frontmatter, names, references, secrets).
