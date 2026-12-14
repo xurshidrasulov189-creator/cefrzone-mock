@@ -64,14 +64,21 @@
     ev('card_' + c.dataset.w);
     c.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => ev('go_' + b.dataset.wk), true));
   }
-  /* dashboard: right after the four tiles */
+  /* simplified home (2026-12-15): one compact tile (#pdWeek, brand/prep.js) → the weekly page (start buttons + ranking) */
+  function tile(m) {
+    const rk = m && ['r', 'l'].map(k => m[k] && m[k].me).filter(Boolean).sort((a, b) => a.rk - b.rk)[0];
+    const ms = Math.max(0, Date.parse(WEEK.ends) - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
+    const v = rk ? `${rk.rk}<small>-${T('place', 'oʻrin')}</small>` : d ? `${d}<small> ${T(d === 1 ? 'day' : 'days', 'kun')}</small>` : `${h}<small> ${T('h', 'soat')}</small>`;
+    const sub = rk ? `${rk.c}/${rk.n} · ${T('ranking', 'reyting')}` : prem() ? T('left · ranking', 'qoldi · reyting') : T('left · free', 'qoldi · bepul');
+    return `<button type="button" class="card pdm pdm-wk" id="pdWeek" data-go="weekly" data-id="${WEEK.r ? 'r' : 'l'}" data-w="dash"><span class="pdl">${I('trophy')}${T('Weekly mock', 'Hafta mocki')}</span><b class="pdmv">${v}</b><small>${sub}</small></button>`;
+  }
   async function dash() {
-    await weekLoad(); if (!has() || cv() !== 'home' || !ME() || $q('#wmCard')) return;
-    const g = $q('.pdg'); if (!g) return;
-    g.insertAdjacentHTML('afterend', card('dash'));
-    bind($q('#wmCard'));
-    const m = await mine(); const c = $q('#wmCard');
-    if (m && c && (m.r && m.r.me || m.l && m.l.me)) { c.outerHTML = card('dash', m); const n = $q('#wmCard'); if (n) n.dataset.done = 1 }
+    await weekLoad(); if (!has() || cv() !== 'home' || !ME()) return;
+    if (window.prepRedoNext) try { prepRedoNext() } catch (e) { }
+    const ph = $q('#pdWeek'); if (!ph || !ph.hidden) return;
+    ph.outerHTML = tile(null); ev('card_dash');
+    const m = await mine(); const c = $q('#pdWeek');
+    if (m && c && (m.r && m.r.me || m.l && m.l.me)) c.outerHTML = tile(m);
   }
   const pe = window.prepExtra;
   window.prepExtra = function (where) {

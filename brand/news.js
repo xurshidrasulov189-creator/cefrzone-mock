@@ -81,6 +81,7 @@ body.inexam .nwbell{display:none!important}
       .catch(() => NEWS);
     return loaded;
   }
+  window.newsLoad = load;
   const seen = () => get('news_seen', []);
   const unseen = () => { const S = new Set(seen()); return NEWS.filter(n => !S.has(n.id)) };
   const markSeen = ids => { const S = new Set(seen()); ids.forEach(i => S.add(i)); set('news_seen', [...S].slice(-500)); badge() };
@@ -170,7 +171,7 @@ body.inexam .nwbell{display:none!important}
     if (ss || Date.now() - get('tip_at', 0) < 20 * 6e4) return;
     const u = untried(), fresh = u.length > 0, C = get('cnt', {});
     const pool = fresh ? u : avail().sort((a, b) => ((C[a[0]] || 0) - (C[b[0]] || 0)) || ((C['@' + a[0]] || 0) - (C['@' + b[0]] || 0))).slice(0, 4);
-    if (!pool.length) return;
+    if (!pool.length || (window.popGate && !popGate('tip'))) return;
     const k = get('tip_i', 0) % pool.length, f = pool[k];
     set('tip_at', Date.now()); set('tip_i', k + 1); try { sessionStorage.setItem('mls_tip_s', '1') } catch (e) { }
     const H = fresh ? [n => T(`${n ? n + ', have' : 'Have'} you tried this yet?`, `${n ? n + ', buni' : 'Buni'} sinab koʻrdingizmi?`), n => T(`${n ? n + ', this' : 'This'} could raise your score`, `${n ? n + ', bu' : 'Bu'} balingizni oshirishi mumkin`), n => T('Students who use this improve faster', 'Buni ishlatganlar tezroq oʻsadi')]
@@ -216,6 +217,12 @@ body.inexam .nwbell{display:none!important}
     let f = 0; try { f = +localStorage.getItem('mls_first_at') || 0; if (!f) { f = Date.now(); localStorage.setItem('mls_first_at', f) } } catch (e) { }
     return Date.now() - f < 864e5;
   }
+  /* due news (unseen, last 21 days, nothing shown for 3 days): the welcome screen gives way to it (brand/prep.js popGate) */
+  window.newsDue = function () {
+    if (!student()) return false;
+    try { if (Date.now() - (+localStorage.getItem('mls_pop_news') || 0) < 3 * 864e5) return false } catch (e) { return false }
+    const cut = Date.now() - 21 * 864e5; return unseen().some(n => Date.parse(n.date) >= cut);
+  };
   /* ---------- watch every page change ---------- */
   let last = '', shown = false;
   function tick() {
@@ -229,7 +236,8 @@ body.inexam .nwbell{display:none!important}
         /* 2026-12-14: a brand-new student sees no "new features" card and no tip on the first day: for them
            everything is new, and the card only got in the way of the first steps. The news stay on the 🔔 page. */
         if (newbie()) { markSeen(NEWS.map(n => n.id)); badge(); return }
-        later(u.length ? () => modal(u) : tip, 2500, 0);
+        /* one automatic pop-up per session (brand/prep.js popGate): news at most once per 3 days, else maybe a tip */
+        later(() => { if (u.length && window.popGate && popGate('news')) modal(u); else if (!$q('#nwNote') && (!window.popGate || popGate('tip', 1))) tip() }, 2500, 0);
       });
     }
   }

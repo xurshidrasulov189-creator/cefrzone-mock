@@ -33,10 +33,16 @@ transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s ease;will-change:tr
 @keyframes phBar{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#phello,#phello *{animation:none!important;opacity:1!important;transform:none!important}#phello{transition:opacity .4s ease}#phello.out{opacity:0!important}}`;
 
-  function show() {
+  let waitedNews = false;
+  async function show() {
     const m = me();
     if (!m || !m.name || seen() || cv() !== 'home' || document.getElementById('phello')) return;
     if (document.querySelector('.rx') || document.body.classList.contains('inexam')) return;
+    /* fresh news first: wait (max 2.5 s) for news.json so a new release's news item can take the session slot */
+    if (!waitedNews && window.newsLoad) { waitedNews = true; try { await Promise.race([newsLoad(), new Promise(r => setTimeout(r, 2500))]) } catch (e) { } return show() }
+    /* one automatic pop-up per session (brand/prep.js popGate): the welcome is the only one on a student's first day,
+       at most once a day after that, and it gives way to due news */
+    if (window.popGate && !popGate('hello')) return;
     mark();
     if (!document.getElementById('phelloCss')) { const s = document.createElement('style'); s.id = 'phelloCss'; s.textContent = css; document.head.appendChild(s) }
     const logo = window.prepMark ? prepMark(56, true) : '<b style="font-size:28px">CEFRprep</b>';
@@ -54,11 +60,14 @@ transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s ease;will-change:tr
     el.querySelectorAll('.pwt small').forEach(s => s.style.color = 'rgba(255,255,255,.65)');
     document.body.appendChild(el);
     let done = false;
+    let iv = 0;
     const close = () => {
-      if (done) return; done = true; el.classList.add('out');
+      if (done) return; done = true; clearInterval(iv); el.classList.add('out');
       setTimeout(() => el.remove(), 800);
     };
     el.addEventListener('click', close);
+    /* never on top of a test: it leaves at once when a test starts or the page changes */
+    iv = setInterval(() => { if ((window.prepInTest && prepInTest()) || cv() !== 'home') { el.style.transition = 'none'; close(); el.remove() } }, 150);
     setTimeout(close, 2900);
   }
 

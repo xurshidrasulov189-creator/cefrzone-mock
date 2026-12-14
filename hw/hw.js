@@ -448,10 +448,11 @@
   /* ---------- dashboard banner and top-nav link for group members ---------- */
   function banner() {
     if (!ME() || !store.get('hwg', '') || (window.isT && isT())) return;
-    const at = document.querySelector('.pdh'); if (!at || document.querySelector('.hwban')) return;
+    /* simplified home (2026-12-15): under the main card and tiles (#pdSlot, brand/prep.js), not above the main button */
+    const slot = document.querySelector('#pdSlot'), at = slot || document.querySelector('.pdh'); if (!at || document.querySelector('.hwban')) return;
     const b = document.createElement('button'); b.className = 'card hwban'; b.dataset.go = 'hw';
     b.innerHTML = `<span class="ic">📚</span><span style="flex:1"><b>${T('Homework', 'Uyga vazifa')} · ${esc(store.get('hwg', ''))}</b><span class="note" id="hwBn">${T('Workbook, words, speaking, script, article', 'Workbook, lugʻat, speaking, script, maqola')}</span></span><span>→</span>`;
-    at.insertAdjacentElement('afterend', b);
+    at.insertAdjacentElement(slot ? 'beforebegin' : 'afterend', b);
     load(false).then(d => { if (!d?.group) { b.remove(); return } const n = (d.lessons || []).filter(l => !isDone(l)).length; const s = $('#hwBn'); if (s) s.textContent = n ? T(`${n} lesson(s) with unfinished homework`, `${n} ta darsda vazifa tugallanmagan`) + ' 🔴' : T('All done', 'Hammasi bajarilgan') + ' 🟢' }).catch(() => { });
   }
   const ph = window.prepHome; if (ph) window.prepHome = function () { const r = ph.apply(this, arguments); Promise.resolve(r).then(banner); return r };

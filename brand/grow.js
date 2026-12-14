@@ -1,5 +1,6 @@
 /* CEFRprep — growth features (2026-12-11, from the audit report ideas 1, 2, 5–10). Needs online-results/grow_features.sql.
    1  Telegram one-tap login inside the mini app (button on the log-in page; the student bot checks Telegram's signature).
+      2026-12-15: plus SILENT login when the mini app opens with nobody logged in (tgAuto; only an already linked Telegram).
    2  Streak freeze: 1 a week (Premium 2) used automatically for a missed day; server day log for the 21:00 bot nudge.
    5  Mock certificate with a QR code that anyone can check (?cert=CODE), after a full Reading / Listening mock.
    6  Speaking practice feedback: 4 criteria, the weakest one, 3 phrases for it and a C1 sample answer (window.pfbCrit).
@@ -68,6 +69,7 @@
 .ginst{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.ginst .t{flex:1;min-width:220px}
 #gwIh{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,35,.55)}#gwIh .bx{background:var(--card,#fff);color:var(--ink);width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#gwIh{align-items:center}#gwIh .bx{border-radius:18px}}#gwIh h3{margin:0 0 4px}#gwIh ol{margin:12px 0;padding-left:22px;display:grid;gap:8px;line-height:1.5}#gwIh .ib{display:inline-block;padding:0 6px;border-radius:6px;background:var(--soft,#eef2f7);font-weight:700}#gwIh .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#gwIh .row button{flex:1}
+body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;left:50%;top:42%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid var(--line,#dde3ea);border-top-color:#2aabee;animation:gwsp .8s linear infinite}@keyframes gwsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){body.gwtgw:after{animation:none}}
 .ad .gsec td,.ad .gsec th{font-variant-numeric:tabular-nums}.ad .gsec td:not(:first-child),.ad .gsec th:not(:first-child){text-align:right}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -106,6 +108,44 @@
     };
     f.__gw = 1; window.rdLogin = f;
   }
+  /* 1b. silent Telegram login (2026-12-15): the mini app opens with nobody logged in → ask the bot ONCE per app session
+     ({tglogin, silent:1} → tg_find). A Telegram already linked to an account logs in with no password and no screen;
+     anything else (not linked, offline, slow, SQL not run) leaves the normal sign-up / log-in exactly as before.
+     The page is hidden at most 1.5 s while waiting; after "Chiqish" (log out) it stays off until the next log-in. */
+  async function tgAuto() {
+    if (me()) { if (G('tgauto', '') === 'off') try { localStorage.removeItem('mls_tgauto') } catch (e) { } return }
+    if (!inMini() || !on() || G('tgauto', '') === 'off') return;
+    let ss; try { ss = window.sessionStorage; if (ss.getItem('mls_tgauto')) return } catch (e) { return }
+    if (navigator.onLine === false) { window.addEventListener('online', () => tgAuto(), { once: true }); return }
+    try { ss.setItem('mls_tgauto', '1') } catch (e) { return }   // set BEFORE the call: never a loop, even on reload
+    const B = document.body, unhold = () => B.classList.remove('gwtgw');
+    B.classList.add('gwtgw'); setTimeout(unhold, 1500);
+    try {
+      const init = await waitTG(6000); if (!init || me()) return;
+      const c = CLOUD(), ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000); let r = null;
+      try {
+        const res = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify({ tglogin: init, silent: 1 }) });
+        r = res.ok ? await res.json().catch(() => null) : null;
+      } catch (e) { } finally { clearTimeout(tm) }
+      if (!r || !r.sid || !r.tok || me()) return;
+      setMe({ sid: r.sid, pin: r.tok, name: r.name, group: r.group, phone: r.phone, tg: true });
+      try { store.set('lastName', r.name); store.set('authMode', 'in') } catch (e) { }
+      try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }
+      try { navUpdate() } catch (e) { }
+      if (window.prepEv) try { prepEv('tg_auto') } catch (e) { }
+      const v = cv();
+      if (!q$('.rx') && ['', 'home', 'account', 'welcome', 'learn'].includes(v)) {
+        const nx = v === 'account' ? G('afterLogin', null) : null;
+        try { localStorage.removeItem('mls_afterLogin') } catch (e) { }
+        go(nx || 'home');
+      }
+      const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
+      t.innerHTML = `<span class="pti">${I('send')}</span><span><b>${T('Logged in with Telegram', 'Telegram orqali kirdingiz')}</b><small>${esc(r.name || '')}</small></span>`;
+      document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3200);
+    } catch (e) { console.warn('gw tgauto', e) } finally { unhold() }
+  }
+  // "Chiqish" (log out) on purpose: do not log back in silently on the next open
+  document.addEventListener('click', e => { if (e.target && e.target.closest && e.target.closest('#logout')) S('tgauto', 'off') }, true);
   // Telegram accounts are not asked for a phone + password ("Protect your account")
   function wrapSecure() {
     const o = window.stSecure; if (typeof o !== 'function' || o.__gw) return;
@@ -490,7 +530,7 @@
      boot
      ===================================================================== */
   function boot() {
-    wrapLogin(); wrapSecure(); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
+    wrapLogin(); wrapSecure(); tgAuto().catch(() => { }); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
     const c = new URLSearchParams(location.search).get('cert');
     if (c) setTimeout(() => go('cert', c), 0);
   }

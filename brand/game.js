@@ -77,6 +77,9 @@
   /* ---------- state ---------- */
   const G0 = () => ({ xp: 0, log: {}, b: {}, c: {}, d: { day: DAY() }, q: null, qd: 0, ms: {}, v: 1 });
   let G = sget('gx', null);
+  /* synced from the server (brand/sync.js): numbers only, before anything reaches innerHTML */
+  const fixG = g => { if (!g || typeof g !== 'object') return null; g.xp = +g.xp || 0; g.qd = +g.qd || 0; if (!g.log || typeof g.log !== 'object') g.log = {}; return g };
+  G = fixG(G);
   const save = () => { if (G) { const L = G.log, k = Object.keys(L).map(Number).sort((a, b) => a - b); while (k.length > 60) delete L[k.shift()]; sset('gx', G) } };
   const LV = x => Math.floor(Math.sqrt(Math.max(0, x) / 40)) + 1;      // level n starts at 40·(n−1)²
   const LXP = n => 40 * (n - 1) * (n - 1);
@@ -181,12 +184,14 @@
     setTimeout(() => p.classList.add('out'), 1500); setTimeout(() => { p.classList.remove('in', 'out'); done() }, 1850);
   }
   function burst(host, cols) {
-    if (calm() || document.documentElement.classList.contains('mlite')) return;
+    if (!host || calm() || document.documentElement.classList.contains('mlite')) return;
     const b = document.createElement('div'); b.className = 'gmburst'; b.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < 26; i++) { const s = document.createElement('i'), a = (i / 26) * Math.PI * 2, r = 70 + Math.random() * 70; s.style.cssText = `--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r}px;background:${cols[i % cols.length]};animation-delay:${Math.random() * .12}s`; b.appendChild(s) }
     host.appendChild(b); setTimeout(() => b.remove(), 1400);
   }
   function card(html, cls, sound, ms, done) {
+    /* level-up / badge / quest cards are automatic pop-ups: one per session (brand/prep.js popGate); the XP stays counted */
+    if (window.popGate && !popGate('game')) { setTimeout(done, 0); return null }
     const c = document.createElement('div'); c.className = 'gmcard ' + (cls || ''); c.setAttribute('role', 'status'); c.innerHTML = html; document.body.appendChild(c);
     requestAnimationFrame(() => c.classList.add('in')); snd(sound); hap('medium');
     const go = c.querySelector('[data-go]'); let t = 0;
@@ -215,7 +220,7 @@
     if (changed) save();
   }
   function questCard(t, done) {
-    card(`<span class="gmbi gmq">${I('circle-check')}</span><div><small>${T2('Quest complete · +20 XP', 'Vazifa bajarildi · +20 XP')}</small><b>${E(t)}</b><p>${(G.q.done.length === 3 ? T2('All 3 done: open your chest on the home page!', 'Hammasi bajarildi: bosh sahifada sandiqni oching!') : T2(`${G.q.done.length}/3 quests today`, `Bugun ${G.q.done.length}/3 vazifa`))}</p></div>`, 'gmquest', 'quest', 2600, done);
+    card(`<span class="gmbi gmq">${I('circle-check')}</span><div><small>${T2('Quest complete · +20 XP', 'Vazifa bajarildi · +20 XP')}</small><b>${E(t)}</b><p>${(G.q.done.length === 3 ? T2('All 3 done: open your chest on the XP and badges page!', 'Hammasi bajarildi: sandiqni «XP va nishonlar» sahifasida oching!') : T2(`${G.q.done.length}/3 quests today`, `Bugun ${G.q.done.length}/3 vazifa`))}</p></div>`, 'gmquest', 'quest', 2600, done);
   }
   function openChest(btn) {
     const q = quests(); if (q.done.length < 3 || q.chest) return;
@@ -237,7 +242,7 @@
   }
   function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__gm) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; w.__gm = 1; window[name] = w }
   function hook() {
-    if (!G) G = sget('gx', null); if (!G) seed();
+    if (!G) G = fixG(sget('gx', null)); if (!G) seed();
     wrap('rdSaveLocal', (n, m, p, c, tot) => finished('read', n, m, p, c, tot));
     wrap('lsSaveLocal', (n, m, p, c, tot) => finished('listen', n, m, p, c, tot));
     wrap('wrMarkDone', (n, m, k) => { if (!once('w' + n + m + k)) return; inc('write'); timeBadges(); setTimeout(() => add(25, 'Writing'), 1400) });
@@ -290,17 +295,20 @@
   function bindChest(root) { const c = root.querySelector('#gmChest'); if (c) c.onclick = e => { e.stopPropagation(); if (c.classList.contains('ready')) openChest(c); else snd('tap') } }
   function refresh() {
     const c = $q('#gmCard'); if (c) { const w = document.createElement('div'); w.innerHTML = dashCard(); const n = w.firstElementChild, pet = c.querySelector('#gmPet'); n.classList.add('nomo'); if (pet) n.insertBefore(pet, n.firstChild); c.replaceWith(n); bindChest(n) }
-    const ch = $q('.pdh .achips .gmchip'); if (ch) ch.outerHTML = chip();
+    xpLine();
     if (cv() === 'yutuqlar' && $q('#gmPage')) RV.yutuqlar(1);
   }
   const chip = () => { const n = LV(G.xp); return `<button type="button" class="gmchip" data-go="yutuqlar" style="--c:${rank(n)[3]}">${I('gem')}${T2(`Stage ${n}`, `${n}-bosqich`)} · ${G.xp} XP</button>` };
+  /* simplified home (2026-12-15): no quests card and no stage chip on home; the streak tile gets one line
+     "stage · XP · quests n/3" (#pdXp, brand/prep.js). Quests, chest and badges live on the Yutuqlar page. */
+  function xpLine() {
+    const x = $q('#pdXp'); if (!x || !G) return;
+    const n = LV(G.xp), q = quests(), ready = q.done.length >= 3 && !q.chest;
+    x.innerHTML = `${T2(`Stage ${n}`, `${n}-bosqich`)} · ${G.xp} XP · ${ready ? `<b class="gmrdy">${I('gift')}${T2('chest!', 'sandiq!')}</b>` : T2(`quests ${q.done.length}/3`, `vazifa ${q.done.length}/3`)}`;
+  }
   function inject() {
     if (!G || cv() !== 'home' || !me()) return;
-    const h = $q('#app section.pdh'); if (!h) return;
-    /* inside the dashboard grid, right after its first card (the start card for new students, else Today's path) */
-    if (!$q('#gmCard')) { const g = $q('#app .pdg'), f = g && g.firstElementChild; if (f) f.insertAdjacentHTML('afterend', dashCard()); else h.insertAdjacentHTML('afterend', dashCard()); bindChest($q('#gmCard')) }
-    const a = $q('.pdh .achips'); if (a && !a.querySelector('.gmchip')) a.insertAdjacentHTML('beforeend', chip());
-    else if (!a && !$q('.pdh .gmchip')) { const h1 = $q('.pdh h1'); if (h1) h1.insertAdjacentHTML('afterend', `<div class="achips">${chip()}</div>`) }
+    xpLine();
   }
 
   /* ---------- badges page ---------- */

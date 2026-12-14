@@ -11,6 +11,45 @@ window.rl75 = function (raw, max) {
   for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (r <= b[0]) return Math.round(a[1] + (r - a[0]) / (b[0] - a[0]) * (b[1] - a[1])) }
   return 75;
 };
+/* ONE "a test is running" check for the whole site (2026-12-15 simplify): Reading / Listening / Writing overlays
+   (level test, check, weekly mock, duel, Writing task all use them) set body.rdx-on; the Speaking exam sets body.inexam. */
+window.prepInTest = function () { const c = document.body && document.body.classList; return !!c && (c.contains('rdx-on') || c.contains('inexam')) };
+/* ONE automatic pop-up per browser session (2026-12-15, Islamov: "simplify"). Every automatic overlay asks first:
+   popGate(kind[, peek]) → true = you may show it now (and the session slot is taken unless peek).
+   kinds: hello (welcome), news (slide-in), tip (daily tip), hint (page hint), sell (Premium offer), game (level-up /
+   badge / quest card), next (next-step card), unlock (new menu toast). Rules: never during a test; at most one per
+   session; on a student's first day only 'hello'; 'news' at most once per 3 days; 'hello' at most once a day and it
+   gives way to due news. Taps (user-opened sheets) never ask. */
+(function () {
+  const SS = 'mls_pop', D1 = 864e5;
+  const lg = k => { try { return localStorage.getItem(k) } catch (e) { return null } };
+  const ls = (k, v) => { try { localStorage.setItem(k, v) } catch (e) { } };
+  const day = () => Math.floor((Date.now() + 5 * 36e5) / D1);
+  function firstDay() {
+    let f = +lg('mls_first_at') || 0;
+    if (!f) {
+      const has = k => { const v = lg('mls_' + k); return !!v && v !== '{}' && v !== '[]' && v !== 'null' };
+      if (['lvl', 'patt', 'rdbest', 'lsbest', 'wrdone'].some(has)) return false;
+      f = Date.now(); ls('mls_first_at', f);
+    }
+    return Date.now() - f < D1;
+  }
+  window.popFirstDay = firstDay;
+  window.popGate = function (kind, peek) {
+    if (window.prepInTest()) return false;
+    let used; try { used = sessionStorage.getItem(SS) } catch (e) { return false }
+    if (used) return false;
+    const fd = firstDay();
+    if (fd && kind !== 'hello') return false;
+    if (kind === 'news' && Date.now() - (+lg('mls_pop_news') || 0) < 3 * D1) return false;
+    if (kind === 'hello' && !fd) { if (+lg('mls_pop_hello') === day()) return false; try { if (window.newsDue && newsDue()) return false } catch (e) { } }
+    if (peek) return true;
+    try { sessionStorage.setItem(SS, kind) } catch (e) { return false }
+    if (kind === 'news') ls('mls_pop_news', Date.now());
+    if (kind === 'hello') ls('mls_pop_hello', day());
+    return true;
+  };
+})();
 (function () {
   const $q = s => document.querySelector(s);
   const cv = () => window.__curView ? __curView() : 'home';
@@ -190,18 +229,33 @@ window.rl75 = function (raw, max) {
   const dateLbl = () => { const d = new Date(Date.now() + 5 * 36e5), wd = d.getUTCDay(), m = d.getUTCMonth(), n = d.getUTCDate();
     if (LANG() !== 'uz') return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][wd] + ', ' + n + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m];
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
-  /* ---------- dashboard (logged in), compact since 2026-12-13 (Islamov: "too packed on the phone") ----------
-     Above the fold on a phone: hero (greeting + chips) and ONE "Keyingi qadam" card with the only .pri button.
-     Its target is computed: no level → level test; level but no test of their own yet → first free Reading part;
-     else Today's 20 minutes (when Today is done → the next daily quest). Daily quests (+ Prepi) come next (game.js /
-     live.js), then four small stat tiles, Premium cards (sell.js), and one row of section links (Multilevel, Duel,
-     Jonli, Mashq, app install). The exam date is a chip in the hero (grow.js). Nothing was removed, only moved. */
+  /* ---------- dashboard (logged in) = "Bugun", simplified 2026-12-15 (Islamov: 2-week "simplify" period) ----------
+     Phone, top to bottom: greeting line (date, name, exam-date chip from grow.js); ONE card with the only .pri button
+     "Bugungi 20 daqiqani boshlash" (no level yet → level test; a level check half done → continue it; Today done →
+     the next useful step: unfinished test → Hafta mocki → next quest); then at most 3 compact tiles: Darajam (+ the
+     2-week check when due), streak + XP/stage/quests (game.js fills #pdXp), Hafta mocki (week.js fills #pdWeek);
+     centre-group students keep the "Uyga vazifa" banner from hw/hw.js (placed before #pdSlot); a Premium card only when it ends in ≤5 days / just ended
+     (sell.js, at #pdSlot); then the section groups Multilevel and Mashq (#pdLinks).
+     Moved off home: daily quests + chest + Prepi pet → Yutuqlar page; free-part meter → Premium page; live counts,
+     Premium plan card and the Premium banner removed (plan: Men → Mening rejam; Premium: header pill + Men sheet). */
+  const DAYMS = 864e5;
+  function resumeTest() {
+    let best = null;
+    [['rdcur', 'rtest', 'Reading', 'book-open'], ['lscur', 'ltest', 'Listening', 'headphones']].forEach(([k, view, name, ic]) => {
+      const c = sget(k, null); if (!c || !c.k || !c.start) return;
+      const [n, m, p] = String(c.k).split(':'); if (!+n) return;
+      const age = Date.now() - c.start; if (age > (m === 'mock' ? 36e5 : 2 * DAYMS)) return;
+      if (!best || c.start > best.at) best = { at: c.start, go: view, id: m === 'part' ? `${n}|part|${p}` : `${n}|mock`, t: `${name} · Test ${n}${m === 'part' ? ' · Part ' + p : ''}`, ic };
+    });
+    return best;
+  }
   const LVK = { l: ['3:part:2', '3:part:5'], r: ['3:part:3'] }; /* the level test's own parts (brand/ux.js LEVEL) */
   function didOwnTest() {
     const own = (k, s) => Object.keys(sget(k, {}) || {}).some(x => !LVK[s].includes(x));
     if (own('rdbest', 'r') || own('lsbest', 'l') || Object.keys(sget('wrdone', {}) || {}).length) return true;
     return (sget('patt', []) || []).some(a => !(a && String(a.t) === '3' && a.m === 'part' && LVK[a.s] && Object.keys(a.P || {}).every(p => LVK[a.s].includes('3:part:' + p))));
   }
+  function weekOpen() { const W = window.WEEK; return W && (W.r || W.l) && W.ends && Date.parse(W.ends) > Date.now() ? W : null }
   function nextTarget(U, tn) {
     const R = !U.lv && lvlMid() ? sget('route', null) : null;
     if (R && R.i > 0) { const st = R.steps[R.i]; return { k: 'level', ic: 'flag', go: 'level', t: T('Finish the level test', 'Daraja testini yakunlang'), s: T(`${R.i}/${R.steps.length} parts done · next: ${st.s === 'r' ? 'Reading' : 'Listening'} Part ${st.p}`, `${R.i}/${R.steps.length} part tayyor · keyingisi: ${st.s === 'r' ? 'Reading' : 'Listening'} Part ${st.p}`), b: T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` } }
@@ -209,39 +263,35 @@ window.rl75 = function (raw, max) {
     if (!didOwnTest()) return { k: 'first', ic: 'book-open', go: 'rtest', id: '1|part|1', t: T('Your first Reading part', 'Birinchi Reading partingiz'), s: T('Test 1 · Part 1 · free · about 6 min', 'Test 1 · Part 1 · bepul · taxminan 6 daq'), b: T('Start Part 1', 'Part 1 ni boshlash') };
     /* 2-week level checkpoint (brand/check.js): only with a level AND an own test, never inside a test; "Keyinroq" = 2 days */
     const ck = window.chkDue ? chkDue() : null;
-    if (ck && ck.cont) return { k: 'chk', ic: 'clipboard-check', go: 'chk', t: T('Finish your level check', 'Daraja tekshiruvini yakunlang'), s: T(`${ck.i}/${ck.n} parts done · about 5–10 min left`, `${ck.i}/${ck.n} part tayyor · taxminan 5–10 daq qoldi`), b: T('Continue', 'Davom etish') };
-    if (ck && ck.due) return { k: 'chk', later: 1, ic: 'clipboard-check', go: 'chk', t: T('Time for your level check', 'Daraja tekshiruvi vaqti keldi'), s: T('2 weeks have passed · 2 short parts · about 10–15 min · see how your score moved', '2 hafta oʻtdi · 2 ta qisqa part · taxminan 10–15 daq · balingiz qanday oʻzgarganini koʻring'), b: T('Start the check', 'Tekshiruvni boshlash') };
-    if (tn < 3) return { k: 'today', ic: 'zap', go: 'today', t: T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), s: T('Old mistakes, your weakest part, new words', 'Eski xatolar, eng zaif part, yangi soʻzlar'), b: tn ? T('Continue', 'Davom etish') + ` · ${tn}/3` : T('Start', 'Boshlash') };
+    if (ck && ck.cont) return { k: 'chk', ic: 'clipboard-check', go: 'chk', t: T('Finish your level check', 'Daraja tekshiruvini yakunlang'), s: T(`${ck.i}/${ck.n} parts done`, `${ck.i}/${ck.n} part tayyor`), b: T('Continue the level check', 'Tekshiruvni davom ettirish') };
+    if (tn < 3) return { k: 'today', ic: 'zap', go: 'today', t: T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), s: T('Old mistakes, your weakest part, new words', 'Eski xatolar, eng zaif part, yangi soʻzlar') + (tn ? ` · ${tn}/3` : ''), b: tn ? T('Continue today\'s 20 minutes', 'Bugungi 20 daqiqani davom ettirish') : T('Start today\'s 20 minutes', 'Bugungi 20 daqiqani boshlash') };
+    const done = T('Today is done!', 'Bugun bajarildi!');
+    const r = resumeTest(); if (r) return { k: 'resume', ic: r.ic, go: r.go, id: r.id, t: done, s: T('Unfinished: ', 'Tugallanmagan: ') + esc(r.t), b: T('Continue the test', 'Testni davom ettirish') };
+    const W = weekOpen(), wk0 = W ? Date.parse(W.ends) - 7 * DAYMS : 0, wdone = (k, n) => { const x = (sget(k, {}) || {})[n + ':mock:0']; return !n || !!(x && x.at >= wk0) };
+    if (W && !(wdone('rdbest', W.r) && wdone('lsbest', W.l))) return { k: 'week', ic: 'trophy', go: 'weekly', id: W.r && !wdone('rdbest', W.r) ? 'r' : 'l', t: done, s: T('Mock of the week is open for free', 'Hafta mocki bepul ochiq'), b: T('Do the mock of the week', 'Hafta mockini ishlash') };
     const q = window.prepNextStep ? prepNextStep() : null;
-    return q ? { k: 'more', ic: q.ic || 'sparkles', go: q.go, id: q.id, fn: q.fn, t: T('Today is done! One more?', 'Bugun bajarildi! Yana bittami?'), s: esc(q.t) + (q.sub ? ' · ' + esc(q.sub) : ''), b: T('Start', 'Boshlash') }
-      : { k: 'done', ic: 'party-popper', go: 'reading', t: T('Today is done. Great work!', 'Bugun bajarildi. Barakalla!'), s: T('Come back tomorrow, or do one more part.', 'Ertaga qayting yoki yana bitta part ishlang.'), b: T('One more part', 'Yana bitta part') };
+    return q ? { k: 'more', ic: q.ic || 'sparkles', go: q.go, id: q.id, fn: q.fn, t: done, s: esc(q.t) + (q.sub ? ' · ' + esc(q.sub) : ''), b: T('One more step', 'Yana bitta qadam') }
+      : { k: 'done', ic: 'party-popper', go: 'reading', t: done, s: T('Come back tomorrow, or do one more part.', 'Ertaga qayting yoki yana bitta part ishlang.'), b: T('One more part', 'Yana bitta part') };
   }
   function nextCard(U, tn) {
-    const x = nextTarget(U, tn), TS = (U.today && U.today.s) || [0, 0, 0];
-    const S = x.k === 'level' ? [[!!U.onb, 'clipboard-list', T('Target', 'Maqsad'), 'welcome'], [false, 'flag', T('Level test', 'Daraja testi')], [false, 'zap', T('Today\'s 20 min', 'Bugungi 20 daq')]]
-      : x.k === 'today' ? [[TS[0], 'repeat', T('Mistakes', 'Xatolar')], [TS[1], 'target', T('Weak part', 'Zaif part')], [TS[2], 'layers', T('Words', 'Soʻzlar')]] : null;
-    const cur = S ? S.findIndex(s => !s[0]) : -1;
-    const steps = S ? `<ol class="pdnxs">${S.map(([ok, ic, l, g], i) => `<li class="${ok ? 'ok' : i === cur ? 'cur' : ''}">${g && !ok ? `<button type="button" data-go="${g}">` : '<span>'}${I(ok ? 'check' : ic)}${l}${g && !ok ? '</button>' : '</span>'}</li>`).join('')}</ol>` : '';
-    return `<div class="card pdnx" id="pdNext"><div class="pdl">${I('sparkles')}${T('Next step', 'Keyingi qadam')}</div>
-      <div class="pdnxr"><span class="pdnxi">${I(x.ic)}</span><span><b>${x.t}</b><small>${x.s}</small></span></div>${steps}
-      <div class="pdnxa"><button class="pri big" ${x.fn ? 'id="pdNxGo"' : `data-go="${x.go}"${x.id ? ` data-id="${esc(x.id)}"` : ''}`}>${x.b} ${I('arrow-right')}</button>${x.later ? `<button type="button" class="sm" id="pdNxLater">${T('Later', 'Keyinroq')}</button>` : ''}</div></div>`;
+    const x = nextTarget(U, tn);
+    return `<div class="card pdnx" id="pdNext"><div class="pdnxr"><span class="pdnxi">${I(x.ic)}</span><span><b>${x.t}</b><small>${x.s}</small></span></div>
+      <button class="pri big" ${x.fn ? 'id="pdNxGo"' : `data-go="${x.go}"${x.id ? ` data-id="${esc(x.id)}"` : ''}`}>${x.b} ${I('arrow-right')}</button></div>`;
   }
   /* one compact strip instead of four cards (2026-12-14 review: "home diet"); an empty value shows the next step, never a bare "—" */
   function statTiles(U, lvV, s) {
-    const dots = [...Array(7)].map((_, i) => { const d = DAY() - (DAY() + 3) % 7 + i, P = sget('pdays', []); return `<i class="${P.includes(d) ? 'on' : ''}${d === DAY() ? ' td' : ''}"></i>` }).join('');
-    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="pdm ${cls}" ${attr}><span class="pdl">${I(ic)}${l}</span>${v == null ? `<span class="pdme">${T('Start a test', 'Testni boshlash')} ${I('arrow-right')}</span>` : `<b class="pdmv">${v}</b>`}<small>${sub}</small></button>`;
-    const weak = U.w && U.w.lost && !lvlMid(); /* not from a half-done level test */
-    return `<div class="card pdms" role="group" aria-label="${T('My progress', 'Natijalarim')}">`
-      + t('pdm-lv', `data-go="${lvV != null ? 'score' : 'level'}"`, 'graduation-cap', T('My level', 'Darajam'), lvV != null ? `${lvV}<small>/75</small>` : null, lvV != null ? `${esc(lvLbl(lvV))} · ${T('estimate', 'taxminiy')}` : T('level test', 'daraja testi'))
-      + t('pdm-wk', weak ? 'id="pdWeak"' : `data-go="rtest" data-id="1|part|1"`, 'target', T('Weakest', 'Eng zaif'), weak ? `−${U.w.lost}<small> ${T('pts', 'ball')}</small>` : null, weak ? esc(`${U.wname.split(' · ')[0]} · ${Math.round(U.w.acc * 100)}%`) : T('after a part', 'partdan keyin'))
-      + t('pdm-mb', `data-go="mistakes"${U.due ? ' data-id="quiz"' : ''}`, 'repeat', T('Mistakes', 'Xatolar'), U.mb || 0, U.due ? T(`${U.due} to review`, `${U.due} ta takrorlash`) : T('none due', 'bugun yoʻq'))
-      + t('pdm-str', 'data-go="yutuqlar"', 'flame', T('Streak', 'Ketma-ket'), `${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small>`, `<span class="wkd">${dots}</span>`)
-      + `</div>`;
+    const ck = U.lv && window.chkDue ? chkDue() : null, due = ck && ck.due && !ck.cont;
+    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="card pdm ${cls}" ${attr}><span class="pdl">${I(ic)}${l}</span><b class="pdmv">${v}</b><small${cls === 'pdm-str' ? ' id="pdXp"' : ''}>${sub}</small></button>`;
+    return `<div class="pdms pdm3">`
+      + t('pdm-lv' + (due ? ' pdm-due' : ''), `data-go="${due ? 'chk' : lvV != null ? 'score' : 'level'}"`, 'graduation-cap', T('My level', 'Darajam'), lvV != null ? `${lvV}<small>/75</small>` : '—', due ? T('Time for a level check', 'Tekshiruv vaqti keldi') : lvV != null ? `${esc(lvLbl(lvV))} · ${T('estimate', 'taxminiy')}` : T('take the level test', 'daraja testini ishlang'))
+      + t('pdm-str', 'data-go="yutuqlar"', 'flame', T('Streak', 'Ketma-ket'), `${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small>`, 'XP')
+      + `<span id="pdWeek" hidden></span></div>`;
   }
+  /* the section groups (same items as the Multilevel and Mashq menus) */
   function linkRow() {
-    const C = window.prepCats ? prepCats() : { live: [] }, live = (C.live || []).length;
-    const L = [['ml', 'layers', 'Multilevel', 1], ['duel', 'swords', T('Duel', 'Duel')], live ? ['live', 'zap', T('Live', 'Jonli'), 1] : null, ['ex', 'puzzle', T('Practice', 'Mashq'), 1], ['plan', 'calendar-days', T('My plan', 'Rejam')]].filter(Boolean);
-    return `<nav class="pdlk" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${L.map(([k, ic, l, sh]) => `<button type="button" ${sh ? `data-sheet="${k}" aria-haspopup="dialog"` : `data-go="${k}"`}><span class="pdlki">${I(ic)}</span><span>${l}</span></button>`).join('')}</nav>`;
+    const C = window.prepCats ? prepCats() : { ml: [], ex: [] };
+    const grp = (ic, h, items) => items.length ? `<h2 class="pdsh">${I(ic)}${h}</h2><div class="pdlk">${items.map(([go, ic2, c, name]) => `<button type="button" data-go="${go}" style="--c:${c}"><span class="pdlki">${I(ic2)}</span><span>${esc(name)}</span></button>`).join('')}</div>` : '';
+    return `<section class="pdsec" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${grp('layers', 'Multilevel', C.ml || [])}${grp('puzzle', T('Practice', 'Mashq'), (C.ex || []).concat(window.prepTools ? prepTools() : []))}</section>`;
   }
   function dashboard(me) {
     const first = esc(me.name.trim().split(/\s+/)[0]);
@@ -253,43 +303,27 @@ window.rl75 = function (raw, max) {
     app.innerHTML = `<section class="pdh pdhc"><div class="in"><div>
       <span class="eyb"><i></i>${dateLbl()}</span>
       <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>
-      <div class="achips"><span class="fl">${I('flame')}${s.n} ${T(s.n === 1 ? 'day' : 'days', 'kun')}</span>${lvV != null ? `<button type="button" class="lv" data-go="score">${I('gauge')}${lvV}/75 · ${esc(lvLbl(lvV))} (${T('estimate', 'taxminiy')})</button>` : ''}<span id="pdExamChip" hidden></span></div>
+      <div class="achips"><span id="pdExamChip" hidden></span></div>
      </div></div></section>
-     <div class="pdg pdgc">${nextCard(U, tn)}</div>
-     ${statTiles(U, lvV, s)}
-     <div class="card pdt pd-today" id="pdToday" hidden></div>
-     ${linkRow()}<span id="pdEnd"></span>${window.prepBanner ? prepBanner() : ''}`;
-    const pw = $q('#pdWeak'); if (pw && U.w) pw.onclick = () => { pw.disabled = true; uxPractise(U.w.s, U.w.p) };
-    const ng = $q('#pdNxGo'); if (ng) { const x = nextTarget(U, tn); if (x.fn) ng.onclick = () => { ng.disabled = true; x.fn() } }
-    const lk = $q('#pdLinks'); if (lk) lk.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) openSheet(b.dataset.sheet) });
+     <div class="pdg pdgc">${nextCard(U, tn)}${statTiles(U, lvV, s)}</div>
+     <span id="pdSlot"></span>
+     ${linkRow()}<span id="pdEnd"></span>`;
+    const bindNx = () => { const ng = $q('#pdNxGo'); if (ng) { const x = nextTarget(U, tn); if (x.fn) ng.onclick = () => { ng.disabled = true; x.fn() } } };
+    bindNx();
+    /* week.js calls this when the weekly mock data arrives: the main button may now point to Hafta mocki */
+    window.prepRedoNext = () => { const el = $q('#pdNext'); if (!el || cv() !== 'home') return; const h = nextCard(U, tn); if (el.outerHTML !== h) { el.outerHTML = h; bindNx() } };
     if (window.prepExtra) prepExtra('dashboard');
+    premTab();
     reveal();
-    fillDash(me);
   }
   const lvLbl = v => v >= 65 ? 'C1' : v >= 51 ? 'B2' : v >= 38 ? 'B1' : T('below B1', 'B1 dan past');
-  /* Premium personal plan: today's task from the plan (only shown to Premium students) */
-  async function fillDash(me) {
-    let prem = false, g = null;
-    try { prem = !!(await within(typeof pmState === 'function' ? pmState() : Promise.resolve(false), 6000)) } catch (e) { }
-    if (prem && !prepSimple() && $q('#tabbar .tpm')) try { tabs(cv()) } catch (e) { } /* Premium state arrived after the first paint: drop the Premium tab */
-    try { g = prem && typeof pmGoal === 'function' ? await within(pmGoal(), 6000) : null } catch (e) { }
-    const t = $q('#pdToday'); if (!t || cv() !== 'home' || !prem) return;
-    const head = (n, x) => `<div class="pdl">${I(n)}${x}</div>`;
-    let tb = '';
-    if (g && g.plan && typeof pmDayNo === 'function') {
-      const dn = pmDayNo(g), D = g.plan.days || [], day = D[dn - 1];
-      if (!day) tb = `<b class="pdb">${T('Your plan is finished.', 'Rejangiz tugadi.')}</b><p class="note">${T('Build next month\'s plan.', 'Keyingi oy uchun reja tuzing.')}</p><button data-go="goal">${I('sparkles')}${T('New plan', 'Yangi reja')}</button>`;
-      else if (day.rest && !day.tasks.length) tb = `<b class="pdb">${T('Rest day', 'Dam olish kuni')}</b><p class="note">${T('If you like, review word cards for 10 minutes.', 'Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</p><button data-go="words">${I('layers')}${T('My words', 'Lugʻatim')}</button>`;
-      else {
-        const left = day.tasks.map((x, i) => [x, i]).filter(([, i]) => !g.done?.[dn + ':' + i]), dd = day.tasks.length - left.length;
-        const nx = left[0] && left[0][0], k = nx && (SK[nx.s] || SK.review);
-        tb = nx ? `<div class="pdtask"><span class="pdi" style="--c:${k[1]}">${I(k[0])}</span><span><b class="pdb">${esc(nx.t)}</b><small class="note">${dn}-${T('day', 'kun')} · ${esc(day.focus || '')}${nx.m ? ' · ~' + nx.m + ' ' + T('min', 'daq') : ''}</small></span></div><div class="pbar2"><i style="width:${Math.round(dd / day.tasks.length * 100)}%"></i></div><p class="note">${T('Done', 'Bajarildi')}: ${dd}/${day.tasks.length}</p><div class="row"><button ${nx.go ? `data-go="${esc(nx.go)}"${nx.id ? ` data-id="${esc(nx.id)}"` : ''}` : 'data-go="plan"'}>${T('Start', 'Boshlash')} ${I('arrow-right')}</button><button data-go="plan">${T('Whole plan', 'Butun reja')}</button></div>`
-          : `<b class="pdb">${I('circle-check', 't-ok')} ${T('Today\'s plan is done. Great work!', 'Bugungi reja bajarildi. Barakalla!')}</b><p class="note">${T('Come back tomorrow for new tasks.', 'Ertaga yangi vazifalar uchun qayting.')}</p><button data-go="plan">${T('Open my plan', 'Rejani ochish')}</button>`;
-      }
-    } else tb = `<b class="pdb">${T('Build your 1-month plan', '1 oylik rejangizni tuzing')}</b><p class="note">${T('9 short questions, then a day-by-day plan and Telegram reminders.', '9 ta qisqa savol, keyin kunma-kun reja va Telegram eslatmalar.')}</p><button data-go="goal">${I('sparkles')}${T('Build my plan', 'Reja tuzish')}</button>`;
-    t.innerHTML = head('star', T('My Premium plan', 'Premium rejam')) + tb; t.hidden = false;
-  }
 
+  /* Premium state arrived after the first paint: drop the bottom-nav Premium tab (kept from main's fillDash, 2026-12-15) */
+  async function premTab() {
+    let prem = false;
+    try { prem = !!(await within(typeof pmState === 'function' ? pmState() : Promise.resolve(false), 6000)) } catch (e) { }
+    if (prem && !prepSimple() && $q('#tabbar .tpm')) try { tabs(cv()) } catch (e) { }
+  }
   window.prepHome = function () { hooks(); const me = window.ME && ME(); document.body.classList.toggle('plnd', !me); return me ? dashboard(me) : landing() };
 
   /* reveal on scroll (landing and dashboard) */
@@ -355,7 +389,7 @@ window.rl75 = function (raw, max) {
       : [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1]].concat(window.prepCats && (prepCats().live || []).length && pmOn() ? [['live', 'zap', T('Live', 'Jonli'), 1]] : [], [['ex', 'puzzle', T('Practice', 'Mashq'), 1]], pmOn() ? [] : [['premium', 'star', 'Premium']], [['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]]);
     bar.style.setProperty('--tabn', t.length);
     bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}${k === 'premium' ? ' tpm' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
-    if (!simple && sget('simpled', 0) && !sget('unl_ex', 0)) { sset('unl_ex', 1); setTimeout(() => unlockToast(), 600) }
+    if (!simple && sget('simpled', 0) && !sget('unl_ex', 0)) { sset('unl_ex', 1); setTimeout(() => { if (!window.popGate || popGate('unlock')) unlockToast() }, 600) }
     if (simple) sset('simpled', 1);
   }
   let origTabs = null;

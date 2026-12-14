@@ -67,6 +67,7 @@
     const D = G(); if (D[v] || D._off) return;
     const mini = !!D['s_' + v]; /* second visit on: the hint is one collapsed line (tap to open) until "Tushunarli" */
     const h1 = $q('#app h1'); if (!h1) { if (tries++ < 20) setTimeout(hint, 250); return }
+    if (window.popGate && !popGate('hint')) return; /* one automatic pop-up per session; the hint waits for a later visit */
     const [ic, col, uz, en, sel] = H[v];
     const anchor = h1.closest('.rhero, .xhd, .dlhero') || h1.closest('.row') || h1;
     const c = document.createElement('div'); c.id = 'gdHint'; c.className = 'gdh' + (mini ? ' mini' : ''); c.style.setProperty('--gc', col); c.setAttribute('role', 'note');

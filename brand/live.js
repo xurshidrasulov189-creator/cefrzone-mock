@@ -46,6 +46,7 @@
     nxT = setTimeout(() => {
       const busy = $q('#gmPop.in, .gmcard, #mlvl, #psheet.open') || document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam') || (window.prepInTest && prepInTest());
       if (busy) return showNext(why);
+      if (window.popGate && !popGate('next')) return; /* one automatic pop-up per session (brand/prep.js) */
       const s = nextStep(why); closeNext();
       const c = document.createElement('div'); c.id = 'gmNext'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', T2('Next step', 'Keyingi qadam'));
       c.innerHTML = `<span class="gmnxi">${I(s.ic)}</span><span class="gmnxt"><small>${I('zap')}${T2('Next step', 'Keyingi qadam')}</small><b>${E(s.t)}</b><em>${E(s.sub)}</em></span>${stepBtn(s, 'pri sm')}<button type="button" class="gmnxx" aria-label="${T2('Close', 'Yopish')}">${I('x')}</button>`;
@@ -142,11 +143,12 @@
     if (cv() !== 'home' || $q('#gmLive') || !liveUseful()) return;
     const a = $q('#pdLinks'); if (a) a.insertAdjacentHTML('afterend', liveCard());
   }
+  /* simplified home (2026-12-15): Prepi lives on the Yutuqlar (XP and badges) page, under its hero; the live
+     activity card is no longer on home (the quick duel is in the Mashq group). */
   function inject() {
-    if (cv() !== 'home' || !me() || !G()) return;
-    const card = $q('#gmCard'); if (!card) return;
-    if (!card.querySelector('#gmPet')) { card.insertAdjacentHTML('afterbegin', petMini()); bindPet(card.querySelector('#gmPet')) }
-    placeLive(); loadLive();
+    if (cv() !== 'yutuqlar' || !me() || !G()) return;
+    const h = $q('#gmPage .gmhero'); if (!h || $q('#gmPet')) return;
+    h.insertAdjacentHTML('afterend', petCard()); bindPet($q('#gmPet'));
   }
   function refreshPet() { const c = $q('#gmPet'); if (!c) return; const w = document.createElement('div'); w.innerHTML = c.classList.contains('gmpetm') ? petMini() : petCard(); const n = w.firstElementChild; c.replaceWith(n); bindPet(n) }
 
@@ -171,7 +173,7 @@
     const xpTick = () => { if (document.hidden) return; const g = G(); if (g && g.xp !== lastXp) { if (lastXp >= 0) refreshPet(); lastXp = g.xp } };
     const timers = () => {
       const on = cv() === 'home' && document.visibilityState === 'visible';
-      if (on && !liveT) { xpTick(); liveT = setInterval(() => { if (cv() === 'home' && document.visibilityState === 'visible' && ($q('#gmLive') || $q('#pdLinks'))) loadLive() }, 60000); xpT = setInterval(xpTick, 2000) }
+      if (on && !liveT) { xpTick(); liveT = setInterval(() => { if (cv() === 'home' && document.visibilityState === 'visible' && $q('#gmLive')) loadLive() }, 60000); xpT = setInterval(xpTick, 2000) }
       else if (!on && liveT) { clearInterval(liveT); clearInterval(xpT); liveT = xpT = 0 }
     };
     if (window.onRoute) window.onRoute(timers, true);

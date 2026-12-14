@@ -61,6 +61,12 @@
       }
     }
     const det = w.querySelector('.pmdet');
+    if (!isP) usage().then(U => { /* "your free part" meter (was a home card until 2026-12-15) */
+      if (!U.length || cv() !== 'premium' || !w.isConnected || w.querySelector('#sFree')) return;
+      const h = freeCard(U).replace(/<button class="sx"[^]*?<\/button>/, '').replace(/<p class="note">[^]*$/, '</div>');
+      const at = w.querySelector('.slst') || w.querySelector('.sfaq'); if (at) at.insertAdjacentHTML('beforebegin', h); else w.insertAdjacentHTML('beforeend', h);
+      ev('free');
+    }).catch(() => { });
     const html = (isP || w.classList.contains('pmc') ? '' : steps()) + faq(); /* compact page (2026-12-14): no steps card */
     if (det) det.insertAdjacentHTML('beforebegin', html); else w.insertAdjacentHTML('beforeend', html);
     w.querySelectorAll('.sfaq details').forEach(d => d.addEventListener('toggle', () => { if (d.open) ev('faq' + d.dataset.i) }));
@@ -100,25 +106,16 @@
     const me = typeof ME === 'function' ? ME() : null; if (!me || cv() !== 'home') return;
     try { if (typeof isT === 'function' && isT()) return } catch (e) { }
     if (typeof pmState === 'function') await Promise.race([pmState().catch(() => { }), new Promise(r => setTimeout(r, 6000))]);
-    if (cv() !== 'home' || !$q('.pdg')) return;
-    const anchor = () => $q('#pdToday') || $q('.pdg');
+    const slot = $q('#pdSlot'); if (cv() !== 'home' || !slot) return;
     const M = typeof RD !== 'undefined' ? RD.me : null;
+    /* simplified home (2026-12-15): the ONLY Premium card on home, and only when Premium ends in ≤5 days or just ended.
+       The free-part meter moved to the Premium page (decoratePremium). */
     const e = endCard(M);
     if (e && !$q('#sEnd')) {
-      ($q('.pdg') ? $q('.pdg').insertAdjacentHTML('afterend', e) : anchor().insertAdjacentHTML('beforebegin', e)); /* ending / ended Premium is urgent: show it right under the first cards */
+      slot.insertAdjacentHTML('beforebegin', e);
       const c = $q('#sEnd'), k = c.dataset.k; ev(k);
       c.querySelector('.sgo').onclick = () => { ev(k + '_go'); if (typeof pmBuyGo === 'function') pmBuyGo(); else go('premium') };
     }
-    if (e || prem() || (M && M.pay && M.pay.status === 'new')) return;
-    if (Date.now() - (store.get('sfree_x', 0) || 0) < 3 * 864e5) return;
-    const U = await usage(); if (!U.length || cv() !== 'home' || $q('#sFree') || !$q('.pdg')) return;
-    /* home diet (2026-12-14): the meter shows before the first test ("Bepul boshlang") and again when the free part is used up; not in between */
-    const used = U.reduce((a, u) => a + u[2], 0), all = U.reduce((a, u) => a + u[3], 0);
-    if (used > 0 && used < all) return;
-    anchor().insertAdjacentHTML('beforebegin', freeCard(U));
-    const c = $q('#sFree'); ev('free');
-    c.querySelector('.sgo').onclick = () => { ev('free_go'); go('premium') };
-    c.querySelector('.sx').onclick = () => { store.set('sfree_x', Date.now()); ev('free_x'); c.remove() };
   }
   const pe = window.prepExtra;
   window.prepExtra = function (where) {
