@@ -220,7 +220,7 @@ body.inexam .nwbell{display:none!important}
   /* ---------- watch every page change ---------- */
   let last = '', shown = false;
   function tick() {
-    bell(); badge();
+    bell(); badge(); if (!loaded && student()) load().then(badge);
     const v = cv(); if (v === last) return; last = v; noteUse(v);
     if (v === 'home' && student()) {
       if (!shown) load().then(() => {
@@ -235,9 +235,12 @@ body.inexam .nwbell{display:none!important}
     }
   }
   function boot() {
-    load().then(badge);
+    if (student()) load().then(badge); /* guests have no bell: news.json (~18 KB gzip) waits until a student or the 🔔 page needs it */
     if (!boot.rt) { boot.rt = 1; window.onRoute(() => tick(), true) }
-    tick(); setInterval(() => { if (!document.hidden) tick() }, 1500);
+    /* (2026-12-14) no 1.5 s timer any more: page changes (onRoute above), a re-drawn page (login, sync) and coming back to the tab */
+    tick(); let mt = 0; const a = document.getElementById('app');
+    if (a) new MutationObserver(() => { clearTimeout(mt); mt = setTimeout(() => { if (!document.hidden) tick() }, 400) }).observe(a, { childList: true });
+    addEventListener('storage', e => { if (!e.key || /^mls_(student|news_seen)$/.test(e.key)) tick() });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) tick() });
   }
   if (document.readyState === 'complete') boot(); else addEventListener('load', boot);

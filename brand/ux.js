@@ -65,8 +65,13 @@
       if (!L.length) { R[p] = null; continue }
       const c = L.reduce((x, y) => x + y[0], 0), n = L.reduce((x, y) => x + y[1], 0), nq = Math.round(n / L.length) || NQ[s][p];
       const acc = n ? c / n : 0;
-      R[p] = { acc, k: L.length, nq, lost: Math.round((1 - acc) * nq * 75 / 35) };
+      R[p] = { acc, k: L.length, nq };
     }
+    /* points a part costs on the 0–75 scale: the site-wide curve window.rl75 (not linear 75/35), measured from this
+       student's own estimated raw score in the skill → "fix this part and your estimate goes up by about N" */
+    const known = PARTS[s].filter(p => R[p]), avg = known.length ? known.reduce((x, p) => x + R[p].acc, 0) / known.length : 0;
+    let raw = 0; for (const p of PARTS[s]) raw += (R[p] ? R[p].acc : avg) * NQ[s][p];
+    for (const p of known) { const miss = (1 - R[p].acc) * NQ[s][p]; R[p].lost = Math.max(0, to75(Math.min(35, raw + miss), 35) - to75(raw, 35)) }
     return R;
   }
   function est(s) {
@@ -149,7 +154,10 @@
   const LEVEL = [{ s: 'l', t: 3, p: 2 }, { s: 'l', t: 3, p: 5 }, { s: 'r', t: 3, p: 3 }];
   const stepGo = st => [st.s === 'r' ? 'rtest' : 'ltest', `${st.t}|part|${st.p}`];
   const stepName = st => `${SKN[st.s]} · Part ${st.p}`;
-  function startRoute(k, steps) { S('route', { k, steps, i: 0, res: [], at: Date.now() }); const [v, id] = stepGo(steps[0]); go(v, id) }
+  function startRoute(k, steps) {
+    /* guests sign up first and then see the level-test intro (not a running Listening part): RV.level is gated in brand/guide.js */
+    if (k === 'level' && !(window.ME && ME()) && !(window.isT && isT())) { try { localStorage.removeItem('mls_route') } catch (e) { } return go('level') }
+    S('route', { k, steps, i: 0, res: [], at: Date.now() }); const [v, id] = stepGo(steps[0]); go(v, id) }
   function routeAfter(s, E, part) {
     const R = G('route', null); if (!R || !R.steps || R.i >= R.steps.length || Date.now() - R.at > 7 * 864e5) return null;
     const st = R.steps[R.i]; if (st.s !== s || +st.t !== +E.t.id || E.mode !== 'part' || +st.p !== +E.part) return null;
@@ -325,7 +333,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
         <button class="pri big ugo" id="obLvl">${I('circle-play')}${T('Start the level test', 'Daraja testini boshlash')}</button>
         ${me ? '' : `<button class="big ugo" style="margin-top:10px" id="obSave">${I('log-in')}${T('Save my route with my phone number', 'Yoʻlimni telefon raqam bilan saqlash')}</button><p class="note" style="text-align:center">${T('No card needed. Your results stay with your account.', 'Karta kerak emas. Natijalaringiz akkauntingizda saqlanadi.')}</p>`}
         <p class="note" style="text-align:center;margin-top:14px"><a href="#" id="obEdit">${T('Change answers', 'Javoblarni oʻzgartirish')}</a></p></div>`;
-      q$('#obLvl').onclick = () => startRoute('level', LEVEL);
+      q$('#obLvl').onclick = () => go('level'); /* the intro first (what, how long, headphones), then Start */
       const sv = q$('#obSave'); if (sv) sv.onclick = () => { S('afterLogin', 'level'); try { localStorage.setItem('mls_loginMode', JSON.stringify('phone')) } catch (e) { } go('account') };
       q$('#obEdit').onclick = e => { e.preventDefault(); i = 0; saveD(); draw() };
       window.scrollTo(0, 0);
@@ -344,8 +352,8 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     if (on || !lv) {
       app.innerHTML = `<div class="uw">${intro}<div class="card" style="padding:18px"><p style="margin:0 0 14px;font-size:16px">${T('Parts of different levels, B1 to C1. Put on headphones for Listening. At the end you get an estimated score and your level map.', 'B1 dan C1 gacha turli darajadagi partlar. Listening uchun quloqchin taqing. Oxirida taxminiy ball va daraja xaritangizni olasiz.')}</p>
         <ol class="usteps">${steps}</ol>
-        <button class="pri big ugo" id="lvGo">${I('circle-play')}${on ? T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` : T('Start', 'Boshlash')}</button>
-        ${on ? `<p class="note" style="text-align:center;margin:12px 0 0"><a href="#" id="lvRe">${T('Start again from the first part', 'Birinchi partdan qayta boshlash')}</a></p>` : ''}</div>
+        <button class="pri big ugo" id="lvGo">${I('circle-play')}${on && R.i ? T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` : T('Start', 'Boshlash')}</button>
+        ${on && R.i ? `<p class="note" style="text-align:center;margin:12px 0 0"><a href="#" id="lvRe">${T('Start again from the first part', 'Birinchi partdan qayta boshlash')}</a></p>` : ''}</div>
         <p class="note">${T('Writing and Speaking are not in this test. For them: a Writing check and the free Speaking demo.', 'Writing va Speaking bu testda yoʻq. Ular uchun: Writing tekshiruvi va bepul Speaking demo.')} <a href="#" data-go="writing">Writing</a> · <a href="#" data-go="demo">Speaking demo</a></p></div>`;
       q$('#lvGo').onclick = () => { if (on) { const [v, id] = stepGo(R.steps[R.i]); go(v, id) } else startRoute('level', LEVEL) };
       const re = q$('#lvRe'); if (re) re.onclick = e => { e.preventDefault(); startRoute('level', LEVEL) };

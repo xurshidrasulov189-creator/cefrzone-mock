@@ -539,3 +539,22 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
 .pdnxa{margin-top:auto}
 .achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:40px}
 html .sctabs button.sm{min-height:44px}
+/* 2026-12-14 evening fix sprint (builder B, UX) */
+/* home: the four stat tiles are one compact strip (one card, four cells) */
+html .card.pdms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;padding:4px;overflow:hidden}
+html .pdms .pdm{border:0;border-radius:var(--r);background:none;box-shadow:none;padding:10px 12px;min-height:64px}
+html .pdms .pdm+.pdm{border-left:1px solid var(--line);border-radius:0}
+html[data-pt=dark] .pdms .pdm{background:none!important}
+.pdms .pdmv{font-size:21px}
+.pdme{display:inline-flex;align-items:center;gap:4px;margin:3px 0 1px;font-size:13.5px;font-weight:800;color:var(--mint-d);line-height:1.25}.pdme svg{width:14px;height:14px;flex:none}
+html[data-pt=dark] .pdme{color:#7ef3c0}
+@media(max-width:560px){html .card.pdms{grid-template-columns:1fr 1fr}html .pdms .pdm:nth-child(3){border-left:0}html .pdms .pdm:nth-child(n+3){border-top:1px solid var(--line)}html .pdms .pdm{min-height:58px;padding:8px 10px}.pdms .pdmv{font-size:19px}}
+/* tap targets ≥ 44 px */
+@media(max-width:860px){html body.tabon .pmpill{min-height:44px;min-width:44px;justify-content:center}}
+.uchips button,.uobh button{min-height:44px}
+/* XP pop-up: never over the hero date pill */
+@media(max-width:860px){#gmPop{top:auto!important;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}}
+/* tap targets in tests (P1–P6 part tabs, question chips) and small inline links on landing / onboarding / level page */
+@media(pointer:coarse),(max-width:860px){html .rx-tabs button{min-height:44px}html .rx-nav button{min-height:44px;min-width:44px}}
+section.ph .lsub a,.uob .note a,.uw>.note a{padding:12px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone} /* inline padding: 44 px tall hit area, same line height */
+html .tabbar.ptab button.tpm.on .ic,html[data-pt=dark] .tabbar.ptab button.tpm.on .ic{background:var(--amb-s);color:var(--amb-d)}

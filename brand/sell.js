@@ -87,7 +87,7 @@
     return `<div class="card sfree" id="sFree"><button class="sx" aria-label="${T('Hide', 'Yashirish')}">✕</button><div class="pdl">${I('gift')}${head}</div>
      <div class="sfm">${U.map(u => `<div class="sfr"><span class="sfi">${I(u[0])}</span><span class="sfn">${u[1]}</span><i><b style="width:${u[3] ? Math.min(100, u[2] / u[3] * 100) : 0}%"></b></i><span class="sfc">${u[2]}/${u[3]} <small>${u[4]}</small></span></div>`).join('')}</div>
      <p class="note">${T('Premium: 70 tests in every section, feedback on every answer and your own day-by-day plan.', 'Premium: har boʻlimda 70 tadan test, har javobga feedback va kunma-kun shaxsiy reja.')}</p>
-     <button class="pri big prembtn sgo">⭐ Premium${pd ? ` · ${T('from', 'kuniga')} ${som(pd)}${T('/day', '')}` : ''} →</button></div>`;
+     <button class="big sgo spout">${I('star')}${T('What is in Premium', 'Premiumda nimalar bor')}${pd ? ` · ${T('from', 'kuniga')} ${som(pd)}${T('/day', '')}` : ''} ${I('arrow-right')}</button></div>`;
   }
   function endCard(M) {
     const now = Date.now(), u = M && M.until ? Date.parse(M.until) : NaN; if (!isFinite(u)) return '';
@@ -112,6 +112,9 @@
     if (e || prem() || (M && M.pay && M.pay.status === 'new')) return;
     if (Date.now() - (store.get('sfree_x', 0) || 0) < 3 * 864e5) return;
     const U = await usage(); if (!U.length || cv() !== 'home' || $q('#sFree') || !$q('.pdg')) return;
+    /* home diet (2026-12-14): the meter shows before the first test ("Bepul boshlang") and again when the free part is used up; not in between */
+    const used = U.reduce((a, u) => a + u[2], 0), all = U.reduce((a, u) => a + u[3], 0);
+    if (used > 0 && used < all) return;
     anchor().insertAdjacentHTML('beforebegin', freeCard(U));
     const c = $q('#sFree'); ev('free');
     c.querySelector('.sgo').onclick = () => { ev('free_go'); go('premium') };
@@ -139,6 +142,7 @@
 .sfr{display:grid;grid-template-columns:24px 82px 1fr 104px;align-items:center;gap:8px;font-size:14px}.sfi svg{width:18px;height:18px;color:var(--mut)}.sfn{font-weight:700}
 .sfr i{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.sfr i b{display:block;height:100%;border-radius:99px;background:var(--amb-g,#ffb547)}.sfc{font-weight:800;white-space:nowrap;text-align:right}.sfc small{font-weight:600;color:var(--mut)}
 .sfree .note{margin:6px 0 12px}.sfree .sgo{width:100%}
+html .sfree .spout{justify-content:center;gap:6px;background:transparent!important;border:1.5px solid var(--amb)!important;color:var(--amb-d)!important;box-shadow:none!important;font-weight:800}.sfree .spout svg{width:17px;height:17px;flex:none}
 .send{display:flex;align-items:center;gap:14px;margin-top:14px;margin-bottom:14px;padding:14px 16px;border:1.5px solid var(--amb,#FFB547);background:var(--amb-s,#fff4df)}.send>div{flex:1;min-width:0}.send b{display:block;font-size:16px}.send small{display:block;margin-top:2px;font-size:14px;line-height:1.45}.send .sgo{flex:none}
 @media (max-width:560px){.send{flex-wrap:wrap}.send .sgo{width:100%}}`;
   document.head.appendChild(st);

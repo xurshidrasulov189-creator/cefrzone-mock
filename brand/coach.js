@@ -400,7 +400,10 @@
   }
 
   /* leaving the page stops the mic and the voice */
-  setInterval(() => { if (S && !document.hidden && cv() !== 'coach') { cleanup(); const s = document.getElementById('cchSh'); if (s) s.remove() } }, 700);
+  /* (2026-12-14) on every page change instead of a 700 ms timer that ran forever; hiding the tab also stops the mic */
+  const leave = () => { if (S && cv() !== 'coach') { cleanup(); const s = document.getElementById('cchSh'); if (s) s.remove() } };
+  if (window.onRoute) window.onRoute(leave, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) leave() });
 
   /* ---------- styles ---------- */
   const st = document.createElement('style');

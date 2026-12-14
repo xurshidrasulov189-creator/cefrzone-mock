@@ -127,7 +127,7 @@ html.mlite .pao{display:none}
 .pmig{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.pmig span{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--card2,#f7f9fb);border:1px solid var(--line);font-size:13px;line-height:1.25}
 .pmig i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--mint-s,#effcf5);color:var(--mint-d,#0b7a4f)}.pmig b{font-size:15px;font-weight:800;white-space:nowrap}.pmig b small{font-size:11px;color:var(--mut)}.pmig small{color:var(--mut)}
 .pmc .pmdet{margin-top:12px}.pmc .sfaq{margin-top:12px!important}
-@media(max-width:760px){.pmg2{grid-template-columns:1fr;gap:12px}.pmg2>.pmbx{position:static}.pmc .pmaur{flex-direction:row;align-items:center;padding:14px 16px;border-radius:20px}.pmc .pastar{width:46px;height:46px;border-radius:14px;font-size:22px}.pmc .pmaur h1{font-size:26px}.pmc .pmaur .note{font-size:13.5px}
+@media(max-width:760px){.pmg2{grid-template-columns:1fr;gap:12px}.pmg2>.pmbx{order:-1;position:static}.pmg2>.pmbx{position:static}.pmc .pmaur{flex-direction:row;align-items:center;padding:14px 16px;border-radius:20px}.pmc .pastar{width:46px;height:46px;border-radius:14px;font-size:22px}.pmc .pmaur h1{font-size:26px}.pmc .pmaur .note{font-size:13.5px}
 .pmc .pcin{grid-template-columns:74px 1fr;gap:6px 8px}.pmc .pcin label{font-size:12px;line-height:1.2}.pmc .pcs button{min-height:38px;font-size:13px}.pmc .pcg span{padding:5px 2px}.pmc .pcg b{font-size:16px}.pmc .pcg i{font-size:14px}.pmc .pcout{padding:10px}.pmc .pcbig{font-size:26px}.pmig{grid-template-columns:1fr 1fr}.pmig span{grid-template-columns:26px 1fr;row-gap:0}.pmig span small{grid-column:1/-1;font-size:11.5px}.pmig i{width:26px;height:26px}}
 .pmdet{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);padding:4px 14px 14px}
 .pmdet summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:16px;padding:12px 2px 8px}.pmdet summary::-webkit-details-marker{display:none}
@@ -302,10 +302,11 @@ function pmCtx(view, el) {
   if (el && el.classList.contains('pfbgo')) k = 'feedback';
   else if (id === 'linkers' || id === 'idioms' || id === 'phrases' || id === 'phrasal') k = 'phrases';
   else k = ({ learn: 'speaking', topic: 'speaking', practice: 'speaking', vocab: 'phrases', reading: 'reading', rtest: 'reading', rpart: 'reading', rres: 'reading', listening: 'listening', ltest: 'listening', lpart: 'listening', lres: 'listening', writing: 'writing', wtask: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', grammar: 'grammar', gram: 'grammar', articles: 'articles', article: 'articles', podcasts: 'podcasts', pod: 'podcasts', plan: 'plan', month: 'plan', goal: 'plan', cards: 'plan', pmock: 'mock', tutor: 'tutor' })[view] || 'all';
-  return C[k];
+  return Object.assign(C[k] || C.all, { k: C[k] ? k : 'all' });
 }
-function pmSheet(c) {
+function pmSheet(c, k) {
   pmSheetClose();
+  pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
   const P = pmPlans(), one = P.find(p => pmD(p) === 30) || P[0];
   const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pmShT');
   w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button>
@@ -315,7 +316,7 @@ function pmSheet(c) {
   document.body.appendChild(w);
   const prevFocus = document.activeElement;
   w.querySelectorAll('[data-x]').forEach(x => x.onclick = () => pmSheetClose());
-  $('#pmShBuy').onclick = () => { pmSheetClose(); pmBuyGo() };
+  $('#pmShBuy').onclick = () => { pmEv('pm_lock_buy'); pmSheetClose(); pmBuyGo() };
   $('#pmShAll').onclick = () => { pmSheetClose(); go('premium') };
   w._k = e => { if (e.key === 'Escape') pmSheetClose() }; document.addEventListener('keydown', w._k);
   const v0 = window.__curView ? __curView() : ''; w._iv = setInterval(() => { if (!w.isConnected || (window.__curView && __curView() !== v0)) pmSheetClose() }, 300);
@@ -337,7 +338,7 @@ window.pmSheet = pmSheet;
     if (g.closest('nav,header,.tabbar,#tabbar,#psheet,.hubp,.npm,.pprem,.pmsh,[data-pmall]')) return;
     if (g.dataset.go === 'rprem' && g.classList.contains('big')) return; /* the big "Get Premium" buttons on lock pages go straight to payment */
     e.preventDefault(); e.stopImmediatePropagation(); last = null;
-    pmSheet(pmCtx(v, g)); pmState().catch(() => { });
+    { const c = pmCtx(v, g); pmSheet(c, c.k) } pmState().catch(() => { });
   }, true);
   /* a locked item that first opens its own page and then redirects (e.g. a locked Speaking topic): go back and show the offer */
   for (const k of ['premium', 'rprem']) {
@@ -345,7 +346,7 @@ window.pmSheet = pmSheet;
     RV[k] = function () {
       const L = last; last = null;
       if (L && Date.now() - L.t < 4000 && LIST.includes(L.view) && !['premium', 'rprem'].includes(L.go) && L.view !== L.go) {
-        go(L.view); pmSheet(pmCtx(L.go, L.el)); return;
+        go(L.view); const c = pmCtx(L.go, L.el); pmSheet(c, c.k); return;
       }
       return orig.apply(this, arguments);
     };
@@ -354,7 +355,7 @@ window.pmSheet = pmSheet;
   setTimeout(() => { try { window.bank && bank().then(B => { window.__pmBankN = B?.topics?.length || 0 }).catch(() => { }) } catch (e) { } }, 1500);
 })();
 /* go to payment with the chosen plan; logs in / signs up first */
-function pmBuyGo() { store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
+function pmBuyGo() { pmEv('pm_buy'); store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
 function pmPayBind(F, onDone) {
   const me = ME(); let img = null;
   $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); pmEv('pm_receipt') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };

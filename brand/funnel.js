@@ -1,7 +1,7 @@
 /* CEFRprep growth funnel (2026-12-12), prep site only.
    1. Right after sign-up: straight into the 20-minute level test (unless the student was on the way somewhere else).
    2. Level test result as a shareable picture (1080×1350 PNG with level, score, QR code to the site ?src=share).
-   3. "Premiumni sinab koʻring?" card when a free student has finished / used up the free part of a skill
+   3. "Premiumda nimalar bor?" card when a free student has finished / used up the free part of a skill
       (Reading, Listening: every free test done; Writing: free checks used up; Speaking: every part of the free topics).
    4. Names for the ?src= tags in the admin Statistika (window.SRC_TAGS).
    Loaded after grow.js. Uses main-script globals at call time only (store, go, T, esc, app, ME, RV, RD, LS, WR …). */
@@ -17,7 +17,7 @@
   window.SRC_TAGS = () => ({
     kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
     bot: T('Bot reminders', 'Bot eslatmalari'), nudge: T('Bot: first-test reminder', 'Bot: birinchi test eslatmasi'), guruh: T('Group bot (homework)', 'Guruh boti (uyga vazifa)'),
-    push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', reels: 'Reels',
+    push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', reels: 'Reels', seo: T('SEO pages', 'SEO sahifalar'),
     target_01: 'Target reklama 1', target_02: 'Target reklama 2', target_03: 'Target reklama 3', target_04: 'Target reklama 4', target_05: 'Target reklama 5', target_06: 'Target reklama 6',
     qollanma: T('Guide pages', 'Qoʻllanma sahifalari'), tgpay: T('Telegram → payment', 'Telegram → toʻlov'), '?': T('Unknown (before tracking)', 'Nomaʼlum (kuzatuvdan oldin)')
   });
@@ -57,6 +57,7 @@
     const lv = G('lvl', null), R = G('route', null), on = R && R.k === 'level';
     const w = app.querySelector('.uw'); if (!w) return;
     const fresh = Date.now() - (G('lvlFirst', 0) || 0) < 864e5;
+    if (lv && lv.at && G('lvlEv', 0) !== lv.at) { S('lvlEv', lv.at); ev('lvl_done') } /* Statistika → payment funnel: "level test finished" */
     if (!lv && !on && fresh && ME()) {
       const c = document.createElement('div'); c.className = 'card fnw';
       c.innerHTML = `<b style="font-size:18px">🎉 ${T('Your account is ready! First step: the level test', 'Akkauntingiz tayyor! Birinchi qadam: daraja testi')}</b>
@@ -124,7 +125,7 @@
     o.querySelector('#fnTg').onclick = () => { ev('share_tg'); try { if (tgw && tgw.openTelegramLink) return tgw.openTelegramLink(tgLink) } catch (e) { } window.open(tgLink, '_blank') };
   }
 
-  /* ---------- 3. "Premiumni sinab koʻring?" when the free part of a skill is finished ---------- */
+  /* ---------- 3. "Premiumda nimalar bor?" when the free part of a skill is finished ---------- */
   const SK = { r: 'Reading', l: 'Listening', w: 'Writing', s: 'Speaking' };
   const VIEW = { reading: 'r', rtest: 'r', rpart: 'r', listening: 'l', ltest: 'l', lpart: 'l', lres: 'l', writing: 'w', wtask: 'w', wres: 'w', whist: 'w', wtest: 'w', learn: 's', topic: 's' };
   function testDone(s, n) {
@@ -178,7 +179,7 @@
     const o = document.createElement('div'); o.className = 'fnpm'; o.setAttribute('role', 'dialog');
     o.innerHTML = `<button class="fnx" aria-label="${T('Close', 'Yopish')}">✕</button><div class="fnpmi">🎉</div>
       <b>${T(`Free ${SK[s]} done!`, `Bepul ${SK[s]} tugadi!`)}</b><p>${body(s, f)}</p>
-      <a href="#premium" class="fnpmgo" data-pmall="1">⭐ ${T('Try Premium?', 'Premiumni sinab koʻring?')} ${I('arrow-right')}</a>`;
+      <a href="#premium" class="fnpmgo" data-pmall="1">⭐ ${T('What is in Premium?', 'Premiumda nimalar bor?')} ${I('arrow-right')}</a>`;
     document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
     const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250) };
     o.querySelector('.fnx').onclick = () => { ev('pm_' + s + '_x'); close() };
