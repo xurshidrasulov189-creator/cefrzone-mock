@@ -254,10 +254,10 @@
       <div class="row" style="margin:16px 0"><button class="pri big" id="hwCk2" style="flex:1">${T('Check ✓', 'Tekshirish ✓')}</button><button class="big" id="hwPgB">📄 ${T('Book page', 'Kitob beti')}</button></div><div id="hwPgV"></div></div>`;
     const img = pageImg(p); img.catch(() => { });
     const save = async (s, n, ok) => {
-      clearTimeout(tm); dirty = false; $('#hwSv').textContent = T('Saving…', 'Saqlanmoqda…');
+      clearTimeout(tm); dirty = false; ($('#hwSv') || {}).textContent = T('Saving…', 'Saqlanmoqda…');
       const it = [{ k: 'ex', a: R.answers(), s: s ?? saved.s ?? null, n: n ?? saved.n ?? null }];
-      try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; $('#hwSv').textContent = '✓ ' + T('Saved', 'Saqlandi') }
-      catch (e) { $('#hwSv').textContent = '⚠️ ' + e.message; dirty = true }
+      try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi') }
+      catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + e.message; dirty = true }
     };
     const R = HWX.render($('#hwX'), X, saved, { img, step: matchMedia('(max-width: 700px)').matches, onEnd: () => check(), onChange: () => { dirty = true; if (done) { done = false; $('#hwCk').textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
     const check = async () => {
@@ -296,14 +296,14 @@
     $('#hwPv').disabled = !pv; $('#hwNx').disabled = !nx; $('#hwPv').onclick = () => pv && go2(pv); $('#hwNx').onclick = () => nx && go2(nx);
     const btn = () => { $('#hwDn').textContent = done ? '✅ ' + T('Finished', 'Tugatildi') : T('Finished ✓', 'Tugatdim ✓'); $('#hwDn').classList.toggle('pri', !done) }; btn();
     const save = async () => {
-      clearTimeout(tm); if (!dirty) return; dirty = false; $('#hwSv').textContent = T('Saving…', 'Saqlanmoqda…');
+      clearTimeout(tm); if (!dirty) return; dirty = false; ($('#hwSv') || {}).textContent = T('Saving…', 'Saqlanmoqda…');
       const clean = items.filter(i => (i.t || '').trim()).map(i => ({ x: i.x, y: i.y, t: i.t.trim().slice(0, 200) }));
       if (!clean.length) done = false;
-      try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: clean, p_done: done }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: clean, done }; HW.at = 0; $('#hwSv').textContent = '✓ ' + T('Saved', 'Saqlandi') }
-      catch (e) { $('#hwSv').textContent = '⚠️ ' + e.message; dirty = true }
+      try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: clean, p_done: done }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: clean, done }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi') }
+      catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + e.message; dirty = true }
       btn();
     };
-    const changed = () => { dirty = true; $('#hwSv').textContent = ''; clearTimeout(tm); tm = setTimeout(save, 1200) };
+    const changed = () => { dirty = true; ($('#hwSv') || {}).textContent = ''; clearTimeout(tm); tm = setTimeout(save, 1200) };
     $('#hwDn').onclick = async () => { if (!done && !items.some(i => (i.t || '').trim())) return alertBox(T('Type your answers on the page first.', 'Avval javoblarni betga yozing.')); done = !done; dirty = true; await save(); if (done && lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) alertBox('✅ ' + T('Workbook done! The other tasks are open now.', 'Workbook bajarildi! Endi qolgan vazifalar ochildi.')) } };
     let ed;
     try { const [u] = await pageUrls([p]); if (!u) throw new Error(T('This page is not uploaded yet.', 'Bu bet hali yuklanmagan.')); ed = pageEditor($('#hwPg'), u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), items, false, changed); await ed.ready }
@@ -562,7 +562,7 @@
       <div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>№</th><th>Unit</th><th>Workbook</th><th>Vocab test</th><th>${T('Words', 'Lugʻat')}</th><th>Speaking</th><th>${T('Article', 'Maqola')}</th><th></th></tr>
       ${S.map(x => { const d = x.d || {}; return `<tr><td><b>${x.n}</b></td><td>${esc(d.u || '')}<br><small class="note">${esc((d.t || '').slice(0, 40))}</small></td><td>${esc((d.wbl || []).join(', '))}</td><td>${d.vt ? 'Unit ' + esc(d.vt) + ` (${(V[d.vt] || []).length})` : '—'}</td><td>${(d.vocab || []).length || '—'}</td><td>${d.sp?.topic ? '✅' : '<span style="color:#e08a00">—</span>'}</td><td>${d.art ? esc(d.art) : '—'}</td><td><button class="sm" data-se="${x.n}">✏️</button></td></tr>` }).join('')}</table></div>
       <p class="note">${T('Speaking (topic + questions), your own words and the model script are added here for each lesson. Lessons already given keep showing the latest version.', 'Speaking (mavzu + savollar), oʻz soʻzlaringiz va namuna script har bir dars uchun shu yerda qoʻshiladi. Berib boʻlingan darslarda ham eng soʻnggi variant koʻrinadi.')}</p>`;
-    $('#hsL').onchange = async e => { let v = e.target.value; if (v === '+') { v = ((await rdText(T('Level name', 'Daraja nomi'), 'Intermediate')) || '').trim(); if (!v) return admSyl(h, lv) } store.set('hwlv', v); admSyl(h, v) };
+    ($('#hsL') || {}).onchange = async e => { let v = e.target.value; if (v === '+') { v = ((await rdText(T('Level name', 'Daraja nomi'), 'Intermediate')) || '').trim(); if (!v) return admSyl(h, lv) } store.set('hwlv', v); admSyl(h, v) };
     const form = (n, d) => {
       const f = $('#hsF'); d = d || {};
       f.innerHTML = `<form class="card" id="hsFF" style="margin-top:12px"><h3 style="margin-top:0">${lv} · ${n}-${T('lesson', 'dars')}</h3>
@@ -606,7 +606,7 @@
       const X = await exPage(p, true).catch(() => null);
       if (X) { v.innerHTML = `<p><b>Workbook ${esc(X.code || '')}</b> · ${T('exercises as the student sees them (try them):', 'mashqlar oʻquvchi koʻradigandek (sinab koʻring):')}</p><div></div><div class="row" style="margin-top:10px"><button class="pri" data-ck>${T('Check ✓', 'Tekshirish ✓')}</button><span class="note" data-r></span></div>`; const R = HWX.render(v.children[1], X, {}, { img: pageImg(p, true) }); v.querySelector('[data-ck]').onclick = () => { const r = R.check(true); v.querySelector('[data-r]').textContent = `${r.s}/${r.n}` + (r.empty ? ` · ${r.empty} ${T('empty', 'boʻsh')}` : '') }; return }
       try { delete HW.urls[p]; const [u] = await pageUrls([p], true); if (!u) throw new Error(T('Not uploaded.', 'Yuklanmagan.')); const ed = pageEditor(v, u, 'Admin', [], true); await ed.ready } catch (e) { v.innerHTML = '⚠️ ' + esc(e.message) } };
-    $('#hwZ').onchange = async e => {
+    ($('#hwZ') || {}).onchange = async e => {
       const f = e.target.files[0]; if (!f) return; const s = $('#hwZs');
       if (!window.JSZip) { s.textContent = T('Loading…', 'Yuklanmoqda…'); if (window.loadJSZip) await window.loadJSZip().catch(() => { }) }
       if (!window.JSZip) return s.textContent = T('Zip reader did not load. Refresh the page.', 'Zip oʻquvchi yuklanmadi. Sahifani yangilang.');

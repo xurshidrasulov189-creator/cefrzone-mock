@@ -374,21 +374,21 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="writing/writing.js?v=15"></script>
 <script src="listening/listening.js?v=20"></script>
 <script src="grammar/grammar.js?v=3"></script>
-<script src="hub/hub.js?v=19"></script>
+<script src="hub/hub.js?v=20"></script>
 <script src="brand/extra.js?v=12"></script>
 <script src="brand/ux.js?v=11"></script>
 <script src="brand/admin.js?v=10"></script>
-<script src="brand/news.js?v=14"></script>
+<script src="brand/news.js?v=15"></script>
 <script src="brand/qr.js?v=1"></script>
 <script src="brand/grow.js?v=8"></script>
 <script src="brand/funnel.js?v=4"></script>
 <script src="brand/sell.js?v=5"></script><script src="brand/week.js?v=3"></script><script src="brand/motion.js?v=4"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=3"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=3"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=3"></script><script src="brand/live.js?v=5"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=2"></script><script src="brand/check.js?v=2"></script><script src="brand/guide.js?v=5"></script>
+<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=3"></script><script src="brand/live.js?v=5"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=2"></script><script src="brand/check.js?v=2"></script><script src="brand/guide.js?v=5"></script><script src="brand/hello.js?v=1"></script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
-(function(){var S=['hw/hwex.js?v=4','hw/hw.js?v=15'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwsh','hwv','hwart','hwadm','hwst'],P=null,g=null;
+(function(){var S=['hw/hwex.js?v=4','hw/hw.js?v=16'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwsh','hwv','hwart','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
@@ -396,12 +396,12 @@ window.loadHW=function(){try{localStorage.setItem('mls_hwck',String(Date.now()))
 V.forEach(function(v){var stub=function(a){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p class="note">'+(window.T?T('Loading…','Yuklanmoqda…'):'Yuklanmoqda…')+'</p></div>';
  return window.loadHW().then(function(){if(window.__curView&&__curView()!==v)return;if(RV[v]===stub)throw new Error('hw');return RV[v](a)}).catch(function(e){if(RV[v]!==stub){console.error(e);return}if(A&&(!window.__curView||__curView()===v))A.innerHTML='<div class="card"><p>'+(window.T?T('Could not load this page. Check the internet and try again.','Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'):'Sahifa yuklanmadi.')+'</p><button class="pri" onclick="go(\''+v+'\')">'+(window.T?T('Try again','Qayta urinish'):'Qayta urinish')+'</button></div>'})};RV[v]=stub});
 addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_student'))return;ck=+localStorage.getItem('mls_hwck')||0}catch(e){return}if(g===null||Date.now()-ck>3*864e5)setTimeout(function(){window.loadHW().catch(function(){})},1200)})})();</script>
-<script>/* Lazy sections (2026-12-14): Speaking coach, Duel, Articles and the word path (~46 KB gzip) are not needed for the first screen.
+<script>/* Lazy sections (2026-12-14): Duel, Articles and the word path (~46 KB gzip) are not needed for the first screen.
    Like the homework stubs above: small RV stubs load the file(s) on the first visit and then open the page.
    Duel also adds cards to the Reading/Listening hubs and the home page, so logged-in students get it after the page has loaded,
    and a duel invitation link (?duel=CODE or Telegram start parameter duel_CODE) loads it at once. */
-(function(){var M={coach:['brand/coach.js?v=5'],duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=8'],wpath:['articles/articles.js?v=8','brand/wordpath.js?v=2']},
-V={coach:'coach',duel:'duel',articles:'articles',article:'articles',wpath:'wpath'},S={},P={};
+(function(){var M={duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=8'],wpath:['articles/articles.js?v=8','brand/wordpath.js?v=2']},
+V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath'},S={},P={};
 function one(src){if(!S[src])S[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete S[src];s.remove();rej(new Error(src))};document.head.appendChild(s)});return S[src]}
 window.loadMod=function(k){if(!M[k])return Promise.resolve();if(!P[k])P[k]=M[k].reduce(function(p,s){return p.then(function(){return one(s)})},Promise.resolve()).then(function(){if(k==='duel')hubCard()},function(e){P[k]=null;throw e});return P[k]};
 /* a hub opened before duel.js arrived: add its "Duel with a friend" card where reading.js / listening.js put it */

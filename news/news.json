@@ -47,6 +47,21 @@
    }
   },
   {
+   "id": "hello",
+   "date": "2026-12-14",
+   "icon": "sparkles",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Yangi salomlashuv ekrani",
+    "x": "Platformaga kirganingizda endi ismingiz va «Be better than yesterday» shiori bilan kutib olamiz. Har kuni kechagidan yaxshiroq boʻling!"
+   },
+   "en": {
+    "t": "New welcome screen",
+    "x": "When you open the platform, it now greets you by name with the line “Be better than yesterday”. Be a little better every day!"
+   }
+  },
+  {
    "id": "wpath",
    "date": "2026-12-14",
    "icon": "map",
@@ -237,25 +252,6 @@
    "ru": {
     "t": "Новое: XP, ежедневные задания и значки",
     "x": "Получайте XP за каждую часть, тест, Writing и исправленную ошибку и поднимайтесь по ступеням к новым званиям. Каждый день 3 задания: выполните все и откройте ежедневный сундук. Соберите 18 значков. Кнопки теперь тихо звучат (выключить: Я → Звук и вибрация)."
-   }
-  },
-  {
-   "id": "speaking-coach",
-   "date": "2026-12-13",
-   "icon": "speech",
-   "color": "#16a06a",
-   "go": "coach",
-   "uz": {
-    "t": "Yangi: Jonli Speaking murabbiy",
-    "x": "Gapni ovoz chiqarib oʻqing: aytgan soʻzlaringiz shu zahoti yashil boʻladi, aniq aytilmaganlari qizil. Soʻzni bossangiz, sekin aytib beradi va th, w, -ed kabi tovushlar uchun oʻzbekcha maslahat beradi. Premium: haqiqiy Multilevel savoliga javob bering, talaffuz, grammatika va tuzatilgan javobingizni ovozda olasiz. Yangi «Jonli» boʻlimida, doʻst bilan duel yonida."
-   },
-   "en": {
-    "t": "New: Live Speaking coach",
-    "x": "Read a sentence aloud: words you say turn green at once, unclear ones turn red. Tap a word to hear it slowly with a tip for sounds like th, w and -ed. Premium: answer a real Multilevel question and get pronunciation, grammar and your corrected answer read aloud. In the new \"Live\" section, next to the duel."
-   },
-   "ru": {
-    "t": "Новое: живой тренер Speaking",
-    "x": "Читайте предложение вслух: произнесённые слова сразу становятся зелёными, нечёткие — красными. Нажмите на слово, чтобы услышать его медленно, с советом по звукам th, w, -ed. Premium: ответьте на настоящий вопрос Multilevel и получите произношение, грамматику и исправленный ответ голосом."
    }
   },
   {
