@@ -584,5 +584,5 @@ section.ph .lsub a,.uob .note a,.uw>.note a,#lvRe{padding:12px 2px;-webkit-box-d
 html .tabbar.ptab button.tpm.on .ic,html[data-pt=dark] .tabbar.ptab button.tpm.on .ic{background:var(--amb-s);color:var(--amb-d)}
 
 .pdpm{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-color:color-mix(in srgb,var(--amb) 55%,var(--line))}
-.pdpm b{display:block;font-size:15.5px}.pdpm small{display:block;margin-top:3px;color:var(--amb-d);font-weight:800}html[data-pt=dark] .pdpm small{color:var(--amb)}
+.pdpm b{display:block;font-size:15.5px}.pdpm b svg{width:17px;height:17px;vertical-align:-3px;color:var(--amb-d)}html[data-pt=dark] .pdpm b svg{color:var(--amb)}.pdpm small{display:block;margin-top:3px;color:var(--amb-d);font-weight:800}html[data-pt=dark] .pdpm small{color:var(--amb)}
 @media(max-width:560px){.pdpm{flex-direction:column;align-items:stretch}.pdpm .prembtn{width:100%;justify-content:center}}

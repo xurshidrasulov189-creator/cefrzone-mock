@@ -9,11 +9,11 @@
    "go": "premium",
    "uz": {
     "t": "Premium olish tugmasi",
-    "x": "Kirish sahifasida va bosh sahifada endi «Premium olish» tugmasi bor: bir bosishda tariflar va toʻlov sahifasi ochiladi."
+    "x": "Bosh sahifada endi Premium bloki bor: Premium boʻlmasa «Premium olish», Premium boʻlsa necha kun qolgani va «Uzaytirish» tugmasi."
    },
    "en": {
     "t": "Get Premium button",
-    "x": "The landing page and your home page now have a “Get Premium” button: one tap opens the plans and payment page."
+    "x": "Your home page now has a Premium block: “Get Premium” if you don't have it, or the days left and an “Extend” button if you do."
    }
   },
   {
