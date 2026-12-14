@@ -158,6 +158,8 @@
     return null;
   }
   function busy(s) {
+    /* never on top of a running test or task screen (Writing task, Reading/Listening test, exam) */
+    if (document.body.classList.contains('inexam') || document.body.classList.contains('rdx-on') || [...document.querySelectorAll('.rx, #app textarea')].some(x => x.getClientRects().length)) return true;
     try {
       if (s === 'r') return RD.E && !RD.E.rev;
       if (s === 'l') return typeof LS !== 'undefined' && LS.E && !LS.E.rev;
@@ -183,6 +185,8 @@
     o.querySelector('.fnpmgo').onclick = e => { e.preventDefault(); e.stopPropagation(); ev('pm_' + s + '_go'); close(); go('premium') };
     ev('pm_' + s);
   }
+  /* the offer belongs to the page it was shown on: drop it when the student moves on (e.g. starts the test) */
+  if (window.onRoute) window.onRoute(() => { const o = document.querySelector('.fnpm'); if (o) o.remove() });
   let tmr = 0;
   async function check() {
     const v = cv(), s = VIEW[v]; if (!s || busy(s)) return;
@@ -191,7 +195,7 @@
     const f = await finished(s); if (!f || cv() !== v || busy(s)) return;
     const k = 'pmx_' + s, last = G(k, 0) || 0;
     if (Date.now() - last < 3 * 864e5) return;   /* first time it happens, then at most every 3 days */
-    S(k, Date.now()); setTimeout(() => offer(s, f), 900);
+    S(k, Date.now()); setTimeout(() => { if (cv() === v && !busy(s)) offer(s, f); else S(k, last) }, 900);
   }
   function watch() { const a = document.getElementById('app'); if (!a) return; new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(check, 700) }).observe(a, { childList: true, subtree: true }) }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
@@ -202,10 +206,11 @@
 .fnov{position:fixed;inset:0;z-index:80;background:rgba(10,20,35,.6);display:grid;place-items:center;padding:16px;overflow:auto}
 .fnbox{position:relative;max-width:420px;width:100%;text-align:center;padding:16px}.fnbox img{width:100%;border-radius:12px;display:block;-webkit-touch-callout:default}
 .fnx{position:absolute;top:8px;right:8px;min-height:34px;width:34px;padding:0;border-radius:99px;z-index:1}
-.fnpm{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;transition:.25s;z-index:70;width:min(440px,calc(100vw - 24px));background:var(--hero,#0f2a4a);color:#fff;border-radius:18px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
+.fnpm{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;transition:.25s;z-index:70;width:min(440px,calc(100vw - 24px));background:#0f2a4a;color:#fff;border-radius:18px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
 .fnpm.on{transform:translate(-50%,0);opacity:1}.fnpm b{font-size:18px;display:block;margin:2px 40px 6px 0}.fnpm p{margin:0 0 12px;color:#cfe0f0;font-size:15px;line-height:1.5}
 .fnpm .fnx{background:rgba(255,255,255,.12);color:#fff;border:0}.fnpmi{font-size:28px}
 .fnpmgo{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--acc,#3ddc97);color:#0f2a4a;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;font-size:16px}
+html[data-pt=dark] .fnpm{background:#13243d;border:1px solid rgba(255,255,255,.12)}
 @media (min-width:900px){.fnpm{bottom:24px}}`;
   document.head.appendChild(st);
 })();
