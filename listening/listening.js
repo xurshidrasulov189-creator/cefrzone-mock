@@ -357,7 +357,7 @@ RV.lpart = async function (p) {
 };
 
 /* ---------- strategy lessons: one short lesson per part (listening/strategy.json, loaded when the view opens) ---------- */
-const LS_ST_V = 1; /* bump with listening/strategy.json */
+const LS_ST_V = 2; /* bump with listening/strategy.json */
 async function lsStratLoad() {
   if (LS.strat) return LS.strat;
   const r = await fetch('listening/strategy.json?v=' + LS_ST_V); if (!r.ok) throw new Error('HTTP ' + r.status);
