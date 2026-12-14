@@ -14,7 +14,10 @@
 
   /* ---------- Prepi bubble ---------- */
   let bt = 0;
-  function say(text, mood, ms) {
+  /* clean test screen (2026-12-15): no Prepi bubble while a test runs (body.rdx-on / body.inexam, brand/prep.js
+     prepInTest); only the review tip after the test is finished */
+  function say(text, mood, ms, rev) {
+    if (!rev && window.prepInTest && prepInTest()) return;
     let b = document.getElementById('axCoach');
     if (!b) { b = document.createElement('div'); b.id = 'axCoach'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); b.addEventListener('click', () => hide()) }
     b.innerHTML = `${P(mood || 'happy', 52)}<p>${text}</p><button type="button" aria-label="${T2('Close', 'Yopish')}">✕</button>`;
@@ -42,9 +45,9 @@
     if (tm) { const v = secs(tm.textContent); if (v != null) { if (v > S.max) S.max = v; tm.style.setProperty('--axt', S.max ? (v / S.max).toFixed(3) : 1); if (!rev && S.max >= 600 && v > 0 && v <= 300 && !S.five) { S.five = 1; say(T2('5 minutes left. Don\'t leave any answer empty!', '5 daqiqa qoldi. Hech bir javobni boʻsh qoldirmang!'), 'think') } } }
     /* part change → slide */
     const key = (rx.querySelector('.rx-tabs .on') || {}).textContent + '|' + ((rx.querySelector('.rx-nav') || {}).dataset || {}).cur + '|' + ((top.querySelector('.pill') || {}).textContent || '');
-    if (S.key && key.split('|')[0] !== S.key.split('|')[0] && !calm()) { const body = rx.querySelector('.rx-body'); const n0 = parseInt((/\d+/.exec(S.key) || [0])[0]), n1 = parseInt((/\d+/.exec(key) || [0])[0]); if (body) { body.classList.remove('axsw', 'axswL'); void body.offsetWidth; body.classList.add(n1 < n0 ? 'axswL' : 'axsw') } }
+    /* (part-change slide removed 2026-12-15: no decorative motion inside a running test) */
     S.key = key;
-    if (rev) { if (!S.rev) { S.rev = 1; say(T2('Tap the red numbers: every mistake has an explanation in Uzbek.', 'Qizil raqamlarni bosing: har bir xatoning oʻzbekcha izohi bor.'), 'think', 6000) } return }
+    if (rev) { if (!S.rev) { S.rev = 1; say(T2('Tap the red numbers: every mistake has an explanation in Uzbek.', 'Qizil raqamlarni bosing: har bir xatoning oʻzbekcha izohi bor.'), 'think', 6000, 1) } return }
     if (!S.open) {
       S.open = 1; const k = kindOf(rx);
       if (!ss.get('ax_hi_' + k)) {
@@ -69,6 +72,7 @@
     raf = 0; const rx = document.querySelector('.rx');
     if (document.querySelector('.lask')) { hide(); page(); return }
     if (rx) tick(rx);
+    else if (window.prepInTest && prepInTest()) hide();
     else if (document.querySelector('.exam .stp')) { if (!ss.get('ax_hi_s')) { ss.set('ax_hi_s', 1); say(T2('Hi, I\'m Prepi! Take a breath, speak clearly and use the whole time.', 'Salom, men Prepi! Chuqur nafas oling, aniq gapiring va butun vaqtdan foydalaning.'), 'wave') } }
     else hide();
     page()

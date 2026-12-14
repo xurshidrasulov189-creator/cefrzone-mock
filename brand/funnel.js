@@ -195,7 +195,7 @@
     const f = await finished(s); if (!f || cv() !== v || busy(s)) return;
     const k = 'pmx_' + s, last = G(k, 0) || 0;
     if (Date.now() - last < 3 * 864e5) return;   /* first time it happens, then at most every 3 days */
-    S(k, Date.now()); setTimeout(() => { if (cv() === v && !busy(s)) offer(s, f); else S(k, last) }, 900);
+    S(k, Date.now()); setTimeout(() => { if (cv() === v && !busy(s) && (!window.popGate || popGate('sell'))) offer(s, f); else S(k, last) }, 900);
   }
   function watch() { const a = document.getElementById('app'); if (!a) return; new MutationObserver(() => { clearTimeout(tmr); tmr = setTimeout(check, 700) }).observe(a, { childList: true, subtree: true }) }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();

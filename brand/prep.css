@@ -539,3 +539,27 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
 .pdnxa{margin-top:auto}
 .achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:40px}
 html .sctabs button.sm{min-height:44px}
+/* 2026-12-15 simplified home "Bugun": one main card, at most 3 tiles, homework row, section groups */
+.pdnx>.pri{width:100%;justify-content:center}
+.pdms.pdm3{display:flex;gap:10px;margin:0}
+.pdm3>*{flex:1 1 0;min-width:0}
+.pdm3>[hidden]{display:none!important}
+.pdm3 .pdm{justify-content:flex-start}
+.pdm3 .pdm>small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pdm-due{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}.pdm-due>small{color:var(--mint-d);font-weight:700}
+html[data-pt=dark] .pdm-due>small{color:#7ef3c0}
+.pdm-wk .pdl svg{color:var(--mint-d)}html[data-pt=dark] .pdm-wk .pdl svg{color:#7ef3c0}
+@media(min-width:900px){html .pdg.pdgc{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}.pdnx>.pri{margin-top:auto}}
+@media(max-width:400px){.pdm3 .pdm{padding:10px 10px}.pdm3 .pdmv{font-size:21px}.pdm3 .pdm .pdl{font-size:10.5px}}
+.pdsec{margin:22px 0 0}
+.pdsh{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}.pdsh:first-child{margin-top:0}.pdsh svg{width:18px;height:18px;color:var(--mut)}
+.pdsec .pdlk{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
+.pdsec .pdlk .pdlki{color:var(--c,var(--mint-d));background:color-mix(in srgb,var(--c,#3ddc97) 13%,transparent)}
+html[data-pt=dark] .pdsec .pdlk .pdlki{color:color-mix(in srgb,var(--c,#3ddc97) 55%,#fff)}
+@media(max-width:420px){.pdsec .pdlk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#pdLinks>#pdAppL{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:none;cursor:pointer}
+#pdLinks>#pdAppL .pdlki{width:32px;height:32px}
+
+body.inexam #pmPill{display:none!important}
+.gmrdy{display:inline-flex;align-items:center;gap:3px;color:var(--vio,#7c5cff);font-weight:800}.gmrdy svg{width:13px;height:13px}html[data-pt=dark] .gmrdy{color:#b69cff}
+#app>.hwban{margin:14px 0 0}

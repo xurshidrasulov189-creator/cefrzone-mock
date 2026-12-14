@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "simplehome",
+   "date": "2026-12-15",
+   "icon": "zap",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Bosh sahifa endi soddaroq",
+    "x": "Bitta tugma: «Bugungi 20 daqiqani boshlash». Ostida faqat darajangiz, ketma-ket kunlaringiz va Hafta mocki. Test paytida esa hech narsa xalaqit bermaydi."
+   },
+   "en": {
+    "t": "A simpler home page",
+    "x": "One button: “Start today's 20 minutes”. Below it only your level, your streak and the Mock of the week. Nothing gets in your way during a test."
+   }
+  },
+  {
    "id": "hello",
    "date": "2026-12-14",
    "icon": "sparkles",
