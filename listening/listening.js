@@ -275,6 +275,7 @@ const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xa
 .lst-wrap{max-width:760px;margin:0 auto}
 .lst-h1{margin:12px 0 6px;font-size:clamp(22px,5.4vw,30px);letter-spacing:-.025em;line-height:1.2}.lst-sub{margin:0 0 4px;font-size:16px}
 .lst-kick{margin:16px 0 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--c)}
+html:not([data-pt=dark]) .lst-kick{color:color-mix(in srgb,var(--c) 65%,var(--ink))}
 html[data-pt=dark] .lst-kick{color:color-mix(in srgb,var(--c) 45%,#ffffff)}
 .lst-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.lst-grid .rpc{min-height:0}
 .lst-c{margin-top:14px}.lst-c h3{margin:0 0 8px}.lst-c>p{margin:0;line-height:1.6}
@@ -282,8 +283,8 @@ html[data-pt=dark] .lst-kick{color:color-mix(in srgb,var(--c) 45%,#ffffff)}
 .lst-ctx{font-style:italic;color:var(--mut);margin:0 0 10px}
 .lst-scr{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin:8px 0 10px}.lst-scr p{margin:0 0 6px;line-height:1.55}.lst-scr p:last-child{margin:0}
 .lst-scr .sp{font-weight:800;color:var(--blue);margin-right:6px}html[data-pt=dark] .lst-scr .sp{color:var(--acc)}
-.lst-say{display:flex;gap:8px;margin:6px 0 0}.lst-say:empty{display:none}[data-lsay].on{border-color:var(--acc);color:var(--ink)}
-.lst-det{margin:8px 0}.lst-det summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:36px;display:flex;align-items:center}
+.lst-say{display:flex;gap:8px;margin:6px 0 0}.lst-say:empty{display:none}[data-lsay].on{border-color:var(--acc);color:var(--ink)}[data-lsay],.lst-show{min-height:44px}
+.lst-det{margin:8px 0}.lst-det summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:44px;display:flex;align-items:center}
 .lst-q{font-weight:700;margin:8px 0;line-height:1.7}
 .lst-os{display:flex;flex-direction:column;gap:8px;margin:6px 0}.lst-os.keys{flex-direction:row;flex-wrap:wrap}
 .lst-o{display:block;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;min-height:44px;line-height:1.4}

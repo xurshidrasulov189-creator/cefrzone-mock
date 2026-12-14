@@ -372,7 +372,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="reading/reading.js?v=27"></script>
 <script src="premium/premium.js?v=24"></script>
 <script src="writing/writing.js?v=14"></script>
-<script src="listening/listening.js?v=17"></script>
+<script src="listening/listening.js?v=18"></script>
 <script src="articles/articles.js?v=8"></script>
 <script src="grammar/grammar.js?v=3"></script>
 <script src="hub/hub.js?v=19"></script>
@@ -386,7 +386,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/sell.js?v=4"></script><script src="brand/week.js?v=2"></script><script src="brand/duel.js?v=3"></script><script src="brand/motion.js?v=4"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=2"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=2"></script>
 <script src="brand/coach.js?v=3"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=2"></script><script src="brand/live.js?v=3"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=1"></script><script src="brand/check.js?v=1"></script><script src="brand/wordpath.js?v=1"></script><script src="brand/guide.js?v=4"></script>
+<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=2"></script><script src="brand/live.js?v=3"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=1"></script><script src="brand/check.js?v=2"></script><script src="brand/wordpath.js?v=1"></script><script src="brand/guide.js?v=4"></script>
 <script src="hw/hwex.js?v=4"></script>
 <script src="hw/hw.js?v=13"></script>
 <script>
@@ -1369,7 +1369,7 @@ function fsOff(){try{FS()&&(document.exitFullscreen||document.webkitExitFullscre
 if(!inTG&&(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)){const fb=$('#fsBtn');fb.classList.remove('hide');fb.onclick=()=>FS()?fsOff():fsOn();const upd=()=>{fb.classList.toggle('on',!!FS());fb.title=FS()?T('Exit full screen','Toʻliq ekrandan chiqish'):T('Full screen','Toʻliq ekran')};document.addEventListener('fullscreenchange',upd);document.addEventListener('webkitfullscreenchange',upd);upd()}
 if(inTG){document.body.classList.add('tg');const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=()=>{try{TGA=window.Telegram.WebApp;TGA.ready();TGA.expand();try{if(TGA.isVersionAtLeast&&TGA.isVersionAtLeast('8.0')&&/android|ios/.test(TGA.platform)){TGA.requestFullscreen();document.body.classList.add('tgfs')}}catch(e){}try{TGA.disableVerticalSwipes&&TGA.disableVerticalSwipes()}catch(e){}try{TGA.setHeaderColor('#340040');TGA.setBackgroundColor('#faf7fc')}catch(e){}TGA.BackButton.onClick(()=>{if(exam)return;const t=tgTest();if(t){t.querySelector('.rx-top [id$="Close"]')?.click();return}go(PARENT[curView]||'home')});tgSync();new MutationObserver(tgSync).observe(document.body,{childList:true})}catch(e){}};document.head.appendChild(sc)}
 for(const [k,f] of Object.entries({app:()=>app,$:()=>$,store:()=>store,ME:()=>ME,setMe:()=>setMe,cloudOn:()=>cloudOn,isT:()=>isT,isAdm:()=>isAdm,tpw:()=>tpw,skel:()=>skel,T:()=>T,esc:()=>esc,LANG:()=>LANG,rpc:()=>rpc,go:()=>go,alertBox:()=>alertBox,anim:()=>anim,navUpdate:()=>navUpdate,cefr:()=>cefr,CLOUD:()=>CLOUD,accountView:()=>accountView,tgOpen:()=>tgOpen,bank:()=>bank,hubMistakes:()=>hubMistakes,mistakesHTML:()=>mistakesHTML,mistakeQuiz:()=>mistakeQuiz,wordsDue:()=>wordsDue,sayWord:()=>(w=>{const v=settings.voice;settings.voice=1;say(w);settings.voice=v}),__curView:()=>()=>curView}))try{window[k]=f()}catch(e){}
-applyLang();applyBrand();navUpdate();if(/^#admin$/.test(location.hash)||/[?&]admin\b/.test(location.search))go('teacher');else if(/^#(plan|cards|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs|hw|hwb|weekly|listening)$/.test(location.hash))go(location.hash.slice(1));else home();
+applyLang();applyBrand();navUpdate();if(/^#admin$/.test(location.hash)||/[?&]admin\b/.test(location.search))go('teacher');else if(/^#(plan|cards|lstrat|chk|wpath|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs|hw|hwb|weekly|listening)$/.test(location.hash))go(location.hash.slice(1));else home();
 setTimeout(()=>syncPending().catch(()=>{}),1500);setTimeout(()=>auGC().catch(()=>{}),9000);addEventListener('online',()=>syncPending().catch(()=>{}));
 }
 </script>

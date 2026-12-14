@@ -164,7 +164,7 @@
         {
           "useList": true,
           "script": [
-            { "sp": "Speaker 3", "text": "These days I keep it on my phone, which is quicker." },
+            { "sp": "Speaker 3", "text": "These days I jot things on my phone, though paper or screen, I don't mind." },
             { "sp": "", "text": "But the real treasure is the paper ones: last winter I found a box of diaries from when I was fifteen." },
             { "sp": "", "text": "I laughed for a whole evening. Going back to what I wrote years ago is the best part for me now." }
           ],
@@ -180,8 +180,8 @@
       "min": 3,
       "title": { "uz": "Xarita: yoʻnalish soʻzlari bilan yuring", "en": "Map labelling: follow the direction language" },
       "tests": {
-        "uz": "Gid yoki xodim joylarni tushuntiradi; xaritadagi harflardan (A–H) har bir joyga mosini tanlaysiz. Joylashuv va yoʻnalish iboralarini tushunish tekshiriladi.",
-        "en": "A guide describes places; choose the letter (A–H) for each one on the map. It tests position and direction language."
+        "uz": "Gid yoki xodim joylarni tushuntiradi; xaritadagi harflardan (imtihonda A–H, bu darsda A–G) har bir joyga mosini tanlaysiz. Joylashuv va yoʻnalish iboralarini tushunish tekshiriladi.",
+        "en": "A guide describes places; choose the letter (A–H in the exam, A–G here) for each one on the map. It tests position and direction language."
       },
       "tips": [
         { "uz": "Audiodan oldin boshlangʻich nuqtani toping (entrance, You are here, reception) va xaritaning qaysi tomoni yuqori ekanini koʻring.", "en": "Before the audio, find the starting point (entrance, You are here) and check which way is up." },
