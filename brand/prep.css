@@ -537,7 +537,7 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
 @media(max-width:420px){.pdlk{grid-template-columns:repeat(3,1fr)}}
 .pdm-str>small{overflow:visible;white-space:normal}
 .pdnxa{margin-top:auto}
-.achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:40px}
+.achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:44px}
 html .sctabs button.sm{min-height:44px}
 /* 2026-12-15 simplified home "Bugun": one main card, at most 3 tiles, homework row, section groups */
 .pdnx>.pri{width:100%;justify-content:center}

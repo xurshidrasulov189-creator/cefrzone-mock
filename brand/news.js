@@ -81,6 +81,7 @@ body.inexam .nwbell{display:none!important}
       .catch(() => NEWS);
     return loaded;
   }
+  window.newsLoad = load;
   const seen = () => get('news_seen', []);
   const unseen = () => { const S = new Set(seen()); return NEWS.filter(n => !S.has(n.id)) };
   const markSeen = ids => { const S = new Set(seen()); ids.forEach(i => S.add(i)); set('news_seen', [...S].slice(-500)); badge() };

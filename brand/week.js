@@ -74,6 +74,7 @@
   }
   async function dash() {
     await weekLoad(); if (!has() || cv() !== 'home' || !ME()) return;
+    if (window.prepRedoNext) try { prepRedoNext() } catch (e) { }
     const ph = $q('#pdWeek'); if (!ph || !ph.hidden) return;
     ph.outerHTML = tile(null); ev('card_dash');
     const m = await mine(); const c = $q('#pdWeek');

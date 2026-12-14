@@ -77,6 +77,9 @@
   /* ---------- state ---------- */
   const G0 = () => ({ xp: 0, log: {}, b: {}, c: {}, d: { day: DAY() }, q: null, qd: 0, ms: {}, v: 1 });
   let G = sget('gx', null);
+  /* synced from the server (brand/sync.js): numbers only, before anything reaches innerHTML */
+  const fixG = g => { if (!g || typeof g !== 'object') return null; g.xp = +g.xp || 0; g.qd = +g.qd || 0; if (!g.log || typeof g.log !== 'object') g.log = {}; return g };
+  G = fixG(G);
   const save = () => { if (G) { const L = G.log, k = Object.keys(L).map(Number).sort((a, b) => a - b); while (k.length > 60) delete L[k.shift()]; sset('gx', G) } };
   const LV = x => Math.floor(Math.sqrt(Math.max(0, x) / 40)) + 1;      // level n starts at 40·(n−1)²
   const LXP = n => 40 * (n - 1) * (n - 1);
@@ -239,7 +242,7 @@
   }
   function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__gm) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; w.__gm = 1; window[name] = w }
   function hook() {
-    if (!G) G = sget('gx', null); if (!G) seed();
+    if (!G) G = fixG(sget('gx', null)); if (!G) seed();
     wrap('rdSaveLocal', (n, m, p, c, tot) => finished('read', n, m, p, c, tot));
     wrap('lsSaveLocal', (n, m, p, c, tot) => finished('listen', n, m, p, c, tot));
     wrap('wrMarkDone', (n, m, k) => { if (!once('w' + n + m + k)) return; inc('write'); timeBadges(); setTimeout(() => add(25, 'Writing'), 1400) });

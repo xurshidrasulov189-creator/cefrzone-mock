@@ -308,7 +308,10 @@ window.prepInTest = function () { const c = document.body && document.body.class
      <div class="pdg pdgc">${nextCard(U, tn)}${statTiles(U, lvV, s)}</div>
      <span id="pdSlot"></span>
      ${linkRow()}<span id="pdEnd"></span>`;
-    const ng = $q('#pdNxGo'); if (ng) { const x = nextTarget(U, tn); if (x.fn) ng.onclick = () => { ng.disabled = true; x.fn() } }
+    const bindNx = () => { const ng = $q('#pdNxGo'); if (ng) { const x = nextTarget(U, tn); if (x.fn) ng.onclick = () => { ng.disabled = true; x.fn() } } };
+    bindNx();
+    /* week.js calls this when the weekly mock data arrives: the main button may now point to Hafta mocki */
+    window.prepRedoNext = () => { const el = $q('#pdNext'); if (!el || cv() !== 'home') return; const h = nextCard(U, tn); if (el.outerHTML !== h) { el.outerHTML = h; bindNx() } };
     if (window.prepExtra) prepExtra('dashboard');
     premTab();
     reveal();

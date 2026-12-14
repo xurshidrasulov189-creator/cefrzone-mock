@@ -33,10 +33,13 @@ transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s ease;will-change:tr
 @keyframes phBar{to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){#phello,#phello *{animation:none!important;opacity:1!important;transform:none!important}#phello{transition:opacity .4s ease}#phello.out{opacity:0!important}}`;
 
-  function show() {
+  let waitedNews = false;
+  async function show() {
     const m = me();
     if (!m || !m.name || seen() || cv() !== 'home' || document.getElementById('phello')) return;
     if (document.querySelector('.rx') || document.body.classList.contains('inexam')) return;
+    /* fresh news first: wait (max 2.5 s) for news.json so a new release's news item can take the session slot */
+    if (!waitedNews && window.newsLoad) { waitedNews = true; try { await Promise.race([newsLoad(), new Promise(r => setTimeout(r, 2500))]) } catch (e) { } return show() }
     /* one automatic pop-up per session (brand/prep.js popGate): the welcome is the only one on a student's first day,
        at most once a day after that, and it gives way to due news */
     if (window.popGate && !popGate('hello')) return;
