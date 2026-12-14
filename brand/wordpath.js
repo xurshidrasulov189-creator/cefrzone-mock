@@ -21,7 +21,7 @@
   function load() {
     if (P) return Promise.resolve(P);
     if (PP) return PP;
-    PP = fetch('words/path.json?v=1').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
+    PP = fetch('words/path.json?v=2').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
       .then(function (j) { P = j; return j }).finally(function () { PP = null });
     return PP;
   }
@@ -58,7 +58,7 @@
     var s = P.src[key]; if (!s || locked(s, ST.prem)) return [];
     if (s.k === 'bank') {
       var bt = bankTopic(s.id);
-      if (bt && ((bt.vocab || []).length || (bt.colloc || []).length)) return (bt.vocab || []).concat(bt.colloc || []).filter(function (x) { return x && x.w }).map(function (x) { return { w: x.w, uz: x.uz || '', ex: x.ex || '' } });
+      if (bt && ((bt.vocab || []).length || (bt.colloc || []).length)) { var BL = (bt.vocab || []).concat(bt.colloc || []).filter(function (x) { return x && x.w }); if (s.ix) BL = s.ix.map(function (j) { return BL[j] }).filter(Boolean); return BL.map(function (x) { return { w: x.w, uz: x.uz || '', ex: x.ex || '' } }) }
       return (s.w || []).map(function (x) { return { w: x[0], uz: x[1] || '', ex: x[2] || '' } });
     }
     return (s.w || []).map(function (x) { return { w: x[0], uz: x[1] || '', ex: '' } });

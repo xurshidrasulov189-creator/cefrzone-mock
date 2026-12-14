@@ -278,7 +278,8 @@
   document.addEventListener('click', e => { if (e.target.closest('#shInst')) { e.preventDefault(); q$('#psheet .shb')?.click(); window.gwInstall() } });
   const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let swReg = null;
-  if ('serviceWorker' in navigator && !inMini() && location.protocol === 'https:') {
+  /* also inside the Telegram mini app (2026-12-14): the cached ?v= files make the second open much faster there too */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js', { scope: './' }).then(r => { swReg = r }).catch(() => { }) });
     navigator.serviceWorker.addEventListener && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go) go(String(e.data.go).replace(/^#/, '') || 'home') });
   }

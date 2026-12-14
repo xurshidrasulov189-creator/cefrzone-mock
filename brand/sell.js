@@ -93,7 +93,7 @@
     return `<div class="card sfree" id="sFree"><button class="sx" aria-label="${T('Hide', 'Yashirish')}">✕</button><div class="pdl">${I('gift')}${head}</div>
      <div class="sfm">${U.map(u => `<div class="sfr"><span class="sfi">${I(u[0])}</span><span class="sfn">${u[1]}</span><i><b style="width:${u[3] ? Math.min(100, u[2] / u[3] * 100) : 0}%"></b></i><span class="sfc">${u[2]}/${u[3]} <small>${u[4]}</small></span></div>`).join('')}</div>
      <p class="note">${T('Premium: 70 tests in every section, feedback on every answer and your own day-by-day plan.', 'Premium: har boʻlimda 70 tadan test, har javobga feedback va kunma-kun shaxsiy reja.')}</p>
-     <button class="pri big prembtn sgo">⭐ Premium${pd ? ` · ${T('from', 'kuniga')} ${som(pd)}${T('/day', '')}` : ''} →</button></div>`;
+     <button class="big sgo spout">${I('star')}${T('What is in Premium', 'Premiumda nimalar bor')}${pd ? ` · ${T('from', 'kuniga')} ${som(pd)}${T('/day', '')}` : ''} ${I('arrow-right')}</button></div>`;
   }
   function endCard(M) {
     const now = Date.now(), u = M && M.until ? Date.parse(M.until) : NaN; if (!isFinite(u)) return '';
@@ -134,11 +134,12 @@
 .sfaq details{border-top:1px solid var(--line)}.sfaq details:first-of-type{border-top:0}
 .sfaq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:12px 2px;min-height:44px}.sfaq summary::-webkit-details-marker{display:none}
 .sfaq .ar{color:var(--mut);transition:transform .2s}.sfaq details[open] .ar{transform:rotate(180deg)}.sfaq p{margin:0 2px 12px;color:var(--mut);font-size:15px;line-height:1.55}
-.sfree{position:relative;margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.sfree .sx{position:absolute;top:8px;right:8px;width:34px;min-height:34px;padding:0;border-radius:99px;background:transparent;border:0;color:var(--mut)}
+.sfree{position:relative;margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.sfree .sx{position:absolute;top:3px;right:3px;width:44px;min-height:44px;padding:0;border-radius:99px;background:transparent;border:0;color:var(--mut)}
 .sfm{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 8px}@media (max-width:560px){.sfm{grid-template-columns:1fr}}
 .sfr{display:grid;grid-template-columns:24px 82px 1fr 104px;align-items:center;gap:8px;font-size:14px}.sfi svg{width:18px;height:18px;color:var(--mut)}.sfn{font-weight:700}
 .sfr i{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.sfr i b{display:block;height:100%;border-radius:99px;background:var(--amb-g,#ffb547)}.sfc{font-weight:800;white-space:nowrap;text-align:right}.sfc small{font-weight:600;color:var(--mut)}
 .sfree .note{margin:6px 0 12px}.sfree .sgo{width:100%}
+html .sfree .spout{justify-content:center;gap:6px;background:transparent!important;border:1.5px solid var(--amb)!important;color:var(--amb-d)!important;box-shadow:none!important;font-weight:800}.sfree .spout svg{width:17px;height:17px;flex:none}
 .send{display:flex;align-items:center;gap:14px;margin-top:14px;margin-bottom:14px;padding:14px 16px;border:1.5px solid var(--amb,#FFB547);background:var(--amb-s,#fff4df)}.send>div{flex:1;min-width:0}.send b{display:block;font-size:16px}.send small{display:block;margin-top:2px;font-size:14px;line-height:1.45}.send .sgo{flex:none}
 @media (max-width:560px){.send{flex-wrap:wrap}.send .sgo{width:100%}}`;
   document.head.appendChild(st);

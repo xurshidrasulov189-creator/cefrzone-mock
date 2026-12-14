@@ -36,7 +36,7 @@
   const call = (fn, args) => { const me = ME(); return within(rpc(fn, Object.assign({ p_sid: me.sid, p_pin: me.pin }, args || {})), 9000) };
   const srvNow = () => Date.now() + D.off;
   const startMs = s => s && s.start ? Date.parse(s.start) - D.off : 0; // local clock time of the start
-  function took(s) { if (s && s.now) D.off = Date.parse(s.now) - Date.now(); D.s = s; return s }
+  function took(s) { if (!s || typeof s !== 'object') throw new Error('empty duel reply'); if (s.now) D.off = Date.parse(s.now) - Date.now(); D.s = s; return s }
   const E = () => { const r = typeof RD !== 'undefined' && RD.E && RD.E.duel ? RD.E : null, l = typeof LS !== 'undefined' && LS.E && LS.E.duel ? LS.E : null; return r || l }
   const testOpen = () => { const e = E(); return !!(e && e.duel === D.code && !e.rev && $q('.rx')) };
   function stopPoll() { clearTimeout(D.poll); D.poll = 0 }
@@ -138,7 +138,7 @@
         const L = link(s.code);
         app.innerHTML = shell(`<div class="card dlc dlwait">${vs(s)}${what(s)}
           <p class="dlstep">${T('Send this link to your friend. The duel starts as soon as they open it.', 'Bu havolani doʻstingizga yuboring. U ochishi bilan duel boshlanadi.')}</p>
-          <div class="dlcode" aria-label="${T('Duel code', 'Duel kodi')}">${s.code.split('').map(x => `<span>${x}</span>`).join('')}</div>
+          <div class="dlcode" aria-label="${T('Duel code', 'Duel kodi')}">${String(s.code || '').split('').map(x => `<span>${esc(x)}</span>`).join('')}</div>
           <div class="dlshare"><button class="pri big" id="dlTg">${I('send')}${T('Send in Telegram', 'Telegramda yuborish')}</button><button class="big" id="dlCp">${I('link')}${T('Copy the link', 'Havolani nusxalash')}</button></div>
           <p class="dlpulse"><i></i><i></i><i></i>${T('Waiting for your friend…', 'Doʻstingiz kutilmoqda…')}</p>
           <button class="sm ghost2" id="dlCancel">${I('x')}${T('Cancel the duel', 'Duelni bekor qilish')}</button></div>`, false);
@@ -246,7 +246,7 @@
     let head, cls, mood;
     if (!opDone) { head = T('Waiting for your friend to finish…', 'Doʻstingiz tugatishini kutyapmiz…'); cls = 'wait'; mood = 'think' }
     else if (s.win === 'win') { head = T('You won!', 'Siz yutdingiz!'); cls = 'win'; mood = 'happy' }
-    else if (s.win === 'lose') { head = T(`${s.op.name.split(' ')[0]} won this time`, `Bu safar ${s.op.name.split(' ')[0]} yutdi`); cls = 'lose'; mood = 'sad' }
+    else if (s.win === 'lose') { head = T(`${esc(s.op.name.split(' ')[0])} won this time`, `Bu safar ${esc(s.op.name.split(' ')[0])} yutdi`); cls = 'lose'; mood = 'sad' }
     else if (s.win === 'draw') { head = T('A draw!', 'Durrang!'); cls = 'draw'; mood = 'happy' }
     else { head = T('Nobody finished', 'Hech kim tugatmadi'); cls = 'draw'; mood = 'think' }
     const why = opDone && s.win !== 'none' ? (s.left ? T('The other player gave up.', 'Raqib taslim boʻldi.') : s.me.c === (s.op && s.op.c) && s.me.c != null ? T('Same score: the faster one wins.', 'Ball teng: tezroq tugatgan yutadi.') : (s.op && !s.op.fin) || s.me.c == null ? T('One player did not finish in time.', 'Bir oʻyinchi vaqtida tugatmadi.') : '') : '';
@@ -256,7 +256,7 @@
       <div class="dlrow">${col(s.me, true)}<span class="dlx">VS</span>${s.op ? col(s.op) : ''}</div>
       ${!opDone ? `<p class="dlpulse"><i></i><i></i><i></i>${T('The result appears here by itself.', 'Natija shu yerda oʻzi chiqadi.')}</p>` : ''}
       <div class="dlshare">${opDone ? `<button class="pri big" id="dlAgain">${I('repeat')}${incoming ? T('Accept the rematch', 'Revanshni qabul qilish') : T('Rematch', 'Revansh')}</button>` : ''}${mine ? `<button class="big" id="dlMist">${I('search')}${T('See my mistakes', 'Xatolarimni koʻrish')}</button>` : ''}</div>
-      ${incoming ? `<p class="note dlinc">${I('swords')}${T(`${s.op.name.split(' ')[0]} offers a rematch.`, `${s.op.name.split(' ')[0]} revansh taklif qilmoqda.`)}</p>` : ''}
+      ${incoming ? `<p class="note dlinc">${I('swords')}${T(`${esc(s.op.name.split(' ')[0])} offers a rematch.`, `${esc(s.op.name.split(' ')[0])} revansh taklif qilmoqda.`)}</p>` : ''}
       <div class="dlft"><button class="sm" data-go="duel">${I('swords')}${T('New duel with someone else', 'Boshqa doʻst bilan yangi duel')}</button></div></div>`, false);
     const a = $q('#dlAgain'); if (a) a.onclick = async () => { a.disabled = true; try { const r = took(await call('duel_again', { p_code: s.code })); ev('again'); go('duel', r.code) } catch (x) { a.disabled = false; alertBox(T('Could not start a rematch. Check your internet.', 'Revansh boshlab boʻlmadi. Internetni tekshiring.')) } };
     const m = $q('#dlMist'); if (m) m.onclick = () => { ev('mist'); if (s.kind === 'r') { RD.E = mine; RD.E.back = 'duel'; RD.E.backId = s.code; rdResult() } else { LS.E = mine; LS.E.back = 'duel'; LS.E.backId = s.code; lsResult() } };

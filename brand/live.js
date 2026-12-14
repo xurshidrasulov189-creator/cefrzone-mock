@@ -44,7 +44,7 @@
   function showNext(why) {
     clearTimeout(nxT);
     nxT = setTimeout(() => {
-      const busy = $q('#gmPop.in, .gmcard, #mlvl, #psheet.open') || (window.prepInTest ? prepInTest() : document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam'));
+      const busy = $q('#gmPop.in, .gmcard, #mlvl, #psheet.open') || document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam') || (window.prepInTest && prepInTest());
       if (busy) return showNext(why);
       if (window.popGate && !popGate('next')) return; /* one automatic pop-up per session (brand/prep.js) */
       const s = nextStep(why); closeNext();
@@ -168,8 +168,16 @@
     const app = document.getElementById('app'); let t = 0;
     if (app) new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { hook(); inject() }, 120) }).observe(app, { childList: true });
     /* keep the numbers fresh while the home page is open; the pet follows new XP */
-    liveT = setInterval(() => { if (document.visibilityState === 'visible' && $q('#gmLive')) loadLive() }, 60000);
-    let lastXp = -1; setInterval(() => { if (document.hidden) return; const g = G(); if (g && g.xp !== lastXp) { if (lastXp >= 0) refreshPet(); lastXp = g.xp } }, 2000);
+    /* (2026-12-14) both timers run only while the home page is open and visible (they used to run forever) */
+    let lastXp = -1, xpT = 0;
+    const xpTick = () => { if (document.hidden) return; const g = G(); if (g && g.xp !== lastXp) { if (lastXp >= 0) refreshPet(); lastXp = g.xp } };
+    const timers = () => {
+      const on = cv() === 'home' && document.visibilityState === 'visible';
+      if (on && !liveT) { xpTick(); liveT = setInterval(() => { if (cv() === 'home' && document.visibilityState === 'visible' && $q('#gmLive')) loadLive() }, 60000); xpT = setInterval(xpTick, 2000) }
+      else if (!on && liveT) { clearInterval(liveT); clearInterval(xpT); liveT = xpT = 0 }
+    };
+    if (window.onRoute) window.onRoute(timers, true);
+    document.addEventListener('visibilitychange', timers); timers();
     setTimeout(inject, 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 20)); else setTimeout(start, 20);

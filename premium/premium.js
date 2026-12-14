@@ -39,7 +39,7 @@ const pmPer = p => pmD(p) === 30 ? pmSom(p.price) + ' / ' + T('month', 'oy') : p
 const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun') : pmMon(d / 30) };
 function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; return P.find(p => pmD(p) === d) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
-  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmdisc">−${d}%</span>` : ''}${p === best && d ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
+  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmbdg"><span class="pmdisc">−${d}%</span>${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
 /* payment funnel events in the visits table (same rpc 'track' as brand/funnel.js and sell.js); never throws, no UI */
 function pmEv(name) {
   try {
@@ -73,7 +73,9 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pmjump{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--amb,#FFB547);background:var(--amb-s,#fff6e6);color:var(--ink);font-weight:600;min-height:44px;text-align:left}.pmjump b{font-size:17px}.pmjump .pjt{flex:1 1 200px}.pmjump .pjt b,.pmjump .pjt i{white-space:nowrap;font-style:normal}.pmjump .pjg{margin-left:auto;color:var(--amb-d,#b37400);font-weight:800}
 .pmplans{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmpl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;min-height:0;font-weight:600}
 .pmpl.on{border-color:var(--plum);background:#fbf6ff;box-shadow:0 0 0 3px rgba(52,0,64,.08)}.pmpl .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--plum);flex:none;display:grid;place-items:center}.pmpl.on .rd:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum)}
-.pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px}
+.pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}
+.pmbdg{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.pmbdg .pmdisc,.pmbdg .pmbest{margin-left:0;white-space:nowrap;line-height:1.35}
+.pmpl .pn{min-width:0}@media(max-width:560px){.pmpl{position:relative}html .pmplans{gap:14px;margin-top:14px}.pmbdg{position:absolute;top:-11px;right:12px;margin:0}}
 .pmfin{display:flex;gap:12px;align-items:center;background:#effcf5;border:2px solid #9be0bb;border-radius:16px;padding:12px 16px;margin-top:12px;font-size:28px}.pmfin b{display:block;font-size:19px;color:#0b7a4f}.pmfin span{font-size:15px;color:#3d6b52}
 .pmm h1{font-size:24px;margin:0 0 2px}.pmm>.note{margin:0 0 4px;font-size:14px}.pmm>.card{margin-top:10px!important;padding:12px!important}
 .pmm .pmt{padding:14px;border-radius:18px;margin-top:12px}.pmm .pmt .pr{font-size:22px;margin:0}.pmm .pmplans{gap:6px;margin-top:8px}.pmm .pmpl{padding:8px 10px}.pmm .pmpl .pp{font-size:16px}.pmm .pmpl .pn small{font-size:12px}
@@ -93,7 +95,7 @@ html .pmcalc .pcs button.on{border-color:var(--amb-d)!important;background:var(-
 .pcbig{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.03em}.pcbig span{font-variant-numeric:tabular-nums}.pcsub{color:var(--mut);font-size:14px}
 .pcg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pcg span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--card2,#f7f9fb);border:1px solid var(--line)}
 .pcg i{font-style:normal;color:var(--mint-d,#0b7a4f);font-size:17px;display:grid}.pcg b{font-size:19px;font-weight:800}.pcg small{font-size:11.5px;color:var(--mut);font-weight:600}
-@media(max-width:760px){.pmcalc{grid-template-columns:1fr;gap:14px;padding:14px!important}.pmcalc h2{font-size:20px}.pcbig{font-size:32px}
+@media(max-width:760px){.pmcalc{grid-template-columns:1fr;gap:14px;padding:14px!important}.pmcalc h2{font-size:20px}.pcbig{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.ppl li,.ppl:after,.psbeam,.pspan,.pcbar i{transition:none!important}}
 /* ---- AURORA Premium (2026-12-14): navy hero with moving amber/violet/mint light, glass cards, motion ---- */
 .pmaur{position:relative;overflow:hidden;isolation:isolate;display:flex;gap:22px;align-items:center;padding:28px 28px 24px;border-radius:28px;color:#fff;background:linear-gradient(150deg,#173f6b 0%,#0f2a4a 55%,#081a2e 100%);box-shadow:0 30px 60px -34px rgba(8,26,46,.9),0 0 0 1px rgba(255,255,255,.08) inset}
@@ -117,7 +119,7 @@ html[data-pt=dark] .pmaur{background:linear-gradient(150deg,rgba(23,63,107,.75),
 @media(prefers-reduced-motion:reduce){.pao,.pastar,.pastar i,.pachips span,.pmw .prembtn.big:after{animation:none!important}}
 html.mlite .pao{display:none}
 .pmc{max-width:980px}.pmc .pmaur{padding:18px 22px;gap:16px}.pmc .pastar{width:60px;height:60px;border-radius:18px;font-size:28px}.pmc .pastar i{border-radius:24px;inset:-7px}.pmc .pmaur h1{font-size:34px}.pmc .pmaur .note{margin:0;font-size:15px}
-.pmg2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pmg2>.pmbx{position:sticky;top:12px;margin:0!important}.pmg2>.pmcalc{margin:0!important}
+.pmg2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pmg2>.pmbx{order:-1;position:sticky;top:12px;margin:0!important}.pmg2>.pmcalc{margin:0!important}
 .pmc .pmcalc{display:block!important;padding:16px!important}.pmc .pmcalc h2{font-size:19px;margin:0 0 4px}.pmc .pcin{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}.pmc .pcin h2{grid-column:1/-1}.pmc .pcin label{margin:0;font-size:12.5px}
 .pmc .pcs{gap:4px;flex-wrap:nowrap}.pmc .pcs button{min-height:40px;min-width:0;padding:4px 2px;font-size:13.5px;border-radius:10px}
 .pmc .pcout{margin-top:12px;padding:12px;gap:8px}.pmc .pco1{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.pmc .pcbig{font-size:30px}.pmc .pcpath{order:3;font-size:13px}.pmc .pcsub{font-size:13px}
@@ -127,7 +129,7 @@ html.mlite .pao{display:none}
 .pmig{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.pmig span{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--card2,#f7f9fb);border:1px solid var(--line);font-size:13px;line-height:1.25}
 .pmig i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--mint-s,#effcf5);color:var(--mint-d,#0b7a4f)}.pmig b{font-size:15px;font-weight:800;white-space:nowrap}.pmig b small{font-size:11px;color:var(--mut)}.pmig small{color:var(--mut)}
 .pmc .pmdet{margin-top:12px}.pmc .sfaq{margin-top:12px!important}
-@media(max-width:760px){.pmg2{grid-template-columns:1fr;gap:12px}.pmg2>.pmbx{position:static}.pmc .pmaur{flex-direction:row;align-items:center;padding:14px 16px;border-radius:20px}.pmc .pastar{width:46px;height:46px;border-radius:14px;font-size:22px}.pmc .pmaur h1{font-size:26px}.pmc .pmaur .note{font-size:13.5px}
+@media(max-width:760px){.pmg2{grid-template-columns:1fr;gap:12px}.pmg2>.pmbx{order:-1;position:static}.pmg2>.pmbx{position:static}.pmc .pmaur{flex-direction:row;align-items:center;padding:14px 16px;border-radius:20px}.pmc .pastar{width:46px;height:46px;border-radius:14px;font-size:22px}.pmc .pmaur h1{font-size:26px}.pmc .pmaur .note{font-size:13.5px}
 .pmc .pcin{grid-template-columns:74px 1fr;gap:6px 8px}.pmc .pcin label{font-size:12px;line-height:1.2}.pmc .pcs button{min-height:38px;font-size:13px}.pmc .pcg span{padding:5px 2px}.pmc .pcg b{font-size:16px}.pmc .pcg i{font-size:14px}.pmc .pcout{padding:10px}.pmc .pcbig{font-size:26px}.pmig{grid-template-columns:1fr 1fr}.pmig span{grid-template-columns:26px 1fr;row-gap:0}.pmig span small{grid-column:1/-1;font-size:11.5px}.pmig i{width:26px;height:26px}}
 .pmdet{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);padding:4px 14px 14px}
 .pmdet summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:16px;padding:12px 2px 8px}.pmdet summary::-webkit-details-marker{display:none}
@@ -143,7 +145,7 @@ html.mlite .pao{display:none}
 .pmshx{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
 .pmlk{max-width:620px;margin:4vh auto 0!important;text-align:center}
 @media(max-width:560px){.pmtk{flex-wrap:wrap;row-gap:6px}.pmtk .tt{flex:1 1 calc(100% - 90px)}.pmtk .tm{margin-left:auto}}
-@media(max-width:760px){.pmgrid{grid-template-columns:1fr;grid-template-areas:"ben" "mine" "tour" "scl" "buy";gap:12px}.pmtw{position:static;width:100%;margin:0}
+@media(max-width:760px){.pmgrid{grid-template-columns:1fr;grid-template-areas:"ben" "mine" "tour" "scl" "buy";gap:12px}.pmtw{position:static;width:100%;margin:0}}
 `;
   document.head.appendChild(s);
 })();
@@ -302,10 +304,11 @@ function pmCtx(view, el) {
   if (el && el.classList.contains('pfbgo')) k = 'feedback';
   else if (id === 'linkers' || id === 'idioms' || id === 'phrases' || id === 'phrasal') k = 'phrases';
   else k = ({ learn: 'speaking', topic: 'speaking', practice: 'speaking', vocab: 'phrases', reading: 'reading', rtest: 'reading', rpart: 'reading', rres: 'reading', listening: 'listening', ltest: 'listening', lpart: 'listening', lres: 'listening', writing: 'writing', wtask: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', grammar: 'grammar', gram: 'grammar', articles: 'articles', article: 'articles', podcasts: 'podcasts', pod: 'podcasts', plan: 'plan', month: 'plan', goal: 'plan', cards: 'plan', pmock: 'mock', tutor: 'tutor' })[view] || 'all';
-  return C[k];
+  return Object.assign(C[k] || C.all, { k: C[k] ? k : 'all' });
 }
-function pmSheet(c) {
+function pmSheet(c, k) {
   pmSheetClose();
+  pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
   const P = pmPlans(), one = P.find(p => pmD(p) === 30) || P[0];
   const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pmShT');
   w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button>
@@ -315,7 +318,7 @@ function pmSheet(c) {
   document.body.appendChild(w);
   const prevFocus = document.activeElement;
   w.querySelectorAll('[data-x]').forEach(x => x.onclick = () => pmSheetClose());
-  $('#pmShBuy').onclick = () => { pmSheetClose(); pmBuyGo() };
+  $('#pmShBuy').onclick = () => { pmEv('pm_lock_buy'); pmSheetClose(); pmBuyGo() };
   $('#pmShAll').onclick = () => { pmSheetClose(); go('premium') };
   w._k = e => { if (e.key === 'Escape') pmSheetClose() }; document.addEventListener('keydown', w._k);
   const v0 = window.__curView ? __curView() : ''; w._iv = setInterval(() => { if (!w.isConnected || (window.__curView && __curView() !== v0)) pmSheetClose() }, 300);
@@ -337,7 +340,7 @@ window.pmSheet = pmSheet;
     if (g.closest('nav,header,.tabbar,#tabbar,#psheet,.hubp,.npm,.pprem,.pmsh,[data-pmall]')) return;
     if (g.dataset.go === 'rprem' && g.classList.contains('big')) return; /* the big "Get Premium" buttons on lock pages go straight to payment */
     e.preventDefault(); e.stopImmediatePropagation(); last = null;
-    pmSheet(pmCtx(v, g)); pmState().catch(() => { });
+    { const c = pmCtx(v, g); pmSheet(c, c.k) } pmState().catch(() => { });
   }, true);
   /* a locked item that first opens its own page and then redirects (e.g. a locked Speaking topic): go back and show the offer */
   for (const k of ['premium', 'rprem']) {
@@ -345,7 +348,7 @@ window.pmSheet = pmSheet;
     RV[k] = function () {
       const L = last; last = null;
       if (L && Date.now() - L.t < 4000 && LIST.includes(L.view) && !['premium', 'rprem'].includes(L.go) && L.view !== L.go) {
-        go(L.view); pmSheet(pmCtx(L.go, L.el)); return;
+        go(L.view); const c = pmCtx(L.go, L.el); pmSheet(c, c.k); return;
       }
       return orig.apply(this, arguments);
     };
@@ -354,7 +357,7 @@ window.pmSheet = pmSheet;
   setTimeout(() => { try { window.bank && bank().then(B => { window.__pmBankN = B?.topics?.length || 0 }).catch(() => { }) } catch (e) { } }, 1500);
 })();
 /* go to payment with the chosen plan; logs in / signs up first */
-function pmBuyGo() { store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
+function pmBuyGo() { pmEv('pm_buy'); store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
 function pmPayBind(F, onDone) {
   const me = ME(); let img = null;
   $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); pmEv('pm_receipt') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };

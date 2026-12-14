@@ -110,7 +110,7 @@ html .rg.ok,html .rsel.ok{border-color:var(--ok)}html .rg.bad,html .rsel.bad{bor
 html .qn{border-radius:9px;background:linear-gradient(135deg,#7c5cff,#2f6fd6);box-shadow:0 4px 10px -4px rgba(124,92,255,.7)}
 html .rx-nav{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);border-top:1px solid var(--line)}
 html.mlite .rx-nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card)}
-html .rx-nav button[data-pp]{border-radius:99px;min-width:36px}
+html .rx-nav button[data-pp]{border-radius:99px;min-width:44px}
 html .rx-nav button.a{background:color-mix(in srgb,#3ddc97 22%,var(--card));border-color:color-mix(in srgb,#3ddc97 60%,transparent);color:var(--ink)}
 html .rx-nav button.rx-fin{border-radius:99px;background:linear-gradient(135deg,#12a36b,#3ddc97);border:0;box-shadow:0 8px 20px -10px rgba(18,163,107,.9)}
 html .rx-nav button[data-rp]{border-radius:99px}
