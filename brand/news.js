@@ -94,7 +94,6 @@ body.inexam .nwbell{display:none!important}
 
   /* ---------- features: which sections this device has opened ---------- */
   const FEAT = [ // most useful first; [view, icon, colour, en, uz, en text, uz text, premium]
-    ['coach', 'speech', '#16a06a', 'Live Speaking coach', 'Jonli Speaking murabbiy', 'Speak and see every word right or wrong at once.', 'Gapiring: har bir soʻz toʻgʻri yoki xato darhol koʻrinadi.'],
     ['mistakes', 'notebook-pen', '#d97706', 'Review · Mistakes', 'Takrorlash · Xatolar', 'Your wrong answers come back until you fix them.', 'Xatolaringiz tuzatilguncha takrorlash uchun qaytib keladi.'],
     ['today', 'zap', '#16a06a', 'Today\'s 20 minutes', 'Bugungi 20 daqiqa', 'Mistakes, weak part and word cards with one button.', 'Xatolar, zaif part va Lugʻatim kartalari: bitta tugma.'],
     ['score', 'gauge', '#e5484d', 'My level', 'Darajam', 'Predicted score, every exam part and the calculator.', 'Taxminiy ball, har bir part va kalkulyator.'],
