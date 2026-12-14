@@ -291,12 +291,18 @@ window.prepInTest = function () { const c = document.body && document.body.class
   function linkRow() {
     const C = window.prepCats ? prepCats() : { ml: [], ex: [] };
     const grp = (ic, h, items) => items.length ? `<h2 class="pdsh">${I(ic)}${h}</h2><div class="pdlk">${items.map(([go, ic2, c, name]) => `<button type="button" data-go="${go}" style="--c:${c}"><span class="pdlki">${I(ic2)}</span><span>${esc(name)}</span></button>`).join('')}</div>` : '';
-    /* 2026-12-15 Islamov: home shows Premium instead of the Mashq group (Mashq stays in the tab bar / menu); Premium students see neither */
-    return `<section class="pdsec" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${grp('layers', 'Multilevel', C.ml || [])}${pmOn() ? '' : premRow()}</section>`;
+    /* 2026-12-15 Islamov: home shows Premium instead of the Mashq group (Mashq stays in the tab bar / menu); Premium students see their status + Uzaytirish */
+    return `<section class="pdsec" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${grp('layers', 'Multilevel', C.ml || [])}${premRow()}</section>`;
   }
-  function premRow() {
+  function premRow() { return `<h2 class="pdsh">${I('star')}Premium</h2>${premCard()}` }
+  function premCard() {
+    if (pmOn()) {
+      let u = null; try { u = typeof RD !== 'undefined' && RD.me && RD.me.until ? new Date(RD.me.until) : null } catch (e) { }
+      const left = u && !isNaN(u) ? Math.max(0, Math.ceil((u - Date.now()) / 864e5)) : null;
+      return `<div class="card pdpm on" id="pdPrem"><div><b>${I('circle-check')} ${T('You have Premium', 'Sizda Premium bor')}</b><small>${u && !isNaN(u) ? `${T('until ' + u.toLocaleDateString('ru-RU'), u.toLocaleDateString('ru-RU') + ' gacha')} · ${T(left + ' days left', left + ' kun qoldi')}` : T('All tests and mocks are open', 'Barcha testlar va mocklar ochiq')}</small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Extend', 'Uzaytirish')}</button></div>`;
+    }
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && p.price > 0), one = P.find(p => +(p.d || p.m * 30) === 30), pr = one ? one.price : 49000;
-    return `<h2 class="pdsh">${I('star')}Premium</h2><div class="card pdpm" id="pdPrem"><div><b>${T('All tests, full mocks and your personal plan', 'Barcha testlar, toʻliq mocklar va shaxsiy reja')}</b><small>${T('1 month', '1 oy')} · ${som(pr)}</small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>`;
+    return `<div class="card pdpm" id="pdPrem"><div><b>${T('All tests, full mocks and your personal plan', 'Barcha testlar, toʻliq mocklar va shaxsiy reja')}</b><small>${T('1 month', '1 oy')} · ${som(pr)}</small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>`;
   }
   function dashboard(me) {
     const first = esc(me.name.trim().split(/\s+/)[0]);
@@ -328,7 +334,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
     let prem = false;
     try { prem = !!(await within(typeof pmState === 'function' ? pmState() : Promise.resolve(false), 6000)) } catch (e) { }
     if (prem && !prepSimple() && $q('#tabbar .tpm')) try { tabs(cv()) } catch (e) { }
-    if (prem) { const r = $q('#pdPrem'); if (r) { r.previousElementSibling && r.previousElementSibling.remove(); r.remove() } }
+    { const r = $q('#pdPrem'); if (r && cv() === 'home') { const h = premCard(); if (r.outerHTML !== h) r.outerHTML = h } }
   }
   window.prepHome = function () { hooks(); const me = window.ME && ME(); document.body.classList.toggle('plnd', !me); return me ? dashboard(me) : landing() };
 
