@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "lpremium",
+   "date": "2026-12-15",
+   "icon": "star",
+   "color": "#d99a00",
+   "go": "premium",
+   "uz": {
+    "t": "Premium olish tugmasi",
+    "x": "Kirish sahifasida va bosh sahifada endi «Premium olish» tugmasi bor: bir bosishda tariflar va toʻlov sahifasi ochiladi."
+   },
+   "en": {
+    "t": "Get Premium button",
+    "x": "The landing page and your home page now have a “Get Premium” button: one tap opens the plans and payment page."
+   }
+  },
+  {
    "id": "simplehome",
    "date": "2026-12-15",
    "icon": "zap",
