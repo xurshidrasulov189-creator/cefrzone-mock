@@ -17,6 +17,21 @@
    }
   },
   {
+   "id": "tgauto",
+   "date": "2026-12-15",
+   "icon": "send",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "Telegramda parolsiz kirish",
+    "x": "Telegram ilovasidan ochsangiz, Telegramingiz ulangan boʻlsa, platforma sizni parolsiz oʻzi taniydi. Natijalaringiz, XP va xatolaringiz endi telefon va kompyuterda bir xil saqlanadi. Bot esa kuniga faqat bitta eslatma yuboradi."
+   },
+   "en": {
+    "t": "Log in from Telegram without a password",
+    "x": "Open the platform from Telegram and, if your Telegram is linked, it knows you without a password. Your results, XP and mistakes are now the same on your phone and computer. The bot sends at most one reminder a day."
+   }
+  },
+  {
    "id": "fix1214b-level",
    "date": "2026-12-14",
    "icon": "target",
