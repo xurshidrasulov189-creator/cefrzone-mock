@@ -55,7 +55,7 @@
     }, 2600);
   }
   /* the card never follows the student to another page */
-  document.addEventListener('DOMContentLoaded', () => { const og = window.go; if (typeof og !== 'function' || og.__nx) return; const w = function () { closeNext(); return og.apply(this, arguments) }; w.__nx = 1; window.go = w });
+  window.onRoute(() => closeNext());
 
   /* ---------- 6. Prepi pet ---------- */
   const STG = [[0, 'Baby', 'Chaqaloq', .82], [100, 'Kid', 'Kichkintoy', .9], [400, 'Student', 'Talaba', .97], [1000, 'Scholar', 'Bilimdon', 1.03], [2500, 'Teacher', 'Ustoz', 1.08]];

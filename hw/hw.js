@@ -457,8 +457,10 @@
   const ph = window.prepHome; if (ph) window.prepHome = function () { const r = ph.apply(this, arguments); Promise.resolve(r).then(banner); return r };
   document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const j = 'abcd'.indexOf((e.key || '').toLowerCase()); const b = j >= 0 && app.querySelectorAll('.hwq [data-o]')[j]; if (b && !b.disabled) b.click() });
   /* flush an unsaved workbook page when leaving it */
-  window.addEventListener('load', () => { const g0 = window.go; if (typeof g0 === 'function') window.go = function () { const f = window.__hwLeave; window.__hwLeave = null; if (f) f().catch(() => { }); return g0.apply(this, arguments) } });
-  window.addEventListener('load', () => setTimeout(() => { if (ME() && cloudOn()) load(false).catch(() => { }) }, 2500));
+  window.onRoute(() => { const f = window.__hwLeave; window.__hwLeave = null; if (f) f().catch(() => { }) });
+  /* this file may be loaded after the page (index.html loadHW), so run the warm-up either way */
+  const warm = () => setTimeout(() => { if (ME() && cloudOn()) load(false).catch(() => { }) }, 2500);
+  if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm);
 
   /* =====================================================================
      ADMIN: groups, lesson times, Telegram, progress, syllabus, workbook

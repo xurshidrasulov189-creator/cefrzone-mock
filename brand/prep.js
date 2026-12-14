@@ -83,7 +83,7 @@ window.rl75 = function (raw, max) {
   }
   window.prepCelebrate = celebrate;
   /* a toast never follows the student to another page or test */
-  document.addEventListener('DOMContentLoaded', function () { const og = window.go; if (typeof og !== 'function' || og.__pt) return; const w = function () { document.querySelectorAll('.ptoast,.pconf').forEach(x => x.remove()); return og.apply(this, arguments) }; w.__pt = 1; window.go = w });
+  window.onRoute(function () { document.querySelectorAll('.ptoast,.pconf').forEach(x => x.remove()) });
 
   /* ---------- hero art ---------- */
   const ic = (n, x, y, s, c) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${(window.LIP || {})[n] || ''}</svg>`;
