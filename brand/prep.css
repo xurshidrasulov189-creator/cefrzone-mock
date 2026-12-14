@@ -385,7 +385,7 @@ html[data-pt=dark] section.ph,html[data-pt=dark] .pdh,html[data-pt=dark] .rhero{
 html[data-pt=dark] section.ph h1 span,html[data-pt=dark] .pdh h1 span,html[data-pt=dark] .rhero h1 span{background:linear-gradient(90deg,#3ddc97,#7ef3c0 45%,#9b8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* buttons: mint with a soft glow; outline buttons are glass */
 html[data-pt=dark] button.pri,html[data-pt=dark] .btn.pri{box-shadow:0 10px 28px -10px rgba(61,220,151,.75)}
-html[data-pt=dark] button:not(.pri):not(.prembtn):not(.thb):not(.nwgo):not([role=tab]),html[data-pt=dark] .btn:not(.pri){background-color:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
+html[data-pt=dark] button:not(.pri):not(.prembtn):not(.thb):not(.nwgo):not([role=tab]):not(.gdhd),html[data-pt=dark] .btn:not(.pri){background-color:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
 /* Today's path + the 3-step card: violet glow on the current step */
 html[data-pt=dark] .pdsl button.nx,html[data-pt=dark] .apath li.cur{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.12);box-shadow:0 0 0 1px rgba(124,92,255,.25),0 10px 30px -12px rgba(124,92,255,.7)}
 html[data-pt=dark] .pdsl button.nx .pdsn{background:linear-gradient(135deg,#7c5cff,#2f6fd6);color:#fff}
@@ -539,3 +539,22 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
 .pdnxa{margin-top:auto}
 .achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:40px}
 html .sctabs button.sm{min-height:44px}
+/* 2026-12-14 evening fix sprint (builder B, UX) */
+/* home: the four stat tiles are one compact strip (one card, four cells) */
+html .card.pdms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;padding:4px;overflow:hidden}
+html .pdms .pdm{border:0;border-radius:var(--r);background:none;box-shadow:none;padding:10px 12px;min-height:64px}
+html .pdms .pdm+.pdm{border-left:1px solid var(--line);border-radius:0}
+html[data-pt=dark] .pdms .pdm{background:none!important}
+.pdms .pdmv{font-size:21px}
+.pdme{display:inline-flex;align-items:center;gap:4px;margin:3px 0 1px;font-size:13.5px;font-weight:800;color:var(--mint-d);line-height:1.25}.pdme svg{width:14px;height:14px;flex:none}
+html[data-pt=dark] .pdme{color:#7ef3c0}
+@media(max-width:560px){html .card.pdms{grid-template-columns:1fr 1fr}html .pdms .pdm:nth-child(3){border-left:0}html .pdms .pdm:nth-child(n+3){border-top:1px solid var(--line)}html .pdms .pdm{min-height:58px;padding:8px 10px}.pdms .pdmv{font-size:19px}}
+/* tap targets ≥ 44 px */
+@media(max-width:860px){html body.tabon .pmpill{min-height:44px;min-width:44px;justify-content:center}}
+.uchips button,.uobh button{min-height:44px}
+/* XP pop-up: never over the hero date pill */
+@media(max-width:860px){#gmPop{top:auto!important;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}}
+/* tap targets in tests (P1–P6 part tabs, question chips) and small inline links on landing / onboarding / level page */
+@media(pointer:coarse),(max-width:860px){html .rx-tabs button{min-height:44px}html .rx-nav button{min-height:44px;min-width:44px}}
+section.ph .lsub a,.uob .note a,.uw>.note a,#lvRe{padding:12px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone} /* inline padding: 44 px tall hit area, same line height */
+html .tabbar.ptab button.tpm.on .ic,html[data-pt=dark] .tabbar.ptab button.tpm.on .ic{background:var(--amb-s);color:var(--amb-d)}

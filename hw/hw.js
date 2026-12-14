@@ -481,7 +481,7 @@
     const c = AD.cfg || {};
     h.innerHTML = `<div class="card"><h2 style="margin-top:0">🤖 ${T('Group bot', 'Guruh boti')}</h2>
       <p>${c.bot ? `✅ ${T('Connected', 'Ulangan')}: <a href="https://t.me/${esc(c.bot)}" target="_blank" rel="noopener"><b>@${esc(c.bot)}</b></a>` : `⚠️ ${T('Not connected yet. Follow the guide: BotFather → secret GROUP_BOT_TOKEN → deploy group-bot → open the setup link.', 'Hali ulanmagan. Yoʻriqnoma boʻyicha: BotFather → GROUP_BOT_TOKEN sekreti → group-bot ni deploy → setup havolasini ochish.')}`}</p>
-      <p class="note">${T('Setup link', 'Setup havolasi')}: <code>${esc((c.fn || '') + '?setup=1')}</code></p>
+      <p class="note">${T('Setup link', 'Setup havolasi')}: <code>${esc((c.fn || '') + '?setup=1&key=<SETUP_KEY>')}</code></p>
       <ol style="line-height:1.7"><li>${T('Add the bot to each Telegram group of the centre and make it an admin.', 'Botni markazning har bir Telegram guruhiga qoʻshing va admin qiling.')}</li>
       <li>${T('In the group, send the command shown on the group card here, e.g. ', 'Guruhga shu yerdagi guruh kartasidagi buyruqni yozing, masalan ')}<code>/ulash 3FA9C2</code>.</li>
       <li>${T('Students: Homework section → group code (once).', 'Oʻquvchilar: Uyga vazifa boʻlimi → guruh kodi (bir marta).')}</li></ol>

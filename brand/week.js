@@ -91,7 +91,9 @@
     const C = window.COUNTS || {};
     const fixed = [['shield-check', T('Real exam format', 'Haqiqiy imtihon formati'), T('Parts, timing and question types as in the Multilevel exam', 'Part, vaqt va savol turlari Multilevel imtihonidagidek')],
       ['languages', T('Explained in Uzbek', 'Oʻzbekcha izohlar'), T('Every wrong answer explained in Uzbek', 'Har bir xato javob oʻzbekcha tushuntiriladi')],
-      ['file-text', T('Open rules', 'Ochiq qoidalar'), `<a href="oferta.html">${T('Offer', 'Oferta')}</a> · <a href="maxfiylik.html">${T('Privacy', 'Maxfiylik')}</a>`]];
+      ['file-text', T('Open rules', 'Ochiq qoidalar'), `<a href="oferta.html">${T('Offer', 'Oferta')}</a> · <a href="maxfiylik.html">${T('Privacy', 'Maxfiylik')}</a>`],
+      /* support + how paying works (2026-12-14 trust fix): the same Telegram contact as the Yordam page; no numbers */
+      ['send', T('Help and payment', 'Yordam va toʻlov'), T(`Questions: <a href="https://t.me/cefrpre_p" target="_blank" rel="noopener">Telegram @cefrpre_p</a>. Premium: you transfer to a card, send the receipt, and the confirmation comes in Telegram.`, `Savol boʻlsa: <a href="https://t.me/cefrpre_p" target="_blank" rel="noopener">Telegram @cefrpre_p</a>. Premium: kartaga oʻtkazasiz, chekni yuborasiz, tasdiq Telegramda keladi.`)]];
     ph.insertAdjacentHTML('afterend', `<section class="ls wmtr" id="wmTrust"><div class="wmn" id="wmNums" hidden></div><div class="wmfx">${fixed.map(([ic, b, s]) => `<div>${I(ic)}<span><b>${b}</b><small>${s}</small></span></div>`).join('')}</div><div id="wmLand"></div></section>`);
     const nums = $q('#wmNums');
     try { stats = stats || (on() ? await within(rpc('public_stats', {}), 5000) : null) } catch (e) { stats = null }
@@ -145,8 +147,8 @@
 .wmn{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:880px;margin:0 auto 14px}.wmn>div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 8px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line);text-align:center}
 .wmn svg{width:20px;height:20px;color:#0b8a5a}.wmn b{font-size:26px;font-weight:800;color:var(--ink)}.wmn span{font-size:13px;color:var(--mut);line-height:1.3}.wmn>small{grid-column:1/-1;text-align:center;margin:0}
 @media (max-width:620px){.wmn{grid-template-columns:1fr 1fr}}
-.wmfx{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:880px;margin:0 auto}.wmfx>div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--soft)}
-.wmfx svg{flex:none;width:20px;height:20px;margin-top:2px;color:#0b8a5a}.wmfx span{display:flex;flex-direction:column}.wmfx b{font-size:15px}.wmfx small{font-size:13px;color:var(--mut);line-height:1.4}.wmfx a{color:inherit;text-decoration:underline}
+.wmfx{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:880px;margin:0 auto}.wmfx>div{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--soft)}
+.wmfx svg{flex:none;width:20px;height:20px;margin-top:2px;color:#0b8a5a}.wmfx span{display:flex;flex-direction:column}.wmfx b{font-size:15px}.wmfx small{font-size:13px;color:var(--mut);line-height:1.4}.wmfx a{color:inherit;text-decoration:underline;padding:14px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 @media (max-width:720px){.wmfx{grid-template-columns:1fr}}
 .wmtab{display:flex;gap:8px;margin:4px 0 14px}.wmtab button{display:flex;align-items:center;gap:6px;min-height:44px;border-radius:99px;padding:0 18px}.wmtab button[aria-selected=true]{background:#0f2a4a;color:#fff;border-color:transparent}html[data-pt=dark] .wmtab button[aria-selected=true]{background:#3ddc97;color:#04140d}.wmtab svg{width:18px;height:18px}
 .wmme2{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px 18px}.wmme2>div{display:flex;flex-direction:column;gap:2px}.wmme2 b{font-size:32px;font-weight:800}.wmme2 b small{font-size:16px;color:var(--mut)}.wmme2 .wmq{font-size:17px}

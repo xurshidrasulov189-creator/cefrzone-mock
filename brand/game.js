@@ -163,10 +163,11 @@
   const busyTop = () => { const n = $q('#nwNote'); return (n && n.offsetParent !== null && !n.hidden) || !!$q('.ptoast:not(.out)') || !!$q('#mlvl') || !!$q('#psheet.open') || inTest() };
   function next() {
     if (!queue.length) { showing = false; return } showing = true;
-    if (busyTop() && waited < 25) { waited++; return setTimeout(next, 500) } // news card, result toast or a running test first
+    if (inTest()) { waited = 0; return setTimeout(next, 1000) } // inside a running test nothing pops up: held until the test ends (body.inexam rule)
+    if (busyTop() && waited < 25) { waited++; return setTimeout(next, 500) } // news card or result toast first
     waited = 0; const f = queue.shift(); f(() => setTimeout(next, 180));
   }
-  const inTest = () => document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam');
+  const inTest = () => window.prepInTest ? prepInTest() : document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam');
   function add(n, why, silent) {
     if (!G || !n) return; const l0 = LV(G.xp); G.xp += n; const d = DAY(); G.log[d] = (G.log[d] || 0) + n; save();
     if (!silent) enqueue(done => pop(n, why, done));
