@@ -18,7 +18,7 @@ const lsFree = () => (RD.cfg?.free ?? 3);
 const lsLocked = n => n > lsFree() && !RD.me?.premium && n !== window.WEEK?.l; // WEEK: this week's free mock (brand/week.js)
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const lsAfter = 180; /* seconds to check answers after the last recording in a mock */
-function lsStop() { clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
+function lsStop() { try { window.speechSynthesis?.cancel() } catch (e) { } clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
 
 /* ---------- data ---------- */
 async function lsState(force) {
@@ -270,6 +270,39 @@ const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xa
 .lstart{position:fixed;inset:0;z-index:25;background:rgba(20,0,30,.55);display:grid;place-items:center;padding:16px}
 .lstart .card{max-width:560px;text-align:center}
 .lpl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
+.lst-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:16px 0 0;padding:14px 16px;border-left:5px solid var(--acc)}
+.lst-eic{font-size:26px;flex:none}.lst-etx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lst-etx b{font-size:17px}.lst-ego{font-size:20px;font-weight:800;color:var(--mut)}
+.lst-wrap{max-width:760px;margin:0 auto}
+.lst-h1{margin:12px 0 6px;font-size:clamp(22px,5.4vw,30px);letter-spacing:-.025em;line-height:1.2}.lst-sub{margin:0 0 4px;font-size:16px}
+.lst-kick{margin:16px 0 0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--c)}
+html:not([data-pt=dark]) .lst-kick{color:color-mix(in srgb,var(--c) 65%,var(--ink))}
+html[data-pt=dark] .lst-kick{color:color-mix(in srgb,var(--c) 45%,#ffffff)}
+.lst-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}.lst-grid .rpc{min-height:0}
+.lst-c{margin-top:14px}.lst-c h3{margin:0 0 8px}.lst-c>p{margin:0;line-height:1.6}
+.lst-tips{margin:0;padding-left:20px;line-height:1.6}.lst-tips li{margin:0 0 6px}
+.lst-ctx{font-style:italic;color:var(--mut);margin:0 0 10px}
+.lst-scr{background:var(--soft);border-radius:var(--r);padding:10px 12px;margin:8px 0 10px}.lst-scr p{margin:0 0 6px;line-height:1.55}.lst-scr p:last-child{margin:0}
+.lst-scr .sp{font-weight:800;color:var(--blue);margin-right:6px}html[data-pt=dark] .lst-scr .sp{color:var(--acc)}
+.lst-say{display:flex;gap:8px;margin:6px 0 0}.lst-say:empty{display:none}[data-lsay].on{border-color:var(--acc);color:var(--ink)}[data-lsay],.lst-show{min-height:44px}
+.lst-det{margin:8px 0}.lst-det summary{cursor:pointer;font-weight:700;color:var(--mut);min-height:44px;display:flex;align-items:center}
+.lst-q{font-weight:700;margin:8px 0;line-height:1.7}
+.lst-os{display:flex;flex-direction:column;gap:8px;margin:6px 0}.lst-os.keys{flex-direction:row;flex-wrap:wrap}
+.lst-o{display:block;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);font:inherit;min-height:44px;line-height:1.4}
+.lst-os.keys .lst-o{min-width:48px;text-align:center;font-weight:800}
+.lst-o b{margin-right:6px}.lst-o.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.lst-o.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+button.lst-o:disabled{opacity:1;cursor:default}
+.lst-fill{display:inline-block;padding:0 8px;border-radius:8px;background:color-mix(in srgb,var(--ok) 16%,var(--card));border:1.5px solid var(--ok);font-weight:800}
+.lst-in{width:min(170px,60vw);display:inline-block;margin:0 4px}
+.lst-steps{border-left:4px solid var(--acc);padding:4px 0 4px 12px;margin-top:12px}.lst-steps p{margin:0 0 6px;line-height:1.55}
+.lst-list{margin:0 0 6px;padding-left:4px;list-style:none;line-height:1.5}.lst-list li{margin:0 0 4px}.lst-list b{display:inline-block;min-width:20px}
+.lst-map{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:360px;margin:6px 0 10px}
+.lst-map span{display:grid;place-items:center;min-height:52px;border-radius:var(--r-sm);font-weight:800;text-align:center;font-size:14px;padding:4px}
+.lst-map .lk{background:var(--card2);border:1.5px solid var(--line);font-size:18px}.lst-map .lw{background:var(--mint-s);color:var(--ink);border:1.5px dashed var(--acc)}.lst-map .le{background:var(--soft);color:var(--ink);border:1.5px solid var(--line)}
+.lst-h2{margin:22px 0 4px}.lst-it{margin-top:12px}
+.lst-it .ghost2{background:transparent;border-color:var(--line);color:var(--mut)}
+.lst-why{margin-top:10px;padding:10px 12px;border-radius:var(--r);background:var(--soft)}.lst-why p{margin:6px 0 0;line-height:1.55}.lst-why .y{color:var(--ok)}.lst-why .n{color:var(--red)}
+.lst-cta{margin-top:18px;display:flex;flex-direction:column;gap:8px;border-top:5px solid var(--acc)}.lst-cta .row{gap:8px;flex-wrap:wrap}
+.lst-next{display:block;width:100%;margin:12px 0 8px;text-align:center}
 `;
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
@@ -296,6 +329,7 @@ RV.listening = async function () {
    <div class="facts"><div><b>${LS.n}</b>${T('full tests', 'toʻliq test')}</div><div><b>${LS.n * 35}</b>${T('questions', 'savol')}</div><div><b>${free}</b>${T('free tests', 'bepul test')}</div><div><b>${mocksDone}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
   <div class="rstat">${status}</div>${window.weekHub ? weekHub() : ''}${window.duelHub ? duelHub('l') : ''}
   <p class="note" style="margin:14px 0 0">🎧 ${T('Use headphones. Tests 1 and 2 are recordings of real mock exams; the other tests are new, written for CEFRprep in the same format.', 'Quloqchin taqing. 1 va 2-testlar haqiqiy mock imtihon yozuvlari; qolganlari xuddi shu formatda CEFRprep uchun yozilgan yangi testlar.')}</p>
+  <button class="card lst-entry" data-go="lstrat"><span class="lst-eic">📘</span><span class="lst-etx"><b>${T('Strategy lessons', 'Strategiya darslari')}</b><span class="note">${T('6 short lessons: how to do each part, a worked example and practice', '6 ta qisqa dars: har bir part uchun usullar, namuna va mashq')}</span></span><span class="lst-ego" aria-hidden="true">→</span></button>
   <h2>🧩 ${T('Practise by part', 'Partlar boʻyicha mashq')}</h2>
   <div class="rparts" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))">${[1, 2, 3, 4, 5, 6].map(p => `<button class="card rpc" style="--c:${LS_C[p]}" data-go="lpart" data-id="${p}"><span class="n">Part ${p}</span><b>${LS_P[p].ic} ${esc(lsPN(p))}</b><span class="note">${esc(T(...LS_P[p].d))} · ${LS_P[p].lv}</span><span class="note">${partDone(p)}/${LS.n} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${partDone(p) / LS.n * 100}%"></i></span></button>`).join('')}</div>
   <h2>🎧 ${T('Full mock tests', 'Toʻliq mock testlar')}</h2><p class="note" style="margin-top:-6px">${T('Like the real exam: the audio plays by itself, part after part, and you can pause it with ⏸. P1–P6 open one part with a full player.', 'Haqiqiy imtihondek: audio oʻzi partma-part ijro etiladi, ⏸ bilan toʻxtatib turish mumkin. P1–P6 tugmalari bitta partni toʻliq pleer bilan ochadi.')}</p>
@@ -318,8 +352,107 @@ RV.lpart = async function (p) {
   app.innerHTML = skel(3); await lsState();
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="listening">← Listening</button>
   <h1 style="margin:14px 0 4px">${LS_P[p].ic} Part ${p}: ${esc(lsPN(p))}</h1><p class="note" style="margin:0;font-size:16px">${LS_P[p].lv} · ${esc(T(...LS_P[p].d))}</p>
-  <div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${LS_TIPS[p].map(x => `<li>${esc(T(...x))}</li>`).join('')}</ol></div>
+  <div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${LS_TIPS[p].map(x => `<li>${esc(T(...x))}</li>`).join('')}</ol><button class="sm" style="margin-top:10px" data-go="lstrat" data-id="${p}">📘 ${T('Strategy lesson for this part', 'Shu part uchun strategiya darsi')}</button></div>
   <h2>${T('Choose a test', 'Testni tanlang')}</h2><div class="rtests">${Array.from({ length: LS.n }, (_, i) => { const n = i + 1, lk = lsLocked(n), b = lsBest(n, 'part', p); return `<button class="card rtc ${lk ? 'lk' : ''}" style="text-align:left" data-go="${lk ? 'premium' : 'ltest'}" data-id="${n}|part|${p}"><span class="hd"><b>Test ${n}</b>${n <= lsFree() ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : n === window.WEEK?.l ? `<span class="pill rfree wmp">${T('Free this week', 'Shu hafta bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</span><span class="note">${b ? `✅ ${T('Best', 'Eng yaxshi')}: <b>${b.c}/${b.n}</b>` : T('Not done yet', 'Hali ishlanmagan')}</span></button>` }).join('')}</div></div>`;
+};
+
+/* ---------- strategy lessons: one short lesson per part (listening/strategy.json, loaded when the view opens) ---------- */
+const LS_ST_V = 2; /* bump with listening/strategy.json */
+async function lsStratLoad() {
+  if (LS.strat) return LS.strat;
+  const r = await fetch('listening/strategy.json?v=' + LS_ST_V); if (!r.ok) throw new Error('HTTP ' + r.status);
+  return (LS.strat = await r.json());
+}
+const lsTx = o => esc(o == null ? '' : typeof o === 'string' ? o : (LANG() !== 'uz' && o.en ? o.en : o.uz));
+const lsCanSay = () => 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
+function lsSay(lines, btn) {
+  const ss = window.speechSynthesis, idle = T('Listen', 'Tinglash');
+  const reset = () => { document.querySelectorAll('[data-lsay].on').forEach(b => { b.classList.remove('on'); b.textContent = '🔊 ' + idle }) };
+  if (btn.classList.contains('on')) { ss.cancel(); reset(); return }
+  ss.cancel(); reset();
+  const all = ss.getVoices().filter(v => /^en/i.test(v.lang)), gb = all.filter(v => /GB/i.test(v.lang)), pool = gb.length > 1 ? gb : all;
+  const who = []; let last = null;
+  lines.forEach(l => { if (l.sp && !who.includes(l.sp)) who.push(l.sp) });
+  lines.forEach((l, i) => {
+    const u = new SpeechSynthesisUtterance(l.text), k = Math.max(0, who.indexOf(l.sp));
+    u.lang = 'en-GB'; u.rate = .92; if (pool.length) u.voice = pool[k % pool.length]; if (pool.length < 2 && k % 2) u.pitch = .75;
+    if (i === lines.length - 1) { u.onend = u.onerror = () => { if (btn.isConnected) reset() } }
+    ss.speak(u); last = u;
+  });
+  if (last) { btn.classList.add('on'); btn.textContent = '⏹ ' + T('Stop', 'Toʻxtatish') }
+}
+function lsStScript(lines, open) {
+  const say = lsCanSay() ? `<button class="sm" data-lsay>🔊 ${T('Listen', 'Tinglash')}</button>` : '';
+  const body = `<div class="lst-scr">${lines.map(l => `<p>${l.sp ? `<span class="sp">${esc(l.sp)}</span>` : ''}${esc(l.text)}</p>`).join('')}</div>`;
+  if (open) return `<div class="lst-say">${say}</div>${body}`;
+  return `<div class="lst-say">${say}</div><details class="lst-det" ${lsCanSay() ? '' : 'open'}><summary>📜 ${T('Show the transcript', 'Matnni koʻrsatish')}</summary>${body}</details>`;
+}
+function lsStMap(m) {
+  return `<div class="lst-map" role="img" aria-label="${T('Plan', 'Reja')}">${m.flat().map(c => c[0] === '~' ? `<span class="lw">${esc(c.slice(1))}</span>` : c[0] === '^' ? `<span class="le">▲ ${esc(c.slice(1))}</span>` : `<span class="lk">${esc(c)}</span>`).join('')}</div>`;
+}
+const lsStGap = (q, inner) => esc(q).replace('{{}}', inner);
+function lsStLesson(S, L) {
+  const ex = L.ex, P = LS_P[L.p], tn = L.go.split('|')[0];
+  const mapKeys = ex.map ? ex.map.flat().filter(c => /^[A-Z]$/.test(c)).sort() : [];
+  const optsOf = it => it.opts === 'list' ? ex.list : it.opts === 'map' ? mapKeys.map(k => ({ k, text: '' })) : it.opts;
+  const exQ = ex.opts ? `<p class="lst-q">${esc(ex.q || '')}</p><div class="lst-os">${ex.opts.map(o => `<span class="lst-o ${o.k === ex.a ? 'ok' : ''}"><b>${o.k}</b> ${esc(o.text)}</span>`).join('')}</div>`
+    : /\{\{\}\}/.test(ex.q) ? `<p class="lst-q">${lsStGap(ex.q, `<span class="lst-fill">${esc(ex.a)}</span>`)}</p>`
+      : `<p class="lst-q">${esc(ex.q)} → <span class="lst-fill">${esc(ex.a)}</span></p>`;
+  const item = (it, i) => {
+    const os = optsOf(it), name = `<span class="pill">${T('Practice', 'Mashq')} ${i + 1}</span>`;
+    const src = it.useEx ? `<p class="note">${T('Use the recording from the example above.', 'Yuqoridagi namuna matnidan foydalaning.')}</p>` : (it.ctx ? `<p class="lst-ctx">${lsTx(it.ctx)}</p>` : '') + lsStScript(it.script, false);
+    const ask = os ? `<p class="lst-q">${esc(it.q || '')}</p><div class="lst-os ${it.opts === 'map' ? 'keys' : ''}">${os.map(o => `<button class="lst-o" data-k="${o.k}"><b>${o.k}</b>${o.text ? ' ' + esc(o.text) : ''}</button>`).join('')}</div>`
+      : `<p class="lst-q">${lsStGap(it.q, `<input class="rg lst-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${T('Your answer', 'Javobingiz')}">`)}</p><button class="sm lst-chk">${T('Check', 'Tekshirish')}</button>`;
+    return `<div class="card lst-it" data-i="${i}"><div class="row" style="justify-content:space-between;gap:8px">${name}<button class="sm ghost2 lst-show">${T('Show answer', 'Javobni koʻrsatish')}</button></div>${src}${ask}<div class="lst-why" hidden></div></div>`;
+  };
+  const nx = S.lessons.find(x => x.p === L.p + 1);
+  return `<div class="lst-wrap"><button data-go="lstrat">← ${T('Strategy lessons', 'Strategiya darslari')}</button>
+  <p class="lst-kick" style="--c:${LS_C[L.p]}">Part ${L.p} · ${P.ic} ${esc(lsPN(L.p))} · ${P.lv}</p>
+  <h1 class="lst-h1">${lsTx(L.title)}</h1>
+  <div class="card lst-c"><h3>🎯 ${T('What this part tests', 'Bu part nimani tekshiradi')}</h3><p>${lsTx(L.tests)}</p></div>
+  <div class="card lst-c"><h3>💡 ${T('Strategies', 'Strategiyalar')}</h3><ol class="lst-tips">${L.tips.map(x => `<li>${lsTx(x)}</li>`).join('')}</ol></div>
+  <div class="card lst-c"><h3>📖 ${T('Worked example', 'Namuna tahlili')}</h3><p class="lst-ctx">${lsTx(ex.task)}</p>${ex.map ? lsStMap(ex.map) : ''}${ex.list ? `<ul class="lst-list">${ex.list.map(o => `<li><b>${o.k}</b> ${esc(o.text)}</li>`).join('')}</ul>` : ''}${lsStScript(ex.script, true)}${exQ}<div class="lst-steps">${ex.steps.map(s => `<p>${esc(s)}</p>`).join('')}</div></div>
+  <h2 class="lst-h2">✍️ ${T('Your turn', 'Endi siz')}</h2>${L.practice.map(item).join('')}
+  <div class="card lst-cta"><b>${T('Ready? Try a real part now.', 'Tayyormisiz? Endi haqiqiy partni ishlang.')}</b><span class="note">Listening Test ${tn} · Part ${L.p} · ${T('free', 'bepul')}</span>
+   <div class="row"><button class="pri big" data-go="ltest" data-id="${esc(L.go)}">🎧 ${T('Practise now', 'Endi mashq qiling')}</button><button data-go="lpart" data-id="${L.p}">${T('All tests for this part', 'Shu partning barcha testlari')}</button></div></div>
+  ${nx ? `<button class="lst-next" data-go="lstrat" data-id="${nx.p}">${T('Next lesson', 'Keyingi dars')}: Part ${nx.p} · ${esc(lsPN(nx.p))} →</button>` : `<button class="lst-next" data-go="lstrat">${T('All lessons', 'Barcha darslar')} →</button>`}</div>`;
+}
+function lsStWire(L) {
+  const ex = L.ex;
+  app.querySelectorAll('[data-lsay]').forEach(b => b.onclick = () => { const it = b.closest('.lst-it'), P = it ? L.practice[+it.dataset.i] : null; lsSay(P && !P.useEx ? P.script : ex.script, b) });
+  const done = () => { const all = [...app.querySelectorAll('.lst-it')]; if (all.length && all.every(x => x.dataset.done)) { const D = store.get('lstrat', {}); if (!D[L.p]) { D[L.p] = Date.now(); store.set('lstrat', D) } } };
+  app.querySelectorAll('.lst-it').forEach(box => {
+    const it = L.practice[+box.dataset.i], A = it.a, why = box.querySelector('.lst-why');
+    const reveal = (ok, mine) => {
+      box.dataset.done = 1;
+      box.querySelectorAll('.lst-o').forEach(o => { o.disabled = true; o.classList.toggle('ok', A.includes(o.dataset.k)); if (o.dataset.k === mine && !ok) o.classList.add('bad') });
+      const inp = box.querySelector('.lst-in'); if (inp) { inp.readOnly = true; inp.classList.add(ok ? 'ok' : 'bad') }
+      const c = box.querySelector('.lst-chk'); if (c) c.remove(); box.querySelector('.lst-show')?.remove();
+      why.hidden = false;
+      why.innerHTML = `<b class="${ok ? 'y' : mine == null ? '' : 'n'}">${ok ? '✅ ' + T('Correct!', 'Toʻgʻri!') : (mine == null ? '' : '❌ ' + T('Not quite.', 'Unchalik emas.') + ' ') + T('Answer', 'Javob') + ': ' + esc(A[0])}</b><p>${esc(it.uz)}</p>`;
+      box.querySelector('details.lst-det')?.setAttribute('open', '');
+      done();
+    };
+    box.querySelectorAll('.lst-o').forEach(o => o.onclick = () => reveal(A.includes(o.dataset.k), o.dataset.k));
+    const inp = box.querySelector('.lst-in'), chk = box.querySelector('.lst-chk');
+    if (inp) { const go2 = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return } reveal(A.some(a => lsNorm(a) === lsNorm(v)), v) }; chk.onclick = go2; inp.onkeydown = e => { if (e.key === 'Enter') go2() } }
+    box.querySelector('.lst-show').onclick = () => reveal(false, null);
+  });
+}
+RV.lstrat = async function (id) {
+  lsStop(); const p = +id || 0, tok = LS.stTok = (LS.stTok || 0) + 1;
+  app.innerHTML = skel(2) + skel(3);
+  let S; try { S = await lsStratLoad() } catch (e) { if (tok !== LS.stTok) return; app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p>${T('Could not load the lessons. Check the internet and try again.', 'Darslarni yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="lstrat" data-id="${p || ''}">🔁 ${T('Try again', 'Qayta urinish')}</button></div>`; return }
+  if (tok !== LS.stTok) return;
+  const L = p && S.lessons.find(x => x.p === p);
+  if (L) { app.innerHTML = lsStLesson(S, L); lsStWire(L); anim(); return }
+  const D = store.get('lstrat', {}), nd = S.lessons.filter(x => D[x.p]).length;
+  app.innerHTML = `<div class="lst-wrap"><button data-go="listening">← Listening</button>
+  <h1 class="lst-h1">📘 ${T('Listening strategy lessons', 'Listening strategiya darslari')}</h1>
+  <p class="note lst-sub">${T('One short lesson for each part: what it tests, how to do it, a worked example and two practice items. About 3 minutes each.', 'Har bir part uchun bitta qisqa dars: nimani tekshiradi, qanday ishlash kerak, namuna tahlili va ikkita mashq. Har biri taxminan 3 daqiqa.')}</p>
+  <p class="note">${nd}/${S.lessons.length} ${T('lessons done', 'dars tugatildi')}</p>
+  <div class="rparts lst-grid">${S.lessons.map(x => `<button class="card rpc" style="--c:${LS_C[x.p]}" data-go="lstrat" data-id="${x.p}"><span class="n">Part ${x.p} · Q${{ 1: '1–8', 2: '9–14', 3: '15–18', 4: '19–23', 5: '24–29', 6: '30–35' }[x.p]}</span><b>${LS_P[x.p].ic} ${esc(lsPN(x.p))}</b><span class="note">${lsTx(x.title).replace(/^[^:]*:\s*/, '')}</span><span class="note">${D[x.p] ? '✅ ' + T('Done', 'Tugatildi') : '⏱ ~' + (x.min || 3) + ' ' + T('min', 'daq')}</span></button>`).join('')}</div></div>`;
+  anim();
 };
 
 /* ---------- exam ---------- */

@@ -192,6 +192,10 @@ window.rl75 = function (raw, max) {
   function nextTarget(U, tn) {
     if (!U.lv) return { k: 'level', ic: 'flag', go: 'level', t: T('Take the level test', 'Daraja testini ishlang'), s: T('20 min · 3 short parts · estimated 0–75 score and your level map', '20 daq · 3 ta qisqa part · taxminiy 0–75 ball va daraja xaritangiz'), b: T('Start the level test', 'Daraja testini boshlash') };
     if (!didOwnTest()) return { k: 'first', ic: 'book-open', go: 'rtest', id: '1|part|1', t: T('Your first Reading part', 'Birinchi Reading partingiz'), s: T('Test 1 · Part 1 · free · about 6 min', 'Test 1 · Part 1 · bepul · taxminan 6 daq'), b: T('Start Part 1', 'Part 1 ni boshlash') };
+    /* 2-week level checkpoint (brand/check.js): only with a level AND an own test, never inside a test; "Keyinroq" = 2 days */
+    const ck = window.chkDue ? chkDue() : null;
+    if (ck && ck.cont) return { k: 'chk', ic: 'clipboard-check', go: 'chk', t: T('Finish your level check', 'Daraja tekshiruvini yakunlang'), s: T(`${ck.i}/${ck.n} parts done · about 5–10 min left`, `${ck.i}/${ck.n} part tayyor · taxminan 5–10 daq qoldi`), b: T('Continue', 'Davom etish') };
+    if (ck && ck.due) return { k: 'chk', later: 1, ic: 'clipboard-check', go: 'chk', t: T('Time for your level check', 'Daraja tekshiruvi vaqti keldi'), s: T('2 weeks have passed · 2 short parts · about 10–15 min · see how your score moved', '2 hafta oʻtdi · 2 ta qisqa part · taxminan 10–15 daq · balingiz qanday oʻzgarganini koʻring'), b: T('Start the check', 'Tekshiruvni boshlash') };
     if (tn < 3) return { k: 'today', ic: 'zap', go: 'today', t: T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), s: T('Old mistakes, your weakest part, new words', 'Eski xatolar, eng zaif part, yangi soʻzlar'), b: tn ? T('Continue', 'Davom etish') + ` · ${tn}/3` : T('Start', 'Boshlash') };
     const q = window.prepNextStep ? prepNextStep() : null;
     return q ? { k: 'more', ic: q.ic || 'sparkles', go: q.go, id: q.id, fn: q.fn, t: T('Today is done! One more?', 'Bugun bajarildi! Yana bittami?'), s: esc(q.t) + (q.sub ? ' · ' + esc(q.sub) : ''), b: T('Start', 'Boshlash') }
@@ -205,7 +209,7 @@ window.rl75 = function (raw, max) {
     const steps = S ? `<ol class="pdnxs">${S.map(([ok, ic, l, g], i) => `<li class="${ok ? 'ok' : i === cur ? 'cur' : ''}">${g && !ok ? `<button type="button" data-go="${g}">` : '<span>'}${I(ok ? 'check' : ic)}${l}${g && !ok ? '</button>' : '</span>'}</li>`).join('')}</ol>` : '';
     return `<div class="card pdnx" id="pdNext"><div class="pdl">${I('sparkles')}${T('Next step', 'Keyingi qadam')}</div>
       <div class="pdnxr"><span class="pdnxi">${I(x.ic)}</span><span><b>${x.t}</b><small>${x.s}</small></span></div>${steps}
-      <div class="pdnxa"><button class="pri big" ${x.fn ? 'id="pdNxGo"' : `data-go="${x.go}"${x.id ? ` data-id="${esc(x.id)}"` : ''}`}>${x.b} ${I('arrow-right')}</button></div></div>`;
+      <div class="pdnxa"><button class="pri big" ${x.fn ? 'id="pdNxGo"' : `data-go="${x.go}"${x.id ? ` data-id="${esc(x.id)}"` : ''}`}>${x.b} ${I('arrow-right')}</button>${x.later ? `<button type="button" class="sm" id="pdNxLater">${T('Later', 'Keyinroq')}</button>` : ''}</div></div>`;
   }
   function statTiles(U, lvV, s) {
     const dots = [...Array(7)].map((_, i) => { const d = DAY() - (DAY() + 3) % 7 + i, P = sget('pdays', []); return `<i class="${P.includes(d) ? 'on' : ''}${d === DAY() ? ' td' : ''}"></i>` }).join('');
