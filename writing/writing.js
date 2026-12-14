@@ -39,10 +39,10 @@ async function wrLoad() {
   if (WR.tests && (WR.full || !want)) return WR.tests;
   if (WR.loading) return WR.loading;
   WR.loading = (async () => {
-    if (!WR.tests) { const r = await fetch('writing/tests_pub.json?v=5', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
+    if (!WR.tests) { const r = await fetch('writing/tests_pub.json?v=6', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
     if (want) {
       try {
-        const x = await cpUnlock('writing', 'writing/tests.enc?v=1');
+        const x = await cpUnlock('writing', 'writing/tests.enc?v=2');
         if (x && x !== 'legacy' && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = true }
       } catch (e) { }
     }

@@ -79,6 +79,8 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .ad{--fs4:#0e7a50}html[data-pt=dark] .ad{--fs4:var(--s2)}.ad .fun .fs{color:#fff}html[data-pt=dark] .ad .fun .fs{color:#0f2a4a}.ad .fun .fs b{font-variant-numeric:tabular-nums}.ad .fun .fs span{opacity:.85}
 /* charts */
 .ad .ch{position:relative}.ad .ch svg{width:100%;height:auto;overflow:visible}
+.ad .pfun{list-style:none;margin:0;padding:0;display:grid;gap:8px}.ad .pfun li{display:grid;grid-template-columns:26px minmax(0,1.3fr) minmax(60px,1fr) auto 40px;align-items:center;gap:8px;font-size:14px}.ad .pfi svg{width:18px;height:18px;color:var(--mut)}.ad .pft{min-width:0}.ad .pfb{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.ad .pfb i{display:block;height:100%;border-radius:99px;background:var(--amb,#ffb547)}.ad .pfun b{text-align:right}.ad .pfun small{color:var(--mut);text-align:right}
+@media(max-width:560px){.ad .pfun li{grid-template-columns:22px minmax(0,1fr) auto 36px}.ad .pfb{grid-column:2/-1;grid-row:2}}
 .ad .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--card);font-size:12.5px;padding:6px 10px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);display:none;z-index:2}
 .ad .lg{display:flex;gap:16px;font-size:12.5px;color:var(--mut);margin-bottom:6px;flex-wrap:wrap}.ad .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .ad .hb{display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr) auto;gap:9px 10px;align-items:center;font-size:14px}
@@ -370,9 +372,31 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     </div>`;
   }
 
+  /* payment funnel, in order (2026-12-14): built only from event counts admin_grow already returns (visits.view =
+     pm_view, pm_plan_*, rprem, pm_receipt, pm_sent) + paid payments from admin_stats. Distinct devices where the RPC gives them. */
+  function payFunnel(C) {
+    const { S, A } = C, P = per(C.days), L = (A && A.sections) || null;
+    if (!L) return `<div class="card sec"><h3>${I('layers')}${T('Payment funnel', 'Toʻlov voronkasi')} · ${P}</h3><p class="note2" style="margin:0">${T('Needs admin_grow (grow_features.sql).', 'admin_grow kerak (grow_features.sql).')}</p></div>`;
+    const by = {}; L.forEach(x => { by[x.v] = x });
+    const nOf = v => { const x = by[v]; return x ? +(x.dev != null ? x.dev : x.n) || 0 : 0 };
+    const sumOf = re => L.filter(x => re.test(x.v)).reduce((a, x) => a + (+(x.dev != null ? x.dev : x.n) || 0), 0);
+    const rows = [
+      ['star', T('Opened Premium page', 'Premium sahifasini ochdi'), nOf('pm_view')],
+      ['list-checks', T('Chose a plan', 'Tarif tanladi'), sumOf(/^pm_plan_/)],
+      ['credit-card', T('Opened the payment page', 'Toʻlov sahifasini ochdi'), nOf('rprem')],
+      ['image', T('Added a receipt', 'Chek rasmini qoʻshdi'), nOf('pm_receipt')],
+      ['send', T('Sent the receipt', 'Chekni yubordi'), nOf('pm_sent')],
+      ['circle-check', T('Paid (confirmed ✅)', 'Toʻladi (✅ tasdiqlangan)'), +S.paid || 0]];
+    const max = Math.max(1, ...rows.map(r => r[2]));
+    const lk = sumOf(/^pm_lock_(?!buy$)/), lkb = nOf('pm_lock_buy'), buy = nOf('pm_buy'), lvd = nOf('f_lvl_done');
+    return `<div class="card sec"><h3>${I('layers')}${T('Payment funnel', 'Toʻlov voronkasi')} · ${P}</h3>
+      <ol class="pfun">${rows.map((r, i) => `<li><span class="pfi">${I(r[0])}</span><span class="pft">${r[1]}</span><span class="pfb"><i style="width:${Math.max(2, Math.round(r[2] / max * 100))}%"></i></span><b>${fmt(r[2])}</b><small>${i && rows[i - 1][2] ? pct(r[2], rows[i - 1][2]) + '%' : ''}</small></li>`).join('')}</ol>
+      <p class="note2" style="margin:10px 0 0">${T('Lock taps', 'Qulf bosildi')}: <b>${fmt(lk)}</b> → ${T('"Get Premium" in the sheet', 'oynadagi «Premium olish»')}: <b>${fmt(lkb)}</b> · ${T('all "Get Premium" taps', 'jami «Premium olish»')}: <b>${fmt(buy)}</b> · ${T('Level test finished', 'Daraja testini tugatdi')}: <b>${fmt(lvd)}</b></p>
+      <p class="note2" style="margin:6px 0 0">${T('Devices per step (same page within 10 min counts once); % = share of the step above. New events (locks, level test) count from today.', 'Har bosqichda qurilmalar soni (10 daqiqa ichida bir xil sahifa bir marta); % = oldingi bosqichdan ulush. Yangi hodisalar (qulf, daraja testi) bugundan sanaladi.')}</p></div>`;
+  }
   function paneMoney(C) {
     const { S, I: Iq } = C, P = per(C.days);
-    if (!Iq) return `<div class="pane"><div class="kp k4"><div class="k"><div class="l">${T('Revenue', 'Daromad')} · ${P}</div><div class="v sm">${som(S.revenue)}</div></div></div><div class="sec">${sqlNote('admin_insights.sql', T('money details', 'pul tahlilini'))}</div></div>`;
+    if (!Iq) return `<div class="pane"><div class="kp k4"><div class="k"><div class="l">${T('Revenue', 'Daromad')} · ${P}</div><div class="v sm">${som(S.revenue)}</div></div></div>${payFunnel(C)}<div class="sec">${sqlNote('admin_insights.sql', T('money details', 'pul tahlilini'))}</div></div>`;
     const mix = (Iq.plan_mix || []);
     return `<div class="pane">
      <div class="kp k4">
@@ -386,6 +410,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
       <div class="card"><h3>${I('crown')}${T('Which plans sell', 'Qaysi tarif sotilyapti')} · ${P}</h3>${mix.length ? hbars(mix.map(m => [m.days >= 80 ? T('3 months', '3 oy') : m.days >= 25 ? T('1 month', '1 oy') : m.days + ' ' + T('days', 'kun'), m.n, short(m.sum)]), 'var(--amb,#ffb547)') : none(T('No payments in this period.', 'Bu davrda toʻlov yoʻq.'))}
        <p class="note2" style="margin:14px 0 0">${T('Waiting for ✅', '✅ kutayotgan cheklar')}: <b>${fmt(S.pending)}</b> · <a href="#" data-go="rpay">${T('open Payments', 'Toʻlovlarni ochish')} →</a></p></div>
      </div>
+     ${payFunnel(C)}
      <div class="card sec"><h3>${I('megaphone')}${T('Which source brings paying students', 'Qaysi manba toʻlovchi olib keladi')}</h3>${(Iq.src_conv || []).length ? `<div class="cow"><table><tr><th>${T('Source', 'Manba')}</th><th class="n">${T('visitors', 'tashrif')}</th><th class="n">${T('signed up', 'roʻyxat')}</th><th class="n">${T('paid (all time)', 'toʻlagan (jami)')}</th></tr>${Iq.src_conv.map(s => `<tr><td>${esc(SRCN()[s.s] || s.s)}</td><td class="n">${fmt(s.v)}</td><td class="n">${fmt(s.st)}</td><td class="n"><b>${fmt(s.p)}</b></td></tr>`).join('')}</table></div>` : none()}</div>
      <p class="note2" style="margin-top:12px">${T('People to write to (Premium ending, win-back, quiet Premium) are in Overview → Today’s jobs, with ready messages.', 'Yozish kerak boʻlgan odamlar (Premium tugayotgan, qaytarish, ishlamayotgan Premium) — Umumiy → Bugungi ishlar’da, tayyor matn bilan.')}</p>
     </div>`;

@@ -1,21 +1,20 @@
 /* CEFRprep service worker: makes the site installable (PWA) and shows web push reminders.
    Pages are never cached (every update shows at once). Since 2026-12-13 versioned files (*.js / *.css with ?v=N)
-   are served from a local copy after the first download, so the second visit opens much faster on a slow connection; a new ?v= is a
+   are served from a local copy after the first download (cache-first since 2026-12-14, no background re-download), so the second visit opens much faster on a slow connection; a new ?v= is a
    new file, and the older copy of the same file is dropped. Push payload: {title, body, url} (url = '#view'). */
 const STATIC = 'cp-static-1';
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   let u; try { u = new URL(r.url) } catch (x) { return }
   if (u.origin !== self.location.origin || !/[?&]v=/.test(u.search) || !/\.(js|css)$/.test(u.pathname)) return;
-  /* stale-while-revalidate: answer from the cache at once, refresh the copy in the background (so a file changed
-     without a new ?v= still updates on the next visit) */
+  /* cache-first (2026-12-14): a ?v= file never changes (a change always gets a new ?v=), so a cached copy is answered at once and
+     is NOT downloaded again in the background (stale-while-revalidate re-fetched every file on every visit). */
   e.respondWith(caches.open(STATIC).then(c => c.match(r).then(hit => {
-    const net = fetch(r).then(res => {
+    if (hit) return hit;
+    return fetch(r).then(res => {
       if (res.ok) { c.put(r, res.clone()); c.keys().then(K => K.forEach(k => { const o = new URL(k.url); if (o.pathname === u.pathname && o.search !== u.search) c.delete(k) })) }
       return res;
     });
-    if (hit) { e.waitUntil(net.catch(() => { })); return hit }
-    return net;
   })).catch(() => fetch(r)));
 });
 self.addEventListener('install', () => self.skipWaiting());

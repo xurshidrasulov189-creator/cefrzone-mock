@@ -116,9 +116,13 @@
 
   setTimeout(() => window.syncNow().catch(() => { }), 2500);
   let sidSeen = (me() || {}).sid || '';
-  setInterval(() => { if (document.hidden) return; const s = (me() || {}).sid || ''; if (s && s !== sidSeen) { sidSeen = s; window.syncNow().catch(() => { }) } else sidSeen = s }, 3000);
+  /* a new login: checked on every page change (login always ends with go()), on tab return and when another tab logs in
+     (2026-12-14, was a 3 s timer that ran forever) */
+  const sidCheck = () => { if (document.hidden) return; const s = (me() || {}).sid || ''; if (s && s !== sidSeen) { sidSeen = s; window.syncNow().catch(() => { }); return true } sidSeen = s };
+  if (window.onRoute) window.onRoute(sidCheck, true);
+  addEventListener('storage', e => { if (!e.key || e.key === 'mls_student') sidCheck() });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') push().catch(() => { });
-    else if (Date.now() - lastPull > 60000) window.syncNow().catch(() => { });
+    else if (!sidCheck() && Date.now() - lastPull > 60000) window.syncNow().catch(() => { });
   });
 })();

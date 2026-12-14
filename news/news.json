@@ -2,6 +2,51 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "fix1214b-level",
+   "date": "2026-12-14",
+   "icon": "target",
+   "color": "#16a06a",
+   "go": "level",
+   "uz": {
+    "t": "Daraja testi qulayroq",
+    "x": "Daraja testi endi har doim qisqa tanishtiruvdan boshlanadi. Test paytida xabarlar va bezaklar chiqmaydi. Bosh sahifada esa test qayerda qolgani koʻrinadi: \"Davom etish (2/3)\"."
+   },
+   "en": {
+    "t": "Smoother level test",
+    "x": "The level test now always starts with a short intro, no pop-ups appear during a test, and home shows where you stopped: \"Continue (2/3)\"."
+   }
+  },
+  {
+   "id": "fix1214b-content",
+   "date": "2026-12-14",
+   "icon": "book",
+   "color": "#2b6cb0",
+   "go": "reading",
+   "uz": {
+    "t": "Yangi matnlar va mavzular",
+    "x": "Takrorlanib qolgan mavzular almashtirildi: 10 ta Reading qismi, 4 ta Writing topshirigʻi va 7 ta Speaking munozarasi yangilandi. Listening Test 1 endi haqiqiy imtihon formatida (Part 3: 4 kishi, Part 4: 5 joy)."
+   },
+   "en": {
+    "t": "New texts and topics",
+    "x": "Repeated topics were replaced: 10 Reading parts, 4 Writing tasks and 7 Speaking debates are new. Listening Test 1 now follows the real exam format (Part 3: 4 speakers, Part 4: 5 places)."
+   }
+  },
+  {
+   "id": "fix1214b-back",
+   "date": "2026-12-14",
+   "icon": "zap",
+   "color": "#7c3aed",
+   "go": "home",
+   "uz": {
+    "t": "Tezroq va qulayroq",
+    "x": "Sayt endi tezroq ochiladi. Telefondagi \"Orqaga\" tugmasi saytdan chiqarib yubormaydi, oldingi sahifaga qaytaradi. Havolalar toʻgʻri sahifani ochadi."
+   },
+   "en": {
+    "t": "Faster and easier",
+    "x": "The site opens faster, the phone Back button goes to the previous page instead of leaving, and links open the right page."
+   }
+  },
+  {
    "id": "hello",
    "date": "2026-12-14",
    "icon": "sparkles",

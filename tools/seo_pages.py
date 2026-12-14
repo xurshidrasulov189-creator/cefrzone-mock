@@ -10,7 +10,7 @@ TODAY = datetime.date.today().isoformat()
 C = json.loads(re.search(r'window\.COUNTS = (\{.*?\});', open(os.path.join(R, 'brand/counts.js')).read()).group(1))
 E = html.escape
 
-CSS = """*{box-sizing:border-box}body{margin:0;font:17px/1.65 'Plus Jakarta Sans',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f2a4a;background:#f6f8fb}
+CSS = """*{box-sizing:border-box}body{margin:0;font:17px/1.65 Onest,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#0f2a4a;background:#f6f8fb}
 a{color:#1b6fd6}header{background:#0f2a4a;color:#fff;padding:14px max(4vw,16px)}header .in,main,footer .in{max-width:860px;margin:0 auto}
 header a{color:#fff;text-decoration:none;font-weight:800;font-size:20px;display:inline-flex;gap:10px;align-items:center}header a img{width:30px;height:30px}
 header nav{float:right;margin-top:4px}header nav a{font-size:15px;font-weight:600;margin-left:16px;color:#cfe0f2}
@@ -20,12 +20,12 @@ table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;ove
 .cta{display:inline-block;background:#3ddc97;color:#0f2a4a;font-weight:800;padding:13px 22px;border-radius:999px;text-decoration:none;margin:8px 8px 0 0}.cta.s{background:#fff;border:2px solid #0f2a4a}
 .note{color:#5b6b80;font-size:15px}.lvl{font-weight:800}.toc a{display:block;padding:10px 0;border-bottom:1px solid #e3e9f1;text-decoration:none;font-weight:700}.toc span{display:block;font-weight:400;color:#5b6b80;font-size:15px}
 footer{border-top:1px solid #e3e9f1;background:#fff;padding:20px 16px;font-size:14px;color:#5b6b80}footer a{margin-right:14px}
-@media(max-width:600px){header nav{display:none}}"""
+@media(max-width:600px){header nav{display:none}}.cols{columns:2;column-gap:24px}.cols li{break-inside:avoid}@media(max-width:420px){.cols{columns:1}}"""
 
-def page(path, title, desc, body, faq=None, kind='Article'):
+def page(path, title, desc, body, faq=None, kind='Article', src=None):
     depth = path.count('/')
     up = '../' * depth
-    q = '?src=qollanma' if path.startswith('qollanma/') else ''  # guide pages tag their app links for the admin funnel
+    q = f'?src={src}' if src else '?src=qollanma' if path.startswith('qollanma/') else ''  # guide pages tag their app links for the admin funnel
     url = BASE + path.replace('index.html', '')
     ld = [{"@context": "https://schema.org", "@type": kind, "headline": title, "description": desc, "inLanguage": "uz",
            "url": url, "dateModified": TODAY, "publisher": {"@type": "Organization", "name": "CEFRprep", "url": BASE}}]
@@ -38,7 +38,8 @@ def page(path, title, desc, body, faq=None, kind='Article'):
 <title>{E(title)} | CEFRprep</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}brand/og.png"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="{up}brand/favicon-32.png"><style>{CSS}</style>
+<link rel="icon" href="{up}brand/favicon-32.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap" media="print" onload="this.media='all'"><style>{CSS}</style>
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script></head><body>
 <header><div class="in"><a href="{up}{q}"><img src="{up}brand/icon-192.png" alt="">CEFRprep</a><nav><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}{q}#level">Daraja testi</a><a href="{up}{q}#premium">Premium</a></nav></div></header>
 <main>{body}</main>
@@ -116,7 +117,7 @@ pages.append(('qollanma/listening-maslahatlar.html', 'Multilevel Listening: 6 pa
 <table><tr><th>Part</th><th>Topshiriq</th><th>Daraja</th><th>Asosiy maslahat</th></tr>
 <tr><td>1</td><td>Qisqa javoblar: eng mos javobni tanlang</td><td>A2–B1</td><td>Gap ohangiga va kim gapirayotganiga quloq soling.</td></tr>
 <tr><td>2</td><td>Eslatmani toʻldirish: soʻz yoki son</td><td>B1</td><td>Raqamlar, sanalar va imloni oldindan kuting.</td></tr>
-<tr><td>3</td><td>Soʻzlovchilarni moslash (4 kishi, 6 variant)</td><td>B1–B2</td><td>Variantlardagi kalit soʻzlarning sinonimlarini oʻylab qoʻying.</td></tr>
+<tr><td>3</td><td>Soʻzlovchilarni moslash (4 kishi, 6 ta fikr, 2 tasi ortiqcha)</td><td>B1–B2</td><td>Variantlardagi kalit soʻzlarning sinonimlarini oʻylab qoʻying.</td></tr>
 <tr><td>4</td><td>Xaritani belgilash</td><td>B2</td><td>Boshlangʻich nuqtani toping va <i>opposite, next to, behind</i> kabi soʻzlarni kuzating.</td></tr>
 <tr><td>5</td><td>Uchta suhbat: A, B yoki C</td><td>B2–C1</td><td>Birinchi eshitgan variant koʻpincha tuzoq: soʻzlovchi fikrini oʻzgartiradi.</td></tr>
 <tr><td>6</td><td>Maʼruza: gapni toʻldirish</td><td>C1</td><td>Boʻshliqdan oldingi soʻzni eshitganingizda diqqatni oshiring; bitta soʻz yozing.</td></tr></table>
@@ -160,6 +161,98 @@ pages.append(('qollanma/speaking-format.html', 'Multilevel Speaking: Part 1.1, 1
 {CTA()}</div>""",
   [('Speaking qancha davom etadi?', 'Taxminan 15 daqiqa, 4 qismda (Part 1.1, 1.2, 2 va 3).'),
    ('Part 3 da nima qilish kerak?', 'Berilgan mavzu boʻyicha tarafdor va qarshi fikrlarni keltirib, oʻz pozitsiyangizni asoslaysiz.')]))
+
+# ---------- SEO landing pages (2026-12-14): real data from the free files, app links tagged ?src=seo ----------
+SEO = '?src=seo'
+J = lambda f: json.load(open(os.path.join(R, f), encoding='utf-8'))
+
+# (a) Speaking question topics: topic names + questions only (sample answers stay in the app)
+BK = J('bank/bank_pub.json')['topics']
+def sp_topic(i, t):
+    p11 = ''.join(f'<li>{E(x["q"])}</li>' for x in t.get('p11', []) if x.get('q'))
+    p2 = t.get('p2') or {}; p3 = t.get('p3') or {}
+    p2q = ''.join(f'<li>{E(x)}</li>' for x in p2.get('qs', []))
+    p3t = E(p3.get('topic', ''))
+    return (f'<div class="card" id="{E(t["id"])}"><h3 style="margin-top:0">{i}. {E(t["uz"])} <span class="note">({E(t["en"])})</span></h3>'
+            + (f'<p><b>Part 1.1</b></p><ul>{p11}</ul>' if p11 else '')
+            + (f'<p><b>Part 2</b></p><ul>{p2q}</ul>' if p2q else '')
+            + (f'<p><b>Part 3 (bahs)</b>: <i>{p3t}</i></p>' if p3t else '') + '</div>')
+sp_list = ''.join(f'<li><a href="#{E(t["id"])}">{E(t["uz"])}</a></li>' for t in BK)
+pages.append(('qollanma/multilevel-speaking-savollari.html', f'Multilevel Speaking savollari: {len(BK)} ta mavzu boʻyicha savollar',
+  f'Multilevel Speaking uchun {len(BK)} ta mavzu: oila, texnologiya, taʼlim, sayohat va boshqalar. Har bir mavzu boʻyicha Part 1.1 va Part 2 savollari hamda Part 3 bahs mavzusi.',
+  f"""<h1>Multilevel Speaking savollari: {len(BK)} ta mavzu</h1>
+<p class="lead">Speaking da savollar odatda kundalik mavzulardan chiqadi. Quyida CEFRprep dagi {len(BK)} ta mashq mavzusi va ularning savollari. Har bir savolga ovoz chiqarib 30–40 soniya javob berib koʻring.</p>
+<div class="card"><b>Qanday mashq qilish kerak.</b> Part 1.1 ga qisqa javob (javob + sabab + misol), Part 2 ga 2 daqiqalik nutq, Part 3 da «tarafdor» va «qarshi» fikrlar. Formatni <a href="speaking-format.html">Speaking formati</a> sahifasida oʻqing.</div>
+<h2>Mavzular</h2><ol class="cols">{sp_list}</ol>
+<h2>Savollar</h2>
+{''.join(sp_topic(i + 1, t) for i, t in enumerate(BK))}
+<div class="card"><b>Javobingizga feedback oling.</b> CEFRprep da har bir mavzu boʻyicha namuna javoblar (B2 va C1), iboralar va {C['speakingMocks']} ta Speaking mock bor. Javobingizni yozib, xatolar va kuchliroq iboralar boʻyicha feedback olasiz.
+<p><a class="cta" href="../{SEO}#pmock">Speaking mockni boshlash</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
+  [('Multilevel Speaking da qaysi mavzular chiqadi?', 'Odatda kundalik hayot mavzulari: oila, ish va oʻqish, texnologiya, sogʻliq, sayohat, shahar hayoti, atrof-muhit va boshqalar. Bu sahifadagi mavzular shularni qamrab oladi.'),
+   ('Savollarga javoblarni yodlash kerakmi?', 'Yoʻq. Yodlangan javob tabiiy eshitilmaydi. Har bir mavzu boʻyicha iboralarni oʻrganib, oʻz fikringizni oʻz soʻzlaringiz bilan aytishni mashq qiling.'),
+   ('Part 1.1 ga qancha gapirish kerak?', 'Har bir savolga taxminan 30 soniya: javob, sabab va qisqa misol.')], 'Article', 'seo'))
+
+# (b) free Reading / Listening test 1: describe the parts, no test text, link to start
+RT = J('reading/t1.json')['parts']; LT = J('listening/t1.json')['parts']
+rt = {p['n']: p for p in RT}; lt = {p['n']: p for p in LT}
+pages.append(('qollanma/reading-test-1-bepul.html', 'Multilevel Reading test 1: bepul onlayn test (5 part, 35 savol)',
+  'Bepul Multilevel Reading test 1: 5 part, 35 savol, haqiqiy imtihon formatida. Har bir part nimadan iborat, javoblar oʻzbekcha izoh bilan tekshiriladi.',
+  f"""<h1>Multilevel Reading test 1: bepul onlayn test</h1>
+<p class="lead">Haqiqiy imtihon formatidagi toʻliq Reading testi: 5 part, 35 savol, taxminan 60 daqiqa. Test 1, 2 va 3 bepul.</p>
+<h2>Test 1 tarkibi</h2>
+<table><tr><th>Part</th><th>Savollar</th><th>Topshiriq</th><th>Matn</th></tr>
+<tr><td>1</td><td>1–6</td><td>Boʻshliqqa matndan bitta soʻz yozish</td><td>«{E(rt[1].get('title', '').title())}»</td></tr>
+<tr><td>2</td><td>7–14</td><td>8 kishini 10 ta onlayn kursga moslashtirish (2 tasi ortiqcha)</td><td>Kurslar eʼlonlari</td></tr>
+<tr><td>3</td><td>15–20</td><td>6 paragrafga sarlavha tanlash (8 ta sarlavha)</td><td>«{E(rt[3].get('title', ''))}»</td></tr>
+<tr><td>4</td><td>21–29</td><td>Test va True / False / Not given</td><td>«{E(rt[4].get('title', ''))}»</td></tr>
+<tr><td>5</td><td>30–35</td><td>Xulosani toʻldirish va test</td><td>«{E(rt[5].get('title', ''))}»</td></tr></table>
+<h2>Testdan keyin nima boʻladi</h2>
+<ul><li>Har bir javob tekshiriladi va 0–75 ballik taxminiy natija chiqadi.</li><li>Xato javoblarga oʻzbekcha izoh beriladi: toʻgʻri javob matnning qaysi joyida turgani.</li><li>Matndagi qiyin soʻzlar oʻzbekcha tarjimasi bilan beriladi.</li><li>Xatolar «Xato daftari» ga tushadi va keyinroq qayta soʻraladi.</li></ul>
+<p>Part 1 boʻyicha maslahatlar: <a href="reading-part-1-maslahatlar.html">Reading Part 1 maslahatlar</a>. Ball hisoblash: <a href="multilevel-ball-jadvali.html">ball jadvali</a>.</p>
+<div class="card"><b>Testni boshlang.</b> Roʻyxatdan oʻtib, Reading boʻlimida Test 1 ni oching. Hammasi boʻlib {C['reading']} ta Reading testi bor.
+<p><a class="cta" href="../{SEO}#reading">Reading test 1 ni boshlash</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
+  [('Reading test 1 haqiqatan bepulmi?', 'Ha. Reading boʻlimidagi dastlabki 3 ta test roʻyxatdan oʻtgan har bir foydalanuvchi uchun bepul.'),
+   ('Test qancha vaqt oladi?', 'Imtihondagidek taxminan 60 daqiqa. Partlarni alohida ham ishlash mumkin.')], 'Article', 'seo'))
+
+pages.append(('qollanma/listening-test-1-bepul.html', 'Multilevel Listening test 1: bepul onlayn test (6 part, 35 savol)',
+  'Bepul Multilevel Listening test 1: 6 part, 35 savol, audio bilan, haqiqiy imtihon formatida. Har bir part nimadan iborat, transkript va oʻzbekcha izohlar.',
+  f"""<h1>Multilevel Listening test 1: bepul onlayn test</h1>
+<p class="lead">Audio bilan toʻliq Listening testi: 6 part, 35 savol, haqiqiy imtihon formatida. Test 1, 2 va 3 bepul.</p>
+<h2>Test 1 tarkibi</h2>
+<table><tr><th>Part</th><th>Savollar</th><th>Topshiriq</th></tr>
+<tr><td>1</td><td>1–8</td><td>Qisqa gaplarni eshitib, eng mos javobni tanlash (A, B yoki C)</td></tr>
+<tr><td>2</td><td>9–14</td><td>Nutqni eshitib, eslatmani toʻldirish: soʻz yoki son («{E(lt[2].get('title', ''))}»)</td></tr>
+<tr><td>3</td><td>15–18</td><td>4 ta soʻzlovchini 6 ta fikrga moslash (2 tasi ortiqcha)</td></tr>
+<tr><td>4</td><td>19–23</td><td>Xaritada 5 ta joyni belgilash (A–J)</td></tr>
+<tr><td>5</td><td>24–29</td><td>Uchta qisqa suhbat, har biriga 2 ta savol (A, B yoki C)</td></tr>
+<tr><td>6</td><td>30–35</td><td>Podkastni eshitib, gaplarni toʻldirish («{E(lt[6].get('title', ''))}»)</td></tr></table>
+<h2>Testdan keyin nima boʻladi</h2>
+<ul><li>Javoblar tekshiriladi va 0–75 ballik taxminiy natija chiqadi.</li><li>Har bir part uchun transkript ochiladi: nimani eshitmaganingizni koʻrasiz.</li><li>Qiyin soʻzlar oʻzbekcha tarjimasi bilan beriladi.</li></ul>
+<p>Har bir part boʻyicha maslahatlar: <a href="listening-maslahatlar.html">Listening maslahatlar</a>.</p>
+<div class="card"><b>Quloqchinni taqing va boshlang.</b> Roʻyxatdan oʻtib, Listening boʻlimida Test 1 ni oching. Hammasi boʻlib {C['listening']} ta Listening testi bor.
+<p><a class="cta" href="../{SEO}#listening">Listening test 1 ni boshlash</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
+  [('Listening test 1 bepulmi?', 'Ha. Listening boʻlimidagi dastlabki 3 ta test roʻyxatdan oʻtgan har bir foydalanuvchi uchun bepul.'),
+   ('Audio necha marta eshittiriladi?', 'Part 1 dagi gaplar ikki marta eshittiriladi; boshqa partlarda topshiriq koʻrsatmasiga qarang. Imtihondagidek ishlash uchun audioni toʻxtatmasdan tinglang.')], 'Article', 'seo'))
+
+# (c) weekly free mock (brand/week.js + tools/weekly_mock.sql)
+pages.append(('qollanma/multilevel-mock-bepul.html', 'Multilevel mock bepul: har hafta yangi Reading va Listening mock',
+  'Har dushanba CEFRprep da bitta toʻliq Reading va bitta toʻliq Listening mock 7 kunga hammaga bepul ochiladi. Ishlang, ballingizni biling va haftalik reytingda oʻrningizni koʻring.',
+  f"""<h1>Multilevel mock bepul: Hafta mocki</h1>
+<p class="lead">Har dushanba (Toshkent vaqti bilan) CEFRprep da bitta toʻliq Reading va bitta toʻliq Listening mock 7 kunga roʻyxatdan oʻtgan hamma uchun bepul ochiladi.</p>
+<h2>Qanday ishlaydi</h2>
+<ol><li><b>Dushanba:</b> yangi haftaning Reading va Listening mocki ochiladi. Bu Premium testlardan biri boʻladi.</li>
+<li><b>7 kun:</b> mockni istalgan vaqtda ishlaysiz. Reading: 5 part, 35 savol, taxminan 60 daqiqa. Listening: 6 part, 35 savol.</li>
+<li><b>Natija:</b> 0–75 ballik taxminiy natija va har bir xato boʻyicha oʻzbekcha izoh.</li>
+<li><b>Reyting:</b> toʻliq ishlangan mocklar boʻyicha haftalik reyting: eng yaxshi 20 ta natija va sizning oʻrningiz.</li>
+<li><b>Keyingi dushanba</b> mock yangisiga almashadi.</li></ol>
+<h2>Nega har hafta mock ishlash kerak</h2>
+<ul><li>Imtihon vaqtiga koʻnikasiz: 60 daqiqa diqqatni ushlab turish ham mashq talab qiladi.</li><li>Qaysi partda ball yoʻqotayotganingiz aniq koʻrinadi.</li><li>Haftama-hafta natijangiz oʻsayotganini kuzatasiz.</li></ul>
+<p>Ball qanday hisoblanadi: <a href="multilevel-ball-jadvali.html">Multilevel ball jadvali</a>. Bepul testlar: <a href="reading-test-1-bepul.html">Reading test 1</a>, <a href="listening-test-1-bepul.html">Listening test 1</a>.</p>
+<div class="card"><b>Shu haftaning mockini oching.</b> Roʻyxatdan oʻting va «Hafta mocki» boʻlimiga kiring.
+<p><a class="cta" href="../{SEO}#weekly">Hafta mockini ochish</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
+  [('Hafta mocki uchun toʻlov kerakmi?', 'Yoʻq. Hafta mocki roʻyxatdan oʻtgan har bir foydalanuvchi uchun bepul. Boshqa testlarning bepul qismi: har boʻlimning dastlabki 3 ta testi.'),
+   ('Mock qachon almashadi?', 'Har dushanba, Toshkent vaqti bilan. Oldingi haftaning mocki shu bilan yopiladi.'),
+   ('Speaking va Writing mock ham bormi?', 'Hafta mocki Reading va Listening dan iborat. Speaking va Writing ni platformaning tegishli boʻlimlarida mashq qilasiz.')], 'Article', 'seo'))
 
 toc = ''.join(f'<a href="{os.path.basename(p)}">{E(t)}<span>{E(d)}</span></a>' for p, t, d, *_ in pages)
 pages.insert(0, ('qollanma/index.html', 'Multilevel (CEFR) imtihoniga tayyorgarlik qoʻllanmasi',

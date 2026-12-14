@@ -180,8 +180,8 @@
       "min": 3,
       "title": { "uz": "Xarita: yoʻnalish soʻzlari bilan yuring", "en": "Map labelling: follow the direction language" },
       "tests": {
-        "uz": "Gid yoki xodim joylarni tushuntiradi; xaritadagi harflardan (imtihonda A–H, bu darsda A–G) har bir joyga mosini tanlaysiz. Joylashuv va yoʻnalish iboralarini tushunish tekshiriladi.",
-        "en": "A guide describes places; choose the letter (A–H in the exam, A–G here) for each one on the map. It tests position and direction language."
+        "uz": "Gid yoki xodim joylarni tushuntiradi; xaritadagi harflardan har bir joyga mosini tanlaysiz (testlarda 8–10 ta harf, A–H dan A–J gacha, 3–5 tasi ortiqcha; bu qisqa misolda A–G). Joylashuv va yoʻnalish iboralarini tushunish tekshiriladi.",
+        "en": "A guide describes places; choose the letter for each one on the map (the tests use 8–10 letters, A–H to A–J, with 3–5 extra; this short example uses A–G). It tests position and direction language."
       },
       "tips": [
         { "uz": "Audiodan oldin boshlangʻich nuqtani toping (entrance, You are here, reception) va xaritaning qaysi tomoni yuqori ekanini koʻring.", "en": "Before the audio, find the starting point (entrance, You are here) and check which way is up." },
@@ -304,15 +304,15 @@
       "min": 3,
       "title": { "uz": "Maʼruza: bitta aniq soʻzni toping", "en": "Lecture: find the one exact word" },
       "tests": {
-        "uz": "Uzunroq maʼruza yoki podkastni tinglab, gaplardagi boʻshliqlarga bitta soʻz yozasiz. Akademik nutqni kuzatish, parafrazani tanish va aniq imlo tekshiriladi (C1).",
-        "en": "You hear a longer lecture or podcast and write one word in each gap. It tests following academic speech, spotting paraphrase and exact spelling (C1)."
+        "uz": "Uzunroq maʼruza yoki podkastni tinglab, gaplardagi boʻshliqlarga yetishmayotgan soʻzni yozasiz: koʻp testlarda faqat BITTA SOʻZ, baʼzilarida (masalan, Test 1) soʻz yoki qisqa ibora. Akademik nutqni kuzatish, parafrazani tanish va aniq imlo tekshiriladi (C1).",
+        "en": "You hear a longer lecture or podcast and write the missing word in each gap: ONE WORD in most tests, a word or short phrase in some (e.g. Test 1). It tests following academic speech, spotting paraphrase and exact spelling (C1)."
       },
       "tips": [
         { "uz": "Gaplarni oldindan oʻqing. Boʻshliqdan oldin va keyingi soʻzlarga qarab turkumni taxmin qiling: «the ___ of» → ot, «became very ___» → sifat.", "en": "Read the sentences first and predict the word class from the words around the gap." },
         { "uz": "Gaplar audiodan soʻzma-soʻz olinmaydi: «were designed to be used on» ↔ «were meant for». Maʼno boʻyicha kuzating, javobni esa audiodagi shaklda yozing.", "en": "Sentences paraphrase the audio. Follow the meaning, but write the word in the form you hear." },
         { "uz": "Signal soʻzlar boʻlimlarni koʻrsatadi: Firstly, However, The real breakthrough came…, What's surprising is…, To sum up.", "en": "Signposts mark the sections: Firstly, However, The real breakthrough came…, To sum up." },
         { "uz": "Chalgʻituvchi javob yonida turadi: «not for X but for Y», «many assumed X; it was actually Y» → Y.", "en": "The distractor sits next to the answer: «not for X but for Y» → Y." },
-        { "uz": "Faqat bitta soʻz. Birlik/koʻplik va -ed/-ing shaklini gapga moslab tekshiring; imlo xatosi = xato.", "en": "One word only. Check singular/plural and -ed/-ing; a spelling mistake is a wrong answer." },
+        { "uz": "Yoʻriqnomadagi chegarani oʻqing: «NO MORE THAN ONE WORD» boʻlsa, faqat bitta soʻz; «a word or short phrase» boʻlsa, audiodagi qisqa iborani yozing. Birlik/koʻplik va -ed/-ing shaklini gapga moslab tekshiring; imlo xatosi = xato.", "en": "Check the word limit: NO MORE THAN ONE WORD means one word; «a word or short phrase» lets you copy a short phrase. Check singular/plural and -ed/-ing; a spelling mistake is a wrong answer." },
         { "uz": "Javobni topa olmasangiz, keyingi gapga oʻting: maʼruza sizni kutmaydi, keyingi boʻshliqni ham yoʻqotib qoʻymang.", "en": "If you miss a gap, move to the next one: the speaker will not wait." }
       ],
       "ex": {

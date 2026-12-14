@@ -32,7 +32,7 @@
     </div>`;
   }
   function miniHTML() {
-    return `<div class="hmini"><div class="hmh2"><span>${I('zap')}${T2('Your level in 60 seconds', '60 soniyada darajangiz')}</span><em>${T2('3 questions', '3 ta savol')}</em></div><div class="hmbody">${saved ? doneHTML(saved.n) : startHTML()}</div></div>`;
+    return `<div class="hmini"><div class="hmh2"><span>${I('zap')}${T2('Quick estimate · 60 seconds', 'Tezkor taxmin · 60 soniya')}</span><em>${T2('3 questions', '3 ta savol')}</em></div><div class="hmbody">${saved ? doneHTML(saved.n) : startHTML()}</div></div>`;
   }
   const startHTML = () => `<p class="hmp">${T2('Three quick grammar questions, from B1 to C1. No sign-up.', 'B1 dan C1 gacha 3 ta tezkor grammatika savoli. Roʻyxatdan oʻtmasdan.')}</p><button type="button" class="hmgo" data-mini="start">${T2('Start', 'Boshlash')} ${I('arrow-right')}</button>`;
   const lvOf = n => n >= 3 ? 'C1' : n === 2 ? 'B2' : n === 1 ? 'B1' : T2('below B1', 'B1 dan past');
@@ -65,30 +65,38 @@
     o.appendChild(b); setTimeout(() => b.remove(), 1300);
   }
 
-  /* orbit motion: one rAF for all rings on the page */
-  const rings = new Set(); let raf = 0, t0 = performance.now();
+  /* orbit motion: one rAF for all rings on the page. Sizes come from a ResizeObserver (no layout read per frame), no per-frame
+     blur filter (depth = size + opacity + z-order), and the loop stops while the tab is hidden or the ring is off screen. */
+  const rings = new Set(); let raf = 0;
+  const RO = window.ResizeObserver ? new ResizeObserver(L => L.forEach(e => { const o = e.target; o._W = o.clientWidth; o._H = o.clientHeight; place(o) })) : null;
+  const IO = window.IntersectionObserver ? new IntersectionObserver(L => { L.forEach(e => { e.target._off = !e.isIntersecting }); kick() }) : null;
+  function size(o) { if (!o._W || !RO) { o._W = o.clientWidth; o._H = o.clientHeight } }
   function frame(now) {
-    raf = 0; let any = false;
+    raf = 0; let run = false;
     rings.forEach(o => {
-      if (!o.isConnected) { rings.delete(o); return } any = true;
-      if (o.dataset.hold !== '1' && document.visibilityState === 'visible') o._a = (o._a || 0) + (now - (o._t || now)) * .00022;
+      if (!o.isConnected) { rings.delete(o); if (RO) RO.unobserve(o); if (IO) IO.unobserve(o); return }
+      if (o._off) { o._t = 0; return }
+      run = true;
+      if (o.dataset.hold !== '1') o._a = (o._a || 0) + (now - (o._t || now)) * .00022;
       o._t = now; place(o);
     });
-    if (any && !calm()) raf = requestAnimationFrame(frame);
+    if (run && !calm() && document.visibilityState === 'visible') raf = requestAnimationFrame(frame);
   }
+  function kick() { if (!raf && rings.size && !calm() && document.visibilityState === 'visible') { rings.forEach(o => { o._t = 0 }); raf = requestAnimationFrame(frame) } }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') kick(); else if (raf) { cancelAnimationFrame(raf); raf = 0 } });
   function place(o) {
-    const w = o.clientWidth, h = o.clientHeight, rx = w * .4, ry = h * .2, cy = h * .53;
-    o.querySelectorAll('.hopl').forEach(p => {
+    size(o); const w = o._W, h = o._H, rx = w * .4, ry = h * .2, cy = h * .53;
+    (o._pl || (o._pl = [...o.querySelectorAll('.hopl')])).forEach(p => {
       const a = (o._a || 0) + (+p.dataset.i) * Math.PI / 2 + .4, x = Math.cos(a) * rx, y = Math.sin(a) * ry, d = (Math.sin(a) + 1) / 2; // d: 0 back … 1 front
       p.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${(y + cy - h / 2).toFixed(1)}px) scale(${(.72 + d * .38).toFixed(3)})`;
-      p.style.zIndex = d > .5 ? 4 : 1; p.style.opacity = (.55 + d * .45).toFixed(2); p.style.filter = d < .35 ? `blur(${((.35 - d) * 2.4).toFixed(2)}px)` : '';
+      p.style.zIndex = d > .5 ? 4 : 1; p.style.opacity = (.5 + d * .5).toFixed(2);
     });
   }
   function start(o) {
-    rings.add(o); place(o);
+    rings.add(o); if (RO) RO.observe(o); if (IO) IO.observe(o); place(o);
     o.addEventListener('pointerenter', () => o.dataset.hold = '1'); o.addEventListener('pointerleave', () => o.dataset.hold = '');
     o.addEventListener('pointerdown', () => { o.dataset.hold = '1'; clearTimeout(o._h); o._h = setTimeout(() => o.dataset.hold = '', 2500) });
-    if (!raf && !calm()) raf = requestAnimationFrame(frame);
+    kick();
   }
 
   function swap() {
@@ -101,7 +109,7 @@
       wrap.addEventListener('click', e => { const s = e.target.closest('[data-mini="start"]'); if (s) { e.preventDefault(); runMini(wrap.querySelector('.hmini')) } });
     });
   }
-  addEventListener('resize', () => rings.forEach(place));
+  if (!RO) { let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => rings.forEach(o => { o._W = 0; place(o) }), 150) }) }
   function boot() { const app = document.getElementById('app'); if (!app) return; new MutationObserver(swap).observe(app, { childList: true }); swap() }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -65,13 +65,16 @@
     if (v0 !== last) { last = v0; tries = 0 }
     if (!v || !H[v] || $q('#gdHint') || $q('.rx') || document.body.classList.contains('inexam')) return;
     const D = G(); if (D[v] || D._off) return;
+    const mini = !!D['s_' + v]; /* second visit on: the hint is one collapsed line (tap to open) until "Tushunarli" */
     const h1 = $q('#app h1'); if (!h1) { if (tries++ < 20) setTimeout(hint, 250); return }
     const [ic, col, uz, en, sel] = H[v];
     const anchor = h1.closest('.rhero, .xhd, .dlhero') || h1.closest('.row') || h1;
-    const c = document.createElement('div'); c.id = 'gdHint'; c.className = 'gdh'; c.style.setProperty('--gc', col); c.setAttribute('role', 'note');
-    c.innerHTML = `<span class="gdi">${I(ic)}</span><div class="gdt"><b>${T2('What to do here', 'Bu sahifada nima qilasiz')}</b><p>${T2(en, uz)}</p>
-      <div class="gdb"><button type="button" class="pri gdok">${I('check')}${T2('Got it', 'Tushunarli')}</button>${sel ? `<button type="button" class="gdshow">${I('hand')}${T2('Show me', 'Koʻrsat')}</button>` : ''}<a href="#" data-go="help" class="gdhelp">${T2('Help', 'Yordam')}</a></div></div>
+    const c = document.createElement('div'); c.id = 'gdHint'; c.className = 'gdh' + (mini ? ' mini' : ''); c.style.setProperty('--gc', col); c.setAttribute('role', 'note');
+    c.innerHTML = `<span class="gdi">${I(ic)}</span><div class="gdt"><button type="button" class="gdhd" aria-expanded="${!mini}"><b>${T2('What to do here', 'Bu sahifada nima qilasiz')}</b>${I('chevron-right')}</button><div class="gdbody"><p>${T2(en, uz)}</p>
+      <div class="gdb"><button type="button" class="sm gdok">${I('check')}${T2('Got it', 'Tushunarli')}</button>${sel ? `<button type="button" class="sm gdshow">${I('hand')}${T2('Show me', 'Koʻrsat')}</button>` : ''}<a href="#" data-go="help" class="gdhelp">${T2('Help', 'Yordam')}</a></div></div></div>
       <button type="button" class="gdx" aria-label="${T2('Close', 'Yopish')}">✕</button>`;
+    if (!mini) { D['s_' + v] = 1; S(D) }
+    c.querySelector('.gdhd').onclick = () => { const o = c.classList.toggle('mini'); c.querySelector('.gdhd').setAttribute('aria-expanded', String(!o)) };
     anchor.insertAdjacentElement('afterend', c);
     const nx = c.nextElementSibling, mt = nx ? parseFloat(getComputedStyle(nx).marginTop) || 0 : 0; if (mt < 0) c.style.marginBottom = (16 - mt) + 'px'; // next card is pulled up into the hero
     const done = () => { const d = G(); d[v] = 1; S(d); c.classList.add('out'); setTimeout(() => c.remove(), 260) };
@@ -127,9 +130,12 @@
 @keyframes gdin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .gdh .gdi{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--gc);color:#fff}.gdh .gdi svg{width:21px;height:21px}
 .gdh .gdt{min-width:0;flex:1}.gdh b{font-size:15px}.gdh p{margin:4px 0 10px;font-size:15px;line-height:1.5}
-.gdb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gdb button{min-height:40px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-size:14px}.gdb svg{width:17px;height:17px}
-.gdb .gdhelp{font-size:14px;margin-left:4px}
-.gdh .gdx{position:absolute;top:8px;right:8px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;background:transparent;border:0;color:var(--mut);font-size:15px}
+.gdb{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.gdh .gdb button,.gdh .gdb button.sm{min-height:44px;padding:0 14px;border-radius:99px;display:inline-flex;align-items:center;gap:6px;font-size:14px;box-shadow:none}.gdb svg{width:17px;height:17px}
+.gdh .gdhd{all:unset;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:44px;color:var(--ink)}.gdh .gdhd svg{width:16px;height:16px;color:var(--mut);transition:transform .2s;transform:rotate(90deg)}
+.gdh.mini{padding:8px 40px 8px 10px;align-items:center;margin:10px 0 14px}.gdh.mini .gdbody{display:none}.gdh.mini .gdi{width:30px;height:30px;border-radius:9px}.gdh.mini .gdi svg{width:17px;height:17px}.gdh.mini .gdhd{min-height:44px}.gdh.mini .gdhd svg{transform:none}
+.gdh .gdhd:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
+.gdb .gdhelp{font-size:14px;margin-left:4px;display:inline-flex;align-items:center;min-height:44px;padding:0 8px}
+.gdh .gdx{position:absolute;top:4px;right:4px;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:transparent;border:0;color:var(--mut);font-size:15px}
 .gdglow{position:relative;z-index:2;animation:gdg 1.2s ease-in-out 2;border-radius:14px}
 @keyframes gdg{0%,100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}50%{box-shadow:0 0 0 6px rgba(61,220,151,.55),0 0 26px 6px rgba(61,220,151,.45)}}
 .gdpage h2{display:flex;align-items:center;gap:8px;margin:24px 0 10px;font-size:20px}.gdpage h2 svg{width:20px;height:20px}
@@ -178,6 +184,8 @@
       return false;
     }
     if (!GATED.has(view)) { if (view !== 'account') try { sessionStorage.removeItem('mls_gate_for') } catch (e) { } return false }
+    /* a guest who starts the level test signs up first and then sees the level-test intro, never a running Listening part */
+    const R = st.get('route'); if (/^[rl]test$/.test(view) && R && R.k === 'level') { view = 'level'; id = undefined }
     st.set('gateNext', { v: view, id: id === undefined ? undefined : id, at: Date.now() }); st.set('afterLogin', view);
     try { sessionStorage.setItem('mls_gate_for', fam(view)) } catch (e) { }
     if (window.prepEv) try { prepEv('gate_' + fam(view)) } catch (e) { }

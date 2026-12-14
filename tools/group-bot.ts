@@ -7,7 +7,8 @@
 // It also serves the private workbook pages (short signed links, only for group members and the admin)
 // and stores Speaking homework recordings (private bucket "hw-audio", deleted after 30 days).
 // Secret (Edge Functions -> Secrets): GROUP_BOT_TOKEN (from @BotFather). "Verify JWT" must be OFF for this function.
-// After deploying, open <function URL>?setup=1 once.
+// After deploying, open <function URL>?setup=1&key=<SETUP_KEY> once. SETUP_KEY (Edge Functions -> Secrets, same secret as
+// student-bot) is REQUIRED since 2026-12-14: without it ?setup is refused (anyone could re-point the webhook).
 
 const env = (k) => (globalThis.Deno ? Deno.env.get(k) : process.env[k]) || "";
 const SB = () => env("SUPABASE_URL").replace(/\/+$/, "");
@@ -200,13 +201,23 @@ async function onWbUp(b) { // admin uploads one workbook page
   return json({ ok: true });
 }
 
+// constant-time compare of ?key= with the SETUP_KEY secret; returns an Uzbek error text, or "" when allowed
+export function setupKeyError(url) {
+  const sk = env("SETUP_KEY");
+  if (!sk) return "Taqiqlangan: SETUP_KEY secret oʻrnatilmagan. Supabase → Edge Functions → Secrets ga SETUP_KEY (uzun tasodifiy soʻz) qoʻshing, keyin ?setup=1&key=<SETUP_KEY> ni oching.";
+  const got = String(url.searchParams.get("key") || "");
+  let d = got.length ^ sk.length; for (let i = 0; i < sk.length; i++) d |= sk.charCodeAt(i) ^ (got.charCodeAt(i) || 0);
+  return d === 0 ? "" : "Taqiqlangan: kalit notoʻgʻri. Havola oxiriga &key=<SETUP_KEY> qoʻshing.";
+}
+
 export async function handler(req) {
   const url = new URL(req.url), self = SB() + "/functions/v1/group-bot";
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   if (req.method === "GET") {
     if (url.searchParams.has("setup")) {
+      const bad = setupKeyError(url); if (bad) return txt(bad, 403);
       try { const u = await setup(self); return txt(`Tayyor ✅ Guruh boti @${u} ulandi. Endi botni guruhlarga qoʻshing va admin panel → Uyga vazifa dagi /ulash KOD ni guruhga yozing.`); }
-      catch (e) { return txt("Xato: " + e.message, 500); }
+      catch (e) { console.error("setup", e); return txt("Xato yuz berdi. GROUP_BOT_TOKEN toʻgʻriligini tekshiring va Supabase → Edge Functions → group-bot → Logs ni qarang.", 500); }
     }
     return txt("CEFRprep group bot");
   }
@@ -227,8 +238,9 @@ export async function handler(req) {
     if (body.au) return await onAudio(body.au);
     if (body.wbup) return await onWbUp(body.wbup);
   } catch (e) {
-    const m = String(e.message || e);
-    return json({ error: /wrong pin|wrong password|not in a group/.test(m) ? m.match(/wrong pin|wrong password|not in a group/)[0] : m.slice(0, 200) }, /wrong|not in/.test(m) ? 403 : 500);
+    const m = String(e?.message || e), known = /wrong pin|wrong password|not in a group/.exec(m);
+    if (!known) console.error("group-bot request", m); // details only in the logs, never to the user (2026-12-14)
+    return json({ error: known ? known[0] : "server" }, known ? 403 : 500);
   }
   return json({ error: "bad request" }, 400);
 }
