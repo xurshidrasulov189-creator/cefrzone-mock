@@ -17,9 +17,13 @@
 --  4. One nightly pg_cron job 'cp-cleanup' (21:50 UTC = 02:50 Tashkent) -> cp_cleanup(): deletes visits > 120 days,
 --     err_log / ai_use / admin_fail_log > 30 days, cron.job_run_details > 7 days, all tutor_log rows (tutor removed),
 --     practice_fb > 90 days, activity > 180 days (points are kept: they are added to one 'carry' row per student,
---     homework 'hwitem' rows are kept), blanks pay_requests.img of payments decided more than 30 days ago.
---  5. Caps: submit_attempt (inline base64 audio max 2 MB per recording / 4 MB per attempt, max 20 recordings,
---     global 300 attempts and 60 MB inline audio per hour), track (global 8000 visits per hour, extra ones are
+--     homework 'hwitem' rows are kept), blanks pay_requests.img (receipt photo) of payments decided more than 90 days ago
+--     (to keep them for a shorter time, change '90 days' in cp_cleanup, e.g. to '30 days').
+--  5. Caps: submit_attempt (inline base64 audio max 2 MB per recording / 4 MB per attempt, max 20 recordings;
+--     per hour: 6 new attempts per student (sid, or name + internet address when there is no sid), 60 per internet
+--     address (cf-connecting-ip; a whole classroom behind one address still fits), 2000 in total and 60 MB inline
+--     audio in total as a last-resort ceiling; a retry of an attempt that is already stored still returns true),
+--     track (per hour: 120 visits per device p_dev, 1200 per internet address, 50000 in total; extra ones are
 --     silently not stored), st_state_put (a student's synced progress max 48 keys / 1.5 MB in total;
 --     the site uses 32 keys). New helper table rate_ctr + rate_add().
 --  6. Indexes for foreign keys / lookups: attempt_audio(path), pw_reset(student_id), attempts(group_id),
@@ -474,11 +478,25 @@ end $$;
 -- =====================================================================
 -- 5. caps
 -- =====================================================================
+-- caller's address for the per-address caps: only cf-connecting-ip (set by Cloudflare, the caller cannot choose it).
+-- No x-forwarded-for fallback here on purpose: if that ever held a shared gateway hop, a per-address cap would act
+-- like a global one. Without the header (local tests, SQL Editor) only the per-student / per-device / global caps apply.
+create or replace function public.att_ip() returns text
+language plpgsql stable security definer set search_path = public as $$
+declare h json;
+begin
+  begin
+    h := nullif(current_setting('request.headers', true), '')::json;
+  exception when others then return null;
+  end;
+  return left(nullif(trim(h->>'cf-connecting-ip'), ''), 64);
+end $$;
+
 -- Speaking attempts. The site uploads recordings to Storage and sends "sb:<path>"; base64 is only the fallback
 -- when Storage fails (32 kbit/s -> a whole mock is about 2.5 MB of base64).
 create or replace function public.submit_attempt(p_id text, p_data jsonb, p_audio jsonb) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
-declare a jsonb; au jsonb := coalesce(p_audio, '[]'::jsonb); inl bigint := 0; x bigint;
+declare a jsonb; au jsonb := coalesce(p_audio, '[]'::jsonb); inl bigint := 0; x bigint; k text; ip text;
 begin
   if p_id is null or length(p_id) > 80 then raise exception 'bad id'; end if;
   if octet_length(p_data::text) > 400000 then raise exception 'data too large'; end if;
@@ -493,7 +511,15 @@ begin
     end if;
   end loop;
   if inl > 4000000 then raise exception 'audio too large'; end if;
-  if rate_add('submit_attempt', 3600, 1) > 300 then raise exception 'busy'; end if;
+  -- per student first (sid when the site sends one, else name + address), then per address, then the global ceiling.
+  -- A raise rolls the whole call back, so a refused try does not use up anybody's counter.
+  ip := att_ip();
+  k := case when coalesce(p_data->>'sid', '') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+            then 'sid:' || lower(p_data->>'sid')
+            else 'nm:' || lower(left(coalesce(nm_clean(p_data->>'student'), ''), 80)) || '|' || coalesce(ip, '') end;
+  if rate_add('sa:k:' || md5(k), 3600, 1) > 6 then raise exception 'busy'; end if;
+  if ip is not null and rate_add('sa:ip:' || md5(ip), 3600, 1) > 60 then raise exception 'busy'; end if;
+  if rate_add('submit_attempt', 3600, 1) > 2000 then raise exception 'busy'; end if;
   if inl > 0 and rate_add('submit_attempt_b64', 3600, inl) > 60000000 then raise exception 'busy'; end if;
   insert into attempts (id, data) values (p_id, p_data);
   for a in select * from jsonb_array_elements(au) loop
@@ -503,12 +529,17 @@ begin
   return true;
 end $$;
 
--- page visits: same as admin_dashboard.sql + a global hourly cap (extra visits are just not stored)
+-- page visits: same as admin_dashboard.sql + hourly caps per device, per address and in total
+-- (extra visits are just not stored)
 create or replace function public.track(p_dev text, p_view text, p_src text, p_mob boolean, p_sid uuid) returns void
 language plpgsql security definer set search_path = public, extensions as $$
+declare ip text;
 begin
   if p_dev is null or length(p_dev) < 8 or length(p_dev) > 40 then return; end if;
-  if rate_add('track', 3600, 1) > 8000 then return; end if;
+  ip := att_ip();
+  if ip is not null and rate_add('tr:ip:' || md5(ip), 3600, 1) > 1200 then return; end if;
+  if rate_add('tr:d:' || md5(p_dev), 3600, 1) > 120 then return; end if;
+  if rate_add('track', 3600, 1) > 50000 then return; end if;
   if (select count(*) from visits where dev = p_dev and at > now() - interval '1 day') >= 300 then return; end if;
   insert into visits (dev, sid, view, src, mob)
   values (p_dev, case when exists (select 1 from students where id = p_sid) then p_sid end, left(p_view, 30), left(p_src, 30), p_mob);
@@ -662,7 +693,7 @@ begin
     out := out || jsonb_build_object('activity', n);
   end if;
   if to_regclass('public.pay_requests') is not null then
-    update pay_requests set img = '' where status <> 'new' and img <> '' and decided_at < now() - interval '30 days';
+    update pay_requests set img = '' where status <> 'new' and img <> '' and decided_at < now() - interval '90 days';
     get diagnostics n = row_count; out := out || jsonb_build_object('pay_img', n);
   end if;
   delete from rate_ctr where win < extract(epoch from now()) - 2 * 86400;
@@ -682,7 +713,7 @@ select cron.schedule('cp-cleanup', '50 21 * * *', 'select public.cp_cleanup()');
 -- =====================================================================
 -- permissions
 -- =====================================================================
-revoke all on function public.nm_clean(text), public.rate_add(text, int, bigint), public.students_name_clean(),
+revoke all on function public.nm_clean(text), public.rate_add(text, int, bigint), public.att_ip(), public.students_name_clean(),
   public.adm_bucket(text), public.admin_unlock(), public.cp_cleanup(), public.duel_name(uuid), public.st_may_claim(public.students),
   public.auth_tid(text), public.fb_claim(text), public.student_join(text, text, text), public.student_signup(text, text, text),
   public.tg_login(text, text)
@@ -727,7 +758,8 @@ select 'ok: fix_1214b' as result,
 --        (select prosrc ~ 'nm_clean' from pg_proc where proname = 'student_join3') join3_clean,
 --        (select prosrc ~ 'teacher_ok' and prosrc !~ 'auth_tid' from pg_proc where proname = 't_reading_key') key_admin_only,
 --        (select prosrc ~ '1024' from pg_proc where proname = 'adm_bucket') lock_1024,
---        (select prosrc ~ 'rate_add' from pg_proc where proname = 'submit_attempt') attempt_cap,
+--        (select prosrc ~ 'sa:k:' from pg_proc where proname = 'submit_attempt') attempt_cap,
+--        (select prosrc ~ 'tr:d:' from pg_proc where proname = 'track') track_cap,
 --        (select prosrc ~ 'pay_steps' from pg_proc where proname = 'admin_funnel') funnel_steps,
 --        exists (select 1 from pg_trigger where tgname = 'students_name_clean') name_trigger;
 -- -- c) names still containing < > " ' ` or control characters (should be 0)
@@ -736,7 +768,7 @@ select 'ok: fix_1214b' as result,
 -- select jobname, schedule, active from cron.job order by 1;
 -- select status, return_message, start_time from cron.job_run_details
 --  where jobid = (select jobid from cron.job where jobname = 'cp-cleanup') order by start_time desc limit 3;
--- -- e) caps: busiest hours of the last 7 days (track cap 8000/h, attempt cap 300/h)
+-- -- e) caps: busiest hours of the last 7 days (total ceilings: track 50000/h, attempts 2000/h)
 -- select date_trunc('hour', at) h, count(*) from visits where at > now() - interval '7 days' group by 1 order by 2 desc limit 5;
 -- select date_trunc('hour', created_at) h, count(*) from attempts where created_at > now() - interval '7 days' group by 1 order by 2 desc limit 5;
 -- -- f) synced progress per student (cap 1.5 MB / 48 keys)

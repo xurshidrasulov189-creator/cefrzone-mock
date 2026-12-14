@@ -39,7 +39,7 @@ const pmPer = p => pmD(p) === 30 ? pmSom(p.price) + ' / ' + T('month', 'oy') : p
 const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun') : pmMon(d / 30) };
 function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; return P.find(p => pmD(p) === d) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
-  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmdisc">−${d}%</span>` : ''}${p === best && d ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
+  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmbdg"><span class="pmdisc">−${d}%</span>${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small></span><span class="pp">${pmSom(p.price)}</span></button>` }).join('')}</div>` }
 /* payment funnel events in the visits table (same rpc 'track' as brand/funnel.js and sell.js); never throws, no UI */
 function pmEv(name) {
   try {
@@ -73,7 +73,9 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pmjump{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--amb,#FFB547);background:var(--amb-s,#fff6e6);color:var(--ink);font-weight:600;min-height:44px;text-align:left}.pmjump b{font-size:17px}.pmjump .pjt{flex:1 1 200px}.pmjump .pjt b,.pmjump .pjt i{white-space:nowrap;font-style:normal}.pmjump .pjg{margin-left:auto;color:var(--amb-d,#b37400);font-weight:800}
 .pmplans{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmpl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;min-height:0;font-weight:600}
 .pmpl.on{border-color:var(--plum);background:#fbf6ff;box-shadow:0 0 0 3px rgba(52,0,64,.08)}.pmpl .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--plum);flex:none;display:grid;place-items:center}.pmpl.on .rd:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum)}
-.pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;margin-left:6px}
+.pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}
+.pmbdg{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.pmbdg .pmdisc,.pmbdg .pmbest{margin-left:0;white-space:nowrap;line-height:1.35}
+.pmpl .pn{min-width:0}@media(max-width:560px){.pmpl{position:relative}html .pmplans{gap:14px;margin-top:14px}.pmbdg{position:absolute;top:-11px;right:12px;margin:0}}
 .pmfin{display:flex;gap:12px;align-items:center;background:#effcf5;border:2px solid #9be0bb;border-radius:16px;padding:12px 16px;margin-top:12px;font-size:28px}.pmfin b{display:block;font-size:19px;color:#0b7a4f}.pmfin span{font-size:15px;color:#3d6b52}
 .pmm h1{font-size:24px;margin:0 0 2px}.pmm>.note{margin:0 0 4px;font-size:14px}.pmm>.card{margin-top:10px!important;padding:12px!important}
 .pmm .pmt{padding:14px;border-radius:18px;margin-top:12px}.pmm .pmt .pr{font-size:22px;margin:0}.pmm .pmplans{gap:6px;margin-top:8px}.pmm .pmpl{padding:8px 10px}.pmm .pmpl .pp{font-size:16px}.pmm .pmpl .pn small{font-size:12px}
@@ -93,7 +95,7 @@ html .pmcalc .pcs button.on{border-color:var(--amb-d)!important;background:var(-
 .pcbig{font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.03em}.pcbig span{font-variant-numeric:tabular-nums}.pcsub{color:var(--mut);font-size:14px}
 .pcg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.pcg span{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;background:var(--card2,#f7f9fb);border:1px solid var(--line)}
 .pcg i{font-style:normal;color:var(--mint-d,#0b7a4f);font-size:17px;display:grid}.pcg b{font-size:19px;font-weight:800}.pcg small{font-size:11.5px;color:var(--mut);font-weight:600}
-@media(max-width:760px){.pmcalc{grid-template-columns:1fr;gap:14px;padding:14px!important}.pmcalc h2{font-size:20px}.pcbig{font-size:32px}
+@media(max-width:760px){.pmcalc{grid-template-columns:1fr;gap:14px;padding:14px!important}.pmcalc h2{font-size:20px}.pcbig{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.ppl li,.ppl:after,.psbeam,.pspan,.pcbar i{transition:none!important}}
 /* ---- AURORA Premium (2026-12-14): navy hero with moving amber/violet/mint light, glass cards, motion ---- */
 .pmaur{position:relative;overflow:hidden;isolation:isolate;display:flex;gap:22px;align-items:center;padding:28px 28px 24px;border-radius:28px;color:#fff;background:linear-gradient(150deg,#173f6b 0%,#0f2a4a 55%,#081a2e 100%);box-shadow:0 30px 60px -34px rgba(8,26,46,.9),0 0 0 1px rgba(255,255,255,.08) inset}
@@ -117,7 +119,7 @@ html[data-pt=dark] .pmaur{background:linear-gradient(150deg,rgba(23,63,107,.75),
 @media(prefers-reduced-motion:reduce){.pao,.pastar,.pastar i,.pachips span,.pmw .prembtn.big:after{animation:none!important}}
 html.mlite .pao{display:none}
 .pmc{max-width:980px}.pmc .pmaur{padding:18px 22px;gap:16px}.pmc .pastar{width:60px;height:60px;border-radius:18px;font-size:28px}.pmc .pastar i{border-radius:24px;inset:-7px}.pmc .pmaur h1{font-size:34px}.pmc .pmaur .note{margin:0;font-size:15px}
-.pmg2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pmg2>.pmbx{position:sticky;top:12px;margin:0!important}.pmg2>.pmcalc{margin:0!important}
+.pmg2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-top:14px;align-items:start}.pmg2>.pmbx{order:-1;position:sticky;top:12px;margin:0!important}.pmg2>.pmcalc{margin:0!important}
 .pmc .pmcalc{display:block!important;padding:16px!important}.pmc .pmcalc h2{font-size:19px;margin:0 0 4px}.pmc .pcin{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center}.pmc .pcin h2{grid-column:1/-1}.pmc .pcin label{margin:0;font-size:12.5px}
 .pmc .pcs{gap:4px;flex-wrap:nowrap}.pmc .pcs button{min-height:40px;min-width:0;padding:4px 2px;font-size:13.5px;border-radius:10px}
 .pmc .pcout{margin-top:12px;padding:12px;gap:8px}.pmc .pco1{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.pmc .pcbig{font-size:30px}.pmc .pcpath{order:3;font-size:13px}.pmc .pcsub{font-size:13px}
@@ -143,7 +145,7 @@ html.mlite .pao{display:none}
 .pmshx{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
 .pmlk{max-width:620px;margin:4vh auto 0!important;text-align:center}
 @media(max-width:560px){.pmtk{flex-wrap:wrap;row-gap:6px}.pmtk .tt{flex:1 1 calc(100% - 90px)}.pmtk .tm{margin-left:auto}}
-@media(max-width:760px){.pmgrid{grid-template-columns:1fr;grid-template-areas:"ben" "mine" "tour" "scl" "buy";gap:12px}.pmtw{position:static;width:100%;margin:0}
+@media(max-width:760px){.pmgrid{grid-template-columns:1fr;grid-template-areas:"ben" "mine" "tour" "scl" "buy";gap:12px}.pmtw{position:static;width:100%;margin:0}}
 `;
   document.head.appendChild(s);
 })();
