@@ -593,6 +593,29 @@ function pmGen(A, B, AR) {
   return { v: 1, len, made: Date.now(), days };
 }
 
+/* ---------- level-up hook for the 2-week level check (brand/check.js, 2026-12-14) ----------
+   If the check shows a level above the plan's level (answers.cur), the remaining days are rebuilt from today at the
+   new level with the same pmGen (same data shape, same goal_save RPC; goal_save restarts the plan today). */
+async function pmLvUpInfo(lv) {
+  const to = ['B1', 'B2', 'C1'].includes(lv) ? lv : null; if (!to || !ME() || !cloudOn()) return null;
+  if (!(await pmState())) return null;
+  const g = await pmGoal(true); if (!g || !g.plan || !g.answers) return null;
+  const A = g.answers, cur = A.cur === '?' || !A.cur ? 2 : PM_LV.indexOf(A.cur);
+  if (PM_LV.indexOf(to) <= cur) return null;
+  const left = (g.plan.days || []).length - Math.max(1, pmDayNo(g)) + 1; if (left < 3) return null;
+  return { from: A.cur || '?', to, left };
+}
+async function pmLvUp(lv) {
+  const me = ME(), info = await pmLvUpInfo(lv); if (!info) return null;
+  const g = PM.goal, A = Object.assign({}, g.answers, { cur: info.to });
+  await Promise.all([typeof lsState === 'function' && lsState(), typeof wrState === 'function' && wrState()].map(x => Promise.resolve(x).catch(() => { })));
+  const [B, AR] = await Promise.all([bank().catch(() => null), pmArts()]), plan = pmGen(A, B, AR);
+  if (plan.days.length > info.left) { plan.days = plan.days.slice(0, info.left); plan.len = plan.days.length }
+  PM.goal = await rpc('goal_save', { p_sid: me.sid, p_pin: me.pin, p_answers: A, p_plan: plan, p_hour: +(g.hour != null ? g.hour : A.hour) || 9 }); PM.gsid = me.sid;
+  return PM.goal;
+}
+window.pmLvUpInfo = pmLvUpInfo; window.pmLvUp = pmLvUp;
+
 /* ---------- goal data ---------- */
 async function pmGoal(force) {
   const me = ME(); if (!me || !cloudOn()) return null;

@@ -108,7 +108,7 @@ body.inexam .nwbell{display:none!important}
     ['plan', 'calendar-days', '#c2410c', 'My study plan', 'Mening rejam', 'A day-by-day plan with Telegram reminders.', 'Kunma-kun reja va Telegram eslatmalar.', 1],
   ];
   window.newsFeat = () => FEAT;
-  const ALIAS = { rtest: 'reading', rpart: 'reading', ltest: 'listening', lpart: 'listening', wtest: 'writing', wtask: 'writing', topic: 'learn', vocab: 'learn', cards: 'words', map: 'score', predict: 'score', calc: 'score', gram: 'grammar', article: 'articles', goal: 'plan', month: 'plan' };
+  const ALIAS = { rtest: 'reading', rpart: 'reading', ltest: 'listening', lpart: 'listening', wtest: 'writing', wtask: 'writing', topic: 'learn', vocab: 'learn', cards: 'words', map: 'score', predict: 'score', calc: 'score', gram: 'grammar', article: 'articles', goal: 'plan', month: 'plan', lstrat: 'listening', chk: 'score' };
   function used() {
     const U = get('used', null); if (U) return U;
     const S = {}, has = k => { const v = get(k, null); return v && (Array.isArray(v) ? v.length : Object.keys(v).length) };

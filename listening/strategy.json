@@ -1,0 +1,352 @@
+{
+  "_how": "Listening strategy lessons, one per Multilevel Listening part. Loaded lazily by RV.lstrat (listening/listening.js) with ?v=N. All transcripts are original and do not reuse any listening test topic. go = ltest id of a FREE test (1-3) in the form 'test|part|p'.",
+  "v": 1,
+  "lessons": [
+    {
+      "p": 1,
+      "min": 3,
+      "title": { "uz": "Qisqa javoblar: gapning maqsadini ushlang", "en": "Short replies: catch the purpose of the sentence" },
+      "tests": {
+        "uz": "Bitta qisqa gapni eshitasiz va unga eng mos javobni (A, B yoki C) tanlaysiz. Gap turini (savol, iltimos, taklif, uzr) va vaziyatni tez anglash tekshiriladi.",
+        "en": "You hear one short sentence and choose the best reply (A, B or C). It tests how fast you recognise the type of sentence (question, request, offer, apology) and the situation."
+      },
+      "tips": [
+        { "uz": "Audiodan oldin uchta javobni oʻqing va ular qanday gapga javob boʻlishini taxmin qiling: vaqtmi, joymi, rozilikmi?", "en": "Read the three replies first and guess what kind of sentence they answer: time, place, agreement?" },
+        { "uz": "Birinchi soʻzlarni ushlang: How often → necha marta (twice a week), How long → qancha vaqt (about an hour), Would you mind…? → iltimos (No, not at all).", "en": "Catch the first words: How often → frequency, How long → duration, Would you mind…? → a request (No, not at all)." },
+        { "uz": "Gap turini aniqlang: taklif (Shall we…? Why don't we…?) → Good idea / I'd rather not; uzr (Sorry I'm late) → Never mind / Don't worry.", "en": "Name the function: a suggestion (Shall we…?) → Good idea; an apology → Never mind / Don't worry." },
+        { "uz": "Takror tuzogʻi: gapdagi soʻz (yoki unga oʻxshash soʻz) javobda ham boʻlsa, ehtiyot boʻling. Koʻpincha aynan shu variant notoʻgʻri.", "en": "Repeated-word trap: a reply that repeats (or echoes) a word from the sentence is often wrong." },
+        { "uz": "Zamonni tekshiring: Did you…? savoliga «I will» mos kelmaydi, Have you ever…? ga «Yes, once» mos keladi.", "en": "Check the tense: Did you…? does not fit «I will»; Have you ever…? fits «Yes, once»." }
+      ],
+      "ex": {
+        "task": { "uz": "Gapni eshiting va eng mos javobni tanlang.", "en": "Listen and choose the best reply." },
+        "script": [
+          { "sp": "", "text": "Do you know if the photocopier on the second floor is working again?" }
+        ],
+        "opts": [
+          { "k": "A", "text": "Yes, I copied it twice." },
+          { "k": "B", "text": "I think someone fixed it this morning." },
+          { "k": "C", "text": "No, it's on the third floor." }
+        ],
+        "a": "B",
+        "steps": [
+          "1. Savol turi: «Do you know if… is working again?» — mashina yana ishlayaptimi, degan savol.",
+          "2. B: «kimdir bugun ertalab tuzatdi» = ha, ishlayapti. Bu toʻgʻridan-toʻgʻri «ha» demasdan beriladigan tabiiy javob.",
+          "3. A: «copied» soʻzi «photocopier» ga oʻxshaydi — ovozdagi tuzoq, maʼnosi savolga mos emas.",
+          "4. C: «floor» soʻzini takrorlaydi, lekin savol joy haqida emas."
+        ]
+      },
+      "practice": [
+        {
+          "script": [{ "sp": "", "text": "I'm afraid I can't make it to the meeting this afternoon." }],
+          "opts": [
+            { "k": "A", "text": "Don't worry, I'll send you the notes." },
+            { "k": "B", "text": "Yes, I made it myself." },
+            { "k": "C", "text": "The room is on the left." }
+          ],
+          "a": ["A"],
+          "uz": "Bu — uzr va xabar: «kela olmayman». Mos javob tushunish va yordam taklifi: «Xavotir olmang, eslatmalarni yuboraman». B «make» soʻzini boshqa maʼnoda takrorlaydi, C esa joy haqida, hech kim joyni soʻramadi."
+        },
+        {
+          "script": [{ "sp": "", "text": "How long have you been learning the guitar?" }],
+          "opts": [
+            { "k": "A", "text": "Twice a week, usually." },
+            { "k": "B", "text": "Since I was twelve." },
+            { "k": "C", "text": "At the music school near my house." }
+          ],
+          "a": ["B"],
+          "uz": "«How long have you been…» — qancha vaqtdan beri, degan savol; javob muddat yoki boshlanish nuqtasi boʻladi: «Since I was twelve». A «How often» ga, C «Where» ga javob."
+        }
+      ],
+      "go": "2|part|1"
+    },
+    {
+      "p": 2,
+      "min": 3,
+      "title": { "uz": "Eslatmani toʻldirish: son, ism va tuzatishlar", "en": "Note completion: numbers, names and corrections" },
+      "tests": {
+        "uz": "Bitta eʼlon yoki maʼlumot nutqini tinglab, eslatmadagi boʻshliqlarga soʻz yoki son yozasiz. Aniq maʼlumotni ushlash va imlo tekshiriladi.",
+        "en": "You hear one announcement or talk and write a word or number in each gap of the notes. It tests catching exact details and spelling."
+      },
+      "tips": [
+        { "uz": "Audiodan oldin har bir boʻshliq turini belgilang: son, sana, narx, ism yoki ot. «£___» → narx, «on ___» → hafta kuni yoki sana.", "en": "Before the audio, decide what each gap needs: a number, date, price, name or noun. «£___» means a price." },
+        { "uz": "Nutq eslatma tartibida boradi. Sarlavhalar qaysi qismga oʻtganingizni koʻrsatadi; adashsangiz, keyingi sarlavhani kuting.", "en": "The talk follows the order of the notes. Headings show where you are; if you get lost, wait for the next heading." },
+        { "uz": "«Avval aytildi, keyin tuzatildi» tuzogʻi: actually, sorry, I mean, has changed, we've moved it dan keyingi maʼlumotni yozing.", "en": "First said, then corrected: write the information after actually, sorry, I mean, we've moved it." },
+        { "uz": "Son tuzoqlari: fifTEEN va FIFty — urgʻu qayerda ekaniga quloq soling. Bitta matnda bir nechta son boʻlsa, qaysi biri nimaga tegishli ekanini ajrating.", "en": "Number traps: fifTEEN vs FIFty, listen for the stress. If there are several numbers, match each one to its meaning." },
+        { "uz": "Harflab aytilgan ismni aniq yozing (D-O-Y-L-E). Imlo va koʻplik qoʻshimchasi (-s) ham baholanadi.", "en": "Copy spelled names exactly. Spelling and plural -s count." },
+        { "uz": "Eslatmadagi soʻz audioda sinonim bilan keladi: «bring» ↔ «you'll need», «free» ↔ «no charge».", "en": "The notes use synonyms of the audio: «bring» ↔ «you'll need», «free» ↔ «no charge»." }
+      ],
+      "ex": {
+        "task": { "uz": "Eslatma: Hillcrest Kite-Making Workshop. Boʻshliqqa bitta soʻz yoki son yozing.", "en": "Notes: Hillcrest Kite-Making Workshop. Write one word or number." },
+        "script": [
+          { "sp": "", "text": "Welcome to the Hillcrest Kite-Making Workshop." },
+          { "sp": "", "text": "The sessions were advertised for Saturday, but because the hall is booked that day, we've moved them to Sunday." },
+          { "sp": "", "text": "Each session lasts ninety minutes and costs fourteen pounds, materials included." },
+          { "sp": "", "text": "You don't need any tools, but please bring an old newspaper to protect the tables." }
+        ],
+        "q": "Day of the workshop: {{}}",
+        "a": "Sunday",
+        "steps": [
+          "1. Boʻshliqdan oldin «Day» — demak, hafta kuni kerak.",
+          "2. Birinchi boʻlib «Saturday» eshitiladi, lekin keyin «but… we've moved them to Sunday» bilan tuzatiladi.",
+          "3. Javob: Sunday. Tuzatish signali «but» va «moved» — oxirgi maʼlumotni yozamiz."
+        ]
+      },
+      "practice": [
+        {
+          "useEx": true,
+          "q": "Price per session: £{{}}",
+          "a": ["14", "fourteen"],
+          "uz": "Narx: «costs fourteen pounds» → 14. «ninety» ham son, lekin u daqiqalarni bildiradi (lasts ninety minutes). «fourteen» oxiri urgʻuli; «forty» bilan adashtirmang."
+        },
+        {
+          "script": [
+            { "sp": "", "text": "Your instructor is Mr Doyle, that's D-O-Y-L-E." },
+            { "sp": "", "text": "He's been building kites for over twenty years, and last spring he won a national prize." }
+          ],
+          "q": "Instructor's surname: Mr {{}}",
+          "a": ["Doyle"],
+          "uz": "Ism harflab aytildi: D-O-Y-L-E → Doyle. Harflangan ismni aynan shunday yozing; «Doil» yoki «Doyl» xato hisoblanadi."
+        }
+      ],
+      "go": "3|part|2"
+    },
+    {
+      "p": 3,
+      "min": 3,
+      "title": { "uz": "Soʻzlovchilarni moslash: asosiy fikrni toping", "en": "Matching speakers: find the main idea" },
+      "tests": {
+        "uz": "Toʻrt kishining bir mavzudagi qisqa monologini eshitib, har biriga A–F dan bitta fikrni tanlaysiz; ikkita variant ortiqcha. Asosiy fikr va yashirin munosabat tekshiriladi.",
+        "en": "Four people talk about one topic; match each to one of A–F (two are extra). It tests the main idea and hidden attitude."
+      },
+      "tips": [
+        { "uz": "Audiodan oldin A–F ni oʻqing va har biridagi kalit gʻoyani 1–2 soʻz bilan belgilang: «sababi amaliy», «muntazam yozolmayman».", "en": "Before the audio, read A–F and reduce each to 1–2 key words." },
+        { "uz": "Har bir soʻzlovchi 2–3 variantga tegishli narsani aytadi, lekin faqat bittasi uning asl fikri. «But», «actually», «what really…», «in the end» dan keyingi qismga eʼtibor bering.", "en": "Each speaker touches 2–3 options; only one is the real point. Listen after but, actually, what really…, in the end." },
+        { "uz": "Variantdagi soʻz audioda aynan eshitilsa, ehtiyot boʻling: bu koʻpincha tuzoq. Toʻgʻri javob odatda parafraza boʻladi.", "en": "If you hear the exact words of an option, be careful: it is often a trap. The answer is usually a paraphrase." },
+        { "uz": "Oʻtgan va hozirgi fikrni ajrating: «I used to…, but now…» — variant qaysi birini nazarda tutyapti?", "en": "Separate past and present views: «I used to…, but now…»." },
+        { "uz": "Birinchi tinglashda taxminiy javob belgilang, ikkinchisida tasdiqlang. Bitta harfni ikki kishiga bermang.", "en": "Guess on the first listening, confirm on the second. Never give one letter to two speakers." }
+      ],
+      "ex": {
+        "task": { "uz": "Toʻrt kishi kundalik (diary) yuritish haqida gapiradi. Variantlar: A–F.", "en": "Four people talk about keeping a diary. Options A–F." },
+        "list": [
+          { "k": "A", "text": "I started for a practical reason." },
+          { "k": "B", "text": "I find it hard to write regularly." },
+          { "k": "C", "text": "I enjoy reading my old entries." },
+          { "k": "D", "text": "Someone else persuaded me to begin." },
+          { "k": "E", "text": "I prefer typing to writing by hand." },
+          { "k": "F", "text": "It helps me sleep better." }
+        ],
+        "script": [
+          { "sp": "Speaker 1", "text": "My aunt gave me a notebook for my birthday and told me to write in it." },
+          { "sp": "", "text": "Honestly, I ignored it for months." },
+          { "sp": "", "text": "What actually got me going was a new job: I had so many meetings that I needed somewhere to note down who said what." },
+          { "sp": "", "text": "Now it's half diary, half to-do list, and I rarely miss a day." }
+        ],
+        "q": "Speaker 1",
+        "a": "A",
+        "steps": [
+          "1. D tuzoq: xola daftar berdi va yozishni aytdi, lekin «I ignored it for months» — demak, u sabab emas.",
+          "2. «What actually got me going…» — asl sabab shu yerda: yangi ish, uchrashuvlarni yozib borish kerak edi → amaliy sabab, A.",
+          "3. B ham emas: «I rarely miss a day» — deyarli har kuni yozadi, yaʼni teskarisi."
+        ]
+      },
+      "practice": [
+        {
+          "useList": true,
+          "script": [
+            { "sp": "Speaker 2", "text": "I'd love to say I write every evening, but some weeks the pages just stay empty." },
+            { "sp": "", "text": "Work gets busy, I tell myself I'll catch up at the weekend, and then I don't." },
+            { "sp": "", "text": "When I do sit down with it, though, it's a lovely way to end the day." }
+          ],
+          "opts": "list",
+          "a": ["B"],
+          "uz": "«Some weeks the pages just stay empty» va «then I don't» — u muntazam yozolmaydi → B. «A lovely way to end the day» F ga oʻxshaydi, lekin uyqu haqida hech narsa demadi."
+        },
+        {
+          "useList": true,
+          "script": [
+            { "sp": "Speaker 3", "text": "These days I keep it on my phone, which is quicker." },
+            { "sp": "", "text": "But the real treasure is the paper ones: last winter I found a box of diaries from when I was fifteen." },
+            { "sp": "", "text": "I laughed for a whole evening. Going back to what I wrote years ago is the best part for me now." }
+          ],
+          "opts": "list",
+          "a": ["C"],
+          "uz": "Asosiy fikr: «Going back to what I wrote years ago is the best part» = eski yozuvlarni oʻqish yoqadi → C. Telefonda yozishini aytdi (E tuzogʻi), lekin «prefer» demadi va asosiy fikri bu emas."
+        }
+      ],
+      "go": "3|part|3"
+    },
+    {
+      "p": 4,
+      "min": 3,
+      "title": { "uz": "Xarita: yoʻnalish soʻzlari bilan yuring", "en": "Map labelling: follow the direction language" },
+      "tests": {
+        "uz": "Gid yoki xodim joylarni tushuntiradi; xaritadagi harflardan (A–H) har bir joyga mosini tanlaysiz. Joylashuv va yoʻnalish iboralarini tushunish tekshiriladi.",
+        "en": "A guide describes places; choose the letter (A–H) for each one on the map. It tests position and direction language."
+      },
+      "tips": [
+        { "uz": "Audiodan oldin boshlangʻich nuqtani toping (entrance, You are here, reception) va xaritaning qaysi tomoni yuqori ekanini koʻring.", "en": "Before the audio, find the starting point (entrance, You are here) and check which way is up." },
+        { "uz": "Joylashuv iboralari: opposite — roʻparasida, next to / beside — yonida, between — orasida, at the end of — oxirida, in the corner — burchakda, just past — biroz oʻtib.", "en": "Position words: opposite, next to / beside, between, at the end of, in the corner, just past." },
+        { "uz": "Yoʻnalish feʼllari: go straight ahead, turn left, follow the path, cross the bridge, go through the gate. Barmogʻingiz bilan xaritada «yuring».", "en": "Direction verbs: go straight ahead, turn left, follow the path, cross the bridge. Trace the route with your finger." },
+        { "uz": "«Right / left» kimga nisbatan? Odatda kirib kelayotgan odamga nisbatan: «on your right as you come in».", "en": "Right or left of whom? Usually of the person walking in: «on your right as you come in»." },
+        { "uz": "Tuzatish tuzogʻi: «It used to be…, but it's moved to…», «not the one next to…, the one opposite» — oxirgi joyni tanlang.", "en": "Correction trap: «It used to be…, but it's moved to…» — choose the final place." },
+        { "uz": "Savollar audio tartibida keladi. Bitta joyni oʻtkazib yuborsangiz, toʻxtamang — keyingisiga oʻting.", "en": "Questions follow the order of the audio. If you miss one, move on." }
+      ],
+      "ex": {
+        "task": { "uz": "Hazelwood Rowing Club rejasi. Har bir joy uchun harf tanlang.", "en": "Plan of Hazelwood Rowing Club. Choose a letter for each place." },
+        "map": [["A", "B", "C"], ["D", "~Lawn", "E"], ["F", "^Entrance", "G"]],
+        "script": [
+          { "sp": "", "text": "Right, you're standing at the entrance, at the bottom of the plan." },
+          { "sp": "", "text": "The boathouse is the first building on your right as you come in." },
+          { "sp": "", "text": "If you go straight ahead across the lawn, the café is the building right in front of you, at the top of the plan." },
+          { "sp": "", "text": "The first-aid room used to be on your left as you come in, but it's moved to the top right-hand corner, beyond the lawn." }
+        ],
+        "q": "Boathouse",
+        "a": "G",
+        "steps": [
+          "1. Boshlangʻich nuqta: pastdagi Entrance. Biz yuqoriga qarab kirib kelyapmiz.",
+          "2. «The first building on your right as you come in» — kiraverishda oʻng tomondagi birinchi bino → G.",
+          "3. F chap tomonda, shuning uchun u emas. «Right / left» doim kirib kelayotgan odamga nisbatan."
+        ]
+      },
+      "practice": [
+        {
+          "useEx": true,
+          "q": "Café",
+          "opts": "map",
+          "a": ["B"],
+          "uz": "«Go straight ahead across the lawn… right in front of you, at the top of the plan» — kiraverishdan toʻgʻri yuqoriga, maysazordan oʻtib, yuqori qatorning oʻrtasi → B. A va C burchaklarda, toʻgʻri roʻparada emas."
+        },
+        {
+          "useEx": true,
+          "q": "First-aid room",
+          "opts": "map",
+          "a": ["C"],
+          "uz": "Tuzatish tuzogʻi: «used to be on your left» (F) — bu eski joy. «But it's moved to the top right-hand corner» → yuqori oʻng burchak, C."
+        }
+      ],
+      "go": "3|part|4"
+    },
+    {
+      "p": 5,
+      "min": 3,
+      "title": { "uz": "Uchta suhbat: fikr, munosabat va kelishuv", "en": "Three extracts: opinion, attitude and agreement" },
+      "tests": {
+        "uz": "Uchta qisqa suhbat eshitasiz, har biriga ikkitadan savol (A, B yoki C). Soʻzlovchilarning fikri, maqsadi, munosabati va nimada kelishgani tekshiriladi.",
+        "en": "Three short conversations, two questions each (A, B or C). It tests the speakers' opinion, purpose, attitude and what they agree on."
+      },
+      "tips": [
+        { "uz": "Kontekst qatorini oʻqing (kim, qayerda, nima haqida) va savolda kim soʻralayotganini belgilang: the man, the woman yoki both.", "en": "Read the context line and mark whose view the question asks for: the man, the woman or both." },
+        { "uz": "Uchala variant ham odatda tilga olinadi. Notoʻgʻrilari rad etiladi («That wasn't a problem»), boshqa kishiga tegishli boʻladi yoki faqat oʻtmishda toʻgʻri.", "en": "All three options are usually mentioned; wrong ones are rejected, belong to the other speaker, or were true only before." },
+        { "uz": "Munosabat iboralari: what bothered me, to be honest, I was surprised, what worries me — asl fikr shulardan keyin keladi.", "en": "Attitude phrases: what bothered me, to be honest, I was surprised — the real view follows them." },
+        { "uz": "Kelishuv savolida ikkinchi kishining javobini kuting: «Exactly», «That's true» — kelishuv; «I'm not so sure», «Well…» — kelishmovchilik.", "en": "For agreement questions, wait for the reply: «Exactly» = agree; «I'm not so sure» = disagree." },
+        { "uz": "Toʻgʻri javob parafraza: «it runs until ten» ↔ «the time it finishes», «not good value» ↔ «too expensive».", "en": "The answer is a paraphrase: «it runs until ten» ↔ «the time it finishes»." }
+      ],
+      "ex": {
+        "task": { "uz": "Ikki doʻst shaxmat klubiga qatnashish haqida gaplashmoqda.", "en": "You hear two friends talking about joining a chess club." },
+        "script": [
+          { "sp": "M", "text": "So, did you go to the chess club in the end?" },
+          { "sp": "W", "text": "I did. I was worried everyone would be really serious and silent, but it was quite chatty, actually." },
+          { "sp": "M", "text": "And the level? You said you hadn't played for years." },
+          { "sp": "W", "text": "That wasn't a problem, they put beginners together. What bothered me was the time. It runs until ten, and I start work at seven." },
+          { "sp": "M", "text": "Could you leave early?" },
+          { "sp": "W", "text": "I suppose so, but I'd miss the best games." }
+        ],
+        "q": "What is the woman's main concern about the club?",
+        "opts": [
+          { "k": "A", "text": "the attitude of the other members" },
+          { "k": "B", "text": "her own level of skill" },
+          { "k": "C", "text": "the time it finishes" }
+        ],
+        "a": "C",
+        "steps": [
+          "1. Savol ayol haqida, «main concern» — asosiy tashvish.",
+          "2. A rad etildi: «serious and silent» deb qoʻrqqandi, lekin «it was quite chatty».",
+          "3. B rad etildi: «That wasn't a problem».",
+          "4. «What bothered me was the time. It runs until ten» → klub tugaydigan vaqt, C."
+        ]
+      },
+      "practice": [
+        {
+          "useEx": true,
+          "q": "How did the club compare with what the woman expected?",
+          "opts": [
+            { "k": "A", "text": "It was more relaxed than she had feared." },
+            { "k": "B", "text": "It was as serious as she had heard." },
+            { "k": "C", "text": "It was too noisy for her to concentrate." }
+          ],
+          "a": ["A"],
+          "uz": "«I was worried everyone would be really serious and silent, but it was quite chatty» — kutganidan ancha erkin boʻlib chiqdi → A. B teskarisi. C: «chatty» shovqinni bildirmaydi va u buni shikoyat sifatida aytmadi."
+        },
+        {
+          "ctx": { "uz": "Ikki doʻst tanishlari yozgan oshpazlik kitobi haqida gaplashmoqda.", "en": "You hear two friends talking about a cookbook their friend has written." },
+          "script": [
+            { "sp": "W", "text": "Have you looked at Dilnoza's cookbook yet?" },
+            { "sp": "M", "text": "Yes, the photos are gorgeous. I wasn't expecting that from a first book." },
+            { "sp": "W", "text": "Mm, but some recipes need things you can't buy here." },
+            { "sp": "M", "text": "True, though she does suggest alternatives at the back." },
+            { "sp": "W", "text": "Does she? I missed that. Then my only complaint is the price." },
+            { "sp": "M", "text": "Well, it is a hardback." }
+          ],
+          "q": "What does the woman criticise in the end?",
+          "opts": [
+            { "k": "A", "text": "the ingredients in some recipes" },
+            { "k": "B", "text": "the cost of the book" },
+            { "k": "C", "text": "the quality of the photographs" }
+          ],
+          "a": ["B"],
+          "uz": "Avval masalliqlarni tanqid qildi (A), lekin muqobillar borligini bilgach, fikrini qaytarib oldi: «Then my only complaint is the price» → B. Rasmlarni erkak maqtadi, ayol ularni tanqid qilmadi (C)."
+        }
+      ],
+      "go": "2|part|5"
+    },
+    {
+      "p": 6,
+      "min": 3,
+      "title": { "uz": "Maʼruza: bitta aniq soʻzni toping", "en": "Lecture: find the one exact word" },
+      "tests": {
+        "uz": "Uzunroq maʼruza yoki podkastni tinglab, gaplardagi boʻshliqlarga bitta soʻz yozasiz. Akademik nutqni kuzatish, parafrazani tanish va aniq imlo tekshiriladi (C1).",
+        "en": "You hear a longer lecture or podcast and write one word in each gap. It tests following academic speech, spotting paraphrase and exact spelling (C1)."
+      },
+      "tips": [
+        { "uz": "Gaplarni oldindan oʻqing. Boʻshliqdan oldin va keyingi soʻzlarga qarab turkumni taxmin qiling: «the ___ of» → ot, «became very ___» → sifat.", "en": "Read the sentences first and predict the word class from the words around the gap." },
+        { "uz": "Gaplar audiodan soʻzma-soʻz olinmaydi: «were designed to be used on» ↔ «were meant for». Maʼno boʻyicha kuzating, javobni esa audiodagi shaklda yozing.", "en": "Sentences paraphrase the audio. Follow the meaning, but write the word in the form you hear." },
+        { "uz": "Signal soʻzlar boʻlimlarni koʻrsatadi: Firstly, However, The real breakthrough came…, What's surprising is…, To sum up.", "en": "Signposts mark the sections: Firstly, However, The real breakthrough came…, To sum up." },
+        { "uz": "Chalgʻituvchi javob yonida turadi: «not for X but for Y», «many assumed X; it was actually Y» → Y.", "en": "The distractor sits next to the answer: «not for X but for Y» → Y." },
+        { "uz": "Faqat bitta soʻz. Birlik/koʻplik va -ed/-ing shaklini gapga moslab tekshiring; imlo xatosi = xato.", "en": "One word only. Check singular/plural and -ed/-ing; a spelling mistake is a wrong answer." },
+        { "uz": "Javobni topa olmasangiz, keyingi gapga oʻting: maʼruza sizni kutmaydi, keyingi boʻshliqni ham yoʻqotib qoʻymang.", "en": "If you miss a gap, move to the next one: the speaker will not wait." }
+      ],
+      "ex": {
+        "task": { "uz": "Maʼruza: The history of the zip. Har bir boʻshliqqa BITTA soʻz yozing.", "en": "Lecture: The history of the zip. Write ONE word in each gap." },
+        "script": [
+          { "sp": "", "text": "Today we're looking at an object most of us use dozens of times a day without a second thought: the zip." },
+          { "sp": "", "text": "Early versions, patented in the 1890s, were meant not for clothing but for boots." },
+          { "sp": "", "text": "They had a reputation for jamming, so for years people simply didn't trust them." },
+          { "sp": "", "text": "The real breakthrough came in 1913, when an engineer called Gideon Sundback redesigned the teeth." },
+          { "sp": "", "text": "Even then, many tailors assumed the zip would remain a novelty; it was actually the military that first ordered it in large numbers." }
+        ],
+        "q": "The first zips were designed to be used on {{}}.",
+        "a": "boots",
+        "steps": [
+          "1. «used on ___» — ot kerak, ehtimol kiyim yoki buyum.",
+          "2. Parafraza: «designed to be used on» = audiodagi «were meant… for».",
+          "3. «not for clothing but for boots» — clothing chalgʻituvchi, «but» dan keyingi soʻz javob: boots (koʻplikda, audiodagidek)."
+        ]
+      },
+      "practice": [
+        {
+          "useEx": true,
+          "q": "Early zips were known for {{}}, so people did not trust them.",
+          "a": ["jamming"],
+          "uz": "«They had a reputation for jamming» → jamming. «known for» = «had a reputation for». «for» dan keyin -ing shakli keladi, shuning uchun «jammed» emas, aynan «jamming»."
+        },
+        {
+          "useEx": true,
+          "q": "The first large orders for zips came from the {{}}.",
+          "a": ["military"],
+          "uz": "«many tailors assumed… it was actually the military that first ordered it in large numbers» — tailors chalgʻituvchi, «actually» dan keyin javob: military."
+        }
+      ],
+      "go": "1|part|6"
+    }
+  ]
+}

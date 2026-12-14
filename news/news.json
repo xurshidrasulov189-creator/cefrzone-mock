@@ -2,6 +2,51 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "wpath",
+   "date": "2026-12-14",
+   "icon": "map",
+   "color": "#16a06a",
+   "go": "wpath",
+   "uz": {
+    "t": "Soʻz yoʻli",
+    "x": "Darajangiz (B1, B2, C1) boʻyicha 10 ta mavzu: Speaking, maqola va darslik soʻzlari bir joyda. Bir tugma bilan Lugʻatim kartalariga qoʻshing."
+   },
+   "en": {
+    "t": "Word path",
+    "x": "10 topics for your level (B1, B2, C1): Speaking, article and textbook words in one place. Add them to My words cards with one tap."
+   }
+  },
+  {
+   "id": "lstrat",
+   "date": "2026-12-14",
+   "icon": "book",
+   "color": "#16a06a",
+   "go": "lstrat",
+   "uz": {
+    "t": "Listening strategiya darslari",
+    "x": "Har bir part uchun qisqa dars: usullar, namuna tahlili va 2 ta mashq. Keyin bepul testda sinab koʻring."
+   },
+   "en": {
+    "t": "Listening strategy lessons",
+    "x": "A short lesson for each part: strategies, a worked example and 2 practice items, then try a free test."
+   }
+  },
+  {
+   "id": "chk",
+   "date": "2026-12-14",
+   "icon": "clipboard-check",
+   "color": "#7c5cff",
+   "go": "chk",
+   "uz": {
+    "t": "Daraja tekshiruvi",
+    "x": "Har 2 haftada 2 ta qisqa part (10–15 daqiqa): eski va yangi taxminiy balingiz, tarixi Darajam sahifasida."
+   },
+   "en": {
+    "t": "Level check",
+    "x": "Every 2 weeks, 2 short parts (10–15 min): your old and new estimated score, with history on My level."
+   }
+  },
+  {
    "id": "home-compact-darajam",
    "date": "2026-12-14",
    "icon": "gauge",
