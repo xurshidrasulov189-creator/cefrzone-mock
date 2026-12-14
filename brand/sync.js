@@ -7,7 +7,16 @@
   const KEYS = window.SYNC_KEYS = window.SYNC_KEYS || [];
   ['mbook', 'lvl', 'patt', 'today', 'onb', 'onbi', 'onbd', 'plv', 'pdays', 'plast', 'rdwords', 'srs', 'fbphr',
     'rdbest', 'lsbest', 'wrdone', 'wrdrill', 'wrbuild', 'grDone', 'grBand', 'grWr', 'arDone', 'arLvl', 'shdone',
-    'pcdone', 'done', 'history', 'calc', 'expts', 'news_seen', 'used', 'freeze'].forEach(k => { if (!KEYS.includes(k)) KEYS.push(k) });
+    'pcdone', 'done', 'history', 'calc', 'expts', 'news_seen', 'used', 'freeze',
+    /* 2026-12-15 audit: progress keys that were only on this device. gx = XP, levels, badges, quests, chests (game.js);
+       lstrat = Listening strategy lessons done; hwvbest = homework word-game best; minilv = mini level check result (orbit.js);
+       unl_ex = full home unlocked (prep.js); wplv = Soʻz yoʻli level (wordpath.js). Others (chk, chksn, frz, exam, certs) are
+       added by check.js / grow.js. Server rules (fix_1214b.sql st_state_put): names letters/_ only (no digits), max 48 keys,
+       300 KB per key, 1.5 MB per student; the site now uses 43 keys. Not synced on purpose: login/session (student, cloud,
+       meCache, lastName, lastPhone, authMode, loginMode), admin (pinhash, settings, apikey, admdev, ad*), device ids and
+       analytics (dev, demodev, src, cnt, first_at), caches (news_cache, tests, week), UI prefs (theme, lang, sfx, tdeck, duelK,
+       duelP, shmode, arfs, rdfs, auOff, auGC, appHide, secLater, sfree_x, tip_*), tests in progress (rdcur, lscur, wrcur, wrpre, route). */
+    'gx', 'lstrat', 'hwvbest', 'minilv', 'unl_ex', 'wplv'].forEach(k => { if (!KEYS.includes(k)) KEYS.push(k) });
   const P = 'mls_', has = k => KEYS.includes(k);
   const raw = Storage.prototype.getItem, rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
   const lg = k => { try { return raw.call(localStorage, k) } catch (e) { return null } };
@@ -23,16 +32,36 @@
     clearTimeout(timer); timer = setTimeout(push, 5000);
   }
   Storage.prototype.setItem = function (k, v) {
+    if (this === localStorage && typeof k === 'string' && k.startsWith(P) && FLOOR[k.slice(P.length)] !== undefined) {
+      try { v = JSON.stringify(MERGE[k.slice(P.length)](FLOOR[k.slice(P.length)], JSON.parse(v))) } catch (e) { }
+    }
     rawSet.call(this, k, v);
-    if (this === localStorage && typeof k === 'string' && k.startsWith(P) && has(k.slice(3))) mark(k.slice(3));
+    if (this === localStorage && typeof k === 'string' && k.startsWith(P) && has(k.slice(P.length))) mark(k.slice(P.length));
   };
   Storage.prototype.removeItem = function (k) {
     rawDel.call(this, k);
-    if (this === localStorage && typeof k === 'string' && k.startsWith(P) && has(k.slice(3))) mark(k.slice(3));
+    if (this === localStorage && typeof k === 'string' && k.startsWith(P) && has(k.slice(P.length))) mark(k.slice(P.length));
   };
 
   const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
-  function merge(srv, loc) {
+  /* game XP (gx): game.js keeps its copy in memory and writes the whole object back, so a plain "newest wins" could drop
+     XP or badges earned on the other phone. Both copies are merged field by field and nothing ever goes down. */
+  const mx = (a, b) => Math.max(+a || 0, +b || 0);
+  function mergeGx(s, l) {
+    if (!isObj(s)) return l; if (!isObj(l)) return s;
+    const o = Object.assign({}, s, l), num = (a, b) => { const r = {}; for (const k of new Set([...Object.keys(a || {}), ...Object.keys(b || {})])) r[k] = mx((a || {})[k], (b || {})[k]); return r };
+    o.xp = mx(s.xp, l.xp); o.qd = mx(s.qd, l.qd); o.c = num(s.c, l.c); o.log = num(s.log, l.log);
+    o.b = Object.assign({}, s.b, l.b); for (const k in (s.b || {})) if (l.b && l.b[k]) o.b[k] = Math.min(s.b[k], l.b[k]);
+    o.ms = Object.assign({}, s.ms, l.ms);
+    o.seen = [...new Set([...(Array.isArray(s.seen) ? s.seen : []), ...(Array.isArray(l.seen) ? l.seen : [])])];
+    const newer = (a, b) => (a && b ? ((+b.day || 0) > (+a.day || 0) ? b : a) : a || b);
+    o.q = newer(l.q, s.q); o.d = newer(l.d, s.d);
+    return o;
+  }
+  const MERGE = { gx: mergeGx };
+  const FLOOR = {};   // the last server copy of a MERGE key this session: a later write on this device is merged with it
+  function merge(srv, loc, k) {
+    if (MERGE[k]) return MERGE[k](srv, loc);
     if (isObj(srv) && isObj(loc)) return Object.assign({}, srv, loc);
     if (Array.isArray(srv) && Array.isArray(loc)) {
       const seen = new Set(srv.map(x => JSON.stringify(x))), out = srv.slice();
@@ -71,7 +100,8 @@
       if (d[k] && mt[k]) continue;                     // changed here since the last sync: this device wins
       if (mt[k] && s.t <= mt[k]) continue;             // nothing new on the server
       let v = s.v;
-      if (!mt[k] && lv != null) { try { const loc = JSON.parse(lv); v = merge(s.v, loc); if (JSON.stringify(v) !== JSON.stringify(s.v)) d[k] = 1 } catch (e) { } }
+      if ((!mt[k] || MERGE[k]) && lv != null) { try { const loc = JSON.parse(lv); v = merge(s.v, loc, k); if (JSON.stringify(v) !== JSON.stringify(s.v)) d[k] = 1 } catch (e) { } }
+      if (MERGE[k]) FLOOR[k] = v;
       const j = JSON.stringify(v); if (j !== lv) { ls(P + k, j); changed++ }
       mt[k] = s.t;
     }
