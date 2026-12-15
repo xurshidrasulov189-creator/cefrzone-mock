@@ -209,6 +209,12 @@ async function onUpFile(b) { // Practice homework: photo / pdf of the student's 
   if (bytes.length < 500 || bytes.length > 8000000) return json({ error: "size" }, 400);
   const mime = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.exec(String(b.mime || ""))?.[0];
   if (!mime) return json({ error: "Faqat rasm yoki PDF" }, 400);
+  const hx = (o: number, n: number) => Array.from(bytes.slice(o, o + n)).map((x) => x.toString(16).padStart(2, "0")).join("");
+  const asc = (o: number, n: number) => String.fromCharCode(...bytes.slice(o, o + n));
+  const okMagic = mime === "image/jpeg" ? hx(0, 3) === "ffd8ff" : mime === "image/png" ? hx(0, 4) === "89504e47"
+    : mime === "image/webp" ? asc(0, 4) === "RIFF" && asc(8, 4) === "WEBP" : mime === "application/pdf" ? asc(0, 5) === "%PDF-" : asc(4, 4) === "ftyp";
+  if (!okMagic) return json({ error: "Faqat rasm yoki PDF" }, 400);
+  await rpc("hw_upf_tick", { p_sid: who.sid });
   const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" }[mime];
   const path = `${who.sid}/${+b.lesson || 0}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   await upload("hw-files", path, bytes, mime);

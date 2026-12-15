@@ -78,7 +78,7 @@ begin
   if p_task in ('sh', 'dc') and coalesce((p_d ->> 's')::numeric, 0) < 80 then raise exception 'not passed'; end if;
   -- Practice groups (d.px): Listening / Reading / Writing are handed in as photos or files of the student's work
   if d ? 'px' and p_task in ('ls', 'rd', 'sc') then
-    if jsonb_typeof(p_d -> 'files') = 'array' and exists (select 1 from jsonb_array_elements_text(p_d -> 'files') x where x not like s.id::text || '/%') then raise exception 'bad file'; end if;
+    if jsonb_typeof(p_d -> 'files') = 'array' and exists (select 1 from jsonb_array_elements_text(p_d -> 'files') x where x !~ ('^' || s.id::text || '/\d{1,12}-[0-9a-f]{8}\.(jpg|png|webp|heic|heif|pdf)$')) then raise exception 'bad file'; end if;
     fl := case when jsonb_typeof(p_d -> 'files') = 'array' then (select coalesce(jsonb_agg(x), '[]'::jsonb) from (select x from jsonb_array_elements_text(p_d -> 'files') x limit 10) y) else '[]'::jsonb end;
     if p_task in ('ls', 'rd') then
       if jsonb_array_length(fl) < 1 then raise exception 'upload a photo'; end if;
@@ -122,3 +122,18 @@ begin
 end $$;
 
 select 'OK: Practice guruhlar (yangi materiallar) tayyor' as status;
+
+-- upload limit: at most 30 Practice files per student per day (group-bot calls this before every upload)
+create table if not exists public.hw_upf_log (sid uuid not null, at timestamptz not null default now());
+create index if not exists hw_upf_log_sid_at on public.hw_upf_log (sid, at);
+alter table public.hw_upf_log enable row level security;
+revoke all on public.hw_upf_log from anon, authenticated;
+create or replace function public.hw_upf_tick(p_sid uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from hw_upf_log where at < now() - interval '2 days';
+  if (select count(*) from hw_upf_log where sid = p_sid and at > now() - interval '1 day') >= 30 then raise exception 'limit'; end if;
+  insert into hw_upf_log (sid) values (p_sid);
+end $$;
+revoke all on function public.hw_upf_tick(uuid) from public, anon, authenticated;
+grant execute on function public.hw_upf_tick(uuid) to service_role;
