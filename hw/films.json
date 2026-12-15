@@ -1,0 +1,891 @@
+{
+ "films": [
+  {
+   "t": "Toy Story",
+   "y": 1995,
+   "kind": "cartoon",
+   "min": 81,
+   "lv": "A2–B1",
+   "why": "Clear, slow everyday English and lots of jokes about friendship and jealousy.",
+   "words": [
+    {
+     "w": "jealous",
+     "uz": "rashkchi, hasad qiluvchi"
+    },
+    {
+     "w": "toy",
+     "uz": "oʻyinchoq"
+    },
+    {
+     "w": "birthday present",
+     "uz": "tugʻilgan kun sovgʻasi"
+    },
+    {
+     "w": "to replace",
+     "uz": "oʻrnini egallamoq"
+    },
+    {
+     "w": "to rescue",
+     "uz": "qutqarmoq"
+    },
+    {
+     "w": "neighbour",
+     "uz": "qoʻshni"
+    },
+    {
+     "w": "to move house",
+     "uz": "koʻchib ketmoq"
+    },
+    {
+     "w": "brave",
+     "uz": "jasur"
+    },
+    {
+     "w": "to pretend",
+     "uz": "oʻzini …dek koʻrsatmoq"
+    },
+    {
+     "w": "to escape",
+     "uz": "qochib qutulmoq"
+    }
+   ],
+   "qs": [
+    {
+     "q": "Who is Andy's favourite toy at the start of the film?",
+     "o": [
+      "Buzz Lightyear",
+      "Woody, the cowboy",
+      "Mr Potato Head",
+      "Rex, the dinosaur"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does Buzz Lightyear believe at first?",
+     "o": [
+      "That he is a real space ranger",
+      "That he is a toy",
+      "That Andy is his enemy",
+      "That he can talk to people"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Why are the other toys angry with Woody?",
+     "o": [
+      "He breaks Rex's tail",
+      "They think he pushed Buzz out of the window",
+      "He steals Andy's bed",
+      "He lies about the move"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Who is Sid?",
+     "o": [
+      "Andy's brother",
+      "The boy next door who breaks and changes toys",
+      "A shop owner",
+      "Andy's teacher"
+     ],
+     "a": 1
+    },
+    {
+     "q": "How do Woody and Buzz catch the moving truck at the end?",
+     "o": [
+      "They take a bus",
+      "Andy's mum stops the car",
+      "They use the rocket on Buzz's back",
+      "A dog carries them"
+     ],
+     "a": 2
+    }
+   ],
+   "sp": "Talk for 1 minute: Woody feels jealous when Buzz arrives. Describe a time when you or someone you know felt jealous. What happened in the end?",
+   "wiki": "https://en.wikipedia.org/wiki/Toy_Story"
+  },
+  {
+   "t": "Finding Nemo",
+   "y": 2003,
+   "kind": "cartoon",
+   "min": 100,
+   "lv": "A2–B1",
+   "why": "Lots of short dialogues and useful phrases about fear, trust and family.",
+   "words": [
+    {
+     "w": "to get lost",
+     "uz": "adashib qolmoq"
+    },
+    {
+     "w": "to trust",
+     "uz": "ishonmoq"
+    },
+    {
+     "w": "current",
+     "uz": "oqim"
+    },
+    {
+     "w": "overprotective",
+     "uz": "haddan tashqari ehtiyotkor (ota-ona)"
+    },
+    {
+     "w": "to forget",
+     "uz": "unutmoq"
+    },
+    {
+     "w": "shark",
+     "uz": "akula"
+    },
+    {
+     "w": "tank",
+     "uz": "akvarium"
+    },
+    {
+     "w": "to swim away",
+     "uz": "suzib ketmoq"
+    },
+    {
+     "w": "dentist",
+     "uz": "tish shifokori"
+    },
+    {
+     "w": "to give up",
+     "uz": "taslim boʻlmoq"
+    }
+   ],
+   "qs": [
+    {
+     "q": "Who takes Nemo away from the reef?",
+     "o": [
+      "A shark",
+      "A diver",
+      "A fisherman's net",
+      "A big turtle"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What is Dory's main problem?",
+     "o": [
+      "She cannot swim fast",
+      "She forgets things very quickly",
+      "She is afraid of the dark",
+      "She cannot read"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Where does Nemo end up?",
+     "o": [
+      "In a fish shop",
+      "In a dentist's fish tank in Sydney",
+      "In a zoo",
+      "On a boat"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What do the sharks say about fish?",
+     "o": [
+      "Fish are food",
+      "Fish are boring",
+      "Fish are friends, not food",
+      "Fish are dangerous"
+     ],
+     "a": 2
+    },
+    {
+     "q": "Who helps Marlin and Dory travel fast in the ocean current?",
+     "o": [
+      "Sea turtles",
+      "Dolphins",
+      "Pelicans",
+      "Whales only"
+     ],
+     "a": 0
+    }
+   ],
+   "sp": "Talk for 1 minute: Marlin is a very careful father. Are your parents careful or relaxed? Give one example and say how you feel about it.",
+   "wiki": "https://en.wikipedia.org/wiki/Finding_Nemo"
+  },
+  {
+   "t": "Up",
+   "y": 2009,
+   "kind": "cartoon",
+   "min": 96,
+   "lv": "B1",
+   "why": "Short film, emotional story; good for talking about dreams, old age and promises.",
+   "words": [
+    {
+     "w": "balloon",
+     "uz": "havo shari"
+    },
+    {
+     "w": "promise",
+     "uz": "vaʼda"
+    },
+    {
+     "w": "explorer",
+     "uz": "sayohatchi-tadqiqotchi"
+    },
+    {
+     "w": "waterfall",
+     "uz": "sharshara"
+    },
+    {
+     "w": "badge",
+     "uz": "nishon, belgi"
+    },
+    {
+     "w": "to float",
+     "uz": "suzib uchmoq, havoda turmoq"
+    },
+    {
+     "w": "adventure",
+     "uz": "sarguzasht"
+    },
+    {
+     "w": "to be stuck",
+     "uz": "qamalib qolmoq"
+    },
+    {
+     "w": "collar",
+     "uz": "boʻyinbogʻ (it uchun)"
+    },
+    {
+     "w": "lonely",
+     "uz": "yolgʻiz, tanho"
+    }
+   ],
+   "qs": [
+    {
+     "q": "How does Carl's house fly away?",
+     "o": [
+      "With a big engine",
+      "With thousands of balloons",
+      "With a helicopter",
+      "With a storm"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Where did Carl and Ellie always want to go?",
+     "o": [
+      "Paradise Falls in South America",
+      "The North Pole",
+      "Paris",
+      "A desert island in Asia"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Why does Russell knock on Carl's door?",
+     "o": [
+      "He is lost",
+      "He wants to sell sweets",
+      "He needs one more badge for helping old people",
+      "He lives next door"
+     ],
+     "a": 2
+    },
+    {
+     "q": "What is special about Dug the dog?",
+     "o": [
+      "He can fly",
+      "His collar lets him speak",
+      "He is very old",
+      "He is made of paper"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Who is Charles Muntz?",
+     "o": [
+      "Carl's brother",
+      "Russell's father",
+      "A famous explorer who wants to catch the bird Kevin",
+      "A builder"
+     ],
+     "a": 2
+    }
+   ],
+   "sp": "Talk for 1 minute: Carl keeps a promise he made a long time ago. Tell me about a promise you made. Did you keep it? Why was it important?",
+   "wiki": "https://en.wikipedia.org/wiki/Up"
+  },
+  {
+   "t": "Zootopia",
+   "y": 2016,
+   "kind": "cartoon",
+   "min": 108,
+   "lv": "B1",
+   "why": "Fast, modern English; a story about stereotypes and following your dream.",
+   "words": [
+    {
+     "w": "police officer",
+     "uz": "politsiyachi"
+    },
+    {
+     "w": "to prove",
+     "uz": "isbotlamoq"
+    },
+    {
+     "w": "case",
+     "uz": "ish (jinoyat ishi)"
+    },
+    {
+     "w": "missing",
+     "uz": "yoʻqolgan, bedarak"
+    },
+    {
+     "w": "predator",
+     "uz": "yirtqich"
+    },
+    {
+     "w": "prey",
+     "uz": "oʻlja"
+    },
+    {
+     "w": "stereotype",
+     "uz": "stereotip, qolip fikr"
+    },
+    {
+     "w": "con artist",
+     "uz": "firibgar"
+    },
+    {
+     "w": "partner",
+     "uz": "sherik"
+    },
+    {
+     "w": "deadline",
+     "uz": "oxirgi muddat"
+    }
+   ],
+   "qs": [
+    {
+     "q": "What does Judy Hopps want to be?",
+     "o": [
+      "A teacher",
+      "The first rabbit police officer",
+      "A farmer like her parents",
+      "The mayor"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What kind of animal is Nick Wilde?",
+     "o": [
+      "A fox",
+      "A wolf",
+      "A lion",
+      "A sheep"
+     ],
+     "a": 0
+    },
+    {
+     "q": "How long does Judy have to find the missing otter?",
+     "o": [
+      "One week",
+      "48 hours",
+      "One month",
+      "24 hours"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What makes the animals go wild in the film?",
+     "o": [
+      "Bad water",
+      "A flower called 'night howler'",
+      "A virus",
+      "Loud music"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Who is behind the plan at the end?",
+     "o": [
+      "Mayor Lionheart",
+      "Chief Bogo",
+      "Assistant Mayor Bellwether, a sheep",
+      "Flash, the sloth"
+     ],
+     "a": 2
+    }
+   ],
+   "sp": "Talk for 1 minute: Judy is told that rabbits cannot be police officers. Has anyone ever told you that you cannot do something? What did you do?",
+   "wiki": "https://en.wikipedia.org/wiki/Zootopia"
+  },
+  {
+   "t": "Paddington 2",
+   "y": 2017,
+   "kind": "film",
+   "min": 104,
+   "lv": "B1",
+   "why": "Very polite British English, funny and kind; great for manners and London vocabulary.",
+   "words": [
+    {
+     "w": "pop-up book",
+     "uz": "ochiladigan (hajmli) rasmli kitob"
+    },
+    {
+     "w": "antique shop",
+     "uz": "antikvar doʻkon"
+    },
+    {
+     "w": "to steal",
+     "uz": "oʻgʻirlamoq"
+    },
+    {
+     "w": "prison",
+     "uz": "qamoqxona"
+    },
+    {
+     "w": "innocent",
+     "uz": "aybsiz"
+    },
+    {
+     "w": "window cleaner",
+     "uz": "deraza yuvuvchi"
+    },
+    {
+     "w": "treasure",
+     "uz": "xazina"
+    },
+    {
+     "w": "clue",
+     "uz": "ishora, kalit (topishmoq uchun)"
+    },
+    {
+     "w": "actor",
+     "uz": "aktyor"
+    },
+    {
+     "w": "marmalade",
+     "uz": "marmelad, murabbo"
+    }
+   ],
+   "qs": [
+    {
+     "q": "Why does Paddington want the pop-up book?",
+     "o": [
+      "To sell it",
+      "As a present for Aunt Lucy's 100th birthday",
+      "For school",
+      "To find his parents"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which job does Paddington do to earn money?",
+     "o": [
+      "Window cleaner",
+      "Bus driver",
+      "Cook",
+      "Postman"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Why is Paddington sent to prison?",
+     "o": [
+      "He breaks a window",
+      "People think he stole the book",
+      "He has no passport",
+      "He starts a fight"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Who really steals the book?",
+     "o": [
+      "Mr Gruber",
+      "Mr Brown",
+      "Phoenix Buchanan, an actor",
+      "Knuckles McGinty"
+     ],
+     "a": 2
+    },
+    {
+     "q": "How does Paddington make friends with Knuckles, the prison cook?",
+     "o": [
+      "He fixes his car",
+      "He teaches him to make marmalade sandwiches",
+      "He sings to him",
+      "He gives him money"
+     ],
+     "a": 1
+    }
+   ],
+   "sp": "Talk for 1 minute: Paddington is always polite and kind, even in prison. Do you think being kind is always the best choice? Give an example.",
+   "wiki": "https://en.wikipedia.org/wiki/Paddington_2"
+  },
+  {
+   "t": "The Karate Kid",
+   "y": 2010,
+   "kind": "film",
+   "min": 140,
+   "lv": "B1",
+   "why": "A teenager moves to a new country; good for talking about change, bullying and hard work.",
+   "words": [
+    {
+     "w": "to move abroad",
+     "uz": "chet elga koʻchib ketmoq"
+    },
+    {
+     "w": "bully",
+     "uz": "zoʻravon, kuchsizlarga tegajogʻ"
+    },
+    {
+     "w": "to practise",
+     "uz": "mashq qilmoq"
+    },
+    {
+     "w": "discipline",
+     "uz": "intizom"
+    },
+    {
+     "w": "tournament",
+     "uz": "musobaqa, turnir"
+    },
+    {
+     "w": "to respect",
+     "uz": "hurmat qilmoq"
+    },
+    {
+     "w": "injury",
+     "uz": "jarohat"
+    },
+    {
+     "w": "maintenance man",
+     "uz": "texnik xizmatchi, usta"
+    },
+    {
+     "w": "patience",
+     "uz": "sabr"
+    },
+    {
+     "w": "to give in",
+     "uz": "boʻyin egmoq"
+    }
+   ],
+   "qs": [
+    {
+     "q": "Where does Dre move with his mother?",
+     "o": [
+      "From Detroit to Beijing",
+      "From London to Tokyo",
+      "From New York to Seoul",
+      "From Beijing to Detroit"
+     ],
+     "a": 0
+    },
+    {
+     "q": "Who teaches Dre kung fu?",
+     "o": [
+      "His mother",
+      "Mr Han, the maintenance man",
+      "Cheng",
+      "A school teacher"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does Mr Han first make Dre do again and again with his jacket?",
+     "o": [
+      "Wash it",
+      "Take it off, hang it up and put it on",
+      "Sell it",
+      "Draw on it"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which instrument does Meiying play?",
+     "o": [
+      "Piano",
+      "Violin",
+      "Guitar",
+      "Drums"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What happens at the tournament?",
+     "o": [
+      "Dre loses in the first round",
+      "Dre wins although his leg is hurt",
+      "The tournament is cancelled",
+      "Mr Han fights instead"
+     ],
+     "a": 1
+    }
+   ],
+   "sp": "Talk for 1 minute: Dre learns a lot from boring, repeated practice. Tell me about a skill you learned by practising again and again.",
+   "wiki": "https://en.wikipedia.org/wiki/The_Karate_Kid"
+  },
+  {
+   "t": "Wonder",
+   "y": 2017,
+   "kind": "film",
+   "min": 113,
+   "lv": "B1–B2",
+   "why": "Natural school-life English from several points of view; great for kindness and friendship topics.",
+   "words": [
+    {
+     "w": "homeschooled",
+     "uz": "uyda oʻqitilgan"
+    },
+    {
+     "w": "to stare",
+     "uz": "tikilib qaramoq"
+    },
+    {
+     "w": "to betray",
+     "uz": "xiyonat qilmoq"
+    },
+    {
+     "w": "precept",
+     "uz": "hayotiy qoida, oʻgit"
+    },
+    {
+     "w": "kind",
+     "uz": "mehribon"
+    },
+    {
+     "w": "helmet",
+     "uz": "dubulgʻa, kaska"
+    },
+    {
+     "w": "principal",
+     "uz": "maktab direktori"
+    },
+    {
+     "w": "to apologise",
+     "uz": "kechirim soʻramoq"
+    },
+    {
+     "w": "science fair",
+     "uz": "fan koʻrgazmasi"
+    },
+    {
+     "w": "award",
+     "uz": "mukofot"
+    }
+   ],
+   "qs": [
+    {
+     "q": "Why has Auggie never been to school before Year 5?",
+     "o": [
+      "He lived abroad",
+      "He was homeschooled because of his many operations",
+      "He did not want to",
+      "His school closed"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does Auggie like to wear to hide his face when he is younger?",
+     "o": [
+      "A hat",
+      "An astronaut helmet",
+      "Sunglasses",
+      "A scarf"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Why is Auggie hurt on Halloween?",
+     "o": [
+      "He falls down the stairs",
+      "He hears Jack say unkind things about him",
+      "Nobody gives him sweets",
+      "He loses his costume"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Which teacher's precept says 'choose kind'?",
+     "o": [
+      "Mr Tushman",
+      "Mr Browne",
+      "Ms Petosa",
+      "Via"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What happens at the end of the year?",
+     "o": [
+      "Auggie leaves the school",
+      "Auggie gets a medal at the ceremony",
+      "Julian becomes his best friend",
+      "The school closes"
+     ],
+     "a": 1
+    }
+   ],
+   "sp": "Talk for 1 minute: 'When given the choice between being right or being kind, choose kind.' Do you agree? Describe a situation where you had to choose.",
+   "wiki": "https://en.wikipedia.org/wiki/Wonder"
+  },
+  {
+   "t": "Hidden Figures",
+   "y": 2016,
+   "kind": "film",
+   "min": 127,
+   "lv": "B2",
+   "why": "True story with technical and formal English; good for work, science and equality topics.",
+   "words": [
+    {
+     "w": "mathematician",
+     "uz": "matematik"
+    },
+    {
+     "w": "to calculate",
+     "uz": "hisoblamoq"
+    },
+    {
+     "w": "segregation",
+     "uz": "irqiy ajratish (segregatsiya)"
+    },
+    {
+     "w": "engineer",
+     "uz": "muhandis"
+    },
+    {
+     "w": "orbit",
+     "uz": "orbita"
+    },
+    {
+     "w": "to be promoted",
+     "uz": "lavozimi oshirilmoq"
+    },
+    {
+     "w": "court",
+     "uz": "sud"
+    },
+    {
+     "w": "computer programming",
+     "uz": "dasturlash"
+    },
+    {
+     "w": "to break barriers",
+     "uz": "toʻsiqlarni yengmoq"
+    },
+    {
+     "w": "launch",
+     "uz": "uchirish (raketa)"
+    }
+   ],
+   "qs": [
+    {
+     "q": "Where do Katherine, Dorothy and Mary work?",
+     "o": [
+      "At a university",
+      "At NASA Langley in Virginia",
+      "At a bank",
+      "At a hospital"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Why does Katherine often leave her desk for a long time?",
+     "o": [
+      "She goes home to her children",
+      "The only bathroom for Black women is far away",
+      "She has lunch in town",
+      "She works in two offices"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does Dorothy teach herself and her team?",
+     "o": [
+      "Russian",
+      "How to program the new IBM computer",
+      "How to fly a plane",
+      "Accounting"
+     ],
+     "a": 1
+    },
+    {
+     "q": "What does Mary need to do to become an engineer?",
+     "o": [
+      "Move to another state",
+      "Win the right in court to take classes at an all-white school",
+      "Pass a medical test",
+      "Work for ten more years"
+     ],
+     "a": 1
+    },
+    {
+     "q": "Before his flight, what does astronaut John Glenn ask for?",
+     "o": [
+      "A new rocket",
+      "Katherine to check the numbers",
+      "More time to rest",
+      "A different pilot"
+     ],
+     "a": 1
+    }
+   ],
+   "sp": "Talk for 1 minute: The three women broke barriers at work. Which person, from history or from your life, broke a barrier and inspired you? Why?",
+   "wiki": "https://en.wikipedia.org/wiki/Hidden_Figures"
+  }
+ ],
+ "series": {
+  "m": {
+   "t": "Merlin",
+   "y": 2008,
+   "lv": "B1",
+   "note": "BBC seriali, britancha talaffuz. 5 mavsum, 65 qism.",
+   "wiki": "https://en.wikipedia.org/wiki/Merlin_(2008_TV_series)",
+   "eps": {
+    "1": [
+     "The Dragon's Call",
+     "Valiant",
+     "The Mark of Nimueh",
+     "The Poisoned Chalice",
+     "Lancelot",
+     "A Remedy to Cure All Ills",
+     "The Gates of Avalon",
+     "The Beginning of the End"
+    ]
+   },
+   "seasons": [
+    13,
+    13,
+    13,
+    13,
+    13
+   ]
+  },
+  "t": {
+   "t": "Teen Wolf",
+   "y": 2011,
+   "lv": "B1–B2",
+   "note": "Amerika seriali (14+). 6 mavsum, 100 qism.",
+   "wiki": "https://en.wikipedia.org/wiki/Teen_Wolf_(2011_TV_series)",
+   "eps": {
+    "1": [
+     "Wolf Moon",
+     "Second Chance at First Line",
+     "Pack Mentality",
+     "Magic Bullet",
+     "The Tell",
+     "Heart Monitor",
+     "Night School",
+     "Lunatic"
+    ]
+   },
+   "seasons": [
+    12,
+    12,
+    24,
+    12,
+    20,
+    20
+   ]
+  }
+ }
+}

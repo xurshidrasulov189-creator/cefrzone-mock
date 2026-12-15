@@ -71,6 +71,11 @@
   function wbCode(c) { c = String(c || '').trim(); let m = /^(\d{1,2})\s*([A-D])$/i.exec(c); if (m && +m[1] >= 1 && +m[1] <= 12) return 3 + 6 * (m[1] - 1) + 'ABCD'.indexOf(m[2].toUpperCase()); m = /^p?(\d{1,3})$/i.exec(c); return m && +m[1] >= 1 && +m[1] <= WB_N ? +m[1] : null }
   window.hwWbLabel = wbLabel;
 
+  /* optional films / cartoons / series (Practice): hw/films.json, done state on the device */
+  async function films() { if (!HW.films) HW.films = await fetch('hw/films.json?v=1').then(r => r.json()).catch(() => ({})); return HW.films }
+  /* one card that opens the whole optional library */
+  const fmDone = () => Object.keys(localStorage).filter(k => k.startsWith('mls_hwfm2_')).length;
+  const filmCard = () => { const n = fmDone(); return `<button class="card hwt" data-go="hwfilm" data-id="lib" style="margin-top:18px"><span class="ic">🍿</span><span class="b"><b>${T('Films and series', 'Film va seriallar')}</b><span class="note">${T('Optional · 4 cartoons, 4 films, Merlin and Teen Wolf (all episodes)', 'Ixtiyoriy · 4 multfilm, 4 film, Merlin va Teen Wolf (hamma qismlari)')}</span></span><span class="hwstc ${n ? 'ok' : 'lk'}">${n ? '✓ ' + n : T('Optional', 'Ixtiyoriy')}</span></button>` };
   async function vocab() { if (!HW.voc) HW.voc = await fetch('hw/vocab.json?v=1').then(r => r.json()).catch(() => ({})); return HW.voc }
   async function arts() { if (!HW.arts) HW.arts = (await Promise.all(['b1', 'b2'].map(lv => fetch(`articles/${lv}.json?v=1`).then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => [])))).flat(); return HW.arts }
   /* grammar lesson titles (Practice syllabus) */
@@ -193,6 +198,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
       ${cur && cur.d?.px ? taskList(cur, A, V) : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
+      ${cur && !cur.d?.px ? filmCard() : ''}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
     bindLocks(); bindPdf();
@@ -340,7 +346,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       <p class="note">${all ? '✅ ' + T('All handed in', 'Hammasi topshirildi') : `⏱ ~${left} ${T('min left', 'daqiqa qoldi')}`}${L.due && !all ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(L.due) + '</b>' : ''}</p></div></div>
       ${all ? `<div class="hwdone"><div class="em">🎉</div><b style="font-size:19px">${T('Well done! Your homework was sent to the teacher.', 'Barakalla! Uyga vazifa ustozga yuborildi.')}</b><p class="note" style="margin:4px 0 0">${ks.every(k => L.ck?.[k]) ? '✔ ' + T('The teacher has checked everything.', 'Ustoz hammasini tekshirdi.') : T('You will see “Checked” here when the teacher looks at it.', 'Ustoz koʻrib chiqqach, bu yerda «Tekshirildi» chiqadi.')}</p></div>` : goBtn(L)}</div>`;
     if (all && !store.get('hwcel_' + L.id, 0)) { store.set('hwcel_' + L.id, 1); setTimeout(() => window.prepCelebrate && prepCelebrate(1, T('Homework sent to the teacher', 'Uyga vazifa ustozga yuborildi')), 300) }
-    return `${hero}<div class="hwpdfs"><span class="note">⬇️ PDF:</span>${pdfBtn(L)}</div><div class="hwls">${h}</div>`;
+    return `${hero}<div class="hwpdfs"><span class="note">⬇️ PDF:</span>${pdfBtn(L)}</div><div class="hwls">${h}</div>${filmCard()}`;
   }
   /* image → jpeg ≤1600 px (phone photos are big); pdf as it is */
   async function shrink(f) {
@@ -405,6 +411,57 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       $('#pxGo').disabled = true;
       try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d }); HW.at = 0; store.set('hwpxf_' + L.id + '_' + k, []); alertBox('✅ ' + T('Handed in! The next task is open.', 'Topshirildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); k === 'sc' ? RV.hwpx(arg) : go('hwl', id) }
       catch (er) { $('#pxGo').disabled = false; alertBox(er.message) }
+    };
+  };
+  RV.hwfilm = async function (arg) {
+    if (!MEX()) return go('hw');
+    app.innerHTML = skel(3);
+    const F = await films(), FL = F.films || [], SR = F.series || {}; arg = String(arg || 'lib');
+    const done = k => store.get('hwfm2_' + k, null);
+    if (arg === 'lib') {
+      const tile = (k, ic, t, sub) => { const d = done(k); return `<button class="card hwt${d ? ' ok' : ''}" data-go="hwfilm" data-id="${k}"><span class="ic">${ic}</span><span class="b"><b>${t}</b><span class="note">${sub}</span></span><span class="hwstc ${d ? 'ok' : 'lk'}">${d ? '✓' + (d.s != null ? ` ${+d.s}/5` : '') : T('Open', 'Ochish')}</span></button>` };
+      const ser = k => { const S = SR[k]; if (!S) return ''; const sn = +(store.get('hwfmsn_' + k, 1)) || 1, n = S.seasons[sn - 1] || 0, tt = (S.eps || {})[sn] || [];
+        return `<h2 style="margin:24px 0 2px">📺 ${esc(S.t)}</h2><p class="note" style="margin:0 0 8px">${esc(S.note)} · ${esc(S.lv)}</p>
+        <div class="row" style="flex-wrap:wrap;gap:6px">${S.seasons.map((_, i) => `<button class="${i + 1 === sn ? 'pri ' : ''}sm" data-sn="${k}_${i + 1}">${T('Season', 'Mavsum')} ${i + 1}</button>`).join('')}</div>
+        <div class="hwgrid" style="margin-top:10px">${Array.from({ length: n }, (_, i) => { const id = `${k}_${sn}_${i + 1}`, d = done(id); return `<button class="${d ? 'ok' : ''}" data-go="hwfilm" data-id="${id}"><b>${T('Ep.', 'Qism')} ${i + 1}</b><span class="note">${d ? '✅' : tt[i] ? esc(tt[i]).slice(0, 22) : '○'}</span></button>` }).join('')}</div>` };
+      app.innerHTML = `<div class="hwpxv">${pxTop('hw')}<h1 style="margin:4px 0">🍿 ${T('Films and series', 'Film va seriallar')}</h1><p class="note" style="margin:0 0 6px">${T('Optional, not part of the homework. Watch from a licensed source in English with English subtitles, then do the short tasks.', 'Ixtiyoriy, uyga vazifaga kirmaydi. Litsenziyali manbadan inglizcha, inglizcha subtitr bilan koʻring, keyin qisqa topshiriqlarni bajaring.')}</p>
+        <h2 style="margin:18px 0 2px">🎞️ ${T('Cartoons', 'Multfilmlar')}</h2><div class="hwls">${FL.map((f, i) => f.kind === 'cartoon' ? tile('f' + i, '🎞️', `${esc(f.t)} (${+f.y})`, `~${+f.min} ${T('min', 'daq')} · ${esc(f.lv)}`) : '').join('')}</div>
+        <h2 style="margin:22px 0 2px">🎬 ${T('Films', 'Filmlar')}</h2><div class="hwls">${FL.map((f, i) => f.kind !== 'cartoon' ? tile('f' + i, '🎬', `${esc(f.t)} (${+f.y})`, `~${+f.min} ${T('min', 'daq')} · ${esc(f.lv)}`) : '').join('')}</div>
+        ${ser('m')}${ser('t')}</div>`;
+      app.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => { const [k, n] = b.dataset.sn.split('_'); store.set('hwfmsn_' + k, +n); RV.hwfilm('lib') });
+      return;
+    }
+    const m = /^f(\d+)$/.exec(arg), e = /^([mt])_(\d+)_(\d+)$/.exec(arg);
+    const f = m ? FL[+m[1]] : null, S = e ? SR[e[1]] : null, sn = e ? +e[2] : 0, ep = e ? +e[3] : 0;
+    if (!f && !(S && ep >= 1 && ep <= (S.seasons[sn - 1] || 0))) return go('hwfilm', 'lib');
+    const key = 'hwfm2_' + arg, prev = store.get(key, null) || {}, tt = S ? ((S.eps || {})[sn] || [])[ep - 1] : '';
+    const head = f ? `<h1 style="margin:4px 0">${f.kind === 'cartoon' ? '🎞️' : '🎬'} ${esc(f.t)} <span class="note">(${+f.y})</span></h1><p class="note" style="margin:0 0 10px">${f.kind === 'cartoon' ? T('Cartoon', 'Multfilm') : 'Film'} · ~${+f.min} ${T('min', 'daq')} · ${esc(f.lv)} · <span class="hwstc lk">${T('Optional', 'Ixtiyoriy')}</span></p>`
+      : `<h1 style="margin:4px 0">📺 ${esc(S.t)} · S${sn} E${ep}</h1><p class="note" style="margin:0 0 10px">${tt ? '«' + esc(tt) + '» · ' : ''}${esc(S.lv)} · <span class="hwstc lk">${T('Optional', 'Ixtiyoriy')}</span></p>`;
+    const watch = `<div class="card"><h3 style="margin-top:0">1. ${T('Watch', 'Koʻring')}</h3><p style="margin:0 0 6px">${f ? esc(f.why) : ''}</p><p class="note" style="margin:0">${T('Watch it from a licensed source (a streaming service, TV or a DVD) in English with English subtitles. If something is not clear, watch that scene again.', 'Litsenziyali manbadan (onlayn kinoteatr, TV yoki disk) inglizcha, inglizcha subtitr bilan koʻring. Tushunmagan sahnangizni qayta koʻring.')}</p>
+      <p style="margin:8px 0 0"><a href="${esc((f || S).wiki)}" target="_blank" rel="noopener">ℹ️ ${T('About it (Wikipedia)', 'Bu haqda (Wikipedia)')}</a></p></div>`;
+    let body = '';
+    if (f) body = `<div class="card"><h3 style="margin-top:0">2. ${T('Learn these words before you watch', 'Koʻrishdan oldin bu soʻzlarni oʻrganing')}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">${f.words.map(x => `<b>${esc(x.w)}</b><span>${esc(x.uz)}</span>`).join('')}</div></div>
+      <div class="card"><h3 style="margin-top:0">3. ${T('After watching: 5 questions', 'Koʻrgandan keyin: 5 ta savol')}</h3>${f.qs.map((q, i) => `<div style="margin:10px 0"><p style="margin:0 0 6px;font-weight:700">${i + 1}. ${esc(q.q)}</p><div style="display:grid;gap:6px">${q.o.map((o, j) => `<button class="sm" data-fq="${i}" data-fo="${j}" style="text-align:left;justify-content:flex-start">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div></div>`).join('')}<p class="note" id="fmR" style="margin:6px 0 0"></p></div>`;
+    else body = `<div class="card"><h3 style="margin-top:0">2. ${T('Write a short summary (at least 40 words)', 'Qisqa mazmunini yozing (kamida 40 soʻz)')}</h3><p class="note" style="margin:0 0 6px">${T('Who? Where? What problem? How did it end?', 'Kim? Qayerda? Qanday muammo? Qanday tugadi?')}</p><textarea id="fmS" rows="6" style="width:100%;font-size:17px">${esc(prev.text || '')}</textarea><p class="note" id="fmW"></p>
+      <h3>3. ${T('3 new words from the episode', 'Qismdan 3 ta yangi soʻz')}</h3>${[0, 1, 2].map(i => `<input data-fw="${i}" value="${esc((prev.words || [])[i] || '')}" placeholder="${T('word – meaning', 'soʻz – maʼnosi')}" style="margin:0 0 6px">`).join('')}</div>`;
+    const spk = f ? f.sp : T('Retell the episode in 1 minute: who, where, what happened and how it ended. Then say if you liked it and why.', 'Qismni 1 daqiqada inglizcha soʻzlab bering: kim, qayerda, nima boʻldi, qanday tugadi. Keyin yoqdimi va nega, ayting.');
+    app.innerHTML = `<div class="hwpxv"><div class="hwtop"><button class="sm" data-go="hwfilm" data-id="lib">← ${T('Films and series', 'Film va seriallar')}</button></div>${head}${watch}${body}
+      <div class="card"><h3 style="margin-top:0">${f ? 4 : 4}. 🎤 ${T('Speak', 'Gapiring')}</h3><p style="margin:0 0 8px">${esc(spk)}</p><div class="row" style="align-items:center;gap:8px"><button class="sm" id="fmRec">⏺ ${T('Record (1 min)', 'Yozish (1 daq)')}</button><span class="hwrec" id="fmT" style="font-size:18px;margin:0">1:00</span></div><div id="fmA" style="margin-top:8px"></div><p class="note" style="margin:6px 0 0">${T('The recording stays on your phone. Listen to yourself and try again.', 'Yozuv telefoningizda qoladi. Oʻzingizni tinglab, yana urinib koʻring.')}</p></div>
+      <button class="pri big hwstick" id="fmGo" style="width:100%">✓ ${T('Done', 'Tugatdim')}</button></div>`;
+    const wc = t => (String(t).trim().match(/\S+/g) || []).length;
+    if (f) { const ans = {}; app.querySelectorAll('[data-fq]').forEach(b => b.onclick = () => { const i = +b.dataset.fq; if (i in ans) return; const ok = +b.dataset.fo === f.qs[i].a; ans[i] = ok; b.classList.add(ok ? 'ok' : 'bad'); if (!ok) app.querySelector(`[data-fq="${i}"][data-fo="${f.qs[i].a}"]`).classList.add('ok'); const n = Object.keys(ans).length; if (n === f.qs.length) $('#fmR').textContent = T(`Result: ${Object.values(ans).filter(Boolean).length}/5`, `Natija: ${Object.values(ans).filter(Boolean).length}/5`) });
+      $('#fmGo').onclick = () => { const n = Object.keys(ans).length; if (n < f.qs.length) return alertBox(T('Answer all 5 questions first.', 'Avval 5 ta savolning hammasiga javob bering.')); store.set(key, { s: Object.values(ans).filter(Boolean).length, at: Date.now() }); window.prepCelebrate && prepCelebrate(1, T('Film done', 'Film bajarildi')); go('hwfilm', 'lib') } }
+    else { const u = () => { const n = wc($('#fmS').value); $('#fmW').textContent = n + ' ' + T('words', 'soʻz') + ' / ' + T('at least 40', 'kamida 40') + (n >= 40 ? ' ✓' : '') }; $('#fmS').oninput = u; u();
+      $('#fmGo').onclick = () => { const t = $('#fmS').value.trim(); if (wc(t) < 40) return alertBox(T('Write at least 40 words about the episode.', 'Qism haqida kamida 40 soʻz yozing.')); store.set(key, { text: t.slice(0, 3000), words: [...app.querySelectorAll('[data-fw]')].map(x => x.value.trim().slice(0, 80)), at: Date.now() }); go('hwfilm', 'lib') } }
+    let rec = null; $('#fmRec').onclick = async () => {
+      if (rec) { rec.stop(); return }
+      let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return micHelp($('#fmA')) }
+      const ch = [], t0 = Date.now(); rec = new MediaRecorder(st); const b = $('#fmRec'); b.textContent = '⏹ ' + T('Stop', 'Toʻxtatish');
+      const iv = setInterval(() => { const l = 60 - (Date.now() - t0) / 1000; $('#fmT').textContent = '🔴 0:' + String(Math.max(0, Math.ceil(l))).padStart(2, '0'); if (l <= 0 && rec) rec.stop() }, 250);
+      window.__hwLeave = () => { if (rec && rec.state !== 'inactive') rec.stop(); return Promise.resolve() };
+      rec.ondataavailable = e => e.data.size && ch.push(e.data);
+      rec.onstop = () => { clearInterval(iv); st.getTracks().forEach(t => t.stop()); rec = null; b.textContent = '⏺ ' + T('Record again', 'Qayta yozish'); $('#fmT').textContent = '1:00'; if (app.contains(b)) $('#fmA').innerHTML = `<audio controls src="${URL.createObjectURL(new Blob(ch, { type: ch[0]?.type || 'audio/webm' }))}" style="width:100%"></audio>` };
+      rec.start(1000);
     };
   };
   /* called by articles.js after "Check" */
