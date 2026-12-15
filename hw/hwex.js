@@ -43,11 +43,12 @@
 .hx.step .hxi.cur .hxp{display:flex;width:100%;gap:8px;margin:8px 0}.hx.step .hxi.cur .hxp button{flex:1 1 40%;min-height:48px;font-size:17px;border-radius:12px}
 .hx.step .hxi.cur select.hxs{display:block;width:100%;min-height:48px;font-size:16px;margin:8px 0}
 .hx.step .hxi.cur input.hxg{min-height:40px;font-size:18px}.hx.step .hxi.cur input.hxt{min-height:48px;font-size:18px}
-body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}body.hxstep #hwCk,body.hxstep #hwCk2{display:none}body.hxstep>.card[style*="fixed"]{bottom:150px!important;z-index:70!important}.hxbar .bt [data-n]{font-size:16px;padding:0 4px;white-space:nowrap}body.hxstep{padding-bottom:130px}
-.hxbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}body.hxstep #hwCk,body.hxstep #hwCk2{display:none}body.hxstep{--albot:122px;padding-bottom:150px}.hxbar .bt [data-n]{font-size:16px;padding:0 4px;white-space:nowrap;min-width:0}
+body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb{--albot:70px}body.hxkb>.albox{display:none}.hxbar .ln{align-items:center}.hxbar .hxx{min-height:34px;padding:4px 10px;font-size:14px;flex:none}
+.hxbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
 .hxbar .pg{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.hxbar .pg i{display:block;height:100%;background:var(--acc,var(--plum))}
 .hxbar .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0;flex-wrap:wrap}.hxbar .ln [data-m]{font-weight:800}
-.hxbar .bt{display:flex;gap:8px}.hxbar .bt button{min-height:50px;font-size:18px;flex:1}.hxbar .bt .pri{flex:2}`;
+.hxbar .bt{display:flex;gap:8px}.hxbar .bt button{min-height:52px;font-size:18px;flex:1;touch-action:manipulation}.hxbar .bt .pri{flex:2}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* answer comparison: case, punctuation, curly quotes and contractions don't matter */
@@ -179,7 +180,7 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
         hx.querySelectorAll('.hxi').forEach(x => x.classList.toggle('cur', x.closest('.hxe').dataset.e === e.id && +x.dataset.i === i));
         const last = cur === steps.length - 1;
         bar.innerHTML = `<div class="pg"><i style="width:${Math.round((cur + 1) / steps.length * 100)}%"></i></div>
-          <div class="ln"><span>${T('Exercise', 'Mashq')} <b>${esc2(e.id)}</b> (${ei + 1}/${exN.length}) · ${T('question', 'savol')} <b>${qi}/${its.length}</b></span><span class="note" data-m></span></div>
+          <div class="ln">${o.back ? `<button type="button" class="sm hxx" data-go="${esc2(o.back[0])}" data-id="${esc2(o.back[1])}">← ${T('Tasks', 'Vazifalar')}</button>` : ''}<span style="flex:1">${T('Exercise', 'Mashq')} <b>${esc2(e.id)}</b> (${ei + 1}/${exN.length}) · ${T('question', 'savol')} <b>${qi}/${its.length}</b></span><span class="note" data-m></span></div>
           <div class="bt"><button type="button" data-b ${cur ? '' : 'disabled'}>◀</button><button type="button" class="pri" data-c>${T('Check', 'Tekshirish')}</button><button type="button" data-n>${last ? T('Finish', 'Yakunlash') : '▶'}</button></div>`;
         bar.querySelector('[data-b]').onclick = () => goStep(cur - 1);
         bar.querySelector('[data-n]').onclick = () => last ? (o.onEnd && o.onEnd()) : goStep(cur + 1);
@@ -191,9 +192,19 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
           setTimeout(() => { if (steps[cur] && steps[cur].e === e && steps[cur].i === i) last ? (o.onEnd && o.onEnd()) : goStep(cur + 1) }, 650);
         };
         hx.querySelector('.hxi.cur')?._usedM?.();
-        const f = !e.bank && hx.querySelector('.hxi.cur input,.hxi.cur textarea'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 50);
-        hx.querySelector('.hxe.cur').scrollIntoView({ block: 'start' }); window.scrollBy(0, -84);
+        show();
       };
+      /* top of the page (back button + title) when the question fits, else scroll the question just under the header */
+      const show = () => {
+        const hd = document.querySelector('header'), top = hd && getComputedStyle(hd).position !== 'static' ? hd.getBoundingClientRect().bottom : 0;
+        const q = hx.querySelector('.hxi.cur') || hx.querySelector('.hxe.cur'); if (!q) return;
+        scrollTo(0, 0); const r = q.getBoundingClientRect(), room = innerHeight - bar.offsetHeight - 12;
+        if (r.bottom > room) scrollTo(0, Math.max(0, scrollY + Math.min(r.top - top - 10, r.bottom - room)));
+      };
+      /* phone keyboard open: make the bar small and keep the focused box above it */
+      let H0 = innerHeight; const kb = () => { H0 = Math.max(H0, innerHeight); const vh = window.visualViewport ? visualViewport.height : innerHeight; document.body.classList.toggle('hxkb', vh < H0 * .75) };
+      window.visualViewport ? visualViewport.addEventListener('resize', kb) : addEventListener('resize', kb);
+      hx.addEventListener('focusin', ev => { if (ev.target.matches('input,textarea')) setTimeout(() => { kb(); const r = ev.target.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight, lim = vh - bar.offsetHeight - 10; if (r.bottom > lim) scrollBy(0, r.bottom - lim); }, 350) });
       goStep = k => { if (k < 0 || k >= steps.length) return; cur = k; draw() };
       // swipe left / right
       let x0 = null; hx.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX }, { passive: true });
@@ -201,7 +212,7 @@ body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}bo
       // start at the first unanswered question
       const first = steps.findIndex(({ e, i }) => { if (i < 0) return e.items.some((it, k) => !it.ex && !val(e, k)); const v = val(e, i); return v == null || v === '' || (Array.isArray(v) && v.some(x => x == null || x === '')) || (Array.isArray(v) && !v.length) });
       goStep(first < 0 ? 0 : first);
-      window.__hxCleanup = () => { bar.remove(); document.body.classList.remove('hxstep'); window.__hxCleanup = null };
+      window.__hxCleanup = () => { bar.remove(); document.body.classList.remove('hxstep', 'hxkb'); window.visualViewport ? visualViewport.removeEventListener('resize', kb) : removeEventListener('resize', kb); window.__hxCleanup = null };
     }
     /* after a failed page check: jump to the first empty or wrong question */
     const focusProblem = () => {

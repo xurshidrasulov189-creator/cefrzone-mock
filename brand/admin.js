@@ -54,7 +54,9 @@
   function report(msg, src) {
     msg = String(msg || '').slice(0, 300);
     if (!ok() || errN >= 5 || !msg || errSeen.has(msg)) return;
-    if (/^Script error\.?$|ResizeObserver|extension:\/\/|AbortError|play\(\) (request|failed)|NotAllowedError|Load failed|Failed to fetch|NetworkError|The user aborted/i.test(msg + ' ' + (src || ''))) return;
+    /* "Script error." = an error inside a script from another site (Telegram, CDN): the browser hides the details, nothing to fix here */
+    if (/^Script error\.?$/i.test(msg.trim())) return;
+    if (/ResizeObserver|extension:\/\/|AbortError|play\(\) (request|failed)|NotAllowedError|Load failed|Failed to fetch|NetworkError|The user aborted/i.test(msg + ' ' + (src || ''))) return;
     errSeen.add(msg); errN++;
     rpc('err_report', { p_dev: dev(), p_view: curV(), p_msg: msg, p_src: String(src || '').slice(0, 200), p_ua: navigator.userAgent.slice(0, 200) }).catch(() => { });
   }

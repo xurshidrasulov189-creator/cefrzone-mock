@@ -55,6 +55,15 @@
   const prevOf = (L, k) => { const t = tasksOf(L); return t.slice(0, Math.max(0, t.indexOf(k))).find(x => L.st[x] !== true) || null };
   const okUpTo = (L, k) => !prevOf(L, k);
   const SC_MIN = 220, SC_AIM = 250;
+  /* the one task to do now: first unfinished workbook page, then the next task in the chain */
+  const VIEW = { vt: 'hwv', vocab: 'hwv', sp: 'hws', art: 'hwart', sc: 'hwsc', sh: 'hwsh', dc: 'hwsh' };
+  function nextTask(L) {
+    const k = tasksOf(L).find(x => L.st[x] !== true); if (!k) return null;
+    if (k === 'wb') { const p = (L.d?.wb || []).find(q => !HW.me.wb?.[q]?.done) ?? (L.d?.wb || [])[0]; return { k, view: 'hwp', id: p + '_' + L.id, name: 'Workbook ' + wbLabel(+p) } }
+    return { k, view: VIEW[k], id: ['vt', 'vocab', 'sh', 'dc'].includes(k) ? L.id + '_' + k : L.id, name: TN()[k] };
+  }
+  const goBtn = L => { const n = nextTask(L); return n ? `<button class="pri big hwgo" data-go="${n.view}" data-id="${n.id}">▶ ${T('Continue', 'Davom etish')}: ${TI[n.k]} ${esc(n.name)}</button>` : '' };
+  window.hwNextBtn = lid => { const L = lesson(lid); return L ? goBtn(L) : '' };
 
   /* ---------- styles ---------- */
   const css = `
@@ -89,7 +98,10 @@
 .pdh+.hwban{position:relative;z-index:2;margin-top:calc(-1*clamp(44px,5vw,70px))}.pdh+.hwban+.pdg{margin-top:14px}
 .hwmx{overflow:auto}.hwmx td,.hwmx th{text-align:center!important;white-space:nowrap}.hwmx td:first-child,.hwmx th:first-child{text-align:left!important}
 .hwrec{font-size:22px;font-weight:900;margin:10px 0}
-@media(max-width:700px){.hwbar{top:56px}}`;
+.hwgo{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;margin:12px 0 4px;min-height:56px;font-size:18px;white-space:normal;text-align:center;line-height:1.3}
+.hwt .hst{font-size:20px}.hwt{min-height:64px}
+@media(max-width:700px){.hwbar{top:56px}}
+body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.tgfs .hwbar{top:calc(56px + var(--tgtop,0px))}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- student: main page ---------- */
@@ -135,7 +147,7 @@
     if ('sh' in L.st) h += row('sh', T('Listen and repeat a model answer sentence by sentence (80%+)', 'Namuna javobni gapma-gap tinglab, takrorlang (80%+)') + (L.done?.sh?.s ? ` · ${L.done.sh.s}%` : ''), 'hwsh', L.id + '_sh');
     if ('dc' in L.st) h += row('dc', T('Listen and write every sentence (80%+)', 'Har bir gapni tinglab, yozing (80%+)') + (L.done?.dc?.s ? ` · ${L.done.dc.s}%` : ''), 'hwsh', L.id + '_dc');
     const nx = tasksOf(L).find(k => L.st[k] !== true);
-    return `${nx && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
+    return `${goBtn(L)}${nx && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
   }
   const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => alertBox('🔒 ' + T(`First finish “${TN()[b.dataset.lock]}” 100%. Then this task opens.`, `Avval «${TN()[b.dataset.lock]}» ni 100% bajaring. Shundan keyin bu vazifa ochiladi.`)));
 
@@ -161,7 +173,7 @@
   window.hwArtDone = async function (artId, s, n) {
     const H = window.__hwArt, me = ME(); if (!H || H.id !== artId || !me) return;
     if (s < 0.6 * n) { alertBox(T(`${s}/${n}. You need 60% for the homework. Read again and try once more.`, `${s}/${n}. Uyga vazifa uchun 60% kerak. Qayta oʻqib, yana urinib koʻring.`)); return }
-    try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done!', 'Maqola vazifasi bajarildi!')) }
+    try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done! The next task is open.', 'Maqola vazifasi bajarildi! Keyingi vazifa ochildi.')); setTimeout(() => go('hw'), 1200) }
     catch (e) { alertBox(e.message) }
   };
   window.hwArtOpen = id => window.__hwArt && window.__hwArt.id === id;
@@ -259,15 +271,18 @@
       try { await rpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi') }
       catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + e.message; dirty = true }
     };
-    const R = HWX.render($('#hwX'), X, saved, { img, step: matchMedia('(max-width: 700px)').matches, onEnd: () => check(), onChange: () => { dirty = true; if (done) { done = false; $('#hwCk').textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
+    const R = HWX.render($('#hwX'), X, saved, { img, step: matchMedia('(max-width: 700px)').matches, back: lid ? ['hwl', lid] : ['hw', ''], onEnd: () => check(), onChange: () => { dirty = true; if (done) { done = false; ($('#hwCk') || {}).textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
     const check = async () => {
       const r = R.check(true);
       if (r.empty) { alertBox(T(`${r.empty} answer(s) are missing. Do every exercise completely: until the workbook is complete, the next homework stays locked.`, `${r.empty} ta javob yozilmagan. Hamma mashqlarni toʻliq bajaring: workbook toʻliq bajarilmaguncha keyingi vazifalar ochilmaydi.`)); R.focusProblem(); await save(r.s, r.n, false); return }
       if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. Every answer must be right (100%). Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Hamma javob toʻgʻri boʻlishi kerak (100%). Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); R.focusProblem(); await save(r.s, r.n, false); return }
-      done = true; await save(r.s, r.n, true); $('#hwCk').textContent = '✅ ' + T('Done', 'Bajarildi');
+      done = true; await save(r.s, r.n, true); ($('#hwCk') || {}).textContent = '✅ ' + T('Done', 'Bajarildi');
       let msg = `✅ ${r.s}/${r.n} — ${T('page done!', 'bet bajarildi!')}`;
-      if (lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.') }
+      await load(true).catch(() => { }); const L = lid ? lesson(lid) : null; if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.');
       alertBox(msg);
+      const nb = (L && goBtn(L)) || `<button class="pri big hwgo" data-go="hw">✅ ${T('Back to homework', 'Uyga vazifaga qaytish')}</button>`;
+      const bt = document.querySelector('.hxbar .bt'); if (bt) bt.innerHTML = nb.replace('hwgo', 'hwgo" style="margin:0;flex:1');
+      const r2 = $('#hwCk2'); if (r2) r2.parentElement.innerHTML = nb;
     };
     $('#hwCk').onclick = check; $('#hwCk2').onclick = check;
     $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(e.message) } };
@@ -294,7 +309,7 @@
     const go2 = q => go('hwp', q + (lid ? '_' + lid : ''));
     const MP = [...myPages()].sort((a, b) => a - b), pv = MP.filter(x => x < p).pop(), nx = MP.find(x => x > p);
     $('#hwPv').disabled = !pv; $('#hwNx').disabled = !nx; $('#hwPv').onclick = () => pv && go2(pv); $('#hwNx').onclick = () => nx && go2(nx);
-    const btn = () => { $('#hwDn').textContent = done ? '✅ ' + T('Finished', 'Tugatildi') : T('Finished ✓', 'Tugatdim ✓'); $('#hwDn').classList.toggle('pri', !done) }; btn();
+    const btn = () => { if (!$('#hwDn')) return; $('#hwDn').textContent = done ? '✅ ' + T('Finished', 'Tugatildi') : T('Finished ✓', 'Tugatdim ✓'); $('#hwDn').classList.toggle('pri', !done) }; btn();
     const save = async () => {
       clearTimeout(tm); if (!dirty) return; dirty = false; ($('#hwSv') || {}).textContent = T('Saving…', 'Saqlanmoqda…');
       const clean = items.filter(i => (i.t || '').trim()).map(i => ({ x: i.x, y: i.y, t: i.t.trim().slice(0, 200) }));
@@ -356,14 +371,25 @@
     };
     const pass = async () => {
       app.innerHTML = `<div class="hwq card"><div style="font-size:64px">🎉</div><h1>${T('All words right!', 'Hamma soʻz toʻgʻri!')}</h1><p class="note" id="hwPs">${T('Saving…', 'Saqlanmoqda…')}</p><button class="pri big" data-go="hwl" data-id="${id}">← ${T('Back to the lesson', 'Darsga qaytish')}</button></div>`;
-      try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: { ok: true, n: words.length } }); HW.at = 0; $('#hwPs').textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
-      catch (e) { $('#hwPs').textContent = '⚠️ ' + e.message }
+      try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: { ok: true, n: words.length } }); HW.at = 0; ($('#hwPs') || {}).textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
+      catch (e) { ($('#hwPs') || {}).textContent = '⚠️ ' + e.message }
     };
     intro();
   };
 
   /* ---------- speaking: record an answer ---------- */
   /* Speaking: one recording per question (Part 1) + one for the cue card (Part 2); a "Sample" button under each */
+  /* Telegram on some phones gives no microphone to mini apps: offer the same page in the phone's browser */
+  const aEl0 = i => app.querySelector(`[data-a="${i}"]`);
+  function micHelp(box) {
+    const tg = document.body.classList.contains('tg');
+    const msg = tg ? T('Telegram did not give the microphone. Allow it in the phone settings (Telegram → Microphone), or open this page in the browser, log in with the same phone number and record there.', 'Telegram mikrofonga ruxsat bermadi. Telefon sozlamalarida Telegram → Mikrofon ruxsatini yoqing yoki shu sahifani brauzerda oching, oʻsha telefon raqam bilan kiring va oʻsha yerda yozing.')
+      : T('Allow the microphone (the 🔒 or ⓘ sign next to the address) and try again.', 'Mikrofonga ruxsat bering (manzil yonidagi 🔒 yoki ⓘ belgisi) va qayta urinib koʻring.');
+    if (!box) return alertBox(msg);
+    box.innerHTML = `<p class="note" style="color:var(--red);margin:0 0 8px">${msg}</p>${tg ? `<button class="pri" data-hwob>🌐 ${T('Open in the browser', 'Brauzerda ochish')}</button>` : ''}`;
+    const b = box.querySelector('[data-hwob]'); if (b) b.onclick = () => { const u = location.href.split('#')[0] + '#hw'; try { window.Telegram?.WebApp?.openLink ? Telegram.WebApp.openLink(u) : window.open(u, '_blank') } catch (e) { window.open(u, '_blank') } };
+  }
+  window.hwMicHelp = micHelp;
   RV.hws = async function (id) {
     const me = ME(); if (!me) return go('hw');
     app.innerHTML = skel(3);
@@ -390,9 +416,12 @@
     app.querySelectorAll('[data-r]').forEach(btn => btn.onclick = async () => {
       const i = +btn.dataset.r, x = Q[i];
       if (cur) { const was = cur.i; stop(); if (was === i) return }
-      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return alertBox(T('Allow the microphone and try again.', 'Mikrofonga ruxsat bering va qayta urinib koʻring.')) }
+      if (!window.MediaRecorder || !navigator.mediaDevices) return micHelp(aEl0(i));
+      let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return micHelp(aEl0(i)) }
       const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-      const rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})), chunks = [], t0 = Date.now();
+      /* Safari: "Failed to start the audio device" (another app holds the mic) comes from here or from start() */
+      let rec; try { rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})) } catch (e) { stream.getTracks().forEach(t => t.stop()); return micHelp(aEl0(i)) }
+      const chunks = [], t0 = Date.now();
       const tEl = app.querySelector(`[data-t="${i}"]`), aEl = app.querySelector(`[data-a="${i}"]`), okEl = app.querySelector(`[data-ok="${i}"]`);
       cur = { i, rec }; btn.textContent = '⏹ ' + T('Stop', 'Toʻxtatish'); btn.classList.add('rec'); aEl.innerHTML = ''; B[i] = null; okEl.textContent = ''; cnt();
       const iv = setInterval(() => { const s = (Date.now() - t0) / 1000; tEl.textContent = fmt(s); if (s >= x.max) stop() }, 250);
@@ -405,7 +434,8 @@
         B[i] = { blob, sec }; okEl.textContent = '✅'; aEl.innerHTML = `<audio controls src="${URL.createObjectURL(blob)}" style="width:100%"></audio>`; cnt();
         const nx = Q.findIndex((_, k) => !B[k]); if (nx >= 0) app.querySelector(`[data-q="${nx}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
       };
-      rec.start(1000);
+      rec.onerror = () => { try { if (rec.state !== 'inactive') rec.stop() } catch (e) { } };
+      try { rec.start(1000) } catch (e) { clearInterval(iv); stream.getTracks().forEach(t => t.stop()); cur = null; btn.classList.remove('rec'); btn.textContent = '⏺ ' + T('Record', 'Yozish'); return micHelp(aEl) }
     });
     $('#hwU').onclick = async () => {
       const u = $('#hwU'); if (B.some(x => !x)) return; u.disabled = true;
@@ -440,7 +470,7 @@
     $('#hwSS').onclick = async () => {
       const t = $('#hwS').value.trim(); if (wc(t) < SC_MIN) return alertBox(T(`Write about ${SC_AIM} words (at least ${SC_MIN}). Now: ${wc(t)}.`, `Taxminan ${SC_AIM} soʻz yozing (kamida ${SC_MIN}). Hozir: ${wc(t)}.`));
       $('#hwSS').disabled = true;
-      try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Script handed in!', 'Script topshirildi!')); await load(true); RV.hwsc(id) }
+      try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Script handed in! The next task is open.', 'Script topshirildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); go('hw') }
       catch (e) { $('#hwSS').disabled = false; alertBox(e.message) }
     };
   };

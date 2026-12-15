@@ -232,7 +232,7 @@
     if (!S || !S.recOn) return; S.recOn = false; clearTimeout(S.tm);
     const mic = q$('#cchMic'), st = q$('#cchSt'); if (mic) { mic.classList.remove('on'); mic.innerHTML = I('mic') }
     if (S.sr) { try { S.sr.stop() } catch (e) { } await new Promise(r => setTimeout(r, 600)) }
-    const blob = await S.rec.stop(); S.rec = null; S.my = blob; if (!q$('#cchS')) return;
+    if (!S || !S.rec) return; const blob = await S.rec.stop(); if (!S) return; S.rec = null; S.my = blob; if (!q$('#cchS')) return;
     q$('#cchMy').hidden = false;
     const live = SRc && !S.srFail && S.heard;
     if (live) {
@@ -327,7 +327,7 @@
   async function ansStop() {
     if (!S || !S.recOn) return; S.recOn = false; clearInterval(S.tm);
     if (S.sr) { try { S.sr.stop() } catch (e) { } }
-    const blob = await S.rec.stop(); S.rec = null; S.my = blob; if (!q$('#cchMic')) return;
+    if (!S || !S.rec) return; const blob = await S.rec.stop(); if (!S) return; S.rec = null; S.my = blob; if (!q$('#cchMic')) return;
     const mic = q$('#cchMic'); mic.classList.remove('on'); mic.firstElementChild.outerHTML = I('mic');
     const st = q$('#cchSt'), R = q$('#cchR');
     if (Date.now() - S.t0 < 3000 || blob.size < 2500) { st.textContent = T('Too short. Speak for at least 5 seconds.', 'Juda qisqa. Kamida 5 soniya gapiring.'); return }
