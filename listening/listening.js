@@ -588,7 +588,7 @@ function lsClose() { lsStop(); document.querySelector('.rx')?.remove(); document
 
 RV.ltest = async function (id) {
   lsStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
-  if (!n || n > LS.n || !['mock', 'part'].includes(mode)) return go('listening');
+  if (!n || (n > LS.n && !(window.hwRlOpen && hwRlOpen('l', n))) || !['mock', 'part'].includes(mode)) return go('listening');
   app.innerHTML = skel(3); await lsState();
   if (lsLocked(n)) return go('premium');
   let t; try { t = await lsLoad(n) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(e.message)}</p><button data-go="listening">← Listening</button></div>`; return }

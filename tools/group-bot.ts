@@ -80,10 +80,21 @@ async function siteData(site) {
   if (!ART) ART = Object.assign({}, ...(await Promise.all(["b1", "b2"].map((lv) => fetch(site + `articles/${lv}.json`).then((r) => r.json()).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}))))));
   if (!VOC) VOC = await fetch(site + "hw/vocab.json").then((r) => r.json()).catch(() => ({}));
 }
-const TASK = { wb: "Workbook", rd: "Reading", ls: "Listening", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
+const TASK = { wb: "Workbook", ls: "Listening", rd: "Reading", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
 function taskList(d) {
   const L = [];
   if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b> — platformada toʻliq bajariladi`);
+  if (d?.px) {
+    if (d.lp?.length) L.push(`🎧 <b>Listening</b> — Part ${esc(d.lp.join(" / "))}: yeching, explanationni koʻchiring, rasmini yuklang`);
+    if (d.rp?.length) L.push(`📖 <b>Reading</b> — Part ${esc(d.rp.join(" / "))}: yeching, explanationni koʻchiring, rasmini yuklang`);
+    if (d.wt) L.push(`✍️ <b>Writing</b> — Task ${esc(d.wt)}: yozib, rasmini yuklang`);
+    if (d.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
+    if (d.art) L.push(`📰 <b>Article</b> — «${esc(d.artt || "")}» + mashqlar`);
+    if (d.vocab?.length) L.push(`🔤 <b>Vocabulary</b> — Readingdagi ${d.vocab.length} ta soʻz (5 soniya)`);
+    if (d.gr) L.push(`🧩 <b>Grammar</b> — ${esc(d.grt || "")}`);
+    L.push(`⬇️ Materiallarni PDF qilib platformadan yuklab olish mumkin`);
+    return L;
+  }
   if (d?.rd?.t) L.push(`📖 <b>Reading</b> — Test ${esc(d.rd.t)}, ${esc(d.rd.p)}-qism (60%+)`);
   if (d?.ls?.t) L.push(`🎧 <b>Listening</b> — Test ${esc(d.ls.t)}, ${esc(d.ls.p)}-qism (60%+)`);
   if (d?.vt) L.push(`🔤 <b>Vocabulary test</b> — Unit ${esc(d.vt)} (${VOC?.[d.vt]?.length || 50} ta soʻz, har biriga 5 soniya)`);
@@ -192,6 +203,22 @@ async function onUp(b) {
   await upload("hw-audio", path, bytes, mime);
   return json({ path });
 }
+async function onUpFile(b) { // Practice homework: photo / pdf of the student's work (private bucket hw-files)
+  const who = await rpc("hw_auth", { p_sid: b.sid, p_pin: b.pin, p_pw: null });
+  const bytes = b64bytes(b.b64 || "");
+  if (bytes.length < 500 || bytes.length > 8000000) return json({ error: "size" }, 400);
+  const mime = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/.exec(String(b.mime || ""))?.[0];
+  if (!mime) return json({ error: "Faqat rasm yoki PDF" }, 400);
+  const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" }[mime];
+  const path = `${who.sid}/${+b.lesson || 0}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
+  await upload("hw-files", path, bytes, mime);
+  return json({ path });
+}
+async function onFile(b) { // admin opens an uploaded file
+  await rpc("hw_auth", { p_sid: null, p_pin: null, p_pw: b.pw || "" });
+  const s = await sign("hw-files", [String(b.path)], 900);
+  return json({ url: s[String(b.path)] || null });
+}
 async function onAudio(b) { // admin listens to a recording
   await rpc("hw_auth", { p_sid: null, p_pin: null, p_pw: b.pw || "" });
   const s = await sign("hw-audio", [String(b.path)], 900);
@@ -240,6 +267,8 @@ export async function handler(req) {
     if (body.wb) return await onWb(body.wb);
     if (body.up) return await onUp(body.up);
     if (body.au) return await onAudio(body.au);
+    if (body.upf) return await onUpFile(body.upf);
+    if (body.fl) return await onFile(body.fl);
     if (body.wbup) return await onWbUp(body.wbup);
   } catch (e) {
     const m = String(e?.message || e), known = /wrong pin|wrong password|not in a group/.exec(m);
