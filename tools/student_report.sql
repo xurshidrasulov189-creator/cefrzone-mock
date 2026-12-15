@@ -122,4 +122,20 @@ revoke all on function public.rep_act(uuid, timestamptz, timestamptz), public.re
 revoke all on function public.a_rep_student(text, uuid, date, date), public.a_rep_group(text, uuid, date, date), public.a_rep_find(text, text) from public;
 grant execute on function public.a_rep_student(text, uuid, date, date), public.a_rep_group(text, uuid, date, date), public.a_rep_find(text, text) to anon, authenticated;
 
+-- ---------- student side: course road on the Uyga vazifa page (2026-12-15) ----------
+-- Only the syllabus outline of the student's own group level (lesson number, unit, title): no tasks, no answers.
+create or replace function public.hw_course(p_sid uuid, p_pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students; g hw_groups;
+begin
+  s := st_check(p_sid, p_pin);
+  select hg.* into g from hw_members m join hw_groups hg on hg.id = m.group_id where m.student_id = s.id;
+  if g.id is null then return null; end if;
+  return jsonb_build_object('level', g.level, 'next_n', g.next_n,
+    'items', coalesce((select jsonb_agg(jsonb_build_object('n', n, 'u', left(d->>'u', 20), 't', left(d->>'t', 80)) order by n)
+                         from hw_syllabus where level = g.level), '[]'::jsonb));
+end $$;
+revoke all on function public.hw_course(uuid, text) from public;
+grant execute on function public.hw_course(uuid, text) to anon, authenticated;
+
 select 'ok: student_report' as result;

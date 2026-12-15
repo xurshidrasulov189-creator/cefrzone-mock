@@ -43,8 +43,8 @@
       'Grammar: every lesson is a short rule and an exercise. Read the rule first, then do the exercise.', '#app .pri'],
     shadow: ['audio-lines', '#12a3a3', 'Shadowing: gapni tinglang va darhol ovoz chiqarib takrorlang. Talaffuz va tezlikni oshiradi.',
       'Shadowing: listen to a sentence and repeat it out loud right away. It improves pronunciation and speed.', '#app .pri'],
-    hw: ['notebook-pen', '#2f6fd6', 'Uyga vazifa: «Davom etish» tugmasini bosing, u keyingi vazifani ochadi. Birinchi marta ustozingiz bergan guruh kodini kiritasiz.',
-      'Homework: tap “Continue”, it opens the next task. The first time, type the group code from your teacher.', '#app .hwgo, #app input, #app .pri']
+    hw: ['notebook-pen', '#2f6fd6', 'Uyga vazifa: kurs yoʻlida qayerda turganingizni koʻrasiz. «Bugungi uyga vazifani bajarish» tugmasi keyingi vazifani ochadi. Birinchi marta ustozingiz bergan guruh kodini kiritasiz.',
+      'Homework: the course road shows where you are. “Do today’s homework” opens the next task. The first time, type the group code from your teacher.', '#app .krgo, #app .hwgo, #app input, #app .pri']
   };
   const ALIAS = { lpart: null, rpart: null, vocab: 'learn', topic: null };
 
