@@ -1,7 +1,9 @@
 /* CEFRprep admin: student history + monthly PDF reports (2026-12-15, Islamov).
    ADMIN ONLY (app.js sends non-admins to 'teacher'; every RPC checks the admin password).
-   RV.hwrep('<group id>|<period>')   one centre group: who comes, how often, how long, on what
-   RV.hwrs('<student id>|<period>')  one student's history: sittings, days, hours, sections, time of day, results, homework
+   Islamov 2026-12-15 (2nd ask): HOMEWORK ONLY - no general R/L/W/S platform usage. Shows: % of homework tasks done,
+   visits, total time, most / least done task types, lesson-by-lesson table.
+   RV.hwrep('<group id>|<period>')   one centre group table + group PDF
+   RV.hwrs('<student id>|<period>')  one student + PDF
    Period keys: m30 (last 30 days), d7, tm (this month), pm (last month), d90.
    Data: tools/student_report.sql (a_rep_group, a_rep_student, a_rep_find). Time on the platform is estimated from the
    visits pings (page change + every ~5 min while the tab is open). Loaded on first open by the stub in index.html. */
@@ -27,29 +29,6 @@
   const ago = s => { if (!s) return '—'; const d = (Date.now() - new Date(s)) / 864e5; return d < 1 / 24 ? T('just now', 'hozirgina') : d < 1 ? Math.round(d * 24) + ' ' + T('h ago', 'soat oldin') : Math.floor(d) + ' ' + T('days ago', 'kun oldin') };
   const when = s => s ? new Date(s).toLocaleString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
 
-  /* page name → section */
-  const SECS = [
-    ['r', 'Reading', /^(rtest|rpart|reading|rres|rprem)$/],
-    ['l', 'Listening', /^(ltest|lpart|listening|lres|lstrat)$/],
-    ['w', 'Writing', /^(writing|wtask|wtest|wres|whist|wtpl|wdrill|wbuild|wpath)$/],
-    ['s', 'Speaking', /^(learn|topic|pmock|speaking|shadow|vocab|bank|coach|mock)$/],
-    ['hw', 'Uyga vazifa', /^hw/],
-    ['ar', 'Maqolalar', /^articles?$/],
-    ['g', 'Grammatika', /^gram(mar)?$/],
-    ['wd', 'Lugʻat', /^(words|cards|srs)$/],
-    ['m', 'Mock va duel', /^(weekly|duel|level|tests|demo)$/],
-    ['mb', 'Xato daftari', /^mistakes$/],
-    ['h', 'Bosh sahifa / reja', /^(home|today|plan|goal|month|score|yutuqlar|news|welcome|help|account|leaders|certs?)$/],
-    ['p', 'Premium', /^(premium|rpay)$/]
-  ];
-  const COL = { r: '#4f8cff', l: '#22c3a6', w: '#8b6cf6', s: '#f2668b', hw: '#2fbf71', ar: '#3aa0c9', g: '#c77dff', wd: '#5cc8ff', m: '#6c7bff', mb: '#ff8a65', h: '#8a99b3', p: '#ffb547', o: '#9aa5b5' };
-  function bySec(view) {
-    const out = {};
-    Object.entries(view || {}).forEach(([v, m]) => { const s = SECS.find(x => x[2].test(v)); const k = s ? s[0] : 'o'; out[k] = (out[k] || 0) + (+m || 0) });
-    return Object.entries(out).map(([k, m]) => [k, (SECS.find(x => x[0] === k) || [0, T('Other', 'Boshqa')])[1], m]).sort((a, b) => b[2] - a[2]);
-  }
-  /* "what they practise most": skip the home page/plan and Premium page when there is real study time */
-  const topStudy = view => { const s = bySec(view).filter(x => !['h', 'p', 'o'].includes(x[0])); return s.length && s[0][2] >= 1 ? s : [] };
   const delta = (a, b) => { a = +a || 0; b = +b || 0; if (!b) return a ? '<span class="rpup">▲ ' + T('new', 'yangi') + '</span>' : ''; const p = Math.round((a - b) / b * 100); return p === 0 ? '' : `<span class="${p > 0 ? 'rpup' : 'rpdn'}">${p > 0 ? '▲' : '▼'} ${Math.abs(p)}%</span>` };
 
   const css = `<style id="rpCss">.rpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
@@ -69,32 +48,37 @@
   const chips = (cur, view, id) => `<div class="rpch">${Object.entries(PER()).map(([k, l]) => `<button class="sm${k === cur ? ' pri' : ''}" data-go="${view}" data-id="${esc(id + '|' + k)}">${l}</button>`).join('')}</div>`;
   const fail = (e, back) => `<div class="card"><h1>📈 ${T('Reports', 'Hisobotlar')}</h1><p>${sqlMissing(e) ? T('Run tools/student_report.sql in Supabase first (one time).', 'Avval Supabase SQL editorida tools/student_report.sql ni bir marta ishga tushiring.') : esc(e.message)}</p>${back || ''}</div>`;
 
-  function hbars(rows, total) {
-    const max = Math.max(1, ...rows.map(r => r[2]));
-    return `<div class="rphb">${rows.map(([k, l, m]) => `<span><span class="rpdot" style="background:${COL[k] || COL.o}"></span>${esc(l)}</span><div class="tr"><div class="b" style="width:${Math.max(2, m / max * 100)}%;background:${COL[k] || COL.o}"></div></div><span class="nw"><b>${hm(m)}</b> <small class="note">${total ? Math.round(m / total * 100) + '%' : ''}</small></span>`).join('')}</div>`;
-  }
   function dayBars(day, p) {
     const out = [], d = new Date(p.from); let max = 1;
     for (let i = 0; i < p.days; i++) { const k = iso(d); const v = day && day[k] ? +day[k][0] : 0; out.push([k, v, day && day[k] ? +day[k][1] : 0]); max = Math.max(max, v); d.setDate(d.getDate() + 1) }
     return `<div class="rpday">${out.map(([k, v, n]) => `<i class="${v ? '' : 'z'}" style="height:${v ? Math.max(4, v / max * 100) : 0}%" title="${dLabel(k)}: ${hm(v)}${n ? ' · ' + n + ' ' + T('visits', 'kirish') : ''}"></i>`).join('')}</div><div class="rpdx"><span>${dLabel(out[0][0])}</span><span>${T('max', 'eng koʻp')}: ${hm(max)}</span><span>${dLabel(out[out.length - 1][0])}</span></div>`;
   }
-  const PARTS = [['Ertalab', '06–12', h => h >= 6 && h < 12], ['Kunduzi', '12–17', h => h >= 12 && h < 17], ['Kechqurun', '17–22', h => h >= 17 && h < 22], ['Tunda', '22–06', h => h >= 22 || h < 6]];
-  const dayParts = hour => PARTS.map(([l, r, f], i) => [['r', 'l', 'w', 'g'][i], l + ' ' + r, Object.entries(hour || {}).filter(([h]) => f(+h)).reduce((a, [, n]) => a + (+n || 0), 0)]);
+  /* homework task types (same keys as hw.js TK) */
+  const TKN = { wb: 'Workbook', rd: 'Reading', ls: 'Listening', vt: 'Vocab test', vocab: 'Lugʻat', gr: 'Grammatika', sp: 'Speaking', art: 'Maqola', sc: 'Script / Writing', sh: 'Shadowing', dc: 'Diktant' };
+  const TKC = { wb: '#2fbf71', rd: '#4f8cff', ls: '#22c3a6', vt: '#5cc8ff', vocab: '#3aa0c9', gr: '#c77dff', sp: '#f2668b', art: '#6c7bff', sc: '#8b6cf6', sh: '#ff8a65', dc: '#ffb547' };
+  const pct = (a, b) => b ? Math.round(a / b * 100) : null;
+  const hwP = W => W && W.hw && +W.hw.tt ? pct(+W.hw.td, +W.hw.tt) : null;
+  /* task types sorted from most done to least done (share of given tasks handed in) */
+  const tkRows = hw => Object.entries((hw && hw.tk) || {}).map(([k, v]) => [k, TKN[k] || k, +v[0], +v[1], pct(+v[1], +v[0])]).sort((a, b) => b[4] - a[4] || b[3] - a[3]);
+  const mostLeast = hw => { const r = tkRows(hw); return r.length ? [r[0], r.length > 1 ? r[r.length - 1] : null] : [null, null] };
+  function pbars(rows, pdf) {
+    return `<div class="${pdf ? 'hb' : 'rphb'}">${rows.map(([k, l, n, d, p]) => `<span><span class="rpdot" style="background:${TKC[k] || '#9aa5b5'}"></span>${esc(l)}</span><div class="${pdf ? 't' : 'tr'}"><div class="b" style="width:${Math.max(2, p || 0)}%;background:${TKC[k] || '#9aa5b5'}"></div></div><span class="nw"><b>${p ?? 0}%</b> <small class="note">${d}/${n}</small></span>`).join('')}</div>`;
+  }
+  const hwMins = view => Object.entries(view || {}).filter(([v]) => /^hw/.test(v)).reduce((a, [, m]) => a + (+m || 0), 0);
 
   /* one-paragraph summary in Uzbek (admin reads it, also goes into the PDF) */
   function summary(R, p) {
-    const A = R.act || {}, W = R.work || {}, top = topStudy(A.view), tot = +A.mins || 0, nm = (R.name || '').split(' ')[0] || T('The student', 'Oʻquvchi');
-    if (!+A.days) return `${esc(nm)} ${p.days} ${T('days: did not open the platform at all.', 'kun ichida platformaga umuman kirmadi.')}`;
-    const parts = dayParts(A.hour).sort((a, b) => b[2] - a[2]);
-    let s = `${esc(nm)} ${p.days} kun ichida <b>${A.days} kun</b> platformaga kirdi (${A.sessions} marta), jami <b>${hm(tot)}</b> shugʻullandi, faol kunlarda oʻrtacha ${hm(tot / A.days)}.`;
-    if (top.length) s += ` Koʻproq <b>${esc(top[0][1])}</b> ustida ishladi (${Math.round(top[0][2] / Math.max(1, tot) * 100)}%)${top[1] ? `, keyin ${esc(top[1][1])}` : ''}.`;
-    if (parts[0][2]) s += ` Asosan ${parts[0][1].split(' ')[0].toLowerCase()} kiradi.`;
-    const tests = (+W.r?.n || 0) + (+W.l?.n || 0) + (+W.w?.n || 0);
-    if (tests) s += ` ${tests} ta test/qism ishladi${W.r?.n ? `, Reading oʻrtacha ${W.r.p ?? '—'}%` : ''}${W.l?.n ? `, Listening ${W.l.p ?? '—'}%` : ''}${W.w?.n && W.w.s != null ? `, Writing ${W.w.s}/75` : ''}.`;
-    if (W.hw && +W.hw.given) s += ` Uyga vazifa: ${W.hw.done}/${W.hw.given} dars toʻliq bajarilgan.`;
+    const A = R.act || {}, H = (R.work || {}).hw, nm = (R.name || '').split(' ')[0] || 'Oʻquvchi', tot = +A.mins || 0;
+    let s = '';
+    if (H && +H.given) { const [mo, le] = mostLeast(H); s += `${esc(nm)} ${p.days} kun ichida berilgan ${H.given} ta dars vazifasining <b>${hwP(R.work) ?? 0}%</b> ini bajardi (${H.td}/${H.tt} vazifa, ${H.done} ta dars toʻliq).`;
+      if (mo) s += ` Eng koʻp bajargani: <b>${esc(mo[1])}</b> (${mo[4]}%)`; if (le && le[0] !== mo[0]) s += `, eng kam: <b>${esc(le[1])}</b> (${le[4]}%)`; if (mo) s += '.' }
+    else s += `${esc(nm)}ga ${p.days} kun ichida uyga vazifa berilmagan.`;
+    s += +A.days ? ` Platformaga ${A.days} kun, ${A.sessions} marta kirdi, jami <b>${hm(tot)}</b> vaqt sarfladi.` : ' Shu davrda platformaga umuman kirmadi.';
     if (R.prev && +R.prev.mins) { const d = Math.round((tot - R.prev.mins) / R.prev.mins * 100); if (Math.abs(d) >= 10) s += ` Oldingi davrga nisbatan vaqt ${d > 0 ? d + '% koʻpaydi' : Math.abs(d) + '% kamaydi'}.` }
     return s;
   }
+  const lsRows = (H, pdf) => (H && H.ls || []).map(l => { const ks = Object.keys(l.s || {}).filter(k => k !== 'wbn' && k !== 'wbt').sort((a, b) => Object.keys(TKN).indexOf(a) - Object.keys(TKN).indexOf(b)), d = ks.filter(k => l.s[k] === true).length, all = ks.length && d === ks.length;
+    return `<tr><td class="nw"><b>${+l.n}-dars</b></td><td class="nw">${new Date(l.at).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit' })}</td><td class="nw">${all ? '🟢' : d ? '🟡' : '🔴'} ${d}/${ks.length}</td><td>${ks.map(k => `<span style="white-space:nowrap;${l.s[k] === true ? '' : 'color:var(--red,#d93b3b)'}">${l.s[k] === true ? '✓' : '✗'} ${esc(TKN[k] || k)}</span>`).join(pdf ? ', ' : ' · ')}</td></tr>` }).join('');
 
   /* ================= one student ================= */
   RV.hwrs = async function (arg) {
@@ -104,66 +88,58 @@
     app.innerHTML = skel(4);
     let R; try { R = await rpc('a_rep_student', { pw: pw(), p_sid: sid, p_from: p.f, p_to: p.t }) } catch (e) { app.innerHTML = fail(e); return }
     if (!R) { app.innerHTML = fail(new Error(T('Student not found.', 'Oʻquvchi topilmadi.'))); return }
-    const A = R.act || {}, W = R.work || {}, P = R.prev || {}, tot = +A.mins || 0, secs = bySec(A.view), gid = R.group?.id || '';
+    const A = R.act || {}, H = (R.work || {}).hw, P = R.prev || {}, tot = +A.mins || 0, gid = R.group?.id || '', [mo, le] = mostLeast(H);
     app.innerHTML = `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="sm" data-go="hwrep" data-id="${esc(gid + '|' + pk)}">← ${R.group ? esc(R.group.name) : T('Reports', 'Hisobotlar')}</button>
-      <div class="row" style="gap:6px">${gid ? `<button class="sm" data-go="hwst" data-id="${esc(sid)}">📚 ${T('Homework work', 'Uyga vazifa ishlari')}</button>` : ''}<button class="pri sm" id="rpPdf">📄 PDF ${T('report', 'hisobot')}</button></div></div>
-      <h1 style="margin:12px 0 2px">${esc(R.name || '')} ${R.prem ? '<span class="pill" style="background:var(--amb-s);color:var(--amb-d)">Premium</span>' : ''}</h1>
-      <p class="note" style="margin:0">${R.phone ? esc(R.phone) + ' · ' : ''}${R.group ? esc(R.group.name) + ' · ' : T('no group · ', 'guruhsiz · ')}${T('joined', 'roʻyxatdan oʻtgan')} ${new Date(R.joined).toLocaleDateString('ru-RU')} · ${T('last seen', 'oxirgi kirish')}: ${ago(R.seen)}</p>
-      ${chips(pk, 'hwrs', sid)}<p class="note" style="margin:0">${pLabel(p)} · ${T('compared with the same length before', 'taqqoslash: undan oldingi shuncha kun bilan')}</p>
-      <div class="rpk"><div class="card"><small>${T('Visits', 'Kirishlar')}</small><b>${+A.sessions || 0}</b>${delta(A.sessions, P.sessions)}</div>
-        <div class="card"><small>${T('Active days', 'Faol kunlar')}</small><b>${+A.days || 0}<small> / ${p.days}</small></b>${delta(A.days, P.days)}</div>
-        <div class="card"><small>${T('Time on the platform', 'Platformada vaqt')}</small><b>${hm(tot)}</b>${delta(tot, P.mins)}</div>
-        <div class="card"><small>${T('Per active day', 'Faol kunda oʻrtacha')}</small><b>${hm(A.days ? tot / A.days : 0)}</b></div></div>
+      <div class="row" style="gap:6px">${gid ? `<button class="sm" data-go="hwst" data-id="${esc(sid)}">📚 ${T('Handed-in work', 'Topshirgan ishlari')}</button>` : ''}<button class="pri sm" id="rpPdf">📄 PDF ${T('report', 'hisobot')}</button></div></div>
+      <h1 style="margin:12px 0 2px">${esc(R.name || '')}</h1>
+      <p class="note" style="margin:0">${R.phone ? esc(R.phone) + ' · ' : ''}${R.group ? esc(R.group.name) : T('no group', 'guruhsiz')} · ${T('last seen', 'oxirgi kirish')}: ${ago(R.seen)}</p>
+      ${chips(pk, 'hwrs', sid)}<p class="note" style="margin:0">${pLabel(p)}</p>
+      <div class="rpk"><div class="card"><small>${T('Homework done', 'Vazifalar bajarilgan')}</small><b>${hwP(R.work) == null ? '—' : hwP(R.work) + '%'}</b><small>${H && +H.given ? `${+H.td}/${+H.tt} ${T('tasks', 'vazifa')} · ${+H.done}/${+H.given} ${T('lessons full', 'dars toʻliq')}` : T('no homework given', 'vazifa berilmagan')}</small></div>
+        <div class="card"><small>${T('Visits', 'Kirishlar')}</small><b>${+A.sessions || 0}</b><small>${+A.days || 0} ${T('days', 'kun')}</small> ${delta(A.sessions, P.sessions)}</div>
+        <div class="card"><small>${T('Total time', 'Jami vaqt')}</small><b>${hm(tot)}</b><small>${T('on homework pages', 'uyga vazifa sahifalarida')} ${hm(hwMins(A.view))}</small> ${delta(tot, P.mins)}</div>
+        <div class="card"><small>${T('Most / least done', 'Eng koʻp / eng kam')}</small><b style="font-size:17px">${mo ? esc(mo[1]) + ' ' + mo[4] + '%' : '—'}</b><small>${le && le[0] !== mo[0] ? T('least', 'eng kam') + ': ' + esc(le[1]) + ' ' + le[4] + '%' : ''}</small></div></div>
       <div class="card"><p class="rpsum">${summary(R, p)}</p></div>
-      <div class="card"><h3 style="margin-top:0">${T('Minutes per day', 'Kunlik vaqt')}</h3>${dayBars(A.day, p)}</div>
-      <div class="card"><h3 style="margin-top:0">${T('What they practise most', 'Koʻproq nima ustida shugʻullanyapti')}</h3>${secs.length ? hbars(secs, tot) : `<p class="note">${T('No activity.', 'Faollik yoʻq.')}</p>`}</div>
-      <div class="card"><h3 style="margin-top:0">${T('When they study', 'Qaysi vaqtda kiradi')}</h3>${hbars(dayParts(A.hour), tot)}</div>
-      <div class="card"><h3 style="margin-top:0">${T('Results', 'Natijalar')}</h3><div class="rpk" style="margin:0">
-        <div class="card"><small>Reading</small><b>${+W.r?.n || 0}</b><small>${W.r?.n ? T('avg', 'oʻrtacha') + ' ' + (W.r.p ?? '—') + '%' : ''}</small></div>
-        <div class="card"><small>Listening</small><b>${+W.l?.n || 0}</b><small>${W.l?.n ? T('avg', 'oʻrtacha') + ' ' + (W.l.p ?? '—') + '%' : ''}</small></div>
-        <div class="card"><small>Writing</small><b>${+W.w?.n || 0}</b><small>${W.w?.n && W.w.s != null ? T('avg', 'oʻrtacha') + ' ' + W.w.s + '/75' : ''}</small></div>
-        ${W.hw ? `<div class="card"><small>${T('Homework (lessons)', 'Uyga vazifa (dars)')}</small><b>${+W.hw.done}<small> / ${+W.hw.given}</small></b><small>${+W.hw.tasks} ${T('tasks handed in', 'ta vazifa topshirgan')}</small></div>` : ''}</div>
-        ${(W.tests || []).length ? `<div class="rpwrap" style="margin-top:12px"><table class="rptb"><tr><th>${T('Date', 'Sana')}</th><th>${T('Section', 'Boʻlim')}</th><th>Test</th><th>${T('Result', 'Natija')}</th></tr>${W.tests.map(t => `<tr><td class="nw">${when(t.at)}</td><td>${{ r: 'Reading', l: 'Listening', w: 'Writing' }[t.k]}</td><td>${+t.no}${t.pt ? ' · ' + t.pt + '-' + T('part', 'qism') : t.k !== 'w' ? ' · ' + T('full', 'toʻliq') : ''}</td><td class="nw">${t.k === 'w' ? (t.s != null ? t.s + '/75' : '—') : `${+t.c}/${+t.t} · ${Math.round(t.c / Math.max(1, t.t) * 100)}%`}</td></tr>`).join('')}</table></div>` : ''}</div>`;
+      ${tkRows(H).length ? `<div class="card"><h3 style="margin-top:0">${T('Tasks: most → least done', 'Vazifalar: eng koʻp → eng kam bajarilgan')}</h3>${pbars(tkRows(H))}</div>` : ''}
+      ${H && (H.ls || []).length ? `<div class="card rpwrap"><h3 style="margin-top:0">${T('Lessons', 'Darslar')}</h3><table class="rptb"><tr><th>${T('Lesson', 'Dars')}</th><th>${T('Given', 'Berilgan')}</th><th>${T('Done', 'Bajarildi')}</th><th>${T('Tasks', 'Vazifalar')}</th></tr>${lsRows(H)}</table></div>` : ''}
+      <div class="card"><h3 style="margin-top:0">${T('Time on the platform per day', 'Kunlik vaqt')}</h3>${dayBars(A.day, p)}</div>`;
     $('#rpPdf').onclick = () => printIt(studentDoc(R, p));
   };
 
-  /* ================= a group (or students in no group) ================= */
+  /* ================= one centre group ================= */
   RV.hwrep = async function (arg) {
     if (!isT()) return go('teacher');
     addCss();
     let [gid, pk = 'm30'] = String(arg || '').split('|');
-    if (!gid) gid = store.get('rpG', '') || '';
-    if (gid === '-' && pk === 'd90') pk = 'm30'; // no-group list is capped at 120 days on the server
+    if (!gid || gid === '-') gid = store.get('rpG', '') || '';
     const p = period(pk);
     app.innerHTML = skel(4);
-    let G; try { G = await rpc('a_rep_group', { pw: pw(), p_gid: gid && gid !== '-' ? gid : null, p_from: p.f, p_to: p.t }) } catch (e) { app.innerHTML = fail(e); return }
-    if (!gid && (G.groups || []).length) return RV.hwrep(G.groups[0].id + '|' + pk);
+    let G; try { G = await rpc('a_rep_group', { pw: pw(), p_gid: gid || '00000000-0000-0000-0000-000000000000', p_from: p.f, p_to: p.t }) } catch (e) { app.innerHTML = fail(e); return }
+    if (!G.group && (G.groups || []).length) return RV.hwrep(G.groups[0].id + '|' + pk);
     store.set('rpG', gid);
     const M = G.members || [], act = M.filter(m => +m.act.days > 0), tot = M.reduce((a, m) => a + (+m.act.mins || 0), 0);
-    const gsec = bySec(M.reduce((o, m) => { Object.entries(m.act.view || {}).forEach(([v, n]) => o[v] = (o[v] || 0) + (+n || 0)); return o }, {}));
-    const hwM = M.filter(m => m.work.hw && +m.work.hw.given), hwP = hwM.length ? Math.round(hwM.reduce((a, m) => a + m.work.hw.done / m.work.hw.given, 0) / hwM.length * 100) : null;
-    const name = G.group ? G.group.name : T('Students in no group', 'Guruhsiz oʻquvchilar');
-    app.innerHTML = `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h1 style="margin:0">📈 ${T('Student reports', 'Oʻquvchilar hisoboti')}</h1><button class="sm" data-go="hwadm" data-id="g">📚 ${T('Groups', 'Guruhlar')}</button></div>
-      <p class="note" style="margin:4px 0 8px">${T('Only you (admin) see this. Students never see these numbers.', 'Buni faqat siz (admin) koʻrasiz. Oʻquvchilarga bu raqamlar koʻrinmaydi.')}</p>
-      <div class="rpch">${(G.groups || []).map(g => `<button class="sm${g.id === gid ? ' pri' : ''}" data-go="hwrep" data-id="${esc(g.id + '|' + pk)}">${esc(g.name)}</button>`).join('')}<button class="sm${gid === '-' ? ' pri' : ''}" data-go="hwrep" data-id="${esc('-|' + pk)}">${T('No group', 'Guruhsiz')}</button></div>
-      <div class="row" style="gap:6px;margin:4px 0"><input id="rpQ" placeholder="🔎 ${T('Any student: name or phone', 'Istalgan oʻquvchi: ism yoki telefon')}" style="flex:1;margin:0;min-width:180px"></div><div id="rpQR"></div>
+    const all = M.reduce((o, m) => { Object.entries((m.work.hw && m.work.hw.tk) || {}).forEach(([k, v]) => { o[k] = o[k] || [0, 0]; o[k][0] += +v[0]; o[k][1] += +v[1] }); return o }, {});
+    const GH = { tk: all, tt: Object.values(all).reduce((a, v) => a + v[0], 0), td: Object.values(all).reduce((a, v) => a + v[1], 0) };
+    const name = G.group ? G.group.name : '';
+    app.innerHTML = `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h1 style="margin:0">📈 ${T('Homework reports', 'Uyga vazifa hisoboti')}</h1><button class="sm" data-go="hwadm" data-id="g">📚 ${T('Groups', 'Guruhlar')}</button></div>
+      <p class="note" style="margin:4px 0 8px">${T('Only you (admin) see this.', 'Buni faqat siz (admin) koʻrasiz.')}</p>
+      ${(G.groups || []).length ? `<div class="rpch">${G.groups.map(g => `<button class="sm${g.id === gid ? ' pri' : ''}" data-go="hwrep" data-id="${esc(g.id + '|' + pk)}">${esc(g.name)}</button>`).join('')}</div>` : `<div class="card"><p style="margin:0">${T('No groups yet.', 'Hali guruh yoʻq.')}</p></div>`}
+      <div class="row" style="gap:6px;margin:4px 0"><input id="rpQ" placeholder="🔎 ${T('Student: name or phone', 'Oʻquvchi: ism yoki telefon')}" style="flex:1;margin:0;min-width:180px"></div><div id="rpQR"></div>
       ${chips(pk, 'hwrep', gid)}
-      <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px"><h2 style="margin:0">${esc(name)} <small class="note">${pLabel(p)}</small></h2>${M.length ? `<button class="pri sm" id="rpGPdf">📄 ${T('Group PDF', 'Guruh PDF')}</button>` : ''}</div>
-      <div class="rpk"><div class="card"><small>${T('Active students', 'Faol oʻquvchilar')}</small><b>${act.length}<small> / ${M.length}</small></b></div>
-        <div class="card"><small>${T('Total time', 'Jami vaqt')}</small><b>${hm(tot)}</b></div>
-        <div class="card"><small>${T('Per student', 'Bir oʻquvchiga')}</small><b>${hm(M.length ? tot / M.length : 0)}</b></div>
-        ${G.group ? `<div class="card"><small>${T('Homework done', 'Uyga vazifa bajarilgan')}</small><b>${hwP == null ? '—' : hwP + '%'}</b><small>${+G.lessons} ${T('lessons in the period', 'dars shu davrda')}</small></div>` : ''}</div>
-      ${gsec.length ? `<div class="card"><h3 style="margin-top:0">${T('What the group practises most', 'Guruh koʻproq nima ustida ishlayapti')}</h3>${hbars(gsec.slice(0, 8), tot)}</div>` : ''}
-      ${M.length ? `<div class="card rpwrap"><table class="rptb"><tr><th>${T('Student', 'Oʻquvchi')}</th><th>${T('Visits', 'Kirish')}</th><th>${T('Days', 'Kun')}</th><th>${T('Time', 'Vaqt')}</th><th>${T('Most on', 'Koʻproq')}</th><th>R / L / W</th>${G.group ? `<th>${T('Homework', 'Uyga v.')}</th>` : ''}<th>${T('Last seen', 'Oxirgi')}</th><th></th></tr>
-        ${M.map(m => { const A = m.act, W = m.work, t = topStudy(A.view); return `<tr class="${+A.days ? '' : 'z'}"><td><a href="#" data-go="hwrs" data-id="${esc(m.id + '|' + pk)}"><b>${esc(m.name)}</b></a>${m.prem ? ' <small style="color:var(--amb-d)">★</small>' : ''}${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>
-          <td>${+A.sessions || 0}</td><td>${+A.days || 0}</td><td class="nw">${+A.days ? hm(A.mins) : '<span class="rpbad">0</span>'}</td><td>${t.length ? `<span class="rpdot" style="background:${COL[t[0][0]]}"></span>${esc(t[0][1])}` : '—'}</td>
-          <td class="nw">${+W.r?.n || 0} / ${+W.l?.n || 0} / ${+W.w?.n || 0}</td>${G.group ? `<td class="nw">${W.hw && +W.hw.given ? `${+W.hw.done}/${+W.hw.given}` : '—'}</td>` : ''}<td class="nw">${ago(m.seen)}</td>
-          <td class="nw"><button class="sm" data-go="hwrs" data-id="${esc(m.id + '|' + pk)}">📈</button> <button class="sm" data-pdf="${esc(m.id)}" title="PDF">📄</button></td></tr>` }).join('')}</table></div>` : `<div class="card"><p class="note" style="margin:0">${T('No students here yet.', 'Bu yerda hali oʻquvchi yoʻq.')}</p></div>`}
-      <p class="note">${T('Time is estimated from page visits (a ping on every page and about every 5 minutes while the site is open); a pause of 30+ minutes counts as a new visit.', 'Vaqt sahifa tashriflaridan hisoblanadi (har sahifa ochilganda va sayt ochiq turganda taxminan har 5 daqiqada belgi); 30 daqiqadan uzun tanaffus yangi kirish hisoblanadi.')}</p>`;
+      ${G.group ? `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px;margin-top:6px"><h2 style="margin:0">${esc(name)} <small class="note">${pLabel(p)}</small></h2>${M.length ? `<button class="pri sm" id="rpGPdf">📄 ${T('Group PDF', 'Guruh PDF')}</button>` : ''}</div>
+      <div class="rpk"><div class="card"><small>${T('Homework done', 'Vazifalar bajarilgan')}</small><b>${GH.tt ? pct(GH.td, GH.tt) + '%' : '—'}</b><small>${+G.lessons} ${T('lessons in the period', 'dars shu davrda')}</small></div>
+        <div class="card"><small>${T('Active students', 'Faol oʻquvchilar')}</small><b>${act.length}<small> / ${M.length}</small></b></div>
+        <div class="card"><small>${T('Total time', 'Jami vaqt')}</small><b>${hm(tot)}</b><small>${T('per student', 'bir oʻquvchiga')} ${hm(M.length ? tot / M.length : 0)}</small></div></div>
+      ${tkRows(GH).length ? `<div class="card"><h3 style="margin-top:0">${T('Tasks: most → least done', 'Vazifalar: eng koʻp → eng kam bajarilgan')}</h3>${pbars(tkRows(GH))}</div>` : ''}
+      ${M.length ? `<div class="card rpwrap"><table class="rptb"><tr><th>${T('Student', 'Oʻquvchi')}</th><th>${T('Homework', 'Vazifa')}</th><th>${T('Lessons', 'Dars')}</th><th>${T('Visits', 'Kirish')}</th><th>${T('Time', 'Vaqt')}</th><th>${T('Most', 'Eng koʻp')}</th><th>${T('Least', 'Eng kam')}</th><th>${T('Last seen', 'Oxirgi')}</th><th></th></tr>
+        ${M.slice().sort((a, b) => (hwP(b.work) ?? -1) - (hwP(a.work) ?? -1) || (+b.act.mins || 0) - (+a.act.mins || 0)).map(m => { const A = m.act, H = m.work.hw, [mo, le] = mostLeast(H), hp = hwP(m.work); return `<tr class="${+A.days ? '' : 'z'}"><td><a href="#" data-go="hwrs" data-id="${esc(m.id + '|' + pk)}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>
+          <td class="nw"><b class="${hp != null && hp < 50 ? 'rpbad' : ''}">${hp == null ? '—' : hp + '%'}</b></td><td class="nw">${H && +H.given ? `${+H.done}/${+H.given}` : '—'}</td><td>${+A.sessions || 0}</td><td class="nw">${+A.days ? hm(A.mins) : '<span class="rpbad">0</span>'}</td>
+          <td>${mo ? esc(mo[1]) : '—'}</td><td>${le && le[0] !== mo[0] ? esc(le[1]) : '—'}</td><td class="nw">${ago(m.seen)}</td>
+          <td class="nw"><button class="sm" data-go="hwrs" data-id="${esc(m.id + '|' + pk)}">📈</button> <button class="sm" data-pdf="${esc(m.id)}" title="PDF">📄</button></td></tr>` }).join('')}</table></div>` : `<div class="card"><p class="note" style="margin:0">${T('No students in this group yet.', 'Bu guruhda hali oʻquvchi yoʻq.')}</p></div>`}` : ''}
+      <p class="note">${T('Homework % = tasks handed in out of all tasks given in the period. Time is estimated from page visits (about every 5 minutes while the site is open); a pause of 30+ minutes counts as a new visit.', 'Vazifa % = shu davrda berilgan barcha vazifalardan topshirilganlari. Vaqt sahifa tashriflaridan taxminan hisoblanadi (sayt ochiq turganda ~5 daqiqada bir belgi); 30 daqiqadan uzun tanaffus yangi kirish hisoblanadi.')}</p>`;
     let qt; $('#rpQ').oninput = e => { clearTimeout(qt); qt = setTimeout(async () => { const q = e.target.value.trim(), h = $('#rpQR'); if (q.length < 2) { h.innerHTML = ''; return }
       try { const L = await rpc('a_rep_find', { pw: pw(), q }); h.innerHTML = L.length ? `<div class="card" style="margin:6px 0">${L.map(x => `<a href="#" data-go="hwrs" data-id="${esc(x.id + '|' + pk)}" style="display:block;padding:6px 0"><b>${esc(x.name)}</b> <small class="note">${esc(x.phone || '')}${x.group ? ' · ' + esc(x.group) : ''} · ${ago(x.seen)}</small></a>`).join('')}</div>` : `<p class="note">${T('Nobody found.', 'Hech kim topilmadi.')}</p>` } catch (er) { h.innerHTML = `<p class="note">${esc(er.message)}</p>` } }, 350) };
     app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { b.disabled = true; try { const R = await rpc('a_rep_student', { pw: pw(), p_sid: b.dataset.pdf, p_from: p.f, p_to: p.t }); printIt(studentDoc(R, p)) } catch (e) { alertBox(e.message) } b.disabled = false });
-    if ($('#rpGPdf')) $('#rpGPdf').onclick = () => printIt(groupDoc(G, name, p, tot, act.length, hwP, gsec));
+    if ($('#rpGPdf')) $('#rpGPdf').onclick = () => printIt(groupDoc(G, name, p, tot, act.length, GH));
   };
 
   /* ================= PDF (print → "Save as PDF") ================= */
@@ -172,41 +148,39 @@ body{font-family:Inter,system-ui,Arial,sans-serif;color:#13233a;font-size:12.5px
 .hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #2fbf71;padding-bottom:8px;margin-bottom:12px}
 .hd h1{font-size:20px;margin:0}.hd .br{font-weight:800;font-size:16px}.hd .br span{color:#2fbf71}.mut{color:#5b6b82}
 .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}.kp div{border:1px solid #dfe6ef;border-radius:10px;padding:8px 10px}
-.kp b{display:block;font-size:19px}.kp small{color:#5b6b82}.up{color:#1f9d57;font-weight:700;font-size:11px}.dn{color:#d93b3b;font-weight:700;font-size:11px}
+.kp b{display:block;font-size:19px}.kp small{color:#5b6b82}.rpup{color:#1f9d57;font-weight:700;font-size:11px}.rpdn{color:#d93b3b;font-weight:700;font-size:11px}
 h2{font-size:14px;margin:16px 0 6px;color:#0f2a4a}.sum{background:#f1f7f4;border-left:4px solid #2fbf71;padding:8px 12px;border-radius:6px}
-.days{display:flex;align-items:flex-end;gap:2px;height:90px;border-bottom:1px solid #cfd8e3}.days i{flex:1;background:#7c5cff;border-radius:2px 2px 0 0}.days i.z{background:#e3e8ef;height:2px!important}
-.dx{display:flex;justify-content:space-between;font-size:10px;color:#5b6b82}
-.hb{display:grid;grid-template-columns:150px 1fr 125px;gap:4px 8px;align-items:center}.hb .t{background:#edf1f6;height:9px;border-radius:9px;overflow:hidden}.hb .b{height:100%;border-radius:9px}.hb>span:last-child{white-space:nowrap}
-table{width:100%;border-collapse:collapse;font-size:11.5px}th{text-align:left;color:#5b6b82;font-weight:600;border-bottom:1.5px solid #cfd8e3;padding:4px 6px}td{border-bottom:1px solid #e6ebf1;padding:4px 6px}
-tr.z td{color:#9aa5b5}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ft{margin-top:18px;font-size:10px;color:#5b6b82;border-top:1px solid #e6ebf1;padding-top:6px}
-.nb{page-break-inside:avoid}</style>`;
-  const pdelta = (a, b) => delta(a, b).replace('rpup', 'up').replace('rpdn', 'dn');
-  const phb = (rows, total) => { const max = Math.max(1, ...rows.map(r => r[2])); return `<div class="hb">${rows.map(([k, l, m]) => `<span>${esc(l)}</span><div class="t"><div class="b" style="width:${Math.max(2, m / max * 100)}%;background:${COL[k] || COL.o}"></div></div><span><b>${hm(m)}</b> ${total ? Math.round(m / total * 100) + '%' : ''}</span>`).join('')}</div>` };
+.days{display:flex;align-items:flex-end;gap:2px;height:80px;border-bottom:1px solid #cfd8e3}.days i{flex:1;background:#7c5cff;border-radius:2px 2px 0 0}.days i.z{background:#e3e8ef;height:2px!important}
+.dx{display:flex;justify-content:space-between;font-size:10px;color:#5b6b82}.rpdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.hb{display:grid;grid-template-columns:150px 1fr 110px;gap:4px 8px;align-items:center}.hb .t{background:#edf1f6;height:9px;border-radius:9px;overflow:hidden}.hb .b{height:100%;border-radius:9px}.nw{white-space:nowrap}.note{color:#5b6b82}
+table{width:100%;border-collapse:collapse;font-size:11.5px}th{text-align:left;color:#5b6b82;font-weight:600;border-bottom:1.5px solid #cfd8e3;padding:4px 6px}td{border-bottom:1px solid #e6ebf1;padding:4px 6px;vertical-align:top}
+tr.z td{color:#9aa5b5}.bad{color:#d93b3b;font-weight:700}.ft{margin-top:18px;font-size:10px;color:#5b6b82;border-top:1px solid #e6ebf1;padding-top:6px}.nb{page-break-inside:avoid}</style>`;
   const head = (title, sub) => `<div class="hd"><div><div class="br">CEFR<span>prep</span></div><h1>${title}</h1><div class="mut">${sub}</div></div><div class="mut" style="text-align:right">${T('Made', 'Tayyorlandi')}: ${new Date().toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}<br>${T('For the admin only', 'Faqat admin uchun')}</div></div>`;
   function studentDoc(R, p) {
-    const A = R.act || {}, W = R.work || {}, P = R.prev || {}, tot = +A.mins || 0;
+    const A = R.act || {}, H = (R.work || {}).hw, P = R.prev || {}, tot = +A.mins || 0, [mo, le] = mostLeast(H);
     const out = [], d = new Date(p.from); let max = 1;
     for (let i = 0; i < p.days; i++) { const k = iso(d), v = A.day && A.day[k] ? +A.day[k][0] : 0; out.push(v); max = Math.max(max, v); d.setDate(d.getDate() + 1) }
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(R.name)} · ${pLabel(p)}</title>${PCSS}</head><body>
-      ${head(`${esc(R.name)} · ${T('activity report', 'faoliyat hisoboti')}`, `${pLabel(p)} (${p.days} ${T('days', 'kun')})${R.group ? ' · ' + esc(R.group.name) : ''}${R.phone ? ' · ' + esc(R.phone) : ''}`)}
-      <div class="kp"><div><small>${T('Visits', 'Kirishlar')}</small><b>${+A.sessions || 0}</b>${pdelta(A.sessions, P.sessions)}</div><div><small>${T('Active days', 'Faol kunlar')}</small><b>${+A.days || 0} / ${p.days}</b>${pdelta(A.days, P.days)}</div>
-        <div><small>${T('Time on the platform', 'Platformada vaqt')}</small><b>${hm(tot)}</b>${pdelta(tot, P.mins)}</div><div><small>${T('Per active day', 'Faol kunda oʻrtacha')}</small><b>${hm(A.days ? tot / A.days : 0)}</b></div></div>
+      ${head(`${esc(R.name)} · uyga vazifa hisoboti`, `${pLabel(p)} (${p.days} kun)${R.group ? ' · ' + esc(R.group.name) : ''}${R.phone ? ' · ' + esc(R.phone) : ''}`)}
+      <div class="kp"><div><small>Vazifalar bajarilgan</small><b>${hwP(R.work) == null ? '—' : hwP(R.work) + '%'}</b><small>${H && +H.given ? `${+H.td}/${+H.tt} vazifa · ${+H.done}/${+H.given} dars toʻliq` : 'vazifa berilmagan'}</small></div>
+        <div><small>Kirishlar</small><b>${+A.sessions || 0}</b><small>${+A.days || 0} kun</small> ${delta(A.sessions, P.sessions)}</div>
+        <div><small>Jami vaqt</small><b>${hm(tot)}</b>${delta(tot, P.mins)}</div>
+        <div><small>Eng koʻp / eng kam</small><b style="font-size:15px">${mo ? esc(mo[1]) + ' ' + mo[4] + '%' : '—'}</b><small>${le && le[0] !== mo[0] ? 'eng kam: ' + esc(le[1]) + ' ' + le[4] + '%' : ''}</small></div></div>
       <div class="sum">${summary(R, p)}</div>
-      <div class="nb"><h2>${T('Minutes per day', 'Kunlik vaqt (daqiqa)')}</h2><div class="days">${out.map(v => `<i class="${v ? '' : 'z'}" style="height:${v ? Math.max(4, v / max * 100) : 0}%"></i>`).join('')}</div><div class="dx"><span>${dLabel(p.f)}</span><span>${T('max', 'eng koʻp')}: ${hm(max)}</span><span>${dLabel(p.t)}</span></div></div>
-      <div class="two nb"><div><h2>${T('What they practised most', 'Koʻproq nima ustida shugʻullandi')}</h2>${phb(bySec(A.view).slice(0, 9), tot)}</div><div><h2>${T('When they study', 'Qaysi vaqtda kiradi')}</h2>${phb(dayParts(A.hour), tot)}
-        <h2>${T('Results', 'Natijalar')}</h2><table><tr><td>Reading</td><td><b>${+W.r?.n || 0}</b> ${T('tests/parts', 'test/qism')}</td><td>${W.r?.n ? (W.r.p ?? '—') + '%' : '—'}</td></tr><tr><td>Listening</td><td><b>${+W.l?.n || 0}</b> ${T('tests/parts', 'test/qism')}</td><td>${W.l?.n ? (W.l.p ?? '—') + '%' : '—'}</td></tr><tr><td>Writing</td><td><b>${+W.w?.n || 0}</b> ${T('tasks', 'ish')}</td><td>${W.w?.n && W.w.s != null ? W.w.s + '/75' : '—'}</td></tr>${W.hw ? `<tr><td>${T('Homework', 'Uyga vazifa')}</td><td><b>${+W.hw.done}/${+W.hw.given}</b> ${T('lessons', 'dars')}</td><td>${+W.hw.tasks} ${T('tasks', 'vazifa')}</td></tr>` : ''}</table></div></div>
-      ${(W.tests || []).length ? `<h2>${T('Tests in the period', 'Davrdagi testlar')}</h2><table><tr><th>${T('Date', 'Sana')}</th><th>${T('Section', 'Boʻlim')}</th><th>Test</th><th>${T('Result', 'Natija')}</th></tr>${W.tests.slice(0, 30).map(t => `<tr><td>${when(t.at)}</td><td>${{ r: 'Reading', l: 'Listening', w: 'Writing' }[t.k]}</td><td>${+t.no}${t.pt ? ' · ' + t.pt + '-qism' : t.k !== 'w' ? ' · toʻliq' : ''}</td><td>${t.k === 'w' ? (t.s != null ? t.s + '/75' : '—') : `${+t.c}/${+t.t} (${Math.round(t.c / Math.max(1, t.t) * 100)}%)`}</td></tr>`).join('')}</table>` : ''}
-      <div class="ft">${T('Time is estimated from page visits on CEFRprep (about every 5 minutes while the site is open). Compared with the previous', 'Vaqt CEFRprep sahifa tashriflaridan taxminan hisoblangan (sayt ochiq turganda ~5 daqiqada bir belgi). ▲▼ — oldingi')} ${p.days} ${T('days.', 'kunga nisbatan.')}</div></body></html>`;
+      ${tkRows(H).length ? `<div class="nb"><h2>Vazifalar: eng koʻp → eng kam bajarilgan</h2>${pbars(tkRows(H), true)}</div>` : ''}
+      ${H && (H.ls || []).length ? `<h2>Darslar</h2><table><tr><th>Dars</th><th>Berilgan</th><th>Bajarildi</th><th>Vazifalar</th></tr>${lsRows(H, true)}</table>` : ''}
+      <div class="nb"><h2>Kunlik vaqt</h2><div class="days">${out.map(v => `<i class="${v ? '' : 'z'}" style="height:${v ? Math.max(4, v / max * 100) : 0}%"></i>`).join('')}</div><div class="dx"><span>${dLabel(p.f)}</span><span>eng koʻp: ${hm(max)}</span><span>${dLabel(p.t)}</span></div></div>
+      <div class="ft">Vazifa % = shu davrda berilgan barcha vazifalardan topshirilganlari. Vaqt CEFRprep sahifa tashriflaridan taxminan hisoblangan. ▲▼ — oldingi ${p.days} kunga nisbatan.</div></body></html>`;
   }
-  function groupDoc(G, name, p, tot, nAct, hwP, gsec) {
-    const M = G.members || [];
+  function groupDoc(G, name, p, tot, nAct, GH) {
+    const M = (G.members || []).slice().sort((a, b) => (hwP(b.work) ?? -1) - (hwP(a.work) ?? -1));
     return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(name)} · ${pLabel(p)}</title>${PCSS}</head><body>
-      ${head(`${esc(name)} · ${T('group report', 'guruh hisoboti')}`, `${pLabel(p)} (${p.days} ${T('days', 'kun')}) · ${M.length} ${T('students', 'oʻquvchi')}`)}
-      <div class="kp"><div><small>${T('Active students', 'Faol oʻquvchilar')}</small><b>${nAct} / ${M.length}</b></div><div><small>${T('Total time', 'Jami vaqt')}</small><b>${hm(tot)}</b></div><div><small>${T('Per student', 'Bir oʻquvchiga')}</small><b>${hm(M.length ? tot / M.length : 0)}</b></div><div><small>${T('Homework done', 'Uyga vazifa')}</small><b>${hwP == null ? '—' : hwP + '%'}</b></div></div>
-      ${gsec.length ? `<div class="nb"><h2>${T('What the group practised most', 'Guruh koʻproq nima ustida ishladi')}</h2>${phb(gsec.slice(0, 8), tot)}</div>` : ''}
-      <h2>${T('Students', 'Oʻquvchilar')}</h2><table><tr><th>#</th><th>${T('Student', 'Oʻquvchi')}</th><th>${T('Visits', 'Kirish')}</th><th>${T('Days', 'Kun')}</th><th>${T('Time', 'Vaqt')}</th><th>${T('Most on', 'Koʻproq')}</th><th>R / L / W</th>${G.group ? `<th>${T('Homework', 'Uyga v.')}</th>` : ''}<th>${T('Last seen', 'Oxirgi kirish')}</th></tr>
-      ${M.map((m, i) => { const A = m.act, W = m.work, t = topStudy(A.view); return `<tr class="${+A.days ? '' : 'z'}"><td>${i + 1}</td><td><b>${esc(m.name)}</b></td><td>${+A.sessions || 0}</td><td>${+A.days || 0}</td><td>${hm(A.mins)}</td><td>${t.length ? esc(t[0][1]) : '—'}</td><td>${+W.r?.n || 0} / ${+W.l?.n || 0} / ${+W.w?.n || 0}</td>${G.group ? `<td>${W.hw && +W.hw.given ? `${+W.hw.done}/${+W.hw.given}` : '—'}</td>` : ''}<td>${m.seen ? new Date(m.seen).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '—'}</td></tr>` }).join('')}</table>
-      <div class="ft">${T('Time is estimated from page visits on CEFRprep. Grey rows: did not open the platform in this period.', 'Vaqt CEFRprep sahifa tashriflaridan taxminan hisoblangan. Kulrang qatorlar: shu davrda platformaga kirmagan.')}</div></body></html>`;
+      ${head(`${esc(name)} · uyga vazifa hisoboti`, `${pLabel(p)} (${p.days} kun) · ${M.length} oʻquvchi · ${+G.lessons} dars`)}
+      <div class="kp"><div><small>Vazifalar bajarilgan</small><b>${GH.tt ? pct(GH.td, GH.tt) + '%' : '—'}</b></div><div><small>Faol oʻquvchilar</small><b>${nAct} / ${M.length}</b></div><div><small>Jami vaqt</small><b>${hm(tot)}</b></div><div><small>Bir oʻquvchiga</small><b>${hm(M.length ? tot / M.length : 0)}</b></div></div>
+      ${tkRows(GH).length ? `<div class="nb"><h2>Vazifalar: eng koʻp → eng kam bajarilgan</h2>${pbars(tkRows(GH), true)}</div>` : ''}
+      <h2>Oʻquvchilar</h2><table><tr><th>#</th><th>Oʻquvchi</th><th>Vazifa</th><th>Dars toʻliq</th><th>Kirish</th><th>Vaqt</th><th>Eng koʻp</th><th>Eng kam</th><th>Oxirgi kirish</th></tr>
+      ${M.map((m, i) => { const A = m.act, H = m.work.hw, [mo, le] = mostLeast(H), hp = hwP(m.work); return `<tr class="${+A.days ? '' : 'z'}"><td>${i + 1}</td><td><b>${esc(m.name)}</b></td><td class="${hp != null && hp < 50 ? 'bad' : ''}">${hp == null ? '—' : hp + '%'}</td><td>${H && +H.given ? `${+H.done}/${+H.given}` : '—'}</td><td>${+A.sessions || 0}</td><td>${hm(A.mins)}</td><td>${mo ? esc(mo[1]) : '—'}</td><td>${le && le[0] !== mo[0] ? esc(le[1]) : '—'}</td><td>${m.seen ? new Date(m.seen).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '—'}</td></tr>` }).join('')}</table>
+      <div class="ft">Vazifa % = shu davrda berilgan barcha vazifalardan topshirilganlari. Vaqt sahifa tashriflaridan taxminan hisoblangan. Kulrang qatorlar: shu davrda platformaga kirmagan.</div></body></html>`;
   }
   function printIt(html) {
     const doc = window.wmHTML ? wmHTML(html) : html;

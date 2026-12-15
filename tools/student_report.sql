@@ -38,7 +38,7 @@ $$;
 -- work done by one student between two moments (internal)
 create or replace function public.rep_work(p_sid uuid, p_from timestamptz, p_to timestamptz) returns jsonb
 language plpgsql stable security definer set search_path = public, extensions as $$
-declare r jsonb; g uuid;
+declare r jsonb; g uuid; h jsonb;
 begin
   r := jsonb_build_object(
     'r', (select jsonb_build_object('n', count(*), 'p', round(100.0 * sum(correct) / nullif(sum(total), 0)), 'sec', coalesce(sum(secs), 0))
@@ -57,10 +57,16 @@ begin
           order by 2 desc limit 40) q) q2));
   select group_id into g from hw_members where student_id = p_sid;
   if g is not null then
-    r := r || jsonb_build_object('hw', (
-      select jsonb_build_object('given', count(*), 'done', count(*) filter (where hw_all_done(hw_status(p_sid, l.id))),
-               'tasks', (select count(*) from hw_done x where x.student_id = p_sid and x.at >= p_from and x.at < p_to))
-        from hw_lessons l where l.group_id = g and l.at >= p_from and l.at < p_to));
+    with st as materialized (select l.id, l.n, l.at, hw_status(p_sid, l.id) s from hw_lessons l where l.group_id = g and l.at >= p_from and l.at < p_to),
+    kv as (select e.key k, (e.value = 'true'::jsonb) ok from st, jsonb_each(st.s) e where e.key not in ('wbn', 'wbt'))
+    select jsonb_build_object(
+      'given', (select count(*) from st), 'done', (select count(*) from st where hw_all_done(s)),
+      'tasks', (select count(*) from hw_done x where x.student_id = p_sid and x.at >= p_from and x.at < p_to),
+      'tt', (select count(*) from kv), 'td', (select count(*) from kv where ok),
+      'tk', (select coalesce(jsonb_object_agg(k, jsonb_build_array(n, d)), '{}'::jsonb) from (select k, count(*) n, count(*) filter (where ok) d from kv group by k) z),
+      'ls', (select coalesce(jsonb_agg(jsonb_build_object('n', n, 'at', at, 's', s) order by at desc), '[]'::jsonb) from st))
+    into h;
+    r := r || jsonb_build_object('hw', h);
   end if;
   return r;
 end $$;
@@ -96,7 +102,7 @@ begin
     'groups', coalesce((select jsonb_agg(jsonb_build_object('id', id, 'name', name) order by created_at) from hw_groups), '[]'::jsonb),
     'lessons', (select count(*) from hw_lessons l where l.group_id = p_gid and l.at >= f and l.at < t),
     'members', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'name', s.name, 'phone', s.phone, 'seen', s.last_seen,
-        'prem', coalesce(s.premium_until > now(), false), 'act', a.a - 'day' - 'hour', 'work', rep_work(s.id, f, t) - 'tests') order by (a.a->>'mins')::numeric desc, s.name)
+        'prem', coalesce(s.premium_until > now(), false), 'act', a.a - 'day' - 'hour', 'work', jsonb_set(rep_work(s.id, f, t) - 'tests', '{hw,ls}', '[]'::jsonb, false)) order by (a.a->>'mins')::numeric desc, s.name)
       from students s cross join lateral (select rep_act(s.id, f, t) a) a
       where (p_gid is not null and s.id in (select student_id from hw_members where group_id = p_gid))
          or (p_gid is null and s.id not in (select student_id from hw_members)
