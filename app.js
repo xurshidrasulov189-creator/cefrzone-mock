@@ -105,6 +105,9 @@ const extOf=m=>m.includes('mp4')?'m4a':m.includes('ogg')?'ogg':'webm';
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 
 /* ---------- modal-free notice ---------- */
+/* phone keyboard open (the screen got much shorter while typing) -> body.kbopen hides the floating tab bar. Not on focus/blur:
+   a tap on a button blurs the input first, and a tab bar that came back at that moment would take the tap. */
+(()=>{let H=innerHeight;const vv=window.visualViewport,f=()=>{H=Math.max(H,innerHeight);const h=vv?vv.height:innerHeight;document.body.classList.toggle('kbopen',h<H*.75&&/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))};(vv||window).addEventListener('resize',f);document.addEventListener('focusin',()=>setTimeout(f,400))})();
 /* toast message: above the phone tab bar / homework bar (it used to sit under them: z-index 9), one at a time, tap to close */
 function alertBox(msg){document.querySelectorAll('body>.albox').forEach(x=>x.remove());const d=document.createElement('div');d.className='card albox';d.setAttribute('role','alert');d.style.cssText='position:fixed;left:50%;bottom:calc(20px + var(--albot,0px) + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));transform:translateX(-50%);z-index:300;width:max-content;max-width:min(92vw,520px);border-color:var(--red);font-size:16px;line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.35);cursor:pointer';d.textContent=msg;d.onclick=()=>d.remove();document.body.appendChild(d);setTimeout(()=>d.remove(),Math.max(5000,Math.min(9000,msg.length*70)))}
 

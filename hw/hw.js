@@ -98,8 +98,9 @@
 .pdh+.hwban{position:relative;z-index:2;margin-top:calc(-1*clamp(44px,5vw,70px))}.pdh+.hwban+.pdg{margin-top:14px}
 .hwmx{overflow:auto}.hwmx td,.hwmx th{text-align:center!important;white-space:nowrap}.hwmx td:first-child,.hwmx th:first-child{text-align:left!important}
 .hwrec{font-size:22px;font-weight:900;margin:10px 0}
-.hwgo{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;margin:12px 0 4px;min-height:56px;font-size:18px;white-space:normal;text-align:center;line-height:1.3}
+html button.hwgo{display:flex;width:100%;justify-content:center;align-items:center;gap:6px;margin:12px 0 4px;min-height:56px;font-size:18px;white-space:normal;text-align:center;line-height:1.3}
 .hwt .hst{font-size:20px}.hwt{min-height:64px}
+html #app [data-go="hwl"].sm,html #app [data-go="hw"].sm,html .hwq #hwX,html .hwq [data-ma]{min-height:42px;min-width:44px}
 @media(max-width:700px){.hwbar{top:56px}}
 body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.tgfs .hwbar{top:calc(56px + var(--tgtop,0px))}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -173,7 +174,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   window.hwArtDone = async function (artId, s, n) {
     const H = window.__hwArt, me = ME(); if (!H || H.id !== artId || !me) return;
     if (s < 0.6 * n) { alertBox(T(`${s}/${n}. You need 60% for the homework. Read again and try once more.`, `${s}/${n}. Uyga vazifa uchun 60% kerak. Qayta oʻqib, yana urinib koʻring.`)); return }
-    try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done! The next task is open.', 'Maqola vazifasi bajarildi! Keyingi vazifa ochildi.')); setTimeout(() => go('hw'), 1200) }
+    try { await rpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done! The next task is open.', 'Maqola vazifasi bajarildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); const L = lesson(H.lesson), r = $('#arRes'), nb = L && goBtn(L); if (r && nb && !document.querySelector('.arsc~.hwgo')) r.closest('.arsc').insertAdjacentHTML('afterend', nb) }
     catch (e) { alertBox(e.message) }
   };
   window.hwArtOpen = id => window.__hwArt && window.__hwArt.id === id;
@@ -281,8 +282,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       await load(true).catch(() => { }); const L = lid ? lesson(lid) : null; if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.');
       alertBox(msg);
       const nb = (L && goBtn(L)) || `<button class="pri big hwgo" data-go="hw">✅ ${T('Back to homework', 'Uyga vazifaga qaytish')}</button>`;
-      const bt = document.querySelector('.hxbar .bt'); if (bt) bt.innerHTML = nb.replace('hwgo', 'hwgo" style="margin:0;flex:1');
-      const r2 = $('#hwCk2'); if (r2) r2.parentElement.innerHTML = nb;
+      R.setEnd && R.setEnd(nb.replace('hwgo', 'hwgo" style="margin:0;flex:1'));
+      const r2 = $('#hwCk2'); if (r2) r2.outerHTML = nb.replace('hwgo', 'hwgo hwgo2" style="flex:1;margin:0');
     };
     $('#hwCk').onclick = check; $('#hwCk2').onclick = check;
     $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(e.message) } };
@@ -386,6 +387,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const msg = tg ? T('Telegram did not give the microphone. Allow it in the phone settings (Telegram → Microphone), or open this page in the browser, log in with the same phone number and record there.', 'Telegram mikrofonga ruxsat bermadi. Telefon sozlamalarida Telegram → Mikrofon ruxsatini yoqing yoki shu sahifani brauzerda oching, oʻsha telefon raqam bilan kiring va oʻsha yerda yozing.')
       : T('Allow the microphone (the 🔒 or ⓘ sign next to the address) and try again.', 'Mikrofonga ruxsat bering (manzil yonidagi 🔒 yoki ⓘ belgisi) va qayta urinib koʻring.');
     if (!box) return alertBox(msg);
+    setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     box.innerHTML = `<p class="note" style="color:var(--red);margin:0 0 8px">${msg}</p>${tg ? `<button class="pri" data-hwob>🌐 ${T('Open in the browser', 'Brauzerda ochish')}</button>` : ''}`;
     const b = box.querySelector('[data-hwob]'); if (b) b.onclick = () => { const u = location.href.split('#')[0] + '#hw'; try { window.Telegram?.WebApp?.openLink ? Telegram.WebApp.openLink(u) : window.open(u, '_blank') } catch (e) { window.open(u, '_blank') } };
   }
@@ -488,6 +490,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   const ph = window.prepHome; if (ph) window.prepHome = function () { const r = ph.apply(this, arguments); Promise.resolve(r).then(banner); return r };
   document.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; const j = 'abcd'.indexOf((e.key || '').toLowerCase()); const b = j >= 0 && app.querySelectorAll('.hwq [data-o]')[j]; if (b && !b.disabled) b.click() });
   /* flush an unsaved workbook page when leaving it */
+  window.onRoute(v => { if (v !== 'article') window.__hwArt = null; if (v !== 'shadow') window.__hwSh = null });
   window.onRoute(() => { const f = window.__hwLeave; window.__hwLeave = null; if (f) f().catch(() => { }) });
   /* this file may be loaded after the page (index.html loadHW), so run the warm-up either way */
   const warm = () => setTimeout(() => { if (ME() && cloudOn()) load(false).catch(() => { }) }, 2500);

@@ -23,7 +23,7 @@
 .hx .hxbank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}.hx .hxbank button{min-height:0;background:var(--soft);border:1.5px solid var(--line);border-radius:10px;padding:4px 12px;font-weight:700;font-size:15px}.hx .hxbank button.used{opacity:.45}
 .hx .hxuz{font-size:14px;color:var(--mut);margin:-4px 0 8px}.hx .hxbank-n{font-size:13px;color:var(--mut);margin:-2px 0 6px}
 .hx .hxm{display:none}.hx.step .hxi.cur .hxm{display:flex;flex-direction:column;gap:8px;width:100%;margin:10px 0 0}.hx.step .hxi.cur select.hxs[data-m]{display:none}
-.hx .hxm button{text-align:left;justify-content:flex-start;min-height:48px;font-size:16px;font-weight:600;line-height:1.35;padding:8px 14px;border-radius:12px;white-space:normal}.hx .hxm button.on{background:var(--plum);color:#fff;border-color:var(--plum)}.hx .hxm button.used:not(.on){opacity:.5}
+.hx .hxm button{text-align:left;justify-content:flex-start;min-height:46px;font-size:16px;font-weight:600;line-height:1.35;padding:8px 14px;border-radius:12px;white-space:normal}.hx .hxm button.on{background:var(--plum);color:#fff;border-color:var(--plum)}.hx .hxm button.used:not(.on){opacity:.5}
 .hx .hxsq,.hx.step .hxi.cur.hxsq{display:block}.hx .sqo{list-style:none;margin:0 0 10px;padding:0;counter-reset:q}.hx .sqo li{display:flex;gap:10px;align-items:flex-start;padding:6px 10px;margin:0 0 5px;font-size:14.5px;border:1.5px solid var(--line);border-radius:12px;background:var(--card,#fff);line-height:1.45;cursor:pointer}
 .hx .sqo li b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--plum);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px}.hx .sqo li.fx{opacity:.7;cursor:default}.hx .sqo li.fx b{background:var(--mut)}
 .hx .sqo li.hole{border-style:dashed;color:var(--mut);cursor:default}.hx .sqo li.hole b{background:var(--soft);color:var(--mut)}
@@ -43,8 +43,8 @@
 .hx.step .hxi.cur .hxp{display:flex;width:100%;gap:8px;margin:8px 0}.hx.step .hxi.cur .hxp button{flex:1 1 40%;min-height:48px;font-size:17px;border-radius:12px}
 .hx.step .hxi.cur select.hxs{display:block;width:100%;min-height:48px;font-size:16px;margin:8px 0}
 .hx.step .hxi.cur input.hxg{min-height:40px;font-size:18px}.hx.step .hxi.cur input.hxt{min-height:48px;font-size:18px}
-body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}body.hxstep #hwCk,body.hxstep #hwCk2{display:none}body.hxstep{--albot:122px;padding-bottom:150px}.hxbar .bt [data-n]{font-size:16px;padding:0 4px;white-space:nowrap;min-width:0}
-body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb{--albot:70px}body.hxkb>.albox{display:none}.hxbar .ln{align-items:center}.hxbar .hxx{min-height:34px;padding:4px 10px;font-size:14px;flex:none}
+body.hxstep #tabbar{display:none!important}body.hxstep .hwbar{position:static}body.hxstep #hwCk,body.hxstep #hwCk2{display:none}body.hxstep,html body.tabon.hxstep{--albot:122px}body.hxstep{padding-bottom:150px}.hxbar .bt [data-n]{font-size:16px;padding:0 4px;white-space:nowrap;min-width:0}
+body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb,html body.tabon.hxkb{--albot:70px}body.hxkb>.albox{display:none}@media(max-width:380px){.hx.step .hxi.cur{font-size:17px;line-height:1.8;padding:8px 0}.hx .hxm{gap:6px}.hx .hxm button{min-height:42px;font-size:15px;padding:6px 12px}}body.hxstep .hwgo2{display:none}.hxbar .ln{align-items:center}.hxbar .hxx{min-height:40px;padding:4px 10px;font-size:14px;flex:none}
 .hxbar{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--card,#fff);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
 .hxbar .pg{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.hxbar .pg i{display:block;height:100%;background:var(--acc,var(--plum))}
 .hxbar .ln{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin:6px 0;flex-wrap:wrap}.hxbar .ln [data-m]{font-weight:800}
@@ -167,12 +167,12 @@ body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb{--albot:70px}bo
     }
 
     /* phone: one question per screen, a bar at the bottom (exercise / question, Back, Check / Next) */
-    let goStep = null, steps = [];
+    let goStep = null, steps = [], endHTML = null, redraw = null;
     if (o.step && !ro) {
       const hx = host.firstElementChild; hx.classList.add('step'); document.body.classList.add('hxstep');
       for (const e of page.ex) { if (e.t === 'seq') { if (e.items.some(it => !it.ex)) steps.push({ e, i: -1 }); continue } e.items.forEach((it, i) => { if (!it.ex) steps.push({ e, i }) }) }
       const bar = document.createElement('div'); bar.className = 'hxbar'; document.body.appendChild(bar);
-      let cur = 0, checked = false;
+      let cur = 0, checked = false; endHTML = null;
       const exN = page.ex.filter(e => e.items.some(it => !it.ex));
       const draw = () => {
         const { e, i } = steps[cur], ei = exN.indexOf(e), its = e.t === 'seq' ? [1] : e.items.filter(it => !it.ex), qi = e.t === 'seq' ? 1 : e.items.slice(0, i + 1).filter(it => !it.ex).length;
@@ -182,6 +182,7 @@ body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb{--albot:70px}bo
         bar.innerHTML = `<div class="pg"><i style="width:${Math.round((cur + 1) / steps.length * 100)}%"></i></div>
           <div class="ln">${o.back ? `<button type="button" class="sm hxx" data-go="${esc2(o.back[0])}" data-id="${esc2(o.back[1])}">← ${T('Tasks', 'Vazifalar')}</button>` : ''}<span style="flex:1">${T('Exercise', 'Mashq')} <b>${esc2(e.id)}</b> (${ei + 1}/${exN.length}) · ${T('question', 'savol')} <b>${qi}/${its.length}</b></span><span class="note" data-m></span></div>
           <div class="bt"><button type="button" data-b ${cur ? '' : 'disabled'}>◀</button><button type="button" class="pri" data-c>${T('Check', 'Tekshirish')}</button><button type="button" data-n>${last ? T('Finish', 'Yakunlash') : '▶'}</button></div>`;
+        if (endHTML) { bar.querySelector('.bt').innerHTML = endHTML; return }
         bar.querySelector('[data-b]').onclick = () => goStep(cur - 1);
         bar.querySelector('[data-n]').onclick = () => last ? (o.onEnd && o.onEnd()) : goStep(cur + 1);
         bar.querySelector('[data-c]').onclick = () => {
@@ -205,7 +206,7 @@ body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb{--albot:70px}bo
       let H0 = innerHeight; const kb = () => { H0 = Math.max(H0, innerHeight); const vh = window.visualViewport ? visualViewport.height : innerHeight; document.body.classList.toggle('hxkb', vh < H0 * .75) };
       window.visualViewport ? visualViewport.addEventListener('resize', kb) : addEventListener('resize', kb);
       hx.addEventListener('focusin', ev => { if (ev.target.matches('input,textarea')) setTimeout(() => { kb(); const r = ev.target.getBoundingClientRect(), vh = window.visualViewport ? visualViewport.height : innerHeight, lim = vh - bar.offsetHeight - 10; if (r.bottom > lim) scrollBy(0, r.bottom - lim); }, 350) });
-      goStep = k => { if (k < 0 || k >= steps.length) return; cur = k; draw() };
+      goStep = k => { if (k < 0 || k >= steps.length) return; cur = k; draw() }; redraw = () => draw();
       // swipe left / right
       let x0 = null; hx.addEventListener('touchstart', ev => { x0 = ev.touches[0].clientX }, { passive: true });
       hx.addEventListener('touchend', ev => { if (x0 == null) return; const dx = ev.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 70 && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName || '')) goStep(cur + (dx < 0 ? 1 : -1)) }, { passive: true });
@@ -219,7 +220,9 @@ body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb{--albot:70px}bo
       if (goStep) { const k = steps.findIndex(({ e, i }) => { const r = itemCheck(e, i, true); return r.empty || r.s < r.n }); if (k >= 0) goStep(k); return }
       host.querySelector('.emp,.bad')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
-    return { check, answers: () => A, focusProblem, step: !!goStep };
+    /* page done: the bar shows one button (e.g. "Continue: next task") instead of ◀ Check ▶ */
+    const setEnd = html => { endHTML = html; redraw && redraw() };
+    return { check, answers: () => A, focusProblem, step: !!goStep, setEnd };
   }
   window.HWX = { render, PASS, norm, same };
 })();

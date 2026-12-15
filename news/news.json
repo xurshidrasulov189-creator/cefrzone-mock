@@ -9,11 +9,11 @@
    "go": "home",
    "uz": {
     "t": "Telefonda tugmalar tuzatildi",
-    "x": "Xabarlar endi pastki menyu ostida qolib ketmaydi. Uyga vazifada eng tepada bitta katta «Davom etish» tugmasi bor: u keyingi vazifani ochadi. Workbook beti tugagach «Keyingi vazifa» tugmasi chiqadi, Telegramdagi «Orqaga» esa vazifalar roʻyxatiga qaytaradi."
+    "x": "Xabarlar endi pastki menyu ostida qolib ketmaydi. Uyga vazifada eng tepada bitta katta «Davom etish» tugmasi bor: u keyingi vazifani ochadi. Workbook beti yoki maqola tugagach ham shu tugma chiqadi, Telegramdagi «Orqaga» esa vazifalar roʻyxatiga qaytaradi."
    },
    "en": {
     "t": "Buttons fixed on phones",
-    "x": "Messages no longer hide under the bottom menu. Homework has one big “Continue” button at the top that opens the next task. When a workbook page is done, a “Next task” button appears, and Telegram's Back returns to the task list."
+    "x": "Messages no longer hide under the bottom menu. Homework has one big “Continue” button at the top that opens the next task. The same button appears when a workbook page or an article is done, and Telegram's Back returns to the task list."
    }
   },
   {
