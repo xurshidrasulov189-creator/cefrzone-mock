@@ -444,7 +444,9 @@ html:not([data-pt=dark]) section.ph h1 span,html:not([data-pt=dark]) .pdh h1 spa
 html:not([data-pt=dark]) .pdh{border-radius:0 0 28px 28px}
 /* buttons */
 html:not([data-pt=dark]) button.pri,html:not([data-pt=dark]) .btn.pri{box-shadow:0 10px 26px -12px rgba(18,163,107,.7)}
-html:not([data-pt=dark]) main .card button:not(.pri):not(.prembtn):not(.ghost):not(.nwgo):not([role=tab]),html:not([data-pt=dark]) main .card .btn:not(.pri):not(.ghost){background-color:rgba(255,255,255,.7);border-color:rgba(15,42,74,.12)}
+/* :where() keeps this default weak, so a chosen/right/wrong state (.on, .ok, .bad…) set by a section still shows.
+   It used to win over them: a chosen exercise option became white text on white (Islamov 2026-12-15). */
+html:not([data-pt=dark]) :where(main .card button:not(.pri):not(.prembtn):not(.ghost):not(.nwgo):not([role=tab]),main .card .btn:not(.pri):not(.ghost)){background-color:rgba(255,255,255,.7);border-color:rgba(15,42,74,.12)}
 /* Today's path + 3-step card: violet current step */
 html:not([data-pt=dark]) .pdsl button.nx,html:not([data-pt=dark]) .apath li.cur{border-color:rgba(109,76,255,.45);background:rgba(109,76,255,.07);box-shadow:0 0 0 1px rgba(109,76,255,.15),0 12px 30px -16px rgba(109,76,255,.6)}
 html:not([data-pt=dark]) .pdsl button.nx .pdsn{background:linear-gradient(135deg,#7c5cff,#2f6fd6);color:#fff}
