@@ -72,10 +72,17 @@
   window.hwWbLabel = wbLabel;
 
   /* optional films / cartoons / series (Practice): hw/films.json, done state on the device */
-  async function films() { if (!HW.films) HW.films = await fetch('hw/films.json?v=1').then(r => r.json()).catch(() => ({})); return HW.films }
-  /* one card that opens the whole optional library */
-  const fmDone = () => Object.keys(localStorage).filter(k => k.startsWith('mls_hwfm2_')).length;
-  const filmCard = () => { const n = fmDone(); return `<button class="card hwt" data-go="hwfilm" data-id="lib" style="margin-top:18px"><span class="ic">🍿</span><span class="b"><b>${T('Films and series', 'Film va seriallar')}</b><span class="note">${T('Optional · 4 cartoons, 4 films, Merlin and Teen Wolf (all episodes)', 'Ixtiyoriy · 4 multfilm, 4 film, Merlin va Teen Wolf (hamma qismlari)')}</span></span><span class="hwstc ${n ? 'ok' : 'lk'}">${n ? '✓ ' + n : T('Optional', 'Ixtiyoriy')}</span></button>` };
+  async function films() { if (!HW.films) HW.films = await fetch('hw/films.json?v=2').then(r => r.json()).catch(() => ({})); return HW.films }
+  /* covers are drawn here (no copyrighted posters); ▶ opens the video: YouTube inside the page, anything else in the browser / Telegram */
+  const CV = ['#0f2a4a,#2f6fd6', '#14a39a,#0f2a4a', '#9b4fc4,#2f6fd6', '#ff7a59,#9b4fc4', '#16a06a,#14a39a', '#2f6fd6,#3ddc97', '#0f2a4a,#9b4fc4', '#ff7a59,#0f2a4a'];
+  const cover = (i, ic, t, sub) => `<div class="hwcv" style="background:linear-gradient(140deg,${CV[i % CV.length]})"><span class="e">${ic}</span><b>${esc(t)}</b><small>${sub}</small></div>`;
+  const ytId = u => { const m = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : null };
+  function play(u) {
+    if (!u) return alertBox(T('The video is not added yet. Your teacher will add it soon.', 'Video hali qoʻshilmagan. Ustoz tez orada qoʻshadi.'));
+    const y = ytId(u);
+    if (y) { const o = document.createElement('div'); o.className = 'hwply'; o.innerHTML = `<div class="in"><button class="sm" type="button">✕ ${T('Close', 'Yopish')}</button><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&cc_load_policy=1&cc_lang_pref=en&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`; o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o); return }
+    const W = window.Telegram?.WebApp; try { if (W?.initData && /^https:\/\/t\.me\//.test(u)) return W.openTelegramLink(u); if (W?.initData) return W.openLink(u) } catch (e) { } window.open(u, '_blank', 'noopener');
+  }
   async function vocab() { if (!HW.voc) HW.voc = await fetch('hw/vocab.json?v=1').then(r => r.json()).catch(() => ({})); return HW.voc }
   async function arts() { if (!HW.arts) HW.arts = (await Promise.all(['b1', 'b2'].map(lv => fetch(`articles/${lv}.json?v=1`).then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => [])))).flat(); return HW.arts }
   /* grammar lesson titles (Practice syllabus) */
@@ -170,6 +177,14 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
 .hwstick{position:sticky;bottom:calc(10px + var(--albot,0px) + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));z-index:6;box-shadow:0 10px 30px -8px rgba(15,42,74,.45)}
 .hwdone{text-align:center}.hwdone .em{font-size:46px;line-height:1}
 .hwcd{font-size:15px;font-weight:800;color:var(--blue)}
+.hwmv{width:100%;margin:10px 0 8px;min-height:56px;font-size:19px}
+.hwcvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.hwcvt{display:flex;flex-direction:column;gap:6px}.hwcvt .row{gap:6px}.hwcvt .row button{flex:1}
+.hwcv{aspect-ratio:2/3;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 22px -10px rgba(0,0,0,.5);cursor:pointer}
+.hwcv .e{position:absolute;top:10px;right:12px;font-size:34px;opacity:.9}.hwcv b{font-size:19px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.35)}.hwcv small{opacity:.85;font-size:12.5px;margin-top:4px}
+.hwcv.ok::after{content:'✓';position:absolute;top:10px;left:12px;background:#3ddc97;color:#0f2a4a;border-radius:99px;width:26px;height:26px;display:grid;place-items:center;font-weight:900}
+.hwply{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:12px}.hwply .in{width:min(960px,100%);display:flex;flex-direction:column;gap:8px}.hwply .in button{align-self:flex-end;color:#fff}
+.hwply iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 #hwpvbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + max(env(safe-area-inset-top,0px),var(--tgtop,0px)));z-index:250;background:#0f2a4a;color:#fff;border:2px solid #3ddc97;border-radius:99px;padding:4px 6px 4px 14px;font-size:14px;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:94vw;box-shadow:0 8px 24px rgba(0,0,0,.35)}#hwpvbar button{min-height:36px;color:#fff;background:transparent;border-color:#3ddc97}
 .kr{position:relative;margin:14px 0 0;padding:14px 14px 16px;overflow:hidden}
 .krh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.krh h2{margin:0;font-size:18px;flex:1;min-width:0}.krh .c{font-weight:800;font-size:20px;white-space:nowrap}.krh .c small{color:var(--mut);font-size:13px;font-weight:700}
@@ -219,11 +234,10 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
-      <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
+      <button class="pri big hwmv" data-go="hwfilm" data-id="lib">🍿 Movies and series</button><p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
       ${cur ? courseMap(G, L, C) : ''}
       ${cur && cur.d?.px ? taskList(cur, A, V) : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
-      ${cur && !cur.d?.px ? filmCard() : ''}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
     bindLocks(); bindPdf(); bindMap();
@@ -407,7 +421,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   const bindPdf = () => app.querySelectorAll('[data-pxpdf]').forEach(b => b.onclick = () => { const L = lesson(b.dataset.pxpdf); if (L) pxPdf(L, b, b.dataset.sk) });
   window.hwBindPdf = bindPdf;
   /* the same top line on every homework screen (the site header above it carries the CEFRprep logo) */
-  const pxTop = (back, backId) => `<div class="hwtop"><button class="sm" data-go="${back}"${backId != null ? ` data-id="${backId}"` : ''}>← ${back === 'hw' ? T('Homework', 'Uyga vazifa') : T('Tasks', 'Vazifalar')}</button></div>`;
+  const pxTop = (back, backId) => `<div class="hwtop"><button class="sm" data-go="${back}"${backId != null ? ` data-id="${backId}"` : ''}>← ${back === 'hw' ? T('Homework', 'Uyga vazifa') : T('Tasks', 'Vazifalar')}</button>${back === 'hw' ? '<button class="sm" data-go="hwfilm" data-id="lib">🍿 Movies and series</button>' : ''}</div>`;
   window.hwPxTop = pxTop;
   const ring = (n, t) => { const r = 38, c = 2 * Math.PI * r; return `<svg class="hwring" viewBox="0 0 88 88" role="img" aria-label="${n}/${t}"><circle class="bg" cx="44" cy="44" r="${r}"/><circle class="fg" cx="44" cy="44" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - (t ? n / t : 0))).toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="51" text-anchor="middle">${n}/${t}</text></svg>` };
   function pxList(L) {
@@ -428,7 +442,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       <p class="note">${all ? '✅ ' + T('All handed in', 'Hammasi topshirildi') : `⏱ ~${left} ${T('min left', 'daqiqa qoldi')}`}${L.due && !all ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(L.due) + '</b>' : ''}</p></div></div>
       ${all ? `<div class="hwdone"><div class="em">🎉</div><b style="font-size:19px">${T('Well done! Your homework was sent to the teacher.', 'Barakalla! Uyga vazifa ustozga yuborildi.')}</b><p class="note" style="margin:4px 0 0">${ks.every(k => L.ck?.[k]) ? '✔ ' + T('The teacher has checked everything.', 'Ustoz hammasini tekshirdi.') : T('You will see “Checked” here when the teacher looks at it.', 'Ustoz koʻrib chiqqach, bu yerda «Tekshirildi» chiqadi.')}</p></div>` : goBtn(L)}</div>`;
     if (all && !store.get('hwcel_' + L.id, 0)) { store.set('hwcel_' + L.id, 1); setTimeout(() => window.prepCelebrate && prepCelebrate(1, T('Homework sent to the teacher', 'Uyga vazifa ustozga yuborildi')), 300) }
-    return `${hero}<div class="hwpdfs"><span class="note">⬇️ PDF:</span>${pdfBtn(L)}</div><div class="hwls">${h}</div>${filmCard()}`;
+    return `${hero}<div class="hwpdfs"><span class="note">⬇️ PDF:</span>${pdfBtn(L)}</div><div class="hwls">${h}</div>`;
   }
   /* image → jpeg ≤1600 px (phone photos are big); pdf as it is */
   async function shrink(f) {
@@ -495,56 +509,33 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       catch (er) { $('#pxGo').disabled = false; alertBox(er.message) }
     };
   };
+  /* Movies and series: covers + one ▶ button each. Links (YouTube plays inside the page) are set by the admin on this page (hw_movies). */
   RV.hwfilm = async function (arg) {
-    if (!MEX()) return go('hw');
+    if (!MEX() && !isT()) return go('hw');
     app.innerHTML = skel(3);
-    const F = await films(), FL = F.films || [], SR = F.series || {}; arg = String(arg || 'lib');
-    const done = k => store.get('hwfm2_' + k, null);
-    if (arg === 'lib') {
-      const tile = (k, ic, t, sub) => { const d = done(k); return `<button class="card hwt${d ? ' ok' : ''}" data-go="hwfilm" data-id="${k}"><span class="ic">${ic}</span><span class="b"><b>${t}</b><span class="note">${sub}</span></span><span class="hwstc ${d ? 'ok' : 'lk'}">${d ? '✓' + (d.s != null ? ` ${+d.s}/5` : '') : T('Open', 'Ochish')}</span></button>` };
-      const ser = k => { const S = SR[k]; if (!S) return ''; const sn = +(store.get('hwfmsn_' + k, 1)) || 1, n = S.seasons[sn - 1] || 0, tt = (S.eps || {})[sn] || [];
-        return `<h2 style="margin:24px 0 2px">📺 ${esc(S.t)}</h2><p class="note" style="margin:0 0 8px">${esc(S.note)} · ${esc(S.lv)}</p>
-        <div class="row" style="flex-wrap:wrap;gap:6px">${S.seasons.map((_, i) => `<button class="${i + 1 === sn ? 'pri ' : ''}sm" data-sn="${k}_${i + 1}">${T('Season', 'Mavsum')} ${i + 1}</button>`).join('')}</div>
-        <div class="hwgrid" style="margin-top:10px">${Array.from({ length: n }, (_, i) => { const id = `${k}_${sn}_${i + 1}`, d = done(id); return `<button class="${d ? 'ok' : ''}" data-go="hwfilm" data-id="${id}"><b>${T('Ep.', 'Qism')} ${i + 1}</b><span class="note">${d ? '✅' : tt[i] ? esc(tt[i]).slice(0, 22) : '○'}</span></button>` }).join('')}</div>` };
-      app.innerHTML = `<div class="hwpxv">${pxTop('hw')}<h1 style="margin:4px 0">🍿 ${T('Films and series', 'Film va seriallar')}</h1><p class="note" style="margin:0 0 6px">${T('Optional, not part of the homework. Watch from a licensed source in English with English subtitles, then do the short tasks.', 'Ixtiyoriy, uyga vazifaga kirmaydi. Litsenziyali manbadan inglizcha, inglizcha subtitr bilan koʻring, keyin qisqa topshiriqlarni bajaring.')}</p>
-        <h2 style="margin:18px 0 2px">🎞️ ${T('Cartoons', 'Multfilmlar')}</h2><div class="hwls">${FL.map((f, i) => f.kind === 'cartoon' ? tile('f' + i, '🎞️', `${esc(f.t)} (${+f.y})`, `~${+f.min} ${T('min', 'daq')} · ${esc(f.lv)}`) : '').join('')}</div>
-        <h2 style="margin:22px 0 2px">🎬 ${T('Films', 'Filmlar')}</h2><div class="hwls">${FL.map((f, i) => f.kind !== 'cartoon' ? tile('f' + i, '🎬', `${esc(f.t)} (${+f.y})`, `~${+f.min} ${T('min', 'daq')} · ${esc(f.lv)}`) : '').join('')}</div>
-        ${ser('m')}${ser('t')}</div>`;
-      app.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => { const [k, n] = b.dataset.sn.split('_'); store.set('hwfmsn_' + k, +n); RV.hwfilm('lib') });
-      return;
-    }
-    const m = /^f(\d+)$/.exec(arg), e = /^([mt])_(\d+)_(\d+)$/.exec(arg);
-    const f = m ? FL[+m[1]] : null, S = e ? SR[e[1]] : null, sn = e ? +e[2] : 0, ep = e ? +e[3] : 0;
-    if (!f && !(S && ep >= 1 && ep <= (S.seasons[sn - 1] || 0))) return go('hwfilm', 'lib');
-    const key = 'hwfm2_' + arg, prev = store.get(key, null) || {}, tt = S ? ((S.eps || {})[sn] || [])[ep - 1] : '';
-    const head = f ? `<h1 style="margin:4px 0">${f.kind === 'cartoon' ? '🎞️' : '🎬'} ${esc(f.t)} <span class="note">(${+f.y})</span></h1><p class="note" style="margin:0 0 10px">${f.kind === 'cartoon' ? T('Cartoon', 'Multfilm') : 'Film'} · ~${+f.min} ${T('min', 'daq')} · ${esc(f.lv)} · <span class="hwstc lk">${T('Optional', 'Ixtiyoriy')}</span></p>`
-      : `<h1 style="margin:4px 0">📺 ${esc(S.t)} · S${sn} E${ep}</h1><p class="note" style="margin:0 0 10px">${tt ? '«' + esc(tt) + '» · ' : ''}${esc(S.lv)} · <span class="hwstc lk">${T('Optional', 'Ixtiyoriy')}</span></p>`;
-    const watch = `<div class="card"><h3 style="margin-top:0">1. ${T('Watch', 'Koʻring')}</h3><p style="margin:0 0 6px">${f ? esc(f.why) : ''}</p><p class="note" style="margin:0">${T('Watch it from a licensed source (a streaming service, TV or a DVD) in English with English subtitles. If something is not clear, watch that scene again.', 'Litsenziyali manbadan (onlayn kinoteatr, TV yoki disk) inglizcha, inglizcha subtitr bilan koʻring. Tushunmagan sahnangizni qayta koʻring.')}</p>
-      <p style="margin:8px 0 0"><a href="${esc((f || S).wiki)}" target="_blank" rel="noopener">ℹ️ ${T('About it (Wikipedia)', 'Bu haqda (Wikipedia)')}</a></p></div>`;
-    let body = '';
-    if (f) body = `<div class="card"><h3 style="margin-top:0">2. ${T('Learn these words before you watch', 'Koʻrishdan oldin bu soʻzlarni oʻrganing')}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">${f.words.map(x => `<b>${esc(x.w)}</b><span>${esc(x.uz)}</span>`).join('')}</div></div>
-      <div class="card"><h3 style="margin-top:0">3. ${T('After watching: 5 questions', 'Koʻrgandan keyin: 5 ta savol')}</h3>${f.qs.map((q, i) => `<div style="margin:10px 0"><p style="margin:0 0 6px;font-weight:700">${i + 1}. ${esc(q.q)}</p><div style="display:grid;gap:6px">${q.o.map((o, j) => `<button class="sm" data-fq="${i}" data-fo="${j}" style="text-align:left;justify-content:flex-start">${'ABCD'[j]}. ${esc(o)}</button>`).join('')}</div></div>`).join('')}<p class="note" id="fmR" style="margin:6px 0 0"></p></div>`;
-    else body = `<div class="card"><h3 style="margin-top:0">2. ${T('Write a short summary (at least 40 words)', 'Qisqa mazmunini yozing (kamida 40 soʻz)')}</h3><p class="note" style="margin:0 0 6px">${T('Who? Where? What problem? How did it end?', 'Kim? Qayerda? Qanday muammo? Qanday tugadi?')}</p><textarea id="fmS" rows="6" style="width:100%;font-size:17px">${esc(prev.text || '')}</textarea><p class="note" id="fmW"></p>
-      <h3>3. ${T('3 new words from the episode', 'Qismdan 3 ta yangi soʻz')}</h3>${[0, 1, 2].map(i => `<input data-fw="${i}" value="${esc((prev.words || [])[i] || '')}" placeholder="${T('word – meaning', 'soʻz – maʼnosi')}" style="margin:0 0 6px">`).join('')}</div>`;
-    const spk = f ? f.sp : T('Retell the episode in 1 minute: who, where, what happened and how it ended. Then say if you liked it and why.', 'Qismni 1 daqiqada inglizcha soʻzlab bering: kim, qayerda, nima boʻldi, qanday tugadi. Keyin yoqdimi va nega, ayting.');
-    app.innerHTML = `<div class="hwpxv"><div class="hwtop"><button class="sm" data-go="hwfilm" data-id="lib">← ${T('Films and series', 'Film va seriallar')}</button></div>${head}${watch}${body}
-      <div class="card"><h3 style="margin-top:0">${f ? 4 : 4}. 🎤 ${T('Speak', 'Gapiring')}</h3><p style="margin:0 0 8px">${esc(spk)}</p><div class="row" style="align-items:center;gap:8px"><button class="sm" id="fmRec">⏺ ${T('Record (1 min)', 'Yozish (1 daq)')}</button><span class="hwrec" id="fmT" style="font-size:18px;margin:0">1:00</span></div><div id="fmA" style="margin-top:8px"></div><p class="note" style="margin:6px 0 0">${T('The recording stays on your phone. Listen to yourself and try again.', 'Yozuv telefoningizda qoladi. Oʻzingizni tinglab, yana urinib koʻring.')}</p></div>
-      <button class="pri big hwstick" id="fmGo" style="width:100%">✓ ${T('Done', 'Tugatdim')}</button></div>`;
-    const wc = t => (String(t).trim().match(/\S+/g) || []).length;
-    if (f) { const ans = {}; app.querySelectorAll('[data-fq]').forEach(b => b.onclick = () => { const i = +b.dataset.fq; if (i in ans) return; const ok = +b.dataset.fo === f.qs[i].a; ans[i] = ok; b.classList.add(ok ? 'ok' : 'bad'); if (!ok) app.querySelector(`[data-fq="${i}"][data-fo="${f.qs[i].a}"]`).classList.add('ok'); const n = Object.keys(ans).length; if (n === f.qs.length) $('#fmR').textContent = T(`Result: ${Object.values(ans).filter(Boolean).length}/5`, `Natija: ${Object.values(ans).filter(Boolean).length}/5`) });
-      $('#fmGo').onclick = () => { const n = Object.keys(ans).length; if (n < f.qs.length) return alertBox(T('Answer all 5 questions first.', 'Avval 5 ta savolning hammasiga javob bering.')); store.set(key, { s: Object.values(ans).filter(Boolean).length, at: Date.now() }); window.prepCelebrate && prepCelebrate(1, T('Film done', 'Film bajarildi')); go('hwfilm', 'lib') } }
-    else { const u = () => { const n = wc($('#fmS').value); $('#fmW').textContent = n + ' ' + T('words', 'soʻz') + ' / ' + T('at least 40', 'kamida 40') + (n >= 40 ? ' ✓' : '') }; $('#fmS').oninput = u; u();
-      $('#fmGo').onclick = () => { const t = $('#fmS').value.trim(); if (wc(t) < 40) return alertBox(T('Write at least 40 words about the episode.', 'Qism haqida kamida 40 soʻz yozing.')); store.set(key, { text: t.slice(0, 3000), words: [...app.querySelectorAll('[data-fw]')].map(x => x.value.trim().slice(0, 80)), at: Date.now() }); go('hwfilm', 'lib') } }
-    let rec = null; $('#fmRec').onclick = async () => {
-      if (rec) { rec.stop(); return }
-      let st; try { st = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return micHelp($('#fmA')) }
-      const ch = [], t0 = Date.now(); rec = new MediaRecorder(st); const b = $('#fmRec'); b.textContent = '⏹ ' + T('Stop', 'Toʻxtatish');
-      const iv = setInterval(() => { const l = 60 - (Date.now() - t0) / 1000; $('#fmT').textContent = '🔴 0:' + String(Math.max(0, Math.ceil(l))).padStart(2, '0'); if (l <= 0 && rec) rec.stop() }, 250);
-      window.__hwLeave = () => { if (rec && rec.state !== 'inactive') rec.stop(); return Promise.resolve() };
-      rec.ondataavailable = e => e.data.size && ch.push(e.data);
-      rec.onstop = () => { clearInterval(iv); st.getTracks().forEach(t => t.stop()); rec = null; b.textContent = '⏺ ' + T('Record again', 'Qayta yozish'); $('#fmT').textContent = '1:00'; if (app.contains(b)) $('#fmA').innerHTML = `<audio controls src="${URL.createObjectURL(new Blob(ch, { type: ch[0]?.type || 'audio/webm' }))}" style="width:100%"></audio>` };
-      rec.start(1000);
-    };
+    const F = await films(), FL = F.films || [], SR = F.series || {}, adm = isT() && !HW.pv;
+    HW.mv = await rpc('hw_movies', {}).catch(() => ({})) || {};
+    const seen = k => store.get('hwfm2_' + k, null), ed = !!HW.mved && adm;
+    const vOf = k => { if (HW.mv[k]) return HW.mv[k]; const e = /^([mt])_(\d+)_(\d+)$/.exec(k); return e ? HW.mv[e[1] + '_' + e[2]] || '' : '' };
+    const tile = (k, i, f) => `<div class="hwcvt">${cover(i, f.kind === 'cartoon' ? '🎞️' : '🎬', f.t, `${+f.y} · ~${+f.min} ${T('min', 'daq')}`).replace('class="hwcv"', `class="hwcv${seen(k) ? ' ok' : ''}" data-play="${k}"`)}<button class="pri sm" data-play="${k}">▶ ${T('Watch', 'Koʻrish')}</button>${ed ? `<button class="sm" data-ed="${k}">🔗 ${vOf(k) ? '✓' : T('Add link', 'Havola')}</button>` : ''}</div>`;
+    const ser = k => { const S = SR[k]; if (!S) return ''; const sn = +(store.get('hwfmsn_' + k, 1)) || 1, n = S.seasons[sn - 1] || 0;
+      return `<h2 style="margin:26px 0 2px">📺 ${esc(S.t)}${k === 'm' ? ' <span class="note">(Afsungar)</span>' : ''}</h2><p class="note" style="margin:0 0 8px">${esc(S.note)}</p>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${S.seasons.map((_, i) => `<button class="${i + 1 === sn ? 'pri ' : ''}sm" data-sn="${k}_${i + 1}">${T('Season', 'Mavsum')} ${i + 1}</button>`).join('')}${ed ? `<button class="sm" data-ed="${k}_${sn}">🔗 ${T('Season link', 'Mavsum havolasi')} ${HW.mv[k + '_' + sn] ? '✓' : ''}</button>` : ''}</div>
+      <div class="hwgrid" style="margin-top:10px">${Array.from({ length: n }, (_, i) => { const id = `${k}_${sn}_${i + 1}`; return `<button class="${seen(id) ? 'ok' : ''}" ${ed ? `data-ed="${id}"` : `data-play="${id}"`}><b>▶ ${T('Ep.', 'Qism')} ${i + 1}</b><span class="note">${ed ? (HW.mv[id] ? '🔗 ✓' : '🔗') : seen(id) ? '✓' : ''}</span></button>` }).join('')}</div>` };
+    app.innerHTML = `<div class="hwpxv"><div class="hwtop"><button class="sm" data-go="${adm && !MEX() ? 'hwadm' : 'hw'}">← ${T('Homework', 'Uyga vazifa')}</button>${adm ? `<button class="sm" id="mvEd">${ed ? '✓ ' + T('Done editing', 'Tahrirni tugatish') : '✏️ ' + T('Edit links', 'Havolalarni tahrirlash')}</button>` : ''}</div>
+      <h1 style="margin:4px 0">🍿 Movies and series</h1><p class="note" style="margin:0 0 6px">${T('Watch in English with English subtitles. Optional.', 'Inglizcha, inglizcha subtitr bilan koʻring. Ixtiyoriy.')}</p><div id="mvF"></div>
+      <h2 style="margin:18px 0 2px">🎞️ ${T('Cartoons', 'Multfilmlar')}</h2><div class="hwcvg">${FL.map((f, i) => f.kind === 'cartoon' ? tile('f' + i, i, f) : '').join('')}</div>
+      <h2 style="margin:22px 0 2px">🎬 ${T('Films', 'Filmlar')}</h2><div class="hwcvg">${FL.map((f, i) => f.kind !== 'cartoon' ? tile('f' + i, i, f) : '').join('')}</div>
+      ${ser('m')}${ser('t')}</div>`;
+    app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const k = b.dataset.play, u = vOf(k); if (u) store.set('hwfm2_' + k, { at: Date.now() }); play(u) });
+    app.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => { const [k, n] = b.dataset.sn.split('_'); store.set('hwfmsn_' + k, +n); RV.hwfilm('lib') });
+    if ($('#mvEd')) $('#mvEd').onclick = () => { HW.mved = !HW.mved; RV.hwfilm('lib') };
+    app.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => {
+      const k = b.dataset.ed, f = $('#mvF'); f.innerHTML = `<form class="card" id="mvFF" style="margin-top:10px"><label>${T('Video link for', 'Video havolasi')}: <b>${esc(k)}</b></label><input id="mvU" value="${esc(HW.mv[k] || '')}" placeholder="https://youtu.be/… · https://t.me/…"><p class="note" style="margin:4px 0">${T('YouTube plays inside the page; other links open in the browser or Telegram. Leave empty to remove.', 'YouTube sahifaning oʻzida ochiladi; boshqa havolalar brauzer yoki Telegramda ochiladi. Oʻchirish uchun boʻsh qoldiring.')}</p><div class="row"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="mvC">${T('Cancel', 'Bekor qilish')}</button></div></form>`;
+      f.scrollIntoView({ behavior: 'smooth' }); $('#mvU').focus(); $('#mvC').onclick = () => f.innerHTML = '';
+      $('#mvFF').onsubmit = async e => { e.preventDefault(); const u = $('#mvU').value.trim(); if (u && !/^https:\/\/\S+$/.test(u)) return alertBox(T('The link must start with https://', 'Havola https:// bilan boshlanishi kerak'));
+        try { await rpc('hw_movie_set', { pw: tpw(), p_k: k, p_url: u }); alertBox('✅ ' + T('Saved', 'Saqlandi')); RV.hwfilm('lib') } catch (er) { alertBox(sqlMissing(er) ? T('Run tools/hw_practice2.sql in Supabase first.', 'Avval Supabase da tools/hw_practice2.sql ni ishga tushiring.') : er.message) } };
+    });
   };
   /* called by articles.js after "Check" */
   window.hwArtDone = async function (artId, s, n) {
