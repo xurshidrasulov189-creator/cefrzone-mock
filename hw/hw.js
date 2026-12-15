@@ -242,18 +242,23 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     return HW.px[id] = B;
   }
   window.hwPxLoad = pxLoad;
-  async function pxPdf(L, btn) {
+  const PDFN = { ls: 'Listening', rd: 'Reading', wr: 'Writing', sp: 'Speaking', art: 'Article', vocab: 'Vocabulary', gr: 'Grammar' };
+  async function pxPdf(L, btn, sk) {
     btn.disabled = true; const old = btn.textContent; btn.textContent = '…';
     try {
-      const B = await pxLoad(L), buf = await pxDec(`hw/px/${L.d.px}.pdf.enc?v=${L.d.pv || 1}`, B._key, true);
+      const B = await pxLoad(L), f = sk && PDFN[sk] ? `${L.d.px}.${sk}` : L.d.px, buf = await pxDec(`hw/px/${f}.pdf.enc?v=${L.d.pv || 1}`, B._key, true);
       const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' })), a = document.createElement('a');
-      a.href = url; a.download = `CEFRprep_${L.d.px}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      a.href = url; a.download = `CEFRprep_${L.d.px}_${sk && PDFN[sk] ? PDFN[sk] : 'all'}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
       if (window.Telegram?.WebApp?.initData) alertBox(T('If the file did not save, open the page in the browser (⋯ → Open in browser).', 'Fayl saqlanmasa, sahifani brauzerda oching (⋯ → Brauzerda ochish).'));
     } catch (e) { alertBox(e.message) }
     btn.disabled = false; btn.textContent = old;
   }
-  const pdfBtn = L => `<button class="sm" data-pxpdf="${L.id}">⬇️ PDF ${T('materials', 'materiallar')}</button>`;
-  const bindPdf = () => app.querySelectorAll('[data-pxpdf]').forEach(b => b.onclick = () => { const L = lesson(b.dataset.pxpdf); if (L) pxPdf(L, b) });
+  const PXSK = { ls: 'ls', rd: 'rd', sc: 'wr', sp: 'sp', art: 'art', vocab: 'vocab', gr: 'gr' };
+  const pdfBtn = (L, k) => { const ss = Array.isArray(L.d.pdfs) ? L.d.pdfs.filter(x => PDFN[x]) : null;
+    if (!ss) return `<button class="sm" data-pxpdf="${L.id}">⬇️ PDF ${T('materials', 'materiallar')}</button>`;
+    const one = k && PXSK[k] && ss.includes(PXSK[k]) ? [PXSK[k]] : (k ? [] : ss);
+    return one.map(x => `<button class="sm" data-pxpdf="${L.id}" data-sk="${x}">⬇️ ${PDFN[x]} PDF</button>`).join(' ') };
+  const bindPdf = () => app.querySelectorAll('[data-pxpdf]').forEach(b => b.onclick = () => { const L = lesson(b.dataset.pxpdf); if (L) pxPdf(L, b, b.dataset.sk) });
   window.hwBindPdf = bindPdf;
   function pxList(L) {
     const D = L.d, row = (k, sub, view, vid) => { const ok = L.st[k] === true, pv = prevOf(L, k), lk = !ok && pv; return `<button class="card hwt${ok ? ' ok' : ''}${lk ? ' lk' : ''}" ${lk ? `data-lock="${pv}"` : `data-go="${view}" data-id="${vid}"`}><span class="ic">${TI[k]}</span><span class="b"><b>${tName(L, k)}</b><span class="note">${sub}</span></span><span class="hst">${ok ? '✅' : lk ? '🔒' : '○'}</span></button>` };
@@ -267,7 +272,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     if ('vocab' in L.st) h += row('vocab', T(`${(D.vocab || []).length} words from the Reading, 5 seconds each. One mistake starts it again.`, `Readingdagi ${(D.vocab || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan.`), 'hwv', L.id + '_vocab');
     if ('gr' in L.st) h += row('gr', esc(D.grt || '') + ' · ' + T('exercises 70%+, speaking and writing steps', 'mashqlar 70%+, speaking va writing qadamlari'), 'hwgr', L.id);
     const nx = tasksOf(L).find(k => L.st[k] !== true);
-    return `${goBtn(L)}<div class="row" style="margin:8px 0">${pdfBtn(L)}</div>${nx ? `<div class="hwlock">🔒 ${T('The tasks open one by one.', 'Vazifalar ketma-ket ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${tName(L, nx)}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
+    return `${goBtn(L)}<div class="row" style="margin:8px 0;flex-wrap:wrap;gap:6px">${pdfBtn(L)}</div>${nx ? `<div class="hwlock">🔒 ${T('The tasks open one by one.', 'Vazifalar ketma-ket ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${tName(L, nx)}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
   }
   /* image → jpeg ≤1600 px (phone photos are big); pdf as it is */
   async function shrink(f) {
@@ -297,7 +302,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         ${done && W.model ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model answer', 'Namuna javob')}</h3><p style="white-space:pre-wrap">${esc(W.model)}</p></div>` : ''}`;
     }
     const upTitle = k === 'sc' ? T('Upload your writing', 'Writingni yuklang') : T('Upload a photo of the solved test and your copied explanation', 'Yechilgan test va koʻchirilgan explanation rasmini yuklang');
-    app.innerHTML = `<div style="max-width:760px;margin:0 auto"><div class="row" style="justify-content:space-between"><button class="sm" data-go="hwl" data-id="${id}">←</button>${pdfBtn(L)}</div>
+    app.innerHTML = `<div style="max-width:760px;margin:0 auto"><div class="row" style="justify-content:space-between"><button class="sm" data-go="hwl" data-id="${id}">←</button>${pdfBtn(L, k)}</div>
       <h1 style="margin:12px 0 4px">${TI[k]} ${tName(L, k)}</h1><p class="note" style="margin:0 0 10px">${T('Lesson', 'Dars')} ${L.n}${done ? ' · ✅ ' + T('handed in', 'topshirilgan') : ''}</p>${body}
       <div class="card"><h3 style="margin-top:0">${k === 'sc' ? '' : '3. '}📎 ${upTitle}</h3>
       <label class="btn" style="display:inline-flex;margin:0">＋ ${T('Add photo / file', 'Rasm / fayl qoʻshish')}<input type="file" id="pxF" accept="image/*,application/pdf" multiple class="hide"></label>
