@@ -13,12 +13,14 @@
 --  2. Receipts are still base64 in pay_requests.img (max 1.5 MB, 3 per student a day; fix_1214b blanks decided
 --     ones after 90 days). Missing: a ceiling for ALL students together, so many fresh accounts could fill the
 --     500 MB free database. New trigger pay_requests_img_cap (before insert): new receipts over 40 MB in total in
---     one day, or a database over 470 MB, are refused with 'too many' (the site already shows "Bugun juda koʻp chek
---     yuborildi. Admin javobini kuting."). Premium given by hand (no picture) is never refused.
+--     one day are still saved but WITHOUT the picture (the admin asks for it in Telegram), so nobody can block real
+--     payments by filling the pool; 20 receipts a day per internet address; a database over 470 MB refuses with
+--     'too many' (the site shows "Bugun juda koʻp chek yuborildi. Admin javobini kuting."). Premium given by hand is never refused.
 --  3. Speaking audio sent inline as base64 (only the fallback when Storage upload fails; fix_1214b caps it at
 --     4 MB per attempt and 60 MB an hour). Missing: a daily ceiling. New trigger audio_size_cap on attempt_audio
 --     (before insert, runs after audio_path_in): inline audio over 150 MB in total in one day, or a database over
---     400 MB, is refused with 'busy' (recordings that went to Storage, "sb:..." paths, are never refused).
+--     400 MB, is skipped (that recording only; the attempt and its scores are still saved). Recordings that went
+--     to Storage ("sb:..." paths) are never touched.
 -- Checked and already closed by fix_1214b (nothing to do here): t_prem_key / t_reading_key / t_listening_key need
 -- the admin password with lockout (teacher tokens refused); submit_attempt max 4 MB inline, 6 attempts/hour/student.
 
@@ -49,8 +51,11 @@ language plpgsql security definer set search_path = public as $$
 begin
   if coalesce(new.img, '') = '' or coalesce(new.status, 'new') <> 'new' then return new; end if;
   if pg_database_size(current_database()) > 470 * 1048576 then raise exception 'too many'; end if;
-  -- refused calls roll back, so they do not use up the day's total
-  if rate_add('pay_img_day', 86400, octet_length(new.img)) > 40000000 then raise exception 'too many'; end if;
+  -- per internet address: 20 receipt pictures a day (mobile networks share addresses, so not lower)
+  if rate_add('pay:ip:' || md5(coalesce(att_ip(), '?')), 86400, 1) > 20 then raise exception 'too many'; end if;
+  -- shared daily pool (2026-12-16 review): never refuse a real payment because others used the pool up.
+  -- Over 40 MB a day the request is still saved, only without the picture; the admin asks for it in Telegram.
+  if rate_add('pay_img_day', 86400, octet_length(new.img)) > 40000000 then new.img := ''; end if;
   return new;
 end $$;
 drop trigger if exists pay_requests_img_cap on public.pay_requests;
@@ -64,8 +69,10 @@ create or replace function public.audio_size_cap() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
   if new.b64 is null or new.b64 like 'sb:%' then return new; end if;
-  if pg_database_size(current_database()) > 400 * 1048576 then raise exception 'busy'; end if;
-  if rate_add('audio_b64_day', 86400, octet_length(new.b64)) > 150000000 then raise exception 'busy'; end if;
+  -- over the brake or the shared daily pool: skip only this inline recording (returning null drops the row);
+  -- the attempt itself and its scores are still saved (2026-12-16 review: never roll back a whole submission)
+  if pg_database_size(current_database()) > 400 * 1048576 then return null; end if;
+  if rate_add('audio_b64_day', 86400, octet_length(new.b64)) > 150000000 then return null; end if;
   return new;
 end $$;
 -- trigger name sorts after audio_path_in, so a Storage path ("sb:...") is already moved out of b64 here
