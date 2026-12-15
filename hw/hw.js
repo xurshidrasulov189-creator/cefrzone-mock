@@ -171,6 +171,30 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
 .hwdone{text-align:center}.hwdone .em{font-size:46px;line-height:1}
 .hwcd{font-size:15px;font-weight:800;color:var(--blue)}
 #hwpvbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + max(env(safe-area-inset-top,0px),var(--tgtop,0px)));z-index:250;background:#0f2a4a;color:#fff;border:2px solid #3ddc97;border-radius:99px;padding:4px 6px 4px 14px;font-size:14px;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:94vw;box-shadow:0 8px 24px rgba(0,0,0,.35)}#hwpvbar button{min-height:36px;color:#fff;background:transparent;border-color:#3ddc97}
+.kr{position:relative;margin:14px 0 0;padding:14px 14px 16px;overflow:hidden}
+.krh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.krh h2{margin:0;font-size:18px;flex:1;min-width:0}.krh .c{font-weight:800;font-size:20px;white-space:nowrap}.krh .c small{color:var(--mut);font-size:13px;font-weight:700}
+.krp{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;font-weight:700;color:var(--mut)}.krp .bar{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.krp .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc,#3ddc97),var(--vio,#7c5cff))}.krp b{color:var(--ink);white-space:nowrap}
+.krm{position:relative;margin:6px -14px 0}.krm>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.krn{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:16px;padding:0;min-height:0;border:0;cursor:pointer}
+.krn.dn{width:48px;height:48px;background:linear-gradient(150deg,#7ef3c0,#3ddc97 55%,#16a06a);color:#062a1b;box-shadow:0 8px 18px -8px rgba(61,220,151,.8),inset 0 -3px 0 rgba(0,0,0,.12)}
+.krn.un{width:48px;height:48px;background:var(--card2,var(--card));border:3px solid var(--red,#e5484d);color:var(--red,#e5484d)}
+.krn.lk{width:46px;height:46px;background:var(--card2,var(--card));border:2px solid var(--line);color:var(--mut)}.krn.nx{border:2px dashed var(--vio,#7c5cff);color:var(--vio,#7c5cff)}
+.krn.ts{border-radius:14px}.krn>span{display:grid;place-items:center}
+.krn.cu{width:74px;height:74px;background:linear-gradient(135deg,#9b84ff,#7c5cff 50%,#2f6fd6);color:#fff;box-shadow:0 0 0 6px rgba(124,92,255,.22),0 14px 34px -10px rgba(124,92,255,.95);animation:krg 2.4s ease-in-out infinite}
+.krn.cu .prepi{width:58px;height:58px}.krn svg.li{width:22px;height:22px}
+@keyframes krg{50%{box-shadow:0 0 0 11px rgba(124,92,255,.10),0 14px 34px -10px rgba(124,92,255,.95)}}
+.krl{position:absolute;transform:translateY(-50%);font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:600;max-width:44%}.krl.l{text-align:right;transform:translate(-100%,-50%)}
+.krl b{display:block;color:var(--ink);font-size:14px;font-weight:800}.krl .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.krl em{font-style:normal;font-weight:800;color:var(--vio,#7c5cff);text-transform:uppercase;letter-spacing:.05em;font-size:12px}.krl .bad{color:var(--red,#e5484d);font-weight:800}.krl .dt{display:block;color:var(--vio,#7c5cff);font-weight:800}.krl{max-width:44%}
+.krs{display:inline-flex;gap:1px;margin-top:2px}.krs svg{width:13px;height:13px;color:var(--line)}.krs svg.on{color:var(--acc,#3ddc97)}
+.krhere{position:absolute;transform:translate(-50%,0);font-size:12px;font-weight:800;color:#fff;background:#6a48f5;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.krsg{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);white-space:nowrap}
+.krf{position:absolute;left:14px;right:14px;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card2,var(--card))}
+.krf .fi{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#a48bff,#7c5cff 55%,#4b2fd6)}.krf .fi svg{width:22px;height:22px}
+.krf b{display:block;font-size:15px}.krf small{display:block;color:var(--mut);font-size:12.5px;font-weight:600}
+.krgap{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.krgo{width:100%;margin-top:12px}.krok{margin-top:12px;text-align:center;font-weight:800;font-size:17px}
+@media (prefers-reduced-motion:reduce){.krn.cu{animation:none}}
 @media(max-width:420px){.hwring{width:72px;height:72px}.hwhr h2{font-size:19px}.hwt{padding:12px}.hwt .ic{font-size:24px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -191,18 +215,76 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     }
     const G = d.group, L = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), open = L.filter(l => !isDone(l)).length;
     const days = (G.days || []).map(x => DS()[x]).join(', '), cur = L[0], rest = L.slice(1);
-    const A = cur ? await arts() : [], V = cur ? await vocab() : {}; if (cur) await exIndex().catch(() => { });
+    const A = cur ? await arts() : [], V = cur ? await vocab() : {}, C = cur ? await course() : null; if (cur) await exIndex().catch(() => { });
     const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
+      ${cur ? courseMap(G, L, C) : ''}
       ${cur && cur.d?.px ? taskList(cur, A, V) : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
       ${cur && !cur.d?.px ? filmCard() : ''}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
-    bindLocks(); bindPdf();
+    bindLocks(); bindPdf(); bindMap();
   };
+
+  /* ---------- course road (Islamov 2026-12-15, idea A "Yoʻl"): passed lessons behind, today in the middle, next lessons ahead, lessons left ---------- */
+  const COURSE_LEN = { 'Pre-Intermediate': 31, 'Practice': 24 };
+  async function course() {
+    const me = MEX(); if (!me || HW.pv) return null;
+    if (HW.course && HW.course._sid === me.sid && Date.now() - HW.course._at < 6e5) return HW.course;
+    try { const c = await hrpc('hw_course', { p_sid: me.sid, p_pin: me.pin }); if (c) { c._sid = me.sid; c._at = Date.now(); HW.course = c } return c } catch (e) { return null }
+  }
+  const icon = n => window.LI ? LI(n) : '';
+  const stars = k => `<span class="krs" aria-label="${k} ${T('stars', 'yulduz')}">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < k ? 'on' : ''}" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join('')}</span>`;
+  const starsOf = L => { const t = tasksOf(L); if (!t.length) return 3; const f = t.filter(k => L.st[k] === true).length / t.length; return f >= 1 ? 3 : f >= .5 ? 2 : f > 0 ? 1 : 0 };
+  const unitNo = u => parseInt(String(u || ''), 10) || 0;
+  const isTest = t => /\btest\b/i.test(String(t || ''));
+  function courseMap(G, L, C) {
+    const cur = L[0]; if (!cur) return '';
+    const items = (C && C.items) || [], total = Math.max(items.length || COURSE_LEN[G.level] || 0, cur.n), left = Math.max(0, total - cur.n);
+    const info = n => items.find(x => +x.n === n) || {};
+    const past = L.slice(1, 3).reverse(); // two lessons before today (oldest first)
+    const ahead = []; for (let n = cur.n + 1; n <= total && ahead.length < 2; n++) ahead.push({ n, ...info(n) });
+    const rows = [...past.map(l => ({ k: 'p', l, n: l.n, u: l.d?.u, t: l.d?.t })), { k: 'c', l: cur, n: cur.n, u: cur.d?.u, t: cur.d?.t }, ...ahead.map((a, i) => ({ k: i ? 'f' : 'x', n: a.n, u: a.u, t: a.t }))];
+    const GAP = 96, FIN = 70, more = left - ahead.length, top = FIN + (more > 0 ? 40 : 14), H = top + rows.length * GAP + 24;
+    const XS = [30, 68, 34, 70, 30, 66];
+    const pts = rows.map((r, i) => ({ r, x: r.k === 'c' ? 50 : XS[i % XS.length], y: top + (rows.length - 1 - i) * GAP + GAP / 2 }));
+    const path = pp => pp.map((p, i) => (i ? 'L' : 'M') + p.x + ',' + p.y).join(' ');
+    const road = [{ x: 50, y: FIN - 10 }, ...[...pts].reverse(), { x: pts[0].x, y: H }];
+    const doneP = [{ x: pts[0].x, y: H }, ...pts.filter(p => p.r.k === 'p' || p.r.k === 'c')];
+    let h = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(road)}" fill="none" stroke="color-mix(in srgb,var(--ink) 9%,transparent)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="${path(road)}" fill="none" stroke="color-mix(in srgb,var(--ink) 28%,transparent)" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <path d="${path(doneP)}" fill="none" stroke="var(--acc,#3ddc97)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".9"/></svg>`;
+    h += `<div class="krf"><span class="fi">${icon('graduation-cap') || '🎓'}</span><div><b>${T('Finish', 'Marra')} · ${total}-${T('lesson', 'dars')}</b><small>${left ? T(`${left} lessons left to the end of the course`, `Kurs oxirigacha ${left} ta dars qoldi`) : T('This is the last lesson of the course!', 'Bu kursning oxirgi darsi!')}</small></div></div>`;
+    if (more > 0) h += `<span class="krgap" style="top:${FIN + 24}px">⋯ ${T(`${more} more lessons`, `yana ${more} ta dars`)} ⋯</span>`;
+    pts.forEach((p, i) => {
+      const r = p.r, nx = pts[i + 1], side = p.x <= 50 ? 'r' : 'l', off = r.k === 'c' ? 48 : 32, ts = isTest(r.t);
+      const lx = `calc(${p.x}% ${side === 'r' ? '+' : '-'} ${off}px)`, tt = esc(String(r.t || '').split(' + ')[0]);
+      let cls = 'krn ', inner, lab, act = '';
+      if (r.k === 'p') { const st = starsOf(r.l); cls += st ? 'dn' : 'un'; inner = st ? icon('check') || '✓' : '!'; act = `data-go="hwl" data-id="${r.l.id}"`;
+        lab = `<b>${r.n}-${T('lesson', 'dars')}${r.u ? ' · ' + esc(r.u) : ''}</b>${st === 3 ? stars(3) : st ? stars(st) + `<span class="bad"> ${T('unfinished', 'tugallanmagan')}</span>` : `<span class="bad">${T('not done', 'bajarilmagan')}</span>`}` }
+      else if (r.k === 'c') { cls += 'cu'; inner = window.prepPrepi ? prepPrepi('wave', 58) : '🙂'; act = 'data-krgo="1"';
+        lab = `<em>${T('Today', 'Bugun')}</em><b>${r.n}-${T('lesson', 'dars')}${r.u ? ' · ' + esc(r.u) : ''}</b><span class="tt">${tt}</span>` }
+      else { cls += 'lk' + (r.k === 'x' ? ' nx' : '') + (ts ? ' ts' : ''); inner = ts ? icon('trophy') || '🏆' : r.k === 'x' ? icon('lock') || '🔒' : r.n; act = `data-krlk="${r.k === 'x' ? 1 : 2}"`;
+        lab = `<b>${r.n}-${T('lesson', 'dars')}${r.u ? ' · ' + esc(r.u) : ''}</b>${r.k === 'x' && G.next ? `<span class="dt">${esc(fmtWhen(G.next))}</span>` : `<span class="tt">${tt}</span>`}` }
+      h += `<button class="${cls}" style="left:${p.x}%;top:${p.y}px" ${act} aria-label="${r.n}-${T('lesson', 'dars')}"><span>${inner}</span></button><div class="krl ${side}" style="left:${lx};top:${p.y}px;max-width:calc(${side === 'r' ? 100 - p.x : p.x}% - ${off + 12}px)">${lab}</div>`;
+      if (r.k === 'c') h += `<span class="krhere" style="left:${p.x}%;top:${p.y - 66}px">${T('You are here', 'Siz shu yerdasiz')}</span>`;
+      if (nx && r.k !== 'c' && nx.r.k !== 'c' && unitNo(nx.r.u) && unitNo(r.u) && unitNo(nx.r.u) !== unitNo(r.u)) h += `<span class="krsg" style="left:${(p.x + nx.x) / 2 < 50 ? 80 : 20}%;top:${(p.y + nx.y) / 2}px">${unitNo(nx.r.u)}-${T('unit', 'boʻlim')}</span>`;
+    });
+    const n = nextTask(cur), done = isDone(cur), tk = tasksOf(cur);
+    return `<div class="card kr" id="krMap"><div class="krh"><h2>🗺 ${T('Course road', 'Kurs yoʻli')}</h2><span class="c">${cur.n}<small>/${total} ${T('lessons', 'dars')}</small></span></div>
+      <div class="krp"><span class="bar"><i style="width:${total ? Math.max(3, Math.min(100, cur.n / total * 100)) : 0}%"></i></span><b>🏁 ${left} ${T('left', 'dars qoldi')}</b></div>
+      <div class="krm" style="height:${H}px">${h}</div>
+      ${n ? `<button class="pri big krgo" data-go="${n.view}" data-id="${n.id}">▶ ${T("Do today's homework", 'Bugungi uyga vazifani bajarish')}</button><p class="note" style="margin:6px 0 0;text-align:center">${T('Next', 'Navbatdagi')}: ${TI[n.k] || ''} ${esc(n.name)} · ${tk.filter(k => cur.st[k] === true).length}/${tk.length} ${T('done', 'bajarildi')}</p>`
+        : done ? `<p class="krok">🟢 ${T("Today's homework is done!", 'Bugungi uyga vazifa bajarildi!')}${G.next ? `<br><span class="note" style="font-weight:600;font-size:14px">${T('Next lesson', 'Keyingi dars')}: ${esc(fmtWhen(G.next))}</span>` : ''}</p>` : ''}</div>`;
+  }
+  function bindMap() {
+    const m = $('#krMap'); if (!m) return;
+    m.querySelectorAll('[data-krgo]').forEach(b => b.onclick = () => { const g = m.querySelector('.krgo'); if (g) g.click(); else alertBox('🟢 ' + T("Today's homework is done!", 'Bugungi uyga vazifa bajarildi!')) });
+    m.querySelectorAll('[data-krlk]').forEach(b => b.onclick = () => alertBox('🔒 ' + (b.dataset.krlk === '1' && HW.me?.group?.next ? T(`This lesson's homework opens after the lesson (${fmtWhen(HW.me.group.next)}).`, `Bu dars vazifasi dars tugagach ochiladi (${fmtWhen(HW.me.group.next)}).`) : T('This lesson is still ahead. Keep going!', 'Bu dars hali oldinda. Davom eting!'))));
+  }
 
   /* task list of one lesson (main page + lesson page): Workbook first, then the others one by one */
   function taskList(L, A, V) {
@@ -849,7 +931,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         <p style="margin:6px 0">${T('Student code', 'Oʻquvchi kodi')}: <b style="font-size:18px;letter-spacing:.05em">${esc(g.code)}</b> · ${T('students', 'oʻquvchi')}: <b>${g.members}</b></p>
         <p style="margin:6px 0">Telegram: ${g.chat ? `✅ <b>${esc(g.chat_title || g.chat)}</b> <button class="sm" data-unl="${g.id}">${T('Unlink', 'Uzish')}</button>` : `⚠️ ${T('not linked · send in the group', 'ulanmagan · guruhga yozing')}: <code style="font-size:16px">/ulash ${esc(g.link)}</code>`}</p>
         <p class="note" style="margin:0">${g.next ? T('Next lesson', 'Keyingi dars') + ': ' + fmtWhen(g.next) : ''}</p></div>
-        <div class="row"><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-go="hwadm" data-id="v|${esc(g.level)}">👁 ${T("Student's view", 'Oʻquvchi koʻzi bilan')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gvh="${g.id}"></div></div>`).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}`;
+        <div class="row"><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-go="hwrep" data-id="${g.id}">📈 ${T('Report', 'Hisobot')}</button><button class="sm" data-go="hwadm" data-id="v|${esc(g.level)}">👁 ${T("Student's view", 'Oʻquvchi koʻzi bilan')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gvh="${g.id}"></div></div>`).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}`;
     $('#hgN').onclick = () => groupForm($('#hgF'), null);
     h.querySelectorAll('[data-ge]').forEach(b => b.onclick = () => { const f = $('#hgF'); groupForm(f, G.find(g => g.id === b.dataset.ge)); f.scrollIntoView({ behavior: 'smooth' }) });
     h.querySelectorAll('[data-gd]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } await rpc('hw_group_del', { pw: P(), p_id: b.dataset.gd }).catch(e => alertBox(e.message)); RV.hwadm('g') });
@@ -888,7 +970,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     if (!M.length) { h.innerHTML = `<p class="note">${T('No students yet.', 'Hali oʻquvchi yoʻq.')}</p>`; return }
     const cell = st => { if (!st) return '—'; const ks = TK.filter(k => k in st), ok = ks.every(k => st[k] === true); return `<span title="${ks.map(k => (st[k] ? '✓ ' : '✗ ') + TN()[k]).join('\n')}">${ok ? '🟢' : '🔴'}${'wb' in st && st.wbt > 1 ? `<small> ${st.wbn}/${st.wbt}</small>` : ''}</span>` };
     h.innerHTML = `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>${T('Student', 'Oʻquvchi')}</th>${L.map(l => `<th>${l.n}-${T('l.', 'dars')}<br><small class="note">${new Date(l.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</small></th>`).join('')}<th></th></tr>
-      ${M.map(m => `<tr><td><a href="#" data-go="hwst" data-id="${m.sid}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>${L.map(l => `<td>${cell(m.st[l.id])}</td>`).join('')}<td><button class="sm" data-md="${m.sid}">✕</button></td></tr>`).join('')}</table></div>`;
+      ${M.map(m => `<tr><td><a href="#" data-go="hwst" data-id="${m.sid}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>${L.map(l => `<td>${cell(m.st[l.id])}</td>`).join('')}<td class="nw"><button class="sm" data-go="hwrs" data-id="${m.sid}" title="${T('History and report', 'Tarix va hisobot')}">📈</button> <button class="sm" data-md="${m.sid}">✕</button></td></tr>`).join('')}</table></div>`;
     h.querySelectorAll('[data-md]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Remove?', 'Chiqarilsinmi?'); return } await rpc('hw_member_del', { pw: P(), p_sid: b.dataset.md }).catch(e => alertBox(e.message)); h.innerHTML = ''; groupView(h, id) });
   }
   /* one student's work */
@@ -897,7 +979,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     app.innerHTML = skel(4);
     let r; try { r = await rpc('hw_student', { pw: P(), p_sid: sid }) } catch (e) { app.innerHTML = `<div class="card">${esc(e.message)}</div>`; return }
     const A = await arts(), W = r.wb || {}, pages = Object.keys(W).map(Number).sort((a, b) => a - b);
-    app.innerHTML = `<button class="sm" data-go="hwadm" data-id="g">← ${T('Groups', 'Guruhlar')}</button><h1 style="margin:12px 0">${esc(r.name || '')}</h1>
+    app.innerHTML = `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><button class="sm" data-go="hwadm" data-id="g">← ${T('Groups', 'Guruhlar')}</button><button class="pri sm" data-go="hwrs" data-id="${esc(sid)}">📈 ${T('History and PDF report', 'Tarix va PDF hisobot')}</button></div><h1 style="margin:12px 0">${esc(r.name || '')}</h1>
       <h2>📗 Workbook</h2><div class="hwgrid">${pages.length ? pages.map(p => `<button class="${W[p].done ? 'ok' : ''}" data-wp="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p].done ? '✅' : '✏️'} ${(W[p].items.find(x => x.k === 'ex') || {}).n ? (W[p].items.find(x => x.k === 'ex').s ?? 0) + '/' + W[p].items.find(x => x.k === 'ex').n : W[p].items.length}</span></button>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div><div id="hwWp" style="margin-top:12px"></div>
       <h2>${T('Tasks', 'Vazifalar')}</h2>${(r.done || []).length ? (r.done || []).map((x, ix) => `<div class="card" style="margin-top:10px"><b>${x.n}-${T('lesson', 'dars')} · ${TI[x.task] || ''} ${esc(TN()[x.task] || x.task)}</b>${x.ck ? ` <span class="hwstc ck">✔ ${T('Checked', 'Tekshirildi')}</span>` : ''} <span class="note">${new Date(x.at).toLocaleString('ru-RU')}</span>
         ${(x.d.files || []).length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${x.d.files.map((f, k) => `<button class="sm" data-fl="${esc(f)}">📎 ${T('File', 'Fayl')} ${k + 1}</button>`).join('')}</div>` : ''}${x.d.parts ? `<span class="note"> ${Object.entries(x.d.parts).map(([p, v]) => `Part ${esc(p)}: ${+v.s}/${+v.n}`).join(' · ')}</span>` : ''}
