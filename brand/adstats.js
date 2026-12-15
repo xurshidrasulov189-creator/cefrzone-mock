@@ -111,6 +111,11 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .ad .bcast textarea{width:100%;min-height:96px}
 @media(max-width:600px){.ad .seg button{padding:4px 9px}.ad .dl{font-size:10.5px;padding:1px 5px}.ad .ahero{padding:18px 16px;border-radius:18px}.ad .k{padding:12px 13px 10px}.ad .k .v{font-size:23px}.ad .k .v.sm{font-size:17px}.ad .k .sp{display:none}.ad .hb{grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;font-size:13px}.ad td,.ad th{padding:7px 5px}.ad table{font-size:13px}.ad .ring svg{width:92px;height:92px}}
 @media(prefers-reduced-motion:reduce){.ad *,.ad *::after{animation:none!important;transition:none!important}.ad .draw{stroke-dashoffset:0}.ad .area{opacity:1}}
+.ad .akpi{margin:14px 0 0}.ad .akh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ad .akh h3{margin:0}
+.ad .kseg{display:inline-flex;border-radius:12px;padding:3px;background:var(--soft);border:1px solid var(--line)}.ad .kseg button{border:0;border-radius:9px;min-height:40px;min-width:64px;padding:4px 12px;background:transparent;box-shadow:none;color:var(--mut);font-weight:700;font-size:13px}
+.ad .kseg button.on{background:var(--ink)!important;color:var(--card)!important}html[data-pt=dark] .ad .kseg button.on{background:#fff!important;color:#0f2a4a!important}
+.ad .k5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:1000px){.ad .k5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.ad .k5{grid-template-columns:repeat(2,minmax(0,1fr))}.ad .k5>.k:last-child{grid-column:1/-1}}
+.ad .k5 .k{box-shadow:none}.ad .k5 .k .v{font-size:24px}.ad .k5 .k .v.sm{font-size:18px}@media(max-width:600px){.ad .k5 .k .v{font-size:21px}.ad .k5 .k .v.sm{font-size:16px}}.ad .akpi .note2.foot{margin:10px 0 0;font-size:12px}
 html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:none!important}html.mlite .ad .draw{stroke-dashoffset:0}html.mlite .ad .area{opacity:1}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -324,6 +329,48 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   const noFn = m => /could not find|schema|does not exist/i.test(m || '');
   const sqlNote = (file, what) => `<div class="card"><p class="note2" style="margin:0">${I('triangle-alert')} ${T(`Run ${file} in Supabase (SQL Editor → New query → paste → Run) to see ${what}.`, `${what} koʻrish uchun Supabase’da ${file} ni ishga tushiring (SQL Editor → New query → paste → Run).`)}</p></div>`;
 
+  /* ---------- "5 ta raqam" block at the top (tools/kpi_1216.sql: admin_kpi; 7 / 30 days vs the same span before) ---------- */
+  const KPI = { days: +store.get('adKpiDays', 7) === 30 ? 30 : 7, data: null, err: '', at: 0, busy: false };
+  function kpiHTML() {
+    const d = KPI.days, X = KPI.data && KPI.data.days === d ? KPI.data : null;
+    const seg = `<div class="kseg" role="group" aria-label="${T('Period', 'Davr')}">${[7, 30].map(n => `<button type="button" data-kd="${n}" class="${n === d ? 'on' : ''}" aria-pressed="${n === d}">${n} ${T('days', 'kun')}</button>`).join('')}</div>`;
+    let body;
+    if (KPI.err) body = `<p class="note2" style="margin:0">${I('triangle-alert')} ${noFn(KPI.err) ? T('Run tools/kpi_1216.sql in Supabase (SQL Editor → New query → paste → Run) to see these numbers.', 'Bu raqamlarni koʻrish uchun Supabase’da tools/kpi_1216.sql ni ishga tushiring (SQL Editor → New query → paste → Run).') : esc(KPI.err)}</p>`;
+    else if (!X) body = `<p class="note2" style="margin:0">${T('Loading…', 'Yuklanmoqda…')}</p>`;
+    else {
+      const c = X.cur || {}, p = X.prev || {}, ct = c.tests || {}, pt = p.tests || {}, cp = c.pay || {}, pp = p.pay || {}, g = c.growth || {}, gp = p.growth || {};
+      const was = v => `${T('before', 'oldin')} ${v}`;
+      const sg = v => v == null ? '—' : esc((+v > 0 ? '+' : '') + (Math.round(+v * 10) / 10));
+      const tiles = [
+        { ic: 'user', l: T('New students', 'Yangi oʻquvchilar'), v: fmt(c.new), dl: delta(+c.new || 0, +p.new || 0), s: was(fmt(p.new)) },
+        { ic: 'users', l: T('Active students', 'Faol oʻquvchilar'), v: fmt(c.active), dl: delta(+c.active || 0, +p.active || 0), s: was(fmt(p.active)) },
+        { ic: 'list-checks', l: T('Tests taken', 'Ishlangan testlar'), v: fmt(ct.all), dl: delta(+ct.all || 0, +pt.all || 0), s: `R ${fmt(ct.r)} · L ${fmt(ct.l)} · W ${fmt(ct.w)} · S ${fmt(ct.s)}` },
+        { ic: 'wallet', l: T('Payments', 'Toʻlovlar'), v: som(cp.sum), sm: 1, dl: delta(+cp.sum || 0, +pp.sum || 0), s: `${fmt(cp.n)} ${T('confirmed', 'ta tasdiqlangan')} · ${was(som(pp.sum))}` },
+        { ic: 'trending-up', l: T('Score growth', 'Ball oʻsishi'), v: g.n ? sg(g.avg) + ' /75' : '—', sm: 1, dl: '', s: g.n ? `${fmt(g.n)} ${T('students', 'oʻquvchi')} · ${fmt(g.up)} ${T('improved', 'tasi oʻsdi')}${gp.n ? ' · ' + was(sg(gp.avg)) : ''}` : T('No student has 2+ full R/L mocks yet', '2+ toʻliq R/L mock ishlagan oʻquvchi hali yoʻq') }
+      ];
+      body = `<div class="k5">${tiles.map(t => `<div class="k"><div class="l">${I(t.ic)}<span>${t.l}</span></div><div class="v${t.sm ? ' sm' : ''}">${t.v}${t.dl}</div><div class="s">${t.s}</div></div>`).join('')}</div>
+       <p class="note2 foot">${T('“Before” = the same number of days just before, up to the same hour. Tests: R/L/W attempts, S = Speaking feedbacks + mocks. Growth = last − first full Reading/Listening mock (0–75) of students with 2+ mocks.', '«Oldin» = undan oldingi xuddi shuncha kun, shu soatgacha. Testlar: R/L/W urinishlar, S = Speaking feedback + mock. Oʻsish = 2+ toʻliq R/L mock ishlaganlarning oxirgi − birinchi bali (0–75).')}</p>`;
+    }
+    return `<div class="card akpi" id="adKpi" aria-live="polite"><div class="akh"><h3>${I('gauge')}${T('5 numbers', '5 ta raqam')}</h3>${seg}</div>${body}</div>`;
+  }
+  function kpiPaint() { const el = app.querySelector('#adKpi'); if (el) { el.outerHTML = kpiHTML(); kpiBind() } }
+  function kpiBind() {
+    app.querySelectorAll('#adKpi [data-kd]').forEach(b => b.onclick = e => {
+      e.stopPropagation(); const n = +b.dataset.kd; if (n === KPI.days) return;
+      KPI.days = n; store.set('adKpiDays', n); KPI.err = ''; kpiPaint(); kpiLoad();
+    });
+  }
+  async function kpiLoad(force) {
+    if (KPI.busy) return;
+    if (!force && KPI.data && KPI.data.days === KPI.days && Date.now() - KPI.at < 120e3) return;
+    const d = KPI.days; KPI.busy = true;
+    try { const r = await rpc('admin_kpi', { pw: tpw(), p_days: d }); if (r && typeof r === 'object' && r.cur) { KPI.data = r; KPI.at = Date.now(); KPI.err = '' } else KPI.err = T('Unexpected answer from the server.', 'Serverdan kutilmagan javob.') }
+    catch (e) { KPI.data = null; KPI.err = (e && e.message) || 'error' }
+    KPI.busy = false;
+    if (d !== KPI.days) return kpiLoad(true);
+    kpiPaint();
+  }
+
   /* ---------- panes ---------- */
   const TABS = () => [['home', 'layout-grid', T('Overview', 'Umumiy')], ['people', 'users', T('Students', 'Oʻquvchilar')], ['money', 'wallet', T('Money', 'Pul')], ['content', 'book-open', T('Content', 'Kontent')], ['mkt', 'megaphone', 'Marketing'], ['tech', 'bug', T('Technical', 'Texnik')]];
   const per = days => ({ 1: T('today', 'bugun'), 7: T('7 days', '7 kun'), 30: T('30 days', '30 kun'), 90: T('90 days', '90 kun') }[days]);
@@ -506,14 +553,14 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const ad = app.querySelector('.ad'); if (!ad) return;
     const box = inbox(C.S, C.I, C.A), errs = (C.S.errors || []).length;
     const tabs = TABS().map(([k, ic, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-tab="${k}">${I(ic)}${l}${k === 'home' && box.left ? `<span class="bd">${box.left}</span>` : ''}${k === 'tech' && errs ? `<span class="bd">${errs}</span>` : ''}</button>`).join('');
-    ad.innerHTML = heroHTML(C) + `<div class="atabs" role="tablist">${tabs}</div><div id="adPane">${PANES[tab](C)}</div>`;
+    ad.innerHTML = heroHTML(C) + kpiHTML() + `<div class="atabs" role="tablist">${tabs}</div><div id="adPane">${PANES[tab](C)}</div>`;
     if (!animate) ad.classList.add('nomo');
-    play(ad); bindLine(C.S.daily || []); bind(C, tab);
+    play(ad); bindLine(C.S.daily || []); bind(C, tab); kpiBind(); kpiLoad();
   }
   function bind(C, tab) {
     const ad = app.querySelector('.ad'); if (!ad) return;
     ad.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { go('stats', +b.dataset.days) });
-    const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(e.message) } ref.classList.remove('spin') };
+    const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { kpiLoad(true); const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(e.message) } ref.classList.remove('spin') };
     const rep = ad.querySelector('#adRep'); if (rep) rep.onclick = () => copy(reportText(C), rep);
     ad.onclick = e => {
       const t = e.target.closest('[data-tab]'); if (t && ad.contains(t)) { e.preventDefault(); const k = t.dataset.tab; store.set('adTab', k); render(C, k, true); const tb = app.querySelector('.atabs'); if (tb && tb.getBoundingClientRect().top < 0) tb.scrollIntoView({ block: 'start' }); return }
