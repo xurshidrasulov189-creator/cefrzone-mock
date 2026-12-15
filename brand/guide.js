@@ -171,7 +171,7 @@
   const I = n => (window.LI ? LI(n) : '');
   const GATED = new Set(['reading', 'rpart', 'rtest', 'rres', 'listening', 'lpart', 'ltest', 'lres', 'writing', 'wtask', 'wtest', 'wres', 'whist', 'wtpl', 'wdrill', 'wbuild',
     'learn', 'topic', 'vocab', 'pmock', 'coach', 'leaders', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
-    'shadow', 'duel', 'weekly', 'articles', 'article', 'grammar', 'gram', 'hw', 'hwb', 'hwl', 'hwp', 'hws', 'hwsc', 'hwsh', 'hwv', 'hwart', 'hwpx', 'hwrd', 'hwls', 'hwgr', 'certs', 'yutuqlar', 'lstrat', 'chk', 'wpath']);
+    'shadow', 'duel', 'weekly', 'articles', 'article', 'grammar', 'gram', 'hw', 'hwb', 'hwl', 'hwp', 'hws', 'hwsc', 'hwsh', 'hwv', 'hwart', 'hwpx', 'hwfilm', 'hwrd', 'hwls', 'hwgr', 'certs', 'yutuqlar', 'lstrat', 'chk', 'wpath']);
   const NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', learn: 'Speaking', coach: 'Speaking coach', pmock: 'Speaking mock', duel: T2('Duel', 'Duel'),
     weekly: T2('Mock of the week', 'Hafta mocki'), level: T2('Level test', 'Daraja testi'), articles: T2('Articles', 'Maqolalar'), grammar: T2('Grammar', 'Grammatika'),
     words: T2('My words', 'Lugʻatim'), today: T2('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), plan: T2('My plan', 'Mening rejam'), demo: 'Speaking demo', hw: T2('Homework', 'Uyga vazifa') };
