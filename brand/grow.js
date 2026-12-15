@@ -524,13 +524,93 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     f.__gw = 1; RV.premium = f;
   }
 
+  /* 1c. one account in the mini app AND on the website (2026-12-15, tools/handoff_1215.sql).
+     The mini app sends students to the website (payment, microphone …). That is another browser, so the website did
+     not know them and asked to sign up again (Telegram accounts have no password at all). Now the mini app gets a
+     one-time code (st_handoff, 10 min, single use) and opens the site with ?h=CODE; the site swaps it for its own
+     session key (st_handoff_use) and removes the code from the address bar at once.
+     The code is fetched in advance, so the tap itself opens the link right away (Telegram wants openLink in the tap). */
+  let hoCode = null, hoAt = 0, hoBusy = null;
+  const HO_HASH = location.hash;                    // read before the router changes it (this file loads before app.js)
+  function hoPrefetch() {
+    const m = me(); if (!m || !m.pin || !on() || !inMini()) return Promise.resolve(null);
+    if (hoCode && Date.now() - hoAt < 8 * 6e4) return Promise.resolve(hoCode);
+    if (hoBusy) return hoBusy;
+    hoBusy = rpc('st_handoff', { p_sid: m.sid, p_pin: m.pin }).then(c => { hoCode = typeof c === 'string' ? c : null; hoAt = Date.now(); return hoCode }).catch(() => null).finally(() => { hoBusy = null });
+    return hoBusy;
+  }
+  function siteUrl(hash, src, code) {
+    const u = new URL(location.href.split('#')[0]); u.search = '';
+    if (src) u.searchParams.set('src', src);
+    if (code) u.searchParams.set('h', code);
+    return u.toString() + (hash ? '#' + String(hash).replace(/^#/, '') : '');
+  }
+  function openUrl(u) { try { const W = tgWA(); if (W && W.openLink) W.openLink(u); else window.open(u, '_blank') } catch (e) { window.open(u, '_blank') } }
+  // open the website logged in as the same student (falls back to a plain link when the code is not ready)
+  window.prepOpenSite = function (hash, src) {
+    const fresh = hoCode && Date.now() - hoAt < 9 * 6e4 ? hoCode : null;
+    hoCode = null;                                    // single use
+    if (hash === undefined) hash = cv();             // never copy location.hash: in the mini app it carries tgWebAppData
+    if (/tgWebApp/.test(String(hash || ''))) hash = '';
+    openUrl(siteUrl(hash, src || 'tgout', fresh));
+    setTimeout(hoPrefetch, 1500);                     // ready for the next tap
+  };
+  window.prepHoPrefetch = hoPrefetch;
+  function hoAsk(cur, nw) {
+    return new Promise(res => {
+      const o = document.createElement('div'); o.id = 'gwIh'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+      o.innerHTML = `<div class="bx"><h3>${T('Switch account?', 'Akkauntni almashtirasizmi?')}</h3>
+       <p class="note" style="margin:8px 0">${T('This browser is logged in as', 'Bu brauzerda ochiq akkaunt:')} <b>${esc(cur || '')}</b>.<br>${T('Your Telegram app account:', 'Telegram ilovangizdagi akkaunt:')} <b>${esc(nw || '')}</b>.</p>
+       <div class="row"><button class="pri" type="button" data-y>${T('Switch', 'Almashtirish')}</button><button type="button" data-n>${T('Stay', 'Qolish')}</button></div></div>`;
+      const done = v => { o.remove(); res(v) };
+      o.querySelector('[data-y]').onclick = () => done(true); o.querySelector('[data-n]').onclick = () => done(false);
+      o.onclick = e => { if (e.target === o) done(false) };
+      document.body.appendChild(o); o.querySelector('[data-y]').focus();
+    });
+  }
+  async function hoConsume() {
+    let p; try { p = new URLSearchParams(location.search) } catch (e) { return }
+    const c = p.get('h'); if (!c) return;
+    p.delete('h');
+    try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash) } catch (e) { }
+    if (!/^[0-9a-f]{64}$/.test(c) || !on()) return;
+    const B = document.body, unhold = () => B.classList.remove('gwtgw');
+    B.classList.add('gwtgw'); setTimeout(unhold, 2500);   // no sign-up page flash while the code is checked
+    const m = me(); let r = null;
+    try {
+      if (m) {
+        // another account (or the same one) is already open in this browser: never swap it silently
+        const pk = await rpc('st_handoff_peek', { p_code: c }).catch(() => null);
+        if (!pk || !pk.sid) return;
+        if (pk.sid === m.sid) { unhold(); rpc('st_handoff_use', { p_code: c, p_sid: m.sid }).catch(() => { }); return }
+        unhold();
+        if (!(await hoAsk(m.name, pk.name))) return;
+        if (/^k:/.test(m.pin || '')) rpc('student_logout', { p_sid: m.sid, p_pin: m.pin }).catch(() => { });
+      }
+      r = await rpc('st_handoff_use', { p_code: c });
+    } catch (e) { console.warn('gw handoff', e.message) } finally { unhold() }
+    if (!r || !r.sid || !r.tok) return;
+    setMe({ sid: r.sid, pin: r.tok, name: r.name, group: r.group, phone: r.phone, tg: !(r.pw && r.phone) });
+    try { store.set('lastName', r.name); store.set('authMode', 'in'); localStorage.removeItem('mls_tgauto'); localStorage.removeItem('mls_meCache'); localStorage.removeItem('mls_afterLogin') } catch (e) { }
+    try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }
+    try { navUpdate() } catch (e) { }
+    if (window.prepEv) try { prepEv('tg_handoff') } catch (e) { }
+    // open the page the mini app asked for, only from the router's own list
+    const h = /tgWebApp/.test(HO_HASH) ? '' : HO_HASH.replace(/^#/, ''), [view] = h.split('/');
+    const ok = /^(rprem|premium|pmock|plan|hw|reading|listening|writing|speaking|learn|tests|home|account|coach|duel|weekly)$/.test(view || '');
+    if (!q$('.rx')) try { go(ok ? view : 'home') } catch (e) { }
+    const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
+    t.innerHTML = `<span class="pti">${I('send')}</span><span><b>${T('Logged in with your Telegram account', 'Telegramdagi akkauntingiz bilan kirdingiz')}</b><small>${esc(r.name || '')}</small></span>`;
+    document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3200);
+  }
+
   /* 9. admin Statistika (sections, growth numbers, centre requests, broadcast) moved into brand/admin.js (2026-12-14 redesign). */
 
   /* =====================================================================
      boot
      ===================================================================== */
   function boot() {
-    wrapLogin(); wrapSecure(); tgAuto().catch(() => { }); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
+    wrapLogin(); wrapSecure(); hoConsume().catch(() => { }); tgAuto().then(() => setTimeout(hoPrefetch, 2500)).catch(() => { }); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
     const c = new URLSearchParams(location.search).get('cert');
     if (c) setTimeout(() => go('cert', c), 0);
   }

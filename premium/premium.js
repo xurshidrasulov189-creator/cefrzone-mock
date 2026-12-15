@@ -748,10 +748,11 @@ window.pmState = pmState; window.pmTopicLocked = pmTopicLocked; window.pmFbLock 
     const url = location.href.split('#')[0].split('?')[0] + '?src=tgpay#rprem';
     const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin-top:16px;border:2px solid var(--plum);text-align:center';
     box.innerHTML = `<div style="font-size:40px">🌐</div><h3 style="margin:6px 0">${T('Buy Premium on the website', 'Premium saytda olinadi')}</h3>
-     <p class="note" style="margin:0 0 12px">${T('Payments are not taken inside the Telegram app. Tap the button: CEFRprep opens in your browser. Log in with the same phone number and password and get Premium there. After payment Premium opens here too.', 'Telegram ilovasi ichida toʻlov qabul qilinmaydi. Tugmani bosing: CEFRprep brauzerda ochiladi. Oʻsha telefon raqam va parol bilan kiring va Premiumni oʻsha yerda oling. Toʻlovdan keyin Premium bu yerda ham ochiladi.')}</p>
+     <p class="note" style="margin:0 0 12px">${T('Payments are not taken inside the Telegram app. Tap the button: CEFRprep opens in your browser, already logged in to this same account. Get Premium there; after payment Premium opens here too.', 'Telegram ilovasi ichida toʻlov qabul qilinmaydi. Tugmani bosing: CEFRprep brauzerda shu akkauntingiz bilan ochiladi, qayta roʻyxatdan oʻtish shart emas. Premiumni oʻsha yerda oling, toʻlovdan keyin Premium bu yerda ham ochiladi.')}</p>
      <button class="pri big" style="width:100%" type="button" id="pmTgOut">🌐 ${T('Open the website', 'Saytni ochish')}</button>`;
     F.parentNode.insertBefore(box, F);
-    box.querySelector('#pmTgOut').onclick = () => { pmEv('pm_tgout'); try { W().openLink(url) } catch (e) { window.open(url, '_blank') } };
+    if (window.prepHoPrefetch) prepHoPrefetch();
+    box.querySelector('#pmTgOut').onclick = () => { pmEv('pm_tgout'); if (window.prepOpenSite) return prepOpenSite('rprem', 'tgpay'); try { W().openLink(url) } catch (e) { window.open(url, '_blank') } };
   }
   function offer() {
     const F = document.getElementById('payF'); if (!F || F.dataset.of || F.style.display === 'none') return; F.dataset.of = 1;
