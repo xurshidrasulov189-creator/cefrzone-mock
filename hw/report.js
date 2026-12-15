@@ -133,6 +133,7 @@
     addCss();
     let [gid, pk = 'm30'] = String(arg || '').split('|');
     if (!gid) gid = store.get('rpG', '') || '';
+    if (gid === '-' && pk === 'd90') pk = 'm30'; // no-group list is capped at 120 days on the server
     const p = period(pk);
     app.innerHTML = skel(4);
     let G; try { G = await rpc('a_rep_group', { pw: pw(), p_gid: gid && gid !== '-' ? gid : null, p_from: p.f, p_to: p.t }) } catch (e) { app.innerHTML = fail(e); return }

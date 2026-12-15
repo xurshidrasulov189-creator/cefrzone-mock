@@ -89,6 +89,7 @@ declare f timestamptz; t timestamptz;
 begin
   perform admin_only(pw);
   if p_from is null or p_to is null or p_to < p_from or p_to - p_from > 400 then raise exception 'bad period'; end if;
+  if p_gid is null and p_to - p_from > 120 then raise exception 'period too long for students in no group (max 120 days)'; end if;
   f := p_from::timestamp at time zone 'Asia/Tashkent'; t := (p_to + 1)::timestamp at time zone 'Asia/Tashkent';
   return jsonb_build_object(
     'group', (select jsonb_build_object('id', g.id, 'name', g.name, 'level', g.level, 'next_n', g.next_n) from hw_groups g where g.id = p_gid),
@@ -99,13 +100,13 @@ begin
       from students s cross join lateral (select rep_act(s.id, f, t) a) a
       where (p_gid is not null and s.id in (select student_id from hw_members where group_id = p_gid))
          or (p_gid is null and s.id not in (select student_id from hw_members)
-             and s.id in (select sid from visits where sid is not null and at >= f and at < t group by sid order by count(*) desc limit 300))), '[]'::jsonb));
+             and s.id in (select sid from visits where sid is not null and at >= f and at < t group by sid order by count(*) desc limit 150))), '[]'::jsonb));
 end $$;
 
 -- find any student by name or phone (for the report page search box)
 create or replace function public.a_rep_find(pw text, q text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare qq text := lower(trim(coalesce(q, ''))); dg text := regexp_replace(coalesce(q, ''), '\D', '', 'g');
+declare qq text := left(lower(trim(coalesce(q, ''))), 60); dg text := left(regexp_replace(coalesce(q, ''), '\D', '', 'g'), 20);
 begin
   perform admin_only(pw);
   if length(qq) < 2 then return '[]'::jsonb; end if;
@@ -113,7 +114,7 @@ begin
     select jsonb_build_object('id', s.id, 'name', s.name, 'phone', s.phone, 'seen', s.last_seen,
              'group', (select g.name from hw_members m join hw_groups g on g.id = m.group_id where m.student_id = s.id)) x
       from students s
-     where lower(s.name) like '%' || qq || '%' or (length(dg) >= 4 and coalesce(s.phone, '') like '%' || dg || '%')
+     where strpos(lower(s.name), qq) > 0 or (length(dg) >= 4 and strpos(coalesce(s.phone, ''), dg) > 0)
      order by s.last_seen desc nulls last limit 12) y), '[]'::jsonb);
 end $$;
 
