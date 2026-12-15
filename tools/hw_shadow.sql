@@ -71,8 +71,9 @@ begin
   get diagnostics n = row_count; return n;
 end $$;
 
--- one shadowing + one dictation for every Pre-Intermediate lesson (question-bank audio, B2 answers); kept if already set
-update hw_syllabus s set d = s.d || jsonb_build_object('sh', coalesce(s.d ->> 'sh', v.sh), 'dc', coalesce(s.d ->> 'dc', v.dc))
+-- one shadowing for every Pre-Intermediate lesson (question-bank audio, B2 answers); kept if already set.
+-- Dictation (dc) was removed by Islamov 2026-12-15 (tools/hw_pre_1215.sql); the dc column below is ignored.
+update hw_syllabus s set d = s.d || jsonb_build_object('sh', coalesce(s.d ->> 'sh', v.sh))
   from (values (1, 'languages|p11_1|b2', 'languages|p11_2|b2'),
     (2, 'friends|p11_1|b2', 'friends|p11_2|b2'),
     (3, 'travel|p11_1|b2', 'travel|p11_2|b2'),
