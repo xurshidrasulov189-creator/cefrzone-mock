@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "whitebtn1215",
+   "date": "2026-12-15",
+   "icon": "circle-check",
+   "color": "#16a06a",
+   "go": "hw",
+   "uz": {
+    "t": "Tanlangan javob endi koʻrinadi",
+    "x": "Yorugʻ rejimda mashq bajarayotganda tanlangan tugma oppoq boʻlib, yozuvi koʻrinmay qolardi. Endi tanlangan javob toʻq rangda, yozuvi aniq koʻrinadi."
+   },
+   "en": {
+    "t": "Your chosen answer is visible again",
+    "x": "In light mode a chosen option in exercises turned plain white and its text disappeared. Now the chosen answer is dark with clear text."
+   }
+  },
+  {
    "id": "keyfix1215",
    "date": "2026-12-15",
    "icon": "check",
