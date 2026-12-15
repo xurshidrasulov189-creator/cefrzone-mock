@@ -1,7 +1,7 @@
 -- CEFRprep Uyga vazifa (2026-12-15, part 2): Practice groups with their own new materials.
 -- A Practice lesson has d.px = bundle id (hw/px/<id>.enc, AES key in hw_px_keys), d.lp / d.rp = Listening / Reading parts,
 -- d.wt = Writing task, d.sp, d.art, d.vocab (70 words from the Reading), d.gr. No workbook.
--- Order: Listening -> Reading -> Writing -> Speaking -> Article -> Vocabulary -> Grammar.
+-- Order: Listening -> Reading -> Writing -> Speaking -> Vocabulary -> Grammar -> Article.
 -- Listening / Reading / Writing are handed in as photos or files (private bucket hw-files, uploaded through group-bot).
 -- Run in the CEFRprep Supabase project (SQL Editor) after hw_practice.sql. Safe to run again.
 create or replace function public.hw_tasks(d jsonb) returns text[]
@@ -11,9 +11,9 @@ language sql immutable as $$
     case when jsonb_array_length(coalesce(d -> 'rp', '[]')) > 0 then 'rd' end,
     case when coalesce(d ->> 'wt', '') <> '' then 'sc' end,
     case when coalesce(d -> 'sp' ->> 'topic', '') <> '' then 'sp' end,
-    case when coalesce(d ->> 'art', '') <> '' then 'art' end,
     case when jsonb_array_length(coalesce(d -> 'vocab', '[]')) > 0 then 'vocab' end,
-    case when coalesce(d ->> 'gr', '') <> '' then 'gr' end], null)
+    case when coalesce(d ->> 'gr', '') <> '' then 'gr' end,
+    case when coalesce(d ->> 'art', '') <> '' then 'art' end], null)
   else array_remove(array[
     case when jsonb_array_length(coalesce(d -> 'wb', '[]')) > 0 then 'wb' end,
     case when coalesce(d -> 'rd' ->> 't', '') <> '' then 'rd' end,
@@ -137,3 +137,67 @@ begin
 end $$;
 revoke all on function public.hw_upf_tick(uuid) from public, anon, authenticated;
 grant execute on function public.hw_upf_tick(uuid) to service_role;
+
+-- teacher check: one tap marks a handed-in task "checked", with an optional comment the student sees
+create table if not exists public.hw_check (
+  student_id uuid not null references public.students(id) on delete cascade,
+  lesson_id bigint not null references public.hw_lessons(id) on delete cascade,
+  task text not null,
+  c text not null default '',
+  at timestamptz not null default now(),
+  primary key (student_id, lesson_id, task));
+alter table public.hw_check enable row level security;
+revoke all on public.hw_check from public, anon, authenticated;
+
+create or replace function public.hw_check_set(pw text, p_sid uuid, p_lesson bigint, p_task text, p_c text, p_on boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform admin_only(pw);
+  if not exists (select 1 from hw_done where student_id = p_sid and lesson_id = p_lesson and task = p_task) then raise exception 'not handed in'; end if;
+  if coalesce(p_on, true) then
+    insert into hw_check (student_id, lesson_id, task, c) values (p_sid, p_lesson, p_task, left(coalesce(p_c, ''), 500))
+    on conflict (student_id, lesson_id, task) do update set c = excluded.c, at = now();
+  else
+    delete from hw_check where student_id = p_sid and lesson_id = p_lesson and task = p_task;
+  end if;
+  return coalesce((select jsonb_build_object('at', at, 'c', c) from hw_check where student_id = p_sid and lesson_id = p_lesson and task = p_task), 'null'::jsonb);
+end $$;
+revoke all on function public.hw_check_set(text, uuid, bigint, text, text, boolean) from public;
+grant execute on function public.hw_check_set(text, uuid, bigint, text, text, boolean) to anon, authenticated;
+
+-- hw_me (from hw_setup.sql) + 'ck' per lesson: the teacher's checks and comments
+create or replace function public.hw_me(p_sid uuid, p_pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students; g hw_groups;
+begin
+  s := st_check(p_sid, p_pin);
+  select hg.* into g from hw_members m join hw_groups hg on hg.id = m.group_id where m.student_id = s.id;
+  if g.id is null then return jsonb_build_object('group', null, 'name', s.name); end if;
+  return jsonb_build_object(
+    'name', s.name,
+    'group', jsonb_build_object('name', g.name, 'level', g.level, 'days', g.days, 't', to_char(g.t_start, 'HH24:MI'), 'dur', g.dur,
+                                'next', hw_next(g, now()), 'bot', (select bot from hw_cfg where id = 1)),
+    'lessons', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'n', l.n, 'at', l.at,
+        'due', hw_next(g, l.at), 'd', coalesce(sy.d, '{}'::jsonb), 'st', hw_status(s.id, l.id),
+        'done', coalesce((select jsonb_object_agg(x.task, x.d) from hw_done x where x.student_id = s.id and x.lesson_id = l.id), '{}'::jsonb),
+        'ck', coalesce((select jsonb_object_agg(c.task, jsonb_build_object('at', c.at, 'c', c.c)) from hw_check c where c.student_id = s.id and c.lesson_id = l.id), '{}'::jsonb))
+        order by l.at desc)
+      from (select * from hw_lessons where group_id = g.id order by at desc limit 40) l
+      left join hw_syllabus sy on sy.level = g.level and sy.n = l.n), '[]'::jsonb),
+    'wb', coalesce((select jsonb_object_agg(w.page, jsonb_build_object('items', w.items, 'done', w.done)) from hw_wb w where w.student_id = s.id), '{}'::jsonb));
+end $$;
+
+-- hw_student (from hw_setup.sql) + the check of every handed-in task
+create or replace function public.hw_student(pw text, p_sid uuid) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform admin_only(pw);
+  return jsonb_build_object(
+    'name', (select name from students where id = p_sid),
+    'wb', coalesce((select jsonb_object_agg(page, jsonb_build_object('items', items, 'done', done, 'at', at)) from hw_wb where student_id = p_sid), '{}'::jsonb),
+    'done', coalesce((select jsonb_agg(jsonb_build_object('lesson', x.lesson_id, 'n', l.n, 'task', x.task, 'd', x.d, 'at', x.at,
+        'ck', (select jsonb_build_object('at', c.at, 'c', c.c) from hw_check c where c.student_id = x.student_id and c.lesson_id = x.lesson_id and c.task = x.task)) order by x.at desc)
+       from hw_done x join hw_lessons l on l.id = x.lesson_id where x.student_id = p_sid), '[]'::jsonb));
+end $$;
+
+select 'OK: ustoz tekshiruvi (hw_check) tayyor' as status;

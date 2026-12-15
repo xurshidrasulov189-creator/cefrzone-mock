@@ -51,7 +51,12 @@
   }
   const lesson = id => (HW.me?.lessons || []).find(l => String(l.id) === String(id));
   /* Practice groups (d.px = lesson bundle id): own order, no workbook */
-  const PXK = ['ls', 'rd', 'sc', 'sp', 'art', 'vocab', 'gr'];
+  const PXK = ['ls', 'rd', 'sc', 'sp', 'vocab', 'gr', 'art'];
+  /* rough minutes per task (shown on the task list) */
+  const pxMin = (L, k) => { const D = L.d || {}; return k === 'ls' ? 8 + 6 * (D.lp || []).length : k === 'rd' ? 10 + 12 * (D.rp || []).length : k === 'sc' ? ({ '1.1': 15, '1.2': 25 }[D.wt] || 35) : { sp: 15, vocab: 10, gr: 20, art: 20 }[k] || 15 };
+  /* status of one task: checked by the teacher / handed in / locked / to do */
+  const pxStat = (L, k) => { const ok = L.st[k] === true, ck = L.ck?.[k]; return ck && ok ? 'ck' : ok ? 'ok' : prevOf(L, k) ? 'lk' : 'todo' };
+  const PXST = () => ({ ck: '✔ ' + T('Checked', 'Tekshirildi'), ok: '✓ ' + T('Handed in', 'Topshirildi'), lk: '🔒 ' + T('Locked', 'Yopiq'), todo: T('To do', 'Bajarish kerak') });
   const tasksOf = L => (L.d?.px ? PXK : TK).filter(k => k in (L.st || {}));
   const isDone = L => tasksOf(L).every(k => L.st[k] === true);
   const wbOk = L => !('wb' in L.st) || L.st.wb === true;
@@ -69,7 +74,7 @@
   }
   /* Practice lessons (d.scw set): the script task is a Multilevel Writing task with its own word minimum */
   const tName = (L, k) => k === 'sc' && (L.d?.scw || L.d?.px) ? 'Writing' : L.d?.px && k === 'vocab' ? 'Vocabulary' : TN()[k];
-  const goBtn = L => { const n = nextTask(L); return n ? `<button class="pri big hwgo" data-go="${n.view}" data-id="${n.id}">▶ ${T('Continue', 'Davom etish')}: ${TI[n.k]} ${esc(n.name)}</button>` : '' };
+  const goBtn = L => { const n = nextTask(L); return n ? `<button class="pri big hwgo" data-go="${n.view}" data-id="${n.id}">▶ ${L.d?.px && !tasksOf(L).some(k => L.st[k] === true) ? T('Start', 'Boshlash') : T('Continue', 'Davom etish')}: ${TI[n.k]} ${esc(n.name)}</button>` : '' };
   window.hwNextBtn = lid => { const L = lesson(lid); return L ? goBtn(L) : '' };
 
   /* ---------- styles ---------- */
@@ -109,7 +114,23 @@ html button.hwgo{display:flex;width:100%;justify-content:center;align-items:cent
 .hwt .hst{font-size:20px}.hwt{min-height:64px}
 html #app [data-go="hwl"].sm,html #app [data-go="hw"].sm,html .hwq #hwX,html .hwq [data-ma]{min-height:42px;min-width:44px}
 @media(max-width:700px){.hwbar{top:56px}}
-body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.tgfs .hwbar{top:calc(56px + var(--tgtop,0px))}}`;
+body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.tgfs .hwbar{top:calc(56px + var(--tgtop,0px))}}
+.hwpxv{max-width:760px;margin:0 auto}html #app .hwpxv button,html #app .hwpxv .btn,html #app .hwpxv .hwtop button.sm,html #app .hwhero button,html #app .hwpdfs button{min-height:48px}
+.hwtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.hwhero{margin-top:14px;padding:18px;border:2px solid color-mix(in srgb,var(--a2) 55%,transparent)}
+.hwhr{display:flex;gap:16px;align-items:center;margin:12px 0 4px}.hwhr h2{margin:0 0 4px;font-size:22px}.hwhr p{margin:0}
+.hwring{flex:none;width:88px;height:88px}.hwring circle{fill:none;stroke-width:9}.hwring .bg{stroke:var(--soft)}.hwring .fg{stroke:var(--a2);stroke-linecap:round;transition:stroke-dashoffset .6s}
+.hwring text{font-weight:800;font-size:22px;fill:var(--ink)}
+.hwstc{font-size:13px;font-weight:800;padding:3px 10px;border-radius:99px;white-space:nowrap;flex:none}
+.hwstc.todo{background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue)}.hwstc.ok{background:color-mix(in srgb,var(--a2) 24%,transparent);color:var(--ink)}
+.hwstc.ck{background:var(--a2);color:#0f2a4a}.hwstc.lk{background:var(--soft);color:var(--mut)}
+.hwt .tm{display:block;font-size:13px;color:var(--mut);margin-top:2px}
+.hwck{display:block;margin-top:6px;font-size:14px;padding:6px 10px;border-radius:10px;background:color-mix(in srgb,var(--a2) 14%,transparent);color:var(--ink)}
+.hwpdfs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;align-items:center}
+.hwstick{position:sticky;bottom:calc(10px + var(--albot,0px) + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));z-index:6;box-shadow:0 10px 30px -8px rgba(15,42,74,.45)}
+.hwdone{text-align:center}.hwdone .em{font-size:46px;line-height:1}
+.hwcd{font-size:15px;font-weight:800;color:var(--blue)}
+@media(max-width:420px){.hwring{width:72px;height:72px}.hwhr h2{font-size:19px}.hwt{padding:12px}.hwt .ic{font-size:24px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- student: main page ---------- */
@@ -134,7 +155,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
-      ${cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
+      ${cur && cur.d?.px ? taskList(cur, A, V) : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
@@ -163,7 +184,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const nx = tasksOf(L).find(k => L.st[k] !== true);
     return `${goBtn(L)}${nx && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
   }
-  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => alertBox('🔒 ' + T(`First finish “${TN()[b.dataset.lock]}” 100%. Then this task opens.`, `Avval «${TN()[b.dataset.lock]}» ni 100% bajaring. Shundan keyin bu vazifa ochiladi.`)));
+  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const n = b.dataset.ln || TN()[b.dataset.lock]; alertBox('🔒 ' + T(`First finish “${n}”. Then this task opens.`, `Avval «${n}» ni bajaring. Shundan keyin bu vazifa ochiladi.`)) });
 
   /* ---------- student: one lesson ---------- */
   RV.hwl = async function (id) {
@@ -172,6 +193,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L) return go('hw');
     const D = L.d || {}, A = await arts(), V = await vocab(); await exIndex().catch(() => { });
+    if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${pxList(L)}</div>`; bindLocks(); bindPdf(); return }
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
       <h1 style="margin:12px 0 4px">${T('Lesson', 'Dars')} ${L.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</h1><p class="note" style="margin:0;font-size:16px">${esc(D.t || '')}${D.g ? ' · ' + esc(D.g) : ''}</p>
       ${L.due ? `<p class="note">⏰ ${T('Due', 'Muddat')}: <b>${fmtWhen(L.due)}</b></p>` : ''}
@@ -209,7 +231,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   }
   window.hwRlDone = function (sec, n, mode, part, s, tot) {
     const H = window.__hwRl; if (!H || H.sec !== sec || H.t !== +n || mode !== 'part' || H.p !== +part) return;
-    if (H.px) { const k = 'hwpx_' + H.lesson + '_' + H.k, o = store.get(k, {}); o[part] = { s, n: tot }; store.set(k, o); alertBox('✅ ' + T('Done. Explanations are open: go back to the task, copy them and upload a photo.', 'Bajarildi. Explanation ochildi: vazifaga qayting, koʻchirib yozing va rasmini yuklang.')); setTimeout(() => go('hwpx', H.lesson + '_' + H.k), 2500); return }
+    if (H.px) { const k = 'hwpx_' + H.lesson + '_' + H.k, o = store.get(k, {}); o[part] = { s, n: tot }; store.set(k, o); alertBox('✅ ' + T('Done. Explanations are open: go back to the task, copy them and upload a photo.', 'Bajarildi. Izohlar ochildi: ularni daftarga koʻchiring va rasmini yuklang.')); setTimeout(() => go('hwpx', H.lesson + '_' + H.k), 2500); return }
     if (s < 0.6 * tot) { alertBox(T(`${s}/${tot}. You need 60% for the homework. Look at the explanations and try again.`, `${s}/${tot}. Uyga vazifa uchun 60% kerak. Izohlarni koʻrib, qayta urinib koʻring.`)); return }
     taskDone(H.lesson, H.k, { s, n: tot, t: +n, p: +part }, T(`${H.k === 'rd' ? 'Reading' : 'Listening'} homework done (${s}/${tot})! The next task is open.`, `${H.k === 'rd' ? 'Reading' : 'Listening'} vazifasi bajarildi (${s}/${tot})! Keyingi vazifa ochildi.`));
   };
@@ -260,19 +282,29 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     return one.map(x => `<button class="sm" data-pxpdf="${L.id}" data-sk="${x}">⬇️ ${PDFN[x]} PDF</button>`).join(' ') };
   const bindPdf = () => app.querySelectorAll('[data-pxpdf]').forEach(b => b.onclick = () => { const L = lesson(b.dataset.pxpdf); if (L) pxPdf(L, b, b.dataset.sk) });
   window.hwBindPdf = bindPdf;
+  /* the same top line on every homework screen (the site header above it carries the CEFRprep logo) */
+  const pxTop = (back, backId) => `<div class="hwtop"><button class="sm" data-go="${back}"${backId != null ? ` data-id="${backId}"` : ''}>← ${back === 'hw' ? T('Homework', 'Uyga vazifa') : T('Tasks', 'Vazifalar')}</button></div>`;
+  window.hwPxTop = pxTop;
+  const ring = (n, t) => { const r = 38, c = 2 * Math.PI * r; return `<svg class="hwring" viewBox="0 0 88 88" role="img" aria-label="${n}/${t}"><circle class="bg" cx="44" cy="44" r="${r}"/><circle class="fg" cx="44" cy="44" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - (t ? n / t : 0))).toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="51" text-anchor="middle">${n}/${t}</text></svg>` };
   function pxList(L) {
-    const D = L.d, row = (k, sub, view, vid) => { const ok = L.st[k] === true, pv = prevOf(L, k), lk = !ok && pv; return `<button class="card hwt${ok ? ' ok' : ''}${lk ? ' lk' : ''}" ${lk ? `data-lock="${pv}"` : `data-go="${view}" data-id="${vid}"`}><span class="ic">${TI[k]}</span><span class="b"><b>${tName(L, k)}</b><span class="note">${sub}</span></span><span class="hst">${ok ? '✅' : lk ? '🔒' : '○'}</span></button>` };
-    const pp = a => (a || []).join(' / ');
+    const D = L.d, ks = tasksOf(L), nd = ks.filter(k => L.st[k] === true).length, all = isDone(L), ST = PXST();
+    const row = (k, sub, view, vid) => { const sx = pxStat(L, k), ck = L.ck?.[k], lk = sx === 'lk' && prevOf(L, k);
+      return `<button class="card hwt${sx === 'ok' || sx === 'ck' ? ' ok' : ''}${lk ? ' lk' : ''}" ${lk ? `data-lock="${lk}" data-ln="${esc(tName(L, lk))}"` : `data-go="${view}" data-id="${vid}"`}><span class="ic">${TI[k]}</span><span class="b"><b>${tName(L, k)}</b><span class="note">${sub}</span><span class="tm">⏱ ~${pxMin(L, k)} ${T('min', 'daq')}</span>${ck && ck.c ? `<span class="hwck">💬 ${T('Teacher', 'Ustoz')}: ${esc(ck.c)}</span>` : ''}</span><span class="hwstc ${sx}">${ST[sx]}</span></button>` };
+    const pp = a => (a || []).join(', ');
     let h = '';
-    if ('ls' in L.st) h += row('ls', `Part ${esc(pp(D.lp))} · ${T('solve → explanation → copy it → upload a photo', 'yeching → explanation → koʻchiring → rasmini yuklang')}`, 'hwpx', L.id + '_ls');
-    if ('rd' in L.st) h += row('rd', `Part ${esc(pp(D.rp))} · ${T('solve → explanation → copy it → upload a photo', 'yeching → explanation → koʻchiring → rasmini yuklang')}`, 'hwpx', L.id + '_rd');
+    if ('ls' in L.st) h += row('ls', `Part ${esc(pp(D.lp))} · ${T('solve, read the explanation, copy it, upload a photo', 'yeching, izohni oʻqing, koʻchiring, rasmini yuklang')}`, 'hwpx', L.id + '_ls');
+    if ('rd' in L.st) h += row('rd', `Part ${esc(pp(D.rp))} · ${T('solve, read the explanation, copy it, upload a photo', 'yeching, izohni oʻqing, koʻchiring, rasmini yuklang')}`, 'hwpx', L.id + '_rd');
     if ('sc' in L.st) h += row('sc', `Task ${esc(D.wt || '')} · ${T('write it and upload a photo or file', 'yozing va rasm yoki faylini yuklang')}`, 'hwpx', L.id + '_sc');
-    if ('sp' in L.st) h += row('sp', esc(D.sp?.topic || ''), 'hws', L.id);
-    if ('art' in L.st) h += row('art', esc(D.artt || '') + ' · ' + T('read it and do the exercises (60%+)', 'oʻqing va mashqlarni bajaring (60%+)'), 'hwart', L.id);
+    if ('sp' in L.st) h += row('sp', T('Record every answer, with the exam timer', 'Har savolga javobni yozib oling (imtihon taymeri bilan)'), 'hws', L.id);
     if ('vocab' in L.st) h += row('vocab', T(`${(D.vocab || []).length} words from the Reading, 5 seconds each. One mistake starts it again.`, `Readingdagi ${(D.vocab || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan.`), 'hwv', L.id + '_vocab');
-    if ('gr' in L.st) h += row('gr', esc(D.grt || '') + ' · ' + T('exercises 70%+, speaking and writing steps', 'mashqlar 70%+, speaking va writing qadamlari'), 'hwgr', L.id);
-    const nx = tasksOf(L).find(k => L.st[k] !== true);
-    return `${goBtn(L)}<div class="row" style="margin:8px 0;flex-wrap:wrap;gap:6px">${pdfBtn(L)}</div>${nx ? `<div class="hwlock">🔒 ${T('The tasks open one by one.', 'Vazifalar ketma-ket ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${tName(L, nx)}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
+    if ('gr' in L.st) h += row('gr', esc(D.grt || '') + ' · ' + T('exercises 70%+', 'mashqlar 70%+'), 'hwgr', L.id);
+    if ('art' in L.st) h += row('art', esc(D.artt || '') + ' · ' + T('read it, exercises 60%+', 'oʻqing, mashqlar 60%+'), 'hwart', L.id);
+    const left = ks.filter(k => L.st[k] !== true).reduce((m, k) => m + pxMin(L, k), 0);
+    const hero = `<div class="card hwhero"><div class="hwhr" style="margin-top:0">${ring(nd, ks.length)}<div><h2>${T(`Lesson ${L.n} homework`, `${L.n}-dars uyga vazifasi`)}</h2>
+      <p class="note">${all ? '✅ ' + T('All handed in', 'Hammasi topshirildi') : `⏱ ~${left} ${T('min left', 'daqiqa qoldi')}`}${L.due && !all ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(L.due) + '</b>' : ''}</p></div></div>
+      ${all ? `<div class="hwdone"><div class="em">🎉</div><b style="font-size:19px">${T('Well done! Your homework was sent to the teacher.', 'Barakalla! Uyga vazifa ustozga yuborildi.')}</b><p class="note" style="margin:4px 0 0">${ks.every(k => L.ck?.[k]) ? '✔ ' + T('The teacher has checked everything.', 'Ustoz hammasini tekshirdi.') : T('You will see “Checked” here when the teacher looks at it.', 'Ustoz koʻrib chiqqach, bu yerda «Tekshirildi» chiqadi.')}</p></div>` : goBtn(L)}</div>`;
+    if (all && !store.get('hwcel_' + L.id, 0)) { store.set('hwcel_' + L.id, 1); setTimeout(() => window.prepCelebrate && prepCelebrate(1, T('Homework sent to the teacher', 'Uyga vazifa ustozga yuborildi')), 300) }
+    return `${hero}<div class="hwpdfs"><span class="note">⬇️ PDF:</span>${pdfBtn(L)}</div><div class="hwls">${h}</div>`;
   }
   /* image → jpeg ≤1600 px (phone photos are big); pdf as it is */
   async function shrink(f) {
@@ -291,26 +323,27 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     if (k === 'ls' || k === 'rd') {
       const X = B[k], ps = X.parts, sec = k === 'rd' ? 'r' : 'l';
       const solved = ps.filter(p => st[p]).length;
-      body = `<div class="card"><h3 style="margin-top:0">1. ${T('Solve the parts', 'Qismlarni yeching')}</h3>${ps.map(p => `<div class="row" style="justify-content:space-between;margin:8px 0"><b>Part ${+p}</b><span>${st[p] ? `✅ ${+st[p].s}/${+st[p].n}` : ''} <button class="${st[p] ? 'sm' : 'pri sm'}" data-pxp="${+p}">${st[p] ? T('Again', 'Qayta') : T('Solve', 'Yechish')}</button></span></div>`).join('')}</div>
-        <div class="card"><h3 style="margin-top:0">2. ${T('Explanations', 'Explanation')}</h3>${solved < ps.length ? `<p class="note">🔒 ${T('Opens after you solve every part.', 'Hamma qismni yechganingizdan keyin ochiladi.')}</p>` : `<p class="note">${T('Copy each “Copy” box into your notebook (quote + reason).', 'Har bir «Koʻchiring» qutisini daftaringizga yozing (matndan dalil + sabab).')}</p>` + ps.map(p => { const P = X.t.parts[p - 1], [a, b] = P.q || [0, -1]; const qs = []; for (let q = a; q <= b; q++) qs.push(q); return `<h4>Part ${+p}</h4>` + qs.map(q => { const x = X.t.ans[String(q)] || {}; return `<div style="border-left:3px solid var(--line);padding:4px 10px;margin:8px 0"><b>${q}. ${esc((x.a || []).join(' / '))}</b>${x.cp ? `<div style="margin:6px 0;padding:8px 10px;border:2px dashed var(--line);border-radius:10px"><span class="note">✍️ ${T('Copy', 'Koʻchiring')}:</span>${x.ev ? `<p style="margin:4px 0"><i>“${esc(x.ev)}”</i></p>` : ''}<p style="margin:4px 0;font-weight:600">${esc(x.cp)}</p></div><details><summary class="note">${T('Full explanation', 'Toʻliq izoh')}</summary>${x.uz ? `<p style="margin:4px 0">${esc(x.uz)}</p>` : ''}${x.why ? `<p class="note" style="margin:4px 0">${esc(x.why)}</p>` : ''}</details>` : `${x.ev ? `<p style="margin:4px 0"><i>“${esc(x.ev)}”</i></p>` : ''}${x.uz ? `<p style="margin:4px 0">${esc(x.uz)}</p>` : ''}${x.why ? `<p class="note" style="margin:4px 0">${esc(x.why)}</p>` : ''}`}</div>` }).join('') }).join('')}</div>`;
+      body = `<div class="card"><h3 style="margin-top:0">1. ${T('Solve the parts', 'Qismlarni yeching')}</h3>${ps.map(p => `<div class="row" style="justify-content:space-between;margin:8px 0"><b>Part ${+p}</b><span>${st[p] ? `✅ ${+st[p].s}/${+st[p].n}` : ''} <button class="sm" data-pxp="${+p}">${st[p] ? T('Again', 'Qayta') : T('Solve', 'Yechish')}</button></span></div>`).join('')}</div>
+        <div class="card"><h3 style="margin-top:0">2. ${T('Explanations', 'Izohlar')}</h3>${solved < ps.length ? `<p class="note">🔒 ${T('Opens after you solve every part.', 'Hamma qismni yechganingizdan keyin ochiladi.')}</p>` : `<p class="note">${T('Copy each “Copy” box into your notebook (quote + reason).', 'Har bir «Koʻchiring» qutisini daftaringizga yozing (matndan dalil + sabab).')}</p>` + ps.map(p => { const P = X.t.parts[p - 1], [a, b] = P.q || [0, -1]; const qs = []; for (let q = a; q <= b; q++) qs.push(q); return `<h4>Part ${+p}</h4>` + qs.map(q => { const x = X.t.ans[String(q)] || {}; return `<div style="border-left:3px solid var(--line);padding:4px 10px;margin:8px 0"><b>${q}. ${esc((x.a || []).join(' / '))}</b>${x.cp ? `<div style="margin:6px 0;padding:8px 10px;border:2px dashed var(--line);border-radius:10px"><span class="note">✍️ ${T('Copy', 'Koʻchiring')}:</span>${x.ev ? `<p style="margin:4px 0"><i>“${esc(x.ev)}”</i></p>` : ''}<p style="margin:4px 0;font-weight:600">${esc(x.cp)}</p></div><details><summary class="note">${T('Full explanation', 'Toʻliq izoh')}</summary>${x.uz ? `<p style="margin:4px 0">${esc(x.uz)}</p>` : ''}${x.why ? `<p class="note" style="margin:4px 0">${esc(x.why)}</p>` : ''}</details>` : `${x.ev ? `<p style="margin:4px 0"><i>“${esc(x.ev)}”</i></p>` : ''}${x.uz ? `<p style="margin:4px 0">${esc(x.uz)}</p>` : ''}${x.why ? `<p class="note" style="margin:4px 0">${esc(x.why)}</p>` : ''}`}</div>` }).join('') }).join('')}</div>`;
       setTimeout(() => app.querySelectorAll('[data-pxp]').forEach(b => b.onclick = () => { window.__hwRl = { lesson: L.id, k, sec, t: X.t.id, p: +b.dataset.pxp, px: true }; go(k === 'rd' ? 'rtest' : 'ltest', `${X.t.id}|part|${+b.dataset.pxp}`) }));
     } else {
       const W = B.wr;
-      body = `<div class="card">${W.ctx ? `<p style="white-space:pre-wrap">${esc(W.ctx)}</p>` : ''}<p style="white-space:pre-wrap"><b>${esc(W.task)}</b></p>${W.tips ? `<p class="note">💡 ${esc(W.tips)}</p>` : ''}
+      body = `<div class="card">${W.ctx ? `<p style="white-space:pre-wrap;margin-top:0">${esc(W.ctx.trim())}</p>` : ''}<p style="white-space:pre-wrap"><b>${esc(String(W.task).trim())}</b></p>${W.tips ? `<p class="note">💡 ${esc(W.tips)}</p>` : ''}
         <p class="note">${T(`Write at least ${+W.min} words on paper (or type below), then upload a photo.`, `Kamida ${+W.min} soʻz yozing (qogʻozda yoki pastda), keyin rasmini yuklang.`)}</p>
         <textarea id="pxT" rows="8" style="width:100%;font-size:17px" placeholder="${T('Optional: type it here', 'Ixtiyoriy: shu yerga yozing')}">${esc(prev.text || store.get('hwpxt_' + L.id, ''))}</textarea><p class="note" id="pxW"></p></div>
         ${done && W.model ? `<div class="card"><h3 style="margin-top:0">📄 ${T('Model answer', 'Namuna javob')}</h3><p style="white-space:pre-wrap">${esc(W.model)}</p></div>` : ''}`;
     }
-    const upTitle = k === 'sc' ? T('Upload your writing', 'Writingni yuklang') : T('Upload a photo of the solved test and your copied explanation', 'Yechilgan test va koʻchirilgan explanation rasmini yuklang');
-    app.innerHTML = `<div style="max-width:760px;margin:0 auto"><div class="row" style="justify-content:space-between"><button class="sm" data-go="hwl" data-id="${id}">←</button>${pdfBtn(L, k)}</div>
-      <h1 style="margin:12px 0 4px">${TI[k]} ${tName(L, k)}</h1><p class="note" style="margin:0 0 10px">${T('Lesson', 'Dars')} ${L.n}${done ? ' · ✅ ' + T('handed in', 'topshirilgan') : ''}</p>${body}
+    const upTitle = k === 'sc' ? T('Upload your writing', 'Writingni yuklang') : T('Upload a photo of the solved test and your copied explanation', 'Yechilgan test va koʻchirilgan izoh rasmini yuklang');
+    app.innerHTML = `<div class="hwpxv">${pxTop('hwl', id)}
+      <h1 style="margin:4px 0 4px">${TI[k]} ${tName(L, k)}</h1><p class="note" style="margin:0 0 10px">${T('Lesson', 'Dars')} ${L.n} · ⏱ ~${pxMin(L, k)} ${T('min', 'daq')} · <span class="hwstc ${pxStat(L, k)}">${PXST()[pxStat(L, k)]}</span></p>
+      ${L.ck?.[k]?.c ? `<p class="hwck">💬 ${T('Teacher', 'Ustoz')}: ${esc(L.ck[k].c)}</p>` : ''}<div class="hwpdfs" style="margin:0 0 12px">${pdfBtn(L, k)}</div>${body}
       <div class="card"><h3 style="margin-top:0">${k === 'sc' ? '' : '3. '}📎 ${upTitle}</h3>
       <label class="btn" style="display:inline-flex;margin:0">＋ ${T('Add photo / file', 'Rasm / fayl qoʻshish')}<input type="file" id="pxF" accept="image/*,application/pdf" multiple class="hide"></label>
       <p class="note" id="pxS">${files.length ? files.length + ' ' + T('file(s) uploaded', 'ta fayl yuklandi') + ' ✓' : ''}${prev.files?.length && !files.length ? prev.files.length + ' ' + T('file(s) handed in', 'ta fayl topshirilgan') : ''}</p>
-      <button class="pri big" id="pxGo" style="width:100%">📤 ${T('Hand in', 'Topshirish')}</button></div></div>`;
+      </div><button class="pri big hwstick" id="pxGo" style="width:100%">📤 ${T('Hand in', 'Topshirish')}</button></div>`;
     bindPdf();
     const wc = s => (String(s).trim().match(/\S+/g) || []).length;
-    if (k === 'sc') { const u = () => { const n = wc($('#pxT').value); $('#pxW').textContent = n ? n + ' ' + T('words', 'soʻz') : ''; store.set('hwpxt_' + L.id, $('#pxT').value) }; $('#pxT').oninput = u; u() }
+    if (k === 'sc') { const u = () => { const n = wc($('#pxT').value); $('#pxW').textContent = n + ' ' + T('words', 'soʻz') + ' / ' + T(`at least ${+B.wr.min}`, `kamida ${+B.wr.min}`) + (n >= +B.wr.min ? ' ✓' : ''); store.set('hwpxt_' + L.id, $('#pxT').value) }; $('#pxT').oninput = u; u() }
     $('#pxF').onchange = async e => {
       const fs = [...e.target.files].slice(0, 6), s = $('#pxS'); const got = store.get('hwpxf_' + L.id + '_' + k, []);
       for (const [i, f] of fs.entries()) {
@@ -318,10 +351,18 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         try { const b = await shrink(f); if (b.size > 8e6) throw new Error(T('File is too big (max 8 MB).', 'Fayl juda katta (8 MB gacha).')); const r = await fnCall({ upf: { sid: me.sid, pin: me.pin, lesson: L.id, mime: b.type || f.type, b64: await b64of(b) } }); got.push(r.path) }
         catch (er) { alertBox(er.message) }
       }
-      store.set('hwpxf_' + L.id + '_' + k, got); s.textContent = got.length + ' ' + T('file(s) uploaded', 'ta fayl yuklandi') + ' ✓';
+      store.set('hwpxf_' + L.id + '_' + k, got); s.textContent = got.length + ' ' + T('file(s) uploaded', 'ta fayl yuklandi') + ' ✓'; mainBtn();
     };
+    /* the one main button says what to do next: solve the next part → add a photo → hand in */
+    const nextPart = () => k === 'sc' ? null : B[k].parts.find(p => !pxSt(L.id, k)[p]);
+    const mainBtn = () => { const g = $('#pxGo'); if (!g) return; const np = nextPart(), got = store.get('hwpxf_' + L.id + '_' + k, []);
+      g.textContent = np ? '▶ ' + T(`Solve Part ${np}`, `Part ${np} ni yechish`) : !got.length && !(k === 'sc' && wc($('#pxT')?.value || '') >= +B.wr.min) ? '📷 ' + T('Add a photo', 'Rasm yuklash') : '📤 ' + T('Hand in', 'Topshirish') };
+    if (k === 'sc') $('#pxT').addEventListener('input', mainBtn);
+    mainBtn();
     $('#pxGo').onclick = async () => {
+      const np = nextPart(); if (np) return app.querySelector(`[data-pxp="${np}"]`)?.click();
       const got = store.get('hwpxf_' + L.id + '_' + k, []), p_d = { files: got };
+      if (!got.length && !(k === 'sc' && wc($('#pxT').value) >= +B.wr.min)) return $('#pxF').click();
       if (k !== 'sc') { const X = B[k]; if (X.parts.some(p => !pxSt(L.id, k)[p])) return alertBox(T('Solve every part first.', 'Avval hamma qismni yeching.')); p_d.parts = pxSt(L.id, k) }
       else { const t = $('#pxT').value.trim(); if (t) p_d.text = t.slice(0, 6000); if (!got.length && wc(t) < +B.wr.min) return alertBox(T(`Upload a photo or type at least ${+B.wr.min} words.`, `Rasm yuklang yoki kamida ${+B.wr.min} soʻz yozing.`)) }
       if (k !== 'sc' && !got.length) return alertBox(T('Upload a photo of your work first.', 'Avval ishingiz rasmini yuklang.'));
@@ -558,17 +599,19 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!okUpTo(L, 'sp')) return go('hwl', id);
     const S = L.d.sp, prev = L.done?.sp;
-    const Q = [...(S.qs || []).map((q, i) => ({ q, ma: (S.ma || [])[i] || '', min: 8, max: 120, p: 1 })), ...(S.cue ? [{ q: S.cue, ma: S.cm || '', min: 45, max: 240, p: 2 }] : [])];
+    const PX = !!L.d.px, secOf = q => { const m = /\((\d{2,3})\s*s/i.exec(q); return m ? +m[1] : 30 };
+    /* Practice lessons use the real exam timing: Part 1 — 5 s to think, 30/45 s to talk; Part 2 / 3 — 1 min to prepare, 2 min to talk */
+    const Q = [...(S.qs || []).map((q, i) => ({ q, ma: (S.ma || [])[i] || '', min: 8, max: PX ? secOf(q) : 120, prep: PX ? 5 : 0, p: 1 })), ...(S.cue ? [{ q: S.cue, ma: S.cm || '', min: 45, max: PX ? 120 : 240, prep: PX ? 60 : 0, p: 2 }] : [])];
     if (!Q.length) Q.push({ q: S.topic, ma: '', min: 30, max: 240, p: 0 });
     const B = Q.map(() => null), fmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
-    app.innerHTML = `<div style="max-width:720px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">🎤 Speaking</h1>
-      <div class="card"><h2 style="margin:0 0 6px">${esc(S.topic)}</h2><p class="note" style="margin:0">${T('Record an answer to every question (a voice message for each). Use “Sample” only if you need help. Then press “Hand in”.', 'Har bir savolga alohida ovozli javob yozing. «Namuna» ni faqat kerak boʻlsa oching. Hammasi tayyor boʻlgach «Topshirish» ni bosing.')}</p>${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}
+    app.innerHTML = `<div class="${PX ? 'hwpxv' : ''}" style="max-width:720px;margin:0 auto">${PX ? pxTop('hwl', id) + `<div class="hwpdfs" style="margin:0 0 8px">${pdfBtn(L, 'sp')}</div>` : `<button class="sm" data-go="hwl" data-id="${id}">←</button>`}<h1 style="margin:12px 0 4px">🎤 Speaking</h1>
+      <div class="card"><h2 style="margin:0 0 6px">${esc(S.topic)}</h2><p class="note" style="margin:0">${PX ? T('Like the real exam: press “Record”, get ready while the clock counts down, then talk. Recording stops by itself when the time is up.', 'Haqiqiy imtihondagidek: «Yozish» ni bosing, taymer sanab turganda tayyorlaning, keyin gapiring. Vaqt tugasa, yozuv oʻzi toʻxtaydi.') : T('Record an answer to every question (a voice message for each). Use “Sample” only if you need help. Then press “Hand in”.', 'Har bir savolga alohida ovozli javob yozing. «Namuna» ni faqat kerak boʻlsa oching. Hammasi tayyor boʻlgach «Topshirish» ni bosing.')}</p>${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}
       ${prev ? `<p class="note" style="margin-bottom:0">✅ ${T('Already handed in. You can record again.', 'Topshirilgan. Xohlasangiz qayta yozishingiz mumkin.')}</p>` : ''}</div>
       ${Q.map((x, i) => `${x.p === 2 ? `<h3 style="margin:18px 0 6px">${esc(S.cl || 'Part 2 · Cue card')}</h3>` : x.p === 1 && i === 0 && S.cue ? '<h3 style="margin:18px 0 6px">Part 1</h3>' : ''}<div class="card hwq" data-q="${i}" style="margin-top:10px;text-align:left">
         <p style="margin:0 0 10px;font-weight:700;white-space:pre-wrap;${x.p === 2 ? 'white-space:pre-wrap;padding:12px 14px;border:2px dashed var(--line);border-radius:12px' : ''}">${x.p === 1 ? (i + 1) + '. ' : ''}${esc(x.q)}</p>${((S.im || [])[i] || []).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${S.im[i].filter(u => /^hw\/px\/img\/[\w.-]+$/.test(u)).map(u => `<img src="${esc(u)}" alt="" loading="lazy" style="flex:1 1 140px;max-width:100%;border-radius:10px;object-fit:cover">`).join('')}</div>` : ''}
-        <div class="row" style="align-items:center;flex-wrap:wrap"><button class="pri" data-r="${i}">⏺ ${T('Record', 'Yozish')}</button><span class="hwrec" data-t="${i}" style="font-size:18px;margin:0 8px">0:00</span><span data-ok="${i}"></span>${x.ma ? `<button class="sm" data-ma="${i}" style="margin-left:auto">📄 ${T('Sample', 'Namuna')}</button>` : ''}</div>
+        <div class="row" style="align-items:center;flex-wrap:wrap"><button class="pri" data-r="${i}">⏺ ${T('Record', 'Yozish')}</button><span class="hwrec" data-t="${i}" style="font-size:18px;margin:0 8px">${PX ? (x.prep >= 60 ? '1:00 + ' : '') + fmt(x.max) : '0:00'}</span><span data-ok="${i}"></span>${x.ma ? `<button class="sm" data-ma="${i}" style="margin-left:auto">📄 ${T('Sample', 'Namuna')}</button>` : ''}</div>
         <div data-a="${i}" style="margin-top:8px"></div>${x.ma ? `<p data-mt="${i}" hidden style="white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:10px 12px;margin:8px 0 0">${esc(x.ma)}</p>` : ''}</div>`).join('')}
-      <div class="card" style="margin-top:14px;text-align:center"><p class="note" id="hwN" style="margin-top:0"></p><button class="pri big" id="hwU" style="width:100%" disabled>📤 ${T('Hand in', 'Topshirish')}</button></div></div>`;
+      <div class="card" style="margin-top:14px;text-align:center"><p class="note" id="hwN" style="margin-top:0"></p><button class="pri big${PX ? ' hwstick' : ''}" id="hwU" style="width:100%" disabled>📤 ${T('Hand in', 'Topshirish')}</button></div></div>`;
     const cnt = () => { const n = B.filter(Boolean).length; $('#hwN').textContent = T(`${n} of ${Q.length} answers recorded`, `${Q.length} tadan ${n} ta javob yozildi`); $('#hwU').disabled = n < Q.length };
     cnt();
     app.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { const p = app.querySelector(`[data-mt="${b.dataset.ma}"]`); p.hidden = !p.hidden });
@@ -577,16 +620,25 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     window.__hwLeave = () => { stop(); return Promise.resolve() };
     app.querySelectorAll('[data-r]').forEach(btn => btn.onclick = async () => {
       const i = +btn.dataset.r, x = Q[i];
-      if (cur) { const was = cur.i; stop(); if (was === i) return }
+      if (cur) { const was = cur.i; if (was !== i && cur.cancel) cur.cancel(); else stop(); if (was === i) return }
       if (!window.MediaRecorder || !navigator.mediaDevices) return micHelp(aEl0(i));
       let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return micHelp(aEl0(i)) }
       const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
       /* Safari: "Failed to start the audio device" (another app holds the mic) comes from here or from start() */
       let rec; try { rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})) } catch (e) { stream.getTracks().forEach(t => t.stop()); return micHelp(aEl0(i)) }
-      const chunks = [], t0 = Date.now();
+      const chunks = [];
       const tEl = app.querySelector(`[data-t="${i}"]`), aEl = app.querySelector(`[data-a="${i}"]`), okEl = app.querySelector(`[data-ok="${i}"]`);
-      cur = { i, rec }; btn.textContent = '⏹ ' + T('Stop', 'Toʻxtatish'); btn.classList.add('rec'); aEl.innerHTML = ''; B[i] = null; okEl.textContent = ''; cnt();
-      const iv = setInterval(() => { const s = (Date.now() - t0) / 1000; tEl.textContent = fmt(s); if (s >= x.max) stop() }, 250);
+      aEl.innerHTML = ''; B[i] = null; okEl.textContent = ''; cnt();
+      if (x.prep) { /* exam timer: think / prepare first; a tap on the button starts talking at once */
+        let go2, off = false; const p0 = Date.now(); cur = { i, rec: { state: 'prep', stop: () => go2() }, cancel: () => { off = true; go2() } };
+        btn.textContent = '▶ ' + T('Start talking now', 'Hozir boshlash');
+        await new Promise(res => { go2 = () => { clearInterval(pv); res() }; const pv = setInterval(() => { const l = x.prep - (Date.now() - p0) / 1000; tEl.innerHTML = `<span class="hwcd">${T('Get ready', 'Tayyorlaning')}: ${fmt(Math.max(0, Math.ceil(l)))}</span>`; if (l <= 0) go2() }, 200) });
+        if (off || !app.contains(btn)) { stream.getTracks().forEach(t => t.stop()); if (cur && cur.i === i) cur = null; btn.textContent = '⏺ ' + T('Record', 'Yozish'); tEl.textContent = fmt(x.max); return }
+        window.prepTap && prepTap('tick');
+      }
+      const t0 = Date.now();
+      cur = { i, rec }; btn.textContent = '⏹ ' + T('Stop', 'Toʻxtatish'); btn.classList.add('rec');
+      const iv = setInterval(() => { const s = (Date.now() - t0) / 1000; tEl.textContent = PX ? '🔴 ' + fmt(Math.max(0, Math.ceil(x.max - s))) : fmt(s); if (s >= x.max) stop() }, 250);
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       rec.onstop = () => {
         clearInterval(iv); stream.getTracks().forEach(t => t.stop()); cur = null; btn.classList.remove('rec');
@@ -739,9 +791,15 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const A = await arts(), W = r.wb || {}, pages = Object.keys(W).map(Number).sort((a, b) => a - b);
     app.innerHTML = `<button class="sm" data-go="hwadm" data-id="g">← ${T('Groups', 'Guruhlar')}</button><h1 style="margin:12px 0">${esc(r.name || '')}</h1>
       <h2>📗 Workbook</h2><div class="hwgrid">${pages.length ? pages.map(p => `<button class="${W[p].done ? 'ok' : ''}" data-wp="${p}"><b>${esc(wbLabel(p))}</b><span class="note">${W[p].done ? '✅' : '✏️'} ${(W[p].items.find(x => x.k === 'ex') || {}).n ? (W[p].items.find(x => x.k === 'ex').s ?? 0) + '/' + W[p].items.find(x => x.k === 'ex').n : W[p].items.length}</span></button>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div><div id="hwWp" style="margin-top:12px"></div>
-      <h2>${T('Tasks', 'Vazifalar')}</h2>${(r.done || []).length ? (r.done || []).map(x => `<div class="card" style="margin-top:10px"><b>${x.n}-${T('lesson', 'dars')} · ${TI[x.task] || ''} ${esc(TN()[x.task] || x.task)}</b> <span class="note">${new Date(x.at).toLocaleString('ru-RU')}</span>
+      <h2>${T('Tasks', 'Vazifalar')}</h2>${(r.done || []).length ? (r.done || []).map((x, ix) => `<div class="card" style="margin-top:10px"><b>${x.n}-${T('lesson', 'dars')} · ${TI[x.task] || ''} ${esc(TN()[x.task] || x.task)}</b>${x.ck ? ` <span class="hwstc ck">✔ ${T('Checked', 'Tekshirildi')}</span>` : ''} <span class="note">${new Date(x.at).toLocaleString('ru-RU')}</span>
         ${(x.d.files || []).length ? `<div class="row" style="flex-wrap:wrap;gap:6px">${x.d.files.map((f, k) => `<button class="sm" data-fl="${esc(f)}">📎 ${T('File', 'Fayl')} ${k + 1}</button>`).join('')}</div>` : ''}${x.d.parts ? `<span class="note"> ${Object.entries(x.d.parts).map(([p, v]) => `Part ${esc(p)}: ${+v.s}/${+v.n}`).join(' · ')}</span>` : ''}
-        ${x.task === 'sc' ? `<p style="white-space:pre-wrap">${esc(x.d.text || '')}</p>` : x.task === 'sp' ? (x.d.gone ? `<p class="note">${T('Recording deleted after 30 days.', 'Yozuv 30 kundan keyin oʻchirilgan.')}</p>` : `<div class="row" style="flex-wrap:wrap;gap:6px">${(x.d.paths || [x.d.path]).map((p, k, a) => `<button class="sm" data-au="${esc(p)}">▶ ${a.length > 1 ? (x.d.cue && k === a.length - 1 ? 'Part 2' : (k + 1) + '-' + T('question', 'savol')) : T('Listen', 'Tinglash') + ' · ' + (x.d.sec || '') + 's'}</button>`).join('')}</div>`) : x.task === 'art' ? `<span class="note"> · ${esc(A.find(a => a.id === (x.d.id || ''))?.t || '')} ${+x.d.s || 0}/${+x.d.n || 0}</span>` : x.task === 'rd' || x.task === 'ls' ? `<span class="note"> · Test ${+x.d.t || ''}, ${+x.d.p || ''}-${T('part', 'qism')}: ${+x.d.s || 0}/${+x.d.n || 0}</span>` : x.task === 'gr' || x.task === 'sh' || x.task === 'dc' ? `<span class="note"> · ${esc(x.d.id || '')} ${+x.d.s || 0}%</span>` : `<span class="note"> · ${+x.d.n || ''} ${T('words, passed', 'soʻz, topshirildi')}</span>`}</div>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}`;
+        ${x.task === 'sc' ? `<p style="white-space:pre-wrap">${esc(x.d.text || '')}</p>` : x.task === 'sp' ? (x.d.gone ? `<p class="note">${T('Recording deleted after 30 days.', 'Yozuv 30 kundan keyin oʻchirilgan.')}</p>` : `<div class="row" style="flex-wrap:wrap;gap:6px">${(x.d.paths || [x.d.path]).map((p, k, a) => `<button class="sm" data-au="${esc(p)}">▶ ${a.length > 1 ? (x.d.cue && k === a.length - 1 ? 'Part 2' : (k + 1) + '-' + T('question', 'savol')) : T('Listen', 'Tinglash') + ' · ' + (x.d.sec || '') + 's'}</button>`).join('')}</div>`) : x.task === 'art' ? `<span class="note"> · ${esc(A.find(a => a.id === (x.d.id || ''))?.t || '')} ${+x.d.s || 0}/${+x.d.n || 0}</span>` : x.task === 'rd' || x.task === 'ls' ? `<span class="note"> · Test ${+x.d.t || ''}, ${+x.d.p || ''}-${T('part', 'qism')}: ${+x.d.s || 0}/${+x.d.n || 0}</span>` : x.task === 'gr' || x.task === 'sh' || x.task === 'dc' ? `<span class="note"> · ${esc(x.d.id || '')} ${+x.d.s || 0}%</span>` : `<span class="note"> · ${+x.d.n || ''} ${T('words, passed', 'soʻz, topshirildi')}</span>`}
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap"><input data-ckc="${ix}" maxlength="500" value="${esc(x.ck?.c || '')}" placeholder="${T('Comment for the student (optional)', 'Oʻquvchiga izoh (ixtiyoriy)')}" style="flex:1;min-width:180px;margin:0"><button class="${x.ck ? '' : 'pri '}sm" data-ck="${ix}">✔ ${x.ck ? T('Save', 'Saqlash') : T('Checked', 'Tekshirildi')}</button>${x.ck ? `<button class="sm" data-cku="${ix}" title="${T('Remove the check', 'Tekshiruvni olib tashlash')}">✕</button>` : ''}</div></div>`).join('') : `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}`;
+    const ckSet = async (b, ix, on) => { const x = r.done[ix]; b.disabled = true;
+      try { await rpc('hw_check_set', { pw: P(), p_sid: sid, p_lesson: x.lesson, p_task: x.task, p_c: app.querySelector(`[data-ckc="${ix}"]`).value.trim(), p_on: on }); alertBox('✅ ' + (on ? T('Marked as checked. The student sees it.', 'Tekshirildi deb belgilandi. Oʻquvchi buni koʻradi.') : T('Check removed.', 'Tekshiruv olib tashlandi.'))); RV.hwst(sid) }
+      catch (e) { b.disabled = false; alertBox(sqlMissing(e) ? T('Run tools/hw_practice2.sql in Supabase first.', 'Avval Supabase da tools/hw_practice2.sql ni ishga tushiring.') : e.message) } };
+    app.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => ckSet(b, +b.dataset.ck, true));
+    app.querySelectorAll('[data-cku]').forEach(b => b.onclick = () => ckSet(b, +b.dataset.cku, false));
     app.querySelectorAll('[data-fl]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ fl: { pw: P(), path: b.dataset.fl } }); if (url) window.open(url, '_blank') } catch (e) { alertBox(e.message) } b.disabled = false });
     app.querySelectorAll('[data-au]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ au: { pw: P(), path: b.dataset.au } }); b.insertAdjacentHTML('afterend', `<audio controls autoplay src="${esc(url)}" style="width:100%;margin-top:6px"></audio>`); b.remove() } catch (e) { b.disabled = false; alertBox(e.message) } });
     app.querySelectorAll('[data-wp]').forEach(b => b.onclick = async () => { const p = +b.dataset.wp, h = $('#hwWp'); h.innerHTML = '<p class="note">…</p>';

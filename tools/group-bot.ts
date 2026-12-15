@@ -80,18 +80,19 @@ async function siteData(site) {
   if (!ART) ART = Object.assign({}, ...(await Promise.all(["b1", "b2"].map((lv) => fetch(site + `articles/${lv}.json`).then((r) => r.json()).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}))))));
   if (!VOC) VOC = await fetch(site + "hw/vocab.json").then((r) => r.json()).catch(() => ({}));
 }
+const PXT = ["ls", "rd", "sc", "sp", "vocab", "gr", "art", "vt", "wb", "dc", "sh"];
 const TASK = { wb: "Workbook", ls: "Listening", rd: "Reading", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
 function taskList(d) {
   const L = [];
   if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b> — platformada toʻliq bajariladi`);
   if (d?.px) {
-    if (d.lp?.length) L.push(`🎧 <b>Listening</b> — Part ${esc(d.lp.join(" / "))}: yeching, explanationni koʻchiring, rasmini yuklang`);
-    if (d.rp?.length) L.push(`📖 <b>Reading</b> — Part ${esc(d.rp.join(" / "))}: yeching, explanationni koʻchiring, rasmini yuklang`);
+    if (d.lp?.length) L.push(`🎧 <b>Listening</b> — Part ${esc(d.lp.join(" / "))}: yeching, izohni koʻchiring, rasmini yuklang`);
+    if (d.rp?.length) L.push(`📖 <b>Reading</b> — Part ${esc(d.rp.join(" / "))}: yeching, izohni koʻchiring, rasmini yuklang`);
     if (d.wt) L.push(`✍️ <b>Writing</b> — Task ${esc(d.wt)}: yozib, rasmini yuklang`);
     if (d.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
-    if (d.art) L.push(`📰 <b>Article</b> — «${esc(d.artt || "")}» + mashqlar`);
     if (d.vocab?.length) L.push(`🔤 <b>Vocabulary</b> — Readingdagi ${d.vocab.length} ta soʻz (5 soniya)`);
     if (d.gr) L.push(`🧩 <b>Grammar</b> — ${esc(d.grt || "")}`);
+    if (d.art) L.push(`📰 <b>Article</b> — «${esc(d.artt || "")}» + mashqlar`);
     L.push(`⬇️ Materiallarni PDF qilib platformadan yuklab olish mumkin`);
     return L;
   }
@@ -125,8 +126,11 @@ async function sendJob(j) {
     const ok = rows.filter((r) => isDone(r.st));
     const line = (r) => {
       if (isDone(r.st)) return `🟢 ${esc(r.name)} — hammasi bajarildi ✅`;
-      const parts = Object.keys(TASK).filter((t) => t in r.st).map((t) => (r.st[t] ? "✅ " : "❌ ") + TASK[t] + (t === "wb" && r.st.wbt > 1 ? ` (${r.st.wbn}/${r.st.wbt})` : ""));
-      return `🔴 ${esc(r.name)} — ${parts.join(", ")}`;
+      /* short and clear for parents too: how many are done and which ones are left */
+      const ks = (r.st.wb === undefined && !("sh" in r.st) ? PXT : Object.keys(TASK)).filter((t) => t in r.st);
+      const nm = (t) => t === "sc" && !("sh" in r.st) ? "Writing" : TASK[t];
+      const left = ks.filter((t) => !r.st[t]).map((t) => nm(t) + (t === "wb" && r.st.wbt > 1 ? ` (${r.st.wbn}/${r.st.wbt})` : ""));
+      return `🔴 ${esc(r.name)} — ${ks.length - left.length}/${ks.length} bajarildi · qoldi: ${left.join(", ")}`;
     };
     const text = `📊 <b>${esc(j.group)} · ${j.n}-dars vazifasi — ${j.i}-hisobot</b>\n\n`
       + (rows.length ? rows.map(line).join("\n") : "Guruhda hali oʻquvchi yoʻq. Oʻquvchilar platformada «Uyga vazifa» boʻlimida guruh kodini kiritadi.")
