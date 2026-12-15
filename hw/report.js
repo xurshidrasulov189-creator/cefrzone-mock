@@ -54,7 +54,7 @@
     return `<div class="rpday">${out.map(([k, v, n]) => `<i class="${v ? '' : 'z'}" style="height:${v ? Math.max(4, v / max * 100) : 0}%" title="${dLabel(k)}: ${hm(v)}${n ? ' · ' + n + ' ' + T('visits', 'kirish') : ''}"></i>`).join('')}</div><div class="rpdx"><span>${dLabel(out[0][0])}</span><span>${T('max', 'eng koʻp')}: ${hm(max)}</span><span>${dLabel(out[out.length - 1][0])}</span></div>`;
   }
   /* homework task types (same keys as hw.js TK) */
-  const TKN = { wb: 'Workbook', rd: 'Reading', ls: 'Listening', vt: 'Vocab test', vocab: 'Lugʻat', gr: 'Grammatika', sp: 'Speaking', art: 'Maqola', sc: 'Script / Writing', sh: 'Shadowing', dc: 'Diktant' };
+  const TKN = { wb: 'Workbook', rd: 'Reading', ls: 'Listening', vt: 'Vocab test', vocab: 'Lugʻat', gr: 'Grammatika', sp: 'Speaking', art: 'Maqola', sc: 'Script / Writing', wr: 'Writing (xat)', sh: 'Shadowing', dc: 'Diktant' };
   const TKC = { wb: '#2fbf71', rd: '#4f8cff', ls: '#22c3a6', vt: '#5cc8ff', vocab: '#3aa0c9', gr: '#c77dff', sp: '#f2668b', art: '#6c7bff', sc: '#8b6cf6', sh: '#ff8a65', dc: '#ffb547' };
   const pct = (a, b) => b ? Math.round(a / b * 100) : null;
   const hwP = W => W && W.hw && +W.hw.tt ? pct(+W.hw.td, +W.hw.tt) : null;

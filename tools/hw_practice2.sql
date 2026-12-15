@@ -24,6 +24,7 @@ language sql immutable as $$
     case when coalesce(d -> 'sp' ->> 'topic', '') <> '' then 'sp' end,
     case when coalesce(d ->> 'art', '') <> '' then 'art' end,
     case when coalesce(d -> 'sp' ->> 'topic', '') <> '' or coalesce(d ->> 'sc', '') <> '' then 'sc' end,
+    case when coalesce(d -> 'wr' ->> 'q', '') <> '' then 'wr' end,
     case when coalesce(d ->> 'sh', '') <> '' then 'sh' end,
     case when coalesce(d ->> 'dc', '') <> '' then 'dc' end], null) end;
 $$;
@@ -111,9 +112,17 @@ begin
   elsif p_task in ('vt', 'vocab') then
     p_d := jsonb_build_object('ok', true, 'n', case when p_d ->> 'n' ~ '^\d{1,4}$' then (p_d ->> 'n')::int end);
   end if;
-  if p_task = 'sc' then
+  if p_task = 'sc' and coalesce(d ->> 'sct', '') <> '' then -- dictation: listen (~2 min) and type, 80 %+ (2026-12-15)
+    if coalesce((p_d ->> 's')::numeric, 0) < 80 then raise exception 'not passed'; end if;
+    p_d := jsonb_build_object('s', least((p_d ->> 's')::numeric, 100), 'text', left(coalesce(p_d ->> 'text', ''), 6000));
+  elsif p_task = 'sc' then
     w := coalesce(array_length(regexp_split_to_array(trim(coalesce(p_d ->> 'text', '')), '\s+'), 1), 0);
     if w < (case when d ->> 'scw' ~ '^\s*\d+\s*$' then trim(d ->> 'scw')::int else 220 end) then raise exception 'too short'; end if;
+  end if;
+  if p_task = 'wr' then -- informal letter (2026-12-15)
+    w := coalesce(array_length(regexp_split_to_array(trim(coalesce(p_d ->> 'text', '')), '\s+'), 1), 0);
+    if w < (case when d -> 'wr' ->> 'min' ~ '^\d{1,3}$' then (d -> 'wr' ->> 'min')::int else 60 end) then raise exception 'too short'; end if;
+    p_d := jsonb_build_object('text', left(coalesce(p_d ->> 'text', ''), 6000));
   end if;
   if p_task = 'sp' then
     if jsonb_typeof(p_d -> 'paths') = 'array' then -- one recording per question (+ the cue card)
