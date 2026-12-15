@@ -215,3 +215,27 @@ drop trigger if exists hw_done_unck on public.hw_done;
 create trigger hw_done_unck after update on public.hw_done for each row when (new.at is distinct from old.at) execute function public.hw_done_unck();
 
 select 'OK: ustoz tekshiruvi (hw_check) tayyor' as status;
+
+-- Movies and series: the admin pastes a video link per film / season / episode on the Movies page
+create table if not exists public.hw_movies (k text primary key, url text not null, at timestamptz not null default now());
+alter table public.hw_movies enable row level security;
+revoke all on public.hw_movies from public, anon, authenticated;
+create or replace function public.hw_movies() returns jsonb
+language sql stable security definer set search_path = public as $$
+  select coalesce(jsonb_object_agg(k, url), '{}'::jsonb) from hw_movies;
+$$;
+grant execute on function public.hw_movies() to anon, authenticated;
+create or replace function public.hw_movie_set(pw text, p_k text, p_url text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform admin_only(pw);
+  if p_k !~ '^(f\d{1,2}|[mt]_\d{1,2}(_\d{1,3})?)$' then raise exception 'bad key'; end if;
+  if coalesce(trim(p_url), '') = '' then delete from hw_movies where k = p_k; return true; end if;
+  if length(p_url) > 500 or p_url !~ '^https://[^\s<>"'']{4,}$' then raise exception 'bad link'; end if;
+  insert into hw_movies (k, url) values (p_k, trim(p_url)) on conflict (k) do update set url = excluded.url, at = now();
+  return true;
+end $$;
+revoke all on function public.hw_movie_set(text, text, text) from public;
+grant execute on function public.hw_movie_set(text, text, text) to anon, authenticated;
+
+select 'OK: Movies and series havolalari tayyor' as status;
