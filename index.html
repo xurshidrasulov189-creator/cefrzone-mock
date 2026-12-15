@@ -377,7 +377,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="hub/hub.js?v=20"></script>
 <script src="brand/extra.js?v=12"></script>
 <script src="brand/ux.js?v=11"></script>
-<script src="brand/admin.js?v=11"></script>
+<script src="brand/admin.js?v=12"></script>
 <script src="brand/news.js?v=17"></script>
 <script src="brand/qr.js?v=1"></script>
 <script src="brand/grow.js?v=10"></script>
@@ -388,7 +388,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
-(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=27'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwadm','hwst'],P=null,g=null;
+(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=28'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
@@ -396,6 +396,8 @@ window.loadHW=function(){try{localStorage.setItem('mls_hwck',String(Date.now()))
 V.forEach(function(v){var stub=function(a){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p class="note">'+(window.T?T('Loading…','Yuklanmoqda…'):'Yuklanmoqda…')+'</p></div>';
  return window.loadHW().then(function(){if(window.__curView&&__curView()!==v)return;if(RV[v]===stub)throw new Error('hw');return RV[v](a)}).catch(function(e){if(RV[v]!==stub){console.error(e);return}if(A&&(!window.__curView||__curView()===v))A.innerHTML='<div class="card"><p>'+(window.T?T('Could not load this page. Check the internet and try again.','Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'):'Sahifa yuklanmadi.')+'</p><button class="pri" onclick="go(\''+v+'\')">'+(window.T?T('Try again','Qayta urinish'):'Qayta urinish')+'</button></div>'})};RV[v]=stub});
 addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_student'))return;ck=+localStorage.getItem('mls_hwck')||0}catch(e){return}if(g===null||Date.now()-ck>3*864e5)setTimeout(function(){window.loadHW().catch(function(){})},1200)})})();</script>
+<script>/* Admin-only student reports (hw/report.js): loaded on the first open of hwrep / hwrs */
+(function(){var P=null;['hwrep','hwrs'].forEach(function(v){var stub=function(a){if(!P)P=new Promise(function(ok,no){var e=document.createElement('script');e.src='hw/report.js?v=1';e.onload=ok;e.onerror=function(){P=null;no(new Error('load'))};document.head.appendChild(e)});return P.then(function(){if(RV[v]!==stub)return RV[v](a)}).catch(function(){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p>Sahifa yuklanmadi. Internetni tekshiring.</p></div>'})};RV[v]=stub})})();</script>
 <script>/* Lazy sections (2026-12-14): Duel, Articles and the word path (~46 KB gzip) are not needed for the first screen.
    Like the homework stubs above: small RV stubs load the file(s) on the first visit and then open the page.
    Duel also adds cards to the Reading/Listening hubs and the home page, so logged-in students get it after the page has loaded,
@@ -412,7 +414,7 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>

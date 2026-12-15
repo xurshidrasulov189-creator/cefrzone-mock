@@ -73,7 +73,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=2';
+  const AD_SRC = 'brand/adstats.js?v=3';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -90,7 +90,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   RV.stats = stub;
 
   /* ---------- admin header: icons, Payments badge, one scrolling row ---------- */
-  const NAVI = { stats: 'chart-column', home: 'house', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', rpay: 'wallet', settings: 'settings' };
+  const NAVI = { stats: 'chart-column', home: 'house', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings' };
   function decorateNav() {
     const on = typeof isT === 'function' && isT() && PREP();
     document.body.classList.toggle('adm', !!on);
