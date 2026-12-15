@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "keyfix1215",
+   "date": "2026-12-15",
+   "icon": "check",
+   "color": "#16a06a",
+   "go": "listening",
+   "uz": {
+    "t": "Listening va Reading javoblari tekshirildi",
+    "x": "Barcha 70 ta Listening va 70 ta Reading testining har bir savoli qayta tekshirildi. Bir nechta testdagi notoʻgʻri javob kalitlari va izohlar tuzatildi, ayrim savollarda ikkinchi toʻgʻri variant ham qabul qilinadi."
+   },
+   "en": {
+    "t": "Listening and Reading answers checked",
+    "x": "Every question of all 70 Listening and 70 Reading tests was checked again. Wrong answer keys and explanations in some tests were fixed, and some gaps now accept a second correct answer."
+   }
+  },
+  {
    "id": "lpremium",
    "date": "2026-12-15",
    "icon": "star",

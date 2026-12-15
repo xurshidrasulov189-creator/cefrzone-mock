@@ -56,7 +56,7 @@ const lsQs = P => { const r = []; for (let i = P.q[0]; i <= P.q[1]; i++) r.push(
 const lsPartOf = (t, q) => t.parts.find(P => q >= P.q[0] && q <= P.q[1]);
 
 /* ---------- answers ---------- */
-const lsNorm = s => String(s || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/^(a|an|the) /, '').replace(/[".,;:!?()£$]/g, '').replace(/\s+/g, ' ').trim();
+const lsNorm = s => String(s || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/^(a|an|the) /, '').replace(/[".,;:!?()£$]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 function lsOk(t, q, v) { const A = t.ans[q]; if (!A || v == null || v === '') return false; const nv = lsNorm(v); return A.a.some(a => lsNorm(a) === nv) }
 const lsAns = (t, q) => (t.ans[q]?.a || []).slice(0, 3).join(' / ');
 function lsOptText(t, q, k) { const P = lsPartOf(t, q); if (!P || !k) return ''; const qq = (P.qs || []).concat(...(P.groups || []).map(g => g.qs)).find(x => x.n === +q); const o = (qq?.opts || P.opts || []).find(o => o.k === k); return o ? k + ' — ' + o.text : k }

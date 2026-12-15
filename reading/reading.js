@@ -129,7 +129,7 @@ function rdBest(n, m, p) {
 function rdSaveLocal(n, m, p, c, tot) { const L = store.get('rdbest', {}), k = rdKey(n, m, p); if (!L[k] || L[k].c < c) L[k] = { c, n: tot, at: Date.now() }; store.set('rdbest', L) }
 
 /* ---------- answer checking ---------- */
-const rdNorm = s => String(s || '').toLowerCase().replace(/[‘’'`".,;:!?()]/g, '').replace(/\s+/g, ' ').trim();
+const rdNorm = s => String(s || '').toLowerCase().replace(/[‘’'`".,;:!?()]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 function rdOk(t, q, v) { const A = t.ans[q]; if (!A || v == null || v === '') return false; const nv = rdNorm(v); return A.a.some(a => rdNorm(a) === nv) }
 const rdTF = (t, q) => t.parts.some(P => (P.groups || []).some(g => g.kind === 'tf' && g.qs.some(x => x.n === +q)));
 const rdTFL = { A: 'TRUE', B: 'FALSE', C: 'NO INFORMATION' };
