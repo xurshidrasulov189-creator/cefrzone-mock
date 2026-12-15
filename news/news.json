@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "oneacc1215",
+   "date": "2026-12-15",
+   "icon": "user",
+   "color": "#2aabee",
+   "go": "home",
+   "uz": {
+    "t": "Mini app va saytda bitta akkaunt",
+    "x": "Telegram ilovasidan saytga oʻtsangiz (masalan, Premium olish uchun), sayt sizni oʻsha akkaunt bilan oʻzi ochadi. Qaytadan roʻyxatdan oʻtish shart emas."
+   },
+   "en": {
+    "t": "One account in the mini app and on the site",
+    "x": "When you go from the Telegram app to the website (for example to get Premium), the site opens with the same account. No need to sign up again."
+   },
+   "ru": {
+    "t": "Один аккаунт в мини-приложении и на сайте",
+    "x": "Когда вы переходите из Telegram-приложения на сайт (например, за Premium), сайт открывается с тем же аккаунтом. Заново регистрироваться не нужно."
+   }
+  },
+  {
    "id": "lhard1215",
    "date": "2026-12-15",
    "icon": "headphones",
@@ -9,11 +28,11 @@
    "go": "listening",
    "uz": {
     "t": "Listening testlari haqiqiy imtihon darajasida",
-    "x": "Listening testlari qayta yozilmoqda: matnlar uzunroq, har bir javob yonida chalgʻituvchi variant bor, har bir audio imtihondagidek 2 marta eshittiriladi. Birinchi 12 ta test (3–13 va 40) tayyor, qolganlari yaqin kunlarda."
+    "x": "Listening testlari 3–70 qayta yozildi: matnlar uzunroq, har bir javob yonida chalgʻituvchi variant bor, har bir audio imtihondagidek 2 marta eshittiriladi. Kalitlar va izohlar ham qayta tekshirildi."
    },
    "en": {
     "t": "Listening tests now at real exam level",
-    "x": "Listening tests are being rewritten: longer recordings, a distractor next to every answer, and each recording is played twice like in the exam. The first 12 tests (3–13 and 40) are ready, the rest are coming soon."
+    "x": "Listening tests 3–70 were rewritten: longer recordings, a distractor next to every answer, and each recording is played twice like in the exam. Keys and explanations were re-checked too."
    }
   },
   {

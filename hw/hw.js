@@ -590,7 +590,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     if (!box) return alertBox(msg);
     setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
     box.innerHTML = `<p class="note" style="color:var(--red);margin:0 0 8px">${msg}</p>${tg ? `<button class="pri" data-hwob>🌐 ${T('Open in the browser', 'Brauzerda ochish')}</button>` : ''}`;
-    const b = box.querySelector('[data-hwob]'); if (b) b.onclick = () => { const u = location.href.split('#')[0] + '#hw'; try { window.Telegram?.WebApp?.openLink ? Telegram.WebApp.openLink(u) : window.open(u, '_blank') } catch (e) { window.open(u, '_blank') } };
+    const b = box.querySelector('[data-hwob]'); if (b) b.onclick = () => { if (window.prepOpenSite) return prepOpenSite('hw', 'tgout'); const u = location.href.split('#')[0] + '#hw'; try { window.Telegram?.WebApp?.openLink ? Telegram.WebApp.openLink(u) : window.open(u, '_blank') } catch (e) { window.open(u, '_blank') } };
   }
   window.hwMicHelp = micHelp;
   RV.hws = async function (id) {
