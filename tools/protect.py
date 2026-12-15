@@ -8,7 +8,7 @@ Writes into REPO_DIR: writing/tests_pub.json, writing/tests.enc, bank/bank_pub.j
 The site asks the server for the key (prem_key / t_prem_key) only for Premium students and teachers.
 Edit the FULL files in SECURE_DIR (never the public ones), then run this again.
 """
-import base64, json, os, sys
+import base64, json, os, re, sys
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 WR_FREE = 3      # Writing tests 1-3 stay open (WR_FREE_T in writing.js)
@@ -19,10 +19,19 @@ sec, repo = sys.argv[1], sys.argv[2]
 keys = json.load(open(os.path.join(sec, 'keys.json')))
 
 
+# same patterns as the secret grep in tools/ci_check.py: random base64 can look like a JWT ("eyJ...") or a key
+BAD = re.compile(r'eyJ[a-zA-Z0-9_-]{20,}|sk-[A-Za-z0-9]{20,}|AIza[0-9A-Za-z_-]{30,}|[0-9]{8,10}:[A-Za-z0-9_-]{35}')
+
+
 def enc(obj, key, path):
-    iv = os.urandom(12)
-    ct = AESGCM(base64.b64decode(key)).encrypt(iv, json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode(), None)
-    open(path, 'w').write(base64.b64encode(iv).decode() + '.' + base64.b64encode(ct).decode())
+    data = json.dumps(obj, ensure_ascii=False, separators=(',', ':')).encode()
+    while True:  # new IV until the ciphertext cannot trip the CI secret grep
+        iv = os.urandom(12)
+        ct = AESGCM(base64.b64decode(key)).encrypt(iv, data, None)
+        out = base64.b64encode(iv).decode() + '.' + base64.b64encode(ct).decode()
+        if not BAD.search(out):
+            break
+    open(path, 'w').write(out)
 
 
 def dump(obj, path):
