@@ -1,3 +1,17 @@
+-- >>> OLD-FILE-GUARD (2026-12-16; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u login / toʻlov / admin kalit funksiyalarining
+--     eski (kuchsiz) versiyasini qaytaradi. Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. On a database that already has the security fixes (function adm_blocked exists) it stops at once
+--     and changes nothing (the SQL Editor runs the whole file as one transaction). Fresh database: runs normally.
+do $guard$
+begin
+  if to_regprocedure('public.adm_blocked()') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
+
 -- CEFRprep 2026-12-13: "Doʻst bilan duel" — two students do the same Reading or Listening part at the same time.
 -- Run once in Supabase → SQL Editor. Safe to run again.
 -- Needs: reading_setup.sql, listening_setup.sql, groups_setup.sql (week_start, st_check), weekly_mock.sql (week_mock).

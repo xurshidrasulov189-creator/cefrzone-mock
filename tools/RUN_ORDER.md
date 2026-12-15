@@ -1,14 +1,34 @@
-Diqqat: SQL fayllarni shu tartibda ishga tushiring; eski fayllardan birini qayta ishga tushirsangiz, oxirida `security_fix_1214.sql` va `fix_1214b.sql` ni yana ishga tushiring.
+# CEFRprep SQL: qaysi faylni ishga tushirish kerak
 
-# CEFRprep SQL run order (tested 2026-12-14 on local Postgres 16, fresh database, one pass, no errors)
+## Qoida (2026-12-16 dan)
+- **Jonli baza:** faqat `tools/pending_all.sql` ni ishga tushiring. Istalgan vaqtda, istalgancha marta.
+  Supabase (CEFRprep) -> SQL Editor -> New query -> **butun** faylni qoʻying -> Run.
+  Oxirgi natija qatorida **hamma ustun `true`** boʻlishi kerak. `false` boʻlsa, skrinshotni yuboring.
+- **Yangi (boʻsh) baza:** pastdagi jadvaldagi 1-38 fayllar tartib bilan, keyin `pending_all.sql`.
+- Eski fayllarni (jadvaldagi 1-36) jonli bazada alohida ishga tushirmang. Ularning boshida himoya bor:
+  xavfsizlik tuzatishlari bor bazada darhol "Bu eski fayl..." xatosi bilan toʻxtaydi va hech narsani oʻzgartirmaydi.
+- `pending_all.sql` qoʻlda tahrir qilinmaydi: `python3 tools/build_pending.py` yasaydi.
 
-Where: Supabase (CEFRprep project) -> SQL Editor -> New query -> paste the whole file -> Run.
-Files live in `/mnt/project-files/speaking-platform/online-results/` (hw_setup, hw_shadow: `tools/` in this repo;
-security_fix_1214 and fix_1214b: both places). A fresh database needs every line; the live database already has
-1-36 and only needs the last two.
+## Rule (English)
+- **Live database:** run only `tools/pending_all.sql`, any time, any number of times (whole file, one Run).
+  The last result row is the health check: every column must be `true`.
+- **Fresh database:** files 1-38 below in order, then `pending_all.sql`.
+- Inside `pending_all.sql` the security fixes (`security_fix_1214`, `fix_1214b`, `security_fix_1216`) always run
+  **last**, so nothing in it can bring back a weak login / payment / admin-key function.
+- Old files that would re-create weak or outdated functions start with an `OLD-FILE-GUARD` block: on a database
+  that has the fixes (function `adm_blocked` exists) they raise an exception at once. The SQL Editor sends the
+  script as one implicit transaction, so the whole file stops and nothing changes (tested on local Postgres 16
+  with the simple query protocol). With `psql -f` use `-1 -v ON_ERROR_STOP=1`, otherwise psql keeps going.
+- New SQL change: write `tools/<name>.sql` (idempotent), add it to `PENDING` (or `OPTIONAL`) in
+  `tools/build_pending.py`, rebuild, test with `tools/sql_test.sh`, copy both to
+  `/mnt/project-files/speaking-platform/online-results/`. A change to a function that a security file also
+  creates goes into a security file (the build prints a WARNING otherwise).
+- Local test: `tools/sql_test.sh` (fresh DB -> 1-38 -> pending_all twice -> health check -> old files must abort).
 
-Rule: if you ever run an older file again (any of 1-36), run **security_fix_1214.sql** and then **fix_1214b.sql**
-again afterwards. Older files re-create the weak versions of login / payment / admin-key functions.
+## History: files 1-38 (fresh database only)
+Files live in `/mnt/project-files/speaking-platform/online-results/` (hw_setup, hw_shadow: repo `tools/`).
+Guarded (stop on a fixed database): 1-10, 12, 13, 16, 20, 22, 23, 25, 26, 27, 29, 30, 31, 33, 35, 36
+(and `hw_practice.sql`).
 
 | # | File | What it is |
 |---|---|---|
@@ -49,6 +69,8 @@ again afterwards. Older files re-create the weak versions of login / payment / a
 | 35 | hw_setup.sql (repo `tools/`) | Centre groups homework |
 | 36 | hw_shadow.sql (repo `tools/`) | Homework shadowing |
 | 37 | security_fix_1214.sql | Admin lockout, no account takeover, server-side price, AI caps, feedback retry |
-| 38 | fix_1214b.sql | Clean names, admin-only key RPCs, caps, nightly cp-cleanup, indexes, pay_steps, 1024 lockout buckets. Always last |
+| 38 | fix_1214b.sql | Clean names, admin-only key RPCs, caps, nightly cp-cleanup, indexes, pay_steps, 1024 lockout buckets |
 
-Check after 37-38: the read-only queries at the end of `fix_1214b.sql` (section 9b must be all `true`).
+Later files (in `pending_all.sql`, not to be run alone): handoff_1215, one_nudge_1215, fb_link_fix_1215, hw_practice,
+hw_practice2, hw_pre_1215, hw_pi_script_writing, student_report, security_fix_1216 (+ kpi_1216, renew_1216,
+test_keys_fix_1216 when present).
