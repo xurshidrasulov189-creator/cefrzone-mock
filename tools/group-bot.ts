@@ -81,7 +81,7 @@ async function siteData(site) {
   if (!VOC) VOC = await fetch(site + "hw/vocab.json").then((r) => r.json()).catch(() => ({}));
 }
 const PXT = ["ls", "rd", "sc", "sp", "vocab", "gr", "art", "vt", "wb", "dc", "sh"];
-const TASK = { wb: "Workbook", ls: "Listening", rd: "Reading", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
+const TASK = { wb: "Workbook", ls: "Listening", rd: "Reading", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant", wr: "Writing (xat)" };
 function taskList(d) {
   const L = [];
   if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b> — platformada toʻliq bajariladi`);
@@ -103,8 +103,10 @@ function taskList(d) {
   if (d?.gr) L.push(`🧩 <b>Grammatika</b> — ${esc(String(d.gr).toUpperCase())} dars: mashqlar 70%+, speaking va writing`);
   if (d?.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
   if (d?.art) L.push(`📰 <b>Maqola (${esc(String(d.art).slice(0, 2).toUpperCase())})</b> — «${esc(ART?.[d.art] || d.art)}» + mashqlar`);
-  if (d?.scw) L.push(`✍️ <b>Writing</b> — topshiriq, kamida ${esc(d.scw)} soʻz`);
+  if (d?.sct) L.push(`🎧 <b>Script</b> — audioni tinglab, eshitganingizni yozish (~1,5 daqiqa, 80%+)`);
+  else if (d?.scw) L.push(`✍️ <b>Writing</b> — topshiriq, kamida ${esc(d.scw)} soʻz`);
   else if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b> — speaking mavzusi boʻyicha oʻz matningiz (taxminan 250 soʻz)`);
+  if (d?.wr?.q) L.push(`✉️ <b>Writing</b> — norasmiy xat (taxminan 80 soʻz)`);
   if (d?.sh) L.push(`🗣️ <b>Shadowing</b> — namuna javobni gapma-gap takrorlash (80%+)`);
   if (d?.dc) L.push(`🎧 <b>Diktant</b> — eshitib yozish (80%+)`);
   return L;
