@@ -12,7 +12,7 @@ const RD_P = {
 };
 const rdPN = p => (LANG() !== 'uz' ? RD_P[p].en : RD_P[p].uz);
 const rdFree = () => (RD.cfg?.free ?? 3);
-const rdLocked = n => n > rdFree() && !RD.me?.premium && n !== window.WEEK?.r; // WEEK: this week's free mock (brand/week.js)
+const rdLocked = n => n > rdFree() && !RD.me?.premium && n !== window.WEEK?.r && !(window.hwRlOpen && hwRlOpen('r', n)); // WEEK: this week's free mock (brand/week.js)
 const rdQs = p => { const [a, b] = RD_P[p].q, r = []; for (let i = a; i <= b; i++) r.push(i); return r };
 const rdPartOf = q => +Object.keys(RD_P).find(p => q >= RD_P[p].q[0] && q <= RD_P[p].q[1]);
 /* 35 questions → 0–75: approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), shared with brand/extra.js on CEFRprep */
@@ -110,7 +110,7 @@ async function rdLoad(n) {
   else {
     let key;
     if (isT() && tpw()) key = await rpc('t_reading_key', { pw: tpw(), p_test: n });
-    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = await rpc('reading_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
+    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('r', n) && !RD.me?.premium ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'r', p_test: n }) : await rpc('reading_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
     const r = await fetch('reading/t' + n + '.enc', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const [iv, ct] = (await r.text()).trim().split('.');
@@ -442,6 +442,7 @@ async function rdSubmit() {
     catch (e) { E.saved = false }
   }
   rdClose(); rdResult();
+  if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot);
 }
 
 function rdResult() {

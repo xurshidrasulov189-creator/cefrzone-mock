@@ -77,18 +77,22 @@ function when(iso) {
 }
 let ART = null, VOC = null;
 async function siteData(site) {
-  if (!ART) ART = await fetch(site + "articles/b1.json").then((r) => r.json()).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}));
+  if (!ART) ART = Object.assign({}, ...(await Promise.all(["b1", "b2"].map((lv) => fetch(site + `articles/${lv}.json`).then((r) => r.json()).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}))))));
   if (!VOC) VOC = await fetch(site + "hw/vocab.json").then((r) => r.json()).catch(() => ({}));
 }
-const TASK = { wb: "Workbook", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
+const TASK = { wb: "Workbook", rd: "Reading", ls: "Listening", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant" };
 function taskList(d) {
   const L = [];
   if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b> — platformada toʻliq bajariladi`);
+  if (d?.rd?.t) L.push(`📖 <b>Reading</b> — Test ${esc(d.rd.t)}, ${esc(d.rd.p)}-qism (60%+)`);
+  if (d?.ls?.t) L.push(`🎧 <b>Listening</b> — Test ${esc(d.ls.t)}, ${esc(d.ls.p)}-qism (60%+)`);
   if (d?.vt) L.push(`🔤 <b>Vocabulary test</b> — Unit ${esc(d.vt)} (${VOC?.[d.vt]?.length || 50} ta soʻz, har biriga 5 soniya)`);
   if (d?.vocab?.length) L.push(`📝 <b>Lugʻat</b> — ${d.vocab.length} ta yangi soʻz`);
+  if (d?.gr) L.push(`🧩 <b>Grammatika</b> — ${esc(String(d.gr).toUpperCase())} dars: mashqlar 70%+, speaking va writing`);
   if (d?.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
-  if (d?.art) L.push(`📰 <b>Maqola (B1)</b> — «${esc(ART?.[d.art] || d.art)}» + mashqlar`);
-  if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b> — speaking mavzusi boʻyicha oʻz matningiz (taxminan 250 soʻz)`);
+  if (d?.art) L.push(`📰 <b>Maqola (${esc(String(d.art).slice(0, 2).toUpperCase())})</b> — «${esc(ART?.[d.art] || d.art)}» + mashqlar`);
+  if (d?.scw) L.push(`✍️ <b>Writing</b> — topshiriq, kamida ${esc(d.scw)} soʻz`);
+  else if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b> — speaking mavzusi boʻyicha oʻz matningiz (taxminan 250 soʻz)`);
   if (d?.sh) L.push(`🗣️ <b>Shadowing</b> — namuna javobni gapma-gap takrorlash (80%+)`);
   if (d?.dc) L.push(`🎧 <b>Diktant</b> — eshitib yozish (80%+)`);
   return L;
@@ -101,7 +105,7 @@ async function sendJob(j) {
     const d = j.d || {}, L = taskList(d);
     const text = `📚 <b>${esc(j.group)} · ${j.n}-dars uyga vazifasi</b>${d.u ? " (Unit " + esc(d.u) + ")" : ""}\n${d.t ? "<i>" + esc(d.t) + "</i>\n" : ""}\n`
       + L.map((x, i) => `${i + 1}. ${x}`).join("\n")
-      + (d.wb?.length && L.length > 1 ? "\n\n⚠️ Vazifalar ketma-ket ochiladi: avval <b>Workbook</b>, u 100% boʻlgach keyingisi va hokazo." : "")
+      + (d.wb?.length && L.length > 1 ? "\n\n⚠️ Vazifalar ketma-ket ochiladi: avval <b>Workbook</b>, u 100% boʻlgach keyingisi va hokazo." : L.length > 1 ? "\n\n⚠️ Vazifalar shu tartibda, ketma-ket ochiladi." : "")
       + (j.due ? `\n\n⏰ Muddat: keyingi dars — <b>${when(j.due)}</b>` : "");
     return say(j.chat, text, btn(j.site));
   }
