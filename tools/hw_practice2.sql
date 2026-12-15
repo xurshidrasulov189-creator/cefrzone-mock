@@ -49,6 +49,13 @@ end $$;
 revoke all on function public.hw_px_key(uuid, text, text) from public;
 grant execute on function public.hw_px_key(uuid, text, text) to anon, authenticated;
 
+-- admin "student's view" preview: the admin gets any bundle key
+create or replace function public.hw_px_key_adm(pw text, p_id text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+begin perform admin_only(pw); return (select k from hw_px_keys where id = p_id); end $$;
+revoke all on function public.hw_px_key_adm(text, text) from public;
+grant execute on function public.hw_px_key_adm(text, text) to anon, authenticated;
+
 -- photos / files of homework (private; the bot hands out 15-minute links to the admin)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('hw-files', 'hw-files', false, 8000000, array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'])
