@@ -416,6 +416,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     if (B.ls && typeof LS !== 'undefined') LS.cache[B.ls.t.id] = B.ls.t;
     if (B.art && window.loadMod) await window.loadMod('articles').catch(() => { });
     if (B.art && typeof arLoad === 'function') { const lv = B.art.id.split('-')[0], list = await arLoad(lv); if (!list.some(a => a.id === B.art.id)) list.push(B.art) }
+    if (B.gr && window.loadMod) await window.loadMod('grammar').catch(() => { }); /* grammar.js loads on demand since 2026-12-16 */
     if (B.gr && typeof grLoad === 'function') { const list = await grLoad(); if (!list.some(g => g.id === B.gr.id)) list.push(B.gr) }
     return HW.px[id] = B;
   }

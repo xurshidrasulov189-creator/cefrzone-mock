@@ -2,7 +2,7 @@
    VOICE: a calm, modern study app; IDEA: "level up", three rising bars (B1 · B2 · C1)
    COLOUR: deep navy ink + fresh mint accent on cool white (dark: night navy); TYPE: Plus Jakarta Sans
    One design system for every section: tokens below, then shared components, then section fixes. */
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+/* the Plus Jakarta Sans font is requested by index.html without blocking the first paint (an @import here blocked it) */
 
 /* ===== 1. tokens ===== */
 html:root{color-scheme:light;

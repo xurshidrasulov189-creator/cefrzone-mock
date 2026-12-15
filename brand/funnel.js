@@ -36,7 +36,14 @@
   const oDone = window.stDone;
   if (typeof oDone === 'function') {
     window.stDone = function (r, pw, isNew) {
-      try { if (isNew && !G('lvl', null) && !G('afterLogin', null)) { S('afterLogin', 'level'); S('lvlFirst', Date.now()); ev('signup_lvl') } } catch (e) { }
+      try {
+        const nx = G('afterLogin', null);
+        if (isNew && !G('lvl', null) && (!nx || nx === 'level')) {
+          S('afterLogin', 'level'); S('lvlFirst', Date.now()); ev('signup_lvl');
+          /* quiet onboarding (2026-12-16): sign-up → level test → result → plan with no automatic pop-ups (brand/prep.js prepQuiet) */
+          if (window.prepObStart) prepObStart();
+        }
+      } catch (e) { }
       return oDone.apply(this, arguments);
     };
   }
@@ -58,25 +65,21 @@
     const w = app.querySelector('.uw'); if (!w) return;
     const fresh = Date.now() - (G('lvlFirst', 0) || 0) < 864e5;
     if (lv && lv.at && G('lvlEv', 0) !== lv.at) { S('lvlEv', lv.at); ev('lvl_done') } /* Statistika → payment funnel: "level test finished" */
-    if (!lv && !on && fresh && ME()) {
-      const c = document.createElement('div'); c.className = 'card fnw';
-      c.innerHTML = `<b style="font-size:18px">🎉 ${T('Your account is ready! First step: the level test', 'Akkauntingiz tayyor! Birinchi qadam: daraja testi')}</b>
-        <p style="margin:6px 0 0">${T('18 questions in 3 short parts: Listening Part 2, Listening Part 5 and Reading Part 3. About 20 minutes. At the end: an estimated score out of 75, your level (B1 / B2 / C1) and the part where you lose the most points.', '3 ta qisqa partda 18 ta savol: Listening Part 2, Listening Part 5 va Reading Part 3. Taxminan 20 daqiqa. Oxirida: 75 dan taxminiy ball, darajangiz (B1 / B2 / C1) va eng koʻp ball yoʻqotayotgan partingiz.')}</p>
-        <p class="note" style="margin:8px 0 0"><a href="#" data-go="home">${T('Later, take me to the home page', 'Keyinroq, bosh sahifaga oʻtish')}</a></p>`;
-      w.insertBefore(c, w.children[1] || null);
-      ev('lvl_welcome');
-    }
+    /* the "account ready" line and the "later" link are part of the level-test intro itself (brand/ux.js, 2026-12-16: no 🎉 card) */
+    if (!lv && !on && fresh && ME()) ev('lvl_welcome');
     if (lv && !on && !app.querySelector('#fnShare')) {
+      /* below the main "Rejamni koʻrish" button, as a secondary (outline) action: the result screen has ONE main button */
       const c = document.createElement('div'); c.className = 'card fnsh';
       c.innerHTML = `<div><b>${T('Share your result', 'Natijangizni ulashing')}</b><p class="note" style="margin:4px 0 0">${T('A picture with your level and score: send it to friends or post it in your story.', 'Darajangiz va balingiz yozilgan rasm: doʻstlaringizga yuboring yoki storyga qoʻying.')}</p></div>
-        <button class="pri" id="fnShare">${I('image')}${T('Make the picture', 'Rasmni olish')}</button>`;
-      const card = w.querySelector('.card'); w.insertBefore(c, card ? card.nextSibling : null);
+        <button id="fnShare">${I('image')}${T('Make the picture', 'Rasmni olish')}</button>`;
+      const d = w.querySelector('.ulvd') || w.querySelector('#lvPlan'), card = w.querySelector('.card'); w.insertBefore(c, d ? d.nextSibling : card ? card.nextSibling : null);
       c.querySelector('#fnShare').onclick = () => shareLevel(lv);
     }
   }
 
   function wrapText(x, s, X, Y, maxW, lh) { const words = String(s).split(' '); let line = ''; for (const wd of words) { const t = line ? line + ' ' + wd : wd; if (x.measureText(t).width > maxW && line) { x.fillText(line, X, Y); line = wd; Y += lh } else line = t } x.fillText(line, X, Y); return Y }
   async function levelPNG(lv) {
+    if (window.loadQR) await window.loadQR().catch(() => { }); /* qr.js loads on demand (index.html, 2026-12-16) */
     const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const F = (w, s) => `${w} ${s}px Inter, "Segoe UI", Roboto, Arial, sans-serif`;
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0f2a4a'); g.addColorStop(1, '#0b4a5a'); x.fillStyle = g; x.fillRect(0, 0, W, H);
