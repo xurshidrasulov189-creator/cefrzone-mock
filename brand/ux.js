@@ -191,7 +191,7 @@
     if (R && R.k === 'level') {
       if (R.i < R.steps.length) { const nx = R.steps[R.i], [v, id] = stepGo(nx);
         banner(`<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${T('Level test', 'Daraja testi')}: ${R.i}/${R.steps.length} ${T('done', 'tayyor')}</b><small>${T('Next', 'Keyingisi')}: ${stepName(nx)} · ~${MIN[nx.s][nx.p]} ${T('min', 'daq')}</small></span><button class="pri" data-go="${v}" data-id="${id}">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div>`) }
-      else { const v = finishLevel(R); banner(`<div class="ubr"><span class="ubi">${I('party-popper')}</span><span><b>${T('Level test finished!', 'Daraja testi tugadi!')}</b><small>${T('Your estimated score', 'Taxminiy balingiz')}: ${v}/75 · ${esc(lvOf(v))}</small></span><button class="pri" data-go="level">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button></div>`) }
+      else { const v = finishLevel(R); banner(`<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${T('Level test finished!', 'Daraja testi tugadi!')}</b><small>${T('Your estimated score', 'Taxminiy balingiz')}: ${v}/75 · ${esc(lvOf(v))}</small></span><button class="pri" data-go="level">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button></div>`) }
     } else if (R && R.k === 'today') {
       banner(`<div class="ubr"><span class="ubi">${I('zap')}</span><span><b>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}: ${todayDone()}/3</b><small>${T('The part is done. Keep going.', 'Part bajarildi. Davom eting.')}</small></span><button class="pri" data-go="today">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div>`);
     } else if (L.wrong || L.fixed || L.empty) {
@@ -266,6 +266,14 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
 .uchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.uchips button{min-height:36px;padding:4px 14px;border-radius:99px;font-size:14px}.uchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .uring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),color-mix(in srgb,var(--mut) 18%,transparent) 0);flex:none}
 .uring b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:22px}
+.ulv .ulvok{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));font-weight:600;font-size:15px}
+.ulv .ulvok svg{flex:none;color:var(--ok)}
+.ulvf{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}.ulvf li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45}.ulvf li svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--mut)}
+.ulveta{display:flex;gap:14px;align-items:center;margin-top:14px;padding:16px 18px}.ulveta>div{flex:1;min-width:0}.ulveta .note{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+.ulvw{display:block;font-size:clamp(22px,6vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.15}.ulvw small{font-size:15px;font-weight:700;color:var(--mut)}
+.ulv #lvPlan{margin-top:16px}
+.ulvd{margin-top:14px;padding:12px 16px}.ulvd summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}.ulvd .usteps{margin-top:12px}
+.ulvl{text-align:center;margin-top:16px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}.ulvl a{display:inline-flex;gap:5px;align-items:center;min-height:32px}.ulvl svg{width:16px;height:16px}
 .uwc{display:grid;gap:10px}.uwc .card{padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer}.uwc .card b{font-size:18px}.uwc .card span{color:var(--mut)}
 .uwc .card.op span{color:var(--ink);font-weight:700}
 @media(max-width:560px){.usteps li{flex-wrap:wrap}.usteps li>span:nth-child(2){flex:1 1 calc(100% - 50px);min-width:0}.usteps .act{margin-left:42px;align-self:auto}}
@@ -341,6 +349,22 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     draw();
   };
 
+  /* "B2 gacha ~N hafta" on the level test result (2026-12-16 onboarding). Simple on purpose, and the student sees the assumption:
+     - target: B2 = 51/75 (lvOf bands above); a student already at B2 aims at C1 = 65; at C1 there is no target, only "keep it".
+     - pace: about +1 point a week on the 0–75 scale at 20 minutes a day (the free "Bugungi 20 daqiqa" plan, 3 short steps).
+       On the site's curve (window.rl75) B1 → B2 is 13 → 20 correct answers out of 35 = 38 → 51 points, so +1 point a week is
+       roughly one more correct answer every two weeks. This is an ASSUMPTION, not a measurement: calibrate it with the
+       2-week level checks (brand/check.js, mls_chk) once enough students have two results.
+     - weeks = gap / pace rounded up, at least 2; over 12 weeks the months are added so a long road reads honestly. */
+  const ETA_PACE = 1, ETA_MIN = 20;
+  function lvlEta(v) {
+    v = +v || 0; if (v >= 65) return null;
+    const t = v >= 51 ? 'C1' : 'B2', goal = t === 'C1' ? 65 : 51, gap = goal - v, w = Math.max(2, Math.ceil(gap / ETA_PACE));
+    return { t, goal, gap, w, m: Math.max(1, Math.round(w / 4.35)) };
+  }
+  window.uxLvlEta = lvlEta;
+  const PLAN_V = 'today'; /* "Rejamni koʻrish": the daily plan "Bugungi 20 daqiqa" (free; the ETA assumes it) */
+
   /* =====================================================================
      2. level test
      ===================================================================== */
@@ -348,27 +372,42 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const R = G('route', null), lv = G('lvl', null), on = R && R.k === 'level' && R.i < R.steps.length;
     const steps = (on ? R.steps : LEVEL).map((st, k) => { const ok = on && k < R.i, cur = on ? k === R.i : k === 0, r = on && R.res[k];
       return `<li class="${ok ? 'ok' : ''}${cur ? ' cur' : ''}"><span class="n">${ok ? I('check') : k + 1}</span><span><b>${stepName(st)} · ${esc(PN(st.s, st.p))}</b><small>${ok && r ? `${r[0]}/${r[1]} ${T('correct', 'toʻgʻri')}` : `${NQ[st.s][st.p]} ${T('questions', 'savol')} · ~${MIN[st.s][st.p]} ${T('min', 'daq')}`}</small></span></li>` }).join('');
-    const intro = `<div class="xhd"><span class="xhi">${I('flag')}</span><div><h1>${T('Level test', 'Daraja testi')}</h1><p class="note">${T('About 20 minutes · 3 short parts · free', 'Taxminan 20 daqiqa · 3 ta qisqa part · bepul')}</p></div></div>`;
     if (on || !lv) {
-      app.innerHTML = `<div class="uw">${intro}<div class="card" style="padding:18px"><p style="margin:0 0 14px;font-size:16px">${T('Parts of different levels, B1 to C1. Put on headphones for Listening. At the end you get an estimated score and your level map.', 'B1 dan C1 gacha turli darajadagi partlar. Listening uchun quloqchin taqing. Oxirida taxminiy ball va daraja xaritangizni olasiz.')}</p>
+      /* the intro: what it is, how long, when the timer starts. A student who has just signed up sees one calm line on top
+         (no pop-up) and a quiet "later" link: skipping keeps every page open as before. */
+      const me = ME(), fresh = !!me && !on && Date.now() - (+G('lvlFirst', 0) || 0) < 864e5;
+      const first = me && me.name ? String(me.name).trim().split(/\s+/)[0] : '';
+      app.innerHTML = `<div class="uw ulv">${fresh ? `<p class="ulvok">${I('check')}<span>${T('Your account is ready' + (first ? ', ' + esc(first) : '') + '. First step: the level test.', 'Akkauntingiz tayyor' + (first ? ', ' + esc(first) : '') + '. Birinchi qadam: daraja testi.')}</span></p>` : ''}
+        <div class="xhd"><span class="xhi">${I('flag')}</span><div><h1>${T('Level test', 'Daraja testi')}</h1><p class="note">${T('About 20 minutes · 3 short parts · free', 'Taxminan 20 daqiqa · 3 ta qisqa part · bepul')}</p></div></div>
+        <div class="card" style="padding:18px"><p style="margin:0 0 12px;font-size:16px">${T('18 questions from the real exam format. At the end: your estimated score out of 75, your level and how long to B2.', 'Haqiqiy imtihon formatidagi 18 ta savol. Oxirida: 75 dan taxminiy ballingiz, darajangiz va B2 gacha qancha vaqt kerakligi.')}</p>
+        <ul class="ulvf"><li>${I('timer')}<span>${T('The timer starts only when you tap Start. Each part has its own time.', 'Taymer faqat «Boshlash» ni bosganingizda ishga tushadi. Har bir partning oʻz vaqti bor.')}</span></li>
+          <li>${I('headphones')}<span>${T('Listening comes first: put on headphones and find a quiet place.', 'Avval Listening: quloqchin taqing va tinch joy toping.')}</span></li>
+          <li>${I('list-checks')}<span>${T('Not sure? Write your best guess: an empty answer never scores.', 'Bilmasangiz, taxmin yozing: boʻsh javob ball bermaydi.')}</span></li></ul>
         <ol class="usteps">${steps}</ol>
         <button class="pri big ugo" id="lvGo">${I('circle-play')}${on && R.i ? T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` : T('Start', 'Boshlash')}</button>
         ${on && R.i ? `<p class="note" style="text-align:center;margin:12px 0 0"><a href="#" id="lvRe">${T('Start again from the first part', 'Birinchi partdan qayta boshlash')}</a></p>` : ''}</div>
-        <p class="note">${T('Writing and Speaking are not in this test. For them: a Writing check and the free Speaking demo.', 'Writing va Speaking bu testda yoʻq. Ular uchun: Writing tekshiruvi va bepul Speaking demo.')} <a href="#" data-go="writing">Writing</a> · <a href="#" data-go="demo">Speaking demo</a></p></div>`;
+        <p class="note">${T('Writing and Speaking are not in this test. For them: a Writing check and the free Speaking demo.', 'Writing va Speaking bu testda yoʻq. Ular uchun: Writing tekshiruvi va bepul Speaking demo.')} <a href="#" data-go="writing">Writing</a> · <a href="#" data-go="demo">Speaking demo</a></p>
+        ${fresh ? `<p class="note" style="text-align:center;margin-top:6px"><a href="#" data-go="home">${T('Later, take me to the home page', 'Keyinroq, bosh sahifaga oʻtish')}</a></p>` : ''}</div>`;
       q$('#lvGo').onclick = () => { if (on) { const [v, id] = stepGo(R.steps[R.i]); go(v, id) } else startRoute('level', LEVEL) };
       const re = q$('#lvRe'); if (re) re.onclick = e => { e.preventDefault(); startRoute('level', LEVEL) };
       return;
     }
-    const pct = Math.round(lv.v / 75 * 100), w = weakest();
-    app.innerHTML = `<div class="uw">${intro}
-      <div class="card" style="padding:20px"><span class="xtag">${I('trending-up')} ${T('Your estimated score', 'Taxminiy balingiz')}</span>
-        <div class="row" style="align-items:flex-end;gap:14px;margin-top:8px"><div class="xbig">${lv.v}<small> / 75</small></div>${chip(lv.lv)}<span class="note">${lv.c}/${lv.n} ${T('correct', 'toʻgʻri')}</span></div>
+    /* the result: estimated score, level, "B2 gacha ~N hafta" and ONE main button to the plan */
+    const pct = Math.round(lv.v / 75 * 100), w = weakest(), E = lvlEta(lv.v);
+    const etaHTML = E ? `<div class="card ulveta"><span class="ubi">${I('calendar-days')}</span><div><b class="ulvw">${T(`~${E.w} weeks to ${E.t}`, `${E.t} gacha ~${E.w} hafta`)}${E.w > 12 ? ` <small>(${T(`≈ ${E.m} months`, `≈ ${E.m} oy`)})</small>` : ''}</b>
+        <p class="note">${T(`At ${ETA_MIN} minutes a day, about +${ETA_PACE} point a week: ${E.goal} − ${lv.v} = ${E.gap} points.`, `Kuniga ${ETA_MIN} daqiqa mashq bilan haftasiga taxminan +${ETA_PACE} ball: ${E.goal} − ${lv.v} = ${E.gap} ball.`)}</p></div></div>`
+      : `<div class="card ulveta"><span class="ubi">${I('trophy')}</span><div><b class="ulvw">${T('You are at C1', 'Siz C1 darajasidasiz')}</b><p class="note">${T(`Keep it: ${ETA_MIN} minutes a day and one full mock a week.`, `Uni saqlang: kuniga ${ETA_MIN} daqiqa mashq va haftada bitta toʻliq mock.`)}</p></div></div>`;
+    app.innerHTML = `<div class="uw ulv"><div class="xhd"><span class="xhi">${I('flag')}</span><div><h1>${T('Your level test result', 'Daraja testi natijasi')}</h1><p class="note">${T('Listening + Reading · 18 questions', 'Listening + Reading · 18 ta savol')}</p></div></div>
+      <div class="card" style="padding:20px"><span class="xtag">${I('trending-up')} ${T('Estimated level', 'Taxminiy daraja')}</span>
+        <div class="row" style="align-items:flex-end;gap:12px;margin-top:8px">${chip(lv.lv)}<div class="xbig">${lv.v}<small> / 75</small></div><span class="note">${T('(estimate)', '(taxminiy)')}</span></div>
         <div class="xbar"><i style="width:${pct}%"></i><em style="left:${38 / 75 * 100}%"></em><em style="left:${51 / 75 * 100}%"></em><em style="left:${65 / 75 * 100}%"></em><span style="left:${38 / 75 * 100}%">B1</span><span style="left:${51 / 75 * 100}%">B2</span><span style="left:${65 / 75 * 100}%">C1</span></div>
+        <p class="note" style="margin:0">${T(`${lv.c} of ${lv.n} correct. An estimate, not an official result: full mocks give a more exact score.`, `${lv.n} tadan ${lv.c} tasi toʻgʻri. Bu taxmin, rasmiy natija emas: toʻliq mocklar aniqroq ball beradi.`)}</p></div>
+      ${etaHTML}
+      <button class="pri big ugo" id="lvPlan" data-go="${PLAN_V}">${I('calendar-days')}${T('See my plan', 'Rejamni koʻrish')} ${I('arrow-right')}</button>
+      <details class="card ulvd"><summary>${T('Details: each part', 'Batafsil: partlar boʻyicha')}</summary>
         <ol class="usteps">${LEVEL.map((st, k) => { const r = (lv.parts || [])[k] || [0, 0]; return `<li class="ok"><span class="n">${I('check')}</span><span><b>${stepName(st)} · ${esc(PN(st.s, st.p))}</b><small>${r[0]}/${r[1]} ${T('correct', 'toʻgʻri')}</small></span></li>` }).join('')}</ol>
-        <p class="note" style="margin:12px 0 0">${T('An estimate from 18 questions, not an official result. Full mocks give a more exact score.', '18 ta savoldan olingan taxmin, rasmiy natija emas. Toʻliq mocklar aniqroq ball beradi.')}</p></div>
-      ${w ? `<div class="card" style="margin-top:14px;padding:16px"><b>${I('target')} ${T('Biggest loss so far', 'Hozircha eng katta yoʻqotish')}: ${SKN[w.s]} Part ${w.p} · ${esc(PN(w.s, w.p))}</b><p class="note" style="margin:6px 0 0">${tip(w.s, w.p)}</p></div>` : ''}
-      <div class="row" style="margin-top:16px"><button class="pri big" data-go="today">${I('zap')}${T('Start today\'s 20 minutes', 'Bugungi 20 daqiqani boshlash')}</button><button class="big" data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button></div>
-      <p class="note" style="margin-top:14px"><a href="#" id="lvAgain">${T('Take the level test again', 'Daraja testini qayta topshirish')}</a>${ME() ? '' : ` · <a href="#" data-go="account">${T('Save results: sign up with your phone', 'Natijani saqlash: telefon bilan roʻyxatdan oʻting')}</a>`}</p></div>`;
+        ${w ? `<p style="margin:12px 0 0"><b>${I('target')} ${T('Biggest loss so far', 'Hozircha eng katta yoʻqotish')}: ${SKN[w.s]} Part ${w.p} · ${esc(PN(w.s, w.p))}</b></p><p class="note" style="margin:4px 0 0">${tip(w.s, w.p)}</p>` : ''}</details>
+      <p class="note ulvl"><a href="#" data-go="score">${I('gauge')}${T('My level', 'Darajam')}</a> · <a href="#" id="lvAgain">${T('Take the level test again', 'Daraja testini qayta topshirish')}</a>${ME() ? '' : ` · <a href="#" data-go="account">${T('Save results: sign up with your phone', 'Natijani saqlash: telefon bilan roʻyxatdan oʻting')}</a>`}</p></div>`;
     q$('#lvAgain').onclick = e => { e.preventDefault(); startRoute('level', LEVEL) };
   };
 

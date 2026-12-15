@@ -437,8 +437,10 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   RV.cert = async function (code) {
     code = String(code || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
     app.innerHTML = skel(3);
+    const qr = window.loadQR ? window.loadQR().catch(() => { }) : null; /* qr.js loads on demand (index.html, 2026-12-16) */
     let c = null, err = '';
     try { c = await rpc('cert_get', { p_code: code }) } catch (e) { err = e.message }
+    await qr;
     if (cv() !== 'cert') return;
     const mine = c && me() && c.name === me().name && G('certs', []).includes(c.code);
     if (!c) { app.innerHTML = `<div class="gbad">❌ ${noFn(err) ? T('Certificates are being set up.', 'Sertifikatlar sozlanmoqda.') : T(`No certificate with the code ${esc(code)} was found. It may be fake or mistyped.`, `${esc(code)} kodli sertifikat topilmadi. U soxta yoki kod notoʻgʻri yozilgan boʻlishi mumkin.`)}</div><div class="row" style="justify-content:center"><button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprep’ni ochish')}</button></div>`; return }

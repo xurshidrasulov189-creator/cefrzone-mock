@@ -35,8 +35,24 @@ window.prepInTest = function () { const c = document.body && document.body.class
     return Date.now() - f < D1;
   }
   window.popFirstDay = firstDay;
+  /* quiet onboarding (2026-12-16): a new student's path is sign-up → level test → result → plan, with NOTHING automatic on top
+     (no welcome screen, news, tips, Premium offer, page hints, Prepi cards, "Tabriklaymiz", XP toasts, confetti).
+     mls_obflow {at} is set at sign-up (brand/funnel.js) and removed when the student opens any page outside that path
+     (the plan page included) or after 2 days. Also quiet for everyone: while the level test runs (its pages only) and for
+     10 minutes after it ends, so the result screen is the only "celebration". */
+  const OBV = /^(account|level|[rl](test|res|part))$/;
+  const cvq = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
+  const jg = k => { try { return JSON.parse(lg(k) || 'null') } catch (e) { return null } };
+  window.prepQuiet = function () {
+    const o = jg('mls_obflow'); if (o && Date.now() - (+o.at || 0) < 2 * D1) return true;
+    const R = jg('mls_route'); if (R && R.k === 'level' && R.steps && R.i < R.steps.length && Date.now() - (+R.at || 0) < 7 * D1 && OBV.test(cvq())) return true;
+    const L = jg('mls_lvl'); return !!(L && L.at && Date.now() - L.at < 10 * 6e4);
+  };
+  window.prepObStart = () => ls('mls_obflow', JSON.stringify({ at: Date.now() }));
+  window.prepObEnd = () => { try { localStorage.removeItem('mls_obflow') } catch (e) { } };
+  if (window.onRoute) window.onRoute(v => { if (lg('mls_obflow') && !OBV.test(String(v || ''))) window.prepObEnd() });
   window.popGate = function (kind, peek) {
-    if (window.prepInTest()) return false;
+    if (window.prepInTest() || window.prepQuiet()) return false;
     let used; try { used = sessionStorage.getItem(SS) } catch (e) { return false }
     if (used) return false;
     const fd = firstDay();
@@ -118,6 +134,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
 
   /* ---------- small celebration when a test is finished ---------- */
   function celebrate(r, label) {
+    if (window.prepQuiet && window.prepQuiet()) return; /* onboarding / level test: the result screen is the only celebration */
     if (window.prepInTest()) { if (lvlMid() && /^[rl](test|res)$/.test(cv())) return; return window.prepLater(() => celebrate(r, label)) } /* between level-test parts: the progress banner is enough */
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
@@ -186,7 +203,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
       [dayArt, T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), T('One button a day: your old mistakes, your weakest part and new words. The Telegram bot reminds you at 19:00.', 'Kuniga bitta tugma: eski xatolar, eng zaif part va yangi soʻzlar. Telegram bot soat 19:00 da eslatadi.')],
     ];
     const H = [
-      ['clipboard-list', T('Answer 5 questions', '5 ta savolga javob bering'), T('Your target, exam date and what is hard. One minute, no sign-up.', 'Maqsad, imtihon sanasi va nima qiyinligi. Bir daqiqa, roʻyxatdan oʻtmasdan.')],
+      ['log-in', T('Sign up free', 'Bepul roʻyxatdan oʻting'), T('Phone number, your name and a password. One minute, no card.', 'Telefon raqam, ism va parol. Bir daqiqa, karta kerak emas.')],
       ['flag', T('Take the 20-minute level test', '20 daqiqalik daraja testini ishlang'), T('3 short parts give your estimated 0–75 score and your level map.', '3 ta qisqa part taxminiy 0–75 balingizni va daraja xaritangizni beradi.')],
       ['zap', T('Practise 20 minutes a day', 'Har kuni 20 daqiqa mashq qiling'), T('Today\'s 20 minutes fixes the parts that cost you the most.', '"Bugungi 20 daqiqa" eng koʻp ball yoʻqotayotgan joylarni tuzatadi.')],
     ];
@@ -208,19 +225,19 @@ window.prepInTest = function () { const c = document.body && document.body.class
       <span class="eyb"><i></i>${T('Multilevel / CEFR preparation', 'Multilevel / CEFR tayyorgarlik')}</span>
       <h1>${T('Which part costs you points? Find out in <span>20 minutes</span>.', 'Qaysi partda ball yoʻqotyapsiz? <span>20 daqiqada</span> bilib oling.')}</h1>
       <p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
-      <div class="cta"><button class="pri big" data-go="welcome">${T('Free level test · 20 min', 'Bepul daraja testi · 20 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
+      <div class="cta"><button class="pri big" data-go="level">${T('Free level test · 20 min', 'Bepul daraja testi · 20 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
       <p class="lsub">${I('shield-check')} ${T('No card needed · or try the', 'Karta kerak emas · yoki')} <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
       <div class="hproof-m">${proof}</div>
       <div class="stats">${st.map(([n, l, g, ic]) => `<button type="button" data-go="${g}">${I(ic)}<b>${n}</b><span>${l}</span></button>`).join('')}</div>
      </div><div class="art hart"><div class="hphone">${proof}</div></div></div></section>
      ${sec(T('Only on CEFRprep', 'Faqat CEFRprep da'), T('Not another pile of tests: a clear route from your first test to your target.', 'Yana bir test toʻplami emas: birinchi testdan maqsadingizgacha aniq yoʻl.'), `<div class="lsig">${SIG.map(([art, b, sx]) => `<div class="card rv">${art}<b>${b}</b><span>${sx}</span></div>`).join('')}</div><div class="lchips">${chips.map(c => `<span>${I('check')}${c}</span>`).join('')}</div>`)}
-     ${sec(T('How it works', 'Qanday ishlaydi'), '', `<ol class="lhow">${H.map(([n, b, sx], i) => `<li class="rv"><span class="hn">${i + 1}</span><span class="fi">${I(n)}</span><b>${b}</b><span>${sx}</span></li>`).join('')}</ol><div style="text-align:center;margin-top:22px"><button class="pri big" data-go="welcome">${T('Start with 5 questions', '5 ta savoldan boshlash')} ${I('arrow-right')}</button></div>`)}
+     ${sec(T('How it works', 'Qanday ishlaydi'), '', `<ol class="lhow">${H.map(([n, b, sx], i) => `<li class="rv"><span class="hn">${i + 1}</span><span class="fi">${I(n)}</span><b>${b}</b><span>${sx}</span></li>`).join('')}</ol><div style="text-align:center;margin-top:22px"><button class="pri big" data-go="level">${T('Start the level test', 'Daraja testini boshlash')} ${I('arrow-right')}</button></div>`)}
      ${sec(T('Prices', 'Narxlar'), T('Start free. Go Premium when you are ready.', 'Bepul boshlang. Tayyor boʻlganingizda Premiumga oʻting.'), `<div class="lp">
-       <div class="card rv"><span class="ptag">${T('Free', 'Bepul')}</span><div class="ppr">0 <small>soʻm</small></div><p class="note">${T('Always free, no card needed.', 'Doim bepul, karta kerak emas.')}</p><ul>${li(free)}</ul><button class="big" data-go="welcome">${T('Start free', 'Bepul boshlash')}</button></div>
+       <div class="card rv"><span class="ptag">${T('Free', 'Bepul')}</span><div class="ppr">0 <small>soʻm</small></div><p class="note">${T('Always free, no card needed.', 'Doim bepul, karta kerak emas.')}</p><ul>${li(free)}</ul><button class="big" data-go="level">${T('Start free', 'Bepul boshlash')}</button></div>
        <div class="card rv pprem"><span class="ptag">${I('star')} Premium</span><div class="ppr">${som(one ? one.price : plans[0].price)} <small>/ ${T('month', 'oy')}</small></div><p class="note">${plans.filter(p => p !== one).map(p => `${len(p)}: <b>${som(p.price)}</b>`).join(' · ')}</p><ul>${li(prem, 1)}</ul><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
      </div>`)}
      ${sec(T('Questions', 'Savollar'), '', `<div class="lq">${Q.map(([q, a]) => `<details class="card"><summary>${q}${I('chevron-right')}</summary><p>${a}</p></details>`).join('')}</div>`)}
-     <section class="lcta"><div><h2>${T('Your next level starts today.', 'Keyingi darajangiz bugundan boshlanadi.')}</h2><p>${T('Five questions, then the level test.', 'Beshta savol, keyin daraja testi.')}</p></div><button class="pri big" data-go="welcome">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></section>`;
+     <section class="lcta"><div><h2>${T('Your next level starts today.', 'Keyingi darajangiz bugundan boshlanadi.')}</h2><p>${T('Free sign-up, then the 20-minute level test.', 'Bepul roʻyxatdan oʻting, keyin 20 daqiqalik daraja testi.')}</p></div><button class="pri big" data-go="level">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></section>`;
     reveal();
     if (window.prepLandingAfter) try { prepLandingAfter() } catch (e) { console.warn(e) }
     if (!P.length && typeof pmState === 'function' && typeof cloudOn === 'function' && cloudOn()) within(pmState(), 5000).then(() => { if (cv() === 'home' && !ME() && PM.cfg && (PM.cfg.plans || []).length) landing() });

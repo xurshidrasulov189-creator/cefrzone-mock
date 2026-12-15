@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "onb1216",
+   "date": "2026-12-16",
+   "icon": "flag",
+   "color": "#16a06a",
+   "go": "level",
+   "uz": {
+    "t": "Daraja testi: aniq natija va B2 gacha yoʻl",
+    "x": "Roʻyxatdan oʻtgach, toʻgʻridan qisqa daraja testi: avval nima va qancha vaqt ekani aytiladi, taymer «Boshlash» ni bosganda ishga tushadi. Natijada taxminiy darajangiz va «B2 gacha ~N hafta» koʻrinadi, bitta tugma esa rejangizni ochadi. Test davomida ortiqcha oynalar chiqmaydi."
+   },
+   "en": {
+    "t": "Level test: a clear result and your road to B2",
+    "x": "Right after sign-up comes a short level test: first you see what it is and how long it takes, and the timer starts only when you tap Start. The result shows your estimated level and \"~N weeks to B2\", and one button opens your plan. No extra pop-ups during the test."
+   }
+  },
+  {
    "id": "renew1216",
    "date": "2026-12-15",
    "icon": "hourglass",

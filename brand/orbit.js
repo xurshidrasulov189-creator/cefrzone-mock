@@ -27,16 +27,16 @@
     return `<div class="horb" aria-label="${T2('Exam sections', 'Imtihon boʻlimlari')}">
       <div class="hostars" aria-hidden="true">${Array.from({ length: 18 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--y:${(i * 53) % 100}%;--d:${(i % 6) * .5}s"></i>`).join('')}</div>
       <div class="horing r1" aria-hidden="true"></div><div class="horing r2" aria-hidden="true"></div>
-      <div class="hocore" aria-live="polite"><span class="hoglow" aria-hidden="true"></span><b class="holv">${lv}</b><small>${saved ? T2('your estimate', 'taxminiy darajangiz') : T2('your target?', 'maqsadingiz?')}</small></div>
+      <div class="hocore" aria-live="polite"><span class="hoglow" aria-hidden="true"></span><b class="holv">${lv}</b><small>${saved ? T2('warm-up result', 'mashq natijasi') : T2('your target?', 'maqsadingiz?')}</small></div>
       ${P().map(([g, ic, c, n], i) => `<button type="button" class="hopl" data-go="${g}" style="--c:${c}" data-i="${i}"><span class="hopi">${I(ic)}</span><span class="hopn">${n}</span></button>`).join('')}
     </div>`;
   }
   function miniHTML() {
-    return `<div class="hmini"><div class="hmh2"><span>${I('zap')}${T2('Quick estimate · 60 seconds', 'Tezkor taxmin · 60 soniya')}</span><em>${T2('3 questions', '3 ta savol')}</em></div><div class="hmbody">${saved ? doneHTML(saved.n) : startHTML()}</div></div>`;
+    return `<div class="hmini"><div class="hmh2"><span>${I('zap')}${T2('Grammar warm-up · 1 minute', 'Grammatika mashqi · 1 daqiqa')}</span><em>${T2('3 questions', '3 ta savol')}</em></div><div class="hmbody">${saved ? doneHTML(saved.n) : startHTML()}</div></div>`;
   }
-  const startHTML = () => `<p class="hmp">${T2('Three quick grammar questions, from B1 to C1. No sign-up.', 'B1 dan C1 gacha 3 ta tezkor grammatika savoli. Roʻyxatdan oʻtmasdan.')}</p><button type="button" class="hmgo" data-mini="start">${T2('Start', 'Boshlash')} ${I('arrow-right')}</button>`;
+  const startHTML = () => `<p class="hmp">${T2('Three grammar questions, B1 to C1. Just for fun: it is not the level test.', 'B1 dan C1 gacha 3 ta grammatika savoli. Shunchaki mashq: bu daraja testi emas.')}</p><button type="button" class="hmgo" data-mini="start">${T2('Start', 'Boshlash')} ${I('arrow-right')}</button>`;
   const lvOf = n => n >= 3 ? 'C1' : n === 2 ? 'B2' : n === 1 ? 'B1' : T2('below B1', 'B1 dan past');
-  const doneHTML = n => `<div class="hmres"><b>${lvOf(n)}</b><span>${T2(`${n}/3 right · a rough estimate`, `${n}/3 toʻgʻri · taxminiy natija`)}</span></div><button type="button" class="hmgo pri" data-go="welcome">${T2('Exact score: 20-minute test', 'Aniq ball: 20 daqiqalik test')} ${I('arrow-right')}</button><button type="button" class="hmagain" data-mini="start">${I('rotate-ccw')}${T2('Again', 'Qayta')}</button>`;
+  const doneHTML = n => `<div class="hmres"><b>${lvOf(n)}</b><span>${T2(`${n}/3 right · not a level test`, `${n}/3 toʻgʻri · daraja testi emas`)}</span></div><button type="button" class="hmgo pri" data-go="level">${T2('Your real level: the level test', 'Haqiqiy darajangiz: daraja testi')} ${I('arrow-right')}</button><button type="button" class="hmagain" data-mini="start">${I('rotate-ccw')}${T2('Again', 'Qayta')}</button>`;
 
   function runMini(box) {
     const qs = Q(); let k = 0, n = 0; const body = box.querySelector('.hmbody');
@@ -53,7 +53,7 @@
     const finish = () => {
       saved = { n, lv: lvOf(n), at: Date.now() }; try { localStorage.setItem('mls_minilv', JSON.stringify(saved)) } catch (e) { }
       body.innerHTML = doneHTML(n); sfx('done');
-      document.querySelectorAll('.horb').forEach(o => { const c = o.querySelector('.hocore'); c.querySelector('.holv').textContent = saved.lv; c.querySelector('small').textContent = T2('your estimate', 'taxminiy darajangiz'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); burst(o) });
+      document.querySelectorAll('.horb').forEach(o => { const c = o.querySelector('.hocore'); c.querySelector('.holv').textContent = saved.lv; c.querySelector('small').textContent = T2('warm-up result', 'mashq natijasi'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); burst(o) });
       const o = box.parentNode.querySelector('.horb'); if (o && o.getBoundingClientRect().top < 60) o.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' });
     };
     show();

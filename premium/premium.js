@@ -477,6 +477,22 @@ RV.goal = async function () {
 const pmToday = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10);
 const pmAddDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const PM_LV = ['A1', 'A2', 'B1', 'B2', 'C1'];
+/* plan task text → Grammar lesson id (same strings as PM_GR below), so old and new plans get an Open button.
+   Lives here, not in grammar/grammar.js, since 2026-12-16: grammar.js is loaded on demand (index.html window.loadMod). */
+const GR_PLAN = {
+  'Present Simple va Present Continuous': 'g01', 'Past Simple (toʻgʻri va notoʻgʻri feʼllar)': 'g02', 'Present Perfect va Past Simple farqi': 'g03',
+  'Future: will / going to / Present Continuous': 'g04', 'Comparatives va superlatives': 'g05', 'Modal verbs: can, must, have to, should': 'g06',
+  'Countable / uncountable: much, many, a lot of': 'g07', 'Articles: a / an / the': 'g08', 'Prepositions of time and place': 'g09', 'Zero va First Conditional': 'g10',
+  'Second Conditional': 'g11', 'Third Conditional': 'g12', 'Passive Voice (barcha zamonlarda)': 'g13', 'Relative clauses: who, which, that, whose': 'g14',
+  'Reported speech': 'g15', 'Gerund va infinitive (enjoy doing / want to do)': 'g16', 'Past Perfect va Past Continuous': 'g17',
+  "Modals of deduction: must / might / can't have": 'g18', 'Used to / be used to / get used to': 'g19', 'Linking words: although, however, despite, whereas': 'g20',
+  'Mixed conditionals': 'g21', 'Inversion: Not only…, Rarely…, Had I known…': 'g22', 'Cleft sentences: What I like is…, It was… that…': 'g23',
+  'Participle clauses': 'g24', 'Advanced passive: It is said that…, He is believed to…': 'g25', "Wish / If only / I'd rather": 'g26',
+  'Hedging: tend to, it could be argued that…': 'g27', 'Future Perfect va Future Continuous': 'g28', 'Noun phrases va nominalisation': 'g29', 'Emphasis: do / does / did, such / so': 'g30',
+};
+/* longest match first, so "Third Conditional" is not taken for "Mixed conditionals" etc. */
+function grFind(text) { const t = String(text || ''); let best = null; for (const k in GR_PLAN) if (t.includes(k) && (!best || k.length > best.length)) best = k; return best ? GR_PLAN[best] : null }
+window.grFind = grFind;
 const PM_GR = {
   low: ['Present Simple va Present Continuous', 'Past Simple (toʻgʻri va notoʻgʻri feʼllar)', 'Present Perfect va Past Simple farqi', 'Future: will / going to / Present Continuous', 'Comparatives va superlatives', 'Modal verbs: can, must, have to, should', 'Countable / uncountable: much, many, a lot of', 'Articles: a / an / the', 'Prepositions of time and place', 'Zero va First Conditional'],
   mid: ['Second Conditional', 'Third Conditional', 'Passive Voice (barcha zamonlarda)', 'Relative clauses: who, which, that, whose', 'Reported speech', 'Gerund va infinitive (enjoy doing / want to do)', 'Past Perfect va Past Continuous', 'Modals of deduction: must / might / can\'t have', 'Used to / be used to / get used to', 'Linking words: although, however, despite, whereas'],

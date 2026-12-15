@@ -178,6 +178,7 @@
     check(silent); refresh();
   }
   function pop(n, why, done) {
+    if (window.prepQuiet && prepQuiet()) { setTimeout(done, 0); return } /* onboarding / level test: XP is counted, no toast (brand/prep.js) */
     let p = $q('#gmPop'); if (!p) { p = document.createElement('div'); p.id = 'gmPop'; p.setAttribute('role', 'status'); p.setAttribute('aria-live', 'polite'); document.body.appendChild(p) }
     p.innerHTML = `<span class="gmc">${I('zap')}</span><b>+${n} XP</b>${why ? `<small>${E(why)}</small>` : ''}`;
     p.classList.remove('out'); p.classList.remove('in'); void p.offsetWidth; p.classList.add('in'); snd('xp');
