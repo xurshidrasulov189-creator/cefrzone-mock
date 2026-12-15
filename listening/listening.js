@@ -15,7 +15,7 @@ const LS_P = {
 const LS_C = { 1: 'var(--a2)', 2: 'var(--b1)', 3: 'var(--b2)', 4: '#d97706', 5: 'var(--c1)', 6: 'var(--plum)' };
 const lsPN = p => (LANG() !== 'uz' ? LS_P[p].en : LS_P[p].uz);
 const lsFree = () => (RD.cfg?.free ?? 3);
-const lsLocked = n => n > lsFree() && !RD.me?.premium && n !== window.WEEK?.l; // WEEK: this week's free mock (brand/week.js)
+const lsLocked = n => n > lsFree() && !RD.me?.premium && n !== window.WEEK?.l && !(window.hwRlOpen && hwRlOpen('l', n)); // WEEK: this week's free mock (brand/week.js)
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const lsAfter = 180; /* seconds to check answers after the last recording in a mock */
 function lsStop() { try { window.speechSynthesis?.cancel() } catch (e) { } clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
@@ -36,7 +36,7 @@ async function lsLoad(n) {
   else {
     let key;
     if (isT() && tpw()) key = await rpc('t_listening_key', { pw: tpw(), p_test: n });
-    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = await rpc('listening_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
+    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('l', n) && !RD.me?.premium ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'l', p_test: n }) : await rpc('listening_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
     const r = await fetch('listening/t' + n + '.enc', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const [iv, ct] = (await r.text()).trim().split('.');
@@ -623,6 +623,7 @@ async function lsSubmit() {
     catch (e) { E.saved = false }
   }
   lsClose(); lsResult();
+  if (window.hwRlDone) hwRlDone('l', E.t.id, E.mode, E.part, E.score, E.tot);
 }
 
 function lsResult() {

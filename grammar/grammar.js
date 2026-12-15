@@ -27,9 +27,9 @@ function grFind(text) { const t = String(text || ''); let best = null; for (cons
 window.grFind = grFind;
 const GR_FREE = ['g01', 'g02', 'g03', 'g11', 'g12', 'g13', 'g21', 'g22', 'g23'];
 const grPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
-const grLocked = id => !GR_FREE.includes(id) && !grPrem();
+const grLocked = id => !GR_FREE.includes(id) && !grPrem() && !(window.hwGrOpen && hwGrOpen(id));
 const grDone = () => store.get('grDone', {});
-function grSave(id, k, v) { const d = grDone(); d[id] = Object.assign({}, d[id], { [k]: v }); store.set('grDone', d) }
+function grSave(id, k, v) { const d = grDone(); d[id] = Object.assign({}, d[id], { [k]: v }); store.set('grDone', d); if (window.hwGrDone && window.hwGrOpen && hwGrOpen(id) && grFull(d[id])) hwGrDone(id, d[id].ex) }
 const grFull = x => !!x && x.ex >= 70 && x.sp && x.wr;
 const grNorm = s => String(s || '').toLowerCase().replace(/[’‘`ʼ]/g, "'").replace(/[—–]/g, '-').replace(/[.,!?;:"]/g, ' ').replace(/\s+/g, ' ').trim();
 const grOk = (val, ans) => { const v = grNorm(val); return !!v && String(ans).split('|').some(a => grNorm(a) === v) };
