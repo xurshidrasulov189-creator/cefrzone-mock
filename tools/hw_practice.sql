@@ -46,9 +46,17 @@ begin
   -- Practice syllabus: Reading / Listening part 60 %+, Grammar lesson exercises 70 %+
   if p_task in ('rd', 'ls') and coalesce((p_d ->> 's')::numeric, 0) < 0.6 * greatest(coalesce((p_d ->> 'n')::numeric, 1), 1) then raise exception 'not passed'; end if;
   if p_task = 'gr' and coalesce((p_d ->> 's')::numeric, 0) < 70 then raise exception 'not passed'; end if;
+  -- keep only typed fields (the admin page shows them)
+  if p_task in ('rd', 'ls') then
+    p_d := jsonb_build_object('s', (p_d ->> 's')::numeric, 'n', (p_d ->> 'n')::numeric, 't', (d -> p_task ->> 't'), 'p', (d -> p_task ->> 'p'));
+  elsif p_task = 'gr' then
+    p_d := jsonb_build_object('id', d ->> 'gr', 's', (p_d ->> 's')::numeric);
+  elsif p_task in ('vt', 'vocab') then
+    p_d := jsonb_build_object('ok', true, 'n', case when p_d ->> 'n' ~ '^\d{1,4}$' then (p_d ->> 'n')::int end);
+  end if;
   if p_task = 'sc' then
     w := coalesce(array_length(regexp_split_to_array(trim(coalesce(p_d ->> 'text', '')), '\s+'), 1), 0);
-    if w < coalesce(nullif(d ->> 'scw', '')::int, 220) then raise exception 'too short'; end if;
+    if w < (case when d ->> 'scw' ~ '^\s*\d+\s*$' then trim(d ->> 'scw')::int else 220 end) then raise exception 'too short'; end if;
   end if;
   if p_task = 'sp' then
     if jsonb_typeof(p_d -> 'paths') = 'array' then -- one recording per question (+ the cue card)
@@ -74,8 +82,9 @@ begin
                    join hw_lessons l on l.group_id = m.group_id
                    join hw_groups g on g.id = l.group_id
                    join hw_syllabus sy on sy.level = g.level and sy.n = l.n
-                  where m.student_id = s.id
-                    and sy.d -> (case when p_sec = 'r' then 'rd' else 'ls' end) ->> 't' = p_test::text) then
+                  where m.student_id = s.id and g.active
+                    and trim(sy.d -> (case when p_sec = 'r' then 'rd' else 'ls' end) ->> 't') ~ '^\d+$'
+                    and trim(sy.d -> (case when p_sec = 'r' then 'rd' else 'ls' end) ->> 't')::int = p_test) then
     raise exception 'premium required';
   end if;
   if p_sec = 'r' then return (select k from reading_keys where test_no = p_test); end if;
