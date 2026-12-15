@@ -285,9 +285,8 @@ def gap_ids(s):
 
 
 def uz_style(where, s):
-    if re.search(r"[oOgG]['’`‘]", s or '') and re.search(r'[a-zʻ]', s or ''):
-        return 1
-    return 0
+    # oʻ/gʻ written with ' ’ ` ‘ (English possessives like "dog's" are fine)
+    return 1 if re.search(r"[oOgG]['’`‘](?!s\b)[a-z]", s or '') else 0
 
 
 # ------------------------------------------------------------------------------------------
