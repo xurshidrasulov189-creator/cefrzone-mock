@@ -168,28 +168,47 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
 #hwpvbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + max(env(safe-area-inset-top,0px),var(--tgtop,0px)));z-index:250;background:#0f2a4a;color:#fff;border:2px solid #3ddc97;border-radius:99px;padding:4px 6px 4px 14px;font-size:14px;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:94vw;box-shadow:0 8px 24px rgba(0,0,0,.35)}#hwpvbar button{min-height:36px;color:#fff;background:transparent;border-color:#3ddc97}
 .kr{position:relative;margin:14px 0 0;padding:14px 14px 16px;overflow:hidden}
 .krh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.krh h2{margin:0;font-size:18px;flex:1;min-width:0}.krh .c{font-weight:800;font-size:20px;white-space:nowrap}.krh .c small{color:var(--mut);font-size:13px;font-weight:700}
-.krp{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;font-weight:700;color:var(--mut)}.krp .bar{flex:1;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.krp .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc,#3ddc97),var(--vio,#7c5cff))}.krp b{color:var(--ink);white-space:nowrap}
-.krm{position:relative;margin:6px -14px 0}.krm>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.krn{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:16px;padding:0;min-height:0;border:0;cursor:pointer}
-.krn.dn{width:48px;height:48px;background:linear-gradient(150deg,#7ef3c0,#3ddc97 55%,#16a06a);color:#062a1b;box-shadow:0 8px 18px -8px rgba(61,220,151,.8),inset 0 -3px 0 rgba(0,0,0,.12)}
-.krn.un{width:48px;height:48px;background:var(--card2,var(--card));border:3px solid var(--red,#e5484d);color:var(--red,#e5484d)}
-.krn.lk{width:46px;height:46px;background:var(--card2,var(--card));border:2px solid var(--line);color:var(--mut)}.krn.nx{border:2px dashed var(--vio,#7c5cff);color:var(--vio,#7c5cff)}
-.krn.ts{border-radius:14px}.krn>span{display:grid;place-items:center}
-.krn.cu{width:74px;height:74px;background:linear-gradient(135deg,#9b84ff,#7c5cff 50%,#2f6fd6);color:#fff;box-shadow:0 0 0 6px rgba(124,92,255,.22),0 14px 34px -10px rgba(124,92,255,.95);animation:krg 2.4s ease-in-out infinite}
-.krn.cu .prepi{width:58px;height:58px}.krn svg.li{width:22px;height:22px}
-@keyframes krg{50%{box-shadow:0 0 0 11px rgba(124,92,255,.10),0 14px 34px -10px rgba(124,92,255,.95)}}
-.krl{position:absolute;transform:translateY(-50%);font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:600;max-width:44%}.krl.l{text-align:right;transform:translate(-100%,-50%)}
+.krst{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.krst span{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:800;background:var(--soft);white-space:nowrap}
+.krp{display:flex;align-items:center;gap:10px;margin-top:8px}.krp .bar{flex:1;height:10px;border-radius:99px;background:var(--soft);overflow:hidden}.krp .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3ddc97,#5cc8ff,#7c5cff);background-size:200% 100%;animation:krsh 4s linear infinite}
+@keyframes krsh{to{background-position:-200% 0}}
+.krw{position:relative;margin:10px -14px 0}
+.krm{height:min(62vh,540px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-top:1px solid var(--line);border-bottom:1px solid var(--line);scrollbar-width:thin}
+.kri{position:relative}.kri>svg{position:absolute;left:0;top:0;width:100%;overflow:visible}
+.krb{position:absolute;left:0;right:0}.krb .em{position:absolute;font-size:52px;opacity:.22;line-height:1;pointer-events:none;filter:saturate(1.2)}
+.krdv{position:absolute;left:0;right:0;display:flex;align-items:center;gap:8px;padding:0 12px;transform:translateY(-50%);pointer-events:none}
+.krdv:before,.krdv:after{content:"";flex:1;border-top:1.5px dashed color-mix(in srgb,var(--ink) 18%,transparent)}
+.krdv span{font-size:12.5px;font-weight:800;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap;color:var(--ink)}
+.krdv.r:after{flex:0 0 12px}.krdv.l:before{flex:0 0 12px}.krdv.ok span{background:color-mix(in srgb,#3ddc97 18%,var(--card));border-color:color-mix(in srgb,#3ddc97 45%,transparent)}
+.krn{position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:16px;padding:0;min-height:0;border:0;cursor:pointer;z-index:2}
+.krn>span{display:grid;place-items:center}
+.krn.dn{width:50px;height:50px;background:linear-gradient(150deg,#7ef3c0,#3ddc97 55%,#16a06a);color:#062a1b;box-shadow:0 8px 18px -8px rgba(61,220,151,.85),inset 0 -4px 0 rgba(0,0,0,.14)}
+.krn.un{width:50px;height:50px;background:linear-gradient(150deg,#ffb1b4,#ff6b70);color:#4a0d10;box-shadow:0 8px 18px -8px rgba(229,72,77,.8),inset 0 -4px 0 rgba(0,0,0,.14)}
+.krn.sk{width:42px;height:42px;background:var(--soft);color:var(--mut);border:2px solid var(--line)}
+.krn.lk{width:46px;height:46px;background:var(--card2,var(--card));border:2px solid var(--line);color:var(--mut);box-shadow:inset 0 -4px 0 rgba(0,0,0,.12)}
+.krn.nx{border:2px dashed var(--vio,#7c5cff);color:var(--vio,#7c5cff);animation:krnx 2s ease-in-out infinite}
+@keyframes krnx{50%{transform:translate(-50%,-50%) scale(1.07)}}
+.krn.ts{border-radius:15px;width:50px;height:50px}.krn.ts.lk{background:linear-gradient(150deg,#b9a8ff,#7c5cff);color:#fff;border:0;opacity:.75}
+.krn.cu{width:76px;height:76px;background:linear-gradient(135deg,#9b84ff,#7c5cff 50%,#2f6fd6);color:#fff;box-shadow:0 0 0 6px rgba(124,92,255,.22),0 14px 34px -10px rgba(124,92,255,.95);animation:krg 2.4s ease-in-out infinite;z-index:3}
+.krn.cu .prepi{width:60px;height:60px;animation:krbob 2.6s ease-in-out infinite}
+@keyframes krg{50%{box-shadow:0 0 0 13px rgba(124,92,255,.08),0 14px 34px -10px rgba(124,92,255,.95)}}
+@keyframes krbob{50%{transform:translateY(-4px)}}
+.krn svg.li{width:22px;height:22px}
+.krsr{position:absolute;transform:translate(-50%,-100%);display:flex;gap:1px;z-index:2;pointer-events:none}.krsr svg{width:15px;height:15px;color:color-mix(in srgb,var(--ink) 20%,transparent);filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}.krsr svg.on{color:#3ddc97}
+.krsr .m{transform:translateY(-4px)}
+.krl{position:absolute;transform:translateY(-50%);font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:600;z-index:1}.krl.l{text-align:right;transform:translate(-100%,-50%)}
 .krl b{display:block;color:var(--ink);font-size:14px;font-weight:800}.krl .tt{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.krl em{font-style:normal;font-weight:800;color:var(--vio,#7c5cff);text-transform:uppercase;letter-spacing:.05em;font-size:12px}.krl .bad{color:var(--red,#e5484d);font-weight:800}.krl .dt{display:block;color:var(--vio,#7c5cff);font-weight:800}.krl{max-width:44%}
-.krs{display:inline-flex;gap:1px;margin-top:2px}.krs svg{width:13px;height:13px;color:var(--line)}.krs svg.on{color:var(--acc,#3ddc97)}
-.krhere{position:absolute;transform:translate(-50%,0);font-size:12px;font-weight:800;color:#fff;background:#6a48f5;padding:3px 9px;border-radius:99px;white-space:nowrap}
-.krsg{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:800;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mut);white-space:nowrap}
-.krf{position:absolute;left:14px;right:14px;top:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--card2,var(--card))}
-.krf .fi{width:42px;height:42px;border-radius:13px;flex:none;display:grid;place-items:center;color:#fff;background:linear-gradient(150deg,#a48bff,#7c5cff 55%,#4b2fd6)}.krf .fi svg{width:22px;height:22px}
-.krf b{display:block;font-size:15px}.krf small{display:block;color:var(--mut);font-size:12.5px;font-weight:600}
-.krgap{position:absolute;left:50%;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.krl em{font-style:normal;font-weight:800;color:var(--vio,#7c5cff);text-transform:uppercase;letter-spacing:.05em;font-size:12px}.krl .bad{color:var(--red,#e5484d);font-weight:800}.krl .dt{display:block;color:var(--vio,#7c5cff);font-weight:800}
+.krl.fu b{color:var(--mut)}
+.krhere{position:absolute;transform:translate(-50%,0);font-size:12px;font-weight:800;color:#fff;background:#6a48f5;padding:3px 10px;border-radius:99px;white-space:nowrap;z-index:3;box-shadow:0 6px 16px -6px #6a48f5}
+.krhere:after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#6a48f5}
+.krfin{position:absolute;left:14px;right:14px;display:flex;align-items:center;gap:12px;padding:12px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,#7c5cff 30%,var(--card)),color-mix(in srgb,#3ddc97 18%,var(--card)));border:1px solid color-mix(in srgb,#7c5cff 40%,transparent);z-index:2}
+.krfin .fi{font-size:38px;line-height:1;flex:none}.krfin b{display:block;font-size:15.5px}.krfin small{display:block;color:var(--mut);font-size:12.5px;font-weight:600}
+.krstart{position:absolute;transform:translate(-50%,-50%);font-size:12.5px;font-weight:800;padding:5px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap}
+.krjump{position:absolute;right:12px;bottom:12px;z-index:5;min-height:38px;padding:6px 12px;font-size:13px;border-radius:99px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6);display:none}
+.krjump.on{display:inline-flex}
 .krgo{width:100%;margin-top:12px}.krok{margin-top:12px;text-align:center;font-weight:800;font-size:17px}
-@media (prefers-reduced-motion:reduce){.krn.cu{animation:none}}
+.krhint{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.krn.cu,.krn.cu .prepi,.krn.nx,.krp .bar i{animation:none}}
 @media(max-width:420px){.hwring{width:72px;height:72px}.hwhr h2{font-size:19px}.hwt{padding:12px}.hwt .ic{font-size:24px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -231,7 +250,6 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     try { const c = await hrpc('hw_course', { p_sid: me.sid, p_pin: me.pin }); if (c) { c._sid = me.sid; c._at = Date.now(); HW.course = c } return c } catch (e) { return null }
   }
   const icon = n => window.LI ? LI(n) : '';
-  const stars = k => `<span class="krs" aria-label="${k} ${T('stars', 'yulduz')}">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < k ? 'on' : ''}" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join('')}</span>`;
   const starsOf = L => { const t = tasksOf(L); if (!t.length) return 3; const f = t.filter(k => L.st[k] === true).length / t.length; return f >= 1 ? 3 : f >= .5 ? 2 : f > 0 ? 1 : 0 };
   const unitNo = u => parseInt(String(u || ''), 10) || 0;
   const isTest = t => /\btest\b/i.test(String(t || ''));
@@ -239,43 +257,61 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const cur = L[0]; if (!cur) return '';
     const items = (C && C.items) || [], total = Math.max(items.length || COURSE_LEN[G.level] || 0, cur.n), left = Math.max(0, total - cur.n);
     const info = n => items.find(x => +x.n === n) || {};
-    const past = L.slice(1, 3).reverse(); // two lessons before today (oldest first)
-    const ahead = []; for (let n = cur.n + 1; n <= total && ahead.length < 2; n++) ahead.push({ n, ...info(n) });
-    const rows = [...past.map(l => ({ k: 'p', l, n: l.n, u: l.d?.u, t: l.d?.t })), { k: 'c', l: cur, n: cur.n, u: cur.d?.u, t: cur.d?.t }, ...ahead.map((a, i) => ({ k: i ? 'f' : 'x', n: a.n, u: a.u, t: a.t }))];
-    const GAP = 96, FIN = 70, more = left - ahead.length, top = FIN + (more > 0 ? 40 : 14), H = top + rows.length * GAP + 24;
-    const XS = [30, 68, 34, 70, 30, 66];
-    const pts = rows.map((r, i) => ({ r, x: r.k === 'c' ? 50 : XS[i % XS.length], y: top + (rows.length - 1 - i) * GAP + GAP / 2 }));
-    const path = pp => pp.map((p, i) => (i ? 'L' : 'M') + p.x + ',' + p.y).join(' ');
-    const road = [{ x: 50, y: FIN - 10 }, ...[...pts].reverse(), { x: pts[0].x, y: H }];
-    const doneP = [{ x: pts[0].x, y: H }, ...pts.filter(p => p.r.k === 'p' || p.r.k === 'c')];
-    let h = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(road)}" fill="none" stroke="color-mix(in srgb,var(--ink) 9%,transparent)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-      <path d="${path(road)}" fill="none" stroke="color-mix(in srgb,var(--ink) 28%,transparent)" stroke-width="2" stroke-dasharray="2 12" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
-      <path d="${path(doneP)}" fill="none" stroke="var(--acc,#3ddc97)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".9"/></svg>`;
-    h += `<div class="krf"><span class="fi">${icon('graduation-cap') || '🎓'}</span><div><b>${T('Finish', 'Marra')} · ${total}-${T('lesson', 'dars')}</b><small>${left ? T(`${left} lessons left to the end of the course`, `Kurs oxirigacha ${left} ta dars qoldi`) : T('This is the last lesson of the course!', 'Bu kursning oxirgi darsi!')}</small></div></div>`;
-    if (more > 0) h += `<span class="krgap" style="top:${FIN + 24}px">⋯ ${T(`${more} more lessons`, `yana ${more} ta dars`)} ⋯</span>`;
-    pts.forEach((p, i) => {
-      const r = p.r, nx = pts[i + 1], side = p.x <= 50 ? 'r' : 'l', off = r.k === 'c' ? 48 : 32, ts = isTest(r.t);
-      const lx = `calc(${p.x}% ${side === 'r' ? '+' : '-'} ${off}px)`, tt = esc(String(r.t || '').split(' + ')[0]);
-      let cls = 'krn ', inner, lab, act = '';
-      if (r.k === 'p') { const st = starsOf(r.l); cls += st ? 'dn' : 'un'; inner = st ? icon('check') || '✓' : '!'; act = `data-go="hwl" data-id="${r.l.id}"`;
-        lab = `<b>${r.n}-${T('lesson', 'dars')}${r.u ? ' · ' + esc(r.u) : ''}</b>${st === 3 ? stars(3) : st ? stars(st) + `<span class="bad"> ${T('unfinished', 'tugallanmagan')}</span>` : `<span class="bad">${T('not done', 'bajarilmagan')}</span>`}` }
-      else if (r.k === 'c') { cls += 'cu'; inner = window.prepPrepi ? prepPrepi('wave', 58) : '🙂'; act = 'data-krgo="1"';
-        lab = `<em>${T('Today', 'Bugun')}</em><b>${r.n}-${T('lesson', 'dars')}${r.u ? ' · ' + esc(r.u) : ''}</b><span class="tt">${tt}</span>` }
-      else { cls += 'lk' + (r.k === 'x' ? ' nx' : '') + (ts ? ' ts' : ''); inner = ts ? icon('trophy') || '🏆' : r.k === 'x' ? icon('lock') || '🔒' : r.n; act = `data-krlk="${r.k === 'x' ? 1 : 2}"`;
-        lab = `<b>${r.n}-${T('lesson', 'dars')}${r.u ? ' · ' + esc(r.u) : ''}</b>${r.k === 'x' && G.next ? `<span class="dt">${esc(fmtWhen(G.next))}</span>` : `<span class="tt">${tt}</span>`}` }
-      h += `<button class="${cls}" style="left:${p.x}%;top:${p.y}px" ${act} aria-label="${r.n}-${T('lesson', 'dars')}"><span>${inner}</span></button><div class="krl ${side}" style="left:${lx};top:${p.y}px;max-width:calc(${side === 'r' ? 100 - p.x : p.x}% - ${off + 12}px)">${lab}</div>`;
-      if (r.k === 'c') h += `<span class="krhere" style="left:${p.x}%;top:${p.y - 66}px">${T('You are here', 'Siz shu yerdasiz')}</span>`;
-      if (nx && r.k !== 'c' && nx.r.k !== 'c' && unitNo(nx.r.u) && unitNo(r.u) && unitNo(nx.r.u) !== unitNo(r.u)) h += `<span class="krsg" style="left:${(p.x + nx.x) / 2 < 50 ? 80 : 20}%;top:${(p.y + nx.y) / 2}px">${unitNo(nx.r.u)}-${T('unit', 'boʻlim')}</span>`;
+    const given = {}; L.slice().reverse().forEach(l => { given[l.n] = l }); // latest instance of each lesson number
+    const GAP = 100, TOP = 118, H = TOP + total * GAP + 64, y = n => TOP + (total - n) * GAP + GAP / 2, x = n => 50 + 25 * Math.sin((n - 1) * 0.85);
+    const unitOf = n => unitNo((given[n] && given[n].d?.u) || info(n).u), titleOf = n => (given[n] && given[n].d?.t) || info(n).t || '', codeOf = n => (given[n] && given[n].d?.u) || info(n).u || '';
+    const EM = ['🌱', '🏝️', '🏔️', '🌋', '🏰', '🌉', '🎡', '🗼', '🏟️', '🚀', '🌌', '🎓', '🏯', '🌠'];
+    /* smooth road: sample the wave between lessons */
+    const samp = (a, b) => { const out = []; for (let t = a; t <= b + 1e-9; t += .1) out.push([50 + 25 * Math.sin((t - 1) * 0.85), TOP + (total - t) * GAP + GAP / 2]); return out };
+    const P = pts => pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(2) + ',' + p[1].toFixed(1)).join(' ');
+    const road = [[50, TOP - 30], ...samp(1, total).reverse(), [x(1), H]];
+    let stars = 0, h = '';
+    /* unit zones: tinted bands, a big faint landmark, a divider with the unit name */
+    const units = {}; for (let n = 1; n <= total; n++) { const u = unitOf(n); if (u) { units[u] = units[u] || [n, n]; units[u][1] = n } }
+    Object.entries(units).forEach(([u, [a, b]], i) => {
+      const top = y(b) - GAP / 2, bot = y(a) + GAP / 2, mid = (a + b) / 2, side = x(mid) < 50 ? 84 : 16, ok = b < cur.n;
+      h += `<div class="krb" style="top:${top}px;height:${bot - top}px;background:${i % 2 ? 'color-mix(in srgb,#7c5cff 6%,transparent)' : 'color-mix(in srgb,#3ddc97 5%,transparent)'}"><span class="em" style="left:${side}%;top:50%;transform:translate(-50%,-50%)">${EM[(+u - 1) % EM.length]}</span></div>`;
+      h += `<div class="krdv${ok ? ' ok' : ''} ${x(a - .5) < 50 ? 'r' : 'l'}" style="top:${bot}px"><span>${ok ? '✅ ' : +u === unitOf(cur.n) ? '📍 ' : ''}${u}-${T('unit', 'boʻlim')}</span></div>`;
     });
-    const n = nextTask(cur), done = isDone(cur), tk = tasksOf(cur);
-    return `<div class="card kr" id="krMap"><div class="krh"><h2>🗺 ${T('Course road', 'Kurs yoʻli')}</h2><span class="c">${cur.n}<small>/${total} ${T('lessons', 'dars')}</small></span></div>
-      <div class="krp"><span class="bar"><i style="width:${total ? Math.max(3, Math.min(100, cur.n / total * 100)) : 0}%"></i></span><b>🏁 ${left} ${T('left', 'dars qoldi')}</b></div>
-      <div class="krm" style="height:${H}px">${h}</div>
-      ${n ? `<button class="pri big krgo" data-go="${n.view}" data-id="${n.id}">▶ ${T("Do today's homework", 'Bugungi uyga vazifani bajarish')}</button><p class="note" style="margin:6px 0 0;text-align:center">${T('Next', 'Navbatdagi')}: ${TI[n.k] || ''} ${esc(n.name)} · ${tk.filter(k => cur.st[k] === true).length}/${tk.length} ${T('done', 'bajarildi')}</p>`
+    h += `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" style="height:${H}px" aria-hidden="true">
+      <path d="${P(road)}" fill="none" stroke="color-mix(in srgb,var(--ink) 10%,transparent)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+      <path d="${P(road)}" fill="none" stroke="color-mix(in srgb,var(--ink) 30%,transparent)" stroke-width="2.5" stroke-dasharray="3 13" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+      <defs><linearGradient id="krGr" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs>
+      <path d="${P([[x(1), H], ...samp(1, cur.n)])}" fill="none" stroke="url(#krGr)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>`;
+    h += `<div class="krfin" style="top:14px"><span class="fi">🏆</span><div><b>${T('Finish', 'Marra')} · ${total}-${T('lesson', 'dars')}</b><small>${left ? T(`${left} lessons left. You can do it!`, `Yana ${left} ta dars. Siz uddalaysiz!`) : T('This is the last lesson of the course!', 'Bu kursning oxirgi darsi!')}</small></div></div>`;
+    h += `<span class="krstart" style="left:${x(1)}%;top:${H - 26}px">🚩 ${T('Start', 'Start')}</span>`;
+    for (let n = 1; n <= total; n++) {
+      const px = x(n), py = y(n), side = px <= 50 ? 'r' : 'l', ts = isTest(titleOf(n)), off = n === cur.n ? 50 : 34;
+      const lab0 = `<b>${n}-${T('lesson', 'dars')}${codeOf(n) ? ' · ' + esc(codeOf(n)) : ''}</b>`, tt = esc(String(titleOf(n)).split(' + ')[0]);
+      let cls = 'krn ', inner, lab, act = '', st = -1;
+      if (n < cur.n && given[n]) { st = starsOf(given[n]); stars += st; cls += st ? 'dn' : 'un'; inner = st ? (ts ? icon('trophy') : icon('check')) || '✓' : '!'; act = `data-go="hwl" data-id="${given[n].id}"`;
+        lab = lab0 + (st === 3 ? `<span class="tt">${tt}</span>` : `<span class="bad">${st ? T('unfinished', 'tugallanmagan') : T('not done', 'bajarilmagan')}</span>`) }
+      else if (n < cur.n) { cls += 'sk'; inner = icon('check') || '✓'; lab = lab0 + `<span class="tt">${tt}</span>` }
+      else if (n === cur.n) { cls += 'cu'; inner = window.prepPrepi ? prepPrepi('wave', 60) : '🙂'; act = 'data-krgo="1"';
+        lab = `<em>${T('Today', 'Bugun')}</em>${lab0}<span class="tt">${tt}</span>` }
+      else { cls += 'lk' + (n === cur.n + 1 ? ' nx' : '') + (ts ? ' ts' : ''); inner = ts ? icon('trophy') || '🏆' : n === cur.n + 1 ? icon('lock') || '🔒' : n; act = `data-krlk="${n === cur.n + 1 ? 1 : 2}"`;
+        lab = lab0 + (n === cur.n + 1 && G.next ? `<span class="dt">${esc(fmtWhen(G.next))}</span>` : `<span class="tt">${ts ? '🏆 ' : ''}${tt}</span>`) }
+      h += `<button class="${cls}" style="left:${px}%;top:${py}px" ${act} aria-label="${n}-${T('lesson', 'dars')}"><span>${inner}</span></button>`;
+      if (st >= 0) h += `<span class="krsr" style="left:${px}%;top:${py - 25}px">${[0, 1, 2].map(i => `<svg viewBox="0 0 24 24" class="${i < st ? 'on' : ''}${i === 1 ? ' m' : ''}" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>`).join('')}</span>`;
+      h += `<div class="krl ${side}${n > cur.n + 1 ? ' fu' : ''}" style="left:calc(${px}% ${side === 'r' ? '+' : '-'} ${off}px);top:${py}px;max-width:calc(${side === 'r' ? 100 - px : px}% - ${off + 12}px)">${lab}</div>`;
+      if (n === cur.n) h += `<span class="krhere" style="left:${px}%;top:${py - 74}px">📍 ${T('You are here', 'Siz shu yerdasiz')}</span>`;
+    }
+    const nt = nextTask(cur), done = isDone(cur), tk = tasksOf(cur), streak = (() => { let s = 0; for (const l of L.slice(1)) { if (isDone(l)) s++; else break } return s })();
+    return `<div class="card kr" id="krMap" data-noicon data-cy="${y(cur.n)}"><div class="krh"><h2>🗺 ${T('Course road', 'Kurs yoʻli')}</h2><span class="c">${cur.n}<small>/${total} ${T('lessons', 'dars')}</small></span></div>
+      <div class="krp"><span class="bar"><i style="width:${total ? Math.max(3, Math.min(100, cur.n / total * 100)) : 0}%"></i></span></div>
+      <div class="krst"><span>🏁 ${left} ${T('lessons left', 'dars qoldi')}</span><span>⭐ ${stars} ${T('stars', 'yulduz')}</span>${streak > 1 ? `<span>🔥 ${streak} ${T('lessons in a row', 'dars ketma-ket')}</span>` : ''}</div>
+      <div class="krw"><div class="krm" id="krScroll"><div class="kri" style="height:${H}px">${h}</div></div><button class="sm krjump" id="krJump">📍 ${T('Today', 'Bugun')}</button></div>
+      <p class="krhint">${T('Scroll up to see the whole road to the finish', 'Yuqoriga suring: marragacha butun yoʻl koʻrinadi')} ⬆</p>
+      ${nt ? `<button class="pri big krgo" data-go="${nt.view}" data-id="${nt.id}">▶ ${T("Do today's homework", 'Bugungi uyga vazifani bajarish')}</button><p class="note" style="margin:6px 0 0;text-align:center">${T('Next', 'Navbatdagi')}: ${TI[nt.k] || ''} ${esc(nt.name)} · ${tk.filter(k => cur.st[k] === true).length}/${tk.length} ${T('done', 'bajarildi')}</p>`
         : done ? `<p class="krok">🟢 ${T("Today's homework is done!", 'Bugungi uyga vazifa bajarildi!')}${G.next ? `<br><span class="note" style="font-weight:600;font-size:14px">${T('Next lesson', 'Keyingi dars')}: ${esc(fmtWhen(G.next))}</span>` : ''}</p>` : ''}</div>`;
   }
   function bindMap() {
     const m = $('#krMap'); if (!m) return;
+    const sc = $('#krScroll'), cy = +m.dataset.cy, jb = $('#krJump');
+    const toCur = smooth => sc.scrollTo({ top: Math.max(0, cy - sc.clientHeight * .58), behavior: smooth ? 'smooth' : 'auto' });
+    toCur(false);
+    const chk = () => { const v = cy > sc.scrollTop + 40 && cy < sc.scrollTop + sc.clientHeight - 40; jb.classList.toggle('on', !v) };
+    sc.addEventListener('scroll', chk, { passive: true }); jb.onclick = () => toCur(true); chk();
     m.querySelectorAll('[data-krgo]').forEach(b => b.onclick = () => { const g = m.querySelector('.krgo'); if (g) g.click(); else alertBox('🟢 ' + T("Today's homework is done!", 'Bugungi uyga vazifa bajarildi!')) });
     m.querySelectorAll('[data-krlk]').forEach(b => b.onclick = () => alertBox('🔒 ' + (b.dataset.krlk === '1' && HW.me?.group?.next ? T(`This lesson's homework opens after the lesson (${fmtWhen(HW.me.group.next)}).`, `Bu dars vazifasi dars tugagach ochiladi (${fmtWhen(HW.me.group.next)}).`) : T('This lesson is still ahead. Keep going!', 'Bu dars hali oldinda. Davom eting!'))));
   }
