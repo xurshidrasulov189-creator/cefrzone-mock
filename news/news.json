@@ -9,11 +9,11 @@
    "go": "listening",
    "uz": {
     "t": "Listening testlari haqiqiy imtihon darajasida",
-    "x": "Listening testlari qayta yozilmoqda: matnlar uzunroq, har bir javob yonida chalgʻituvchi variant bor, har bir audio imtihondagidek 2 marta eshittiriladi. Birinchi 12 ta test (3–13 va 40) tayyor, qolganlari yaqin kunlarda."
+    "x": "Listening testlari 3–70 qayta yozildi: matnlar uzunroq, har bir javob yonida chalgʻituvchi variant bor, har bir audio imtihondagidek 2 marta eshittiriladi. Kalitlar va izohlar ham qayta tekshirildi."
    },
    "en": {
     "t": "Listening tests now at real exam level",
-    "x": "Listening tests are being rewritten: longer recordings, a distractor next to every answer, and each recording is played twice like in the exam. The first 12 tests (3–13 and 40) are ready, the rest are coming soon."
+    "x": "Listening tests 3–70 were rewritten: longer recordings, a distractor next to every answer, and each recording is played twice like in the exam. Keys and explanations were re-checked too."
    }
   },
   {
