@@ -18,6 +18,7 @@
      prepInTest); only the review tip after the test is finished */
   function say(text, mood, ms, rev) {
     if (!rev && window.prepInTest && prepInTest()) return;
+    if (window.prepQuiet && prepQuiet()) return; /* onboarding / level test: no Prepi bubble (brand/prep.js) */
     let b = document.getElementById('axCoach');
     if (!b) { b = document.createElement('div'); b.id = 'axCoach'; b.setAttribute('role', 'status'); b.setAttribute('aria-live', 'polite'); document.body.appendChild(b); b.addEventListener('click', () => hide()) }
     b.innerHTML = `${P(mood || 'happy', 52)}<p>${text}</p><button type="button" aria-label="${T2('Close', 'Yopish')}">✕</button>`;

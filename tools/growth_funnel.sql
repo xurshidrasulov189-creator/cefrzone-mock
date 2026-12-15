@@ -1,3 +1,17 @@
+-- >>> OLD-FILE-GUARD (2026-12-16; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u login / toʻlov / admin kalit funksiyalarining
+--     eski (kuchsiz) versiyasini qaytaradi. Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. On a database that already has the security fixes (function adm_blocked exists) it stops at once
+--     and changes nothing (the SQL Editor runs the whole file as one transaction). Fresh database: runs normally.
+do $guard$
+begin
+  if to_regprocedure('public.adm_blocked()') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
+
 -- CEFRprep: honest visitor funnel + "do your first test" Telegram nudge ~1 hour after sign-up (2026-12-12).
 -- Run once in Supabase (the CEFRprep project): SQL Editor -> New query -> paste -> Run. Safe to run again.
 -- Needs the earlier files: admin_dashboard.sql, grow_features.sql (app_grow key, push_subs, grow_key_ok).

@@ -88,7 +88,7 @@
   RV.help = function () {
     const me = ME_();
     const steps = [
-      ['clipboard-list', T2('Tell us your goal', 'Maqsadingizni ayting'), T2('5 quick questions · 1 min', '5 ta savol · 1 daqiqa'), 'welcome'],
+      ['log-in', T2('Sign up free', 'Bepul roʻyxatdan oʻting'), T2('Phone, name, password · 1 min', 'Telefon, ism, parol · 1 daqiqa'), 'account'],
       ['flag', T2('Take the level test', 'Daraja testini ishlang'), T2('3 short parts · ~20 min · free', '3 ta qisqa part · ~20 daqiqa · bepul'), 'level'],
       ['zap', T2('Do today\'s 20 minutes every day', 'Har kuni «Bugungi 20 daqiqa»'), T2('Old mistakes, your weakest part, new words', 'Eski xatolar, eng zaif part, yangi soʻzlar'), 'today']];
     const where = [
@@ -114,7 +114,7 @@
       <div class="card gdmore"><p style="margin:0 0 10px">${T2('Page hints show once on every main page. Want to see them again?', 'Har bir asosiy sahifada bir marta qisqa izoh chiqadi. Yana koʻrmoqchimisiz?')}</p>
         <div class="row"><button type="button" id="gdAgain">${I('rotate-ccw')}${T2('Show the hints again', 'Izohlarni qayta koʻrsatish')}</button><a class="btn" href="https://t.me/cefrpre_p" target="_blank" rel="noopener">${I('send')}${T2('Ask us on Telegram', 'Telegramda soʻrash')}</a></div>
         <p class="note" style="margin:10px 0 0">${T2('About the exam itself (parts, scores, tips):', 'Imtihonning oʻzi haqida (partlar, ballar, maslahatlar):')} <a href="qollanma/">${T2('exam guide', 'imtihon qoʻllanmasi')}</a></p></div>
-      ${me ? '' : `<button class="pri big" data-go="welcome" style="margin-top:16px">${I('circle-play')}${T2('Start with step 1', '1-qadamdan boshlash')}</button>`}</div>`;
+      ${me ? '' : `<button class="pri big" data-go="level" style="margin-top:16px">${I('circle-play')}${T2('Start with step 1', '1-qadamdan boshlash')}</button>`}</div>`;
     const a = $q('#gdAgain'); if (a) a.onclick = () => { S({}); a.innerHTML = `${I('check')}${T2('Done: hints will show again', 'Tayyor: izohlar yana chiqadi')}`; a.disabled = true };
   };
 

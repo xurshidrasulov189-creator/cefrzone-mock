@@ -2,6 +2,56 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "audit1216",
+   "date": "2026-12-16",
+   "icon": "book-open",
+   "color": "#16a06a",
+   "go": "reading",
+   "uz": {
+    "t": "Testlar yana bir bor tekshirildi",
+    "x": "Barcha 70 ta testning kalitlari, izohlari va mavzulari avtomatik tekshirildi. Boshqa boʻlimdagi mavzuni takrorlagan matnlar yangilandi: Reading 2, 6, 7, 12, 15, 16, 24, 25, Writing 15, 17, 26, 34, 55, 56, 62, 64 va 5 ta Speaking mock (Part 3)."
+   },
+   "en": {
+    "t": "All tests checked again",
+    "x": "Keys, explanations and topics of all 70 tests were checked automatically. Texts that repeated a topic from another section were replaced: Reading 2, 6, 7, 12, 15, 16, 24, 25, Writing 15, 17, 26, 34, 55, 56, 62, 64 and 5 Speaking mocks (Part 3)."
+   }
+  },
+  {
+   "id": "onb1216",
+   "date": "2026-12-16",
+   "icon": "flag",
+   "color": "#16a06a",
+   "go": "level",
+   "uz": {
+    "t": "Daraja testi: aniq natija va B2 gacha yoʻl",
+    "x": "Roʻyxatdan oʻtgach, toʻgʻridan qisqa daraja testi: avval nima va qancha vaqt ekani aytiladi, taymer «Boshlash» ni bosganda ishga tushadi. Natijada taxminiy darajangiz va «B2 gacha ~N hafta» koʻrinadi, bitta tugma esa rejangizni ochadi. Test davomida ortiqcha oynalar chiqmaydi."
+   },
+   "en": {
+    "t": "Level test: a clear result and your road to B2",
+    "x": "Right after sign-up comes a short level test: first you see what it is and how long it takes, and the timer starts only when you tap Start. The result shows your estimated level and \"~N weeks to B2\", and one button opens your plan. No extra pop-ups during the test."
+   }
+  },
+  {
+   "id": "renew1216",
+   "date": "2026-12-15",
+   "icon": "hourglass",
+   "color": "#d97706",
+   "go": "premium",
+   "pm": 1,
+   "uz": {
+    "t": "Premium tugashidan oldin eslatma",
+    "x": "Premium tugashiga 3 kun qolganda bot Telegramga bitta xabar yuboradi: qaysi kuni tugashi va shu davrda nimalar qilganingiz (testlar, ball oʻsishi, Writing va Speaking feedbacklar). Eslatmalarni /stop bilan oʻchirish mumkin."
+   },
+   "en": {
+    "t": "A reminder before Premium ends",
+    "x": "3 days before your Premium ends, the bot sends one Telegram message: the end date and what you did in this period (tests, score growth, Writing and Speaking feedback). Turn reminders off with /stop."
+   },
+   "ru": {
+    "t": "Напоминание до окончания Premium",
+    "x": "За 3 дня до окончания Premium бот присылает одно сообщение в Telegram: дату окончания и что вы сделали за этот период (тесты, рост баллов, feedback по Writing и Speaking). Отключить напоминания: /stop."
+   }
+  },
+  {
    "id": "oneacc1215",
    "date": "2026-12-15",
    "icon": "user",

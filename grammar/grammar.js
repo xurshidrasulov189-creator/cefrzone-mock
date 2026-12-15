@@ -10,21 +10,8 @@ const GR_B = {
   mid: { n: 'B1–B2', c: 'var(--b1)', d: ['Intermediate · 10 lessons', 'Oʻrta · 10 ta dars'] },
   high: { n: 'B2–C1', c: 'var(--b2)', d: ['Advanced · 10 lessons', 'Yuqori · 10 ta dars'] },
 };
-/* plan task text → lesson id (same strings as PM_GR in premium.js), so old and new plans get an Open button */
-const GR_PLAN = {
-  'Present Simple va Present Continuous': 'g01', 'Past Simple (toʻgʻri va notoʻgʻri feʼllar)': 'g02', 'Present Perfect va Past Simple farqi': 'g03',
-  'Future: will / going to / Present Continuous': 'g04', 'Comparatives va superlatives': 'g05', 'Modal verbs: can, must, have to, should': 'g06',
-  'Countable / uncountable: much, many, a lot of': 'g07', 'Articles: a / an / the': 'g08', 'Prepositions of time and place': 'g09', 'Zero va First Conditional': 'g10',
-  'Second Conditional': 'g11', 'Third Conditional': 'g12', 'Passive Voice (barcha zamonlarda)': 'g13', 'Relative clauses: who, which, that, whose': 'g14',
-  'Reported speech': 'g15', 'Gerund va infinitive (enjoy doing / want to do)': 'g16', 'Past Perfect va Past Continuous': 'g17',
-  "Modals of deduction: must / might / can't have": 'g18', 'Used to / be used to / get used to': 'g19', 'Linking words: although, however, despite, whereas': 'g20',
-  'Mixed conditionals': 'g21', 'Inversion: Not only…, Rarely…, Had I known…': 'g22', 'Cleft sentences: What I like is…, It was… that…': 'g23',
-  'Participle clauses': 'g24', 'Advanced passive: It is said that…, He is believed to…': 'g25', "Wish / If only / I'd rather": 'g26',
-  'Hedging: tend to, it could be argued that…': 'g27', 'Future Perfect va Future Continuous': 'g28', 'Noun phrases va nominalisation': 'g29', 'Emphasis: do / does / did, such / so': 'g30',
-};
-/* longest match first, so "Third Conditional" is not taken for "Mixed conditionals" etc. */
-function grFind(text) { const t = String(text || ''); let best = null; for (const k in GR_PLAN) if (t.includes(k) && (!best || k.length > best.length)) best = k; return best ? GR_PLAN[best] : null }
-window.grFind = grFind;
+/* plan task text → lesson id + grFind(): moved to premium/premium.js (2026-12-16), because this file now loads only when
+   a Grammar page opens (index.html window.loadMod) while the plan needs grFind() on every page */
 const GR_FREE = ['g01', 'g02', 'g03', 'g11', 'g12', 'g13', 'g21', 'g22', 'g23'];
 const grPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
 const grLocked = id => !GR_FREE.includes(id) && !grPrem() && !(window.hwGrOpen && hwGrOpen(id));

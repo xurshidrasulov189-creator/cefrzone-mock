@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""Build tools/pending_all.sql: every SQL change the live CEFRprep database may still need, in one file.
+
+    python3 tools/build_pending.py
+
+Rules (see tools/RUN_ORDER.md):
+  * PENDING  = newer / not-yet-confirmed files, in dependency order. Edit this list to add a new file.
+  * OPTIONAL = files other engineers may add; skipped with a note when they are not in tools/.
+  * LAST     = the security fixes. They ALWAYS come after everything else, so nothing earlier in the
+               bundle can bring back a weak login / payment / admin-key function.
+  * The "old file" guard block of each file (between the GUARD markers) is removed: inside the bundle
+    the files must run, and the security fixes still win because they come last.
+  * The last statement is the read-only health check (every column must be true).
+A file in PENDING/OPTIONAL that re-creates a function which a LAST file also creates is reported as a
+WARNING (its version would be replaced by the LAST one; move that change into a LAST file instead).
+"""
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, 'pending_all.sql')
+
+# (file, why it is here)
+PENDING = [
+    ('pay_fix.sql', 'payments: sums, pay_apply (coalesce(r.days, app_pay.days)), receipts (not confirmed live)'),
+    ('duel.sql', 'duel with a friend (not confirmed live)'),
+    ('live.sql', 'live activity numbers (not confirmed live; uses duels when present)'),
+    ('admin_insights.sql', 'admin deep stats, read-only functions (not confirmed live)'),
+    ('handoff_1215.sql', 'one account in the mini app and on the website'),
+    ('one_nudge_1215.sql', 'one bot reminder a day, silent Telegram login'),
+    ('fb_link_fix_1215.sql', 'Telegram s_ link cannot move an account'),
+    ('hw_practice.sql', 'homework Practice syllabus (hw_rl_key); its hw_task/hw_tasks are replaced by hw_practice2 right after'),
+    ('hw_practice2.sql', 'homework Practice groups, own materials'),
+    ('hw_pre_1215.sql', 'homework: no dictation, unit vocab test in every Pre-Intermediate lesson (data, idempotent)'),
+    ('hw_pi_script_writing.sql', 'Pre-Intermediate script dictation + letter writing (data, idempotent)'),
+    ('student_report.sql', 'admin student reports (read-only functions)'),
+]
+OPTIONAL = [
+    ('kpi_1216.sql', 'KPI functions (2026-12-16)'),
+    ('renew_1216.sql', 'Premium renewal (2026-12-16)'),
+    ('test_keys_fix_1216.sql', 'test keys fix (2026-12-16)'),
+]
+LAST = [
+    ('security_fix_1214.sql', 'admin lockout, no account takeover, server-side price, AI caps, feedback retry'),
+    ('fix_1214b.sql', 'clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets'),
+    ('security_fix_1216.sql', 'daily ceilings for receipts and inline audio, database-size brake'),
+]
+
+HEALTH = r"""
+-- =====================================================================
+-- Health check (read-only). Every column must be true.
+-- Tekshiruv (faqat oʻqiydi): hamma ustun true boʻlishi kerak.
+-- =====================================================================
+select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay_request_d') pay_price,
+       (select prosrc ~ 'coalesce\(r\.days' from pg_proc where proname = 'pay_apply') pay_apply_days,
+       (select prosrc ~ 'adm_blocked' from pg_proc where proname = 't_login') tlogin_lock,
+       (select prosrc ~ 'adm_blocked' from pg_proc where proname = 'teacher_ok') admin_lock,
+       (select prosrc ~ 'st_may_claim' from pg_proc where proname = 'student_login2') login2_fix,
+       (select prosrc ~ 'nm_clean' from pg_proc where proname = 'student_join3') join3_clean,
+       (select prosrc ~ 'nm_clean' from pg_proc where proname = 'duel_name') duel_name_clean,
+       (select prosrc ~ 'teacher_ok' and prosrc !~ 'auth_tid' from pg_proc where proname = 't_reading_key') key_admin_only,
+       (select prosrc ~ '1024' from pg_proc where proname = 'adm_bucket') lock_1024,
+       (select prosrc ~ 'sa:k:' from pg_proc where proname = 'submit_attempt') attempt_cap,
+       (select prosrc ~ 'tr:d:' from pg_proc where proname = 'track') track_cap,
+       (select prosrc ~ 'pay_steps' from pg_proc where proname = 'admin_funnel') funnel_steps,
+       exists (select 1 from pg_trigger where tgname = 'students_name_clean') name_trigger,
+       exists (select 1 from pg_trigger where tgname = 'pay_requests_img_cap') receipt_cap,
+       exists (select 1 from pg_trigger where tgname = 'audio_size_cap') audio_cap,
+       not has_function_privilege('anon', 'public.pin_gate(public.students, text)', 'execute') pin_gate_closed,
+       (select count(*) = 1 from cron.job where jobname = 'cp-cleanup') cleanup_job,
+       pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
+       not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
+                    and not relrowsecurity) all_rls;
+"""
+
+GUARD_RE = re.compile(r'^-- >>> OLD-FILE-GUARD.*?^-- <<< OLD-FILE-GUARD[^\n]*\n', re.S | re.M)
+FN_RE = re.compile(r'create\s+(?:or\s+replace\s+)?function\s+(?:public\.)?([a-z0-9_]+)\s*\(', re.I)
+
+
+def fns(sql):
+    return {m.lower() for m in FN_RE.findall(sql)}
+
+
+def main():
+    parts, used, missing = [], [], []
+    last_fns = {}
+    for name, _ in LAST:
+        p = os.path.join(HERE, name)
+        if os.path.exists(p):
+            for f in fns(open(p, encoding='utf-8').read()):
+                last_fns.setdefault(f, name)
+    for group, items in (('pending', PENDING), ('optional', OPTIONAL), ('last', LAST)):
+        for name, why in items:
+            p = os.path.join(HERE, name)
+            if not os.path.exists(p):
+                if group == 'pending' or name in ('security_fix_1214.sql', 'fix_1214b.sql'):
+                    sys.exit('ERROR: required file missing: tools/' + name)
+                missing.append(name)
+                print('note: tools/%s not found, skipped' % name)
+                continue
+            sql = open(p, encoding='utf-8').read()
+            sql, n = GUARD_RE.subn('', sql)
+            if re.search(r'^\s*(begin|commit|rollback)\s*;', sql, re.I | re.M):
+                sys.exit('ERROR: %s has its own begin/commit; the bundle must be one transaction' % name)
+            if group != 'last':
+                clash = sorted(f for f in fns(sql) if f in last_fns)
+                if clash:
+                    print('WARNING: %s re-creates %s; the version in %s wins (it runs later)'
+                          % (name, ', '.join(clash), last_fns[clash[0]]))
+            used.append(name)
+            parts.append('\n-- ' + '=' * 69 + '\n-- FILE %d: tools/%s  (%s)%s\n-- ' % (len(used), name, why,
+                         ', guard removed' if n else '') + '=' * 69 + '\n' + sql.rstrip() + '\n')
+    head = """-- CEFRprep: pending_all.sql  (GENERATED by tools/build_pending.py - do not edit by hand; edit the files and rebuild)
+--
+-- UZ: Bu fayl jonli bazaga kerak boʻlishi mumkin boʻlgan BARCHA SQL oʻzgarishlarni bitta faylda jamlaydi.
+--     Supabase (CEFRprep) -> SQL Editor -> New query -> BUTUN faylni qoʻying -> Run.
+--     Istalgan vaqtda, istalgancha marta ishga tushirish mumkin: xavfsizlik tuzatishlari doim OXIRIDA keladi,
+--     shuning uchun hech narsa ularni bekor qila olmaydi. Oxirgi natija jadvalida hamma ustun true boʻlishi kerak.
+--     Eski fayllarni (tools/RUN_ORDER.md 1-38) jonli bazada alohida ishga tushirmang.
+-- EN: Every SQL change the live database may still need, in one file. Run the WHOLE file in the Supabase
+--     SQL Editor (one transaction: if anything fails, nothing is changed). Safe to run any number of times.
+--     The security fixes always run LAST. The final result row is the health check: every column must be true.
+--     Fresh database: files 1-38 of tools/RUN_ORDER.md first, then this file.
+--
+-- Files inside, in this order:
+""" + ''.join('--   %2d. %s\n' % (i + 1, n) for i, n in enumerate(used)) + (
+        ''.join('--   (not present when built: %s)\n' % n for n in missing))
+    with open(OUT, 'w', encoding='utf-8') as fh:
+        fh.write(head + ''.join(parts) + HEALTH)
+    print('wrote %s (%d files, %d bytes)' % (os.path.relpath(OUT), len(used), os.path.getsize(OUT)))
+    for i, n in enumerate(used):
+        print('  %2d. %s' % (i + 1, n))
+
+
+if __name__ == '__main__':
+    main()
