@@ -20,10 +20,10 @@
   script as one implicit transaction, so the whole file stops and nothing changes (tested on local Postgres 16
   with the simple query protocol). With `psql -f` use `-1 -v ON_ERROR_STOP=1`, otherwise psql keeps going.
 - New SQL change: write `tools/<name>.sql` (idempotent), add it to `PENDING` (or `OPTIONAL`) in
-  `tools/build_pending.py`, rebuild, test with `tools/sql_test.sh`, copy both to
+  `tools/build_pending.py`, rebuild, test with `/mnt/project-files/team/sql-test/sql_test.sh` (run from the repo root; kept out of the repo because it is a test harness), copy both to
   `/mnt/project-files/speaking-platform/online-results/`. A change to a function that a security file also
   creates goes into a security file (the build prints a WARNING otherwise).
-- Local test: `tools/sql_test.sh` (fresh DB -> 1-38 -> pending_all twice -> health check -> old files must abort).
+- Local test: `/mnt/project-files/team/sql-test/sql_test.sh` (run from the repo root; kept out of the repo because it is a test harness) (fresh DB -> 1-38 -> pending_all twice -> health check -> old files must abort).
 
 ## History: files 1-38 (fresh database only)
 Files live in `/mnt/project-files/speaking-platform/online-results/` (hw_setup, hw_shadow: repo `tools/`).

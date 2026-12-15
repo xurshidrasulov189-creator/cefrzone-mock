@@ -23,11 +23,11 @@
 --   10. hw_pre_1215.sql
 --   11. hw_pi_script_writing.sql
 --   12. student_report.sql
---   13. security_fix_1214.sql
---   14. fix_1214b.sql
---   15. security_fix_1216.sql
---   (not present when built: kpi_1216.sql)
---   (not present when built: renew_1216.sql)
+--   13. kpi_1216.sql
+--   14. renew_1216.sql
+--   15. security_fix_1214.sql
+--   16. fix_1214b.sql
+--   17. security_fix_1216.sql
 --   (not present when built: test_keys_fix_1216.sql)
 
 -- =====================================================================
@@ -1391,7 +1391,346 @@ grant execute on function public.hw_course(uuid, text) to anon, authenticated;
 select 'ok: student_report' as result;
 
 -- =====================================================================
--- FILE 13: tools/security_fix_1214.sql  (admin lockout, no account takeover, server-side price, AI caps, feedback retry)
+-- FILE 13: tools/kpi_1216.sql  (KPI functions (2026-12-16))
+-- =====================================================================
+-- CEFRprep: "5 ta raqam" (2026-12-16). Five honest numbers for the admin: new students, active students, tests taken,
+-- payments, score growth. Shown at the top of the admin Statistika page and sent every evening at 21:55 (Tashkent)
+-- to the admin's Telegram by the database itself (the cloud report script cannot reach Supabase).
+--
+-- Where to run: Supabase (CEFRprep project) -> SQL Editor -> New query -> paste everything -> Run. Safe to run again.
+-- Run AFTER security_fix_1214.sql and fix_1214b.sql (uses admin_only, tz_today). It only ADDS things.
+-- Then run the private key file keys_DO_NOT_SHARE_kpi_1216.sql (from /mnt/project-files/cefrprep-secure/, never in the repo):
+-- it puts the admin bot token and the admin chat id into private_cfg. Until then the 21:55 job does nothing (no error).
+--
+-- What is counted (for a period and the same-length period just before it):
+--   new      students who signed up (students.created_at)
+--   active   distinct students who DID something: a Reading/Listening/Writing attempt, Speaking feedback, a Speaking mock,
+--            or any activity row (word cards, homework, daily practice ...). Only opening the site does not count.
+--   tests    attempts: Reading (r), Listening (l), Writing (w), Speaking (s = practice feedbacks + Speaking mocks)
+--   pay      confirmed payments (status ok) by the time the admin confirmed them: count and sum in soʻm
+--   growth   students with 2+ full Reading or Listening MOCK results inside the period: last − first on the 0–75 scale
+--            (the site's own curve, brand/prep.js rl75), averaged per student over the sections they have; n = such students.
+--            Parts are not used (different lengths and difficulty). Small n = treat with care.
+-- Periods are "like for like": the previous period is the current one moved back by the same number of days
+-- (e.g. today until 21:55 vs yesterday until 21:55), so a half-finished day is never compared with a full one.
+
+-- ---------- private settings (admin bot token, admin chat id): never readable from the web ----------
+create table if not exists public.private_cfg (
+  k text primary key,
+  v text not null,
+  at timestamptz not null default now()
+);
+alter table public.private_cfg enable row level security;   -- no policies on purpose
+revoke all on table public.private_cfg from public, anon, authenticated, service_role;
+
+-- ---------- helpers (internal) ----------
+-- raw Reading/Listening score -> 0–75, the same curve as window.rl75 in brand/prep.js
+create or replace function public.kpi_rl75(p_c int, p_t int) returns int
+language sql immutable set search_path = public as $$
+  with r as (select greatest(0, least(35, coalesce(p_c, 0)::numeric / nullif(case when coalesce(p_t, 0) > 0 then p_t else 35 end, 0) * 35)) x)
+  select round(case
+    when x <= 6  then x / 6 * 20
+    when x <= 13 then 20 + (x - 6) / 7 * 18
+    when x <= 20 then 38 + (x - 13) / 7 * 13
+    when x <= 29 then 51 + (x - 20) / 9 * 14
+    else 65 + (x - 29) / 6 * 10 end)::int from r;
+$$;
+
+-- the five numbers for one period [p_from, p_to)
+create or replace function public.kpi_calc(p_from timestamptz, p_to timestamptz) returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  with
+  sp as (select count(*) n from attempts a where a.created_at >= p_from and a.created_at < p_to),
+  act as (
+    select student_id sid from reading_attempts where created_at >= p_from and created_at < p_to
+    union select student_id from listening_attempts where created_at >= p_from and created_at < p_to
+    union select student_id from writing_attempts where created_at >= p_from and created_at < p_to
+    union select student_id from practice_fb where created_at >= p_from and created_at < p_to
+    union select student_id from activity where created_at >= p_from and created_at < p_to and kind <> 'carry'
+    union select (a.data ->> 'sid')::uuid from attempts a
+           where a.created_at >= p_from and a.created_at < p_to
+             and (a.data ->> 'sid') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'),
+  m as (
+    select student_id sid, 'r' k, created_at, kpi_rl75(correct, total) sc from reading_attempts
+     where mode = 'mock' and created_at >= p_from and created_at < p_to
+    union all
+    select student_id, 'l', created_at, kpi_rl75(correct, total) from listening_attempts
+     where mode = 'mock' and created_at >= p_from and created_at < p_to),
+  sec as (
+    select sid, k, (array_agg(sc order by created_at desc))[1] - (array_agg(sc order by created_at))[1] d
+      from m group by sid, k having count(*) >= 2),
+  per as (select sid, avg(d) d from sec group by sid),
+  c as (
+    select
+      (select count(*) from reading_attempts where created_at >= p_from and created_at < p_to) r,
+      (select count(*) from listening_attempts where created_at >= p_from and created_at < p_to) l,
+      (select count(*) from writing_attempts where created_at >= p_from and created_at < p_to) w,
+      (select count(*) from practice_fb where created_at >= p_from and created_at < p_to) + (select n from sp) s)
+  select jsonb_build_object(
+    'new', (select count(*) from students where created_at >= p_from and created_at < p_to),
+    'active', (select count(*) from act where sid is not null),
+    'tests', (select jsonb_build_object('all', r + l + w + s, 'r', r, 'l', l, 'w', w, 's', s) from c),
+    'pay', (select jsonb_build_object('n', count(*), 'sum', coalesce(sum(amount), 0)) from pay_requests
+             where status = 'ok' and coalesce(decided_at, created_at) >= p_from and coalesce(decided_at, created_at) < p_to),
+    'growth', (select jsonb_build_object('avg', round(avg(d), 1), 'n', count(*),
+                 'up', count(*) filter (where d > 0), 'down', count(*) filter (where d < 0)) from per));
+$$;
+
+-- ---------- 1. admin page: admin_kpi(pw, p_days) ----------
+-- p_days 1..90 (default 7): the last p_days Tashkent days (today included, until now) and the same span before it.
+create or replace function public.admin_kpi(pw text, p_days int default 7) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare
+  d int := least(90, greatest(1, coalesce(p_days, 7)));
+  t1 timestamptz := now();
+  t0 timestamptz := tz_today() - (least(90, greatest(1, coalesce(p_days, 7))) - 1) * interval '1 day';
+begin
+  perform admin_only(pw);   -- admin password check with the lockout from security_fix_1214.sql / fix_1214b.sql
+  return jsonb_build_object(
+    'days', d, 'from', t0, 'to', t1, 'prev_from', t0 - d * interval '1 day', 'prev_to', t1 - d * interval '1 day',
+    'cur', kpi_calc(t0, t1),
+    'prev', kpi_calc(t0 - d * interval '1 day', t1 - d * interval '1 day'));
+end $$;
+
+-- ---------- 2. 21:55 Telegram message to the admin ----------
+create or replace function public.kpi_num(n numeric) returns text
+language sql immutable set search_path = public as $$
+  select regexp_replace(round(coalesce(n, 0))::text, '(\d)(?=(\d{3})+$)', '\1 ', 'g');
+$$;
+-- "(kecha 9, +3)"
+create or replace function public.kpi_cmp(p_label text, a numeric, b numeric, p_money boolean default false) returns text
+language sql immutable set search_path = public as $$
+  select ' (' || p_label || ' ' || kpi_num(b) || case when p_money then ' soʻm' else '' end
+      || case when coalesce(a, 0) = coalesce(b, 0) then ''
+              when coalesce(a, 0) > coalesce(b, 0) then ', +' || kpi_num(coalesce(a, 0) - coalesce(b, 0))
+              else ', −' || kpi_num(coalesce(b, 0) - coalesce(a, 0)) end || ')';
+$$;
+create or replace function public.kpi_block(p_title text, p_label text, c jsonb, p jsonb) returns text
+language plpgsql immutable set search_path = public as $$
+declare g jsonb := c -> 'growth'; gp jsonb := p -> 'growth'; t text;
+begin
+  t := '<b>' || p_title || '</b>' || chr(10)
+    || '1. Yangi oʻquvchilar: <b>' || kpi_num((c ->> 'new')::numeric) || '</b>' || kpi_cmp(p_label, (c ->> 'new')::numeric, (p ->> 'new')::numeric) || chr(10)
+    || '2. Faol oʻquvchilar: <b>' || kpi_num((c ->> 'active')::numeric) || '</b>' || kpi_cmp(p_label, (c ->> 'active')::numeric, (p ->> 'active')::numeric) || chr(10)
+    || '3. Testlar: <b>' || kpi_num((c #>> '{tests,all}')::numeric) || '</b>' || kpi_cmp(p_label, (c #>> '{tests,all}')::numeric, (p #>> '{tests,all}')::numeric)
+    || chr(10) || '    R ' || kpi_num((c #>> '{tests,r}')::numeric) || ' · L ' || kpi_num((c #>> '{tests,l}')::numeric)
+    || ' · W ' || kpi_num((c #>> '{tests,w}')::numeric) || ' · S ' || kpi_num((c #>> '{tests,s}')::numeric) || chr(10)
+    || '4. Toʻlovlar: <b>' || kpi_num((c #>> '{pay,n}')::numeric) || ' ta · ' || kpi_num((c #>> '{pay,sum}')::numeric) || ' soʻm</b>'
+    || kpi_cmp(p_label, (c #>> '{pay,sum}')::numeric, (p #>> '{pay,sum}')::numeric, true) || chr(10)
+    || '5. Ball oʻsishi: ';
+  if coalesce((g ->> 'n')::int, 0) = 0 then
+    t := t || 'maʼlumot yetarli emas (2+ toʻliq R/L mock ishlagan oʻquvchi yoʻq)';
+  else
+    t := t || '<b>' || case when (g ->> 'avg')::numeric > 0 then '+' else '' end || (g ->> 'avg') || ' /75</b>'
+      || ' (' || (g ->> 'n') || ' oʻquvchi, ' || (g ->> 'up') || ' tasi oʻsdi)'
+      || case when coalesce((gp ->> 'n')::int, 0) > 0
+              then chr(10) || '    ' || p_label || ': ' || case when (gp ->> 'avg')::numeric > 0 then '+' else '' end || (gp ->> 'avg') || ' (' || (gp ->> 'n') || ' oʻquvchi)'
+              else '' end;
+  end if;
+  return t;
+end $$;
+
+-- the message text (also handy to preview: select public.kpi_text();)
+create or replace function public.kpi_text() returns text
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  t1 timestamptz := now(); t0 timestamptz := tz_today(); w0 timestamptz := tz_today() - interval '6 days';
+begin
+  return '📊 <b>5 ta raqam</b> · ' || to_char(t1 at time zone 'Asia/Tashkent', 'DD.MM.YYYY HH24:MI') || chr(10) || chr(10)
+    || kpi_block('Bugun', 'kecha', kpi_calc(t0, t1), kpi_calc(t0 - interval '1 day', t1 - interval '1 day')) || chr(10) || chr(10)
+    || kpi_block('Oxirgi 7 kun', 'oldingi 7 kun', kpi_calc(w0, t1), kpi_calc(w0 - interval '7 days', t1 - interval '7 days')) || chr(10) || chr(10)
+    || '<i>Kecha va oldingi 7 kun shu soatgacha olingan. Toʻlov = tasdiqlangan cheklar. Batafsil: admin → Statistika.</i>';
+end $$;
+
+-- sends the message through the admin bot (token + chat in private_cfg). No settings yet -> does nothing.
+create or replace function public.kpi_send() returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare tok text; chat text;
+begin
+  select v into tok from private_cfg where k = 'kpi_bot_token';
+  select v into chat from private_cfg where k = 'kpi_chat_id';
+  if coalesce(tok, '') !~ '^[0-9]{6,12}:[A-Za-z0-9_-]{30,}$' or coalesce(chat, '') !~ '^-?[0-9]{3,20}$' then
+    return 'skip: run keys_DO_NOT_SHARE_kpi_1216.sql first';
+  end if;
+  perform net.http_post(
+    url := 'https://api.telegram.org/bot' || tok || '/sendMessage',
+    body := jsonb_build_object('chat_id', chat, 'text', kpi_text(), 'parse_mode', 'HTML', 'disable_web_page_preview', true),
+    headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 10000);
+  return 'queued';
+end $$;
+
+-- every day 21:55 Tashkent = 16:55 UTC (pg_cron runs in UTC)
+select cron.unschedule(jobid) from cron.job where jobname = 'cp-kpi';
+select cron.schedule('cp-kpi', '55 16 * * *', 'select public.kpi_send()');
+
+-- ---------- permissions ----------
+revoke all on function public.kpi_rl75(int, int), public.kpi_calc(timestamptz, timestamptz), public.kpi_num(numeric),
+  public.kpi_cmp(text, numeric, numeric, boolean), public.kpi_block(text, text, jsonb, jsonb), public.kpi_text(), public.kpi_send(),
+  public.admin_kpi(text, int) from public, anon, authenticated;
+grant execute on function public.admin_kpi(text, int) to anon, authenticated;   -- the admin page; the password is checked inside
+
+-- ---------- checks (optional, run separately) ----------
+-- preview tonight's message without sending:   select public.kpi_text();
+-- send it now (test):                           select public.kpi_send();
+-- did Telegram accept it? (a few seconds later): select status_code, left(content, 200) from net._http_response order by id desc limit 3;
+-- the job:                                      select jobname, schedule from cron.job where jobname = 'cp-kpi';
+
+select 'ok: 5 ta raqam (admin_kpi + 21:55 kpi_send)' as result;
+
+-- =====================================================================
+-- FILE 14: tools/renew_1216.sql  (Premium renewal (2026-12-16))
+-- =====================================================================
+-- CEFRprep: Premium renewal reminder (2026-12-16). ~3 days before a student's Premium ends, the student bot sends ONE
+-- friendly Telegram message: the end date, what the student did during this Premium period (their own numbers),
+-- and a button to the Premium page. No prices in the message.
+--
+-- Where to run: Supabase (CEFRprep project) -> SQL Editor -> New query -> paste everything -> Run. Safe to run again.
+-- Run AFTER grow_features.sql (app_grow key, grow_key_ok), growth_funnel.sql, security_fix_1214.sql, fix_1214b.sql and
+-- one_nudge_1215.sql (one automatic message a day). It only ADDS things.
+-- Then redeploy the Edge Function "student-bot" from CEFRprep_student-bot.txt (2026-12-16 version, route {renew}).
+-- Order does not matter much: before the redeploy the old bot answers {renew} with "bad request" and nothing is sent;
+-- the reminder is then simply sent on one of the next days (see "window").
+--
+-- Who gets it (renew_cands):
+--   * premium_until is in the future and its Tashkent date is 1..3 days after today (window: the 12:00 daily tick sends on
+--     day -3; if that day's one-message slot was already used, or sending failed, it tries again on day -2 and day -1),
+--   * a linked Telegram chat (students.tg_chat) and reminders not switched off (/stop -> students.remind = false),
+--   * not a centre-group student who keeps Premium anyway (app_pay.group_free for non-web groups),
+--   * no receipt already waiting for the admin (pay_requests status 'new'),
+--   * not yet sent for THIS Premium period: renew_sent(student_id, until). A renewal changes premium_until, so the next
+--     period gets its own single message; the same period never gets two.
+-- "Current Premium period" for the numbers = premium_until minus the days of the student's last confirmed payment
+-- (30 days if there is none, e.g. Premium given by hand), never before the sign-up date.
+-- One automatic message a day: the bot asks nudge_claim (kind 'renew'). If the slot is taken (or Telegram fails for a
+-- reason other than "blocked"), the bot calls renew_undo and tomorrow's tick tries again while 1+ day remains.
+-- Nothing here is callable from the web: renew_due / renew_undo are for the bot (service role) only.
+
+create table if not exists public.renew_sent (
+  student_id uuid not null references public.students(id) on delete cascade,
+  until timestamptz not null,
+  at timestamptz not null default now(),
+  primary key (student_id, until)
+);
+alter table public.renew_sent enable row level security;   -- no policies: not readable from the web
+revoke all on table public.renew_sent from public, anon, authenticated;
+
+-- raw Reading/Listening score -> 0–75 (same curve as brand/prep.js rl75); also created by kpi_1216.sql, identical body
+create or replace function public.kpi_rl75(p_c int, p_t int) returns int
+language sql immutable set search_path = public as $$
+  with r as (select greatest(0, least(35, coalesce(p_c, 0)::numeric / nullif(case when coalesce(p_t, 0) > 0 then p_t else 35 end, 0) * 35)) x)
+  select round(case
+    when x <= 6  then x / 6 * 20
+    when x <= 13 then 20 + (x - 6) / 7 * 18
+    when x <= 20 then 38 + (x - 13) / 7 * 13
+    when x <= 29 then 51 + (x - 20) / 9 * 14
+    else 65 + (x - 29) / 6 * 10 end)::int from r;
+$$;
+
+-- students to remind today
+create or replace function public.renew_cands()
+returns table (sid uuid, name text, chat text, until timestamptz, days_left int, created_at timestamptz)
+language sql stable security definer set search_path = public, extensions as $$
+  select s.id, s.name, s.tg_chat, s.premium_until,
+         ((s.premium_until at time zone 'Asia/Tashkent')::date - (now() at time zone 'Asia/Tashkent')::date)::int, s.created_at
+    from students s left join groups g on g.id = s.group_id
+   where s.premium_until > now()
+     and ((s.premium_until at time zone 'Asia/Tashkent')::date - (now() at time zone 'Asia/Tashkent')::date) between 1 and 3
+     and nullif(s.tg_chat, '') is not null
+     and coalesce(s.remind, true)
+     and not (coalesce((select group_free from app_pay where id = 1), false) and not coalesce(g.is_web, true))
+     and not exists (select 1 from pay_requests p where p.student_id = s.id and p.status = 'new')
+     and not exists (select 1 from renew_sent r where r.student_id = s.id and r.until = s.premium_until)
+$$;
+
+-- one student's own numbers between p_from and now
+create or replace function public.renew_stats(p_sid uuid, p_from timestamptz) returns jsonb
+language sql stable security definer set search_path = public, extensions as $$
+  with
+  rm as (select kpi_rl75(correct, total) sc, created_at from reading_attempts where student_id = p_sid and mode = 'mock' and created_at >= p_from),
+  lm as (select kpi_rl75(correct, total) sc, created_at from listening_attempts where student_id = p_sid and mode = 'mock' and created_at >= p_from),
+  days as (
+    select (created_at at time zone 'Asia/Tashkent')::date d from reading_attempts where student_id = p_sid and created_at >= p_from
+    union select (created_at at time zone 'Asia/Tashkent')::date from listening_attempts where student_id = p_sid and created_at >= p_from
+    union select (created_at at time zone 'Asia/Tashkent')::date from writing_attempts where student_id = p_sid and created_at >= p_from
+    union select (created_at at time zone 'Asia/Tashkent')::date from practice_fb where student_id = p_sid and created_at >= p_from
+    union select (created_at at time zone 'Asia/Tashkent')::date from activity where student_id = p_sid and created_at >= p_from and kind <> 'carry')
+  select jsonb_build_object(
+    'r', jsonb_build_object('n', (select count(*) from reading_attempts where student_id = p_sid and created_at >= p_from),
+           'm', (select count(*) from rm), 'first', (select sc from rm order by created_at limit 1),
+           'last', (select sc from rm order by created_at desc limit 1), 'best', (select max(sc) from rm)),
+    'l', jsonb_build_object('n', (select count(*) from listening_attempts where student_id = p_sid and created_at >= p_from),
+           'm', (select count(*) from lm), 'first', (select sc from lm order by created_at limit 1),
+           'last', (select sc from lm order by created_at desc limit 1), 'best', (select max(sc) from lm)),
+    'w', jsonb_build_object('n', (select count(*) from writing_attempts where student_id = p_sid and created_at >= p_from),
+           'fb', (select count(*) from writing_attempts where student_id = p_sid and created_at >= p_from and fb is not null)),
+    's', jsonb_build_object('n', (select count(*) from practice_fb where student_id = p_sid and created_at >= p_from)
+           + (select count(*) from attempts a where a.created_at >= p_from and a.data ->> 'sid' = p_sid::text)),
+    'days', (select count(*) from days));
+$$;
+
+-- bot side ({renew} from renew_fire): the list to send. Each row is marked in renew_sent in the same statement, so two
+-- parallel calls can never send twice; the bot gives back the ones it could not send (renew_undo).
+create or replace function public.renew_due(p_key text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare L jsonb;
+begin
+  perform grow_key_ok(p_key);
+  with c as (select * from renew_cands() limit 300),
+       ins as (insert into renew_sent (student_id, until) select c.sid, c.until from c
+               on conflict (student_id, until) do nothing returning student_id, until),
+       x as (select c.*, greatest(c.created_at, c.until - make_interval(days => coalesce(
+                (select p.days from pay_requests p where p.student_id = c.sid and p.status = 'ok' and p.days > 0
+                  order by p.decided_at desc nulls last, p.id desc limit 1), 30))) since
+               from c join ins on ins.student_id = c.sid and ins.until = c.until)
+  select coalesce(jsonb_agg(jsonb_build_object('sid', x.sid, 'name', x.name, 'chat', x.chat, 'until', x.until,
+           'days_left', x.days_left, 'since', x.since, 'st', renew_stats(x.sid, x.since)) order by x.until), '[]'::jsonb)
+    into L from x;
+  return jsonb_build_object('site', (select site_url from app_fb where id = 1), 'list', L);
+end $$;
+
+-- bot side: these were NOT sent (one-message-a-day slot taken, or Telegram failed): allow tomorrow's tick to retry.
+-- p_items: [{"sid": uuid, "until": timestamptz}, ...] exactly as renew_due returned them.
+create or replace function public.renew_undo(p_key text, p_items jsonb) returns int
+language plpgsql security definer set search_path = public, extensions as $$
+declare n int;
+begin
+  perform grow_key_ok(p_key);
+  if jsonb_typeof(p_items) is distinct from 'array' then raise exception 'bad items'; end if;
+  if jsonb_array_length(p_items) > 1000 then raise exception 'too many items'; end if;
+  delete from renew_sent r using jsonb_array_elements(p_items) e
+   where (e.value ->> 'sid') ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'
+     and (e.value ->> 'until') ~ '^\d{4}-\d\d-\d\d[T ]'
+     and r.student_id = (e.value ->> 'sid')::uuid and r.until = (e.value ->> 'until')::timestamptz;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- every day 12:00 Tashkent (07:00 UTC); calls the student bot only when someone is due (same pattern as nudge_fire)
+create or replace function public.renew_fire() returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if not exists (select 1 from renew_cands()) then return; end if;
+  perform net.http_post(url := (select fn_url from app_fb where id = 1),
+    body := jsonb_build_object('renew', (select key from app_grow where id = 1)),
+    headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 10000);
+end $$;
+select cron.unschedule(jobid) from cron.job where jobname = 'cp-renew';
+select cron.schedule('cp-renew', '0 7 * * *', 'select public.renew_fire()');
+
+-- ---------- permissions: bot (service role) only ----------
+revoke all on function public.kpi_rl75(int, int), public.renew_cands(), public.renew_stats(uuid, timestamptz),
+  public.renew_due(text), public.renew_undo(text, jsonb), public.renew_fire() from public, anon, authenticated;
+grant execute on function public.renew_due(text), public.renew_undo(text, jsonb) to service_role;
+
+-- ---------- checks (optional, run separately) ----------
+-- who would get it today:            select sid, name, until, days_left from public.renew_cands();
+-- sent so far:                       select count(*), max(at) from public.renew_sent;
+-- the job:                           select jobname, schedule from cron.job where jobname = 'cp-renew';
+
+select 'ok: Premium renewal reminder (renew_due + cp-renew 12:00)' as result;
+
+-- =====================================================================
+-- FILE 15: tools/security_fix_1214.sql  (admin lockout, no account takeover, server-side price, AI caps, feedback retry)
 -- =====================================================================
 -- CEFRprep: security + reliability fixes from the 2026-12-13 review (written 2026-12-14).
 -- Run once in Supabase (the CEFRprep project): SQL Editor -> New query -> paste everything -> Run.
@@ -1852,7 +2191,7 @@ select count(*) filter (where tg_uid is not null) as tg_only_accounts,
   from public.students where pin_hash is null;
 
 -- =====================================================================
--- FILE 14: tools/fix_1214b.sql  (clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets)
+-- FILE 16: tools/fix_1214b.sql  (clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets)
 -- =====================================================================
 -- CEFRprep fix_1214b (2026-12-14, evening): second round after the security review.
 -- Run in Supabase (the CEFRprep project): SQL Editor -> New query -> paste everything -> Run.
@@ -2639,7 +2978,7 @@ select 'ok: fix_1214b' as result,
 --    and array_to_string(proconfig, ',') !~ 'search_path';
 
 -- =====================================================================
--- FILE 15: tools/security_fix_1216.sql  (daily ceilings for receipts and inline audio, database-size brake)
+-- FILE 17: tools/security_fix_1216.sql  (daily ceilings for receipts and inline audio, database-size brake)
 -- =====================================================================
 -- CEFRprep security_fix_1216 (2026-12-16, database engineer): the SQL-side items still open after fix_1214b.
 -- Do not run this file alone: it is part of tools/pending_all.sql (always near the end, after fix_1214b.sql).
