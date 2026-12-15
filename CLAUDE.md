@@ -28,7 +28,7 @@ Static site, no build step, no framework. Details: skill `cefrprep-architecture`
 |---|---|
 | Shell, router `go(view,id)`, `RV.<view>` renderers, `store`, `T(en,uz)`, `rpc()` | `index.html` (main script is block-scoped; use the window exports) |
 | Sections | `reading/ listening/ writing/ speaking/ bank/ articles/ grammar/ words/ hw/ hub/ premium/` |
-| Brand layer, feature modules | `brand/*.js|css` (prep.css tokens, icons.js, admin.js, game.js, coach.js, duel.js, sell.js, guide.js …) |
+| Brand layer, feature modules | `brand/*.js|css` (prep.css tokens, icons.js, admin.js, game.js, duel.js, sell.js, guide.js …) |
 | Announcements | `news/news.json` (mandatory for every student-visible change) |
 | Backend | Supabase (Postgres RPCs, RLS, pg_cron, Storage) + Edge Function `student-bot` (Telegram, Gemini feedback, payments) + `group-bot` |
 | SQL / bot sources | `tools/*.sql`, `tools/group-bot.ts`; live copies in `/mnt/project-files/speaking-platform/online-results/` and `/mnt/project-files/cefrprep-bots/` |
