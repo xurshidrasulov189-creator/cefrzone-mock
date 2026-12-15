@@ -72,7 +72,7 @@
   window.hwWbLabel = wbLabel;
 
   /* optional films / cartoons / series (Practice): hw/films.json, done state on the device */
-  async function films() { if (!HW.films) HW.films = await fetch('hw/films.json?v=2').then(r => r.json()).catch(() => ({})); return HW.films }
+  async function films() { if (!HW.films) HW.films = await fetch('hw/films.json?v=3').then(r => r.json()).catch(() => ({})); return HW.films }
   /* covers are drawn here (no copyrighted posters); ▶ opens the video: YouTube inside the page, anything else in the browser / Telegram */
   const CV = ['#0f2a4a,#2f6fd6', '#14a39a,#0f2a4a', '#9b4fc4,#2f6fd6', '#ff7a59,#9b4fc4', '#16a06a,#14a39a', '#2f6fd6,#3ddc97', '#0f2a4a,#9b4fc4', '#ff7a59,#0f2a4a'];
   const cover = (i, ic, t, sub) => `<div class="hwcv" style="background:linear-gradient(140deg,${CV[i % CV.length]})"><span class="e">${ic}</span><b>${esc(t)}</b><small>${sub}</small></div>`;
@@ -516,7 +516,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const F = await films(), FL = F.films || [], SR = F.series || {}, adm = isT() && !HW.pv;
     HW.mv = await rpc('hw_movies', {}).catch(() => ({})) || {};
     const seen = k => store.get('hwfm2_' + k, null), ed = !!HW.mved && adm;
-    const vOf = k => { if (HW.mv[k]) return HW.mv[k]; const e = /^([mt])_(\d+)_(\d+)$/.exec(k); return e ? HW.mv[e[1] + '_' + e[2]] || '' : '' };
+    const dfl = k => { const F = HW.films || {}, f = /^f(\d+)$/.exec(k); if (f) return F.films?.[+f[1]]?.u || ''; const e = /^([mt])_(\d+)/.exec(k), S = e && F.series?.[e[1]]; return S ? S.su?.[+e[2] - 1] || S.u || '' : '' };
+    const vOf = k => { if (HW.mv[k]) return HW.mv[k]; const e = /^([mt])_(\d+)_(\d+)$/.exec(k); return (e && HW.mv[e[1] + '_' + e[2]]) || dfl(k) };
     const tile = (k, i, f) => `<div class="hwcvt">${cover(i, f.kind === 'cartoon' ? '🎞️' : '🎬', f.t, `${+f.y} · ~${+f.min} ${T('min', 'daq')}`).replace('class="hwcv"', `class="hwcv${seen(k) ? ' ok' : ''}" data-play="${k}"`)}<button class="pri sm" data-play="${k}">▶ ${T('Watch', 'Koʻrish')}</button>${ed ? `<button class="sm" data-ed="${k}">🔗 ${vOf(k) ? '✓' : T('Add link', 'Havola')}</button>` : ''}</div>`;
     const ser = k => { const S = SR[k]; if (!S) return ''; const sn = +(store.get('hwfmsn_' + k, 1)) || 1, n = S.seasons[sn - 1] || 0;
       return `<h2 style="margin:26px 0 2px">📺 ${esc(S.t)}${k === 'm' ? ' <span class="note">(Afsungar)</span>' : ''}</h2><p class="note" style="margin:0 0 8px">${esc(S.note)}</p>
