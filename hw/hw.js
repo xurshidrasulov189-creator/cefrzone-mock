@@ -617,7 +617,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     app.querySelectorAll('[data-ma]').forEach(b => b.onclick = () => { const p = app.querySelector(`[data-mt="${b.dataset.ma}"]`); p.hidden = !p.hidden });
     let cur = null; // the recording in progress
     const stop = () => { if (cur && cur.rec.state !== 'inactive') cur.rec.stop() };
-    window.__hwLeave = () => { stop(); return Promise.resolve() };
+    window.__hwLeave = () => { if (cur && cur.cancel) cur.cancel(); else stop(); return Promise.resolve() };
     app.querySelectorAll('[data-r]').forEach(btn => btn.onclick = async () => {
       const i = +btn.dataset.r, x = Q[i];
       if (cur) { const was = cur.i; if (was !== i && cur.cancel) cur.cancel(); else stop(); if (was === i) return }
@@ -628,7 +628,6 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       let rec; try { rec = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})) } catch (e) { stream.getTracks().forEach(t => t.stop()); return micHelp(aEl0(i)) }
       const chunks = [];
       const tEl = app.querySelector(`[data-t="${i}"]`), aEl = app.querySelector(`[data-a="${i}"]`), okEl = app.querySelector(`[data-ok="${i}"]`);
-      aEl.innerHTML = ''; B[i] = null; okEl.textContent = ''; cnt();
       if (x.prep) { /* exam timer: think / prepare first; a tap on the button starts talking at once */
         let go2, off = false; const p0 = Date.now(); cur = { i, rec: { state: 'prep', stop: () => go2() }, cancel: () => { off = true; go2() } };
         btn.textContent = '▶ ' + T('Start talking now', 'Hozir boshlash');
@@ -636,12 +635,13 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         if (off || !app.contains(btn)) { stream.getTracks().forEach(t => t.stop()); if (cur && cur.i === i) cur = null; btn.textContent = '⏺ ' + T('Record', 'Yozish'); tEl.textContent = fmt(x.max); return }
         window.prepTap && prepTap('tick');
       }
+      aEl.innerHTML = ''; B[i] = null; okEl.textContent = ''; cnt();
       const t0 = Date.now();
       cur = { i, rec }; btn.textContent = '⏹ ' + T('Stop', 'Toʻxtatish'); btn.classList.add('rec');
       const iv = setInterval(() => { const s = (Date.now() - t0) / 1000; tEl.textContent = PX ? '🔴 ' + fmt(Math.max(0, Math.ceil(x.max - s))) : fmt(s); if (s >= x.max) stop() }, 250);
       rec.ondataavailable = e => e.data.size && chunks.push(e.data);
       rec.onstop = () => {
-        clearInterval(iv); stream.getTracks().forEach(t => t.stop()); cur = null; btn.classList.remove('rec');
+        clearInterval(iv); stream.getTracks().forEach(t => t.stop()); if (cur && cur.rec === rec) cur = null; btn.classList.remove('rec');
         const sec = (Date.now() - t0) / 1000, blob = new Blob(chunks, { type: (rec.mimeType || 'audio/webm').split(';')[0] });
         btn.textContent = '⏺ ' + T('Record again', 'Qayta yozish');
         if (sec < x.min) { aEl.innerHTML = `<p class="note" style="color:var(--red);margin:0">${T(`Too short: at least ${x.min} seconds.`, `Juda qisqa: kamida ${x.min} soniya.`)}</p>`; cnt(); return }

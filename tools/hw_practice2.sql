@@ -200,4 +200,11 @@ begin
        from hw_done x join hw_lessons l on l.id = x.lesson_id where x.student_id = p_sid), '[]'::jsonb));
 end $$;
 
+-- a re-submitted task needs a new check: the old "checked" badge and comment go away
+create or replace function public.hw_done_unck() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin delete from hw_check where student_id = new.student_id and lesson_id = new.lesson_id and task = new.task; return new; end $$;
+drop trigger if exists hw_done_unck on public.hw_done;
+create trigger hw_done_unck after update on public.hw_done for each row when (new.at is distinct from old.at) execute function public.hw_done_unck();
+
 select 'OK: ustoz tekshiruvi (hw_check) tayyor' as status;
