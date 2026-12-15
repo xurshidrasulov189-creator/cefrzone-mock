@@ -71,18 +71,6 @@
   function wbCode(c) { c = String(c || '').trim(); let m = /^(\d{1,2})\s*([A-D])$/i.exec(c); if (m && +m[1] >= 1 && +m[1] <= 12) return 3 + 6 * (m[1] - 1) + 'ABCD'.indexOf(m[2].toUpperCase()); m = /^p?(\d{1,3})$/i.exec(c); return m && +m[1] >= 1 && +m[1] <= WB_N ? +m[1] : null }
   window.hwWbLabel = wbLabel;
 
-  /* optional films / cartoons / series (Practice): hw/films.json, done state on the device */
-  async function films() { if (!HW.films) HW.films = await fetch('hw/films.json?v=3').then(r => r.json()).catch(() => ({})); return HW.films }
-  /* covers are drawn here (no copyrighted posters); ▶ opens the video: YouTube inside the page, anything else in the browser / Telegram */
-  const CV = ['#0f2a4a,#2f6fd6', '#14a39a,#0f2a4a', '#9b4fc4,#2f6fd6', '#ff7a59,#9b4fc4', '#16a06a,#14a39a', '#2f6fd6,#3ddc97', '#0f2a4a,#9b4fc4', '#ff7a59,#0f2a4a'];
-  const cover = (i, ic, t, sub) => `<div class="hwcv" style="background:linear-gradient(140deg,${CV[i % CV.length]})"><span class="e">${ic}</span><b>${esc(t)}</b><small>${sub}</small></div>`;
-  const ytId = u => { const m = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/.exec(u || ''); return m ? m[1] : null };
-  function play(u) {
-    if (!u) return alertBox(T('The video is not added yet. Your teacher will add it soon.', 'Video hali qoʻshilmagan. Ustoz tez orada qoʻshadi.'));
-    const y = ytId(u);
-    if (y) { const o = document.createElement('div'); o.className = 'hwply'; o.innerHTML = `<div class="in"><button class="sm" type="button">✕ ${T('Close', 'Yopish')}</button><iframe src="https://www.youtube-nocookie.com/embed/${y}?autoplay=1&cc_load_policy=1&cc_lang_pref=en&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div>`; o.querySelector('button').onclick = () => o.remove(); document.body.appendChild(o); return }
-    const W = window.Telegram?.WebApp; try { if (W?.initData && /^https:\/\/t\.me\//.test(u)) return W.openTelegramLink(u); if (W?.initData) return W.openLink(u) } catch (e) { } window.open(u, '_blank', 'noopener');
-  }
   async function vocab() { if (!HW.voc) HW.voc = await fetch('hw/vocab.json?v=1').then(r => r.json()).catch(() => ({})); return HW.voc }
   async function arts() { if (!HW.arts) HW.arts = (await Promise.all(['b1', 'b2'].map(lv => fetch(`articles/${lv}.json?v=1`).then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => [])))).flat(); return HW.arts }
   /* grammar lesson titles (Practice syllabus) */
@@ -177,14 +165,6 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
 .hwstick{position:sticky;bottom:calc(10px + var(--albot,0px) + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));z-index:6;box-shadow:0 10px 30px -8px rgba(15,42,74,.45)}
 .hwdone{text-align:center}.hwdone .em{font-size:46px;line-height:1}
 .hwcd{font-size:15px;font-weight:800;color:var(--blue)}
-.hwmv{width:100%;margin:10px 0 8px;min-height:56px;font-size:19px}
-.hwcvg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
-.hwcvt{display:flex;flex-direction:column;gap:6px}.hwcvt .row{gap:6px}.hwcvt .row button{flex:1}
-.hwcv{aspect-ratio:2/3;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 22px -10px rgba(0,0,0,.5);cursor:pointer}
-.hwcv .e{position:absolute;top:10px;right:12px;font-size:34px;opacity:.9}.hwcv b{font-size:19px;line-height:1.15;text-shadow:0 2px 8px rgba(0,0,0,.35)}.hwcv small{opacity:.85;font-size:12.5px;margin-top:4px}
-.hwcv.ok::after{content:'✓';position:absolute;top:10px;left:12px;background:#3ddc97;color:#0f2a4a;border-radius:99px;width:26px;height:26px;display:grid;place-items:center;font-weight:900}
-.hwply{position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:12px}.hwply .in{width:min(960px,100%);display:flex;flex-direction:column;gap:8px}.hwply .in button{align-self:flex-end;color:#fff}
-.hwply iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
 #hwpvbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + max(env(safe-area-inset-top,0px),var(--tgtop,0px)));z-index:250;background:#0f2a4a;color:#fff;border:2px solid #3ddc97;border-radius:99px;padding:4px 6px 4px 14px;font-size:14px;white-space:nowrap;display:flex;gap:8px;align-items:center;max-width:94vw;box-shadow:0 8px 24px rgba(0,0,0,.35)}#hwpvbar button{min-height:36px;color:#fff;background:transparent;border-color:#3ddc97}
 .kr{position:relative;margin:14px 0 0;padding:14px 14px 16px;overflow:hidden}
 .krh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.krh h2{margin:0;font-size:18px;flex:1;min-width:0}.krh .c{font-weight:800;font-size:20px;white-space:nowrap}.krh .c small{color:var(--mut);font-size:13px;font-weight:700}
@@ -234,7 +214,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
-      <button class="pri big hwmv" data-go="hwfilm" data-id="lib">🍿 Movies and series</button><p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
+      <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
       ${cur ? courseMap(G, L, C) : ''}
       ${cur && cur.d?.px ? taskList(cur, A, V) : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
@@ -421,7 +401,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   const bindPdf = () => app.querySelectorAll('[data-pxpdf]').forEach(b => b.onclick = () => { const L = lesson(b.dataset.pxpdf); if (L) pxPdf(L, b, b.dataset.sk) });
   window.hwBindPdf = bindPdf;
   /* the same top line on every homework screen (the site header above it carries the CEFRprep logo) */
-  const pxTop = (back, backId) => `<div class="hwtop"><button class="sm" data-go="${back}"${backId != null ? ` data-id="${backId}"` : ''}>← ${back === 'hw' ? T('Homework', 'Uyga vazifa') : T('Tasks', 'Vazifalar')}</button>${back === 'hw' ? '<button class="sm" data-go="hwfilm" data-id="lib">🍿 Movies and series</button>' : ''}</div>`;
+  const pxTop = (back, backId) => `<div class="hwtop"><button class="sm" data-go="${back}"${backId != null ? ` data-id="${backId}"` : ''}>← ${back === 'hw' ? T('Homework', 'Uyga vazifa') : T('Tasks', 'Vazifalar')}</button></div>`;
   window.hwPxTop = pxTop;
   const ring = (n, t) => { const r = 38, c = 2 * Math.PI * r; return `<svg class="hwring" viewBox="0 0 88 88" role="img" aria-label="${n}/${t}"><circle class="bg" cx="44" cy="44" r="${r}"/><circle class="fg" cx="44" cy="44" r="${r}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - (t ? n / t : 0))).toFixed(1)}" transform="rotate(-90 44 44)"/><text x="44" y="51" text-anchor="middle">${n}/${t}</text></svg>` };
   function pxList(L) {
@@ -509,35 +489,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       catch (er) { $('#pxGo').disabled = false; alertBox(er.message) }
     };
   };
-  /* Movies and series: covers + one ▶ button each. Links (YouTube plays inside the page) are set by the admin on this page (hw_movies). */
-  RV.hwfilm = async function (arg) {
-    if (!MEX() && !isT()) return go('hw');
-    app.innerHTML = skel(3);
-    const F = await films(), FL = F.films || [], SR = F.series || {}, adm = isT() && !HW.pv;
-    HW.mv = await rpc('hw_movies', {}).catch(() => ({})) || {};
-    const seen = k => store.get('hwfm2_' + k, null), ed = !!HW.mved && adm;
-    const dfl = k => { const F = HW.films || {}, f = /^f(\d+)$/.exec(k); if (f) return F.films?.[+f[1]]?.u || ''; const e = /^([mt])_(\d+)/.exec(k), S = e && F.series?.[e[1]]; return S ? S.su?.[+e[2] - 1] || S.u || '' : '' };
-    const vOf = k => { if (HW.mv[k]) return HW.mv[k]; const e = /^([mt])_(\d+)_(\d+)$/.exec(k); return (e && HW.mv[e[1] + '_' + e[2]]) || dfl(k) };
-    const tile = (k, i, f) => `<div class="hwcvt">${cover(i, f.kind === 'cartoon' ? '🎞️' : '🎬', f.t, `${+f.y} · ~${+f.min} ${T('min', 'daq')}`).replace('class="hwcv"', `class="hwcv${seen(k) ? ' ok' : ''}" data-play="${k}"`)}<button class="pri sm" data-play="${k}">▶ ${T('Watch', 'Koʻrish')}</button>${ed ? `<button class="sm" data-ed="${k}">🔗 ${vOf(k) ? '✓' : T('Add link', 'Havola')}</button>` : ''}</div>`;
-    const ser = k => { const S = SR[k]; if (!S) return ''; const sn = +(store.get('hwfmsn_' + k, 1)) || 1, n = S.seasons[sn - 1] || 0;
-      return `<h2 style="margin:26px 0 2px">📺 ${esc(S.t)}${k === 'm' ? ' <span class="note">(Afsungar)</span>' : ''}</h2><p class="note" style="margin:0 0 8px">${esc(S.note)}</p>
-      <div class="row" style="flex-wrap:wrap;gap:6px">${S.seasons.map((_, i) => `<button class="${i + 1 === sn ? 'pri ' : ''}sm" data-sn="${k}_${i + 1}">${T('Season', 'Mavsum')} ${i + 1}</button>`).join('')}${ed ? `<button class="sm" data-ed="${k}_${sn}">🔗 ${T('Season link', 'Mavsum havolasi')} ${HW.mv[k + '_' + sn] ? '✓' : ''}</button>` : ''}</div>
-      <div class="hwgrid" style="margin-top:10px">${Array.from({ length: n }, (_, i) => { const id = `${k}_${sn}_${i + 1}`; return `<button class="${seen(id) ? 'ok' : ''}" ${ed ? `data-ed="${id}"` : `data-play="${id}"`}><b>▶ ${T('Ep.', 'Qism')} ${i + 1}</b><span class="note">${ed ? (HW.mv[id] ? '🔗 ✓' : '🔗') : seen(id) ? '✓' : ''}</span></button>` }).join('')}</div>` };
-    app.innerHTML = `<div class="hwpxv"><div class="hwtop"><button class="sm" data-go="${adm && !MEX() ? 'hwadm' : 'hw'}">← ${T('Homework', 'Uyga vazifa')}</button>${adm ? `<button class="sm" id="mvEd">${ed ? '✓ ' + T('Done editing', 'Tahrirni tugatish') : '✏️ ' + T('Edit links', 'Havolalarni tahrirlash')}</button>` : ''}</div>
-      <h1 style="margin:4px 0">🍿 Movies and series</h1><p class="note" style="margin:0 0 6px">${T('Watch in English with English subtitles. Optional.', 'Inglizcha, inglizcha subtitr bilan koʻring. Ixtiyoriy.')}</p><div id="mvF"></div>
-      <h2 style="margin:18px 0 2px">🎞️ ${T('Cartoons', 'Multfilmlar')}</h2><div class="hwcvg">${FL.map((f, i) => f.kind === 'cartoon' ? tile('f' + i, i, f) : '').join('')}</div>
-      <h2 style="margin:22px 0 2px">🎬 ${T('Films', 'Filmlar')}</h2><div class="hwcvg">${FL.map((f, i) => f.kind !== 'cartoon' ? tile('f' + i, i, f) : '').join('')}</div>
-      ${ser('m')}${ser('t')}</div>`;
-    app.querySelectorAll('[data-play]').forEach(b => b.onclick = () => { const k = b.dataset.play, u = vOf(k); if (u) store.set('hwfm2_' + k, { at: Date.now() }); play(u) });
-    app.querySelectorAll('[data-sn]').forEach(b => b.onclick = () => { const [k, n] = b.dataset.sn.split('_'); store.set('hwfmsn_' + k, +n); RV.hwfilm('lib') });
-    if ($('#mvEd')) $('#mvEd').onclick = () => { HW.mved = !HW.mved; RV.hwfilm('lib') };
-    app.querySelectorAll('[data-ed]').forEach(b => b.onclick = () => {
-      const k = b.dataset.ed, f = $('#mvF'); f.innerHTML = `<form class="card" id="mvFF" style="margin-top:10px"><label>${T('Video link for', 'Video havolasi')}: <b>${esc(k)}</b></label><input id="mvU" value="${esc(HW.mv[k] || '')}" placeholder="https://youtu.be/… · https://t.me/…"><p class="note" style="margin:4px 0">${T('YouTube plays inside the page; other links open in the browser or Telegram. Leave empty to remove.', 'YouTube sahifaning oʻzida ochiladi; boshqa havolalar brauzer yoki Telegramda ochiladi. Oʻchirish uchun boʻsh qoldiring.')}</p><div class="row"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="mvC">${T('Cancel', 'Bekor qilish')}</button></div></form>`;
-      f.scrollIntoView({ behavior: 'smooth' }); $('#mvU').focus(); $('#mvC').onclick = () => f.innerHTML = '';
-      $('#mvFF').onsubmit = async e => { e.preventDefault(); const u = $('#mvU').value.trim(); if (u && !/^https:\/\/\S+$/.test(u)) return alertBox(T('The link must start with https://', 'Havola https:// bilan boshlanishi kerak'));
-        try { await rpc('hw_movie_set', { pw: tpw(), p_k: k, p_url: u }); alertBox('✅ ' + T('Saved', 'Saqlandi')); RV.hwfilm('lib') } catch (er) { alertBox(sqlMissing(er) ? T('Run tools/hw_practice2.sql in Supabase first.', 'Avval Supabase da tools/hw_practice2.sql ni ishga tushiring.') : er.message) } };
-    });
-  };
+  RV.hwfilm = () => go('hw'); // Movies and series removed (Islamov, 2026-12-15)
   /* called by articles.js after "Check" */
   window.hwArtDone = async function (artId, s, n) {
     const H = window.__hwArt, me = MEX(); if (!H || H.id !== artId || !me) return;

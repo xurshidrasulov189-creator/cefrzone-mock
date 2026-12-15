@@ -388,7 +388,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
-(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=32'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
+(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=33'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
