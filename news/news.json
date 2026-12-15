@@ -2,6 +2,26 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "renew1216",
+   "date": "2026-12-15",
+   "icon": "hourglass",
+   "color": "#d97706",
+   "go": "premium",
+   "pm": 1,
+   "uz": {
+    "t": "Premium tugashidan oldin eslatma",
+    "x": "Premium tugashiga 3 kun qolganda bot Telegramga bitta xabar yuboradi: qaysi kuni tugashi va shu davrda nimalar qilganingiz (testlar, ball oʻsishi, Writing va Speaking feedbacklar). Eslatmalarni /stop bilan oʻchirish mumkin."
+   },
+   "en": {
+    "t": "A reminder before Premium ends",
+    "x": "3 days before your Premium ends, the bot sends one Telegram message: the end date and what you did in this period (tests, score growth, Writing and Speaking feedback). Turn reminders off with /stop."
+   },
+   "ru": {
+    "t": "Напоминание до окончания Premium",
+    "x": "За 3 дня до окончания Premium бот присылает одно сообщение в Telegram: дату окончания и что вы сделали за этот период (тесты, рост баллов, feedback по Writing и Speaking). Отключить напоминания: /stop."
+   }
+  },
+  {
    "id": "oneacc1215",
    "date": "2026-12-15",
    "icon": "user",
