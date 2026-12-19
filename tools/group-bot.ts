@@ -2,7 +2,7 @@
 // CEFRprep: GROUP bot for centre groups (Supabase Edge Function "group-bot"), 2026-12-11.
 // Added to each centre Telegram group. Every 5 minutes (pg_cron "cp-homework", hw_setup.sql) it:
 //   * posts the homework of a lesson as soon as the lesson ends, with a button to the platform;
-//   * sends 3 reports before the next lesson: 🟢 / 🔴 for every student, with what is done and what is not;
+//   * sends 3 reports before the next lesson: a compact table (numbered tasks, one ✅/❌ column per task, one row per student, sorted);
 //   * reminds the group 3 hours and 1 hour before the next lesson to come on time with book, notebook and finished homework.
 // It also serves the private workbook pages (short signed links, only for group members and the admin)
 // and stores Speaking homework recordings (private bucket "hw-audio", deleted after 30 days).
@@ -129,18 +129,23 @@ async function sendJob(j) {
   if (j.k === "rep") {
     const rows = j.rows || [];
     const ok = rows.filter((r) => isDone(r.st));
-    const line = (r) => {
-      if (isDone(r.st)) return `🟢 ${esc(r.name)} — hammasi bajarildi ✅`;
-      /* short and clear for parents too: how many are done and which ones are left */
-      const ks = (r.st.wb === undefined && !("sh" in r.st) ? PXT : Object.keys(TASK)).filter((t) => t in r.st);
-      const nm = (t) => t === "sc" && !("sh" in r.st) ? "Writing" : TASK[t];
-      const left = ks.filter((t) => !r.st[t]).map((t) => nm(t) + (t === "wb" && r.st.wbt > 1 ? ` (${r.st.wbn}/${r.st.wbt})` : ""));
-      return `🔴 ${esc(r.name)} — ${ks.length - left.length}/${ks.length} bajarildi · qoldi: ${left.join(", ")}`;
-    };
-    const text = `📊 <b>${esc(j.group)} · ${j.n}-dars vazifasi — ${j.i}-hisobot</b>\n\n`
-      + (rows.length ? rows.map(line).join("\n") : "Guruhda hali oʻquvchi yoʻq. Oʻquvchilar platformada «Uyga vazifa» boʻlimida guruh kodini kiritadi.")
-      + `\n\n✅ Bajardi: <b>${ok.length}/${rows.length}</b>` + (j.due ? `\n⏰ Muddat: <b>${when(j.due)}</b>` : "")
-      + (j.i === 3 && ok.length < rows.length ? "\n\n🔴 Hali bajarmaganlar — darsgacha ulguring!" : "");
+    /* 2026-12-19 (Islamov): compact table like his other bot: numbered task list, then one ✅/❌ column per task, one row per student */
+    const kOf = (st) => (st.wb === undefined && !("sh" in st) ? PXT : Object.keys(TASK)).filter((t) => t in st);
+    const ks = []; for (const r of rows) for (const t of kOf(r.st || {})) if (!ks.includes(t)) ks.push(t);
+    const order = rows[0] && rows[0].st?.wb === undefined && !("sh" in rows[0].st) ? PXT : ["wb", "rd", "ls", "vt", "vocab", "gr", "sp", "art", "sc", "wr", "sh", "dc"];
+    ks.sort((x, y) => order.indexOf(x) - order.indexOf(y));
+    const r0 = rows.find((r) => "sh" in (r.st || {})) || rows[0] || { st: {} };
+    const nm = (t) => t === "sc" && !("sh" in r0.st) ? "Writing" : TASK[t];
+    const KC = ["1️⃣", "2️⃣", "3️⃣", "4️⃣", "5️⃣", "6️⃣", "7️⃣", "8️⃣", "9️⃣", "🔟"];
+    const kc = (i) => KC[i] || `(${i + 1})`;
+    const short = (n) => { const w = String(n || "").trim().split(/\s+/); return (w[0] || "").slice(0, 18) + (w[1] ? " " + w[1][0].toUpperCase() + "." : ""); };
+    const sc = rows.map((r) => ({ r, n: ks.filter((t) => r.st?.[t] === true).length })).sort((x, y) => y.n - x.n || String(x.r.name).localeCompare(String(y.r.name)));
+    const grid = sc.map(({ r, n }) => ks.map((t) => (t in (r.st || {}) ? (r.st[t] === true ? "✅" : "❌") : "➖")).join("") + ` ${n}/${ks.length} ${esc(short(r.name))}`);
+    const text = `📊 <b>${esc(j.group)} · ${j.n}-dars vazifasi — ${j.i}-hisobot</b>` + (j.due ? `\n⏰ Muddat: <b>${when(j.due)}</b>` : "") + "\n\n"
+      + (rows.length ? ks.map((t, i) => `${kc(i)} ${nm(t)}`).join("\n") + "\n\n" + ks.map((_, i) => kc(i)).join("") + "\n" + grid.join("\n")
+        : "Guruhda hali oʻquvchi yoʻq. Oʻquvchilar platformada «Uyga vazifa» boʻlimida guruh kodini kiritadi.")
+      + `\n\n🏁 <b>${ok.length} / ${rows.length}</b> hammasini topshirdi`
+      + (j.i === 3 && ok.length < rows.length ? "\n🔴 Hali bajarmaganlar — darsgacha ulguring!" : "");
     return say(j.chat, text, btn(j.site));
   }
   if (j.k === "rem") {
