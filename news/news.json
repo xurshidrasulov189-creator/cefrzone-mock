@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "hwstrict1219",
+   "date": "2026-12-19",
+   "icon": "mic",
+   "color": "#7c5cff",
+   "go": "hw",
+   "uz": {
+    "t": "Uyga vazifa: Speaking, lugʻat va maqola yangilandi",
+    "x": "Speaking: avval namunasiz javob berasiz (kamida 30 soniya, 5 balldan 3.5), keyin namunani ovoz chiqarib oʻqiysiz va undan kamida 3 ta yangi narsa ishlatib qayta javob berasiz. Vocabulary testdan keyin 10 ta gapda boʻshliqni toʻldirasiz (80%). Maqola mashqlari endi 90% dan oʻtadi."
+   },
+   "en": {
+    "t": "Homework: Speaking, vocabulary and article updated",
+    "x": "Speaking: first answer without the sample (at least 30 seconds, 3.5 of 5), then read the sample aloud and answer again using at least 3 new things from it. After the vocabulary test, fill the gaps in 10 sentences (80%). Article exercises now need 90%."
+   }
+  },
+  {
    "id": "audit1216",
    "date": "2026-12-16",
    "icon": "book-open",
