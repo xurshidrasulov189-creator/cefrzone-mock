@@ -97,12 +97,16 @@
   const isDone = L => tasksOf(L).every(k => L.st[k] === true);
   const wbOk = L => !('wb' in L.st) || L.st.wb === true;
   /* strict chain: a task opens only when every task before it (TK order) is 100% done */
-  const prevOf = (L, k) => { if (HW.pv) return null; const t = tasksOf(L); return t.slice(0, Math.max(0, t.indexOf(k))).find(x => L.st[x] !== true) || null };
+  /* "Qarz vazifa" (Islamov 2026-12-19): unfinished homework of the 3 lessons before this one must be done first */
+  const debtOf = L => { if (HW.pv || !L) return null; const t0 = new Date(L.at); return (HW.me?.lessons || []).filter(l => new Date(l.at) < t0).sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 3).reverse().find(l => !isDone(l)) || null };
+  const debtCard = L => { const db = debtOf(L); return db ? `<div class="card hwdebt"><b>🔴 ${T('Homework debt', 'Qarz vazifa')}: ${T('lesson', '')} ${db.n}${T('', '-dars')}</b><p style="margin:4px 0 10px">${T(`Lesson ${db.n} homework is not finished. Finish it first, then this lesson's homework opens.`, `${db.n}-dars vazifalari tugallanmagan. Avval ularni bajaring, shundan keyin bu darsning vazifalari ochiladi.`)}</p><button class="pri" data-go="hwl" data-id="${db.id}">▶ ${T('Pay the debt', 'Qarzni bajarish')}</button></div>` : '' };
+  const prevOf = (L, k) => { if (HW.pv) return null; if (debtOf(L)) return 'debt'; const t = tasksOf(L); return t.slice(0, Math.max(0, t.indexOf(k))).find(x => L.st[x] !== true) || null };
   const okUpTo = (L, k) => !prevOf(L, k);
   const SC_MIN = 220, SC_AIM = 250;
   /* the one task to do now: first unfinished workbook page, then the next task in the chain */
   const VIEW = { rd: 'hwrd', ls: 'hwls', gr: 'hwgr', vt: 'hwv', vocab: 'hwv', sp: 'hws', art: 'hwart', sc: 'hwsc', sh: 'hwsh', dc: 'hwsh', wr: 'hwwr' };
   function nextTask(L) {
+    const db = debtOf(L); if (db) { const n = nextTask(db); return n && Object.assign({}, n, { name: T(`Lesson ${db.n}`, `${db.n}-dars`) + ' · ' + n.name }) }
     const k = tasksOf(L).find(x => L.st[x] !== true); if (!k) return null;
     if (k === 'wb') { const p = (L.d?.wb || []).find(q => !HW.me.wb?.[q]?.done) ?? (L.d?.wb || [])[0]; return { k, view: 'hwp', id: p + '_' + L.id, name: 'Workbook ' + wbLabel(+p) } }
     if (L.d?.px && ['ls', 'rd', 'sc'].includes(k)) return { k, view: 'hwpx', id: L.id + '_' + k, name: tName(L, k) };
@@ -123,6 +127,9 @@
 .hwlc .b{flex:1;min-width:0}.hwlc .b b{display:block;font-size:17px}.hwlc .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .hwch{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);font-weight:700}.hwch.ok{background:color-mix(in srgb,var(--a2) 26%,transparent)}
 .hwt{display:flex;gap:14px;align-items:center;padding:14px 16px;text-align:left;width:100%;margin-top:10px}
+.hwdebt{margin:14px 0 0;border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
+.hwrank{margin-top:14px}.hwrk{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px}.hwrk.me{background:color-mix(in srgb,var(--a2) 16%,transparent);font-weight:700}
+.hwrk .p{width:28px;text-align:center;flex:none;font-weight:800}.hwrk .nm{flex:1 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwrk .bar{flex:1 1 30%;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.hwrk .bar i{display:block;height:100%;background:var(--a2);border-radius:99px}.hwrk b{width:44px;text-align:right;flex:none}
 .hwt .ic{font-size:28px;flex:none}.hwt .b{flex:1}.hwt .b b{display:block;font-size:17px}.hwt.lk{opacity:.6}.hwt.ok{border-color:color-mix(in srgb,var(--a2) 60%,transparent)}
 .hwt .hst{font-weight:800;white-space:nowrap}
 .hwpg{position:relative;margin:0 auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
@@ -235,13 +242,24 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
-      ${cur ? courseMap(G, L, C) : ''}
-      ${cur && cur.d?.px ? taskList(cur, A, V) : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p>${taskList(cur, A, V)}`
+      ${cur ? debtCard(cur) : ''}${cur ? courseMap(G, L, C) : ''}<div id="hwRank"></div>
+      ${cur && cur.d?.px ? `<div data-lid="${cur.id}">${taskList(cur, A, V)}</div>` : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p><div data-lid="${cur.id}">${taskList(cur, A, V)}</div>`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
-    bindLocks(); bindPdf(); bindMap();
+    bindLocks(); bindPdf(); bindMap(); rankCard();
   };
+  /* group ranking (Islamov 2026-12-19): share of homework done over the last 10 lessons, always on the main page. Needs tools/hw_rank.sql */
+  async function rankCard() {
+    const box = $('#hwRank'), me = MEX(); if (!box || HW.pv || !me) return;
+    let R; try { R = await hrpc('hw_rank', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { return }
+    if (!Array.isArray(R) || R.length < 2 || !box.isConnected) return;
+    const pc = x => Math.round(100 * (+x.d || 0) / Math.max(1, +x.t || 0)), mi = R.findIndex(x => x.me), M = ['🥇', '🥈', '🥉'];
+    const show = R.map((x, i) => ({ x, i })).filter(({ i }) => i < 10 || i === mi);
+    box.innerHTML = `<div class="card hwrank"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">🏆 ${T('Group ranking', 'Guruh reytingi')}</h2>${mi >= 0 ? `<b>${T('You', 'Siz')}: ${mi + 1}/${R.length}</b>` : ''}</div>
+      <p class="note" style="margin:4px 0 10px">${T('Homework done in the last 10 lessons', 'Oxirgi 10 dars vazifalari qanchasi bajarilgan')}</p>
+      ${show.map(({ x, i }) => `${i === mi && mi >= 10 ? '<div class="note" style="text-align:center">⋯</div>' : ''}<div class="hwrk${x.me ? ' me' : ''}"><span class="p">${M[i] || i + 1}</span><span class="nm">${esc(x.n)}${x.me ? ' · ' + T('you', 'siz') : ''}</span><span class="bar"><i style="width:${pc(x)}%"></i></span><b>${pc(x)}%</b></div>`).join('')}</div>`;
+  }
 
   /* ---------- course road (Islamov 2026-12-15, idea A "Yoʻl"): passed lessons behind, today in the middle, next lessons ahead, lessons left ---------- */
   const COURSE_LEN = { 'Pre-Intermediate': 31, 'Practice': 24 };
@@ -339,9 +357,9 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     if ('sh' in L.st) h += row('sh', T('Listen and repeat a model answer sentence by sentence (80%+)', 'Namuna javobni gapma-gap tinglab, takrorlang (80%+)') + (L.done?.sh?.s ? ` · ${L.done.sh.s}%` : ''), 'hwsh', L.id + '_sh');
     if ('dc' in L.st) h += row('dc', T('Listen and write every sentence (80%+)', 'Har bir gapni tinglab, yozing (80%+)') + (L.done?.dc?.s ? ` · ${L.done.dc.s}%` : ''), 'hwsh', L.id + '_dc');
     const nx = tasksOf(L).find(k => L.st[k] !== true);
-    return `${goBtn(L)}${nx && tasksOf(L).length > 1 ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
+    return `${goBtn(L)}${nx && tasksOf(L).length > 1 && !debtOf(L) ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one 100% and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini 100% bajaring, shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
   }
-  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { const n = b.dataset.ln || TN()[b.dataset.lock]; alertBox('🔒 ' + T(`First finish “${n}”. Then this task opens.`, `Avval «${n}» ni bajaring. Shundan keyin bu vazifa ochiladi.`)) });
+  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { if (b.dataset.lock === 'debt') { const db = debtOf(lesson(b.closest('[data-lid]')?.dataset.lid) || HW.me?.lessons?.[0]); return alertBox('🔴 ' + T(`First finish the homework of lesson ${db?.n || ''} (debt).`, `Avval ${db?.n || ''}-dars qarz vazifasini bajaring.`)) } const n = b.dataset.ln || TN()[b.dataset.lock]; alertBox('🔒 ' + T(`First finish “${n}”. Then this task opens.`, `Avval «${n}» ni bajaring. Shundan keyin bu vazifa ochiladi.`)) });
 
   /* ---------- student: one lesson ---------- */
   RV.hwl = async function (id) {
@@ -350,11 +368,11 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L) return go('hw');
     const D = L.d || {}, A = await arts(), V = await vocab(); await exIndex().catch(() => { });
-    if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${pxList(L)}</div>`; bindLocks(); bindPdf(); return }
+    if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${debtCard(L)}<div data-lid="${L.id}">${pxList(L)}</div></div>`; bindLocks(); bindPdf(); return }
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
       <h1 style="margin:12px 0 4px">${T('Lesson', 'Dars')} ${L.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</h1><p class="note" style="margin:0;font-size:16px">${esc(D.t || '')}${D.g ? ' · ' + esc(D.g) : ''}</p>
       ${L.due ? `<p class="note">⏰ ${T('Due', 'Muddat')}: <b>${fmtWhen(L.due)}</b></p>` : ''}
-      ${taskList(L, A, V)}</div>`;
+      ${debtCard(L)}<div data-lid="${L.id}">${taskList(L, A, V)}</div></div>`;
     bindLocks(); bindPdf();
   };
   RV.hwart = async function (id) {
