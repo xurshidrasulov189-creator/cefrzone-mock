@@ -7,6 +7,9 @@
 - **Yangi (boʻsh) baza:** pastdagi jadvaldagi 1-38 fayllar tartib bilan, keyin `pending_all.sql`.
 - Eski fayllarni (jadvaldagi 1-36) jonli bazada alohida ishga tushirmang. Ularning boshida himoya bor:
   xavfsizlik tuzatishlari bor bazada darhol "Bu eski fayl..." xatosi bilan toʻxtaydi va hech narsani oʻzgartirmaydi.
+- **2026-12-19 tuzatish:** `tools/fix_1219_wrong_pin.sql` (bir marta, CEFRprep bazasida). CEFR ZONE fayli
+  `cz_security_fix_1216.sql` CEFRprep bazasida ishga tushirilgani uchun login kaliti ishlamay qolgan edi ("wrong pin").
+  CEFR ZONE fayllarini (`cz_*.sql`, cefrzone reposi) faqat CEFR ZONE loyihasida (epsgyumoleqjxtngqhbl) ishga tushiring.
 - `pending_all.sql` qoʻlda tahrir qilinmaydi: `python3 tools/build_pending.py` yasaydi.
 
 ## Rule (English)
