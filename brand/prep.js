@@ -289,8 +289,9 @@ window.prepInTest = function () { const c = document.body && document.body.class
   /* one compact strip instead of four cards (2026-12-14 review: "home diet"); an empty value shows the next step, never a bare "—" */
   function statTiles(U, lvV, s) {
     const ck = U.lv && window.chkDue ? chkDue() : null, due = ck && ck.due && !ck.cont;
-    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="card pdm ${cls}" ${attr}><span class="pdl">${I(ic)}${l}</span><b class="pdmv">${v}</b><small${cls === 'pdm-str' ? ' id="pdXp"' : ''}>${sub}</small></button>`;
-    return `<div class="pdms pdm3">`
+    /* home v4 (2026-12-20, Islamov picked layout 4): one strip of 3 cells, icon box + value + "label · detail" (week.js builds #pdWeek the same way) */
+    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="pdm ${cls}" ${attr}><span class="pdi">${I(ic)}</span><span class="pdmb"><b class="pdmv">${v}</b><small><span class="pdl">${l}</span><span class="pdd"${cls === 'pdm-str' ? ' id="pdXp"' : ''}>${sub}</span></small></span></button>`;
+    return `<div class="card pd4s">`
       + t('pdm-lv' + (due ? ' pdm-due' : ''), `data-go="${due ? 'chk' : lvV != null ? 'score' : 'level'}"`, 'graduation-cap', T('My level', 'Darajam'), lvV != null ? `${lvV}<small>/75</small>` : '—', due ? T('Time for a level check', 'Tekshiruv vaqti keldi') : lvV != null ? `${esc(lvLbl(lvV))} · ${T('estimate', 'taxminiy')}` : T('take the level test', 'daraja testini ishlang'))
       + t('pdm-str', 'data-go="yutuqlar"', 'flame', T('Streak', 'Ketma-ket'), `${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small>`, 'XP')
       + `<span id="pdWeek" hidden></span></div>`;
@@ -298,7 +299,8 @@ window.prepInTest = function () { const c = document.body && document.body.class
   /* the section groups (same items as the Multilevel and Mashq menus) */
   function linkRow() {
     const C = window.prepCats ? prepCats() : { ml: [], ex: [] };
-    const grp = (ic, h, items) => items.length ? `<h2 class="pdsh">${I(ic)}${h}</h2><div class="pdlk">${items.map(([go, ic2, c, name]) => `<button type="button" data-go="${go}" style="--c:${c}"><span class="pdlki">${I(ic2)}</span><span>${esc(name)}</span></button>`).join('')}</div>` : '';
+    /* home v4: big section cards (icon, name, what is inside, "Ochish →") */
+    const grp = (ic, h, items) => items.length ? `<h2 class="pdsh">${I(ic)}${h}</h2><div class="pd4k">${items.map(([go, ic2, c, name, sub]) => `<button type="button" data-go="${go}" style="--c:${c}"><span class="pd4ki">${I(ic2)}</span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<span class="pd4go">${T('Open', 'Ochish')} ${I('arrow-right')}</span></button>`).join('')}</div>` : '';
     /* 2026-12-15 Islamov: home shows Premium instead of the Mashq group (Mashq stays in the tab bar / menu); Premium students see their status + Uzaytirish */
     return `<section class="pdsec" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${grp('layers', 'Multilevel', C.ml || [])}${premRow()}</section>`;
   }
@@ -319,12 +321,13 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const tn = (U.today.s || []).filter(Boolean).length;
     /* no estimate from 1–2 level-test parts ("0/75 · B1 dan past" after one part scared students): only a finished level test or own tests */
     const lvV = U.lv ? U.lv.v : (U.eR || U.eL) && !lvlMid() && didOwnTest() ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
-    app.innerHTML = `<section class="pdh pdhc"><div class="in"><div>
+    /* home v4 (2026-12-20): the main button card sits in the hero (right on desktop, under the greeting on phones) */
+    app.innerHTML = `<section class="pdh pdhc pd4h"><div class="in"><div>
       <span class="eyb"><i></i>${dateLbl()}</span>
       <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>
       <div class="achips"><span id="pdExamChip" hidden></span></div>
-     </div></div></section>
-     <div class="pdg pdgc">${nextCard(U, tn)}${statTiles(U, lvV, s)}</div>
+     </div>${nextCard(U, tn)}</div></section>
+     <div class="pdg pd4g">${statTiles(U, lvV, s)}</div>
      <span id="pdSlot"></span>
      ${linkRow()}<span id="pdEnd"></span>`;
     const bindNx = () => { const ng = $q('#pdNxGo'); if (ng) { const x = nextTarget(U, tn); if (x.fn) ng.onclick = () => { ng.disabled = true; x.fn() } } };

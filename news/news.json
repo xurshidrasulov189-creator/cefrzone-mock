@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "home4_1220",
+   "date": "2026-12-20",
+   "icon": "layout-grid",
+   "color": "#2f6fd6",
+   "go": "home",
+   "uz": {
+    "t": "Bosh sahifa yangilandi",
+    "x": "Asosiy tugma endi tepada, koʻrsatkichlar bitta qatorda, Reading, Listening, Writing va Speaking esa katta kartalarda. Kerakli boʻlimni bir bosishda ochasiz."
+   },
+   "en": {
+    "t": "New home page layout",
+    "x": "The main button is now at the top, your numbers sit in one row, and Reading, Listening, Writing and Speaking have big cards. Open any section in one tap."
+   },
+   "ru": {
+    "t": "Новая главная страница",
+    "x": "Главная кнопка теперь сверху, показатели в одной строке, а Reading, Listening, Writing и Speaking на больших карточках."
+   }
+  },
+  {
    "id": "contact1220",
    "date": "2026-12-20",
    "icon": "smartphone",
