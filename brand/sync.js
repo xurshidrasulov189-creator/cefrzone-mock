@@ -12,7 +12,7 @@
        lstrat = Listening strategy lessons done; hwvbest = homework word-game best; minilv = mini level check result (orbit.js);
        unl_ex = full home unlocked (prep.js); wplv = Soʻz yoʻli level (wordpath.js). Others (chk, chksn, frz, exam, certs) are
        added by check.js / grow.js. Server rules (fix_1214b.sql st_state_put): names letters/_ only (no digits), max 48 keys,
-       300 KB per key, 1.5 MB per student; the site now uses 43 keys. Not synced on purpose: login/session (student, cloud,
+       300 KB per key, 1.5 MB per student; the site now uses 44 keys (avatar added 2026-12-20 by ux.js). Not synced on purpose: login/session (student, cloud,
        meCache, lastName, lastPhone, authMode, loginMode), admin (pinhash, settings, apikey, admdev, ad*), device ids and
        analytics (dev, demodev, src, cnt, first_at), caches (news_cache, tests, week), UI prefs (theme, lang, sfx, tdeck, duelK,
        duelP, shmode, arfs, rdfs, auOff, auGC, appHide, secLater, sfree_x, tip_*), tests in progress (rdcur, lscur, wrcur, wrpre, route). */
@@ -75,6 +75,8 @@
     if (!ready() || busy) return; const d = dirty(), ks = Object.keys(d).filter(has); if (!ks.length) return;
     const m = me(), data = {};
     for (const k of ks) { const v = lg(P + k); try { data[k] = v == null ? null : JSON.parse(v) } catch (e) { data[k] = null } }
+    /* profile photo (ux.js): "<sid>|data:…" goes only to the account it was made for, never to another account on a shared phone */
+    if (typeof data.avatar === 'string' && !data.avatar.startsWith(m.sid + '|')) { delete data.avatar; const d0 = dirty(); delete d0.avatar; ls(P + 'sydirty', JSON.stringify(d0)); ks.splice(ks.indexOf('avatar'), 1); if (!ks.length) return }
     busy = true;
     try {
       const r = await rpc('st_state_put', { p_sid: m.sid, p_pin: m.pin, p_data: data });

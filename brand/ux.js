@@ -624,6 +624,79 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       ${A.length ? `<h2>${T('Recent results', 'Oxirgi natijalar')}</h2><div class="card" style="padding:6px 14px"><table class="tbl">${A.map(a => { const c = Object.values(a.P).reduce((x, y) => x + y[0], 0), n = Object.values(a.P).reduce((x, y) => x + y[1], 0); return `<tr><td class="note">${fmt(a.at)}</td><td>${SKN[a.s]} Test ${a.t} · ${a.m === 'mock' ? T('full mock', 'toʻliq mock') : 'Part ' + Object.keys(a.P)[0]}</td><td style="text-align:right"><b>${c}/${n}</b></td></tr>` }).join('')}</table></div>` : ''}`;
   };
 
+  /* ---------- profile photo (2026-12-20, Islamov): the student puts their own photo on the profile page.
+     mls_avatar = "<sid>|data:image/jpeg;base64,…": a 256 px square JPEG (~15–25 KB) made in the browser, kept on the account
+     through brand/sync.js (SYNC_KEYS 'avatar' → st_state_put, no new SQL). It is a string on purpose: when another account logs
+     in on the same phone sync.js keeps the server copy for strings, and the photo is shown only for the sid it was made for.
+     Shown on the profile page, the desktop profile menu (hub.js) and the phone "Men" tab (prep.js). Others never see it. */
+  (window.SYNC_KEYS = window.SYNC_KEYS || []).push('avatar');
+  const AVOK = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+  window.prepAvaUrl = function (me) {
+    me = me || (window.ME && ME()); if (!me || !me.sid) return '';
+    const v = G('avatar', ''); if (typeof v !== 'string') return '';
+    const i = v.indexOf('|'); return i > 0 && v.slice(0, i) === String(me.sid) && AVOK.test(v.slice(i + 1)) ? v.slice(i + 1) : '';
+  };
+  const CAM = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>';
+  const avIni = me => esc(String(me.name || '').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase());
+  /* profile page: big round photo (or initials) with a camera badge; tap = choose a photo */
+  window.prepAvaBtn = function (me) {
+    const u = prepAvaUrl(me);
+    return `<button type="button" class="pava" data-ava aria-label="${u ? T('Change profile photo', 'Profil rasmini almashtirish') : T('Add a profile photo', 'Profil rasmini qoʻyish')}">${u ? `<img src="${u}" alt="">` : `<span>${avIni(me)}</span>`}<i>${CAM}</i></button>`;
+  };
+  window.prepAvaLinks = function (me) {
+    const u = prepAvaUrl(me);
+    return `<p class="pavl"><button type="button" class="lnk" data-ava>${u ? T('Change photo', 'Rasmni almashtirish') : T('Add a photo', 'Rasm qoʻyish')}</button>${u ? ` · <button type="button" class="lnk" data-avadel>${T('Remove', 'Olib tashlash')}</button>` : ''}<span class="pave" role="alert"></span></p>`;
+  };
+  function avaShrink(f) {
+    return new Promise((ok, no) => {
+      const u = URL.createObjectURL(f), im = new Image();
+      const end = e => { URL.revokeObjectURL(u); e ? no(e) : 0 };
+      im.onload = () => {
+        try {
+          const w = im.naturalWidth, h = im.naturalHeight, s = Math.min(w, h); if (!s || w * h > 40e6) throw new Error('size');
+          const n = 256, c = document.createElement('canvas'); c.width = c.height = n;
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, n, n);
+          x.imageSmoothingQuality = 'high'; x.drawImage(im, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n);
+          const d = c.toDataURL('image/jpeg', .82); end(); d.length > 1000 ? ok(d) : no(new Error('empty'));
+        } catch (e) { end(e) }
+      };
+      im.onerror = () => end(new Error('decode'));
+      im.src = u;
+    });
+  }
+  const avErr = t => { const e = document.querySelector('.pave'); if (e) e.textContent = t; else if (window.alertBox) alertBox(t) };
+  const avRedraw = () => { try { if (cv() === 'account') go('account'); else if (window.navUpdate) navUpdate() } catch (e) { } };
+  function avaPick() {
+    const me = window.ME && ME(); if (!me) return;
+    let inp = document.getElementById('avaIn');
+    if (!inp) { inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.id = 'avaIn'; inp.hidden = true; document.body.appendChild(inp) }
+    inp.value = '';
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0]; if (!f) return;
+      if (f.type && !/^image\//.test(f.type)) return avErr(T('Choose a photo (JPG or PNG).', 'Rasm tanlang (JPG yoki PNG).'));
+      if (f.size > 25e6) return avErr(T('This photo is too big. Choose a smaller one.', 'Rasm juda katta. Kichikroq rasm tanlang.'));
+      avErr(T('Saving…', 'Saqlanmoqda…'));
+      try { const d = await avaShrink(f); const m = ME(); if (!m || m.sid !== me.sid) return; if (S('avatar', me.sid + '|' + d) !== false) avRedraw() }
+      catch (e) { avErr(T('This photo could not be opened. Try another one (JPG or PNG).', 'Bu rasmni ochib boʻlmadi. Boshqa rasm tanlang (JPG yoki PNG).')) }
+    };
+    inp.click();
+  }
+  document.addEventListener('click', e => {
+    if (e.target.closest('[data-ava]')) { e.preventDefault(); avaPick() }
+    else if (e.target.closest('[data-avadel]')) { e.preventDefault(); const m = window.ME && ME(); if (m) S('avatar', m.sid + '|'); avRedraw() /* "<sid>|" = removed: reaches the other phones too */ }
+  });
+  const avSt = document.createElement('style');
+  avSt.textContent = `.pavh{display:flex;align-items:center;gap:14px;min-width:0}.pavh h1{overflow-wrap:anywhere}
+.pava{position:relative;flex:none;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--plum,#0f2a4a);color:var(--acc,#3ddc97);display:grid;place-items:center;font-weight:800;font-size:26px;box-shadow:var(--sh-1);cursor:pointer}
+.pava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.pava i{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--mint,#3ddc97);color:#0b1f33;border:2px solid var(--card,#fff)}
+.pavl{margin:4px 0 0;font-size:14px;color:var(--mut)}.pavl .lnk{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:var(--blue)!important;font-weight:700;font-size:14px;cursor:pointer}
+.pave{display:block;font-size:13px;color:var(--mut)}.pave:empty{display:none}
+.av img,.tav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.av:has(img){background:none}
+.ptab .ic img.tav{width:24px;height:24px}
+@media (max-width:480px){.pava{width:64px;height:64px;font-size:22px}}`;
+  document.head.appendChild(avSt);
+
   /* ---------- section pages: a "continue" card first, the plan / Premium card lower ---------- */
   function sectionTop(s) {
     const x = app.querySelector('.rstat'); if (!x || app.querySelector('.ucont')) return;

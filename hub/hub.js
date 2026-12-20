@@ -237,7 +237,7 @@
       + (window.RV && RV.articles ? it('articles', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
       + it('podcasts', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1')
       + (window.__czPractice !== false && window.SITE !== 'prep' ? it('practice', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')) : '');
-    const ini = me ? esc(me.name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()) : '';
+    const avu = me && window.prepAvaUrl ? prepAvaUrl(me) : '', ini = avu ? `<img src="${avu}" alt="">` : me ? esc(me.name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()) : ''; /* profile photo: brand/ux.js */
     const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
