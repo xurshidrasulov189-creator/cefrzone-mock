@@ -136,7 +136,7 @@
   function addBtn(bar) {
     if (!bar || bar.querySelector('#rxTr')) return;
     const b = document.createElement('button'); b.id = 'rxTr'; b.type = 'button';
-    const lab = () => { b.className = on() ? '' : 'off'; b.textContent = '🔤 ' + T2('Translate', 'Tarjima'); b.title = on() ? T2('Tap a word to see its Uzbek meaning. Tap here to turn off.', 'Soʻzni bossangiz oʻzbekcha tarjimasi chiqadi. Oʻchirish uchun shu yerni bosing.') : T2('Word translation is off. Tap to turn on.', 'Soʻz tarjimasi oʻchiq. Yoqish uchun bosing.') };
+    const lab = () => { b.className = on() ? '' : 'off'; b.textContent = '🔤 '; const tl = document.createElement('span'); tl.className = 'trl'; tl.textContent = T2('Translate', 'Tarjima'); b.appendChild(tl); b.setAttribute('aria-label', T2('Translate', 'Tarjima')); b.title = on() ? T2('Tap a word to see its Uzbek meaning. Tap here to turn off.', 'Soʻzni bossangiz oʻzbekcha tarjimasi chiqadi. Oʻchirish uchun shu yerni bosing.') : T2('Word translation is off. Tap to turn on.', 'Soʻz tarjimasi oʻchiq. Yoqish uchun bosing.') };
     b.onclick = e => { e.stopPropagation(); try { localStorage.setItem('tw_on', on() ? '0' : '1') } catch (_) { } sync(); lab(); close(); if (on()) { load().catch(() => { }); if (typeof toast === 'function') toast(T2('Tap any word to see its meaning', 'Istalgan soʻzni bosing — tarjimasi chiqadi')) } };
     lab();
     const sp = bar.querySelector('.sp'); sp ? bar.insertBefore(b, sp.nextSibling) : bar.appendChild(b);
