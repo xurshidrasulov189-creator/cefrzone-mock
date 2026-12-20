@@ -14,7 +14,7 @@ description: Use for CEFRprep SEO, tracking, funnel numbers, landing/Premium cop
 ## SEO
 - `tools/seo_pages.py` builds static landing pages; `sitemap.xml`, `robots.txt`; OG image `brand/og.png`.
 - Target Uzbek queries: multilevel test online, CEFR mock bepul, multilevel reading/listening test, writing namunalar, speaking savollar.
-- Domain: https://cefrprepxr.uz (custom domain since 2026-12-20, CNAME file in repo root; old github.io link 301-redirects).
+- Domain: https://cefrprepxr.uz (own server since 2026-12-20; old github.io link JS-redirects there).
 
 ## Channels
 - Telegram channel @cefrpre_p (11 posts/day via its scheduled task, banks in its build folder), student bot @cefrzonemockstudentbot (mini app "CEFRprep APP").
