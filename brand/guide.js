@@ -112,7 +112,7 @@
       <h2>${I('circle-help')} ${T2('Short answers', 'Qisqa javoblar')}</h2>
       <div class="gdfaq">${faq.map(([q, a]) => `<details class="card"><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>
       <div class="card gdmore"><p style="margin:0 0 10px">${T2('Page hints show once on every main page. Want to see them again?', 'Har bir asosiy sahifada bir marta qisqa izoh chiqadi. Yana koʻrmoqchimisiz?')}</p>
-        <div class="row"><button type="button" id="gdAgain">${I('rotate-ccw')}${T2('Show the hints again', 'Izohlarni qayta koʻrsatish')}</button><a class="btn" href="https://t.me/cefrpre_p" target="_blank" rel="noopener">${I('send')}${T2('Ask us on Telegram', 'Telegramda soʻrash')}</a></div>
+        <div class="row"><button type="button" id="gdAgain">${I('rotate-ccw')}${T2('Show the hints again', 'Izohlarni qayta koʻrsatish')}</button><a class="btn" href="https://t.me/xurshidvdv" target="_blank" rel="noopener">${I('send')}Telegram @xurshidvdv</a><a class="btn" href="tel:+998908367977">${I('smartphone')}+998 90 836 79 77</a></div>
         <p class="note" style="margin:10px 0 0">${T2('About the exam itself (parts, scores, tips):', 'Imtihonning oʻzi haqida (partlar, ballar, maslahatlar):')} <a href="qollanma/">${T2('exam guide', 'imtihon qoʻllanmasi')}</a></p></div>
       ${me ? '' : `<button class="pri big" data-go="level" style="margin-top:16px">${I('circle-play')}${T2('Start with step 1', '1-qadamdan boshlash')}</button>`}</div>`;
     const a = $q('#gdAgain'); if (a) a.onclick = () => { S({}); a.innerHTML = `${I('check')}${T2('Done: hints will show again', 'Tayyor: izohlar yana chiqadi')}`; a.disabled = true };

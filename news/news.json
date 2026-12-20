@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "contact1220",
+   "date": "2026-12-20",
+   "icon": "smartphone",
+   "color": "#3ddc97",
+   "go": "help",
+   "uz": {
+    "t": "Savolingiz bormi? Bizga yozing",
+    "x": "Aloqa va savollar uchun: +998 90 836 79 77 yoki Telegram @xurshidvdv. Raqam Yordam sahifasida va saytning pastida turadi."
+   },
+   "en": {
+    "t": "Have a question? Write to us",
+    "x": "Contact and questions: +998 90 836 79 77 or Telegram @xurshidvdv. You can find them on the Help page and at the bottom of the site."
+   },
+   "ru": {
+    "t": "Есть вопрос? Напишите нам",
+    "x": "Связь и вопросы: +998 90 836 79 77 или Telegram @xurshidvdv. Номер есть на странице «Помощь» и внизу сайта."
+   }
+  },
+  {
    "id": "winter1220",
    "date": "2026-12-20",
    "icon": "sparkles",
