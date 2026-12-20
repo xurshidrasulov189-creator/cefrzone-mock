@@ -590,3 +590,13 @@ html .tabbar.ptab button.tpm.on .ic,html[data-pt=dark] .tabbar.ptab button.tpm.o
 .pdpm{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-color:color-mix(in srgb,var(--amb) 55%,var(--line))}
 .pdpm b{display:block;font-size:15.5px}.pdpm b svg{width:17px;height:17px;vertical-align:-3px;color:var(--amb-d)}html[data-pt=dark] .pdpm b svg{color:var(--amb)}.pdpm small{display:block;margin-top:3px;color:var(--amb-d);font-weight:800}html[data-pt=dark] .pdpm small{color:var(--amb)}
 @media(max-width:560px){.pdpm{flex-direction:column;align-items:stretch}.pdpm .prembtn{width:100%;justify-content:center}}
+
+/* 2026-12-20 dark mode: chosen answers must stand out. !important because the Aurora dark button default above
+   (html[data-pt=dark] button:not(...)) out-ranks every section's .on. Dark --plum (#1b3a60) is almost the card colour,
+   so selected options/lines looked unselected. Mint fill + dark text, like the tab bar's chosen item.
+   .ok/.bad (checked answers) keep their own colours. */
+html[data-pt=dark] :is(.hx .hxp,.hx .hxm,.grsteps,.artp,.artfb,.chips,.wht,.wtabs,.xchips,.xseg,.uchips,.rolesw) button.on:not(.ok):not(.bad),html[data-pt=dark] #wxTrB.on{background:var(--acc)!important;color:var(--acc-ink)!important;border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+html[data-pt=dark] .hx .sqo li:not(.fx):not(.hole):not(.ok):not(.bad){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--ink)}
+html[data-pt=dark] .hx .sqo li:not(.fx):not(.hole) b{background:var(--acc);color:var(--acc-ink)}
+html[data-pt=dark] .hx .sqo li.fx b{background:#4a5c74;color:#fff}
+html[data-pt=dark] .nav .lang span.on{background:var(--acc);color:var(--acc-ink)}
