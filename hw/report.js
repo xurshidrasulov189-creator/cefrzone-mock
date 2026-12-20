@@ -77,7 +77,7 @@
     if (R.prev && +R.prev.mins) { const d = Math.round((tot - R.prev.mins) / R.prev.mins * 100); if (Math.abs(d) >= 10) s += ` Oldingi davrga nisbatan vaqt ${d > 0 ? d + '% koʻpaydi' : Math.abs(d) + '% kamaydi'}.` }
     return s;
   }
-  const lsRows = (H, pdf) => (H && H.ls || []).map(l => { const ks = Object.keys(l.s || {}).filter(k => k !== 'wbn' && k !== 'wbt').sort((a, b) => Object.keys(TKN).indexOf(a) - Object.keys(TKN).indexOf(b)), d = ks.filter(k => l.s[k] === true).length, all = ks.length && d === ks.length;
+  const lsRows = (H, pdf) => (H && H.ls || []).filter(l => +l.n < 100).map(l => { const ks = Object.keys(l.s || {}).filter(k => k !== 'wbn' && k !== 'wbt').sort((a, b) => Object.keys(TKN).indexOf(a) - Object.keys(TKN).indexOf(b)), d = ks.filter(k => l.s[k] === true).length, all = ks.length && d === ks.length;
     return `<tr><td class="nw"><b>${+l.n}-dars</b></td><td class="nw">${new Date(l.at).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent', day: '2-digit', month: '2-digit' })}</td><td class="nw">${all ? '🟢' : d ? '🟡' : '🔴'} ${d}/${ks.length}</td><td>${ks.map(k => `<span style="white-space:nowrap;${l.s[k] === true ? '' : 'color:var(--red,#d93b3b)'}">${l.s[k] === true ? '✓' : '✗'} ${esc(TKN[k] || k)}</span>`).join(pdf ? ', ' : ' · ')}</td></tr>` }).join('');
 
   /* ================= one student ================= */
