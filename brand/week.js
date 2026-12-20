@@ -101,13 +101,16 @@
       ['file-text', T('Open rules', 'Ochiq qoidalar'), `<a href="oferta.html">${T('Offer', 'Oferta')}</a> · <a href="maxfiylik.html">${T('Privacy', 'Maxfiylik')}</a>`],
       /* support + how paying works (2026-12-14 trust fix): the same Telegram contact as the Yordam page; no numbers */
       ['send', T('Help and payment', 'Yordam va toʻlov'), T(`Questions: <a href="https://t.me/cefrpre_p" target="_blank" rel="noopener">Telegram @cefrpre_p</a>. Premium: you transfer to a card, send the receipt, and the confirmation comes in Telegram.`, `Savol boʻlsa: <a href="https://t.me/cefrpre_p" target="_blank" rel="noopener">Telegram @cefrpre_p</a>. Premium: kartaga oʻtkazasiz, chekni yuborasiz, tasdiq Telegramda keladi.`)]];
-    ph.insertAdjacentHTML('afterend', `<section class="ls wmtr" id="wmTrust"><div class="wmn" id="wmNums" hidden></div><div class="wmfx">${fixed.map(([ic, b, s]) => `<div>${I(ic)}<span><b>${b}</b><small>${s}</small></span></div>`).join('')}</div><div id="wmLand"></div></section>`);
+    /* 2026-12-20: the live numbers sit under the big "CEFRprep" wordmark (#pwm, brand/proof.js) when the landing has it */
+    const pwm = $q('#pwm');
+    (pwm || ph).insertAdjacentHTML('afterend', `<section class="ls wmtr" id="wmTrust">${pwm ? '' : '<div class="wmn" id="wmNums" hidden></div>'}<div class="wmfx">${fixed.map(([ic, b, s]) => `<div>${I(ic)}<span><b>${b}</b><small>${s}</small></span></div>`).join('')}</div><div id="wmLand"></div></section>`);
+    if (pwm) $q('#pwmN').innerHTML = '<div class="wmn" id="wmNums" hidden></div>';
     const nums = $q('#wmNums');
     try { stats = stats || (on() ? await within(rpc('public_stats', {}), 5000) : null) } catch (e) { stats = null }
     if (stats && stats.students >= 30 && nums && document.contains(nums)) {
       const N = [[stats.students, T('students signed up', 'oʻquvchi roʻyxatdan oʻtgan'), 'users'], [stats.tests, T('tests done', 'test ishlangan'), 'circle-check'], [stats.checks, T('Writing checks', 'Writing tekshirilgan'), 'pen-line'], [stats.week, T('practised this week', 'shu hafta mashq qildi'), 'flame']].filter(x => x[0] >= 10);
       nums.innerHTML = N.map(([n, l, ic]) => `<div>${I(ic)}<b>${fmt(n)}${n >= 100 ? '+' : ''}</b><span>${l}</span></div>`).join('') + `<small class="note">${T('Live numbers from the platform', 'Platformadagi jonli raqamlar')}</small>`;
-      nums.hidden = !N.length;
+      nums.hidden = !N.length; const pl = $q('#pwmL'); if (pl) pl.hidden = !N.length;
     }
     await weekLoad(); const w = $q('#wmLand');
     if (w && has()) { w.innerHTML = card('land'); bind($q('#wmCard')) }
