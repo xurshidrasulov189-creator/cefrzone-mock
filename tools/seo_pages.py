@@ -43,7 +43,7 @@ def page(path, title, desc, body, faq=None, kind='Article', src=None):
 <script type="application/ld+json">{json.dumps(ld if len(ld) > 1 else ld[0], ensure_ascii=False)}</script></head><body>
 <header><div class="in"><a href="{up}{q}"><img src="{up}brand/icon-192.png" alt="">CEFRprep</a><nav><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}{q}#level">Daraja testi</a><a href="{up}{q}#premium">Premium</a></nav></div></header>
 <main>{body}</main>
-<footer><div class="in"><a href="{up}{q}">CEFRprep platformasi</a><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}oferta.html">Ommaviy oferta</a><a href="{up}maxfiylik.html">Maxfiylik siyosati</a><a href="https://t.me/cefrpre_p">Telegram</a><p style="margin:10px 0 0">© {TODAY[:4]} CEFRprep · by Xurshidbek Rasulov</p></div></footer>
+<footer><div class="in"><a href="{up}{q}">CEFRprep platformasi</a><a href="{up}qollanma/">Qoʻllanma</a><a href="{up}oferta.html">Ommaviy oferta</a><a href="{up}maxfiylik.html">Maxfiylik siyosati</a><a href="https://t.me/cefrpre_p">Telegram kanal</a><a href="tel:+998908367977">+998 90 836 79 77</a><a href="https://t.me/xurshidvdv">@xurshidvdv</a><p style="margin:10px 0 0">© {TODAY[:4]} CEFRprep · by Xurshidbek Rasulov</p></div></footer>
 </body></html>
 """
     p = os.path.join(R, path); os.makedirs(os.path.dirname(p), exist_ok=True)
@@ -274,7 +274,7 @@ pages.append(('oferta.html', 'Ommaviy oferta (CEFRprep Premium)', 'CEFRprep plat
 <h2>4. Tomonlarning majburiyatlari</h2><p>4.1. Ijrochi Platformaning ishlashini taʼminlashga harakat qiladi; profilaktik ishlar paytida qisqa uzilishlar boʻlishi mumkin.</p><p>4.2. Foydalanuvchi akkaunt parolini boshqalarga bermaydi, materiallarni koʻchirib tarqatmaydi va Platformadan faqat shaxsiy tayyorgarlik uchun foydalanadi. Akkauntni boshqalar bilan boʻlishish aniqlansa, Premium toʻxtatilishi mumkin.</p><p>4.3. Platformadagi ball va darajalar taxminiy; rasmiy imtihon natijasini kafolatlamaydi.</p>
 <h2>5. Shaxsiy maʼlumotlar</h2><p>Foydalanuvchi maʼlumotlari <a href="maxfiylik.html">Maxfiylik siyosati</a> asosida ishlanadi.</p>
 <h2>6. Boshqa shartlar</h2><p>6.1. Ijrochi ushbu shartlarni oʻzgartirishi mumkin; yangi tahrir shu sahifada eʼlon qilingan kundan kuchga kiradi va oldin toʻlangan muddatga taʼsir qilmaydi.</p><p>6.2. Nizolar muzokara yoʻli bilan, kelishilmasa Oʻzbekiston Respublikasi qonunchiligiga muvofiq hal qilinadi.</p>
-<h2>7. Ijrochi</h2><p>Xurshidbek Rasulov, CEFRprep platformasi egasi.<br>Aloqa: Telegram <a href="https://t.me/cefrpre_p">@cefrpre_p</a><br>Sayt: <a href="{BASE}">{BASE}</a></p>""", None, 'WebPage'))
+<h2>7. Ijrochi</h2><p>Xurshidbek Rasulov, CEFRprep platformasi egasi.<br>Aloqa va savollar: telefon <a href="tel:+998908367977">+998 90 836 79 77</a>, Telegram <a href="https://t.me/xurshidvdv">@xurshidvdv</a><br>Telegram kanal: <a href="https://t.me/cefrpre_p">@cefrpre_p</a><br>Sayt: <a href="{BASE}">{BASE}</a></p>""", None, 'WebPage'))
 
 pages.append(('maxfiylik.html', 'Maxfiylik siyosati', 'CEFRprep qanday maʼlumotlarni yigʻadi, ularni nima uchun ishlatadi va qanday himoyalaydi.', f"""<h1>Maxfiylik siyosati</h1>
 <p class="note">Oxirgi yangilanish: {LEGAL_UPD}</p>
@@ -291,7 +291,7 @@ pages.append(('maxfiylik.html', 'Maxfiylik siyosati', 'CEFRprep qanday maʼlumot
 <h2>3. Kimga beriladi</h2><p>Maʼlumotlar sotilmaydi va reklama uchun berilmaydi. Platforma ishlashi uchun quyidagi xizmatlardan foydalaniladi: Supabase (maʼlumotlar bazasi va fayllar), GitHub Pages (sayt), Telegram (bot xabarlari), Google Gemini API (Writing va Speaking javoblarini avtomatik tahlil qilish: matn va ovoz yozuvi faqat feedback tayyorlash uchun yuboriladi).</p>
 <h2>4. Qancha saqlanadi</h2><ul><li>Ovoz yozuvlari: 30 kungacha, keyin avtomatik oʻchiriladi (ballar va izohlar qoladi).</li><li>Akkaunt va natijalar: akkaunt mavjud ekan. Akkauntni oʻchirishni soʻrasangiz, 30 kun ichida oʻchiriladi.</li><li>Toʻlov cheklari: tasdiqlangandan keyin buxgalteriya uchun zarur muddat.</li></ul>
 <h2>5. Himoya</h2><p>Maʼlumotlar bazasiga toʻgʻridan-toʻgʻri kirish yopiq; har bir soʻrov akkaunt kaliti bilan tekshiriladi. Parollar bcrypt bilan shifrlanadi. Parolni tiklash faqat Telegram orqali tasdiqlangan kod bilan amalga oshiriladi.</p>
-<h2>6. Huquqlaringiz</h2><p>Oʻz maʼlumotlaringizni koʻrish, tuzatish yoki oʻchirishni soʻrash huquqiga egasiz. Buning uchun Telegram orqali yozing: <a href="https://t.me/cefrpre_p">@cefrpre_p</a>.</p>
+<h2>6. Huquqlaringiz</h2><p>Oʻz maʼlumotlaringizni koʻrish, tuzatish yoki oʻchirishni soʻrash huquqiga egasiz. Buning uchun Telegramda <a href="https://t.me/xurshidvdv">@xurshidvdv</a> ga yozing yoki <a href="tel:+998908367977">+998 90 836 79 77</a> raqamiga qoʻngʻiroq qiling.</p>
 <h2>7. Bolalar</h2><p>16 yoshgacha boʻlgan foydalanuvchilar Premium ni ota-onasi yoki vasiysi roziligi bilan oladi.</p>
 <h2>8. Oʻzgarishlar</h2><p>Siyosat oʻzgarsa, yangi tahrir shu sahifada eʼlon qilinadi.</p>""", None, 'WebPage'))
 
