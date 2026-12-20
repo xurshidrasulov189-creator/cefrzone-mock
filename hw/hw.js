@@ -863,7 +863,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       catch (e) {
         const fk = i + '_' + st; FAIL[fk] = (FAIL[fk] || 0) + 1;
         if (/wrong pin|not in a group/.test(e.message)) return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${esc(e.message)}</p>`);
-        if (e.message !== 'bad request' && FAIL[fk] < 2) return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${T('Could not check it now. Record again in a minute.', 'Hozir tekshirib boʻlmadi. Bir daqiqadan keyin qayta yozing.')}</p>`);
+        /* 2026-12-20: the checker failing must never block the student: accept by length now, the teacher sees "not checked" */
         try { r = { ok: true, nc: true, path: st === 2 ? null : (await hfn({ up: { sid: me.sid, pin: me.pin, lesson: L.id, mime: blob.type, b64 } })).path } }
         catch (e2) { return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${esc(e2.message)}</p>`) }
       }
@@ -879,7 +879,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       else if (st === 2) p.s = 3;
       else Object.assign(p, { p3: r.path, nw: (r.new || []).length, b3: r.band, sec3: Math.round(sec), s: 4 });
       save(); card(i); cnt();
-      if (st !== 2 && r.uz) show(i, `<p class="note" style="margin:0">${r.nc ? '' : `✅ ${st === 1 ? (+r.band || 0) + '/5' : '+' + (r.new || []).length + ' ' + T('new', 'yangi')} · `}💬 ${esc(r.uz)}</p>`);
+      if (r.nc) show(i, `<p class="note" style="margin:0">✅ ${T('Accepted. The automatic check is not available right now, so your teacher will listen to it.', 'Qabul qilindi. Avtomatik tekshiruv hozir ishlamayapti, javobingizni ustoz eshitadi.')}</p>`);
+      else if (st !== 2 && r.uz) show(i, `<p class="note" style="margin:0">${r.nc ? '' : `✅ ${st === 1 ? (+r.band || 0) + '/5' : '+' + (r.new || []).length + ' ' + T('new', 'yangi')} · `}💬 ${esc(r.uz)}</p>`);
       if (done(i)) { const nx = Q.findIndex((_, k) => !done(k)); if (nx >= 0) app.querySelector(`[data-q="${nx}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' }) }
     };
     let cur = null; // the recording in progress
