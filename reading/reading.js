@@ -298,7 +298,7 @@ function rdQsOf(E) { return E.mode === 'mock' ? Array.from({ length: 35 }, (_, i
 const rdQsList = p => rdQs(p);
 function rdRender() {
   const E = RD.E, t = E.t, P = t.parts[E.cur - 1], h = rdPartHTML(E, P), qs = rdQsOf(E);
-  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = rdQs(p.n), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}"><span class="pl">Part </span><span class="ps">P</span>${p.n} <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}: ${esc(rdPN(E.part))}</span>`;
+  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = rdQs(p.n), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}"><span class="pl">Part </span><span class="ps">P</span>${p.n} <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}<span class="pnm">: ${esc(rdPN(E.part))}</span></span>`;
   const fs = rdFs(); 
   const navBtn = q => { const cl = E.rev ? (rdOk(t, q, E.ans[q]) ? 'ok' : 'bad') : E.ans[q] ? 'a' : ''; return `<button class="${cl}" data-rq="${q}">${q}</button>` };
   const x = document.querySelector('.rx') || (() => { const d = document.createElement('div'); d.className = 'rx'; document.body.appendChild(d); return d })();

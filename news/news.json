@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "phone1220",
+   "date": "2026-12-20",
+   "icon": "smartphone",
+   "color": "#3ddc97",
+   "go": "listening",
+   "uz": {
+    "t": "Telefonda testlar endi kengroq",
+    "x": "Reading va Listening testlarida tepadagi tugmalar ixchamlashdi, savol raqamlari bitta qatorga tushdi: savollar uchun ekranda koʻproq joy bor. Test roʻyxatlari ham qisqardi, barchasini bitta tugma bilan ochasiz."
+   },
+   "en": {
+    "t": "More room for tests on phones",
+    "x": "In Reading and Listening tests the top buttons are smaller and question numbers sit in one row, so questions get more of the screen. Test lists are shorter too: one button shows them all."
+   }
+  },
+  {
    "id": "proof1220",
    "date": "2026-12-20",
    "icon": "award",

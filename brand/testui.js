@@ -136,5 +136,57 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
 .axubi{background:none!important;border:0!important;box-shadow:none!important;width:auto!important;height:auto!important}
 @media(prefers-reduced-motion:reduce){.rx-body.axsw>.rx-pane,.rx-body.axswL>.rx-pane,#axCoach.on .prepi{animation:none}#axCoach{transition:opacity .2s}html .rx-top::after{transition:none}}
 `;
-  const s = document.createElement('style'); s.id = 'axcss'; s.textContent = css; document.head.appendChild(s);
+  /* ---------- phone fit (2026-12-20, Islamov "tuzat" after the phone usability check) ----------
+     1. test top bar on phones: one row (part name · Tarjima icon · timer · ✕) + the Listening player on its own full row
+        (was 3 rows / ~170 px on a 360×640 phone; the speed menu wrapped onto its own line)
+     2. question numbers + "Finish" in one sideways-scrolling row, Finish always visible (was 2–3 rows); the "Answered: n/N"
+        label is hidden there (answered numbers are coloured and the top bar has the progress line)
+        - only for Reading/Listening question navs (button[data-rq]); Writing word counts and the mock "Part N →" bar stay as before
+        - browsers without :has() simply keep the old layout
+     3. Reading gap inputs and A−/A+ get finger-size targets; on ≤420 px the part pill shows only "Part N" and Tarjima only its icon */
+  const phoneCss = `
+@media(max-width:560px){
+.rx .rx-top{row-gap:6px}
+.rx .rx-top>.pill{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rx .rx-top .lbar{order:6;flex:1 1 100%;max-width:none;min-width:0;flex-wrap:nowrap;gap:6px;padding:3px 6px}
+.rx .rx-top .lbar .pg{min-width:36px}.rx .rx-top .lbar .tt{font-size:13px}
+.rx .rx-top .rx-fs button{min-width:40px;min-height:36px}
+.rx .rg{min-height:34px;padding:4px 8px;width:132px}
+.rx .rx-nav:has(>button[data-rq]):not(:has(>[data-rp])){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rx .rx-nav:has(>button[data-rq]):not(:has(>[data-rp]))::-webkit-scrollbar{display:none}
+.rx .rx-nav:has(>button[data-rq]):not(:has(>[data-rp]))>*{flex:none}
+.rx .rx-nav:has(>button[data-rq]):not(:has(>[data-rp]))>.lbl{display:none}
+.rx .rx-nav:has(>button[data-rq]):not(:has(>[data-rp]))>.rx-fin{position:sticky;right:0;margin-left:auto;padding:0 12px;font-size:13px;box-shadow:-16px 0 12px -2px var(--card)}
+}
+@media(max-width:420px){#rxTr .trl,.rx .rx-top>.pill .pnm{display:none}#rxTr{padding:4px 9px}}
+.tcolh{display:none!important}
+.tcolb{display:flex;width:100%;justify-content:center;align-items:center;margin:14px 0 6px;min-height:46px;font-weight:700}.tcolb+.rstat{margin-top:12px}`;
+
+  const s = document.createElement('style'); s.id = 'axcss'; s.textContent = css + phoneCss; document.head.appendChild(s);
+
+  /* ---------- long test lists on phones (2026-12-20) ----------
+     Reading / Listening pages listed all 69 test cards (+ 69 PDF rows): 24–28 screens of scrolling on a phone.
+     On phones we show the first 6 (or up to 3 past the last test the student has touched, and this week's free test)
+     and one "Show all N tests" button; the choice is kept for the session. Desktop unchanged. Nothing is removed. */
+  const phone = () => matchMedia('(max-width:820px)').matches;
+  const touched = c => !!c.querySelector('.ok') || /\b\d+\/\d+\b/.test(c.textContent);
+  function fold() {
+    const app = document.getElementById('app'); if (!app || !phone()) return;
+    app.querySelectorAll('.rtests, .rdl').forEach(L => {
+      if (L.dataset.fold) return; const kids = [...L.children]; if (kids.length <= 9) return;
+      L.dataset.fold = '1';
+      const key = 'tcol_' + ((window.__curView && __curView()) || '') + '_' + (L.classList.contains('rdl') ? 'dl' : 't');
+      if (ss.get(key)) return;
+      let last = -1; kids.forEach((c, i) => { if (touched(c)) last = i });
+      const keep = Math.max(6, last + 4);
+      let hid = 0; kids.forEach((c, i) => { if (i >= keep && !c.querySelector('.wmp')) { c.classList.add('tcolh'); hid++ } });
+      if (!hid) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'tcolb';
+      b.textContent = T2('Show all ' + kids.length + ' tests', 'Barcha ' + kids.length + ' ta testni koʻrsatish');
+      b.onclick = () => { L.querySelectorAll('.tcolh').forEach(c => c.classList.remove('tcolh')); b.remove(); ss.set(key, '1') };
+      L.after(b);
+    });
+  }
+  const watch = () => { const app = document.getElementById('app'); if (!app) return; new MutationObserver(fold).observe(app, { childList: true }); fold() };
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch();
 })();

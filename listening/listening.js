@@ -522,7 +522,7 @@ function lsHiTr(E, t) {
 
 function lsRender() {
   const E = LS.E, t = E.t, P = t.parts[E.cur - 1], qs = lsQsOf(E);
-  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = lsQs(p), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}">${E.ap === p.n && !E.rev ? '🔊 ' : ''}<span class="pl">Part </span><span class="ps">P</span>${p.n} <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}: ${esc(lsPN(E.part))}</span>`;
+  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = lsQs(p), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}">${E.ap === p.n && !E.rev ? '🔊 ' : ''}<span class="pl">Part </span><span class="ps">P</span>${p.n} <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}<span class="pnm">: ${esc(lsPN(E.part))}</span></span>`;
   const navBtn = q => { const cl = E.rev ? (lsOk(t, q, E.ans[q]) ? 'ok' : 'bad') : E.ans[q] ? 'a' : ''; return `<button class="${cl}" data-rq="${q}" data-pp="${lsPartOf(t, q).n}">${q}</button>` };
   const x = document.querySelector('.rx') || (() => { const d = document.createElement('div'); d.className = 'rx lx'; document.body.appendChild(d); return d })();
   document.body.classList.add('rdx-on');
