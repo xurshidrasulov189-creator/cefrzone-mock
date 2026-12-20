@@ -250,7 +250,8 @@ RV.reading = async function () {
   <div class="rtests">${Array.from({ length: RD.n }, (_, i) => testCard(i + 1)).join('')}</div>
   <h2>📥 ${T('Materials to download', 'Yuklab olish uchun materiallar')}</h2><p class="note" style="margin-top:-6px">${T('Each file has the test, the answer key with explanations and the word list. Open it and choose "Save as PDF".', 'Har bir faylda test, izohli javoblar va soʻzlar roʻyxati bor. Faylni oching va «PDF sifatida saqlash» ni tanlang.')}</p>
   <div class="rdl">${Array.from({ length: RD.n }, (_, i) => { const n = i + 1, lk = rdLocked(n); return `<div class="card"><span style="font-size:24px">📄</span><b>Reading Test ${n}</b>${lk ? `<button data-go="rprem">🔒 Premium</button>` : `<button class="pri" data-rdpdf="${n}">⬇ PDF</button>`}</div>` }).join('')}</div>`;
-  app.querySelectorAll('[data-rdpdf]').forEach(b => b.onclick = () => rdPrint(+b.dataset.rdpdf, b));
+  /* guests see the list (2026-12-20) but sign up before a PDF, like before a test */
+  app.querySelectorAll('[data-rdpdf]').forEach(b => b.onclick = () => (window.prepGate && !ME() && prepGate('rtest', +b.dataset.rdpdf)) || rdPrint(+b.dataset.rdpdf, b));
 };
 
 RV.rpart = async function (p) {
@@ -635,7 +636,6 @@ function rdLogin(mode) {
   <label for="ph_n">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="font-size:16px;padding:10px 12px">+998</span><input id="ph_n" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national" value="${esc(store.get('lastPhone', ''))}"></div>
   ${nw ? `${tgR ? `<button type="button" id="ph_tg" class="pri" style="width:100%;margin-top:12px">📲 ${T('Get a code in Telegram', 'Telegram orqali kod olish')}</button><p class="note" id="ph_tgn" style="font-size:14px;margin:6px 0 0"></p><label for="ph_code">${T('Code from the bot', 'Botdan kelgan kod')}</label><input id="ph_code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">` : `<label for="ph_name">${T('First name and surname', 'Ism va familiya')}</label><input id="ph_name" maxlength="80" autocomplete="name" placeholder="${T('e.g. Aziza Karimova', 'masalan: Aziza Karimova')}">`}
   ${pwBox('ph_pw', rs ? T('New password', 'Yangi parol') : T('Password', 'Parol'), 'new-password')}<div class="note" id="ph_rl" style="margin:6px 0 0;font-size:14px"></div>
-  ${pwBox('ph_pw2', T('Repeat the password', 'Parolni takrorlang'), 'new-password')}
   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="ph_ok" style="width:auto;margin-top:4px"><span>${T('I wrote my password down in a safe place. I will not forget it.', 'Parolimni xavfsiz joyga yozib qoʻydim. Uni unutmayman.')}</span></label>`
     : `${pwBox('ph_pw', T('Password (or old PIN)', 'Parol (yoki eski PIN)'), 'current-password')}`}
   ${up && window.SITE === 'prep' ? `<p class="note" style="font-size:13.5px;margin:10px 0 0">${T('By signing up you accept the <a href="oferta.html" target="_blank">public offer</a> and the <a href="maxfiylik.html" target="_blank">privacy policy</a>.', 'Roʻyxatdan oʻtib, <a href="oferta.html" target="_blank">ommaviy oferta</a> va <a href="maxfiylik.html" target="_blank">maxfiylik siyosati</a> shartlariga rozilik bildirasiz.')}</p>` : ''}
@@ -675,7 +675,6 @@ function rdLogin(mode) {
       if (name.length < 5 || name.split(' ').length < 2) return er.textContent = T('Write your first name and surname.', 'Ism va familiyangizni yozing.');
       }
       const w = pwWeak(pw, ph); if (w) return er.textContent = w;
-      if (pw !== $('#ph_pw2').value) return er.textContent = T('The two passwords are different.', 'Ikki parol bir xil emas.');
       if (!$('#ph_ok').checked) return er.textContent = T('Write your password down, then tick the box.', 'Parolni yozib qoʻying va belgini qoʻying.');
     } else if (!pw) return er.textContent = T('Write your password.', 'Parolingizni yozing.');
     if (!cloudOn()) return er.textContent = T('Online store is not connected.', 'Onlayn baza ulanmagan.');
@@ -721,7 +720,7 @@ async function stSecure(force) {
    <p class="note" style="margin-top:0">${a.pw ? T('Add your phone number: you will log in with it.', 'Telefon raqamingizni qoʻshing: u bilan kirasiz.') : T('CEFRprep now uses strong passwords instead of 4-digit PINs. Set yours once; next time log in with your phone number and this password.', 'CEFRprep endi 4 xonali PIN oʻrniga kuchli paroldan foydalanadi. Bir marta oʻrnating; keyingi safar telefon raqam va shu parol bilan kirasiz.')}</p>
    <p style="margin:0 0 6px"><b>${esc(a.name || me.name || '')}</b></p>
    ${a.phone ? '' : `<label for="sc_ph">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="font-size:16px;padding:10px 12px">+998</span><input id="sc_ph" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national"></div>`}
-   ${a.pw ? '' : `${pwBox('sc_pw', T('New password', 'Yangi parol'), 'new-password')}<div class="note" id="sc_rl" style="margin:6px 0 0;font-size:14px"></div>${pwBox('sc_pw2', T('Repeat the password', 'Parolni takrorlang'), 'new-password')}
+   ${a.pw ? '' : `${pwBox('sc_pw', T('New password', 'Yangi parol'), 'new-password')}<div class="note" id="sc_rl" style="margin:6px 0 0;font-size:14px"></div>
    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="sc_ok" style="width:auto;margin-top:4px"><span>${T('I wrote my password down in a safe place.', 'Parolimni xavfsiz joyga yozib qoʻydim.')}</span></label>`}
    <p class="note" id="sc_err" role="alert" style="color:var(--red);min-height:22px"></p>
    <button class="pri big" style="width:100%" type="submit" id="sc_go">${T('Save', 'Saqlash')}</button>
@@ -735,7 +734,6 @@ async function stSecure(force) {
     if (!a.phone && !/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
     if (!a.pw) {
       pw = o.querySelector('#sc_pw').value; const w = pwWeak(pw, ph); if (w) return er.textContent = w;
-      if (pw !== o.querySelector('#sc_pw2').value) return er.textContent = T('The two passwords are different.', 'Ikki parol bir xil emas.');
       if (!o.querySelector('#sc_ok').checked) return er.textContent = T('Write your password down, then tick the box.', 'Parolni yozib qoʻying va belgini qoʻying.');
     }
     const b = o.querySelector('#sc_go'); b.disabled = true; er.textContent = '';

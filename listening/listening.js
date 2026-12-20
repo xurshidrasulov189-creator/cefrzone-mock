@@ -336,7 +336,8 @@ RV.listening = async function () {
   <div class="rtests">${Array.from({ length: LS.n }, (_, i) => testCard(i + 1)).join('')}</div>
   <h2>📥 ${T('Materials to download', 'Yuklab olish uchun materiallar')}</h2><p class="note" style="margin-top:-6px">${T('Each file has the question paper, the answer key with explanations, the full transcript and the word list. Open it and choose "Save as PDF".', 'Har bir faylda savollar, izohli javoblar, toʻliq transkript va soʻzlar roʻyxati bor. Faylni oching va «PDF sifatida saqlash» ni tanlang.')}</p>
   <div class="rdl">${Array.from({ length: LS.n }, (_, i) => { const n = i + 1, lk = lsLocked(n); return `<div class="card"><span style="font-size:24px">🎧</span><b>Listening Test ${n}</b>${lk ? `<button data-go="premium">🔒 Premium</button>` : `<button class="pri" data-lspdf="${n}">⬇ PDF</button>`}</div>` }).join('')}</div>`;
-  app.querySelectorAll('[data-lspdf]').forEach(b => b.onclick = () => lsPrint(+b.dataset.lspdf, b));
+  /* guests see the list (2026-12-20) but sign up before a PDF, like before a test */
+  app.querySelectorAll('[data-lspdf]').forEach(b => b.onclick = () => (window.prepGate && !ME() && prepGate('ltest', +b.dataset.lspdf)) || lsPrint(+b.dataset.lspdf, b));
 };
 
 const LS_TIPS = {

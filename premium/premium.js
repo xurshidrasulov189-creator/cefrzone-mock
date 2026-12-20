@@ -198,7 +198,7 @@ function pmRows() {
 /* "what 49 000 soʻm buys": a receipt of everything in Premium + a "price per test" slider (replaced the phone screen tour, 2026-12-14).
    Honest only: every number comes from the site itself (test counts, 10 feedback a day, plan days). */
 async function pmValRows() {
-  let tp = 0; try { const B = window.bank ? await bank() : null; tp = B?.topics?.length || 0 } catch (e) { }
+  let tp = +((window.COUNTS || {}).speakingTopics) || 0; if (!tp) try { const B = window.bank ? await bank() : null; tp = B?.topics?.length || 0 } catch (e) { }
   const rd = typeof RD !== 'undefined' && RD.n ? RD.n : (+CN('reading') || 70), ls = typeof LS !== 'undefined' && LS.n ? LS.n : (+CN('listening') || 70);
   const wr = typeof WR !== 'undefined' && WR.tests ? WR.tests.length : (+CN('writing') || 70);
   const gr = typeof GR !== 'undefined' && GR.L ? (GR.L.lessons || GR.L).length || 30 : (+CN('grammar') || 30);
@@ -354,7 +354,8 @@ window.pmSheet = pmSheet;
     };
   }
   /* topic count for the Speaking offer */
-  setTimeout(() => { try { window.bank && bank().then(B => { window.__pmBankN = B?.topics?.length || 0 }).catch(() => { }) } catch (e) { } }, 1500);
+  /* from brand/counts.js, so no page downloads the Speaking bank (bank_pub.json) just for this number (2026-12-20) */
+  window.__pmBankN = +((window.COUNTS || {}).speakingTopics) || 0;
 })();
 /* go to payment with the chosen plan; logs in / signs up first */
 function pmBuyGo() { pmEv('pm_buy'); store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
