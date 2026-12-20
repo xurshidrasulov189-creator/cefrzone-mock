@@ -98,7 +98,10 @@
   const wbOk = L => !('wb' in L.st) || L.st.wb === true;
   /* strict chain: a task opens only when every task before it (TK order) is 100% done */
   /* "Qarz vazifa" (Islamov 2026-12-19): unfinished homework of the 3 lessons before this one must be done first */
-  const debtOf = L => { if (HW.pv || !L) return null; const t0 = new Date(L.at); return (HW.me?.lessons || []).filter(l => new Date(l.at) < t0).sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 3).reverse().find(l => !isDone(l)) || null };
+  /* exam days (Islamov 2026-12-20): syllabus rows with d.exam (Mid-course after 6C, End-course after 12C): no lesson, no homework */
+  const isExam = l => !!(l && l.d && l.d.exam);
+  const examCard = l => `<div class="card hwexam"><b style="font-size:18px">📝 ${l.d.exam === 'end' ? T('End-course exam', 'Kurs yakuniy imtihoni') : T('Mid-course exam', 'Kurs oʻrtasidagi imtihon')}</b><p style="margin:4px 0 0">${esc(l.d.t || '')}${l.at ? ' · ' + fmtWhen(l.at) : ''}. ${T('No lesson and no homework on this day.', 'Bu kuni dars ham, uyga vazifa ham yoʻq.')}</p></div>`;
+  const debtOf = L => { if (HW.pv || !L) return null; const t0 = new Date(L.at); return (HW.me?.lessons || []).filter(l => !isExam(l) && new Date(l.at) < t0).sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 3).reverse().find(l => !isDone(l)) || null };
   const debtCard = L => { const db = debtOf(L); return db ? `<div class="card hwdebt"><b>🔴 ${T('Homework debt', 'Qarz vazifa')}: ${T('lesson', '')} ${db.n}${T('', '-dars')}</b><p style="margin:4px 0 10px">${T(`Lesson ${db.n} homework is not finished. Finish it first, then this lesson's homework opens.`, `${db.n}-dars vazifalari tugallanmagan. Avval ularni bajaring, shundan keyin bu darsning vazifalari ochiladi.`)}</p><button class="pri" data-go="hwl" data-id="${db.id}">▶ ${T('Pay the debt', 'Qarzni bajarish')}</button></div>` : '' };
   const prevOf = (L, k) => { if (HW.pv) return null; if (debtOf(L)) return 'debt'; const t = tasksOf(L); return t.slice(0, Math.max(0, t.indexOf(k))).find(x => L.st[x] !== true) || null };
   const okUpTo = (L, k) => !prevOf(L, k);
@@ -127,6 +130,7 @@
 .hwlc .b{flex:1;min-width:0}.hwlc .b b{display:block;font-size:17px}.hwlc .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .hwch{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);font-weight:700}.hwch.ok{background:color-mix(in srgb,var(--a2) 26%,transparent)}
 .hwt{display:flex;gap:14px;align-items:center;padding:14px 16px;text-align:left;width:100%;margin-top:10px}
+.hwexam{margin:14px 0 0;border:2px solid var(--acc,#7c5cff)}
 .hwdebt{margin:14px 0 0;border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
 .hwrank{margin-top:14px}.hwrk{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px}.hwrk.me{background:color-mix(in srgb,var(--a2) 16%,transparent);font-weight:700}
 .hwrk .p{width:28px;text-align:center;flex:none;font-weight:800}.hwrk .nm{flex:1 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwrk .bar{flex:1 1 30%;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.hwrk .bar i{display:block;height:100%;background:var(--a2);border-radius:99px}.hwrk b{width:44px;text-align:right;flex:none}
@@ -235,19 +239,19 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { $('#hwE').textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : er.message; b.disabled = false } };
       return;
     }
-    const G = d.group, L = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), open = L.filter(l => !isDone(l)).length;
+    const G = d.group, L0 = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), L = L0.filter(l => !isExam(l)), ex0 = L0[0] && isExam(L0[0]) ? L0[0] : null, open = L.filter(l => !isDone(l)).length;
     const days = (G.days || []).map(x => DS()[x]).join(', '), cur = L[0], rest = L.slice(1);
     const A = cur ? await arts() : [], V = cur ? await vocab() : {}, C = cur ? await course() : null; if (cur) await exIndex().catch(() => { });
     const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
-      ${cur ? debtCard(cur) : ''}${cur ? courseMap(G, L, C) : ''}<div id="hwRank"></div>
+      ${ex0 ? examCard(ex0) : ''}${cur ? debtCard(cur) : ''}<div id="hwRank"></div>
       ${cur && cur.d?.px ? `<div data-lid="${cur.id}">${taskList(cur, A, V)}</div>` : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p><div data-lid="${cur.id}">${taskList(cur, A, V)}</div>`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
-    bindLocks(); bindPdf(); bindMap(); rankCard();
+    bindLocks(); bindPdf(); rankCard(); // course road removed (Islamov 2026-12-20)
   };
   /* group ranking (Islamov 2026-12-19): share of homework done over the last 10 lessons, always on the main page. Needs tools/hw_rank.sql */
   async function rankCard() {
@@ -274,7 +278,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   const isTest = t => /\btest\b/i.test(String(t || ''));
   function courseMap(G, L, C) {
     const cur = L[0]; if (!cur) return '';
-    const items = (C && C.items) || [], total = Math.max(items.length || COURSE_LEN[G.level] || 0, cur.n), left = Math.max(0, total - cur.n);
+    const items = ((C && C.items) || []).filter(x => +x.n < 100), total = Math.max(items.length || COURSE_LEN[G.level] || 0, cur.n), left = Math.max(0, total - cur.n);
     const info = n => items.find(x => +x.n === n) || {};
     const given = {}; L.slice().reverse().forEach(l => { given[l.n] = l }); // latest instance of each lesson number
     const GAP = 100, TOP = 118, H = TOP + total * GAP + 64, y = n => TOP + (total - n) * GAP + GAP / 2, x = n => 50 + 25 * Math.sin((n - 1) * 0.85);
@@ -367,6 +371,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     app.innerHTML = skel(4);
     try { await load(false) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L) return go('hw');
+    if (isExam(L)) { app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>${examCard(L)}</div>`; return }
     const D = L.d || {}, A = await arts(), V = await vocab(); await exIndex().catch(() => { });
     if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${debtCard(L)}<div data-lid="${L.id}">${pxList(L)}</div></div>`; bindLocks(); bindPdf(); return }
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
@@ -1114,7 +1119,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const L = r.lessons || [], M = r.members || [];
     if (!M.length) { h.innerHTML = `<p class="note">${T('No students yet.', 'Hali oʻquvchi yoʻq.')}</p>`; return }
     const cell = st => { if (!st) return '—'; const ks = TK.filter(k => k in st), ok = ks.every(k => st[k] === true); return `<span title="${ks.map(k => (st[k] ? '✓ ' : '✗ ') + TN()[k]).join('\n')}">${ok ? '🟢' : '🔴'}${'wb' in st && st.wbt > 1 ? `<small> ${st.wbn}/${st.wbt}</small>` : ''}</span>` };
-    h.innerHTML = `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>${T('Student', 'Oʻquvchi')}</th>${L.map(l => `<th>${l.n}-${T('l.', 'dars')}<br><small class="note">${new Date(l.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</small></th>`).join('')}<th></th></tr>
+    h.innerHTML = `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>${T('Student', 'Oʻquvchi')}</th>${L.map(l => `<th>${+l.n >= 100 ? '📝 ' + T('Exam', 'Imtihon') : l.n + '-' + T('l.', 'dars')}<br><small class="note">${new Date(l.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</small></th>`).join('')}<th></th></tr>
       ${M.map(m => `<tr><td><a href="#" data-go="hwst" data-id="${m.sid}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>${L.map(l => `<td>${cell(m.st[l.id])}</td>`).join('')}<td class="nw"><button class="sm" data-go="hwrs" data-id="${m.sid}" title="${T('History and report', 'Tarix va hisobot')}">📈</button> <button class="sm" data-md="${m.sid}">✕</button></td></tr>`).join('')}</table></div>`;
     h.querySelectorAll('[data-md]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Remove?', 'Chiqarilsinmi?'); return } await rpc('hw_member_del', { pw: P(), p_sid: b.dataset.md }).catch(e => alertBox(e.message)); h.innerHTML = ''; groupView(h, id) });
   }

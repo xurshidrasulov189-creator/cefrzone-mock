@@ -447,11 +447,19 @@ begin
   for g in select * from hw_groups where active and chat is not null for update skip locked loop
     -- 1. a lesson has just ended: its homework is given (only lessons that ended within the last 6 hours)
     e := hw_prev_end(g, now());
+    -- 2026-12-20 (Islamov): exam days. A syllabus row with d.exam and d.after = N (e.g. n 100 "Mid-course exam" after
+    -- lesson 14 = 6C) takes the first class after lesson N: no lesson, no homework, no reports (posted, reports = 3).
     if e is not null and e > now() - interval '6 hours' and e > g.created_at
-       and not exists (select 1 from hw_lessons where group_id = g.id and at >= e - make_interval(mins => g.dur))
-       and exists (select 1 from hw_syllabus where level = g.level and n = g.next_n) then
-      insert into hw_lessons (group_id, n, at) values (g.id, g.next_n, e) on conflict do nothing;
-      update hw_groups set next_n = next_n + 1 where id = g.id;
+       and not exists (select 1 from hw_lessons where group_id = g.id and at >= e - make_interval(mins => g.dur)) then
+      select s.n into k from hw_syllabus s
+       where s.level = g.level and s.d ? 'exam' and (s.d ->> 'after') ~ '^\d+$' and (s.d ->> 'after')::int = g.next_n - 1
+         and not exists (select 1 from hw_lessons x where x.group_id = g.id and x.n = s.n) order by s.n limit 1;
+      if k is not null then
+        insert into hw_lessons (group_id, n, at, posted, reports) values (g.id, k, e, true, 3) on conflict do nothing;
+      elsif exists (select 1 from hw_syllabus where level = g.level and n = g.next_n) then
+        insert into hw_lessons (group_id, n, at) values (g.id, g.next_n, e) on conflict do nothing;
+        update hw_groups set next_n = next_n + 1 where id = g.id;
+      end if;
     end if;
     -- 2. homework not posted yet
     for l in select * from hw_lessons where group_id = g.id and not posted and at > now() - interval '12 hours' order by at loop
