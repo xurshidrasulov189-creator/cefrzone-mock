@@ -1,20 +1,22 @@
-/* Seasonal effects (winter 2026/27 PREVIEW, not wired into index.html yet).
-   Variant picked by localStorage mls_season = 'snow' | 'frost' | 'ny' (preview: ?season=snow|frost|ny).
-   snow  = light snowfall canvas on home / landing only
-   frost = snow cap on the logo + frosted icicle edge under the header (static, ~0 cost)
-   ny    = New Year 2027 garland under the header + countdown card on home / landing
-   Rules: never during a test (prepInTest), prefers-reduced-motion → no movement, html.mlite → no canvas, light + dark. */
+/* Seasonal effects, winter 2026/27 (Islamov picked A + B on 2026-12-20: snow + frosted logo).
+   Default kinds: snow + frost. localStorage mls_season overrides with a list ('snow frost', 'ny', 'off'; preview: ?season=…).
+   snow  = snowfall canvas (3 depth layers, wind gusts, scroll parallax) on home / landing only; switch "Qor" in the Men sheet (mls_snow='0')
+   frost = snow cap on the logo + icicle edge under the header (static, ~0 cost)
+   ny    = New Year 2027 garland under the header + countdown card on home / landing (kept for a later pick)
+   Rules: never during a test (prepInTest), prefers-reduced-motion → no movement, html.mlite → no canvas, light + dark.
+   Everything switches itself off after 2027-02-28. */
 (function () {
   const q = new URLSearchParams(location.search).get('season');
   if (q) try { localStorage.mls_season = q } catch (e) { }
-  const kind = (() => { try { return localStorage.mls_season || '' } catch (e) { return '' } })();
+  const raw = (() => { try { return localStorage.mls_season || 'snow frost' } catch (e) { return 'snow frost' } })();
   const end = new Date('2027-02-28T23:59:59+05:00');
-  if (!kind || kind === 'off' || Date.now() > end) return;
+  if (raw === 'off' || Date.now() > end) return;
+  const K = new Set(raw.split(/[\s,+]+/)), has = k => K.has(k);
   const H = document.documentElement, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const inTest = () => window.prepInTest && prepInTest();
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const homeish = () => ['home', ''].includes(cv()) && !inTest();
-  H.classList.add('sz-' + kind);
+  K.forEach(k => H.classList.add('sz-' + k));
 
   const css = `
 html.sz-frost .brand .pw{position:relative}
@@ -47,7 +49,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
   const CAP = '<svg class="szcap" viewBox="0 0 38 11" aria-hidden="true"><path d="M1 7C1 3 5 1 10 2c3-2 8-2 11 0 4-1 9-1 12 1 3 1 4 3 4 5 0 1-1 1.5-2 1-1 0-1.5 2-2.5 2S31 9 30 8.5c-2 .5-4 .5-6 0-1 0-1 2.5-2 2.5s-1.5-2-2.5-2.5c-3 .5-6 .5-9 0-1 0-1.5 1.5-2.5 1.5S6.5 8.5 5.5 8.5C4 9 1 9 1 7z" fill="#fff"/><path d="M6 4.5c3-1.5 7-2 10-1.5" stroke="#cfe6ff" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>';
   function decorate() {
     const hd = document.querySelector('header'); if (!hd) return;
-    if (kind === 'frost') {
+    if (has('frost')) {
       const pw = document.querySelector('#brandBtn .pw');
       if (pw && !pw.querySelector('.szcap')) pw.insertAdjacentHTML('afterbegin', CAP);
       const ic = pw && pw.querySelector('svg:not(.szcap)'), cp = pw && pw.querySelector('.szcap');
@@ -58,11 +60,11 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
         hd.insertAdjacentHTML('beforeend', `<span class="szice" aria-hidden="true"><svg viewBox="0 0 400 10" preserveAspectRatio="none"><path d="${d}L0 1Z" fill="#eaf4ff" fill-opacity=".9"/></svg></span>`);
       }
     }
-    if (kind === 'ny' && !hd.querySelector('.szgar')) {
+    if (has('ny') && !hd.querySelector('.szgar')) {
       let b = ''; for (let i = 0; i < 40; i++) b += `<i style="left:calc(${(i + .5) * 2.5}% - 3px)"></i>`;
       hd.insertAdjacentHTML('beforeend', `<span class="szgar" aria-hidden="true"><svg viewBox="0 0 400 16" preserveAspectRatio="none"><path d="M0 3 Q5 9 10 3 T20 3 T30 3 T40 3 T50 3 T60 3 T70 3 T80 3 T90 3 T100 3 T110 3 T120 3 T130 3 T140 3 T150 3 T160 3 T170 3 T180 3 T190 3 T200 3 T210 3 T220 3 T230 3 T240 3 T250 3 T260 3 T270 3 T280 3 T290 3 T300 3 T310 3 T320 3 T330 3 T340 3 T350 3 T360 3 T370 3 T380 3 T390 3 T400 3" stroke="#6b7a90" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"/></svg>${b}</span>`);
     }
-    if (kind === 'ny') countdown();
+    if (has('ny')) countdown();
   }
 
   /* ny: countdown card on home / landing */
@@ -83,45 +85,84 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     const T = window.T || ((e, u) => u);
     n.innerHTML = `<span><em>${d}</em>${T('days', 'kun')}</span><span><em>${h}</em>${T('hrs', 'soat')}</span><span><em>${m}</em>${T('min', 'daq')}</span>`;
   }
-  if (kind === 'ny') setInterval(() => { if (!document.hidden) tick() }, 30000);
+  if (has('ny')) setInterval(() => { if (!document.hidden) tick() }, 30000);
 
-  /* snow: one canvas, ~30–50 flakes, home / landing only, paused when hidden or in a test */
-  let cvs, ctx, flakes = [], raf = 0, last = 0;
+  /* snow: one canvas, 3 depth layers (far / mid / near), soft pre-rendered flakes, wind gusts, scroll parallax.
+     ~70 flakes on a phone, ~120 on a computer; home / landing only, paused when hidden or in a test. */
+  const snowOff = () => { try { return localStorage.mls_snow === '0' } catch (e) { return false } };
+  let cvs, ctx, flakes = [], raf = 0, last = 0, sy = scrollY, born = 0, spr = {};
+  const LAY = [ // r: radius px, v: fall px/s, a: alpha, d: depth (wind + parallax)
+    { n: [40, 70], r: [.7, 1.5], v: [14, 24], a: [.35, .6], d: .35 },
+    { n: [22, 38], r: [1.6, 2.8], v: [28, 44], a: [.6, .85], d: .7 },
+    { n: [7, 12], r: [3, 5.2], v: [52, 78], a: [.7, .95], d: 1.15 }];
   function snowOn() {
-    if (kind !== 'snow' || calm() || H.classList.contains('mlite')) return false;
+    if (!has('snow') || snowOff() || calm() || H.classList.contains('mlite')) return false;
     return homeish() && !document.hidden;
   }
-  function size() { const r = Math.min(devicePixelRatio || 1, 2); cvs.width = innerWidth * r; cvs.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0) }
-  function mk(y) { return { x: Math.random() * innerWidth, y: y == null ? -10 : y, r: 1.4 + Math.random() * 2.8, v: 18 + Math.random() * 32, w: Math.random() * 6.28, a: .55 + Math.random() * .4 } }
-  function loop(t) {
+  function sprite(dark) { // white soft flake; on light pages a faint blue-grey rim so it reads on white cards
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 30);
+    if (dark) { r.addColorStop(0, '#fff'); r.addColorStop(.45, 'rgba(255,255,255,.95)'); r.addColorStop(1, 'rgba(255,255,255,0)') }
+    else { r.addColorStop(0, '#fff'); r.addColorStop(.4, 'rgba(236,243,253,.97)'); r.addColorStop(.7, 'rgba(150,178,222,.5)'); r.addColorStop(1, 'rgba(150,178,222,0)') }
+    g.fillStyle = r; g.beginPath(); g.arc(32, 32, 32, 0, 6.283); g.fill(); return c;
+  }
+  const rnd = (a) => a[0] + Math.random() * (a[1] - a[0]);
+  function size() { const r = Math.min(devicePixelRatio || 1, innerWidth < 600 ? 1.5 : 2); cvs.width = innerWidth * r; cvs.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0) }
+  function mk(L, y) {
+    return { L, x: Math.random() * (innerWidth + 80) - 40, y: y == null ? -12 - Math.random() * 40 : y, r: rnd(L.r), v: rnd(L.v), a: rnd(L.a),
+      p: Math.random() * 6.28, f: .6 + Math.random() * 1.1, s: 8 + Math.random() * 22, t: Math.random() * 6.28 };
+  }
+  function wind(t) { // slow gusts: sum of sines, −1…1 → px/s
+    return (Math.sin(t * .13) * .6 + Math.sin(t * .37 + 1.3) * .3 + Math.sin(t * .071 + 4) * .4) * 26;
+  }
+  function loop(ts) {
     raf = 0; if (!snowOn()) { ctx && ctx.clearRect(0, 0, innerWidth, innerHeight); return }
-    const dt = Math.min(.05, (t - (last || t)) / 1000); last = t;
-    const dark = H.getAttribute('data-pt') === 'dark';
-    ctx.clearRect(0, 0, innerWidth, innerHeight);
-    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = 'rgba(90,130,190,.55)'; ctx.lineWidth = dark ? 0 : 1;
+    const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; const t = ts / 1000;
+    const dark = H.getAttribute('data-pt') === 'dark', S = spr[dark ? 'd' : 'l'] || (spr[dark ? 'd' : 'l'] = sprite(dark));
+    const dy = scrollY - sy; sy = scrollY; const w = wind(t), W = innerWidth, Hh = innerHeight;
+    const fade = Math.min(1, (ts - born) / 1500);
+    ctx.clearRect(0, 0, W, Hh);
     for (const f of flakes) {
-      f.y += f.v * dt; f.w += dt * .9; f.x += Math.sin(f.w) * 12 * dt;
-      if (f.y > innerHeight + 6) Object.assign(f, mk());
-      ctx.globalAlpha = f.a; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill(); if (!dark) ctx.stroke();
+      const d = f.L.d;
+      f.p += dt * f.f; f.t += dt * (1.5 + d);
+      f.y += f.v * dt - dy * d * .35;
+      f.x += (w * d + Math.sin(f.p) * f.s) * dt;
+      if (f.y > Hh + 12) Object.assign(f, mk(f.L));
+      else if (f.y < -60) f.y = Hh + 10;
+      if (f.x > W + 40) f.x = -30; else if (f.x < -40) f.x = W + 30;
+      const z = f.r * 2.6 * (1 + Math.sin(f.t) * .08); // slight tumble
+      ctx.globalAlpha = f.a * fade; ctx.drawImage(S, f.x - z, f.y - z, z * 2, z * 2);
     }
     raf = requestAnimationFrame(loop);
   }
   function snow() {
-    if (kind !== 'snow') return;
+    if (!has('snow')) return;
     if (!cvs) {
+      if (!snowOn()) return;
       cvs = document.createElement('canvas'); cvs.id = 'szSnow'; cvs.setAttribute('aria-hidden', 'true');
       document.body.appendChild(cvs); ctx = cvs.getContext('2d'); size(); addEventListener('resize', size);
-      const n = innerWidth < 600 ? 34 : 56; for (let i = 0; i < n; i++) flakes.push(mk(Math.random() * innerHeight));
+      const big = innerWidth >= 600 ? 1 : 0;
+      for (const L of LAY) for (let i = 0; i < L.n[big]; i++) flakes.push(mk(L, Math.random() * innerHeight));
     }
-    if (!raf && snowOn()) { last = 0; raf = requestAnimationFrame(loop) }
+    if (!raf && snowOn()) { last = 0; sy = scrollY; if (!born) born = performance.now(); raf = requestAnimationFrame(loop) }
+  }
+  /* switch "Qor" in the Men sheet, under "Ovoz va titrash" */
+  function addSwitch() {
+    if (!has('snow')) return;
+    const after = document.querySelector('#psheet #shSfx') || document.querySelector('#psheet #shTheme');
+    if (!after || document.getElementById('shSnow')) return;
+    const T2 = (e, u) => (window.T ? T(e, u) : u), on = !snowOff();
+    after.insertAdjacentHTML('afterend', `<button class="shi" id="shSnow" type="button" style="--c:#5aa9ff"><span class="dic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 4l3 2 3-2M9 20l3-2 3 2"/></svg></span><span><b>${T2('Snow', 'Qor')}</b><small>${on ? T2('On · tap to turn off', 'Yoqilgan · oʻchirish uchun bosing') : T2('Off · tap to turn on', 'Oʻchirilgan · yoqish uchun bosing')}</small></span></button>`);
+    document.getElementById('shSnow').onclick = e => { e.stopPropagation(); try { localStorage.mls_snow = snowOff() ? '1' : '0' } catch (x) { } document.getElementById('shSnow').remove(); addSwitch(); snow() };
   }
 
-  function run() { decorate(); snow() }
+  function run() { decorate(); snow(); addSwitch() }
   const start = () => {
     run();
     const app = document.getElementById('app');
     if (app) new MutationObserver(() => setTimeout(run, 30)).observe(app, { childList: true });
     new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    new MutationObserver(addSwitch).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('visibilitychange', run);
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
