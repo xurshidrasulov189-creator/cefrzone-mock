@@ -417,7 +417,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
       ? [['home', 'house', T('Today', 'Bugun')], ['ml', 'layers', T('Tests', 'Testlar'), 1], ['premium', 'star', 'Premium'], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]]
       : [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1]].concat(window.prepCats && (prepCats().live || []).length && pmOn() ? [['live', 'zap', T('Live', 'Jonli'), 1]] : [], [['ex', 'puzzle', T('Practice', 'Mashq'), 1]], pmOn() ? [] : [['premium', 'star', 'Premium']], [['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]]);
     bar.style.setProperty('--tabn', t.length);
-    bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}${k === 'premium' ? ' tpm' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${I(n)}</span><span>${l}</span></button>`).join('');
+    bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}${k === 'premium' ? ' tpm' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${k === 'me' && me && window.prepAvaUrl && prepAvaUrl(me) ? `<img class="tav" src="${prepAvaUrl(me)}" alt="">` : I(n)}</span><span>${l}</span></button>`).join('');
     if (!simple && sget('simpled', 0) && !sget('unl_ex', 0)) { sset('unl_ex', 1); setTimeout(() => { if (!window.popGate || popGate('unlock')) unlockToast() }, 600) }
     if (simple) sset('simpled', 1);
   }
