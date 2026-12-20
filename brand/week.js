@@ -70,7 +70,7 @@
     const ms = Math.max(0, Date.parse(WEEK.ends) - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5);
     const v = rk ? `${rk.rk}<small>-${T('place', 'oʻrin')}</small>` : d ? `${d}<small> ${T(d === 1 ? 'day' : 'days', 'kun')}</small>` : `${h}<small> ${T('h', 'soat')}</small>`;
     const sub = rk ? `${rk.c}/${rk.n} · ${T('ranking', 'reyting')}` : prem() ? T('left · ranking', 'qoldi · reyting') : T('left · free', 'qoldi · bepul');
-    return `<button type="button" class="pdm pdm-wk" id="pdWeek" data-go="weekly" data-id="${WEEK.r ? 'r' : 'l'}" data-w="dash"><span class="pdi">${I('trophy')}</span><span class="pdmb"><b class="pdmv">${v}</b><small><span class="pdl">${T('Weekly mock', 'Hafta mocki')}</span> · <span>${sub}</span></small></span></button>`;
+    return `<button type="button" class="pdm pdm-wk" id="pdWeek" data-go="weekly" data-id="${WEEK.r ? 'r' : 'l'}" data-w="dash"><span class="pdi">${I('trophy')}</span><span class="pdmb"><b class="pdmv">${v}</b><small><span class="pdl">${T('Weekly mock', 'Hafta mocki')}</span><span class="pdd">${sub}</span></small></span></button>`;
   }
   async function dash() {
     await weekLoad(); if (!has() || cv() !== 'home' || !ME()) return;

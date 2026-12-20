@@ -290,7 +290,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
   function statTiles(U, lvV, s) {
     const ck = U.lv && window.chkDue ? chkDue() : null, due = ck && ck.due && !ck.cont;
     /* home v4 (2026-12-20, Islamov picked layout 4): one strip of 3 cells, icon box + value + "label · detail" (week.js builds #pdWeek the same way) */
-    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="pdm ${cls}" ${attr}><span class="pdi">${I(ic)}</span><span class="pdmb"><b class="pdmv">${v}</b><small><span class="pdl">${l}</span> · <span${cls === 'pdm-str' ? ' id="pdXp"' : ''}>${sub}</span></small></span></button>`;
+    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="pdm ${cls}" ${attr}><span class="pdi">${I(ic)}</span><span class="pdmb"><b class="pdmv">${v}</b><small><span class="pdl">${l}</span><span class="pdd"${cls === 'pdm-str' ? ' id="pdXp"' : ''}>${sub}</span></small></span></button>`;
     return `<div class="card pd4s">`
       + t('pdm-lv' + (due ? ' pdm-due' : ''), `data-go="${due ? 'chk' : lvV != null ? 'score' : 'level'}"`, 'graduation-cap', T('My level', 'Darajam'), lvV != null ? `${lvV}<small>/75</small>` : '—', due ? T('Time for a level check', 'Tekshiruv vaqti keldi') : lvV != null ? `${esc(lvLbl(lvV))} · ${T('estimate', 'taxminiy')}` : T('take the level test', 'daraja testini ishlang'))
       + t('pdm-str', 'data-go="yutuqlar"', 'flame', T('Streak', 'Ketma-ket'), `${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small>`, 'XP')
