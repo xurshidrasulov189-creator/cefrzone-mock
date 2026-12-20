@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "winter1220",
+   "date": "2026-12-20",
+   "icon": "sparkles",
+   "color": "#5aa9ff",
+   "go": "home",
+   "uz": {
+    "t": "Platformaga qish keldi",
+    "x": "Bosh sahifada qor yogʻyapti, logotipimiz ham qor bilan qoplandi. Testlar vaqtida qor chiqmaydi. Xohlamasangiz: Men → Qor tugmasi bilan oʻchiring."
+   },
+   "en": {
+    "t": "Winter has come to CEFRprep",
+    "x": "Snow is falling on the home page and our logo got a snow cap. No snow during tests. To turn it off: Me → Snow."
+   },
+   "ru": {
+    "t": "На платформу пришла зима",
+    "x": "На главной идёт снег, а логотип покрылся снегом. Во время тестов снега нет. Отключить: Я → Снег."
+   }
+  },
+  {
    "id": "phone1220",
    "date": "2026-12-20",
    "icon": "smartphone",
