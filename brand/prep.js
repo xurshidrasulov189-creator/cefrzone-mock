@@ -214,7 +214,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const chips = [T('Real exam format', 'Haqiqiy imtihon formati'), T('Explanations in Uzbek', 'Oʻzbekcha izohlar'), T('Writing feedback', 'Writing feedback'), T('Telegram reminders', 'Telegram eslatmalar'), T('Works in Telegram', 'Telegram ichida ishlaydi')];
     app.innerHTML = `<section class="ph"><div class="in"><div>
       <span class="eyb"><i></i>${T('Multilevel / CEFR preparation', 'Multilevel / CEFR tayyorgarlik')}</span>
-      <h1>${T('Which part costs you points? Find out in <span>20 minutes</span>.', 'Qaysi partda ball yoʻqotyapsiz? <span>20 daqiqada</span> bilib oling.')}</h1>
+      <h1>${T('Prepare for Multilevel <span>anywhere</span>. At home, on the way, on your phone.', 'Multilevelʼga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.')}</h1>
       <p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
       <div class="cta"><button class="pri big" data-go="level">${T('Free level test · 20 min', 'Bepul daraja testi · 20 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
       <p class="lsub">${I('shield-check')} ${T('No card needed · or try the', 'Karta kerak emas · yoki')} <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
