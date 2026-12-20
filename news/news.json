@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "proof1220",
+   "date": "2026-12-20",
+   "icon": "award",
+   "color": "#f5b700",
+   "go": "home",
+   "uz": {
+    "t": "Oʻquvchilarimiz natijalari va fikrlar",
+    "x": "Bosh sahifada endi CEFRprep oʻquvchilarining haqiqiy Multilevel natijalari koʻrinadi. Test tugagach, platformani yulduzcha bilan baholab, fikringizni qoldirishingiz mumkin."
+   },
+   "en": {
+    "t": "Our students' results and reviews",
+    "x": "The home page now shows real Multilevel results of CEFRprep students. After a test you can rate the platform with stars and leave a comment."
+   }
+  },
+  {
    "id": "avatar1220",
    "date": "2026-12-20",
    "icon": "user",

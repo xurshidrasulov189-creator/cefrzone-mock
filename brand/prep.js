@@ -184,15 +184,6 @@ window.prepInTest = function () { const c = document.body && document.body.class
   function landing() {
     const C = window.COUNTS || {};
     const st = [[C.reading, 'Reading', 'reading', 'book-open'], [C.listening, 'Listening', 'listening', 'headphones'], [C.writing, 'Writing', 'writing', 'pen-line'], [C.speakingMocks, 'Speaking mock', 'pmock', 'mic']];
-    /* hero proof: what the student gets after the 20-minute test (sample numbers, labelled as an example) */
-    const RP = [['P1', 88], ['P2', 74], ['P3', 38], ['P4', 63], ['P5', 81]], LP = [['P1', 83], ['P2', 69], ['P3', 77], ['P4', 56], ['P5', 72], ['P6', 64]];
-    const col = v => v >= 70 ? '#3ddc97' : v >= 55 ? '#FFB547' : '#ff6b70';
-    const bars = a => a.map(([p, v], i) => `<div><span>${p}</span><i><b style="--w:${v}%;background:${col(v)};animation-delay:${.05 * i}s"></b></i></div>`).join('');
-    const proof = `<div class="hmap" aria-label="${T('Example level map', 'Daraja xaritasi namunasi')}"><div class="hmh"><span>${I('map')} ${T('Level map', 'Daraja xaritasi')}</span><em>${T('example', 'namuna')}</em></div>
-      <div class="hms"><div><small>${T('Estimated score', 'Taxminiy ball')}</small><b>47<i>/75</i></b></div><span class="lv">B2</span></div>
-      <div class="hmc"><div><small>Reading</small>${bars(RP)}</div><div><small>Listening</small>${bars(LP)}</div></div>
-      <div class="hmw">${I('target')}<span><b>${T('Weakest: Reading Part 3', 'Eng zaif: Reading Part 3')}</b>${T('costs you ~8 points', 'sizga ~8 ball yoʻqotmoqda')}</span></div>
-      <div class="hmf">${I('zap')} ${T('Today\'s 20 minutes start there', 'Bugungi 20 daqiqa shu yerdan boshlanadi')}</div></div>`;
     /* the three things only CEFRprep does, each with a tiny picture of the screen */
     const mapArt = `<div class="lsa lsa-map">${[['P1', 88, '#12a36b'], ['P2', 72, '#f5b700'], ['P3', 34, '#e5484d'], ['P4', 61, '#f5b700'], ['P5', 80, '#12a36b']].map(([p, v, c]) => `<div><span>${p}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`).join('')}<small>${I('target')} ${T('Part 3 costs you ~8 points', 'Part 3 sizga ~8 ball yoʻqotmoqda')}</small></div>`;
     const bookArt = `<div class="lsa lsa-book"><span class="tg">Reading · Part 3</span><p>${T('Paragraph C: which heading fits?', 'C paragraf: qaysi sarlavha mos?')}</p><div><s>F</s>${I('arrow-right')}<b>D</b></div><small>${T('Comes back in 3 days', '3 kundan keyin qaytadi')}</small></div>`;
@@ -227,9 +218,9 @@ window.prepInTest = function () { const c = document.body && document.body.class
       <p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
       <div class="cta"><button class="pri big" data-go="level">${T('Free level test · 20 min', 'Bepul daraja testi · 20 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
       <p class="lsub">${I('shield-check')} ${T('No card needed · or try the', 'Karta kerak emas · yoki')} <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
-      <div class="hproof-m">${proof}</div>
       <div class="stats">${st.map(([n, l, g, ic]) => `<button type="button" data-go="${g}">${I(ic)}<b>${n}</b><span>${l}</span></button>`).join('')}</div>
-     </div><div class="art hart"><div class="hphone">${proof}</div></div></div></section>
+     </div><div class="art hart pcw"><div id="pcert"><div class="pcf"><img src="brand/cert-sample.webp?v=1" width="720" height="1015" alt="${T('Sample Multilevel certificate: 75 in every skill, level C1', 'Multilevel sertifikat namunasi: har bir koʻnikmada 75, C1 daraja')}" decoding="async"></div></div></div></div></section>
+     <section class="pwm" id="pwm"><h2 class="pwmt"><span id="pwmT">CEFRprep</span></h2><div class="pwml" id="pwmL" hidden><i></i>${T('Live on CEFRprep', 'CEFRprep da jonli')}</div><div id="pwmN"></div></section>
      ${sec(T('Only on CEFRprep', 'Faqat CEFRprep da'), T('Not another pile of tests: a clear route from your first test to your target.', 'Yana bir test toʻplami emas: birinchi testdan maqsadingizgacha aniq yoʻl.'), `<div class="lsig">${SIG.map(([art, b, sx]) => `<div class="card rv">${art}<b>${b}</b><span>${sx}</span></div>`).join('')}</div><div class="lchips">${chips.map(c => `<span>${I('check')}${c}</span>`).join('')}</div>`)}
      ${sec(T('How it works', 'Qanday ishlaydi'), '', `<ol class="lhow">${H.map(([n, b, sx], i) => `<li class="rv"><span class="hn">${i + 1}</span><span class="fi">${I(n)}</span><b>${b}</b><span>${sx}</span></li>`).join('')}</ol><div style="text-align:center;margin-top:22px"><button class="pri big" data-go="level">${T('Start the level test', 'Daraja testini boshlash')} ${I('arrow-right')}</button></div>`)}
      ${sec(T('Prices', 'Narxlar'), T('Start free. Go Premium when you are ready.', 'Bepul boshlang. Tayyor boʻlganingizda Premiumga oʻting.'), `<div class="lp">

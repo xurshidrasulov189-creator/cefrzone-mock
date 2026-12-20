@@ -1,0 +1,750 @@
+{
+ "_how": "Real Multilevel results shown on the landing (brand/proof.js, 'Oʻquvchilarimiz natijalari'). One object per student: name (first name + surname), img (masked picture in results/: reference number, ID, patronymic, photo and QR blurred; never commit an original), score = overall /75, level, parts L/R/W/S, optional from_score (an earlier overall, shown as 53 › 63; parts can then be [before, after]), optional text (the student's own words). Order = order on the site. The file is fetched fresh once a day (?d=day), no cache bump needed. Empty items = the section is hidden.",
+ "items": [
+  {
+   "name": "Gulasal Olimova",
+   "img": "results/r57.webp",
+   "score": 67,
+   "level": "C1",
+   "parts": {
+    "L": 65,
+    "R": 75,
+    "W": 59,
+    "S": 67
+   }
+  },
+  {
+   "name": "Mohirabonu Alimjanova",
+   "img": "results/r31.webp",
+   "score": 63,
+   "from_score": 53,
+   "level": "B2",
+   "parts": {
+    "L": [
+     52,
+     68
+    ],
+    "R": [
+     60,
+     63
+    ],
+    "W": [
+     53,
+     62
+    ],
+    "S": [
+     46,
+     57
+    ]
+   }
+  },
+  {
+   "name": "Muhammadroʻzi Abdulxakimov",
+   "img": "results/r56.webp",
+   "score": 64,
+   "level": "B2",
+   "parts": {
+    "L": 73,
+    "R": 74,
+    "W": 40,
+    "S": 59
+   }
+  },
+  {
+   "name": "Diyoraxon Axmedova",
+   "img": "results/r55.webp",
+   "score": 63,
+   "level": "B2",
+   "parts": {
+    "L": 75,
+    "R": 66,
+    "W": 53,
+    "S": 57
+   }
+  },
+  {
+   "name": "Zeboxon Aminjonova",
+   "img": "results/r25.webp",
+   "score": 62,
+   "level": "B2",
+   "parts": {
+    "L": 63,
+    "R": 69,
+    "W": 57,
+    "S": 57
+   }
+  },
+  {
+   "name": "Anoraxon Ismailova",
+   "img": "results/r46.webp",
+   "score": 61,
+   "level": "B2",
+   "parts": {
+    "L": 69,
+    "R": 59,
+    "W": 55,
+    "S": 61
+   }
+  },
+  {
+   "name": "Ulugʻbek Botirov",
+   "img": "results/r21.webp",
+   "score": 60,
+   "level": "B2",
+   "parts": {
+    "L": 61,
+    "R": 75,
+    "W": 50,
+    "S": 52
+   }
+  },
+  {
+   "name": "Dilnozaxon Oʻktamova",
+   "img": "results/r37.webp",
+   "score": 60,
+   "level": "B2",
+   "parts": {
+    "L": 65,
+    "R": 66,
+    "W": 57,
+    "S": 51
+   }
+  },
+  {
+   "name": "Dildoraxon Fozilova",
+   "img": "results/r01.webp",
+   "score": 59,
+   "level": "B2",
+   "parts": {
+    "L": 61,
+    "R": 61,
+    "W": 62,
+    "S": 50
+   }
+  },
+  {
+   "name": "Dillaylo Abdullayeva",
+   "img": "results/r33.webp",
+   "score": 59,
+   "level": "B2",
+   "parts": {
+    "L": 75,
+    "R": 66,
+    "W": 47,
+    "S": 49
+   }
+  },
+  {
+   "name": "Jamilaxon Ibragimova",
+   "img": "results/r36.webp",
+   "score": 58,
+   "level": "B2",
+   "parts": {
+    "L": 61,
+    "R": 53,
+    "W": 53,
+    "S": 63
+   }
+  },
+  {
+   "name": "Mohijaxonbegim Abdurasulova",
+   "img": "results/r04.webp",
+   "score": 57,
+   "level": "B2",
+   "parts": {
+    "L": 66,
+    "R": 62,
+    "W": 48,
+    "S": 50
+   }
+  },
+  {
+   "name": "Shoxijaxon Abduqodirov",
+   "img": "results/r16.webp",
+   "score": 57,
+   "level": "B2",
+   "parts": {
+    "L": 56,
+    "R": 61,
+    "W": 55,
+    "S": 57
+   }
+  },
+  {
+   "name": "Xushnozaxon Ahmadjonova",
+   "img": "results/r18.webp",
+   "score": 57,
+   "level": "B2",
+   "parts": {
+    "L": 59,
+    "R": 64,
+    "W": 59,
+    "S": 47
+   }
+  },
+  {
+   "name": "Zilolaxon Bahodirova",
+   "img": "results/r22.webp",
+   "score": 57,
+   "level": "B2",
+   "parts": {
+    "L": 60,
+    "R": 67,
+    "W": 53,
+    "S": 46
+   }
+  },
+  {
+   "name": "Nodirabegim Joʻraboyeva",
+   "img": "results/r34.webp",
+   "score": 57,
+   "level": "B2",
+   "parts": {
+    "L": 61,
+    "R": 58,
+    "W": 51,
+    "S": 59
+   }
+  },
+  {
+   "name": "Izzatbek Xolmatov",
+   "img": "results/r35.webp",
+   "score": 57,
+   "level": "B2",
+   "parts": {
+    "L": 54,
+    "R": 58,
+    "W": 59,
+    "S": 56
+   }
+  },
+  {
+   "name": "Muhammadaziz Muqimjonov",
+   "img": "results/r10.webp",
+   "score": 56,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 62,
+    "W": 53,
+    "S": 52
+   }
+  },
+  {
+   "name": "Ruhshonaxon Abdullajonova",
+   "img": "results/r27.webp",
+   "score": 56,
+   "level": "B2",
+   "parts": {
+    "L": 64,
+    "R": 68,
+    "W": 41,
+    "S": 49
+   }
+  },
+  {
+   "name": "Nigora Azamova",
+   "img": "results/r45.webp",
+   "score": 56,
+   "level": "B2",
+   "parts": {
+    "L": 55,
+    "R": 63,
+    "W": 48,
+    "S": 57
+   }
+  },
+  {
+   "name": "Javohirbek Toʻraboyev",
+   "img": "results/r54.webp",
+   "score": 56,
+   "level": "B2",
+   "parts": {
+    "L": 60,
+    "R": 60,
+    "W": 48,
+    "S": 54
+   }
+  },
+  {
+   "name": "Nozaninxon Alisherova",
+   "img": "results/r62.webp",
+   "score": 56,
+   "level": "B2",
+   "parts": {
+    "L": 55,
+    "R": 62,
+    "W": 57,
+    "S": 50
+   }
+  },
+  {
+   "name": "Ogʻabek Noʻmonov",
+   "img": "results/r23.webp",
+   "score": 55,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 56,
+    "W": 57,
+    "S": 49
+   }
+  },
+  {
+   "name": "Gulsevar Abdulxayeva",
+   "img": "results/r38.webp",
+   "score": 55,
+   "level": "B2",
+   "parts": {
+    "L": 63,
+    "R": 58,
+    "W": 50,
+    "S": 47
+   }
+  },
+  {
+   "name": "Javohir Usmonaliyev",
+   "img": "results/r49.webp",
+   "score": 55,
+   "level": "B2",
+   "parts": {
+    "L": 64,
+    "R": 56,
+    "W": 48,
+    "S": 51
+   }
+  },
+  {
+   "name": "Muslimaxon Hotamova",
+   "img": "results/r53.webp",
+   "score": 55,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 52,
+    "W": 59,
+    "S": 51
+   }
+  },
+  {
+   "name": "Shukrona Yoʻlchiboyeva",
+   "img": "results/r59.webp",
+   "score": 55,
+   "level": "B2",
+   "parts": {
+    "L": 61,
+    "R": 57,
+    "W": 47,
+    "S": 54
+   }
+  },
+  {
+   "name": "Hadyatulla Sobirjonov",
+   "img": "results/r02.webp",
+   "score": 54,
+   "level": "B2",
+   "parts": {
+    "L": 60,
+    "R": 66,
+    "W": 52,
+    "S": 39
+   }
+  },
+  {
+   "name": "Marjona Tavakkaljonova",
+   "img": "results/r08.webp",
+   "score": 54,
+   "level": "B2",
+   "parts": {
+    "L": 52,
+    "R": 57,
+    "W": 53,
+    "S": 52
+   }
+  },
+  {
+   "name": "Shoira Radjabova",
+   "img": "results/r12.webp",
+   "score": 54,
+   "level": "B2",
+   "parts": {
+    "L": 54,
+    "R": 53,
+    "W": 56,
+    "S": 51
+   }
+  },
+  {
+   "name": "Saidxon Xudoberdiyev",
+   "img": "results/r03.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 56,
+    "R": 61,
+    "W": 53,
+    "S": 43
+   }
+  },
+  {
+   "name": "Xushnozaxon Neʼmatjonova",
+   "img": "results/r32.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 58,
+    "W": 45,
+    "S": 50
+   }
+  },
+  {
+   "name": "Madinaxon Muxammadjonova",
+   "img": "results/r39.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 64,
+    "W": 45,
+    "S": 46
+   }
+  },
+  {
+   "name": "Azizaxon Yusufjonova",
+   "img": "results/r42.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 62,
+    "W": 50,
+    "S": 43
+   }
+  },
+  {
+   "name": "Ruslan Turgʻunov",
+   "img": "results/r47.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 56,
+    "R": 53,
+    "W": 53,
+    "S": 49
+   }
+  },
+  {
+   "name": "Mushtariybonu Ashuraliyeva",
+   "img": "results/r52.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 57,
+    "R": 65,
+    "W": 43,
+    "S": 47
+   }
+  },
+  {
+   "name": "Abdukamol Abduqahhorov",
+   "img": "results/r60.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 66,
+    "R": 58,
+    "W": 43,
+    "S": 43
+   }
+  },
+  {
+   "name": "Zulayho Mavlyanova",
+   "img": "results/r61.webp",
+   "score": 53,
+   "level": "B2",
+   "parts": {
+    "L": 56,
+    "R": 50,
+    "W": 53,
+    "S": 52
+   }
+  },
+  {
+   "name": "Bibirobiyaxonim Xolmatova",
+   "img": "results/r20.webp",
+   "score": 52,
+   "level": "B2",
+   "parts": {
+    "L": 54,
+    "R": 52,
+    "W": 51,
+    "S": 50
+   }
+  },
+  {
+   "name": "Shukrona Askarova",
+   "img": "results/r41.webp",
+   "score": 52,
+   "level": "B2",
+   "parts": {
+    "L": 54,
+    "R": 53,
+    "W": 40,
+    "S": 61
+   }
+  },
+  {
+   "name": "Sakinabonu Haydaraliyeva",
+   "img": "results/r44.webp",
+   "score": 52,
+   "level": "B2",
+   "parts": {
+    "L": 47,
+    "R": 61,
+    "W": 61,
+    "S": 40
+   }
+  },
+  {
+   "name": "Afrosiyo Murodilov",
+   "img": "results/r50.webp",
+   "score": 52,
+   "level": "B2",
+   "parts": {
+    "L": 54,
+    "R": 62,
+    "W": 48,
+    "S": 42
+   }
+  },
+  {
+   "name": "Madina Toshpoʻlatova",
+   "img": "results/r05.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 63,
+    "R": 47,
+    "W": 44,
+    "S": 49
+   }
+  },
+  {
+   "name": "Mubinabonu Abduvaliyeva",
+   "img": "results/r06.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 52,
+    "R": 51,
+    "W": 52,
+    "S": 49
+   }
+  },
+  {
+   "name": "Murtazo Olimjonov",
+   "img": "results/r07.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 56,
+    "W": 44,
+    "S": 46
+   }
+  },
+  {
+   "name": "Maftunabonu Hakimova",
+   "img": "results/r09.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 63,
+    "R": 44,
+    "W": 49,
+    "S": 47
+   }
+  },
+  {
+   "name": "Humoyun Burhonov",
+   "img": "results/r11.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 56,
+    "R": 51,
+    "W": 51,
+    "S": 46
+   }
+  },
+  {
+   "name": "Mohinur Neʼmatjonova",
+   "img": "results/r13.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 57,
+    "R": 55,
+    "W": 46,
+    "S": 46
+   }
+  },
+  {
+   "name": "Abdurahmon Maʼrufjonov",
+   "img": "results/r14.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 55,
+    "R": 51,
+    "W": 45,
+    "S": 51
+   }
+  },
+  {
+   "name": "Zoxidjon Muhammadiyev",
+   "img": "results/r15.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 57,
+    "R": 59,
+    "W": 46,
+    "S": 43
+   }
+  },
+  {
+   "name": "Begzodjon Ahmadov",
+   "img": "results/r17.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 49,
+    "R": 59,
+    "W": 47,
+    "S": 47
+   }
+  },
+  {
+   "name": "Dilnura Abdurahimova",
+   "img": "results/r19.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 53,
+    "R": 50,
+    "W": 50,
+    "S": 49
+   }
+  },
+  {
+   "name": "Oydinoy Toʻlqinova",
+   "img": "results/r24.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 53,
+    "R": 55,
+    "W": 45,
+    "S": 52
+   }
+  },
+  {
+   "name": "Yahyoxon Normuhammedov",
+   "img": "results/r26.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 50,
+    "R": 52,
+    "W": 50,
+    "S": 51
+   }
+  },
+  {
+   "name": "Malikaxon Abdullayeva",
+   "img": "results/r28.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 55,
+    "R": 57,
+    "W": 43,
+    "S": 47
+   }
+  },
+  {
+   "name": "Alimardon Mashrabov",
+   "img": "results/r30.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 53,
+    "R": 52,
+    "W": 50,
+    "S": 47
+   }
+  },
+  {
+   "name": "Shirinxon Moʻysinxonova",
+   "img": "results/r40.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 58,
+    "R": 55,
+    "W": 40,
+    "S": 49
+   }
+  },
+  {
+   "name": "Malikaxon Azamjonova",
+   "img": "results/r43.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 54,
+    "R": 53,
+    "W": 48,
+    "S": 47
+   }
+  },
+  {
+   "name": "Sarvinoz Safarova",
+   "img": "results/r48.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 55,
+    "R": 53,
+    "W": 48,
+    "S": 46
+   }
+  },
+  {
+   "name": "Ziyodulla Olimov",
+   "img": "results/r51.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 56,
+    "R": 49,
+    "W": 47,
+    "S": 51
+   }
+  },
+  {
+   "name": "Zarina Mirpoʻlatjonova",
+   "img": "results/r63.webp",
+   "score": 51,
+   "level": "B2",
+   "parts": {
+    "L": 52,
+    "R": 51,
+    "W": 50,
+    "S": 49
+   }
+  }
+ ]
+}
