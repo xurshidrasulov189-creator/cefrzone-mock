@@ -226,28 +226,39 @@ function gJSON(t) {
   if (a >= 0 && b > a) { try { return JSON.parse(s.slice(a, b + 1)); } catch { /* bad */ } }
   return null;
 }
-async function gemAudio(prompt, mime, b64) {
-  const key = env("GEMINI_API_KEY"); if (!key) throw new Error("busy");
-  const end = Date.now() + 80000; let last;
-  for (const m of GMODELS()) {
+// 2026-12-20: phones send audio/mp4 (iPhone, Telegram) or audio/webm; if Gemini refuses that type (400), the same bytes
+// are sent again as video/mp4 / video/webm, which Gemini reads (audio track). The real reason goes to the function logs.
+const ALT_MIME = { "audio/mp4": "video/mp4", "audio/webm": "video/webm", "audio/ogg": "audio/ogg", "audio/mpeg": "audio/mp3", "audio/wav": "audio/wav" };
+async function gemAudio(prompt, mime0, b64) {
+  const key = env("GEMINI_API_KEY"); if (!key) { console.error("spx: no GEMINI_API_KEY secret"); throw new Error("busy"); }
+  const end = Date.now() + 80000; let last, mime = mime0, alt = false;
+  const models = GMODELS().flatMap((m) => [m, m]); // each model gets a second try (used only after a 400 on the audio type)
+  for (let i = 0; i < models.length; i++) {
+    const m = models[i]; if (i % 2 === 1 && !alt) continue;
     const left = end - Date.now(); if (left < 5000) break;
     const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), Math.min(40000, left - 2000));
     let r, t;
     try {
       r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, {
         method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, signal: ac.signal,
-        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inlineData: { mimeType: mime, data: b64 } }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 3000, responseMimeType: "application/json" } }),
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }, { inline_data: { mime_type: mime, data: b64 } }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 4096, responseMimeType: "application/json" } }),
       });
       t = await r.text();
-    } catch (e) { last = m + " " + (e?.name === "AbortError" ? "timeout" : e?.message); continue; }
+    } catch (e) { last = m + " " + (e?.name === "AbortError" ? "timeout" : e?.message); alt = false; continue; }
     finally { clearTimeout(tm); }
-    if (!r.ok) { last = m + " " + r.status; continue; }
+    if (!r.ok) {
+      last = m + " " + r.status + " " + String(t || "").replace(/\s+/g, " ").slice(0, 300);
+      if (r.status === 400 && i % 2 === 0 && ALT_MIME[mime] && ALT_MIME[mime] !== mime) { alt = true; mime = ALT_MIME[mime]; console.error("spx 400, retry as", mime, last); }
+      else alt = false;
+      continue;
+    }
+    alt = false;
     let j; try { j = JSON.parse(t); } catch { last = m + " bad body"; continue; }
     const o = gJSON((j.candidates?.[0]?.content?.parts || []).filter((x) => !x.thought).map((x) => x.text || "").join(""));
     if (o && typeof o === "object" && !Array.isArray(o)) return o;
     last = m + " bad JSON";
   }
-  console.error("spx gemini", last); throw new Error("busy");
+  console.error("spx gemini failed:", mime0, last); throw new Error("busy");
 }
 const wcount = (s) => (String(s || "").match(/[A-Za-z0-9'’-]+/g) || []).length;
 const cut = (s, n) => String(s ?? "").replace(/\s+/g, " ").trim().slice(0, n);
