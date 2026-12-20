@@ -34,7 +34,7 @@ create table if not exists public.hw_cfg (
   key text not null default encode(extensions.gen_random_bytes(18), 'hex'),  -- secret between this database and the bot
   fn_url text not null,
   bot text,          -- bot username, filled in by <bot URL>?setup=1
-  site text not null default 'https://xurshidrasulov189-creator.github.io/cefrzone-mock/'
+  site text not null default 'https://cefrprepxr.uz/'
 );
 insert into public.hw_cfg (id, fn_url)
 values (1, 'https://mllfxpawvuzvdiuwqqsj.supabase.co/functions/v1/group-bot')

@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "domain_1220",
+   "date": "2026-12-20",
+   "icon": "globe",
+   "color": "#14a37f",
+   "go": "home",
+   "uz": {
+    "t": "Yangi manzil: cefrprepxr.uz",
+    "x": "CEFRprep endi oʻz domenida: cefrprepxr.uz. Eski havola ham ishlaydi va sizni avtomatik shu yerga olib keladi. Bir marta telefon va parol bilan qayta kiring, natijalaringiz joyida qoladi."
+   },
+   "en": {
+    "t": "New address: cefrprepxr.uz",
+    "x": "CEFRprep now has its own domain: cefrprepxr.uz. The old link still works and brings you here. Sign in once more with your phone and password; your results stay."
+   },
+   "ru": {
+    "t": "Новый адрес: cefrprepxr.uz",
+    "x": "У CEFRprep теперь свой домен: cefrprepxr.uz. Старая ссылка работает и ведёт сюда. Войдите один раз заново по телефону и паролю, результаты сохранятся."
+   }
+  },
+  {
    "id": "home4_1220",
    "date": "2026-12-20",
    "icon": "layout-grid",

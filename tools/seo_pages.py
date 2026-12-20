@@ -5,7 +5,7 @@
    python3 tools/counts.py && python3 tools/seo_pages.py"""
 import json, os, re, html, datetime
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = 'https://xurshidrasulov189-creator.github.io/cefrzone-mock/'
+BASE = 'https://cefrprepxr.uz/'
 TODAY = datetime.date.today().isoformat()
 C = json.loads(re.search(r'window\.COUNTS = (\{.*?\});', open(os.path.join(R, 'brand/counts.js')).read()).group(1))
 E = html.escape
