@@ -162,15 +162,16 @@
 })();
 
 /* ---------- free sign-up before using the site (2026-12-14, Islamov: guests must sign up for free before tests and sections) ----------
-   Guests keep: landing (with its 15-second Speaking demo), sign-up/log-in, the 5 onboarding questions, Help, News, Premium prices, centre offer, certificate check.
+   2026-12-20 (Islamov): guests may also SEE the Reading / Listening / Writing / Speaking test lists; opening a part, test or topic asks for sign-up.
+   Guests keep: landing (with its 15-second Speaking demo), the four test lists, sign-up/log-in, the 5 onboarding questions, Help, News, Premium prices, centre offer, certificate check.
    Any other page → the sign-up page with a short "free, 1 minute" card; after sign-up the student lands on exactly what they tapped
    (view + id kept in mls_gateNext for 1 hour; stDone() calls go(afterLogin) without the id, so go() puts the id back). */
 (function () {
   if (window.SITE && window.SITE !== 'prep') return;
   const T2 = (en, uz) => (typeof window.T === 'function' ? window.T(en, uz) : uz);
   const I = n => (window.LI ? LI(n) : '');
-  const GATED = new Set(['reading', 'rpart', 'rtest', 'rres', 'listening', 'lpart', 'ltest', 'lres', 'writing', 'wtask', 'wtest', 'wres', 'whist', 'wtpl', 'wdrill', 'wbuild',
-    'learn', 'topic', 'vocab', 'pmock', 'coach', 'leaders', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
+  const GATED = new Set(['rpart', 'rtest', 'rres', 'lpart', 'ltest', 'lres', 'wtask', 'wtest', 'wres', 'whist', 'wtpl', 'wdrill', 'wbuild',
+    'topic', 'vocab', 'pmock', 'coach', 'leaders', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
     'shadow', 'duel', 'weekly', 'articles', 'article', 'grammar', 'gram', 'hw', 'hwb', 'hwl', 'hwp', 'hws', 'hwsc', 'hwwr', 'hwsh', 'hwv', 'hwart', 'hwpx', 'hwfilm', 'hwrd', 'hwls', 'hwgr', 'certs', 'yutuqlar', 'lstrat', 'chk', 'wpath']);
   const NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', learn: 'Speaking', coach: 'Speaking coach', pmock: 'Speaking mock', duel: T2('Duel', 'Duel'),
     weekly: T2('Mock of the week', 'Hafta mocki'), level: T2('Level test', 'Daraja testi'), articles: T2('Articles', 'Maqolalar'), grammar: T2('Grammar', 'Grammatika'),

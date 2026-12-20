@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "easyin1220",
+   "date": "2026-12-20",
+   "icon": "check",
+   "color": "#3ddc97",
+   "go": "reading",
+   "uz": {
+    "t": "Roʻyxatdan oʻtish osonlashdi",
+    "x": "Parolni endi bir marta yozasiz, qayta yozish shart emas. Reading, Listening, Writing va Speaking testlari roʻyxatini roʻyxatdan oʻtmasdan ham koʻrish mumkin."
+   },
+   "en": {
+    "t": "Signing up is easier",
+    "x": "You now type your password once, no repeat needed. You can see the Reading, Listening, Writing and Speaking test lists before signing up."
+   }
+  },
+  {
    "id": "darkpick1220",
    "date": "2026-12-20",
    "icon": "check",
