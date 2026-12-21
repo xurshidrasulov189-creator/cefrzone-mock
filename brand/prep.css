@@ -739,3 +739,9 @@ html[data-pt=dark] .pmw .pmhd.pmaur{background:radial-gradient(90% 120% at 100% 
 html .pmaur h1 span{background:linear-gradient(90deg,#FFB547,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent}
 html .card.pmok{border:1px solid color-mix(in srgb,var(--amb) 55%,var(--line))!important;background:color-mix(in srgb,var(--amb) 7%,var(--card))}
 html .pmt.pp.pmbx{background:var(--card)}
+/* 2026-12-22: the Aurora defaults hid three things. Light: the result card kept white text on a white card.
+   Dark: answered question numbers looked like unanswered ones, the Listening play icon and "Izoh" were dark on dark. */
+html:not([data-pt=dark]) .card.rres,html.mlite:not([data-pt=dark]) .card.rres{background:linear-gradient(135deg,#0f2a4a,#1b5fa8);border:0;color:#fff}
+html[data-pt=dark] .rx .rx-nav button.a:not(.rx-fin){background-color:color-mix(in srgb,var(--acc) 26%,var(--card))!important;border-color:var(--acc)!important}
+html[data-pt=dark] .rx .lbar button#lsPP{background-color:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)}
+html[data-pt=dark] button.rexb{color:var(--ink)}
