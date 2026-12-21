@@ -186,7 +186,12 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
         const P = new Set(G('pdays', [])); (g.days || []).forEach(s => P.add(s2d(s))); S('pdays', [...P].sort((a, b) => a - b).slice(-200));
         const F = new Set(G('frz', [])); (g.frz || []).forEach(s => F.add(s2d(s))); S('frz', [...F].sort((a, b) => a - b).slice(-60));
         if (g.max) S('frzmax', g.max);
-        if (g.exam !== undefined) S('exam', g.exam || null);
+        if (g.exam !== undefined) {
+          /* a date chosen in the onboarding before sign-up (brand/ux.js, mls_examPend) goes to the account once, so the bot reminders know it */
+          const p = G('examPend', null); try { localStorage.removeItem('mls_examPend') } catch (e) { }
+          if (!g.exam && p && s2d(p) >= DAY()) { S('exam', p); rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: p }).catch(() => { }) }
+          else S('exam', g.exam || null);
+        }
         S('gwme', { tg: g.tg, push: g.push, at: Date.now() });
       }
       return g || r;
@@ -222,6 +227,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     const box = q$('#gwExam'); if (box) { box.outerHTML = examCard(); bindExam() }
     examChip(); if (v && q$('#pdExamChip')) { const b = q$('#gwExam'); if (b) b.remove() } /* saved: the hero chip shows the countdown */
   }
+  window.gwSaveExam = v => saveExam(v); /* the onboarding's exam date (brand/ux.js) for a signed-in student */
   /* compact home (2026-12-13): the exam countdown is a chip in the hero; tapping it opens the full card under the hero */
   function examChip() {
     const c = q$('#pdExamChip'); if (!c) return;
