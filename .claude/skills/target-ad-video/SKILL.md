@@ -10,9 +10,12 @@ Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline
 ## Creative team (every new ad video, in this order)
 1. `ad-creative-strategist` → `target-ads/kreativ/<YYYY-MM-DD>-<NN>-<slug>/brief.md` (audience, one pain, real proof screen, format, why it differs from `kreativ/used.md`).
 2. `hook-writer` → `hooks.md` (10 hooks, top 3 for A/B/C). 3. `ad-script-writer` → `script.md` (main cut + 15 s cut + Meta ad text). Steps 2–3 may run in parallel once the brief exists; the script uses hook A.
-4. Build the video (pipeline below or `reels/reklama4/eng`), rendering hook A (B/C only as swapped first 2 s).
-5. `ad-viewer-critic` on the mp4 → `critic.md`. Below 8/10 or any rule ✗ → fix and run the critic again. Only a PASS goes to Islamov. Then `targetolog` plans the test.
+4. Build the video with the edit team (below), rendering hook A (B/C only as swapped first 2 s).
+5. `video-restraint-checker` (not overdone, readable, no strobe) → then `ad-viewer-critic` on the mp4 → `critic.md`. Below 8/10 or any rule ✗ → fix and run the critic again. Only a PASS goes to Islamov. Then `targetolog` plans the test.
 `kreativ/used.md` is the one list of every concept and hook already made; the strategist and hook-writer read it, the critic marks rows `(tayyor)`.
+
+## Edit team (step 4)
+`video-art-director` → `style.md` (the video's own look, unlike `used.md`) · `video-edit-director` → `edit.md` (cut sheet, BPM, 15 s cut) · `video-motion-designer` → `build/` (stage, `events.json`, silent render; reuses `reels/reklama4/eng` and `reels/desk-ad/eng`) · `video-sound-designer` → mixed mp4 (self-made SFX/music on `events.json`, voice gaps ≤ 0.35 s, −14 LUFS) · `video-edit-director` re-cuts after the first render. Builders work only inside `target-ads/kreativ/<id>/build/`; originals and the site repo stay untouched. Site animations are a different agent (`motion-designer`).
 
 ## Creative rules (Islamov's, mandatory for every voiced ad)
 - Voice-over has **no pauses** (gaps cut to ~0.12 s) and **no English words** (Reading → oʻqish boʻlimi, Writing → yozish boʻlimi, mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism). Brand is shown, not spoken ("bizning platformada").
