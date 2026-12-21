@@ -81,7 +81,7 @@
     const rg = document.createRange(); rg.setStart(node, a); rg.setEnd(node, b);
     const rc = rg.getBoundingClientRect();
     if (!(x >= rc.left - 4 && x <= rc.right + 4 && y >= rc.top - 4 && y <= rc.bottom + 4)) return null; /* tap was on empty space */
-    return { w, rc };
+    return { w, rc, rg };
   }
 
   /* ---------- popup ---------- */
@@ -94,6 +94,8 @@
   const e2 = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function show(hit) {
     close();
+    /* inside a running Reading/Listening test, offer a one-tap highlight of this word (not on words already marked) */
+    const hl = typeof window.rxHlWord === 'function' && document.getElementById('rxHl') && hit.rg && !hit.rg.startContainer.parentNode.closest('mark.rhl') && hit.rg.startContainer.parentNode.closest('.rx-pane');
     const p = document.createElement('div'); p.className = 'twpop'; p.setAttribute('role', 'dialog');
     const place = () => {
       const r = hit.rc, vw = document.documentElement.clientWidth, vh = window.innerHeight;
@@ -109,7 +111,8 @@
       const body = r.length
         ? r.map((x, i) => `${i || x.w !== hit.w.toLowerCase() ? `<span class="tws">${i ? '' : e2(hit.w) + ' → '}${e2(x.w)}</span>` : ''}<span class="twu">${e2(x.uz)}</span>`).join('')
         : `<span class="twu">${/^[A-Z]/.test(hit.w) ? T2('Probably a name (person or place).', 'Bu ism yoki joy nomi boʻlishi mumkin.') : T2('Not in the dictionary yet.', 'Bu soʻz lugʻatda hali yoʻq.')}</span>`;
-      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add>➕ ${T2('My words', 'Lugʻatimga')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
+      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add>➕ ${T2('My words', 'Lugʻatimga')}</button>` : ''}${hl ? `<button type="button" data-hl>🖍 ${T2('Highlight', 'Belgilash')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
+      const hb = p.querySelector('[data-hl]'); if (hb) hb.onclick = ev => { ev.stopPropagation(); if (window.rxHlWord(hit.rg)) close() };
       p.querySelector('[data-say]').onclick = ev => { ev.stopPropagation(); say(hit.w) };
       const ad = p.querySelector('[data-add]'); if (ad) ad.onclick = ev => { ev.stopPropagation(); const x = r[0]; const n = window.wordAdd({ w: x.w || hit.w.toLowerCase(), uz: x.uz }); ad.disabled = true; ad.textContent = n ? '✅ ' + T2('Added', 'Qoʻshildi') : '✓ ' + T2('Already in My words', 'Lugʻatimda bor') };
       place();

@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "hl_near_1221",
+   "date": "2026-12-21",
+   "icon": "highlighter",
+   "color": "#e6a700",
+   "go": "reading",
+   "uz": {
+    "t": "Belgilash tugmasi endi soʻz yonida",
+    "x": "Reading va Listening testida matnni belgilasangiz, 🖍 Belgilash tugmasi pastda emas, aynan shu soʻz yonida chiqadi. Bitta soʻzni bossangiz ham tarjima oynasida 🖍 Belgilash bor."
+   },
+   "en": {
+    "t": "Highlight button now next to the text",
+    "x": "In Reading and Listening tests the 🖍 Highlight button now appears right next to the text you select. Tapping one word also shows Highlight in its translation card."
+   },
+   "ru": {
+    "t": "Кнопка выделения теперь рядом с текстом",
+    "x": "В тестах Reading и Listening кнопка 🖍 появляется прямо рядом с выделенным текстом. При нажатии на слово кнопка есть и в карточке перевода."
+   }
+  },
+  {
    "id": "domain_1220",
    "date": "2026-12-21",
    "icon": "globe",
