@@ -5,7 +5,7 @@
    python3 tools/counts.py && python3 tools/seo_pages.py"""
 import json, os, re, html, datetime
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = 'https://xurshidrasulov189-creator.github.io/cefrzone-mock/'
+BASE = 'https://cefrprepxr.uz/'
 TODAY = datetime.date.today().isoformat()
 C = json.loads(re.search(r'window\.COUNTS = (\{.*?\});', open(os.path.join(R, 'brand/counts.js')).read()).group(1))
 E = html.escape
@@ -34,7 +34,7 @@ def page(path, title, desc, body, faq=None, kind='Article', src=None):
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]})
         body += '<h2>Koʻp soʻraladigan savollar</h2>' + ''.join(f'<div class="card"><h3 style="margin-top:0">{E(q)}</h3><p style="margin:0">{E(a)}</p></div>' for q, a in faq)
     doc = f"""<!DOCTYPE html>
-<html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="uz"><head><meta charset="utf-8"><script>/* old GitHub Pages link -> own domain (2026-12-20) */if(/\\.github\\.io$/.test(location.hostname))location.replace('https://cefrprepxr.uz'+location.pathname.replace(/^\\/cefrzone-mock/,'')+location.search+location.hash)</script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} | CEFRprep</title><meta name="description" content="{E(desc)}"><link rel="canonical" href="{url}">
 <meta property="og:type" content="article"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}">
 <meta property="og:url" content="{url}"><meta property="og:image" content="{BASE}brand/og.png"><meta name="twitter:card" content="summary_large_image">

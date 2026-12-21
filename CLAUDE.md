@@ -10,7 +10,7 @@ their reports, makes them review each other, and reports to Islamov in Uzbek.
 ## 1. The product
 
 - **CEFRprep** = Multilevel (Uzbek national CEFR exam) prep for students in Uzbekistan, Uzbek-first UI,
-  mostly phones, often inside the Telegram mini app, often slow 3G. Live: GitHub Pages of this repo.
+  mostly phones, often inside the Telegram mini app, often slow 3G. Live: https://cefrprepxr.uz on Islamov's own server (nginx + auto-update every 5 min from `main`, set up by his server admin; not in this repo). The old github.io copy still deploys and JS-redirects to the domain; do not add a `CNAME` file.
 - **CEFR ZONE Speaking Mock** (repo `xurshidrasulov189-creator/cefrzone`, plum + lemon brand, its own
   Supabase) is a separate product. Change it only in that repo; never leak brands between the two.
 - Owner/decider: **Islamov**. He writes in Uzbek; answer in Uzbek (oʻ/gʻ with ʻ U+02BB).
