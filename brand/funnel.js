@@ -46,6 +46,8 @@
         }
         /* 2026-12-21 (Islamov): a new student's next screen is ONE step "join our Telegram channel" (#kanal), then where they were going */
         if (isNew && !G('chan', null) && G('afterLogin', null) !== 'rprem') { /* a student on the way to payment goes straight to payment (2026-12-22) */ S('chanNext', G('afterLogin', null) || 'home'); S('afterLogin', 'kanal') }
+        /* 2026-12-21 (Islamov): before that, the 31-second intro video (#intro, his voice), then the channel step */
+        if (isNew && !G('intro', null) && G('afterLogin', null) !== 'rprem') { S('introNext', G('afterLogin', null) || 'home'); S('afterLogin', 'intro') }
       } catch (e) { }
       return oDone.apply(this, arguments);
     };
@@ -114,8 +116,38 @@
     /* already in the channel (mini app check): skip the step */
     const m0 = await chMember(); if (m0 === true && !done && cv() === 'kanal') { done = true; off(); chGo('member') }
   };
+  /* ---------- 6. after sign-up: the intro video (media/intro.mp4, 540×960, 1.8 MB) ----------
+     Starts muted on its own (browsers block sound without a tap) with a big "Ovozni yoqish" button; one tap = from the start
+     with sound. From 23 s (the "Hurmatli oʻquvchi" part) the student's own name shows on top; at the end a card with the
+     name and "Davom etish" (auto after 4 s). "Oʻtkazib yuborish" any time. Shown once (mls_intro); then mls_introNext. */
+  function inGo(state) {
+    S('intro', { s: state, at: Date.now() }); ev('intro_' + state);
+    const nx = G('introNext', 'home') || 'home'; try { localStorage.removeItem('mls_introNext') } catch (e) { }
+    go(nx === 'intro' ? 'home' : nx);
+  }
+  RV.intro = async function () {
+    if (!ME()) return go('home');
+    const nm = String(ME().name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    let left = false;
+    app.innerHTML = `<div class="fnin"><div class="fninv"><video id="inV" src="media/intro.mp4" poster="media/intro.jpg" playsinline webkit-playsinline preload="auto" muted></video>
+      ${nm ? `<div class="fninn" id="inN" hidden>${esc(nm)}</div>` : ''}
+      <button type="button" class="fninsnd" id="inSnd">${I('volume-x')}${T('Turn on sound', 'Ovozni yoqish')}</button>
+      <div class="fninend" id="inEnd" hidden><b>${nm ? esc(nm) + ',' : T('Dear student,', 'Hurmatli oʻquvchi,')}</b><span>${T('good luck with your Multilevel preparation! We believe in you.', 'Multilevelga tayyorlanishda omad! Biz sizga ishonamiz.')}</span><button type="button" class="pri big" id="inGo">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div></div>
+      <p class="fninsk"><a href="#" id="inSkip">${T('Skip', 'Oʻtkazib yuborish')}</a></p></div>`;
+    const v = q$('#inV'), snd = q$('#inSnd'), N = q$('#inN'), E = q$('#inEnd');
+    const stop = () => { left = true; try { v.pause() } catch (e) { } };
+    if (window.onRoute) window.onRoute(x => { if (x !== 'intro') stop() });
+    const soundOn = () => { v.muted = false; v.currentTime = 0; v.play().catch(() => { }); snd.hidden = true; ev('intro_sound') };
+    snd.onclick = soundOn;
+    v.onclick = () => { if (v.muted) soundOn(); else if (v.paused) v.play().catch(() => { }); else v.pause() };
+    v.ontimeupdate = () => { if (N) N.hidden = v.currentTime < 23.3 };
+    v.onended = () => { if (left) return; E.hidden = false; snd.hidden = true; setTimeout(() => { if (!left && cv() === 'intro') { left = true; inGo('done') } }, 4000) };
+    q$('#inGo').onclick = () => { left = true; inGo('done') };
+    q$('#inSkip').onclick = e => { e.preventDefault(); stop(); inGo('skip') };
+    v.play().catch(() => { }); /* muted autoplay; if even that is blocked the poster + sound button stay */
+  };
   const chSt = document.createElement('style');
-  chSt.textContent = `.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
+  chSt.textContent = `.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;max-height:calc(100vh - 190px);margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.92);color:#0f2a4a;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:36px;padding:6px 12px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
   document.head.appendChild(chSt);
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */

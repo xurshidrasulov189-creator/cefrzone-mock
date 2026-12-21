@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "intro_1221",
+   "date": "2026-12-21",
+   "icon": "clapperboard",
+   "color": "#3ddc97",
+   "go": "intro",
+   "uz": {
+    "t": "Platforma 30 soniyada",
+    "x": "Qisqa tanishtiruv videosi: 4 boʻlim, oʻzbekcha izohlar, soʻz tarjimasi, Hafta mocki va «Bugun» rejasi. Yangi oʻquvchilar uni roʻyxatdan oʻtgach koʻradi."
+   },
+   "en": {
+    "t": "The platform in 30 seconds",
+    "x": "A short intro video: 4 sections, Uzbek explanations, word translation, the weekly mock and the Today plan. New students see it after signing up."
+   },
+   "ru": {
+    "t": "Платформа за 30 секунд",
+    "x": "Короткое видео: 4 раздела, пояснения на узбекском, перевод слов, еженедельный мок и план «Bugun»."
+   }
+  },
+  {
    "id": "move_1222",
    "date": "2026-12-22",
    "icon": "user",
