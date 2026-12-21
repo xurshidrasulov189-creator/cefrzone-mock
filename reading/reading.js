@@ -196,7 +196,7 @@ body.rdx-on header{display:none}
 .rx-nav button[data-pp]{}
 .rx-fs{display:inline-flex;gap:2px;background:rgba(255,255,255,.12);border-radius:10px;padding:2px}.rx-top .rx-fs button{min-height:32px;min-width:38px;padding:2px 8px;background:transparent;color:#fff;border:0;font-weight:800}.rx-top .rx-fs button:disabled{opacity:.35}
 mark.rhl{background:#ffe866;color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;box-shadow:0 0 0 1px #f3d23a}
-#rxHl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--rxnav,60px) + 14px);z-index:30;display:none;min-height:42px;padding:6px 18px;border-radius:999px;background:#ffe866;border:2px solid #e6c21f;color:#3b2a00;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.18)}#rxHl.on{display:block}
+#rxHl{position:fixed;left:0;top:0;z-index:60;display:none;white-space:nowrap;min-height:40px;padding:6px 16px;border-radius:999px;-webkit-user-select:none;user-select:none;touch-action:manipulation;background:#ffe866;border:2px solid #e6c21f;color:#3b2a00;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.18)}#rxHl.on{display:block}
 .rx-nav .rx-fin{margin-left:auto}.rx-nav .rx-fin+.rx-fin,.rx-nav .pri+.rx-fin{margin-left:14px}.rx-nav button.rx-fin{background:var(--ok);color:#fff;border-color:var(--ok)}.rx-nav button.rx-fin,.rx-nav button[data-rp]{min-height:44px;padding:0 16px;font-size:14px}
 @media(max-width:820px){.rx-top{gap:6px;padding:6px 10px}.rx-top>b{display:none}.rx-tabs{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto}.rx-tabs .pl{display:none}.rx-tabs button{padding:2px 9px;font-size:13px;min-height:32px;flex:none}.rx-top .tm{font-size:17px}.rx-top button{min-height:34px;padding:4px 10px}
  .rx-nav[data-cur="1"] button[data-pp]:not([data-pp="1"]),.rx-nav[data-cur="2"] button[data-pp]:not([data-pp="2"]),.rx-nav[data-cur="3"] button[data-pp]:not([data-pp="3"]),.rx-nav[data-cur="4"] button[data-pp]:not([data-pp="4"]),.rx-nav[data-cur="5"] button[data-pp]:not([data-pp="5"]){display:none}.rx-nav{padding:6px 10px}.rx-nav .lbl{width:100%}}
@@ -356,16 +356,35 @@ function rdHlBind(x, E) {
   if (E.rev) { btn.remove(); return }
   const nav = x.querySelector('.rx-nav'); if (nav) x.style.setProperty('--rxnav', nav.offsetHeight + 'px');
   let saved = null;
+  // The button sits right next to the selected text, so the hand does not travel to the bottom of the screen.
+  // Phones: just below the selection (the phone's own Copy menu sits above it); mouse: just above it.
+  const touch = matchMedia('(pointer:coarse)').matches;
+  const place = () => {
+    if (!saved || !btn.classList.contains('on')) return;
+    const rs = saved.getClientRects(), first = rs[0] || saved.getBoundingClientRect(), last = rs[rs.length - 1] || first;
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight, w = btn.offsetWidth, h = btn.offsetHeight;
+    const top0 = (x.querySelector('.rx-top')?.getBoundingClientRect().bottom || 0) + 6, bot0 = vh - (nav ? nav.offsetHeight : 60) - 6;
+    const below = last.bottom + (touch ? 30 : 8), above = first.top - h - (touch ? 12 : 8);
+    let y = touch ? (below + h <= bot0 ? below : above) : (above >= top0 ? above : below);
+    if (y < top0 || y + h > bot0) y = Math.max(top0, Math.min(bot0 - h, y)); // selection partly off screen: keep the button visible
+    const r = y < first.top ? first : last, cx = (r.left + r.right) / 2; // centre on the line the button touches
+    btn.style.left = Math.max(8, Math.min(vw - w - 8, cx - w / 2)) + 'px'; btn.style.top = y + 'px';
+  };
   const check = () => {
     if (!document.body.contains(btn)) { document.removeEventListener('selectionchange', check); return }
     const sel = getSelection(); let ok = false;
     if (sel.rangeCount && !sel.isCollapsed) { const r = sel.getRangeAt(0), c = r.commonAncestorContainer, el = c.nodeType === 1 ? c : c.parentNode; if (el.closest && el.closest('.rx-pane') && sel.toString().trim()) { saved = r.cloneRange(); ok = true } }
-    if (ok) btn.classList.add('on'); else setTimeout(() => { const s2 = getSelection(); if (!s2.rangeCount || s2.isCollapsed) { btn.classList.remove('on') } }, 250);
+    if (ok) { btn.classList.add('on'); place() } else setTimeout(() => { const s2 = getSelection(); if (!s2.rangeCount || s2.isCollapsed) { btn.classList.remove('on') } }, 250);
   };
   if (RD.hlFn) document.removeEventListener('selectionchange', RD.hlFn);
   RD.hlFn = check; document.addEventListener('selectionchange', check);
+  if (RD.hlPl) { window.removeEventListener('scroll', RD.hlPl, true); window.removeEventListener('resize', RD.hlPl) }
+  RD.hlPl = () => { if (!document.body.contains(btn)) { window.removeEventListener('scroll', RD.hlPl, true); window.removeEventListener('resize', RD.hlPl); return } place() };
+  window.addEventListener('scroll', RD.hlPl, { capture: true, passive: true }); window.addEventListener('resize', RD.hlPl);
   btn.onpointerdown = e => e.preventDefault();
   btn.onclick = () => { if (saved) { rdHlWrap(saved); saved = null; getSelection().removeAllRanges(); rdHlSave(E) } btn.classList.remove('on') };
+  // One tap on a word (word-translation card) can highlight that word too: words/tap.js calls this.
+  window.rdHlWord = range => { if (!document.body.contains(btn) || !range.startContainer.parentNode?.closest('.rx-pane')) return false; const n = rdHlWrap(range); if (n) rdHlSave(E); return n > 0 };
   x.querySelectorAll('.rx-pane').forEach(p => p.addEventListener('click', e => {
     const m = e.target.closest('mark.rhl'); if (!m) return; const s = getSelection(); if (s && !s.isCollapsed) return;
     const par = m.parentNode; while (m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); rdHlSave(E);

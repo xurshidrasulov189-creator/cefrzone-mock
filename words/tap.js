@@ -9,7 +9,7 @@
   S.textContent = `
 .twpop{position:fixed;z-index:60;max-width:min(320px,92vw);background:var(--plum,#3b1d4a);color:#fff;padding:10px 14px 10px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.4;animation:twIn .12s ease-out}
 .twpop b{font-size:16px}.twpop .tws{opacity:.75;font-size:13px}.twpop .twu{display:block;margin-top:3px;font-size:16px}
-.twpop .twb{display:flex;gap:8px;margin-top:8px}.twpop .twb button,.twpop .twb a{min-height:30px;padding:3px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.twpop .twb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.twpop .twb button,.twpop .twb a{min-height:30px;padding:3px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}.twpop .twb .twhl{background:#ffe866!important;color:#3b2a00!important}
 .twmark{background:color-mix(in srgb,var(--acc,#ffe866) 70%,transparent);border-radius:3px;color:inherit}
 .tw-on .rx-pane,.tw-on .rmod{cursor:text}
 #rxTr.off{opacity:.55;text-decoration:line-through}
@@ -81,7 +81,7 @@
     const rg = document.createRange(); rg.setStart(node, a); rg.setEnd(node, b);
     const rc = rg.getBoundingClientRect();
     if (!(x >= rc.left - 4 && x <= rc.right + 4 && y >= rc.top - 4 && y <= rc.bottom + 4)) return null; /* tap was on empty space */
-    return { w, rc };
+    return { w, rc, rg };
   }
 
   /* ---------- popup ---------- */
@@ -109,7 +109,9 @@
       const body = r.length
         ? r.map((x, i) => `${i || x.w !== hit.w.toLowerCase() ? `<span class="tws">${i ? '' : e2(hit.w) + ' → '}${e2(x.w)}</span>` : ''}<span class="twu">${e2(x.uz)}</span>`).join('')
         : `<span class="twu">${/^[A-Z]/.test(hit.w) ? T2('Probably a name (person or place).', 'Bu ism yoki joy nomi boʻlishi mumkin.') : T2('Not in the dictionary yet.', 'Bu soʻz lugʻatda hali yoʻq.')}</span>`;
-      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add>➕ ${T2('My words', 'Lugʻatimga')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
+      const hlOk = window.rdHlWord && hit.rg && hit.rg.startContainer.parentNode && !hit.rg.startContainer.parentNode.closest('mark.rhl') && hit.rg.startContainer.parentNode.closest('.rx-pane') && document.getElementById('rxHl');
+      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb">${hlOk ? `<button type="button" data-hl class="twhl">🖍 ${T2('Highlight', 'Belgilash')}</button>` : ''}<button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add>➕ ${T2('My words', 'Lugʻatimga')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
+      const hb = p.querySelector('[data-hl]'); if (hb) hb.onclick = ev => { ev.stopPropagation(); if (hit.rg.startContainer.isConnected) window.rdHlWord(hit.rg); close() };
       p.querySelector('[data-say]').onclick = ev => { ev.stopPropagation(); say(hit.w) };
       const ad = p.querySelector('[data-add]'); if (ad) ad.onclick = ev => { ev.stopPropagation(); const x = r[0]; const n = window.wordAdd({ w: x.w || hit.w.toLowerCase(), uz: x.uz }); ad.disabled = true; ad.textContent = n ? '✅ ' + T2('Added', 'Qoʻshildi') : '✓ ' + T2('Already in My words', 'Lugʻatimda bor') };
       place();
