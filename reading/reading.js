@@ -196,7 +196,8 @@ body.rdx-on header{display:none}
 .rx-nav button[data-pp]{}
 .rx-fs{display:inline-flex;gap:2px;background:rgba(255,255,255,.12);border-radius:10px;padding:2px}.rx-top .rx-fs button{min-height:32px;min-width:38px;padding:2px 8px;background:transparent;color:#fff;border:0;font-weight:800}.rx-top .rx-fs button:disabled{opacity:.35}
 mark.rhl{background:#ffe866;color:inherit;border-radius:3px;padding:0 1px;cursor:pointer;box-shadow:0 0 0 1px #f3d23a}
-#rxHl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--rxnav,60px) + 14px);z-index:30;display:none;min-height:42px;padding:6px 18px;border-radius:999px;background:#ffe866;border:2px solid #e6c21f;color:#3b2a00;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.18)}#rxHl.on{display:block}
+#rxHl{position:fixed;left:0;top:0;z-index:30;display:none;min-height:40px;padding:5px 16px;border-radius:999px;background:#ffe866;border:2px solid #e6c21f;color:#3b2a00;font-weight:800;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.22);touch-action:manipulation}#rxHl.on{display:block;animation:rxHlIn .12s ease-out}@keyframes rxHlIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){#rxHl.on{animation:none}}
+.twpop .twb button[data-hl]{background:#ffe866!important;color:#3b2a00!important}
 .rx-nav .rx-fin{margin-left:auto}.rx-nav .rx-fin+.rx-fin,.rx-nav .pri+.rx-fin{margin-left:14px}.rx-nav button.rx-fin{background:var(--ok);color:#fff;border-color:var(--ok)}.rx-nav button.rx-fin,.rx-nav button[data-rp]{min-height:44px;padding:0 16px;font-size:14px}
 @media(max-width:820px){.rx-top{gap:6px;padding:6px 10px}.rx-top>b{display:none}.rx-tabs{order:5;width:100%;flex-wrap:nowrap;overflow-x:auto}.rx-tabs .pl{display:none}.rx-tabs button{padding:2px 9px;font-size:13px;min-height:32px;flex:none}.rx-top .tm{font-size:17px}.rx-top button{min-height:34px;padding:4px 10px}
  .rx-nav[data-cur="1"] button[data-pp]:not([data-pp="1"]),.rx-nav[data-cur="2"] button[data-pp]:not([data-pp="2"]),.rx-nav[data-cur="3"] button[data-pp]:not([data-pp="3"]),.rx-nav[data-cur="4"] button[data-pp]:not([data-pp="4"]),.rx-nav[data-cur="5"] button[data-pp]:not([data-pp="5"]){display:none}.rx-nav{padding:6px 10px}.rx-nav .lbl{width:100%}}
@@ -356,16 +357,34 @@ function rdHlBind(x, E) {
   if (E.rev) { btn.remove(); return }
   const nav = x.querySelector('.rx-nav'); if (nav) x.style.setProperty('--rxnav', nav.offsetHeight + 'px');
   let saved = null;
+  /* The button floats right next to the selected text (2026-12-21, Islamov): above it with a mouse,
+     below it on touch phones, where the phone's own Copy/Select menu sits above the selection. */
+  const touch = matchMedia('(pointer:coarse)').matches;
+  const place = () => {
+    if (!saved || !btn.classList.contains('on')) return;
+    const rs = saved.getClientRects(), r = rs.length ? (touch ? rs[rs.length - 1] : rs[0]) : saved.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight, bw = btn.offsetWidth, bh = btn.offsetHeight;
+    const topLim = (x.querySelector('.rx-top')?.getBoundingClientRect().bottom || 0) + 6, botLim = (nav ? nav.getBoundingClientRect().top : vh) - 6;
+    const above = r.top - bh - 10, below = r.bottom + 12;
+    let t = touch ? (below + bh <= botLim ? below : above) : (above >= topLim ? above : below);
+    t = Math.max(topLim, Math.min(t, botLim - bh));
+    const cx = touch ? r.right : (r.left + r.right) / 2;
+    btn.style.left = Math.round(Math.max(8, Math.min(cx - bw / 2, vw - bw - 8))) + 'px'; btn.style.top = Math.round(t) + 'px';
+  };
   const check = () => {
-    if (!document.body.contains(btn)) { document.removeEventListener('selectionchange', check); return }
+    if (!document.body.contains(btn)) { document.removeEventListener('selectionchange', check); window.removeEventListener('scroll', place, true); return }
     const sel = getSelection(); let ok = false;
     if (sel.rangeCount && !sel.isCollapsed) { const r = sel.getRangeAt(0), c = r.commonAncestorContainer, el = c.nodeType === 1 ? c : c.parentNode; if (el.closest && el.closest('.rx-pane') && sel.toString().trim()) { saved = r.cloneRange(); ok = true } }
-    if (ok) btn.classList.add('on'); else setTimeout(() => { const s2 = getSelection(); if (!s2.rangeCount || s2.isCollapsed) { btn.classList.remove('on') } }, 250);
+    if (ok) { btn.classList.add('on'); place() } else setTimeout(() => { const s2 = getSelection(); if (!s2.rangeCount || s2.isCollapsed) { btn.classList.remove('on') } }, 250);
   };
   if (RD.hlFn) document.removeEventListener('selectionchange', RD.hlFn);
+  if (RD.hlPl) window.removeEventListener('scroll', RD.hlPl, true);
   RD.hlFn = check; document.addEventListener('selectionchange', check);
+  RD.hlPl = place; window.addEventListener('scroll', place, { capture: true, passive: true });
   btn.onpointerdown = e => e.preventDefault();
-  btn.onclick = () => { if (saved) { rdHlWrap(saved); saved = null; getSelection().removeAllRanges(); rdHlSave(E) } btn.classList.remove('on') };
+  btn.onclick = e => { e.stopPropagation(); if (saved) { rdHlWrap(saved); saved = null; getSelection().removeAllRanges(); rdHlSave(E) } btn.classList.remove('on') };
+  /* one tap on a word: the translate card offers "Belgilash" for that word (words/tap.js) */
+  window.rxHlWord = rg => { if (!document.body.contains(btn) || !rg.startContainer.parentNode?.closest?.('.rx-pane')) return false; rdHlWrap(rg); rdHlSave(E); return true };
   x.querySelectorAll('.rx-pane').forEach(p => p.addEventListener('click', e => {
     const m = e.target.closest('mark.rhl'); if (!m) return; const s = getSelection(); if (s && !s.isCollapsed) return;
     const par = m.parentNode; while (m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); rdHlSave(E);
