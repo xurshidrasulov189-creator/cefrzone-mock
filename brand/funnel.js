@@ -45,7 +45,7 @@
           if (window.prepObStart) prepObStart();
         }
         /* 2026-12-21 (Islamov): a new student's next screen is ONE step "join our Telegram channel" (#kanal), then where they were going */
-        if (isNew && !G('chan', null)) { S('chanNext', G('afterLogin', null) || 'home'); S('afterLogin', 'kanal') }
+        if (isNew && !G('chan', null) && G('afterLogin', null) !== 'rprem') { /* a student on the way to payment goes straight to payment (2026-12-22) */ S('chanNext', G('afterLogin', null) || 'home'); S('afterLogin', 'kanal') }
       } catch (e) { }
       return oDone.apply(this, arguments);
     };

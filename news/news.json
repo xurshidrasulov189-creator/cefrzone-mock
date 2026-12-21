@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "move_1222",
+   "date": "2026-12-22",
+   "icon": "user",
+   "color": "#1b5fa8",
+   "go": "account",
+   "uz": {
+    "t": "Akkauntingiz yangi manzilga oʻzi koʻchadi",
+    "x": "CEFRprep endi cefrprepxr.uz manzilida. Eski havola orqali kirsangiz, akkauntingiz va natijalaringiz oʻzi ochiladi. Yangi manzilda akkaunt soʻralsa, «Akkauntimni ochish» tugmasini bosing yoki telefon raqam va parolingiz bilan kiring."
+   },
+   "en": {
+    "t": "Your account moves to the new address by itself",
+    "x": "CEFRprep now lives at cefrprepxr.uz. Open it with the old link and your account and results come along. If the new address asks you to log in, tap “Open my account” or use your phone number and password."
+   },
+   "ru": {
+    "t": "Ваш аккаунт сам переходит на новый адрес",
+    "x": "CEFRprep теперь на cefrprepxr.uz. Откройте старую ссылку, и аккаунт с результатами откроется сам. Если новый адрес просит войти, нажмите «Открыть мой аккаунт» или войдите по номеру телефона и паролю."
+   }
+  },
+  {
    "id": "qulay_1222",
    "date": "2026-12-22",
    "icon": "sparkles",
