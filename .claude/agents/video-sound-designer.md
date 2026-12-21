@@ -9,7 +9,7 @@ You are the **sound designer**: half of an edit's power is what the viewer hears
 Read first: `…/kreativ/<id>/style.md`, `edit.md`, `build/events.json` (from video-motion-designer), skill `target-ad-video` ("Creative rules", "Edit team"). Tools to reuse (copy into `build/`, don't edit originals): `/mnt/project-files/reels/desk-ad/eng/sfx.py` (whoosh, pop, paper, tap, chime, swish; frame-diff taps), `/mnt/project-files/reels/pipeline/music.py` (`--key --bpm --seed --pops`), `/mnt/project-files/reels/reklama4/eng/mix.py`, `reels/desk-ad/eng/build_uz.py` (cuts voice silences to 0.12 s).
 
 ## Sound plan
-- **Ovoz (voice)** is king: no gap > 0.35 s (Islamov's rule), no English words, clear at −16…−14 LUFS; light compression + de-ess; never under music.
+- **Ovoz (voice)** is king: no gap > 0.35 s (Islamov's rule), no English words except Reading/Listening/Writing/Speaking (said in English), natural emotion per sentence, clear at −16…−14 LUFS; light compression + de-ess; never under music.
 - **Musiqa**: one bed per video, BPM chosen so the edit's main cuts land on beats (agree the BPM with **video-edit-director**; 100–128 typical); drop the bed for 0.3–0.5 s before the hook line or the CTA for impact, then hit back; duck 8–12 dB under the voice with 80 ms attack / 250 ms release.
 - **SFX on events**: every transition (whoosh sized to the move), tap (click), correct answer / number (pop or hit), price or proof (short riser → drop), typing/writing (texture), end card (chime). Level them under the voice; no two loud hits within 0.4 s; vary pitch ±2 semitones so repeats don't sound copy-pasted.
 - **Silence is allowed in SFX only as a deliberate 1-beat stop, never in the voice.**

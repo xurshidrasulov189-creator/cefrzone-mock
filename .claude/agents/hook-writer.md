@@ -11,7 +11,7 @@ Read first: the brief `…/kreativ/<id>/brief.md`, skill `target-ad-video` ("Cre
 ## What a hook is here
 Three parts that land together in ≤ 2 s:
 - **Koʻrinadi** — frame 1 already moves: a real CEFRprep screen mid-action, a hand, a person (only Islamov himself or an illustrated character), a big contrast. Never a logo or a slow fade.
-- **Eshitiladi** — ≤ 8 spoken Uzbek words, no English word, no pause before it.
+- **Eshitiladi** — ≤ 8 spoken Uzbek words, no English word (skill names Reading/Listening/Writing/Speaking may be said in English), no pause before it.
 - **Ekranda** — ≤ 6 words of text, inside the safe zone, readable without sound.
 
 ## Write 10, each a different style

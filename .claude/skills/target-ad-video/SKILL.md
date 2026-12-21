@@ -18,7 +18,8 @@ Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline
 `video-art-director` → `style.md` (the video's own look, unlike `used.md`) · `video-edit-director` → `edit.md` (cut sheet, BPM, 15 s cut) · `video-motion-designer` → `build/` (stage, `events.json`, silent render; reuses `reels/reklama4/eng` and `reels/desk-ad/eng`) · `video-sound-designer` → mixed mp4 (self-made SFX/music on `events.json`, voice gaps ≤ 0.35 s, −14 LUFS) · `video-edit-director` re-cuts after the first render. Builders work only inside `target-ads/kreativ/<id>/build/`; originals and the site repo stay untouched. Site animations are a different agent (`motion-designer`).
 
 ## Creative rules (Islamov's, mandatory for every voiced ad)
-- Voice-over has **no pauses** (gaps cut to ~0.12 s) and **no English words** (Reading → oʻqish boʻlimi, Writing → yozish boʻlimi, mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism). Brand is shown, not spoken ("bizning platformada").
+- Voice-over must sound **maximally natural**: one TTS call per sentence with its own emotion (Capuz `emotion`: serious/thoughtful/sad for the problem, excited for the solution, calm for facts and prices), speed ≈1.05, then `atempo` to fit 35–40 s (pipeline: eng/vbuild.py + tempo.py in reels/reklama4/eng).
+- Voice-over has **no pauses** (gaps cut to ~0.12 s) and **no English words** except the four skill names **Reading, Listening, Writing, Speaking**, which are spoken in English (Islamov 2026-12-21; write them in English in the TTS text, Capuz voices read them right). Other words stay Uzbek (mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism). Brand is shown, not spoken ("bizning platformada").
 - Real CEFRprep screens and the logo/name clearly visible in every video; a fantasy story with no platform in it is rejected.
 - No talking real person except Islamov himself; no cloned voices; no invented student results, reviews or numbers (`brand/counts.js` only).
 - Prices unchanged: 20 000 soʻm / 15 kun, 49 000 / 1 oy, 129 000 / 3 oy; no discount, free trial, guarantee or referral. Speaking mock is Premium, never "bepul". No "AI" in student-facing text.
@@ -36,7 +37,7 @@ Pick one per video; borrow the format, never another brand's content, voice, log
 ## Script rules (`pipeline/specs.py`)
 - Each scene: `vo=[(lang,text),…]` + `v=dict(t=type,…)`. Types: `hook` (icon, kicker, big 2-line text), `chips`, `stat`, `strike`, `phrase`, `compare`, `vs`, `vs2`, `tip`, `clip` (phone with a real screen recording: `clip`, `at` seconds, `rate`, `label`, optional `zoom=[cx,cy,scale]`), `end` (logo, CTA button, sub).
 - Short spoken Uzbek sentences (Latin, ʻ ʼ). English phrases as separate `('en', …)` items (read by en-GB-RyanNeural).
-- `tts_all.py` respells for the Uzbek voice: CEFRprep→Sefrprep, Reading→Riding, Listening→Lisning, Writing→Rayting, Speaking→Spiking, Multilevel→Maltilevel, B1/B2/C1→bi van/bi tu/si van, mock→mok. Add new English words there.
+- `tts_all.py` respells for the Uzbek voice: CEFRprep→Sefrprep, Multilevel→Maltilevel, B1/B2/C1→bi van/bi tu/si van, mock→mok. Add new English words there.
 
 ## Voice
 - Default: edge-tts `uz-UZ-SardorNeural`, rate +10 %, pitch +6 Hz (env UZV/UZR/UZP to change), word timings drive the captions.
