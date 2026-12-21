@@ -205,6 +205,7 @@
   function todayState() { const d = DAY(); let x = G('today', null); if (!x || x.d !== d) x = { d, s: [0, 0, 0] }; return x }
   function todayMark(i) { const x = todayState(); x.s[i] = 1; S('today', x); if (x.s.every(Boolean) && window.prepCelebrate) setTimeout(() => prepCelebrate(1, T('Today\'s 20 minutes done', 'Bugungi 20 daqiqa bajarildi')), 300) }
   const todayDone = () => todayState().s.filter(Boolean).length;
+  window.uxStepGo = stepGo;
   window.uxToday = () => ({ done: todayDone(), d: todayState() });
 
   /* ---------- styles ---------- */

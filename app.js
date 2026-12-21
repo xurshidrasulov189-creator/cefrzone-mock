@@ -1004,6 +1004,19 @@ if(!inTG&&(document.documentElement.requestFullscreen||document.documentElement.
 if(inTG){document.body.classList.add('tg');const sc=document.createElement('script');sc.src='https://telegram.org/js/telegram-web-app.js';sc.onload=()=>{try{TGA=window.Telegram.WebApp;TGA.ready();TGA.expand();try{if(TGA.isVersionAtLeast&&TGA.isVersionAtLeast('8.0')&&/android|ios/.test(TGA.platform)){TGA.requestFullscreen();document.body.classList.add('tgfs')}}catch(e){}try{TGA.disableVerticalSwipes&&TGA.disableVerticalSwipes()}catch(e){}try{TGA.setHeaderColor('#340040');TGA.setBackgroundColor('#faf7fc')}catch(e){}TGA.BackButton.onClick(()=>{if(exam)return;const t=tgTest();if(t){t.querySelector('.rx-top [id$="Close"]')?.click();return}go((curView==='article'&&window.__hwArt&&window.__hwArt.id===curId)||(curView==='shadow'&&window.__hwSh&&window.__hwSh.key===curId)||(curView==='gram'&&window.__hwGr&&window.__hwGr.id===curId)?'hw':PARENT[curView]||'home')});tgSync();new MutationObserver(tgSync).observe(document.body,{childList:true})}catch(e){}};document.head.appendChild(sc)}
 for(const [k,f] of Object.entries({app:()=>app,$:()=>$,store:()=>store,ME:()=>ME,setMe:()=>setMe,cloudOn:()=>cloudOn,isT:()=>isT,isAdm:()=>isAdm,tpw:()=>tpw,skel:()=>skel,T:()=>T,esc:()=>esc,LANG:()=>LANG,rpc:()=>rpc,go:()=>go,alertBox:()=>alertBox,anim:()=>anim,navUpdate:()=>navUpdate,cefr:()=>cefr,CLOUD:()=>CLOUD,accountView:()=>accountView,tgOpen:()=>tgOpen,bank:()=>bank,hubMistakes:()=>hubMistakes,mistakesHTML:()=>mistakesHTML,mistakeQuiz:()=>mistakeQuiz,wordsDue:()=>wordsDue,sayWord:()=>(w=>{const v=settings.voice;settings.voice=1;say(w);settings.voice=v}),__curView:()=>()=>curView}))try{window[k]=f()}catch(e){}
 window.go=function(v,i){const R=window.__rt;for(const f of R.b)try{f(v,i)}catch(e){}const r=goRaw(v,i);if(R.a.length)setTimeout(()=>{for(const f of R.a)try{f(v,i)}catch(e){}},0);return r};
+/* Going back (browser/phone Back, Telegram Back, a "←" button, closing a test) returns to the place on the page the student left,
+   not to the top. A page opened from a menu still starts at the top. */
+{const tr=[],pos={};let cid,cT=0,cMenu=false,stopW=()=>{};
+const kOf=(v,i)=>v+'|'+(i==null?'':i);
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('button,a,[data-go]');cT=Date.now();cMenu=!(c&&(/^\s*←/.test(c.textContent)||/^(rxClose|wxClose)$/.test(c.id)||c.closest('.lask,.rdlg,.wask')))},true);
+onRoute(()=>{stopW();const k=kOf(curView,cid);pos[k]=scrollY;if(!tr.length)tr.push(k)});
+onRoute((v,i)=>{cid=curView===siteView(v)?i:curId;const k=kOf(curView,cid),n=tr.lastIndexOf(k),back=!(cMenu&&Date.now()-cT<700);
+ if(n===tr.length-1&&n>=0)return;
+ if(n<0||!back){tr.push(k);if(tr.length>30)tr.shift();return}
+ tr.length=n+1;const y=pos[k]||0;if(y<80)return;
+ const t0=Date.now();let on=true;const off=()=>{on=false;['wheel','touchstart','keydown','mousedown'].forEach(x=>removeEventListener(x,off,true))};stopW=off;
+ ['wheel','touchstart','keydown','mousedown'].forEach(x=>addEventListener(x,off,{capture:true,passive:true}));
+ const f=()=>{if(!on)return;if(document.documentElement.scrollHeight>=y+innerHeight){scrollTo(0,y);if(Math.abs(scrollY-y)<4&&Date.now()-t0>500)return off()}if(Date.now()-t0>4000)return off();setTimeout(f,60)};f()},true)}
 applyLang();applyBrand();navUpdate();if(/^#admin$/.test(location.hash)||/[?&]admin\b/.test(location.search))go('teacher');else if(/^#(plan|cards|lstrat|chk|wpath|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|wbuild|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs|hw|hwb|weekly|listening|coach|duel|news|yutuqlar|learn|leaders|account|goal|tests)$/.test(location.hash))go(location.hash.slice(1));else home();
 hsStart();
 setTimeout(()=>syncPending().catch(()=>{}),1500);setTimeout(()=>auGC().catch(()=>{}),9000);addEventListener('online',()=>syncPending().catch(()=>{}));
