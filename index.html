@@ -44,6 +44,21 @@ if(/\.github\.io$/.test(L.hostname)){
 }})()</script>
 <link rel="canonical" href="https://cefrprepxr.uz/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cefrprepxr.uz/#website","name":"CEFRprep","url":"https://cefrprepxr.uz/","inLanguage":"uz","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","publisher":{"@id":"https://cefrprepxr.uz/#org"}},{"@type":"EducationalOrganization","@id":"https://cefrprepxr.uz/#org","name":"CEFRprep","url":"https://cefrprepxr.uz/","logo":"https://cefrprepxr.uz/brand/apple-touch-icon.png","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","areaServed":"UZ"}]}</script>
+<script>/* Telegram mini app: ask for FULL SCREEN at the very first moment (2026-12-22). telegram-web-app.js arrives only after all the other
+   scripts, so on mobile data the app stood as a half sheet with Telegram's white header. Here the same request goes straight to the
+   Telegram app, no SDK needed; app.js then keeps body.tgfs in step with the real state. The insets below are first guesses
+   so nothing sits under Telegram's own buttons; the SDK overwrites them with the exact ones. */
+(function(){try{
+var P=new URLSearchParams(location.hash.slice(1)),O={};if(!P.get('tgWebAppVersion'))try{O=JSON.parse(sessionStorage.getItem('__telegram__initParams')||'{}')||{}}catch(e){}
+var g=function(k){return P.get(k)||O[k]||''},v=parseFloat(g('tgWebAppVersion'))||0,pf=g('tgWebAppPlatform'),X=window.TelegramWebviewProxy;
+if(!v)return;
+var send=function(t,d){try{X&&X.postEvent&&X.postEvent(t,JSON.stringify(d||{}))}catch(e){}};
+send('web_app_expand');if(v>=6.9)send('web_app_set_header_color',{color:'#0f2a4a'});
+if(v<8||!/^(android|ios)/.test(pf)||!(X&&X.postEvent))return;
+send('web_app_request_fullscreen');window.__tgfs=1;
+var r=document.documentElement.style,ios=pf==='ios',tall=Math.max(screen.height,screen.width)>=812;
+r.setProperty('--tg-safe-area-inset-top',(ios?(tall?56:20):32)+'px');r.setProperty('--tg-content-safe-area-inset-top','46px');if(ios&&tall)r.setProperty('--tg-safe-area-inset-bottom','34px');
+}catch(e){}})()</script>
 <script src="brand/counts.js?v=3"></script>
 <script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=32">');
 /* speed (2026-12-16): the theme is set here, before the first paint; brand/icons.js + brand/prep.js now load at the top of <body>
@@ -405,6 +420,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<script>if(window.__tgfs)document.body.classList.add('tgfs')</script>
 <header><button class="brand" data-go="home" aria-label="Home" id="brandBtn"></button><span class="sp"></span><button id="fsBtn" class="fsb hide" title="Full screen" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <div id="hdrExam" class="hide row" style="gap:14px;flex:1;justify-content:flex-end"><div class="steps" id="steps"></div><span id="hdrPart" class="pill"></span><button id="btnExit">Exit</button></div>
 <nav id="hdrNav" class="row nav" style="gap:2px"></nav>
@@ -423,7 +439,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/admin.js?v=14"></script>
 <script src="brand/news.js?v=17"></script>
 <script src="brand/grow.js?v=14"></script>
-<script src="brand/funnel.js?v=10"></script>
+<script src="brand/funnel.js?v=11"></script>
 <script src="brand/sell.js?v=6"></script><script src="brand/week.js?v=7"></script><script src="brand/motion.js?v=6"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=5"></script>
 <link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=6"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=1"></script><script src="brand/guide.js?v=16"></script><script src="brand/hello.js?v=3"></script><script src="brand/season.js?v=1"></script>
@@ -459,7 +475,7 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>
