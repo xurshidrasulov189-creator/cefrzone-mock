@@ -22,7 +22,7 @@ Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline
 - Voice-over has **no pauses** (gaps cut to ~0.12 s) and **no English words** except the four skill names **Reading, Listening, Writing, Speaking**, which are spoken in English (Islamov 2026-12-21; write them in English in the TTS text, Capuz voices read them right). Other words stay Uzbek (mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism). Brand is shown, not spoken ("bizning platformada").
 - Real CEFRprep screens and the logo/name clearly visible in every video; a fantasy story with no platform in it is rejected.
 - No talking real person except Islamov himself; no cloned voices; no invented student results, reviews or numbers (`brand/counts.js` only).
-- Prices unchanged: 20 000 soʻm / 15 kun, 49 000 / 1 oy, 129 000 / 3 oy; no discount, free trial, guarantee or referral. Speaking mock is Premium, never "bepul". No "AI" in student-facing text.
+- Prices unchanged: 20 000 soʻm / 10 kun, 49 000 / 1 oy, 129 000 / 3 oy; no discount, free trial, guarantee or referral. Speaking mock is Premium, never "bepul". No "AI" in student-facing text.
 - CTA is the one Islamov set last (now the Telegram channel); no site URL inside the video.
 - No two videos alike (audience + pain + format + hook style + setting).
 

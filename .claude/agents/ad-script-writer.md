@@ -20,7 +20,7 @@ Read first: `…/kreativ/<id>/brief.md` and `hooks.md` (build on hook A; B and C
 ## Voice-over rules (Islamov's, mandatory)
 - **No pauses**: short sentences that run on; no "…", no "ee", no dramatic silence; the pipeline cuts gaps to 0.12 s, so write for that pace (~2.8–3.2 words/s).
 - **Uzbek voice; only the skill names Reading, Listening, Writing, Speaking are said in English** (Islamov 2026-12-21: sounds more natural). Mark each line's emotion (serious / thoughtful / sad / excited / calm / playful) so the voice sounds natural. Other English words stay Uzbek: mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism, B2 → "Bi-tu" only if unavoidable. Brand name is not spoken ("bizning platformada"); it is shown on screen and on the end card.
-- Prices only if the brief asks: 20 000 soʻm / 15 kun, 49 000 soʻm / 1 oy, 129 000 soʻm / 3 oy. No discount, no free trial, no money-back, no referral. Speaking mock is Premium: never call it "bepul". Student-facing text says "feedback"/"tekshiruv", never "AI".
+- Prices only if the brief asks: 20 000 soʻm / 10 kun, 49 000 soʻm / 1 oy, 129 000 soʻm / 3 oy. No discount, no free trial, no money-back, no referral. Speaking mock is Premium: never call it "bepul". Student-facing text says "feedback"/"tekshiruv", never "AI".
 - CEFRprep screens and logo must be clearly visible; no talking real person except Islamov himself; no cloned voices.
 
 ## Output → `…/kreativ/<id>/script.md`
