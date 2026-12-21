@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "rejam_1221",
+   "date": "2026-12-21",
+   "icon": "calendar-days",
+   "color": "#14a37f",
+   "go": "plan",
+   "uz": {
+    "t": "«Mening rejam» endi sodda va tushunarli",
+    "x": "Rejam sahifasi yangilandi: tepada bugungi kun va progress halqasi, pastda vazifalar roʻyxati va bitta asosiy tugma. «Butun oy» endi haftalarga boʻlingan, kunni bossangiz vazifalari ochiladi. Premium sahifasi ham tinchroq ranglarda."
+   },
+   "en": {
+    "t": "\"My plan\" is now simple and clear",
+    "x": "The plan page is redesigned: today and a progress ring on top, the task list and one main button below. \"Whole month\" is now split into weeks; tap a day to see its tasks. The Premium page has calmer colours too."
+   },
+   "ru": {
+    "t": "«Мой план» стал проще и понятнее",
+    "x": "Страница плана обновлена: сверху сегодняшний день и кольцо прогресса, ниже список задач и одна главная кнопка. «Весь месяц» разбит по неделям, нажмите на день, чтобы увидеть задачи."
+   }
+  },
+  {
    "id": "hl_near_1221",
    "date": "2026-12-21",
    "icon": "highlighter",
