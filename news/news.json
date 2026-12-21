@@ -21,6 +21,25 @@
    }
   },
   {
+   "id": "kanal_1221",
+   "date": "2026-12-21",
+   "icon": "send",
+   "color": "#2aabee",
+   "go": "kanal",
+   "uz": {
+    "t": "Telegram kanalimizga qoʻshiling",
+    "x": "@cefrpre_p kanalida har kuni foydali soʻzlar, imtihon maslahatlari, qisqa testlar va platforma yangiliklari. Bir bosishda qoʻshilasiz va platformaga qaytasiz."
+   },
+   "en": {
+    "t": "Join our Telegram channel",
+    "x": "@cefrpre_p posts useful words, exam tips, short tests and platform news every day. Join in one tap and come back to the platform."
+   },
+   "ru": {
+    "t": "Подпишитесь на наш Telegram-канал",
+    "x": "В @cefrpre_p каждый день полезные слова, советы к экзамену, короткие тесты и новости платформы."
+   }
+  },
+  {
    "id": "rejam_1221",
    "date": "2026-12-21",
    "icon": "calendar-days",

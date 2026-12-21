@@ -44,10 +44,79 @@
           /* quiet onboarding (2026-12-16): sign-up → level test → result → plan with no automatic pop-ups (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
         }
+        /* 2026-12-21 (Islamov): a new student's next screen is ONE step "join our Telegram channel" (#kanal), then where they were going */
+        if (isNew && !G('chan', null)) { S('chanNext', G('afterLogin', null) || 'home'); S('afterLogin', 'kanal') }
       } catch (e) { }
       return oDone.apply(this, arguments);
     };
   }
+
+  /* ---------- 5. after sign-up: join the Telegram channel (one page, not a pop-up) ----------
+     One tap opens the channel (inside the Telegram mini app with openTelegramLink, so the app stays open). When the student
+     comes back to the page (visibilitychange / focus) the platform goes on by itself to where they were going (mls_chanNext,
+     default home). "Keyinroq" skips; the step is shown once (mls_chan = joined | later | member).
+     Check: only inside the mini app (Telegram's signed initData) the student bot answers {chan} with getChatMember;
+     the bot must be an admin of the channel. Phone + password students in a browser cannot be checked: their tap counts.
+     If the bot is not redeployed yet or cannot see the channel, the tap counts too (never blocks a student). */
+  const q$ = x => app.querySelector(x);
+  const CH = 'cefrpre_p', CH_URL = 'https://t.me/' + CH;
+  const tgw = () => window.Telegram && Telegram.WebApp;
+  const initData = () => { try { return (tgw() && tgw().initData) || '' } catch (e) { return '' } };
+  async function chMember() { /* true / false / null (unknown) */
+    const d = initData(); if (!d || !window.gwFnPost) return null;
+    try { const r = await gwFnPost({ chan: d }); return typeof r.member === 'boolean' ? r.member : null } catch (e) { return null }
+  }
+  function chGo(state) {
+    try { sessionStorage.removeItem('mls_chanAway') } catch (e) { }
+    S('chan', { s: state, at: Date.now() }); ev('chan_' + state);
+    const nx = G('chanNext', 'home') || 'home'; try { localStorage.removeItem('mls_chanNext') } catch (e) { }
+    go(nx === 'kanal' ? 'home' : nx);
+  }
+  RV.kanal = async function () {
+    if (!ME()) return go('home');
+    const me = ME(), first = String(me.name || '').trim().split(/\s+/)[0] || '';
+    let away = false, done = false;
+    const draw = (miss) => {
+      if (cv() !== 'kanal') return;
+      app.innerHTML = `<div class="uob fnch"><div class="card" style="padding:22px 20px;text-align:center">
+        <span class="fnchi">${I('send')}</span>
+        <h1 style="margin:12px 0 6px;font-size:clamp(24px,6vw,30px)">${miss ? T('We could not see you in the channel yet', 'Hali kanalda koʻrinmayapsiz') : T('Last step: join our Telegram channel', 'Oxirgi qadam: Telegram kanalimizga qoʻshiling')}</h1>
+        <p class="sub" style="margin:0 0 6px">${first ? esc(first) + ', ' : ''}${T('every day: useful words, exam tips, short tests and news about the platform.', 'kanalda har kuni foydali soʻzlar, imtihon maslahatlari, qisqa testlar va platforma yangiliklari.')}</p>
+        <p class="note" style="margin:0 0 16px">${T('Tap "Join", then come back here: we continue automatically.', '«Qoʻshilish» ni bosing, keyin shu yerga qayting: davom etish oʻzi boshlanadi.')}</p>
+        <button type="button" class="pri big ugo" id="chJoin">${I('send')}${T('Join @' + CH, '@' + CH + ' ga qoʻshilish')}</button>
+        <button class="big ugo" id="chDone" style="margin-top:10px${away || miss ? '' : ';display:none'}">${I('check')}${T('I joined, continue', 'Qoʻshildim, davom etish')}</button>
+        <p class="note" style="margin:14px 0 0"><a href="#" id="chLater">${T('Later', 'Keyinroq')}</a></p></div></div>`;
+      q$('#chJoin').onclick = () => {
+        away = true; ev('chan_tap'); try { sessionStorage.setItem('mls_chanAway', String(Date.now())) } catch (x) { }
+        const w = tgw(); let ok = false;
+        if (w && initData() && w.openTelegramLink) try { w.openTelegramLink(CH_URL); ok = true } catch (x) { }
+        if (!ok && !window.open(CH_URL, '_blank')) location.href = CH_URL; /* a blocked pop-up: same tab (the student comes back with Back) */
+        setTimeout(() => { const b = q$('#chDone'); if (b) b.style.display = '' }, 1200);
+      };
+      q$('#chDone').onclick = () => back(true);
+      q$('#chLater').onclick = e => { e.preventDefault(); done = true; chGo('later') };
+    };
+    /* back from Telegram: check once (mini app only), then go on */
+    const back = async (force) => {
+      if (done || cv() !== 'kanal' || (!away && !force)) return;
+      const m = await chMember();
+      if (m === false && !force) return draw(true);
+      done = true; chGo(m === true ? 'member' : 'joined');
+    };
+    const onVis = () => { if (document.visibilityState === 'visible' && away) setTimeout(() => back(false), 500) };
+    document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis); window.addEventListener('pageshow', onVis);
+    const off = () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); window.removeEventListener('pageshow', onVis) };
+    if (window.onRoute) window.onRoute(v => { if (v !== 'kanal') off() });
+    /* the page was reloaded after the student left for Telegram (Instagram's browser, a blocked pop-up): go on */
+    let wasAway = false; try { wasAway = Date.now() - (+sessionStorage.getItem('mls_chanAway') || 0) < 30 * 6e4 } catch (e) { }
+    if (wasAway) { away = true; draw(false); return back(true) }
+    draw(false);
+    /* already in the channel (mini app check): skip the step */
+    const m0 = await chMember(); if (m0 === true && !done && cv() === 'kanal') { done = true; off(); chGo('member') }
+  };
+  const chSt = document.createElement('style');
+  chSt.textContent = `.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
+  document.head.appendChild(chSt);
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */
   /* RV.level ("Daraja testi") is owned by brand/ux.js; this file loads later and wraps it once, on purpose. */
