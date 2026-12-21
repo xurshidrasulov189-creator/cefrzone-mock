@@ -635,7 +635,7 @@ function lsResult() {
   const bars = parts.map(P => { const q = lsQs(P), c = q.filter(x => lsOk(t, x, E.ans[x])).length; return `<div><span>Part ${P.n}</span><i><b style="width:${c / q.length * 100}%"></b></i><span><b>${c}</b>/${q.length}</span></div>` }).join('');
   const words = parts.flatMap(P => (P.words || []).map((w, i) => Object.assign({ id: 'l:' + t.id + ':' + P.n + ':' + i }, w)));
   /* next open test of the same part (or mock) that is not done yet; not for duel / homework / level-check runs */
-  const nx = /^(listening|lpart)$/.test(E.back) ? Array.from({ length: LS.n }, (_, i) => i + 1).find(n => n > t.id && !lsLocked(n) && !lsBest(n, E.mode, E.part)) : 0;
+  const nx = /^(listening|lpart)$/.test(E.back) && !rdGuided(E, 'ltest') ? Array.from({ length: LS.n }, (_, i) => i + 1).find(n => n > t.id && !lsLocked(n) && !lsBest(n, E.mode, E.part)) : 0;
   const me = ME();
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="${E.back}" ${E.backId ? `data-id="${E.backId}"` : ''}>← ${T('Back', 'Orqaga')}</button><span class="note">Listening Test ${t.id} · ${E.mode === 'mock' ? T('Full mock', 'Toʻliq mock') : 'Part ' + E.part}</span></div>
   <div class="card rres" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">${T('Your result', 'Natijangiz')}</div><div class="big3">${E.score} / ${E.tot}</div><div class="note" style="margin-top:6px">${pct}% · ⏱ ${lsFmt(E.secs)}</div></div>

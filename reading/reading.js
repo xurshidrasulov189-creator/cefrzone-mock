@@ -465,6 +465,11 @@ async function rdSubmit() {
   if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot);
 }
 
+/* homework or a running level-check route has its own "continue" step: no "Next" button there */
+function rdGuided(E, view) {
+  if (E.guided === undefined) { const R = store.get('route', null), s = R && R.steps && R.steps[R.i]; E.guided = !!window.__hwRl || !!(s && Date.now() - R.at < 7 * 864e5 && window.uxStepGo && uxStepGo(s).join() === view + ',' + E.t.id + '|part|' + E.part) }
+  return E.guided;
+}
 function rdResult() {
   const E = RD.E; if (!E || !E.rev) return go('reading');
   const t = E.t, parts = E.mode === 'mock' ? [1, 2, 3, 4, 5] : [E.part];
@@ -473,7 +478,7 @@ function rdResult() {
   const bars = parts.map(p => { const q = rdQs(p), c = q.filter(x => rdOk(t, x, E.ans[x])).length; return `<div><span>Part ${p}</span><i><b style="width:${c / q.length * 100}%"></b></i><span><b>${c}</b>/${q.length}</span></div>` }).join('');
   const words = parts.flatMap(p => (t.parts[p - 1].words || []).map((w, i) => Object.assign({ id: 'r:' + t.id + ':' + p + ':' + i }, w)));
   /* next open test of the same part (or mock) that is not done yet; not for duel / homework / level-check runs */
-  const nx = /^(reading|rpart)$/.test(E.back) ? Array.from({ length: RD.n }, (_, i) => i + 1).find(n => n > t.id && !rdLocked(n) && !rdBest(n, E.mode, E.part)) : 0;
+  const nx = /^(reading|rpart)$/.test(E.back) && !rdGuided(E, 'rtest') ? Array.from({ length: RD.n }, (_, i) => i + 1).find(n => n > t.id && !rdLocked(n) && !rdBest(n, E.mode, E.part)) : 0;
   const me = ME();
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="${E.back}" ${E.backId ? `data-id="${E.backId}"` : ''}>← ${T('Back', 'Orqaga')}</button><span class="note">Reading Test ${t.id} · ${E.mode === 'mock' ? T('Full mock', 'Toʻliq mock') : 'Part ' + E.part}</span></div>
   <div class="card rres" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">${T('Your result', 'Natijangiz')}</div><div class="big3">${E.score} / ${E.tot}</div><div class="note" style="margin-top:6px">${pct}% · ⏱ ${rdFmt(E.secs)}</div></div>

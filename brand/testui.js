@@ -159,12 +159,12 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
 .rx .rx-nav:has(>button[data-rq]):not(:has(>[data-rp]))>.rx-fin{position:sticky;right:0;margin-left:auto;padding:0 12px;font-size:13px;box-shadow:-16px 0 12px -2px var(--card)}
 }
 @media(max-width:420px){#rxTr .trl,.rx .rx-top>.pill .pnm{display:none}#rxTr{padding:4px 9px}}
-@media(max-width:400px){.rx .rx-top{column-gap:4px;padding-left:8px;padding-right:8px}.rx .rx-top>.sp{min-width:0;margin-left:-4px}.rx .rx-top .rx-fs button{min-width:36px;padding:2px 4px}.rx .rx-top>.tm{padding:4px 9px;font-size:16px}.rx .rx-top>.tm::before{display:none}.rx .rx-top>#rxClose{padding:4px 9px;min-width:38px}}
+@media(max-width:400px){.rx .rx-top{column-gap:4px;padding-left:8px;padding-right:8px}.rx .rx-top>.sp{min-width:0;margin-left:-4px}.rx .rx-top .rx-fs{gap:0;padding:0}.rx .rx-top .rx-fs button{min-width:40px;min-height:40px;padding:2px 4px}.rx .rx-top>.tm{padding:4px 7px;font-size:15px}.rx .rx-top>.tm::before{display:none}.rx .rx-top>#rxClose{padding:4px 9px;min-width:40px;min-height:40px}}
 .rx .finS{display:none}@media(max-width:560px){.rx .finL{display:none}.rx .finS{display:inline}}
-@media(min-width:821px){.rx .rx-top .lbar{flex-wrap:nowrap;min-width:360px}}
+@media(min-width:821px){.rx .rx-top .lbar{flex-wrap:nowrap;min-width:340px}.rx .rx-top .lbar>:not(.pg){flex:none}.rx .rx-top .lbar .pg{min-width:40px}}@media(min-width:821px) and (max-width:1140px){.rx.lx .rx-top>.pill .pnm{display:none}}
 /* 2026-12-22: answers with their text inside the phone picker; the question the keyboard is on */
 .rx select.rsel.rslong{width:auto;max-width:min(100%,330px);text-overflow:ellipsis}.rx .rpara .ph select.rsel.rslong{flex:0 1 auto;min-width:92px;max-width:calc(100% - 40px)}.rx .lqrow select.rsel.rslong{width:42%;min-width:0;max-width:42%;flex:none}.rx .lqrow:has(select.rslong){flex-wrap:nowrap}.rx .lqrow:has(select.rslong) .tx{min-width:0}
-.rx .kbon{outline:2px solid #7c5cff;outline-offset:3px;border-radius:14px}
+.rx .kbon{outline:2px solid var(--vio,#7c5cff);outline-offset:3px;border-radius:14px}
 .rx .kbh{display:none;font-size:13px;color:var(--mut);margin-left:10px;white-space:nowrap}.rx .kbh kbd{font:700 12px Onest,system-ui,sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;background:var(--card);color:var(--ink)}
 @media(min-width:1100px) and (hover:hover) and (pointer:fine){.rx .kbh{display:inline}}
 .tcolh{display:none!important}
@@ -181,7 +181,7 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
   const rx = () => document.querySelector('.rx');
   const E0 = () => { const x = rx(); if (!x || x.classList.contains('wx')) return null; try { return x.classList.contains('lx') ? LS.E : RD.E } catch (e) { return null } };
   const narrow = () => matchMedia('(max-width:820px)').matches;
-  let kbQ = 0;
+  let kbQ = 0, kbE = null;
   const qEl = q => { const x = rx(); return x && q ? x.querySelector(`.rx-pane [data-q="${q}"]`) : null };
   const qBox = q => { const e = qEl(q); return e && (e.closest('.rq:not(:has(.rg)), .rpara, .lqrow') || e) };
   const qList = () => [...new Set([...rx().querySelectorAll('.rx-pane [data-q]')].map(e => +e.dataset.q))].sort((a, b) => a - b);
@@ -195,8 +195,9 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
     } else {
       const l = x.querySelector('.rx-nav .lbl');
       if (l && !x.querySelector('.kbh') && x.querySelectorAll('.rx-nav [data-rq]').length < 16 && x.querySelector('input[type=radio],select.rsel')) {
-        const h = document.createElement('span'); h.className = 'kbh';
-        h.innerHTML = `<kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> ${T2('answer', 'javob')} · <kbd>←</kbd> <kbd>→</kbd> ${T2('question', 'savol')}${x.classList.contains('lx') ? ` · <kbd>${T2('Space', 'Probel')}</kbd> ▶ / ⏸` : ''}`;
+        const ks = [...x.querySelectorAll('select.rsel option, .rx-pane input[type=radio]')].map(o => o.value).filter(v => /^[A-J]$/.test(v)).sort();
+        const kr = `<kbd>A</kbd>–<kbd>${ks[ks.length - 1] || 'C'}</kbd>`, h = document.createElement('span'); h.className = 'kbh';
+        h.innerHTML = `${kr} ${T2('answer', 'javob')} · <kbd>←</kbd> <kbd>→</kbd> ${T2('question', 'savol')}${x.classList.contains('lx') ? ` · <kbd>${T2('Space', 'Probel')}</kbd> ▶ / ⏸` : ''}`;
         const f = x.querySelector('.rx-nav .rx-fin'); f ? f.before(h) : x.querySelector('.rx-nav').appendChild(h);
       }
     }
@@ -207,23 +208,25 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
 
   const mark = q => { document.querySelectorAll('.rx .kbon').forEach(e => e.classList.remove('kbon')); kbQ = q; const b = qBox(q); if (!b) return; b.classList.add('kbon'); b.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }) };
   /* the question the student last touched is the keyboard's current one */
-  ['click', 'focusin'].forEach(t => document.addEventListener(t, e => { const c = e.target.closest && e.target.closest('.rx-pane .rq, .rx-pane .rpara, .rx-pane .lqrow'), d = c && c.querySelector('[data-q]'); if (d) { kbQ = +(e.target.dataset && e.target.dataset.q || d.dataset.q); document.querySelectorAll('.rx .kbon').forEach(k => k !== qBox(kbQ) && k.classList.remove('kbon')) } }, true));
+  ['click', 'focusin'].forEach(t => document.addEventListener(t, e => { const c = e.target.closest && e.target.closest('.rx-pane .rq, .rx-pane .rpara, .rx-pane .lqrow'), d = c && c.querySelector('[data-q]'); if (d) { kbE = E0(); kbQ = +(e.target.dataset && e.target.dataset.q || d.dataset.q); document.querySelectorAll('.rx .kbon').forEach(k => k !== qBox(kbQ) && k.classList.remove('kbon')) } }, true));
 
   document.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     const ask = document.querySelector('.lask, .wask');
-    if (ask) { if (e.key === 'Escape') { e.preventDefault(); ask.querySelector('[data-a="0"], #waN')?.click() } return }
+    if (ask) { if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return } if (e.key === 'Escape') { e.preventDefault(); ask.querySelector('[data-a="0"], #waN')?.click() } return }
     const x = rx(), E = E0(); if (!x || !E || document.querySelector('.rmod, .lstart')) return;
     const t = e.target, tag = t.tagName, radio = tag === 'INPUT' && t.type === 'radio';
     if (tag === 'INPUT' && t.classList.contains('rg') && e.key === 'Enter' && !E.rev) {
       e.preventDefault(); const g = [...x.querySelectorAll('input.rg')], n = g[g.indexOf(t) + 1]; if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }) } else t.blur(); return;
     }
-    if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && !radio)) return;
+    const arrow = e.key === 'ArrowLeft' || e.key === 'ArrowRight';
+    if (kbE !== E) { kbE = E; if (!t.dataset || !t.dataset.q) kbQ = 0 }
+    if (tag === 'TEXTAREA' || (tag === 'SELECT' && !(arrow && t.classList.contains('rsel'))) || (tag === 'INPUT' && !radio)) return;
     if (e.key === ' ' && x.classList.contains('lx') && tag !== 'BUTTON' && tag !== 'SUMMARY') { e.preventDefault(); if (!e.repeat) x.querySelector('#lsPP')?.click(); return }
     if (E.rev) return;
     const L = qList(); if (!L.length) return;
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-      e.preventDefault(); const i = L.indexOf(kbQ); mark(i < 0 ? L[0] : L[Math.max(0, Math.min(L.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))]); if (radio) t.blur();
+    if (arrow) {
+      e.preventDefault(); const i = L.indexOf(kbQ); mark(i < 0 ? L[0] : L[Math.max(0, Math.min(L.length - 1, i + (e.key === 'ArrowRight' ? 1 : -1)))]); if (radio || tag === 'SELECT') t.blur();
       const g = qEl(kbQ); if (g && g.classList.contains('rg')) g.focus({ preventScroll: true }); return;
     }
     if (e.repeat || !/^[a-j]$/i.test(e.key)) return;
