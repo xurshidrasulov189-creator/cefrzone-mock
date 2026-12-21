@@ -1,5 +1,5 @@
 /* CEFRprep growth funnel (2026-12-12), prep site only.
-   1. Right after sign-up: straight into the 20-minute level test (unless the student was on the way somewhere else).
+   1. Right after sign-up: the level test only if the student tapped it before signing up (2026-12-21: plain sign-up → home).
    2. Level test result as a shareable picture (1080×1350 PNG with level, score, QR code to the site ?src=share).
    3. "Premiumda nimalar bor?" card when a free student has finished / used up the free part of a skill
       (Reading, Listening: every free test done; Writing: free checks used up; Speaking: every part of the free topics).
@@ -38,7 +38,8 @@
     window.stDone = function (r, pw, isNew) {
       try {
         const nx = G('afterLogin', null);
-        if (isNew && !G('lvl', null) && (!nx || nx === 'level')) {
+        /* since 2026-12-21 only when the student asked for the level test (e.g. a "Daraja testi" button); a plain sign-up goes home */
+        if (isNew && !G('lvl', null) && nx === 'level') {
           S('afterLogin', 'level'); S('lvlFirst', Date.now()); ev('signup_lvl');
           /* quiet onboarding (2026-12-16): sign-up → level test → result → plan with no automatic pop-ups (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
