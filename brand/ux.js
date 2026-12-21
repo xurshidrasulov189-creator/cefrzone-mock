@@ -291,7 +291,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
         No pledge screen, no timers, no pop-ups: one page at a time.
      ===================================================================== */
   const s2d = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 864e5), d2s = n => new Date(n * 864e5).toISOString().slice(0, 10);
-  const exLeft = ex => { if (!ex || !/^\d{4}-\d\d-\d\d$/.test(ex)) return null; const n = s2d(ex) - DAY(); return n >= 0 ? n : null };
+  const exLeft = ex => { if (!ex || !/^\d{4}-\d\d-\d\d$/.test(ex)) return null; const n = s2d(ex) - DAY(); return n >= 0 && n <= 400 ? n : null };
   const whenOf = n => n == null ? '0' : n <= 31 ? '1' : n <= 92 ? '3' : '6';
   const firstName = s => String(s || '').trim().split(/\s+/)[0] || '';
   const OBQ = () => [
@@ -343,7 +343,8 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const Q = OBQ(), M = MQ(), A = Object.assign({ hard: [], qz: [] }, G('onbd', {}));
     if (!Array.isArray(A.qz)) A.qz = [];
     if (A.exam === undefined) { const ex = G('exam', null); if (exLeft(ex) != null) A.exam = ex }
-    let i = arg === 'edit' ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length);
+    let i = arg === 'edit' || A.first !== undefined ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length), busy = 0;
+    delete A.first; /* the old 5-question version (2026-12-09) had 'first': start again from step 1, keep the answers */
     const saveD = () => { S('onbd', A); S('onbi', i) };
     const ev = n => { if (window.prepEv) try { prepEv(n) } catch (e) { } };
     if (!i && !A.target) ev('onb_start');
@@ -351,7 +352,8 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const prog = k => `<div class="uprog">${Array.from({ length: TOT }, (_, x) => `<i class="${x <= k ? 'on' : ''}"></i>`).join('')}</div>`;
     const setExam = v => {
       A.exam = v || null; A.when = whenOf(exLeft(v));
-      if (v) { if (ME() && window.gwSaveExam) gwSaveExam(v); else { S('exam', v); S('examPend', v) } }
+      if (v) { A.exSet = 1; if (ME() && window.gwSaveExam) gwSaveExam(v); else { S('exam', v); S('examPend', v) } }
+      else if (A.exSet) { A.exSet = 0; try { localStorage.removeItem('mls_examPend') } catch (e) { } if (ME() && window.gwSaveExam) gwSaveExam(null); else try { localStorage.removeItem('mls_exam') } catch (e) { } }
     };
     const draw = () => {
       if (cv() !== 'welcome') return;
@@ -378,17 +380,18 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       app.querySelectorAll('.uopt').forEach(b => b.onclick = () => {
         const v = b.dataset.v;
         if (multi) { A.hard = A.hard.includes(v) ? A.hard.filter(x => x !== v) : A.hard.concat(v); b.classList.toggle('on'); b.setAttribute('aria-checked', b.classList.contains('on')); q$('#obNext').disabled = !A.hard.length; saveD(); return }
+        if (busy) return; busy = 1; setTimeout(() => { busy = 0 }, 240);
         A[q.k] = v; app.querySelectorAll('.uopt').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b) }); i++; saveD(); setTimeout(draw, 220);
       });
       const nb = q$('#obNext'), dt = q$('#obDate'), nm = q$('#obName');
-      if (dt) dt.oninput = () => { const n = exLeft(dt.value); nb.disabled = n == null; q$('#obDn').textContent = n == null ? (dt.value ? T('Choose a future date.', 'Kelajakdagi sanani tanlang.') : '') : cdText(n) };
+      if (dt) dt.oninput = () => { const n = exLeft(dt.value); nb.disabled = n == null; q$('#obDn').textContent = n == null ? (dt.value ? T('Choose a date in the next 13 months.', 'Keyingi 13 oy ichidagi sanani tanlang.') : '') : cdText(n) };
       if (nm) { nm.oninput = () => { nb.disabled = nm.value.trim().length < 2 }; nm.onkeydown = e => { if (e.key === 'Enter' && !nb.disabled) nb.click() } }
       if (nb) nb.onclick = () => {
         if (dt) setExam(dt.value);
         if (nm) A.name = nm.value.replace(/\s+/g, ' ').trim().slice(0, 60);
         i++; saveD(); draw();
       };
-      const nd = q$('#obNoDate'); if (nd) nd.onclick = () => { A.exam = null; A.when = '0'; i++; saveD(); draw() };
+      const nd = q$('#obNoDate'); if (nd) nd.onclick = () => { setExam(null); i++; saveD(); draw() };
       const bk = q$('#obBack'); if (bk) bk.onclick = () => { i--; saveD(); draw() };
       window.scrollTo(0, 0);
     };
