@@ -32,6 +32,7 @@
     if (!r || !r.ok) d.error = d.error || 'server';
     return d;
   };
+  window.gwFnPost = fnPost; /* brand/funnel.js: channel check after sign-up */
   const noFn = m => /could not find|schema|does not exist|function/i.test(m || '');
   const fmtDate = s => { const [y, m, d] = String(s).split('-'); return `${+d}-${['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][+m - 1]} ${y}` };
   const fmtDateEn = s => { const [y, m, d] = String(s).split('-'); return `${+d} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][+m - 1]} ${y}` };
