@@ -648,3 +648,94 @@ html[data-pt=dark] .pd4go{color:color-mix(in srgb,var(--c) 55%,#fff)}
  .pd4s .pdi{width:34px;height:34px;border-radius:var(--r-sm)}html .pd4s .pdi svg.li{width:18px;height:18px}.pd4s .pdmv{font-size:18px}.pd4s .pdmb>small{font-size:12px}.pd4s .pdd{display:none}}
 @media(max-width:860px){.pd4k{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pd4k>button{min-height:170px;padding:16px}.pd4ki{width:50px;height:50px;border-radius:var(--r)}html .pd4ki svg.li{width:25px;height:25px}.pd4k b{font-size:18px;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.pd4s>.pdm:active,.pd4k>button:active{scale:none}}
+
+/* ===== REJAM v2 (2026-12-21, Islamov: "Rejam" colours were confusing): one calm layout for #plan.
+   Navy band on top of the plan card (like the home hero), plain task rows, one mint main button,
+   small outline links. Only tokens; dark mode follows them. (app.js planView, premium.js pmPlanBlock/pmTaskRow) ===== */
+.rjw{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.rjw>.card{margin:0}
+.rjtop h1{margin:0;display:flex;align-items:center;gap:10px}.rjtop .note{margin:4px 0 0;font-size:15px}
+html .rjtop h1 svg.li{color:var(--mint-d);width:.8em;height:.8em}
+/* the plan card */
+html .card.rjp{padding:0;overflow:hidden}
+.rjp,.rjw{--rjhb:#0f2a4a}html[data-pt=dark] .rjp,html[data-pt=dark] .rjw{--rjhb:#132a4c}
+.rjh{display:flex;align-items:center;gap:14px;padding:18px 20px;background-color:var(--rjhb);color:#fff;background-image:radial-gradient(120% 140% at 100% 0,rgba(61,220,151,.18),transparent 55%)}
+.rjhi{flex:none;width:44px;height:44px;border-radius:var(--r);display:grid;place-items:center;background:rgba(255,255,255,.1);color:#7ef3c0;font-size:22px}
+.rjht{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.rjht small{font-size:12.5px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;color:#a9bcd1}
+.rjht b{font-size:20px;font-weight:800;letter-spacing:-.01em;line-height:1.25;color:#fff}
+.rjht span{font-size:14px;color:#c9d6e5}
+.rjb{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.rjmeta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px;color:var(--mut)}.rjmeta b{color:var(--ink)}
+.rjbar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden;margin-top:-4px}.rjbar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+/* progress ring */
+.rjring{--p:0;flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),rgba(255,255,255,.14) 0)}
+.rjring b{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--rjhb);color:#fff;font-size:17px;font-weight:800;line-height:1}
+.rjring b small{font-size:11px;font-weight:700;color:#a9bcd1;margin-left:1px}
+.rjring.rjsm{width:48px;height:48px;background:conic-gradient(var(--acc) calc(var(--p)*1%),var(--soft) 0)}
+.rjring.rjsm b{width:38px;height:38px;background:var(--card);color:var(--ink);font-size:15px}.rjring.rjsm b small{color:var(--mut)}
+/* task rows */
+.rjl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+html .pmtk.rjk{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--card);flex-wrap:nowrap}
+html .pmtk.rjk:first-child{border-top:0}
+html .pmtk.rjk.ok{background:var(--card2)}
+html .rjk .rjc{flex:none;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 25%,var(--line));background:transparent;color:var(--acc-ink);font-size:15px;font-weight:800;display:grid;place-items:center;box-shadow:none}
+html .rjk .rjc{background:transparent!important}html .rjk.ok .rjc{background:var(--acc)!important;border-color:var(--acc)!important}
+html .rjk .rjc svg.li{width:16px;height:16px}
+.rji{flex:none;width:34px;height:34px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--soft);color:var(--blue-d);font-size:17px}
+.rjx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+html .rjk .tt{flex:none;font-size:15px;font-weight:600;line-height:1.35;color:var(--ink);text-decoration:none}
+html .rjk.ok .tt{color:var(--mut);text-decoration:none}
+html .rjk .tm{font-size:12.5px;color:var(--mut);white-space:normal;margin:0}
+html .rjk .rjo{flex:none}
+html .rjk.ok .rjo{opacity:.7}
+.rjmain{width:100%}
+/* small links + Telegram row */
+.rjlinks{display:flex;flex-wrap:wrap;gap:8px}.rjlinks>button{flex:1 1 auto}
+.rjtg{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;padding:12px 20px;border-top:1px solid var(--line);background:var(--card2);font-size:14px;color:var(--mut)}
+.rjti{color:var(--blue-d);display:inline-grid}.rjtx{flex:1 1 160px;min-width:0}.rjtx b{color:var(--ink)}
+html .rjtg select{width:auto;min-height:36px;padding:4px 8px;margin:0}
+html .rjtg .ghostl{background:transparent;border-color:transparent;color:var(--blue-d);padding-left:6px;padding-right:6px}
+.rjnote{margin-bottom:10px;padding:12px 14px;border-radius:var(--r-md);background:var(--mint-s);color:var(--ink);font-size:14.5px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line))}
+/* Bugungi 20 daqiqa: main card (no plan) or slim row (with plan) */
+html .card.rjday{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px 20px}
+.rjdi{flex:none;width:44px;height:44px;border-radius:var(--r);display:grid;place-items:center;background:var(--mint-s);color:var(--mint-d);font-size:22px}
+.rjdt{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:3px}.rjdt b{font-size:18px;font-weight:800;color:var(--ink)}.rjdt span{font-size:14px;color:var(--mut)}
+html .rjday .rjmain{flex:1 1 100%}
+html button.rjrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 16px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--sh-1);color:var(--ink);font-weight:500}
+html .rjrow .rjdi{width:38px;height:38px;font-size:19px}html .rjrow .rjdt b{font-size:16px}
+.rjgo{font-size:24px;line-height:1;color:var(--mut)}
+/* Speaking progress */
+html .card.rjsp{padding:16px 20px}
+.rjsph{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}.rjsph>b{font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+html .rjsph>b svg.li{color:var(--mint-d)}.rjtg2{display:flex;align-items:center;gap:8px;font-size:14px}
+html .rjsp .tsw button.on{background:var(--ink)!important;color:var(--card)!important}
+html .rjsp #pch .note{margin:0}
+@media(max-width:560px){.rjh{padding:16px}.rjb{padding:14px 16px 16px}.rjtg{padding:12px 16px}.rjht b{font-size:18px}
+ html .pmtk.rjk{flex-wrap:wrap;padding:12px}html .rjk .rjx{flex:1 1 calc(100% - 92px)}html .rjk .rjo{margin-left:86px;margin-left:calc(28px + 34px + 24px)}
+ html .card.rjday{padding:16px}}
+.rjw>*{margin-top:0}
+/* whole month (#month) */
+.rjwk h3{margin:4px 0 8px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+html .card.rjml{padding:0;overflow:hidden}
+.rjmd{border-top:1px solid var(--line)}.rjmd:first-child{border-top:0}
+.rjmd summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;min-height:56px}.rjmd summary::-webkit-details-marker{display:none}
+.rjmn{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1.1}.rjmn b{font-size:18px;font-weight:800;color:var(--ink)}.rjmn small{font-size:11.5px;color:var(--mut)}
+.rjmf{flex:1;min-width:0;font-weight:600;font-size:15px;color:var(--ink)}
+.rjst{flex:none;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mut)}
+.rjst.ok{background:var(--mint-s);color:var(--mint-d)}.rjst.cur{background:var(--acc);color:var(--acc-ink)}
+.rjmd.cur{background:color-mix(in srgb,var(--acc) 7%,var(--card));box-shadow:inset 3px 0 0 var(--acc)}
+.rjmd.past:not(.cur) .rjmf{color:var(--mut)}
+.rjmd ul{list-style:none;margin:0;padding:0 16px 14px 72px;display:flex;flex-direction:column;gap:8px;font-size:14px;color:var(--ink)}
+.rjmd li{display:flex;gap:8px;align-items:flex-start}.rjmd li.ok{color:var(--mut)}.rjmi{flex:none;color:var(--blue-d);display:inline-grid;margin-top:1px}.rjmd li.ok .rjmi{color:var(--mint-d)}
+.rjmd>.note{margin:0;padding:0 16px 14px 72px;font-size:14px}
+@media(max-width:560px){.rjmd ul,.rjmd>.note{padding-left:16px}}
+/* Premium page calm-down (2026-12-21, same ask): the hero glow turned olive-brown on phones (amber + violet blobs
+   mixed over navy), the title had a pink tail, "Sizda Premium bor" had a mint frame and the price box a mint tint.
+   Premium = amber only: navy hero with one soft amber light, amber title, neutral boxes with an amber edge. */
+html .pmaur .pao{display:none}
+html .pmw .pmhd.pmaur{background:radial-gradient(90% 120% at 100% 0,rgba(255,181,71,.22),transparent 60%),linear-gradient(150deg,#173f6b,#0f2a4a 60%,#0b2240)!important}
+html[data-pt=dark] .pmw .pmhd.pmaur{background:radial-gradient(90% 120% at 100% 0,rgba(255,181,71,.18),transparent 60%),linear-gradient(150deg,#173f6b,#0f2a4a 60%,#0a1d36)!important}
+html .pmaur h1 span{background:linear-gradient(90deg,#FFB547,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent}
+html .card.pmok{border:1px solid color-mix(in srgb,var(--amb) 55%,var(--line))!important;background:color-mix(in srgb,var(--amb) 7%,var(--card))}
+html .pmt.pp.pmbx{background:var(--card)}

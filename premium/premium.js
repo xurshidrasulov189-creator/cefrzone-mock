@@ -653,7 +653,7 @@ function pmTaskRow(g, day, i, x, ro) {
   /* plans made before the Grammar section have no link: find the lesson from the task text */
   if (x.s === 'grammar' && !x.go && window.grFind) { const gid = grFind(x.t); if (gid) x = Object.assign({}, x, { go: 'gram', id: gid }) }
   const ok = !!g.done?.[day + ':' + i], sk = PM_SK[x.s] || ['•', ''];
-  return `<div class="pmtk ${ok ? 'ok' : ''}">${ro ? `<span class="cb" style="display:grid;place-items:center">${ok ? '✅' : '⬜'}</span>` : `<button class="cb" data-tk="${day}:${i}" aria-label="${T('Done', 'Bajarildi')}">${ok ? '✅' : ''}</button>`}<span style="font-size:20px">${sk[0]}</span><span class="tt">${esc(x.t)}</span><span class="tm">${x.m ? x.m + ' ' + T('min', 'daq') : ''}</span>${!ro && x.go ? `<button class="pri" data-pgo2="${esc(x.go)}" data-pid="${esc(x.id || '')}">${T('Open', 'Ochish')}</button>` : ''}</div>`;
+  return `<div class="pmtk rjk ${ok ? 'ok' : ''}">${ro ? `<span class="cb rjc" aria-hidden="true">${ok ? '✓' : ''}</span>` : `<button class="cb rjc" data-tk="${day}:${i}" aria-pressed="${ok}" aria-label="${T('Done', 'Bajarildi')}">${ok ? '✓' : ''}</button>`}<span class="rji">${sk[0]}</span><span class="rjx"><span class="tt">${esc(x.t)}</span>${x.m ? `<small class="tm">${sk[1] ? esc(sk[1]) + ' · ' : ''}${x.m} ${T('min', 'daq')}</small>` : ''}</span>${!ro && x.go ? `<button class="sm rjo" data-pgo2="${esc(x.go)}" data-pid="${esc(x.id || '')}">${T('Open', 'Ochish')}</button>` : ''}</div>`;
 }
 function pmBindTicks(root, g, redraw) {
   const me = ME();
@@ -666,10 +666,14 @@ function pmBindTicks(root, g, redraw) {
   root.querySelectorAll('[data-pgo2]').forEach(b => b.onclick = () => { try { sessionStorage.setItem('grFrom', b.dataset.pgo2 === 'gram' ? 'plan' : '') } catch (e) { } go(b.dataset.pgo2, b.dataset.pid || undefined) });
 }
 
-/* block shown at the top of "My plan" (Premium). Returns html + bind(). */
+/* block shown at the top of "My plan" (Premium). Returns html + bind().
+   2026-12-21 redesign (Islamov: "Rejam" colours were confusing): one card, navy top band with today's focus and a
+   progress ring, plain task rows (ring check · icon · title · minutes · small "Ochish"), ONE mint main button,
+   then small outline links and a one-line Telegram reminder row. Colours only from prep.css tokens. */
+const pmRing = (d, n) => { const p = n ? Math.round(d / n * 100) : 0; return `<span class="rjring" style="--p:${p}" role="img" aria-label="${d}/${n}"><b>${d}<small>/${n}</small></b></span>` };
 async function pmPlanBlock() {
   const g = await pmGoal(true);
-  if (!g) return { has: false, html: `<div class="pmhero"><span style="font-size:40px">🎯</span><div style="flex:1;min-width:220px"><b>${T('Build your personal 1-month plan', 'Shaxsiy 1 oylik rejangizni tuzing')}</b><p class="note">${T('9 short questions: exam date, level, the hardest parts, time a day. Then a day-by-day plan and daily Telegram reminders.', '9 ta qisqa savol: imtihon sanasi, daraja, eng qiyin qismlar, kunlik vaqt. Keyin kunma-kun reja va har kuni Telegram eslatma.')}</p></div><button class="big prembtn" data-go="goal">✨ ${T('Start', 'Boshlash')}</button></div>`, bind() { } };
+  if (!g) return { has: false, html: `<div class="card rjp rjnew"><div class="rjh"><span class="rjhi">🎯</span><div class="rjht"><small>${T('Personal plan', 'Shaxsiy reja')}</small><b>${T('Build your 1-month plan', 'Oylik rejangizni tuzing')}</b><span>${T('9 short questions, 2 minutes. Then a day-by-day plan and one Telegram reminder a day.', '9 ta qisqa savol, 2 daqiqa. Keyin kunma-kun reja va kuniga bitta Telegram eslatma.')}</span></div></div><div class="rjb"><button class="pri big rjmain" data-go="goal">${T('Build my plan', 'Rejamni tuzish')} →</button></div></div>`, bind() { } };
   const box = { has: true, html: '<div id="pmBlk"></div>' };
   box.bind = () => {
     const el = $('#pmBlk'); if (!el) return;
@@ -677,24 +681,29 @@ async function pmPlanBlock() {
       const dn = pmDayNo(g), D = g.plan?.days || [], len = D.length, day = D[dn - 1], st = pmStats(g), A = g.answers || {};
       const exD = A.exam ? Math.round((Date.parse(A.exam) - Date.parse(g.today)) / 864e5) : null;
       const bot = g.bot || PM.bot, link = bot ? `https://t.me/${bot}?start=g_${g.code}` : '';
-      let body;
-      if (dn > len) body = `<p class="pdone">🏁 ${T('Your plan is finished. Build the next month\'s plan!', 'Rejangiz tugadi. Keyingi oy uchun yangi reja tuzing!')}</p><button class="pri big" data-go="goal">✨ ${T('New plan', 'Yangi reja')}</button>`;
-      else if (!day) body = '';
-      else if (day.rest && !day.tasks.length) body = `<p class="ptoday">😌 ${T('Rest day today. If you want, review your word cards for 10 minutes.', 'Bugun dam olish kuni. Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</p>`;
-      else {
-        const dd = day.tasks.filter((_, i) => g.done?.[dn + ':' + i]).length, mins = day.tasks.reduce((s, x) => s + (+x.m || 0), 0), all = dd === day.tasks.length, nx = D[dn];
-        body = (all ? `<div class="pmfin">🎉 <div><b>${dn}-${T('day completed!', 'kun bajarildi!')}</b><span>${nx ? (nx.rest && !nx.tasks.length ? T('Tomorrow is a rest day.', 'Ertaga dam olish kuni.') : T(`Tomorrow, day ${dn + 1}: `, `Ertaga ${dn + 1}-kun: `) + esc(nx.focus || '')) : T('This was the last day of the plan.', 'Bu rejaning oxirgi kuni edi.')}</span></div></div>`
-          : `<p class="ptoday" style="margin-bottom:0">👉 ${T('Today', 'Bugun')} (${dn}-${T('day', 'kun')}, ${pmDateLbl(day.date || g.today)}): <b>${esc(day.focus || '')}</b> · ~${mins} ${T('min', 'daq')} · ${dd}/${day.tasks.length} ✅</p>`)
-          + `<div class="pmday">${day.tasks.map((x, i) => pmTaskRow(g, dn, i, x)).join('')}</div>`
-          + (all ? '' : `<button class="pri big pmdone" style="width:100%;margin-top:12px">🏁 ${T(`Done: finish day ${dn}`, `Tugatdim: ${dn}-kunni yakunlash`)}</button>`);
+      const dd = day ? day.tasks.filter((_, i) => g.done?.[dn + ':' + i]).length : 0, nT = day ? day.tasks.length : 0, all = !!day && nT > 0 && dd === nT, nx = D[dn];
+      const mins = day ? day.tasks.reduce((s, x) => s + (+x.m || 0), 0) : 0;
+      let top, body = '';
+      if (dn > len) {
+        top = `<span class="rjhi">🏁</span><div class="rjht"><small>${T('Monthly plan', 'Oylik reja')}</small><b>${T('Your plan is finished', 'Rejangiz tugadi')}</b><span>${T('Build the plan for the next month.', 'Keyingi oy uchun yangi reja tuzing.')}</span></div>`;
+        body = `<button class="pri big rjmain" data-go="goal">${T('New plan', 'Yangi reja')} →</button>`;
+      } else if (!day || (day.rest && !nT)) {
+        top = `<span class="rjhi">😌</span><div class="rjht"><small>${T('Monthly plan', 'Oylik reja')} · ${Math.min(dn, len)}-${T('day', 'kun')} / ${len}</small><b>${T('Rest day', 'Dam olish kuni')}</b><span>${T('If you want, review your word cards for 10 minutes.', 'Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</span></div>`;
+        body = `<button class="rjmain big" data-go="cards">${T('Word cards', 'Soʻz kartalari')} →</button>`;
+      } else {
+        top = `<div class="rjht"><small>${T('Monthly plan', 'Oylik reja')} · ${dn}-${T('day', 'kun')} / ${len} · ${pmDateLbl(day.date || g.today)}</small><b>${all ? T('Today is done!', 'Bugun bajarildi!') : esc(day.focus || T('Today', 'Bugun'))}</b><span>${all ? (nx ? (nx.rest && !nx.tasks.length ? T('Tomorrow is a rest day.', 'Ertaga dam olish kuni.') : T('Tomorrow: ', 'Ertaga: ') + esc(nx.focus || '')) : T('This was the last day of the plan.', 'Bu rejaning oxirgi kuni edi.')) : `~${mins} ${T('min', 'daq')} · ${nT} ${T('tasks', 'ta vazifa')}`}</span></div>${pmRing(dd, nT)}`;
+        body = `<div class="rjl">${day.tasks.map((x, i) => pmTaskRow(g, dn, i, x)).join('')}</div>`
+          + (all ? '' : `<button class="pri big rjmain pmdone">${T(`Finish day ${dn}`, `${dn}-kunni yakunlash`)}</button>`);
       }
-      el.innerHTML = `<div class="card pcard" style="border:2px solid var(--plum)"><div class="row"><h2 style="margin:0">🎯 ${T('My monthly plan', 'Oylik rejam')}</h2><span class="sp" style="flex:1"></span><span class="pill rprem" style="background:var(--plum);color:#fff">${Math.min(dn, len)}-${T('day', 'kun')} / ${len}</span></div>
-      <p class="note" style="margin:6px 0 8px">${A.cur && A.cur !== '?' ? A.cur + ' → ' : ''}<b>${esc(A.target || '')}</b>${exD != null && exD >= 0 ? ` · ${T('exam in', 'imtihongacha')} <b>${exD} ${T('days', 'kun')}</b>` : ''} · ${T('days completed', 'bajarilgan kunlar')} <b>${pmDaysDone(g)}</b> · ${T('tasks', 'vazifalar')} ${st.d}/${st.n}</p><div class="pmbar"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>
+      const meta = [A.cur && A.cur !== '?' ? `${esc(A.cur)} → <b>${esc(A.target || '')}</b>` : A.target ? `${T('Target', 'Maqsad')} <b>${esc(A.target)}</b>` : '', exD != null && exD >= 0 ? `${T('exam in', 'imtihongacha')} <b>${exD} ${T('days', 'kun')}</b>` : ''].filter(Boolean).join(' · ');
+      const rem = g.linked ? `<span class="rjti">🔔</span><span class="rjtx">${T('Telegram reminder', 'Telegram eslatma')}${g.remind ? '' : ' · <b>' + T('off', 'oʻchiq') + '</b>'}</span><select id="pmHr" aria-label="${T('Reminder time', 'Eslatma vaqti')}">${[6, 7, 8, 9, 10, 12, 14, 15, 17, 18, 19, 20, 21].map(h => `<option value="${h}" ${h === g.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select><button class="sm" id="pmRm">${g.remind ? T('Turn off', 'Oʻchirish') : T('Turn on', 'Yoqish')}</button>`
+        : link ? `<span class="rjti">🔔</span><span class="rjtx">${T('Daily reminder at', 'Har kuni eslatma, soat')} <b>${String(g.hour).padStart(2, '0')}:00</b></span><a class="btn sm" id="pmTg" href="${link}" target="_blank" rel="noopener">✈️ ${T('Connect', 'Ulash')}</a><button class="sm ghostl" id="pmChk">${T('I pressed Start', 'Start bosdim')}</button>`
+          : `<span class="rjti">🔔</span><span class="rjtx">${T('Telegram reminders will be available soon.', 'Telegram eslatmalari tez orada ishga tushadi.')}</span>`;
+      el.innerHTML = `<div class="card rjp"><div class="rjh">${top}</div>
+      <div class="rjb">${meta || st.n ? `<div class="rjmeta"><span>${meta}</span><span>${T('month', 'oy')}: <b>${st.d}/${st.n}</b></span></div><div class="rjbar" aria-hidden="true"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>` : ''}
       ${body}
-      <div class="row" style="margin-top:14px"><button data-go="month">📆 ${T('Whole month', 'Butun oy')}</button><button data-go="goal">✏️ ${T('Change answers', 'Javoblarni oʻzgartirish')}</button></div>
-      <div class="pwhy" style="margin-top:12px">${g.linked ? `<p>✈️ ${T('Telegram reminders are on at', 'Telegram eslatma har kuni soat')} <select id="pmHr" style="width:auto;display:inline-block;padding:4px 8px;margin:0 4px">${[6, 7, 8, 9, 10, 12, 14, 15, 17, 18, 19, 20, 21].map(h => `<option value="${h}" ${h === g.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}:00</option>`).join('')}</select>${T('', 'da')}. ${g.remind ? '' : '🔕 ' + T('(turned off in the bot)', '(botda oʻchirilgan)')} <button id="pmRm">${g.remind ? T('Turn off', 'Oʻchirish') : T('Turn on', 'Yoqish')}</button></p>`
-          : link ? `<p style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:220px">🔔 ${T('Connect the plan bot: every day at', 'Reja botini ulang: har kuni soat')} <b>${String(g.hour).padStart(2, '0')}:00</b> ${T('it sends your tasks.', 'da bugungi vazifalaringizni yuboradi.')}</span><a class="btn pri" id="pmTg" href="${link}" target="_blank" rel="noopener">✈️ ${T('Connect Telegram', 'Telegramga ulash')}</a><button id="pmChk">${T('I pressed Start', 'Start bosdim')}</button></p>`
-            : `<p>🔔 ${T('Telegram reminders will be available soon.', 'Telegram eslatmalari tez orada ishga tushadi.')}</p>`}</div></div>`;
+      <div class="rjlinks"><button class="sm" data-go="month">📅 ${T('Whole month', 'Butun oy')}</button><button class="sm" data-go="goal">✏️ ${T('Change answers', 'Javoblarni oʻzgartirish')}</button></div></div>
+      <div class="rjtg">${rem}</div></div>`;
       pmBindTicks(el, g, draw);
       const fb = el.querySelector('.pmdone'); if (fb) fb.onclick = async () => { fb.disabled = true; const me = ME(), n = pmDayNo(g), x = g.plan.days[n - 1], todo = x.tasks.map((_, j) => j).filter(j => !g.done?.[n + ':' + j]);
         try { for (const j of todo) g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: n, p_i: j, p_on: true }); draw(); alertBox('🎉 ' + T(`Day ${n} completed. Well done!`, `${n}-kun bajarildi. Barakalla!`)) } catch (e) { fb.disabled = false; alertBox(e.message) } };
@@ -704,7 +713,7 @@ async function pmPlanBlock() {
       const rm = $('#pmRm'); if (rm) rm.onclick = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: !g.remind, p_hour: null })); draw() } catch (e) { alertBox(e.message) } };
     };
     draw();
-    if (store.get('pmNew', 0)) { try { localStorage.removeItem('mls_pmNew') } catch (e) { } const c = document.createElement('div'); c.className = 'card'; c.style.cssText = 'border:2px solid var(--acc);background:#fdffe0;color:#1d2433'; c.innerHTML = '<b>🎉 ' + T('Your plan is ready!', 'Rejangiz tayyor!') + '</b> ' + T('Connect Telegram below so the bot reminds you every day.', 'Bot har kuni eslatib turishi uchun pastda Telegramni ulang.'); el.prepend(c) }
+    if (store.get('pmNew', 0)) { try { localStorage.removeItem('mls_pmNew') } catch (e) { } const c = document.createElement('div'); c.className = 'rjnote'; c.innerHTML = '<b>🎉 ' + T('Your plan is ready!', 'Rejangiz tayyor!') + '</b> ' + T('Connect Telegram below so the bot reminds you every day.', 'Bot har kuni eslatib turishi uchun pastda Telegramni ulang.'); el.prepend(c) }
   };
   return box;
 }
@@ -716,9 +725,14 @@ RV.month = async function () {
   if (!(await pmState())) return go('plan');
   const g = await pmGoal(true); if (!g) return go('goal');
   const draw = () => {
+    /* 2026-12-21: one compact row per day (tap to open), grouped by week; today is open and marked mint */
     const dn = pmDayNo(g), D = g.plan?.days || [], st = pmStats(g);
-    app.innerHTML = `<div style="max-width:1100px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="plan">← ${T('My plan', 'Mening rejam')}</button><span class="pill">${T('done', 'bajarildi')} ${st.d}/${st.n}</span></div><h1 style="margin:14px 0 4px">📆 ${T('My month', 'Oylik reja')}</h1><div class="pmbar"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>
-    <div class="pmmonth">${D.map((x, i) => { const n = i + 1, cls = n === dn ? 'cur' : n < dn ? 'past' : '', d = new Date(x.date + 'T00:00:00Z'); return `<div class="card ${cls}"><div class="row"><b>${n}-${T('day', 'kun')}</b><span class="note">${String(d.getUTCDate()).padStart(2, '0')}.${String(d.getUTCMonth() + 1).padStart(2, '0')}</span><span class="sp" style="flex:1"></span>${pmDayDone(g, n) ? `<span class="pill" style="background:#e6f7ef;color:#0b7a4f">✅ ${T('done', 'bajarildi')}</span>` : n < dn && x.tasks.length ? `<span class="pill" style="background:#fff4e0;color:#a35b00">${x.tasks.filter((_, j) => g.done?.[n + ':' + j]).length}/${x.tasks.length}</span>` : ''}${n === dn ? `<span class="pill" style="background:var(--plum);color:#fff;margin-left:4px">${T('today', 'bugun')}</span>` : ''}</div><div class="note" style="margin-top:2px">${esc(x.focus || '')}</div>${x.tasks.length ? `<ul>${x.tasks.map((t, j) => `<li class="${g.done?.[n + ':' + j] ? 'ok' : ''}">${(PM_SK[t.s] || ['•'])[0]} ${esc(t.t)}</li>`).join('')}</ul>` : '<p class="note" style="margin:6px 0 0">😌</p>'}</div>` }).join('')}</div></div>`;
+    const row = (x, i) => { const n = i + 1, cur = n === dn, past = n < dn, dOk = pmDayDone(g, n), k = x.tasks.filter((_, j) => g.done?.[n + ':' + j]).length;
+      const stt = dOk ? `<span class="rjst ok">✓</span>` : cur ? `<span class="rjst cur">${T('today', 'bugun')}</span>` : x.tasks.length ? (past ? `<span class="rjst">${k}/${x.tasks.length}</span>` : '') : `<span class="rjst">${T('rest', 'dam')}</span>`;
+      return `<details class="rjmd${cur ? ' cur' : ''}${past ? ' past' : ''}"${cur ? ' open' : ''}><summary><span class="rjmn"><b>${n}</b><small>${pmDateLbl(x.date)}</small></span><span class="rjmf">${esc(x.focus || T('Rest day', 'Dam olish kuni'))}</span>${stt}</summary>${x.tasks.length ? `<ul>${x.tasks.map((t, j) => `<li class="${g.done?.[n + ':' + j] ? 'ok' : ''}"><span class="rjmi">${g.done?.[n + ':' + j] ? '✓' : (PM_SK[t.s] || ['•'])[0]}</span>${esc(t.t)}</li>`).join('')}</ul>` : `<p class="note">${T('Rest. If you want, review word cards for 10 minutes.', 'Dam oling. Xohlasangiz, 10 daqiqa soʻz kartalari.')}</p>`}</details>` };
+    const W = []; D.forEach((x, i) => { (W[Math.floor(i / 7)] = W[Math.floor(i / 7)] || []).push(row(x, i)) });
+    app.innerHTML = `<div class="rjw"><div class="row" style="justify-content:space-between"><button class="sm" data-go="plan">← ${T('My plan', 'Mening rejam')}</button><span class="pill">${T('done', 'bajarildi')} ${st.d}/${st.n}</span></div><div class="rjtop"><h1>📅 ${T('My month', 'Oylik reja')}</h1><p class="note">${T('Tap a day to see its tasks.', 'Vazifalarni koʻrish uchun kunni bosing.')}</p></div><div class="rjbar" aria-hidden="true" style="margin:0"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>
+    ${W.map((w, i) => `<section class="rjwk"><h3>${i + 1}-${T('week', 'hafta')}</h3><div class="card rjml">${w.join('')}</div></section>`).join('')}</div>`;
   };
   draw();
 };

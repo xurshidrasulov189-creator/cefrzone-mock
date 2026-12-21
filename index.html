@@ -7,7 +7,7 @@
 <link rel="canonical" href="https://cefrprepxr.uz/">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cefrprepxr.uz/#website","name":"CEFRprep","url":"https://cefrprepxr.uz/","inLanguage":"uz","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","publisher":{"@id":"https://cefrprepxr.uz/#org"}},{"@type":"EducationalOrganization","@id":"https://cefrprepxr.uz/#org","name":"CEFRprep","url":"https://cefrprepxr.uz/","logo":"https://cefrprepxr.uz/brand/apple-touch-icon.png","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","areaServed":"UZ"}]}</script>
 <script src="brand/counts.js?v=3"></script>
-<script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=30">');
+<script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=31">');
 /* speed (2026-12-16): the theme is set here, before the first paint; brand/icons.js + brand/prep.js now load at the top of <body>
    (same order before every other script) so the page shell and the "Yuklanmoqda…" spinner can paint while scripts download */
 try{var _t=localStorage.getItem('mls_theme');document.documentElement.dataset.pt=_t?(_t==='dark'?'dark':'light'):'dark'}catch(e){document.documentElement.dataset.pt='dark'}</script>
@@ -376,7 +376,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="words/tap.js?v=4"></script>
 <script src="words/uzen.js?v=1"></script>
 <script src="reading/reading.js?v=33"></script>
-<script src="premium/premium.js?v=28"></script>
+<script src="premium/premium.js?v=29"></script>
 <script src="writing/writing.js?v=16"></script>
 <script src="listening/listening.js?v=25"></script>
 <script src="hub/hub.js?v=21"></script>
@@ -421,7 +421,7 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>
