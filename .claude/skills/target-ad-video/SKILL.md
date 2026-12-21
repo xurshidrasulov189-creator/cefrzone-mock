@@ -7,6 +7,21 @@ description: Use when making CEFRprep paid target ad videos (Instagram/Facebook 
 
 Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline/`, `videos/`, `README.md`). First batch: 6 videos, 2026-12-14.
 
+## Creative team (every new ad video, in this order)
+1. `ad-creative-strategist` → `target-ads/kreativ/<YYYY-MM-DD>-<NN>-<slug>/brief.md` (audience, one pain, real proof screen, format, why it differs from `kreativ/used.md`).
+2. `hook-writer` → `hooks.md` (10 hooks, top 3 for A/B/C). 3. `ad-script-writer` → `script.md` (main cut + 15 s cut + Meta ad text). Steps 2–3 may run in parallel once the brief exists; the script uses hook A.
+4. Build the video (pipeline below or `reels/reklama4/eng`), rendering hook A (B/C only as swapped first 2 s).
+5. `ad-viewer-critic` on the mp4 → `critic.md`. Below 8/10 or any rule ✗ → fix and run the critic again. Only a PASS goes to Islamov. Then `targetolog` plans the test.
+`kreativ/used.md` is the one list of every concept and hook already made; the strategist and hook-writer read it, the critic marks rows `(tayyor)`.
+
+## Creative rules (Islamov's, mandatory for every voiced ad)
+- Voice-over has **no pauses** (gaps cut to ~0.12 s) and **no English words** (Reading → oʻqish boʻlimi, Writing → yozish boʻlimi, mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism). Brand is shown, not spoken ("bizning platformada").
+- Real CEFRprep screens and the logo/name clearly visible in every video; a fantasy story with no platform in it is rejected.
+- No talking real person except Islamov himself; no cloned voices; no invented student results, reviews or numbers (`brand/counts.js` only).
+- Prices unchanged: 20 000 soʻm / 15 kun, 49 000 / 1 oy, 129 000 / 3 oy; no discount, free trial, guarantee or referral. Speaking mock is Premium, never "bepul". No "AI" in student-facing text.
+- CTA is the one Islamov set last (now the Telegram channel); no site URL inside the video.
+- No two videos alike (audience + pain + format + hook style + setting).
+
 ## Formats that work for language-learning apps (researched 2026-12)
 Pick one per video; borrow the format, never another brand's content, voice, logo or characters.
 - **Rate your level → test** (daraja testi), **correction** (wrong sentence → fixed, the app catches it), **"Stop saying X, say Y"** (phrase lesson), **problem → fix** (no time → 20 min/day), **listicle / wall of text** ("5 ta qoida", last one = the product), **challenge / social** (duel with a friend), **POV result**.
