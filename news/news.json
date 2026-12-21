@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "onb_1221",
+   "date": "2026-12-21",
+   "icon": "target",
+   "color": "#3ddc97",
+   "go": "welcome",
+   "uz": {
+    "t": "Boshlash endi shaxsiy reja bilan",
+    "x": "Imtihon sanangizni kiriting, nima xalaqit berayotganini belgilang va 2 daqiqalik mini-sinovni ishlang: har javobdan keyin izoh, oxirida zaif joylaringiz va ismingiz yozilgan reja. Bosh sahifada «Imtihongacha N kun» koʻrinadi."
+   },
+   "en": {
+    "t": "Start with your own plan",
+    "x": "Set your exam date, pick what holds you back and take a 2-minute mini check: an explanation after each answer, then your weak spots and a plan with your name. The home page shows the days until your exam."
+   },
+   "ru": {
+    "t": "Старт с личным планом",
+    "x": "Укажите дату экзамена, отметьте, что мешает, и пройдите 2-минутный мини-тест: пояснение после каждого ответа, слабые места и план с вашим именем. На главной видно, сколько дней до экзамена."
+   }
+  },
+  {
    "id": "home4_1220",
    "date": "2026-12-20",
    "icon": "layout-grid",
