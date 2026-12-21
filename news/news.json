@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "tgfull_1222",
+   "date": "2026-12-22",
+   "icon": "smartphone",
+   "color": "#3ddc97",
+   "go": "home",
+   "uz": {
+    "t": "Telegram’da toʻliq ekran",
+    "x": "Botdagi CEFRprep endi telefonda darhol toʻliq ekranda ochiladi: yarim oyna va oq sarlavha yoʻq."
+   },
+   "en": {
+    "t": "Full screen in Telegram",
+    "x": "CEFRprep in the Telegram bot now opens full screen on phones right away."
+   },
+   "ru": {
+    "t": "Полный экран в Telegram",
+    "x": "CEFRprep в боте теперь сразу открывается на телефоне на весь экран."
+   }
+  },
+  {
    "id": "intro_1221",
    "date": "2026-12-21",
    "icon": "clapperboard",
