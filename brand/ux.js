@@ -321,7 +321,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       S('onb', { target: A.target, cur: A.cur, mins: A.mins, exam: A.exam || null, when: A.when || '0', at: Date.now() }); ev('onb_done');
       try { localStorage.removeItem('mls_onbi') } catch (e) { }
       if (ME()) return go('home');
-      S('afterLogin', 'level'); S('authMode', 'up'); go('account');
+      S('afterLogin', 'home'); S('authMode', 'up'); go('account'); /* Islamov 2026-12-21: the 4 questions ARE the level check; no level test step after sign-up */
     };
     const draw = () => {
       if (cv() !== 'welcome') return;
