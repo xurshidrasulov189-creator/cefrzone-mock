@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "qulay_1222",
+   "date": "2026-12-22",
+   "icon": "sparkles",
+   "color": "#7c5cff",
+   "go": "reading",
+   "uz": {
+    "t": "Testlar telefonda ham, kompyuterda ham qulayroq",
+    "x": "Telefonda: javob tanlaganda harf yonida matni ham chiqadi, ekran test paytida oʻchib qolmaydi, orqaga qaytsangiz sahifa oʻsha joyidan ochiladi. Kompyuterda: A, B, C bilan javob bering, ← → bilan savolni almashtiring, Listening audiosini Probel bilan toʻxtating. Natijadan keyin «Keyingisi» tugmasi keyingi testni ochadi."
+   },
+   "en": {
+    "t": "Tests are easier on phones and computers",
+    "x": "On a phone: answer lists show the text next to the letter, the screen stays on during a test, and going back returns you to the same place. On a computer: answer with A, B, C, change the question with ← →, pause the Listening audio with Space. After a result, \"Next\" opens the next test."
+   },
+   "ru": {
+    "t": "Тесты стали удобнее на телефоне и компьютере",
+    "x": "На телефоне: рядом с буквой виден текст ответа, экран не гаснет во время теста, а при возврате страница открывается на том же месте. На компьютере: отвечайте клавишами A, B, C, меняйте вопрос ← →, ставьте аудио на паузу пробелом. После результата кнопка «Далее» открывает следующий тест."
+   }
+  },
+  {
    "id": "rejam_1221",
    "date": "2026-12-21",
    "icon": "calendar-days",
