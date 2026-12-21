@@ -224,6 +224,7 @@
 .uopt .ck{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
 .uopt.on .ck{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .ugo{width:100%;margin-top:18px}
+.uobd{padding:16px}.uobd label{display:block;font-weight:700;margin-bottom:8px}.uobd input{width:100%;font-size:18px;min-height:52px}.uobd .note{margin:10px 0 0}
 .usum{border-radius:20px;padding:18px;background:linear-gradient(135deg,var(--hero),#173f6b);color:#fff;margin:6px 0 16px}
 .usum .ut{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9fe9c6}
 .usum h2{color:#fff;margin:6px 0 12px;font-size:20px}
@@ -256,6 +257,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
 .uq .uqo{display:grid;gap:8px}.uq .uqo button{justify-content:flex-start;text-align:left;font-weight:500;min-height:46px;padding:8px 12px;gap:10px}
 .uq .uqo button b{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--soft)}
 .uq .uqo button.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}.uq .uqo button.bad{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--card))}
+.uq .uqo button.good,.uq .uqo button.good:disabled{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 22%,transparent)!important;opacity:1}.uq .uqo button.bad,.uq .uqo button.bad:disabled{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 20%,transparent)!important;opacity:1}
 .uq .ufb{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);line-height:1.5}
 .uq input{font-size:18px}
 .umi{padding:14px 16px}.umi .uqh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mut);font-weight:700}
@@ -282,68 +284,73 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   document.head.appendChild(st);
 
   /* =====================================================================
-     1. first visit: 5 questions → route
+     1. first visit (Islamov 2026-12-21: "maximum 4 ta savol"): target score → current level (rough) → minutes a day →
+        exam date, then straight to the full sign-up (phone, full name, own password; brand/guide.js + reading.js rdLogin).
+        The exam date goes to mls_exam (home chip "Imtihongacha N kun"); a guest's date also to mls_examPend, which
+        brand/grow.js pushes to the account once after sign-up. Answers: mls_onb / mls_onbd / mls_onbi (synced keys).
      ===================================================================== */
+  const s2d = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 864e5), d2s = n => new Date(n * 864e5).toISOString().slice(0, 10);
+  const exLeft = ex => { if (!ex || !/^\d{4}-\d\d-\d\d$/.test(ex)) return null; const n = s2d(ex) - DAY(); return n >= 0 && n <= 400 ? n : null };
+  const whenOf = n => n == null ? '0' : n <= 31 ? '1' : n <= 92 ? '3' : '6';
   const OBQ = () => [
-    { k: 'first', h: T('Have you taken the Multilevel exam before?', 'Multilevel imtihonini avval topshirganmisiz?'), sub: T('We will fit the route to you.', 'Yoʻlni sizga moslaymiz.'), o: [
-      ['first', 'sparkles', T('This is my first time', 'Birinchi marta'), T('I want the format to feel familiar', 'Formatni yaxshi tushunib olmoqchiman')],
-      ['mock', 'clipboard-list', T('I have taken mock tests', 'Mock test ishlaganman'), T('I roughly know my level but have no plan', 'Darajamni taxminan bilaman, rejam yoʻq')],
-      ['real', 'award', T('I took the real exam', 'Haqiqiy imtihon topshirganman'), T('I want a higher score next time', 'Keyingi safar balimni oshirmoqchiman')]] },
-    { k: 'target', h: T('Which level do you need?', 'Qaysi daraja kerak?'), sub: T('On the 0–75 Multilevel scale.', 'Multilevel 0–75 ballik shkalasi boʻyicha.'), o: [
-      ['B1', 'flag', 'B1', T('38–50 points', '38–50 ball')], ['B2', 'flag', 'B2', T('51–64 points', '51–64 ball')], ['C1', 'trophy', 'C1', T('65–75 points', '65–75 ball')], ['?', 'circle-help', T('Not sure yet', 'Hali bilmayman'), T('The level test will show where you are', 'Daraja testi qayerdaligingizni koʻrsatadi')]] },
-    { k: 'when', h: T('When is your exam?', 'Imtihon qachon?'), sub: T('This sets the pace.', 'Shunga qarab surʼatni tanlaymiz.'), o: [
-      ['1', 'timer', T('In less than a month', '1 oydan kam'), T('Mocks and the biggest fixes first', 'Avval mocklar va eng katta xatolar')], ['3', 'calendar-days', T('In 1–3 months', '1–3 oy ichida'), T('Accuracy, timing and daily review', 'Aniqlik, vaqt va har kungi takrorlash')], ['6', 'calendar-range', T('In more than 3 months', '3 oydan koʻp'), T('Steady daily practice', 'Har kuni bir maromda mashq')], ['0', 'circle-help', T('No date yet', 'Sana hali yoʻq'), T('A flexible route', 'Moslashuvchan yoʻl')]] },
-    { k: 'hard', multi: 1, h: T('What is hardest for you?', 'Sizga nima qiyin?'), sub: T('Pick one or more.', 'Bittasini yoki bir nechtasini tanlang.'), o: [
-      ['r', 'book-open', 'Reading', ''], ['l', 'headphones', 'Listening', ''], ['w', 'pen-line', 'Writing', ''], ['s', 'mic', 'Speaking', ''], ['g', 'ruler', T('Grammar', 'Grammatika'), ''], ['v', 'a-large-small', T('Vocabulary', 'Soʻz boyligi'), ''], ['t', 'hourglass', T('Not enough time in the exam', 'Imtihonda vaqt yetmaydi'), '']] },
+    { k: 'target', h: T('What score do you want?', 'Maqsadingiz necha ball?'), sub: T('On the 0–75 Multilevel scale.', 'Multilevel 0–75 ballik shkalasi boʻyicha.'), o: [
+      ['B1', 'flag', 'B1 · 38–50', T('B1 certificate', 'B1 sertifikat')], ['B2', 'flag', 'B2 · 51–64', T('B2 certificate', 'B2 sertifikat')], ['C1', 'trophy', 'C1 · 65–75', T('C1 certificate', 'C1 sertifikat')]] },
+    { k: 'cur', h: T('What is your level now?', 'Hozirgi darajangiz qanday?'), sub: T('A rough guess is fine.', 'Taxminan boʻlsa ham yetadi.'), o: [
+      ['A2', 'sparkles', T('Beginner / A2', 'Boshlangʻich / A2'), T('I understand simple texts', 'Oddiy matnlarni tushunaman')], ['B1', 'book-open', 'B1', T('I understand most everyday English', 'Kundalik inglizchani koʻp qismini tushunaman')], ['B2', 'award', 'B2', T('I read and listen with few problems', 'Oʻqish va tinglashda muammo kam')], ['?', 'circle-help', T('I don\'t know', 'Bilmayman'), '']] },
     { k: 'mins', h: T('How much time a day can you study?', 'Kuniga qancha vaqt ajrata olasiz?'), sub: T('Even 20 minutes a day works if it is every day.', 'Har kuni boʻlsa, 20 daqiqa ham natija beradi.'), o: [
-      ['15', 'clock', T('15–20 minutes', '15–20 daqiqa'), T('One short session', 'Bitta qisqa mashgʻulot')], ['30', 'clock', T('About 30 minutes', '30 daqiqa atrofida'), T('A session and one extra part', 'Mashgʻulot va yana bitta part')], ['60', 'clock', T('An hour or more', '1 soat va undan koʻp'), T('Daily session plus a full mock each week', 'Har kungi mashgʻulot va haftada bitta toʻliq mock')]] },
+      ['15', 'clock', T('15–20 minutes', '15–20 daqiqa'), ''], ['30', 'clock', T('About 30 minutes', '30 daqiqa atrofida'), ''], ['60', 'clock', T('An hour or more', '1 soat va undan koʻp'), '']] },
+    { k: 'exam', date: 1, h: T('When is your exam?', 'Imtihoningiz qachon?'), sub: T('We count the days for you.', 'Imtihongacha qolgan kunlarni sanab boramiz.') },
   ];
-  const HN = () => ({ r: 'Reading', l: 'Listening', w: 'Writing', s: 'Speaking', g: T('Grammar', 'Grammatika'), v: T('Vocabulary', 'Soʻz boyligi'), t: T('Timing', 'Vaqt') });
   RV.welcome = async function (arg) {
-    const Q = OBQ(), A = Object.assign({ hard: [] }, G('onbd', {}));
-    let i = arg === 'edit' ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length);
+    const Q = OBQ(), A = G('onbd', {}) || {};
+    const old = A.first !== undefined || A.qz !== undefined; /* earlier versions (2026-12-09 / 2026-12-21 morning): start again, keep matching answers */
+    if (old) ['first', 'hard', 'name', 'qz', 'qzSeen', 'qzEv', 'planEv'].forEach(k => delete A[k]);
+    if (A.exam === undefined) { const ex = G('exam', null); if (exLeft(ex) != null) A.exam = ex }
+    let i = arg === 'edit' || old ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length - 1), busy = 0;
     const saveD = () => { S('onbd', A); S('onbi', i) };
+    const ev = n => { if (window.prepEv) try { prepEv(n) } catch (e) { } };
+    if (!i && !A.target) ev('onb_start');
+    const setExam = v => {
+      A.exam = v || null; A.when = whenOf(exLeft(v));
+      if (v) { A.exSet = 1; if (ME() && window.gwSaveExam) gwSaveExam(v); else { S('exam', v); S('examPend', v) } }
+      else if (A.exSet) { A.exSet = 0; try { localStorage.removeItem('mls_examPend') } catch (e) { } if (ME() && window.gwSaveExam) gwSaveExam(null); else try { localStorage.removeItem('mls_exam') } catch (e) { } }
+    };
+    const cdText = n => n === 0 ? T('The exam is today.', 'Imtihon bugun.') : T(`${n} days until the exam.`, `Imtihongacha ${n} kun qoldi.`);
+    /* after question 4: save, then the full sign-up (guests) or home (signed in) */
+    const finish = () => {
+      S('onb', { target: A.target, cur: A.cur, mins: A.mins, exam: A.exam || null, when: A.when || '0', at: Date.now() }); ev('onb_done');
+      try { localStorage.removeItem('mls_onbi') } catch (e) { }
+      if (ME()) return go('home');
+      S('afterLogin', 'level'); S('authMode', 'up'); go('account');
+    };
     const draw = () => {
       if (cv() !== 'welcome') return;
-      if (i >= Q.length) return summary();
-      const q = Q[i], multi = !!q.multi, sel = v => multi ? A.hard.includes(v) : A[q.k] === v;
+      const q = Q[i], last = i === Q.length - 1;
+      let body;
+      if (q.date) {
+        const t = DAY(), live = exLeft(A.exam) != null;
+        body = `<div class="card uobd"><label for="obDate">${T('Exam date', 'Imtihon sanasi')}</label><input type="date" id="obDate" min="${d2s(t)}" max="${d2s(t + 400)}" value="${live ? esc(A.exam) : ''}">
+          <p class="note" id="obDn" aria-live="polite">${live ? cdText(exLeft(A.exam)) : ''}</p></div>
+          <button class="pri big ugo" id="obNext" ${live ? '' : 'disabled'}>${ME() ? T('Save', 'Saqlash') : T('Continue to sign-up', 'Roʻyxatdan oʻtishga')} ${I('arrow-right')}</button>
+          <button class="big ugo" style="margin-top:10px" id="obNoDate">${I('circle-help')}${T('No date yet', 'Sana hali yoʻq')}</button>`;
+      } else {
+        body = `<div class="uopts" role="radiogroup">${q.o.map(([v, ic, b, s]) => `<button type="button" class="uopt${A[q.k] === v ? ' on' : ''}" data-v="${esc(v)}" role="radio" aria-checked="${A[q.k] === v}"><span class="oi">${I(ic)}</span><span><b>${b}</b>${s ? `<small>${s}</small>` : ''}</span><span class="ck">${I('check')}</span></button>`).join('')}</div>`;
+      }
       app.innerHTML = `<div class="uob"><div class="uobh">${i ? `<button id="obBack">${I('chevron-left')}${T('Back', 'Orqaga')}</button>` : `<span></span>`}<span class="note">${i + 1} / ${Q.length}</span></div>
         <div class="uprog">${Q.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
-        <h1>${q.h}</h1><p class="sub">${q.sub}</p>
-        <div class="uopts${q.o.length > 4 ? ' two' : ''}" role="${multi ? 'group' : 'radiogroup'}">${q.o.map(([v, ic, b, s]) => `<button type="button" class="uopt${sel(v) ? ' on' : ''}" data-v="${esc(v)}" role="${multi ? 'checkbox' : 'radio'}" aria-checked="${sel(v)}"><span class="oi">${I(ic)}</span><span><b>${b}</b>${s ? `<small>${s}</small>` : ''}</span><span class="ck">${I('check')}</span></button>`).join('')}</div>
-        ${multi ? `<button class="pri big ugo" id="obNext" ${A.hard.length ? '' : 'disabled'}>${T('Continue', 'Davom etish')} ${I('arrow-right')}</button>` : ''}
-        ${i === 0 ? `<p class="note" style="text-align:center;margin-top:18px">${T('Already have an account?', 'Akkauntingiz bormi?')} <a href="#" data-go="account">${T('Log in', 'Kirish')}</a> · <a href="#" data-go="tests">${T('Skip and see the tests', 'Oʻtkazib yuborish, testlarni koʻrish')}</a></p>` : ''}</div>`;
+        <h1>${q.h}</h1><p class="sub">${q.sub}</p>${body}
+        ${i === 0 && !ME() ? `<p class="note" style="text-align:center;margin-top:18px">${T('4 questions, then a free sign-up.', '4 ta savol, keyin bepul roʻyxatdan oʻtasiz.')}<br>${T('Already have an account?', 'Akkauntingiz bormi?')} <a href="#" id="obIn">${T('Log in', 'Kirish')}</a></p>` : ''}</div>`;
       app.querySelectorAll('.uopt').forEach(b => b.onclick = () => {
-        const v = b.dataset.v;
-        if (multi) { A.hard = A.hard.includes(v) ? A.hard.filter(x => x !== v) : A.hard.concat(v); b.classList.toggle('on'); b.setAttribute('aria-checked', b.classList.contains('on')); q$('#obNext').disabled = !A.hard.length; saveD(); return }
-        A[q.k] = v; app.querySelectorAll('.uopt').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b) }); i++; saveD(); setTimeout(draw, 220);
+        if (busy) return; busy = 1; setTimeout(() => { busy = 0 }, 240);
+        A[q.k] = b.dataset.v; app.querySelectorAll('.uopt').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', x === b) });
+        i = Math.min(i + 1, Q.length - 1); saveD(); setTimeout(draw, 220);
       });
-      const nb = q$('#obNext'); if (nb) nb.onclick = () => { i++; saveD(); draw() };
+      const nb = q$('#obNext'), dt = q$('#obDate');
+      if (dt) dt.oninput = () => { const n = exLeft(dt.value); nb.disabled = n == null; q$('#obDn').textContent = n == null ? (dt.value ? T('Choose a date in the next 13 months.', 'Keyingi 13 oy ichidagi sanani tanlang.') : '') : cdText(n) };
+      if (nb) nb.onclick = () => { setExam(dt.value); saveD(); finish() };
+      const nd = q$('#obNoDate'); if (nd) nd.onclick = () => { setExam(null); saveD(); finish() };
       const bk = q$('#obBack'); if (bk) bk.onclick = () => { i--; saveD(); draw() };
-      window.scrollTo(0, 0);
-    };
-    const summary = () => {
-      const o = { first: A.first, target: A.target, when: A.when, hard: A.hard, mins: A.mins, at: Date.now() }; S('onb', o);
-      const hn = HN(), focus = (o.hard || []).map(h => hn[h]).slice(0, 2).join(', ') || '—';
-      const WH = { 1: T('under 1 month', '1 oydan kam'), 3: T('1–3 months', '1–3 oy'), 6: T('3+ months', '3+ oy'), 0: T('no date yet', 'sana yoʻq') };
-      const lead = o.when === '1' ? T('Little time: we start with the level test and go straight to the parts that cost you the most points.', 'Vaqt kam: daraja testidan boshlaymiz va eng koʻp ball yoʻqotayotgan partlarga oʻtamiz.')
-        : T('First we find where you lose points, then you fix it a little every day.', 'Avval qayerda ball yoʻqotayotganingizni topamiz, keyin har kuni ozgina tuzatib borasiz.');
-      const me = ME();
-      app.innerHTML = `<div class="uob"><div class="uprog">${Q.map(() => '<i class="on"></i>').join('')}</div>
-        <h1>${T('Your route is ready', 'Yoʻlingiz tayyor')}</h1><p class="sub">${lead}</p>
-        <div class="usum"><span class="ut">${T('Built from your answers', 'Javoblaringizdan tuzildi')}</span><h2>${T('Target', 'Maqsad')}: ${o.target && o.target !== '?' ? esc(o.target) : T('find out with the level test', 'daraja testi koʻrsatadi')}</h2>
-          <div class="ugr"><div><small>${T('Focus', 'Eʼtibor')}</small><b>${esc(focus)}</b></div><div><small>${T('Exam', 'Imtihon')}</small><b>${WH[o.when] || '—'}</b></div><div><small>${T('Every day', 'Har kuni')}</small><b>${esc(o.mins || '20')} ${T('min', 'daq')}</b></div><div><small>${T('Start', 'Boshlash')}</small><b>${T('Level test', 'Daraja testi')}</b></div></div></div>
-        <ol class="usteps">
-          <li class="cur"><span class="n">1</span><span><b>${T('Level test · ~20 min', 'Daraja testi · ~20 daqiqa')}</b><small>${T('3 short parts. You get an estimated 0–75 score.', '3 ta qisqa part. Taxminiy 0–75 ball olasiz.')}</small></span></li>
-          <li><span class="n">2</span><span><b>${T('Level map', 'Daraja xaritasi')}</b><small>${T('Every part of Reading and Listening: where you lose the most points.', 'Reading va Listening ning har bir parti: eng koʻp ball qayerda ketayotgani.')}</small></span></li>
-          <li><span class="n">3</span><span><b>${T('Today\'s 20 minutes, every day', 'Har kuni "Bugungi 20 daqiqa"')}</b><small>${T('One button: your old mistakes, your weakest part and new words.', 'Bitta tugma: eski xatolaringiz, eng zaif partingiz va yangi soʻzlar.')}</small></span></li>
-        </ol>
-        <button class="pri big ugo" id="obLvl">${I('circle-play')}${T('Start the level test', 'Daraja testini boshlash')}</button>
-        ${me ? '' : `<button class="big ugo" style="margin-top:10px" id="obSave">${I('log-in')}${T('Save my route with my phone number', 'Yoʻlimni telefon raqam bilan saqlash')}</button><p class="note" style="text-align:center">${T('No card needed. Your results stay with your account.', 'Karta kerak emas. Natijalaringiz akkauntingizda saqlanadi.')}</p>`}
-        <p class="note" style="text-align:center;margin-top:14px"><a href="#" id="obEdit">${T('Change answers', 'Javoblarni oʻzgartirish')}</a></p></div>`;
-      q$('#obLvl').onclick = () => go('level'); /* the intro first (what, how long, headphones), then Start */
-      const sv = q$('#obSave'); if (sv) sv.onclick = () => { S('afterLogin', 'level'); try { localStorage.setItem('mls_loginMode', JSON.stringify('phone')) } catch (e) { } go('account') };
-      q$('#obEdit').onclick = e => { e.preventDefault(); i = 0; saveD(); draw() };
+      const li = q$('#obIn'); if (li) li.onclick = e => { e.preventDefault(); S('authMode', 'in'); go('account') };
       window.scrollTo(0, 0);
     };
     draw();

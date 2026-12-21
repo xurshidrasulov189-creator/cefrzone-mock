@@ -3,7 +3,7 @@
  "items": [
   {
    "id": "domain_1220",
-   "date": "2026-12-20",
+   "date": "2026-12-21",
    "icon": "globe",
    "color": "#14a37f",
    "go": "home",
@@ -18,6 +18,25 @@
    "ru": {
     "t": "Новый адрес: cefrprepxr.uz",
     "x": "У CEFRprep теперь свой домен: cefrprepxr.uz. Старая ссылка работает и ведёт сюда. Войдите один раз заново по телефону и паролю, результаты сохранятся."
+   }
+  },
+  {
+   "id": "onb2_1221",
+   "date": "2026-12-21",
+   "icon": "hourglass",
+   "color": "#3ddc97",
+   "go": "home",
+   "uz": {
+    "t": "Imtihongacha necha kun qoldi",
+    "x": "Boshlashda endi atigi 4 ta savol: maqsad ball, hozirgi daraja, kuniga qancha vaqt va imtihon sanasi. Sanani kiritsangiz, bosh sahifada «Imtihongacha N kun» koʻrinadi."
+   },
+   "en": {
+    "t": "Days until your exam",
+    "x": "Starting now takes only 4 questions: target score, current level, minutes a day and exam date. Set the date and the home page shows the days left."
+   },
+   "ru": {
+    "t": "Сколько дней до экзамена",
+    "x": "Для старта теперь всего 4 вопроса: цель, текущий уровень, время в день и дата экзамена. На главной видно, сколько дней осталось."
    }
   },
   {
