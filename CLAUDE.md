@@ -80,6 +80,7 @@ Existing specialists kept as sub-team reviewers (they report to the lead shown):
 - Content: `test-checker` → `cefr-academic-director` / `qa-engineer`
 - Money/data: `payments-checker`, `weekly-reporter` → `business-analyst`
 - Growth: `competitor-watcher`, `trend-watcher`, `script-writer`, `performance-analyst`, `targetolog` → `growth-marketing-lead`
+- Ad creative: `ad-creative-strategist` → `hook-writer` + `ad-script-writer` → video build → `ad-viewer-critic` (must PASS ≥ 8/10 before Islamov sees it) → `growth-marketing-lead`; flow in skill `target-ad-video`
 
 `cto-orchestrator` is a planning agent: give it a request, it returns the delegation plan. Subagents
 cannot start other subagents, so **the main session runs the plan** (skill `cefrprep-orchestrate`).
@@ -113,6 +114,7 @@ touches auth, payments, RPCs or secrets.
 | Edge Function / bot / payments | `security-engineer`, `qa-engineer` |
 | Tests, lessons, exercises | `test-checker`, `cefr-academic-director` |
 | Feedback prompts / scoring | `cefr-academic-director`, `qa-engineer` |
+| Ad / promo videos | `ad-viewer-critic` (gate), `growth-marketing-lead` |
 | Copy, landing, SEO, posts | `growth-marketing-lead`, `ux-ui-lead` (tone), no invented numbers |
 
 ### Report format every agent returns
