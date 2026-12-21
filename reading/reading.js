@@ -554,6 +554,7 @@ RV.rprem = async function () {
   const me = ME();
   if (!me) { store.set('afterLogin', 'rprem'); return go('account') }
   await rdState(true);
+  if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } /* the login ended: log in first, never fill in the form for nothing */
   const c = RD.cfg || {}, M = RD.me || {};
   if (M.premium) { app.innerHTML = `<div class="card rpay" style="text-align:center"><div style="font-size:50px">⭐</div><h1 style="font-size:30px">${T('You have Premium', 'Sizda Premium bor')}</h1><p style="font-size:17px">${M.until ? T('Active until ', 'Amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>' : T('Your teacher opened all tests for you.', 'Oʻqituvchingiz barcha testlarni siz uchun ochgan.')}</p><button class="pri big" data-go="reading">📖 ${T('Go to Reading', 'Readingga oʻtish')}</button></div>`; return }
   const pend = M.pay?.status === 'new', rej = M.pay?.status === 'no';
@@ -561,7 +562,7 @@ RV.rprem = async function () {
   ${pend ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc);background:#fdffe0"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b> ${T('Premium opens as soon as the admin confirms it. If your Telegram is connected, you get a message.', 'Admin tasdiqlashi bilan Premium ochiladi. Telegramingiz ulangan boʻlsa, xabar keladi.')}</div>` : rej ? `<div class="card" style="margin-top:16px;border-color:var(--red)"><b>❌ ${T('Your last payment was not confirmed.', 'Oxirgi toʻlovingiz tasdiqlanmadi.')}</b> ${T('Check the receipt and send it again.', 'Chekni tekshirib, qayta yuboring.')}</div>` : ''}
   <div class="card" style="margin-top:16px"><h3>1. ${T('Pay', 'Toʻlang')} <span class="pill rfree" style="font-size:16px">${rdSom(c.price)}</span></h3>
    <p class="note" style="margin-top:0">${T('Transfer the amount to this card with Click, Payme or any bank app.', 'Summani Click, Payme yoki istalgan bank ilovasi orqali shu kartaga oʻtkazing.')}</p>
-   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div><button id="cpC" style="background:var(--acc);color:var(--acc-ink);border-color:var(--acc)">📋 ${T('Copy', 'Nusxa')}</button></div>` : `<p class="note" style="color:var(--red)">${T('The card number is not set yet. Ask the centre.', 'Karta raqami hali kiritilmagan. Markazdan soʻrang.')}</p>`}
+   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div><button id="cpC" style="background:var(--acc);color:var(--acc-ink);border-color:var(--acc)">📋 ${T('Copy', 'Nusxa')}</button></div>` : rdNoCard()}
    ${c.note ? `<p class="note" style="margin:10px 0 0">${esc(c.note)}</p>` : ''}</div>
   <form class="card" id="payF" style="margin-top:14px"><h3>2. ${T('Send the receipt', 'Chekni yuboring')}</h3><p class="note" style="margin-top:0">${T('Take a screenshot of the payment and upload it here.', 'Toʻlov chekining skrinshotini oling va shu yerga yuklang.')}</p>
    <label class="btn" style="margin:0;width:100%">📎 ${T('Choose a screenshot', 'Skrinshotni tanlash')}<input type="file" id="payI" accept="image/*" class="hide"></label><img id="payP" class="rprev hide" alt="">
@@ -579,6 +580,9 @@ RV.rprem = async function () {
     catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
   };
 };
+/* no card number: the server did not answer (the usual case) or the admin has not set it */
+const rdNoCard = () => 'card' in (RD.cfg || {}) ? `<p class="note" style="color:var(--red)">${T('The card number is not set yet. Ask the centre.', 'Karta raqami hali kiritilmagan. Markazdan soʻrang.')}</p>`
+  : `<p class="note" style="color:var(--red)">${T('The card number did not load. Check the internet.', 'Karta raqami yuklanmadi. Internetni tekshiring.')}</p><button type="button" class="big" data-go="rprem">🔄 ${T('Load again', 'Qayta yuklash')}</button>`;
 function rdShrink(file) {
   return new Promise((res, rej) => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { const m = 1400, s = Math.min(1, m / Math.max(i.width, i.height)), c = document.createElement('canvas'); c.width = Math.round(i.width * s); c.height = Math.round(i.height * s); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 900000 && q > .3) { q -= .15; d = c.toDataURL('image/jpeg', q) } res(d) }; i.onerror = rej; i.src = u });
 }
@@ -608,7 +612,7 @@ function stErr(m) {
   if (/no code/i.test(m)) return T('No valid code yet (it works for 15 minutes). Tap “Get a code in Telegram”.', 'Amaldagi kod yoʻq (kod 15 daqiqa amal qiladi). «Telegram orqali kod olish» ni bosing.');
   if (/code locked/i.test(m)) return T('Too many wrong codes. Get a new code.', 'Juda koʻp notoʻgʻri kod. Yangi kod oling.');
   if (/too many resets/i.test(m)) return T('Too many tries. Try again in an hour.', 'Urinishlar koʻp. Bir soatdan keyin urinib koʻring.');
-  if (/use telegram/i.test(m)) { RD.tgReset = true; return T('Reset now works through Telegram. Open the page again.', 'Parol endi Telegram orqali tiklanadi. Sahifani qayta oching.') }
+  if (/use telegram/i.test(m)) { RD.tgReset = true; return T('This account has no password yet. Tap “Forgot your password?” and make one with a code from Telegram.', 'Bu akkauntda hali parol yoʻq. «Parolni unutdingizmi?» ni bosing va Telegramdan kod olib, parol oʻrnating.') }
   if (/name mismatch/i.test(m)) return T('The first name and surname do not match this number’s account. Write them as on the account.', 'Ism-familiya bu raqamdagi akkauntga mos kelmadi. Akkauntdagidek yozing.');
   if (/no account/i.test(m)) return T('No account with this number yet. Sign up first.', 'Bu raqamda hali akkaunt yoʻq. Avval roʻyxatdan oʻting.');
   if (/bad name/i.test(m)) return T('Write your first name and surname.', 'Ism va familiyangizni yozing.');

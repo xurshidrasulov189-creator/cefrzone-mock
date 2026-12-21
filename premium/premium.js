@@ -361,7 +361,7 @@ window.pmSheet = pmSheet;
 function pmBuyGo() { pmEv('pm_buy'); store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
 function pmPayBind(F, onDone) {
   const me = ME(); let img = null;
-  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); pmEv('pm_receipt') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
+  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); $('#payE').textContent = ''; pmEv('pm_receipt') } catch (er) { $('#payE').textContent = T('Could not read this file. Choose a screenshot (picture), not a PDF.', 'Bu fayl oʻqilmadi. PDF emas, chekning skrinshotini (rasm) tanlang.') } };
   F.onsubmit = async e => {
     e.preventDefault(); const er = $('#payE'), b = e.submitter || F.querySelector('button[type=submit]');
     if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');
@@ -370,12 +370,21 @@ function pmPayBind(F, onDone) {
     try {
       try { await rpc('pay_request_d', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_days: pmD(p) }) }
       catch (x) {
+        /* the prices changed after this page was opened: take the current plan with the same price, so the days match the money paid */
+        if (/bad plan/i.test(x.message)) {
+          const C = await rpc('prem_cfg', {}).catch(() => null), q = C && (C.plans || []).find(y => +y.price === +p.price);
+          if (q) { PM.cfg = C; await rpc('pay_request_d', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_days: pmD(q) }); pmEv('pm_sent'); store.set('pmExt', 0); RD.me = null; return onDone() }
+        }
         if (!/function|schema|bad plan/i.test(x.message)) throw x;
         if (p.m && pmD(p) % 30 === 0) { try { await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img, p_months: pmD(p) / 30 }) } catch (y) { if (/function|schema|bad plan/i.test(y.message)) await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img }); else throw y } }
         else await rpc('pay_request', { p_sid: me.sid, p_pin: me.pin, p_amount: amt, p_img: img })
       }
       pmEv('pm_sent'); store.set('pmExt', 0); RD.me = null; onDone()
-    } catch (x) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
+    } catch (x) {
+      if (/wrong pin/i.test(x.message)) { setMe(null); store.set('afterLogin', 'rprem'); go('account'); return alertBox(T('Your login has ended. Log in again and send the receipt.', 'Akkauntga kirish muddati tugagan. Qayta kiring va chekni yuboring.')) }
+      /* the answer was lost on the way but the receipt may have arrived: check before asking to send it again */
+      if (x.net) { const was = RD.me?.pay?.id; RD.off = 0; await rdState(true); if (!RD.off && RD.me?.pay?.status === 'new' && RD.me.pay.id !== was) { pmEv('pm_sent'); store.set('pmExt', 0); return onDone() } }
+      b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /bad image/i.test(x.message) ? T('This picture cannot be sent. Take a screenshot of the receipt and choose it.', 'Bu rasm yuborilmadi. Chekni skrinshot qilib, oʻshani tanlang.') : /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
   };
 }
 /* Premium students can extend: their own payment form (the Reading page only shows "You have Premium") */
@@ -385,7 +394,7 @@ function pmExtendView() {
   ${M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc);background:#fdffe0"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : ''}
   <div class="card" style="margin-top:16px" id="pmXp"><h3 style="margin-top:0">${T('Choose a plan', 'Tarifni tanlang')}</h3>${pmPlansHTML(sel)}</div>
   <div class="card" style="margin-top:16px"><h3>1. ${T('Pay', 'Toʻlang')} <span class="pill rfree" id="pmXpr" style="font-size:16px">${pmSom(sel.price)}</span></h3><p class="note" style="margin-top:0">${T('Transfer the amount to this card with Click, Payme or any bank app.', 'Summani Click, Payme yoki istalgan bank ilovasi orqali shu kartaga oʻtkazing.')}</p>
-   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div></div>` : `<p class="note" style="color:var(--red)">${T('The card number is not set yet. Ask the centre.', 'Karta raqami hali kiritilmagan. Markazdan soʻrang.')}</p>`}${c.note ? `<p class="note" style="margin:10px 0 0">${esc(c.note)}</p>` : ''}</div>
+   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div></div>` : rdNoCard()}${c.note ? `<p class="note" style="margin:10px 0 0">${esc(c.note)}</p>` : ''}</div>
   <form class="card" id="payF" style="margin-top:14px"><h3>2. ${T('Send the receipt', 'Chekni yuboring')}</h3>
    <label class="btn" style="margin:0;width:100%">📎 ${T('Choose a screenshot', 'Skrinshotni tanlash')}<input type="file" id="payI" accept="image/*" class="hide"></label><img id="payP" class="rprev hide" alt="">
    <label for="payA">${T('Amount paid', 'Toʻlangan summa')}</label><input id="payA" inputmode="numeric" value="${sel.price}">

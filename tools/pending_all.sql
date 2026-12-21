@@ -25,9 +25,10 @@
 --   12. student_report.sql
 --   13. kpi_1216.sql
 --   14. renew_1216.sql
---   15. security_fix_1214.sql
---   16. fix_1214b.sql
---   17. security_fix_1216.sql
+--   15. login_1222.sql
+--   16. security_fix_1214.sql
+--   17. fix_1214b.sql
+--   18. security_fix_1216.sql
 --   (not present when built: test_keys_fix_1216.sql)
 
 -- =====================================================================
@@ -1730,7 +1731,49 @@ grant execute on function public.renew_due(text), public.renew_undo(text, jsonb)
 select 'ok: Premium renewal reminder (renew_due + cp-renew 12:00)' as result;
 
 -- =====================================================================
--- FILE 15: tools/security_fix_1214.sql  (admin lockout, no account takeover, server-side price, AI caps, feedback retry)
+-- FILE 15: tools/login_1222.sql  (keep 40 login keys per student, new domain links (2026-12-22))
+-- =====================================================================
+-- CEFRprep: students stay logged in + new domain links (2026-12-22).
+-- Run ONCE in Supabase (the CEFRprep project): SQL Editor -> New query -> paste everything -> Run. Safe to run again.
+-- 1. Each new login (Telegram app, website, another phone) makes a login key; only the 8 NEWEST keys were kept, so a student
+--    whose Telegram app forgets its storage and logs in silently every time pushed out the key of their own browser and was
+--    logged out there. Now the 40 newest are kept.
+-- 2. The site link in bot / reminder / group-bot buttons -> https://cefrprepxr.uz/ (same as domain_1220.sql; no need to run that one).
+do $$ begin
+  if to_regclass('public.student_handoff') is null or to_regclass('public.student_sessions') is null then
+    raise exception 'Bu CEFRprep bazasi emas (CEFRprep loyihasida ishga tushiring)';
+  end if;
+end $$;
+
+create or replace function public.st_new_tok(p_sid uuid) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare t text := 'k:' || encode(extensions.gen_random_bytes(24), 'hex');
+begin
+  insert into student_sessions (tok_hash, student_id) values (encode(extensions.digest(t, 'sha256'), 'hex'), p_sid);
+  delete from student_sessions where student_id = p_sid and tok_hash in (
+    select tok_hash from student_sessions where student_id = p_sid order by created_at desc offset 40);
+  return t;
+end $$;
+revoke all on function public.st_new_tok(uuid) from public, anon, authenticated;
+
+do $$ begin
+  if to_regclass('public.app_fb') is not null then
+    update public.app_fb set site_url = 'https://cefrprepxr.uz/' where id = 1;
+  end if;
+  if to_regclass('public.app_grow') is not null then
+    update public.app_grow set vapid_sub = 'https://cefrprepxr.uz/' where id = 1;
+  end if;
+  if to_regclass('public.hw_cfg') is not null then
+    update public.hw_cfg set site = 'https://cefrprepxr.uz/' where id = 1;
+  end if;
+end $$;
+
+-- must show: true | https://cefrprepxr.uz/
+select (select prosrc ~ 'offset 40' from pg_proc where proname = 'st_new_tok') as login_ok,
+       (select site_url from public.app_fb where id = 1) as bot_site_url;
+
+-- =====================================================================
+-- FILE 16: tools/security_fix_1214.sql  (admin lockout, no account takeover, server-side price, AI caps, feedback retry)
 -- =====================================================================
 -- CEFRprep: security + reliability fixes from the 2026-12-13 review (written 2026-12-14).
 -- Run once in Supabase (the CEFRprep project): SQL Editor -> New query -> paste everything -> Run.
@@ -2191,7 +2234,7 @@ select count(*) filter (where tg_uid is not null) as tg_only_accounts,
   from public.students where pin_hash is null;
 
 -- =====================================================================
--- FILE 16: tools/fix_1214b.sql  (clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets)
+-- FILE 17: tools/fix_1214b.sql  (clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets)
 -- =====================================================================
 -- CEFRprep fix_1214b (2026-12-14, evening): second round after the security review.
 -- Run in Supabase (the CEFRprep project): SQL Editor -> New query -> paste everything -> Run.
@@ -2978,7 +3021,7 @@ select 'ok: fix_1214b' as result,
 --    and array_to_string(proconfig, ',') !~ 'search_path';
 
 -- =====================================================================
--- FILE 17: tools/security_fix_1216.sql  (daily ceilings for receipts and inline audio, database-size brake)
+-- FILE 18: tools/security_fix_1216.sql  (daily ceilings for receipts and inline audio, database-size brake)
 -- =====================================================================
 -- CEFRprep security_fix_1216 (2026-12-16, database engineer): the SQL-side items still open after fix_1214b.
 -- Do not run this file alone: it is part of tools/pending_all.sql (always near the end, after fix_1214b.sql).

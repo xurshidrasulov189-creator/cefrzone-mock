@@ -95,6 +95,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     const o = window.rdLogin; if (typeof o !== 'function' || o.__gw) return;
     const f = function (mode) {
       const r = o.apply(this, arguments);
+      try { mvLink() } catch (e) { }
       try {
         if (!inMini() || !on()) return r;
         const F = q$('#phF'); if (!F || F.querySelector('.gw-tg') || mode === 'reset') return r;
@@ -576,11 +577,21 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       document.body.appendChild(o); o.querySelector('[data-y]').focus();
     });
   }
+  /* mv: the student comes from the old github.io address (index.html head, 2026-12-22).
+     1 = with a login code, 0 = nobody was logged in there, 2 = the code could not be made (slow internet).
+     The old address never replaces an account that is open here, and does nothing after "Chiqish" (log out) in this browser. */
+  const mvNote = (t, s) => { const d = document.createElement('div'); d.className = 'ptoast'; d.setAttribute('role', 'status'); d.innerHTML = `<span class="pti">${I('user')}</span><span><b>${t}</b><small>${s}</small></span>`; document.body.appendChild(d); setTimeout(() => d.classList.add('out'), 5200); setTimeout(() => d.remove(), 5800) };
   async function hoConsume() {
     let p; try { p = new URLSearchParams(location.search) } catch (e) { return }
-    const c = p.get('h'); if (!c) return;
-    p.delete('h');
+    const c = p.get('h'), mv = p.get('mv'); if (!c && mv === null) return;
+    p.delete('h'); p.delete('mv');
     try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash) } catch (e) { }
+    if (mv !== null && (me() || G('mvoff', 0))) return;
+    if (!c) {
+      if (mv === '0') { S('mvno', 1); go('account'); mvNote(T('No account found on this device', 'Bu qurilmada akkaunt topilmadi'), T('Log in with your phone number and password.', 'Telefon raqam va parolingiz bilan kiring.')) }
+      else { go('account'); mvNote(T('The internet is slow', 'Internet sekin'), T('Try again, or log in with your phone number.', 'Qayta urinib koʻring yoki telefon raqam bilan kiring.')) }
+      return;
+    }
     if (!/^[0-9a-f]{64}$/.test(c) || !on()) return;
     const B = document.body, unhold = () => B.classList.remove('gwtgw');
     B.classList.add('gwtgw'); setTimeout(unhold, 2500);   // no sign-up page flash while the code is checked
@@ -602,14 +613,32 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     try { store.set('lastName', r.name); store.set('authMode', 'in'); localStorage.removeItem('mls_tgauto'); localStorage.removeItem('mls_meCache'); localStorage.removeItem('mls_afterLogin') } catch (e) { }
     try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }
     try { navUpdate() } catch (e) { }
-    if (window.prepEv) try { prepEv('tg_handoff') } catch (e) { }
+    if (window.prepEv) try { prepEv(mv ? 'mv_in' : 'tg_handoff') } catch (e) { }
     // open the page the mini app asked for, only from the router's own list
     const h = /tgWebApp/.test(HO_HASH) ? '' : HO_HASH.replace(/^#/, ''), [view] = h.split('/');
     const ok = /^(rprem|premium|pmock|plan|hw|reading|listening|writing|speaking|learn|tests|home|account|coach|duel|weekly)$/.test(view || '');
     if (!q$('.rx')) try { go(ok ? view : 'home') } catch (e) { }
     const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
-    t.innerHTML = `<span class="pti">${I('send')}</span><span><b>${T('Logged in with your Telegram account', 'Telegramdagi akkauntingiz bilan kirdingiz')}</b><small>${esc(r.name || '')}</small></span>`;
+    t.innerHTML = `<span class="pti">${I('send')}</span><span><b>${mv ? T('Your account is here, on the new address', 'Akkauntingiz yangi manzilda ochildi') : T('Logged in with your Telegram account', 'Telegramdagi akkauntingiz bilan kirdingiz')}</b><small>${esc(r.name || '')}</small></span>`;
     document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2600); setTimeout(() => t.remove(), 3200);
+  }
+
+  /* 1d. a login the server refused (setMe(null) keeps it in mls_prevme): tried once more on every open, so a mistake on the
+     server never costs students their account. A key that is really dead (password changed, logged out) is simply refused again. */
+  async function stRestore() {
+    const o = G('prevme', null); if (!o || !o.sid || !o.pin || me() || !on()) return;
+    try { await rpc('student_acc', { p_sid: o.sid, p_pin: o.pin }) } catch (e) { return }
+    if (me()) return;
+    setMe(o); try { navUpdate() } catch (e) { }
+    if (!q$('.rx') && ['', 'home', 'account', 'welcome'].includes(cv())) go('home');
+  }
+  /* 1e. log-in page: old students whose login is still in this browser under the old github.io address */
+  function mvLink() {
+    const F = q$('#phF'); if (!F || q$('#gwMv') || me() || G('mvoff', 0) || G('mvno', 0) || F.querySelector('#ph_code')) return;
+    const b = document.createElement('button'); b.type = 'button'; b.id = 'gwMv'; b.style.cssText = 'width:100%;margin-top:10px';
+    b.innerHTML = `${I('user')} ${T('Used CEFRprep on this device before? Open my account', 'Shu qurilmada avval kirganmisiz? Akkauntimni ochish')}`;
+    b.onclick = () => { b.disabled = true; location.href = 'https://xurshidrasulov189-creator.github.io/cefrzone-mock/?back=1' };
+    q$('#ph_go').after(b);
   }
 
   /* 9. admin Statistika (sections, growth numbers, centre requests, broadcast) moved into brand/admin.js (2026-12-14 redesign). */
@@ -618,7 +647,10 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
      boot
      ===================================================================== */
   function boot() {
-    wrapLogin(); wrapSecure(); hoConsume().catch(() => { }); tgAuto().then(() => setTimeout(hoPrefetch, 2500)).catch(() => { }); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
+    wrapLogin(); wrapSecure();
+    /* opened straight on #account: app.js drew the form before this file wrapped it, so draw it once more with the Telegram / old-account buttons */
+    if (cv() === 'account' && !me() && q$('#phF')) window.rdLogin();
+    hoConsume().catch(() => { }).then(stRestore).catch(() => { }).then(tgAuto).then(() => setTimeout(hoPrefetch, 2500)).catch(() => { }); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();
     const c = new URLSearchParams(location.search).get('cert');
     if (c) setTimeout(() => go('cert', c), 0);
   }
