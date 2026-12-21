@@ -614,6 +614,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }
     try { navUpdate() } catch (e) { }
     if (window.prepEv) try { prepEv(mv ? 'mv_in' : 'tg_handoff') } catch (e) { }
+    if (mv) S('mvd', 1);   // this browser also has a login on the old address: app.js ends it on log out
     // open the page the mini app asked for, only from the router's own list
     const h = /tgWebApp/.test(HO_HASH) ? '' : HO_HASH.replace(/^#/, ''), [view] = h.split('/');
     const ok = /^(rprem|premium|pmock|plan|hw|reading|listening|writing|speaking|learn|tests|home|account|coach|duel|weekly)$/.test(view || '');
