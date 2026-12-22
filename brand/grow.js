@@ -5,7 +5,7 @@
    5  Mock certificate with a QR code that anyone can check (?cert=CODE), after a full Reading / Listening mock.
    6  Speaking practice feedback: 4 criteria, the weakest one, 3 phrases for it and a C1 sample answer (window.pfbCrit).
    7  Learning-centre (B2B) page #centers with a request form → the admin's Telegram.
-   8  Install as an app (PWA, sw.js) and web push reminders.
+   8  Install as an app (PWA, sw.js) and web push reminders. 8b: apps installed from the old github.io address → how to reinstall.
    9  Admin Statistika: how often each section is opened, new-feature numbers, centre requests, exam broadcast.
    10 Exam-day countdown on the dashboard + bot messages 60/30/14/7/3/1/0 days before.
    Loaded after news.js. Uses main-script globals at call time only. */
@@ -70,6 +70,9 @@
 .ginst{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.ginst .t{flex:1;min-width:220px}
 #gwIh{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,20,35,.55)}#gwIh .bx{background:var(--card,#fff);color:var(--ink);width:min(520px,100%);max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
 @media(min-width:700px){#gwIh{align-items:center}#gwIh .bx{border-radius:18px}}#gwIh h3{margin:0 0 4px}#gwIh ol{margin:12px 0;padding-left:22px;display:grid;gap:8px;line-height:1.5}#gwIh .ib{display:inline-block;padding:0 6px;border-radius:6px;background:var(--soft,#eef2f7);font-weight:700}#gwIh .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#gwIh .row button{flex:1}
+#gwOld{max-width:1360px;margin:0 auto;padding:14px max(4vw,16px) 12px;width:100%}#gwOld .card{display:flex;align-items:center;gap:12px;margin:0;padding:12px 14px}#gwOld .oi{flex:none;width:40px;height:40px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--mint-s);color:var(--mint-d);font-size:22px}#gwOld .t{flex:1;min-width:0}#gwOld .t b{display:block}#gwOld .t small{display:block;color:var(--mut);font-size:13.5px;line-height:1.4}#gwOld button{flex:none;min-height:44px}#gwOldX{width:44px;padding:0;display:grid;place-items:center}
+@media(max-width:600px){#gwOld{padding:10px 12px 12px}#gwOld .card{flex-wrap:wrap}#gwOldX{order:2}#gwOldGo{order:3;flex:1 1 100%!important}}
+#gwOld[hidden],body.rdx-on #gwOld,body.inexam #gwOld{display:none}#gwIh a.pri{flex:1 1 100%;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none}
 body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;left:50%;top:42%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid var(--line,#dde3ea);border-top-color:#2aabee;animation:gwsp .8s linear infinite}@keyframes gwsp{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){body.gwtgw:after{animation:none}}
 .ad .gsec td,.ad .gsec th{font-variant-numeric:tabular-nums}.ad .gsec td:not(:first-child),.ad .gsec th:not(:first-child){text-align:right}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -324,6 +327,46 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     instHelp();
   };
   document.addEventListener('click', e => { if (e.target.closest('#shInst')) { e.preventDefault(); q$('#psheet .shb')?.click(); window.gwInstall() } });
+  /* 8b. an app installed while the site lived on github.io (2026-12-22). It opens the old address, is sent here, and the browser shows
+     its https bar on top because this is another site for that app; nothing on the page can remove the bar, only a reinstall can.
+     The old address marks such a window with ?oa=1 (index.html head). A card on the home and log-in pages opens the steps. The old
+     window closes when the app is deleted, so the steps go on in the normal browser: ?reinst=1 opens them there. */
+  const SITE_HOME = 'https://cefrprepxr.uz/';
+  const oldApp = () => { try { return sessionStorage.getItem('mls_oldapp') === '1' } catch (e) { return false } };
+  let reinst = false;
+  (function () {
+    let p; try { p = new URLSearchParams(location.search) } catch (e) { return }
+    if (!p.has('oa') && !p.has('reinst')) return;
+    try { if (p.get('oa') === '1' && document.referrer.indexOf('https://xurshidrasulov189-creator.github.io/') === 0) sessionStorage.setItem('mls_oldapp', '1') } catch (e) { }
+    reinst = p.has('reinst'); p.delete('oa'); p.delete('reinst');
+    try { history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash) } catch (e) { }
+  })();
+  function reinstSheet() {
+    const inOld = oldApp(), tgAcc = !!(me() || {}).tg /* Telegram-only account: no password */, k = t => `<span class="ib">${t}</span>`;
+    const del = iOS() ? T(`Delete the old app: press and hold its icon → ${k('Remove App')} or ${k('Delete Bookmark')}.`, `Eski ilovani oʻchiring: ikonkasini bosib turing → ${k('Remove App')} yoki ${k('Delete Bookmark')}.`)
+      : mobile() ? T(`Delete the old app: press and hold its icon → ${k('Uninstall')}.`, `Eski ilovani oʻchiring: ikonkasini bosib turing → ${k('Oʻchirish')} (Uninstall).`)
+        : T(`Delete the old app: at the top of ${inOld ? 'this' : 'the old app'} window press ${k('⋮')} → ${k('Uninstall CEFRprep')}.`, `Eski ilovani oʻchiring: ${inOld ? 'shu oynaning' : 'eski ilova oynasining'} tepasidagi ${k('⋮')} → ${k('Uninstall CEFRprep')} (Oʻchirish) ni bosing.`);
+    const steps = inOld ? [T('Open the site in your browser with the button below.', 'Pastdagi tugma bilan saytni brauzerda oching.'), del, T(`On the page in the browser press ${k('Install')}.`, `Brauzerda ochilgan sahifada ${k('Oʻrnatish')} ni bosing.`)]
+      : [del, T(`Press ${k('Install')} below.`, `Pastdagi ${k('Oʻrnatish')} tugmasini bosing.`)];
+    const d = document.createElement('div'); d.id = 'gwIh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'gwIhT');
+    d.innerHTML = `<div class="bx"><h3 id="gwIhT">${I('smartphone')} ${T('Reinstall the app', 'Ilovani qayta oʻrnating')}</h3><p class="note" style="margin:0">${T('CEFRprep has moved to cefrprepxr.uz. Your account is safe.', 'CEFRprep cefrprepxr.uz manziliga koʻchdi. Akkauntingiz joyida.')} ${tgAcc ? T('If you are asked to log in, open CEFRprep from our Telegram bot @cefrzonemockstudentbot.', 'Kirish soʻralsa, CEFRprep’ni Telegramdagi @cefrzonemockstudentbot botimizdan oching.') : T('If you are asked to log in, use your phone number and password.', 'Kirish soʻralsa, telefon raqam va parolingizni yozing.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inOld ? `<a class="btn pri" id="gwRiGo" href="${SITE_HOME}?reinst=1" target="_blank" rel="noopener">${I('globe')}${T('Open in the browser', 'Brauzerda ochish')}</a><button type="button" id="gwRiCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : `<button type="button" class="pri" id="gwRiIn">${I('download')}${T('Install', 'Oʻrnatish')}</button>`}<button type="button" id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
+    q$('#gwIh')?.remove(); document.body.appendChild(d);
+    d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
+    const cp = q$('#gwRiCp'), inb = q$('#gwRiIn');
+    if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(SITE_HOME + '?reinst=1'); cp.textContent = T('Copied', 'Nusxalandi') } catch (e) { window.rdCopyDlg && rdCopyDlg(SITE_HOME + '?reinst=1', T('Copy the link:', 'Havolani nusxalang:')) } };
+    if (inb) inb.onclick = () => { d.remove(); window.gwInstall() };
+    (q$('#gwRiGo') || inb).focus({ preventScroll: true });
+  }
+  function oldAppCard() {
+    let b = q$('#gwOld'); const v = cv(), show = oldApp() && (v === 'home' || v === 'account') && G('reinstHide', 0) < Date.now();
+    if (!show) { if (b) b.hidden = true; return }
+    if (!b) { b = document.createElement('div'); b.id = 'gwOld'; q$('#app').before(b) }
+    b.hidden = false;
+    b.innerHTML = `<div class="card"><span class="oi">${I('smartphone')}</span><div class="t"><b>${T('Reinstall the app', 'Ilovani qayta oʻrnating')}</b><small>${T('Then the address bar at the top goes away.', 'Shunda tepadagi manzil qatori chiqmaydi.')}</small></div><button type="button" id="gwOldGo">${T('How?', 'Qanday?')}</button><button type="button" id="gwOldX" aria-label="${T('Hide for 3 days', '3 kunga yashirish')}" title="${T('Hide for 3 days', '3 kunga yashirish')}">${I('x')}</button></div>`;
+    q$('#gwOldGo').onclick = reinstSheet;
+    q$('#gwOldX').onclick = () => { S('reinstHide', Date.now() + 3 * 864e5); b.hidden = true };
+  }
+  if (window.onRoute) window.onRoute(oldAppCard, true);
   const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   let swReg = null;
   /* also inside the Telegram mini app (2026-12-14): the cached ?v= files make the second open much faster there too */
@@ -652,6 +695,8 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
      ===================================================================== */
   function boot() {
     wrapLogin(); wrapSecure();
+    setTimeout(oldAppCard, 0);
+    if (reinst) { try { sessionStorage.setItem('mls_pop', 'reinst') } catch (e) { } reinstSheet() } /* the student asked for it: no automatic pop-up on top */
     /* opened straight on #account: app.js drew the form before this file wrapped it, so draw it once more with the Telegram / old-account buttons */
     if (cv() === 'account' && !me() && q$('#phF')) window.rdLogin();
     hoConsume().catch(() => { }).then(stRestore).catch(() => { }).then(tgAuto).then(() => setTimeout(hoPrefetch, 2500)).catch(() => { }); wrapRes('rdResult', 'reading'); wrapRes('lsResult', 'listening'); wrapPremium();

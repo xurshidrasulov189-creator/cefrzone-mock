@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "reinstall_1222",
+   "date": "2026-12-22",
+   "icon": "download",
+   "color": "#3ddc97",
+   "go": "home",
+   "uz": {
+    "t": "Ilovada tepada manzil qatori chiqyaptimi?",
+    "x": "Demak, ilova eski manzilimizdan oʻrnatilgan. Uni oching: bosh sahifadagi «Ilovani qayta oʻrnating» kartasi 1 daqiqada tuzatishni koʻrsatadi."
+   },
+   "en": {
+    "t": "Does your app show an address bar at the top?",
+    "x": "Then it was installed from our old address. Open it: the “Reinstall the app” card on the home page shows how to fix it in 1 minute."
+   },
+   "ru": {
+    "t": "В приложении сверху видна строка адреса?",
+    "x": "Значит, оно установлено со старого адреса. Откройте его: карточка на главной странице покажет, как исправить это за 1 минуту."
+   }
+  },
+  {
    "id": "steady_1222",
    "date": "2026-12-22",
    "icon": "wifi-off",
