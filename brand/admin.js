@@ -73,7 +73,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=6';
+  const AD_SRC = 'brand/adstats.js?v=7';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -91,6 +91,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
 
   /* ---------- admin header: icons, Payments badge, one scrolling row ---------- */
   const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings' };
+  const AD_NAME = window.__adName = 'Xurshidbek'; /* the panel greets the head admin by this name (Islamov, 2026-12-22) */
   const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs'];
   const STABS = () => [['home', 'house', T('Overview', 'Umumiy')], ['people', 'users', T('Students', 'Oʻquvchilar')], ['money', 'crown', T('Money', 'Pul')], ['content', 'layers', T('Content', 'Kontent')], ['mkt', 'megaphone', 'Marketing'], ['tech', 'gauge', T('Technical', 'Texnik')]];
   const num = k => { try { return +sessionStorage.getItem(k) || 0 } catch (e) { return 0 } };
@@ -119,7 +120,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
       h.insertAdjacentHTML('beforeend', '<div class="axme"><i></i><span><b></b><small></small></span><u></u></div>');
     }
     const q = f.querySelector('input'), ph = T('Find a student', 'Oʻquvchini topish'); if (q.placeholder !== ph) { q.placeholder = ph; q.setAttribute('aria-label', ph) }
-    let nm = ''; try { nm = (JSON.parse(sessionStorage.getItem('mls_role') || 'null') || {}).name || '' } catch (e) { } nm = nm || 'Admin';
+    const nm = AD_NAME;
     const me = h.querySelector('.axme'); put(me.querySelector('i'), esc(nm.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())); put(me.querySelector('b'), esc(nm)); put(me.querySelector('small'), T('Head admin', 'Bosh admin'));
     const st = n.querySelector('button[data-go="stats"]:not(.axt)'); if (!st) return;
     if (!n.querySelector('.axt')) {

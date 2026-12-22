@@ -567,7 +567,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   function heroHTML(C, tab, left) {
     const { S, days } = C, nm = S.online_names || [], x = tz(Date.now()), hr = x.getUTCHours();
     const young = S.track_from ? Date.now() - new Date(S.track_from) < days * 864e5 : true;
-    const who = (() => { try { return (JSON.parse(sessionStorage.getItem('mls_role') || 'null') || {}).name } catch (e) { return '' } })() || 'Admin';
+    const who = window.__adName || 'Admin';
     const title = tab === 'home' ? `${I(hr >= 6 && hr < 18 ? 'sun' : 'moon')}<span>${hello()}, ${esc(who)}!</span>` : (TABS().find(t => t[0] === tab) || [])[2];
     const day = `${WD()[x.getUTCDay()]}, ${x.getUTCDate()}-${MNF()[x.getUTCMonth()]}`;
     return `<div class="ahero"><div class="ahr"><div><h1>${title}</h1><div class="sub"><span>${T(day.replace('-', ' '), day)}${left ? ' · ' + T(`${left} jobs waiting`, `${left} ta ish kutmoqda`) : ''}</span><span class="upd" title="${T('Tashkent time', 'Toshkent vaqti')}">${T('updated', 'yangilandi')} ${dt(S.now).slice(-5)}</span>
