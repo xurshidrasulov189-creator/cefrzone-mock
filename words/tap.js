@@ -9,7 +9,7 @@
 (function () {
   const S = document.createElement('style');
   S.textContent = `
-.twpop{position:fixed;left:0;top:0;z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 16px));overflow-wrap:break-word;background:var(--plum,#3b1d4a);color:#fff;padding:10px 14px 10px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.4;animation:twIn .12s ease-out}
+.twpop{position:fixed;left:0;top:0;scroll-margin-top:var(--tgtop,0px);z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 16px));overflow-wrap:break-word;background:var(--plum,#3b1d4a);color:#fff;padding:10px 14px 10px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.4;animation:twIn .12s ease-out}
 .twpop b{font-size:16px}.twpop .tws{opacity:.75;font-size:13px}.twpop .twu{display:block;margin-top:3px;font-size:16px}
 .twpop .twb{display:flex;gap:8px;margin-top:8px}.twpop .twb button,.twpop .twb a{min-height:30px;padding:3px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
 .twpop .twb button svg{flex:none;margin:0}
@@ -52,7 +52,7 @@
     if (/'s$/.test(w)) add(w.slice(0, -2));
     return c;
   }
-  const CONTR = { "can't": 'can', "won't": 'will', "shan't": 'shall', "ain't": 'be', "i'm": 'be' };
+  const CONTR = { "can't": 'can', "won't": 'will', "shan't": 'shall', "ain't": 'be' };
   /* returns [{w, uz}] — the word itself and, if different, its dictionary form */
   function lookup(raw) {
     let w = raw.toLowerCase().replace(/[’‘]/g, "'").replace(/^'+|'+$/g, '');
@@ -114,7 +114,12 @@
       p.style.left = Math.max(8, Math.min(r.left, vw - p.offsetWidth - 8)) + 'px';
       const below = r.bottom + 8, above = r.top - p.offsetHeight - 8;
       /* phone: above the word, so the lines still to be read stay open */
-      if (small()) { const lim = pane ? Math.max(0, pane.getBoundingClientRect().top) : 8; p.style.top = (above >= lim ? above : below) + 'px'; return }
+      if (small()) {
+        const h = p.offsetHeight, safe = (parseFloat(getComputedStyle(p).scrollMarginTop) || 0) + 8 /* below Telegram's own buttons */, max = vh - h - 8;
+        const lim = pane ? Math.max(safe, pane.getBoundingClientRect().top) : safe;
+        const t = above >= lim ? above : below <= max ? below : above;
+        p.style.top = Math.max(safe, Math.min(t, max)) + 'px'; return;
+      }
       p.style.top = (below + p.offsetHeight < vh - 70 || above < 8 ? below : above) + 'px';
     };
     p.classList.toggle('mini', mini);
