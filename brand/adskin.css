@@ -1,0 +1,71 @@
+/* CEFRprep — admin panel look (2026-12-22): white cards, hairlines, soft shadows, left sidebar on computers.
+   Loaded by brand/admin.js only for a logged-in admin; every rule sits under body.admx (admin views only), so student
+   pages are never touched. The sidebar IS the normal header: the same buttons, laid out in a column. */
+html:not([data-pt=dark]) body.admx{--bg:#f5f5f7;--card:#fff;--card2:#fafafb;--ink:#1d1d1f;--mut:#66666c;--line:rgba(29,29,31,.09);--soft:#f0f0f3;
+ --acc:#0071e3;--acc-ink:#fff;--blue:#0071e3;--blue-d:#0062c4;--mint-d:#1b7f35;--mint-s:#e3f5e7;--ok:#1b7f35;--red:#d0302f;--vio:#8e44c4;--vio-s:#f3e9fb;
+ --glass:#fff;--glass-b:rgba(29,29,31,.07);--sh-1:0 1px 2px rgba(29,29,31,.04),0 14px 30px -22px rgba(29,29,31,.22);--sh:0 2px 6px rgba(29,29,31,.05),0 22px 40px -24px rgba(29,29,31,.3);
+ --s1:#0071e3;--s2:#28a745;--s3:#e08600;--s4:#9b51d0;background:var(--bg)}
+html[data-pt=dark] body.admx{--bg:#101114;--card:#1a1b1f;--card2:#1e1f24;--ink:#f2f2f4;--mut:#a3a3ab;--line:rgba(255,255,255,.1);--soft:#26272d;
+ --acc:#2f8ff5;--acc-ink:#06121f;--blue:#4b9ff7;--blue-d:#7dbbff;--mint-d:#56d27a;--mint-s:rgba(52,199,89,.16);--ok:#56d27a;--vio:#bb83e6;--vio-s:rgba(187,131,230,.17);
+ --glass:#1a1b1f;--glass-b:rgba(255,255,255,.08);--sh-1:none;--sh:0 18px 34px -22px #000;--s1:#4b9ff7;--s2:#3ec765;--s3:#f0a03c;--s4:#bb83e6;background:var(--bg)}
+html body.admx::before,body.admx footer{display:none}
+body.admx #szSnow,body.admx .szice,body.admx #pmPill,body.admx #nwBell,body.admx #fsBtn{display:none!important}
+html body.admx .card{background:var(--card);border:1px solid var(--glass-b);border-radius:22px;box-shadow:var(--sh-1);-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.admx main button.pri,html body.admx main .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent;box-shadow:0 10px 20px -12px var(--acc)}
+html body.admx main button.pri:hover,html body.admx main .btn.pri:hover{background:var(--acc);filter:brightness(1.07)}
+html body.admx main input,html body.admx main select,html body.admx main textarea{background-color:var(--card2);border-color:var(--line);color:var(--ink)}
+html body.admx main button.pri .li{color:inherit!important}
+html[data-pt=dark] body.admx #hdrNav .nb{color:#2a0708}
+html body.admx #hdrNav .lang .on{background:var(--ink);color:var(--card)}
+/* header parts that only exist in the admin look */
+body.admx header .axs,body.admx header .axme{display:none}
+body:not(.admx) header .axs,body:not(.admx) header .axme,body:not(.admx) #hdrNav .axg,body:not(.admx) #hdrNav .axt,body:not(.admx) #hdrNav .axblob{display:none!important}
+
+/* ---------- phone / tablet: the header stays on top ---------- */
+@media(max-width:1099px){
+ html body.admx header{background:color-mix(in srgb,var(--card) 92%,transparent)!important;border-bottom:1px solid var(--line)!important}
+ body.admx #hdrNav .axg,body.admx #hdrNav .axt,body.admx #hdrNav .axblob{display:none}
+ html body.admx #hdrNav>button{background:transparent!important;border-color:transparent;box-shadow:none;color:var(--mut);border-radius:11px;min-height:44px}
+ html body.admx #hdrNav>button.on{background:color-mix(in srgb,var(--s1) 14%,var(--card))!important;color:var(--ink)}
+ html body.admx #hdrNav>button.on .li{color:var(--s1);opacity:1}
+}
+
+/* ---------- computer: the header becomes the left sidebar ---------- */
+@media(min-width:1100px){
+ html body.admx header{position:fixed!important;left:14px;top:14px;bottom:14px;width:236px;z-index:15;padding:16px 12px 12px;gap:0 6px;border:1px solid var(--glass-b)!important;border-radius:26px;background:var(--card)!important;box-shadow:var(--sh);
+  -webkit-backdrop-filter:none;backdrop-filter:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:center}
+ body.admx header>.sp,body.admx #hdrExam{display:none!important}
+ body.admx header .brand{grid-column:1;grid-row:1;padding-left:6px;min-width:0;overflow:hidden}
+ html body.admx header .hdrsub,html body.admx header .brand small{display:none}
+ body.admx #thBtn{grid-column:2;grid-row:1}
+ body.admx header .axs{display:flex;align-items:center;gap:8px;grid-column:1/-1;grid-row:2;margin:12px 0 4px;height:40px;padding:0 10px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--mut)}
+ body.admx header .axs:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+ html body.admx header .axs input{flex:1;min-width:0;min-height:0;height:36px;padding:0;border:0;background:transparent;box-shadow:none;outline:0;font-size:14px;color:var(--ink)}
+ body.admx header .axs input::placeholder{color:var(--mut);opacity:1}
+ body.admx header .axs input::-webkit-search-cancel-button{display:none}
+ body.admx header .axs kbd{font-size:11px;line-height:1;font-weight:600;font-family:inherit;white-space:nowrap;padding:4px 5px;border-radius:6px;border:1px solid var(--line);background:var(--card)}
+ html body.admx #hdrNav{position:relative;grid-column:1/-1;grid-row:3;align-self:stretch;width:100%;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:1px!important;overflow:hidden auto;scrollbar-width:thin;margin:0;padding:0 0 8px}
+ body.admx #hdrNav .axg{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:9px 12px 3px;flex:none}
+ html body.admx #hdrNav>button{position:relative;z-index:1;width:100%;min-height:35px;padding:0 12px;display:flex;justify-content:flex-start;gap:12px;border:0;border-radius:12px;background:transparent!important;box-shadow:none;color:var(--mut);font-size:14px;font-weight:600;transition:color .2s}
+ html body.admx #hdrNav>button:hover{color:var(--ink)}
+ html body.admx #hdrNav>button.on{color:var(--ink)}
+ html body.admx #hdrNav>button .li{font-size:18px;opacity:1}
+ html body.admx #hdrNav>button.on .li{color:var(--s1)}
+ body.admx #hdrNav .nb{margin-left:auto}
+ html body.admx #hdrNav>button.axhide{display:none}
+ body.admx #hdrNav .axblob{position:absolute;z-index:0;left:0;right:0;top:0;height:38px;border-radius:12px;background:color-mix(in srgb,var(--s1) 13%,var(--card));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--s1) 26%,transparent);transition:transform .42s cubic-bezier(.3,1.25,.4,1)}
+ body.admx #hdrNav .lang{align-self:flex-start;margin:8px 0 0 8px;flex:none}
+ html body.admx #hdrNav .lang .on{background:var(--ink);color:var(--card)}
+ body.admx header .axme{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+ body.admx header .axme>i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex:none;font-style:normal;font-weight:800;font-size:13px;color:#fff;background:linear-gradient(135deg,#0071e3,#9b51d0)}
+ body.admx header .axme b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.admx header .axme small{display:block;font-size:12px;color:var(--mut)}
+ body.admx header .axme>span{flex:1;min-width:0}
+ body.admx header .axme u{width:9px;height:9px;border-radius:50%;background:var(--s2);box-shadow:0 0 0 3px color-mix(in srgb,var(--s2) 22%,transparent);flex:none}
+ html body.admx main{margin:0 0 0 264px;width:auto;max-width:none;padding:22px 26px 56px 14px}
+ html body.admx main>*{max-width:1320px;margin-left:auto;margin-right:auto}
+ body.admx .ad .atabs{display:none}
+}
+@media(prefers-reduced-motion:reduce){body.admx #hdrNav .axblob{transition:none}}
+html.mlite body.admx #hdrNav .axblob{transition:none}
+@media print{html body.admx header{display:none!important}html body.admx main{margin:0!important}}

@@ -73,7 +73,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=5';
+  const AD_SRC = 'brand/adstats.js?v=6';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -90,15 +90,64 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   RV.stats = stub;
 
   /* ---------- admin header: icons, Payments badge, one scrolling row ---------- */
-  const NAVI = { stats: 'chart-column', home: 'house', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings' };
+  const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings' };
+  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs'];
+  const STABS = () => [['home', 'house', T('Overview', 'Umumiy')], ['people', 'users', T('Students', 'Oʻquvchilar')], ['money', 'crown', T('Money', 'Pul')], ['content', 'layers', T('Content', 'Kontent')], ['mkt', 'megaphone', 'Marketing'], ['tech', 'gauge', T('Technical', 'Texnik')]];
+  const num = k => { try { return +sessionStorage.getItem(k) || 0 } catch (e) { return 0 } };
+  const put = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h };
+  /* the panel look (brand/adskin.css) is fetched once, only for a logged-in admin; body.admx switches it on for admin views.
+     "Sayt" opens the site exactly as students see it, in the site's own theme. */
+  let skP = null;
+  function skin(on) {
+    const b = document.body;
+    if (!on) { if (b.classList.contains('admx')) { b.classList.remove('admx'); if (window.prepApplyTheme) prepApplyTheme() } return }
+    if (b.classList.contains('admx')) return;
+    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=1'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
+    skP.then(ok2 => { if (!ok2 || b.classList.contains('admx') || !isT() || !isAdm() || !ADV.includes(curV())) return; b.classList.add('admx'); if (window.prepApplyTheme) prepApplyTheme(); decorateNav() });
+  }
+  function badge(b, n) { let bd = b.querySelector('.nb'); if (n && !bd) b.insertAdjacentHTML('beforeend', `<span class="nb">${n}</span>`); else if (bd) { if (!n) bd.remove(); else if (bd.textContent !== String(n)) bd.textContent = n } }
+  /* sidebar extras: search, Statistika parts, group titles, who is logged in. Runs after every navUpdate(); only changes what differs. */
+  let blobY = null;
+  function sidebar(n) {
+    const h = n.parentElement;
+    let f = h.querySelector('.axs');
+    if (!f) {
+      f = document.createElement('form'); f.className = 'axs'; f.setAttribute('role', 'search');
+      f.innerHTML = `${LI('search')}<input type="search" autocomplete="off"><kbd>${/Mac/i.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>`;
+      f.onsubmit = e => { e.preventDefault(); const q = f.querySelector('input').value.trim(); if (q.length < 2) return; window.__adQ = q; store.set('adTab', 'people'); go('stats') };
+      h.insertBefore(f, n);
+      h.insertAdjacentHTML('beforeend', '<div class="axme"><i></i><span><b></b><small></small></span><u></u></div>');
+    }
+    const q = f.querySelector('input'), ph = T('Find a student', 'Oʻquvchini topish'); if (q.placeholder !== ph) { q.placeholder = ph; q.setAttribute('aria-label', ph) }
+    let nm = ''; try { nm = (JSON.parse(sessionStorage.getItem('mls_role') || 'null') || {}).name || '' } catch (e) { } nm = nm || 'Admin';
+    const me = h.querySelector('.axme'); put(me.querySelector('i'), esc(nm.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())); put(me.querySelector('b'), esc(nm)); put(me.querySelector('small'), T('Head admin', 'Bosh admin'));
+    const st = n.querySelector('button[data-go="stats"]:not(.axt)'); if (!st) return;
+    if (!n.querySelector('.axt')) {
+      const grp = t => `<div class="axg">${t}</div>`;
+      st.classList.add('axhide');
+      st.insertAdjacentHTML('beforebegin', '<span class="axblob" aria-hidden="true"></span>' + grp(T('Statistics', 'Statistika')) + STABS().map(([k, ic, l]) => `<button class="axt" data-go="stats" data-adtab="${k}">${LI(ic)}${l}</button>`).join('') + grp(T('Work', 'Ish')));
+    }
+    const cur = curV() === 'stats' ? store.get('adTab', 'home') : '';
+    n.querySelectorAll('.axt').forEach(b => { const on = b.dataset.adtab === cur; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); badge(b, b.dataset.adtab === 'home' ? num('mls_admjobs') : b.dataset.adtab === 'tech' ? num('mls_admerr') : 0) });
+    const bl = n.querySelector('.axblob'), on = [...n.querySelectorAll(':scope>button.on')].find(b => b.offsetParent);
+    if (!bl) return;
+    if (!on) { bl.style.opacity = 0; return }
+    const y = on.offsetTop, from = blobY; blobY = y; bl.style.opacity = 1; bl.style.height = on.offsetHeight + 'px';
+    if (from != null && from !== y && !bl.style.transform) { bl.style.transform = `translateY(${from}px)`; void bl.offsetWidth }
+    bl.style.transform = `translateY(${y}px)`;
+  }
+  /* a Statistika part in the sidebar: remember it before the site's own [data-go] click opens the view */
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hdrNav [data-adtab]'); if (b) store.set('adTab', b.dataset.adtab) }, true);
+  document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k' && document.body.classList.contains('admx')) { const i = document.querySelector('header .axs input'); if (i && i.offsetParent) { e.preventDefault(); i.focus(); i.select() } } });
   function decorateNav() {
     const on = typeof isT === 'function' && isT() && PREP();
     document.body.classList.toggle('adm', !!on);
+    skin(!!on && isAdm() && ADV.includes(curV()) && !document.body.classList.contains('inexam'));
     const n = document.getElementById('hdrNav'); if (!on || !n || !window.LI) return;
+    if (document.body.classList.contains('admx')) sidebar(n);
     n.querySelectorAll(':scope>button[data-go]').forEach(b => { const k = b.dataset.go; if (NAVI[k] && !b.querySelector('.li')) b.insertAdjacentHTML('afterbegin', LI(NAVI[k])) });
     const lb = n.querySelector('#lockB'); if (lb && !lb.querySelector('.li')) lb.insertAdjacentHTML('afterbegin', LI('lock'));
-    let p = 0; try { p = +sessionStorage.getItem('mls_admpend') || 0 } catch (e) { }
-    const pb = n.querySelector('button[data-go="rpay"]'); if (pb) { let bd = pb.querySelector('.nb'); if (p && !bd) pb.insertAdjacentHTML('beforeend', `<span class="nb">${p}</span>`); else if (bd) { if (p) bd.textContent = p; else bd.remove() } }
+    const pb = n.querySelector('button[data-go="rpay"]'); if (pb) badge(pb, num('mls_admpend'));
   }
   function watchNav() {
     const n = document.getElementById('hdrNav'); if (!n) return;
@@ -107,5 +156,5 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
     decorateNav();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchNav); else watchNav();
-  window.__adNav = decorateNav; /* adstats.js refreshes the Payments badge after loading numbers */
+  window.__adNav = decorateNav; /* adstats.js refreshes the badges and the open part after loading numbers */
 })();

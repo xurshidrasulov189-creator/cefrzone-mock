@@ -72,20 +72,21 @@ window.prepInTest = function () { const c = document.body && document.body.class
   const I = (n, c) => window.LI ? LI(n, c) : '';
 
   /* ---------- theme: light / dark / follows the phone ---------- */
-  const TK = 'mls_theme', sys = matchMedia('(prefers-color-scheme: dark)');
-  const pref = () => { try { return localStorage.getItem(TK) } catch (e) { return null } };
+  /* the admin panel (body.admx, brand/admin.js) keeps its own choice and opens light */
+  const adm = () => !!(document.body && document.body.classList.contains('admx')), TK = () => adm() ? 'mls_admtheme' : 'mls_theme', sys = matchMedia('(prefers-color-scheme: dark)');
+  const pref = () => { try { return localStorage.getItem(TK()) } catch (e) { return null } };
   const isDark = () => document.documentElement.dataset.pt === 'dark';
   function applyTheme() {
-    const p = pref(), d = p ? p === 'dark' : true; // 2026-12-13 Aurora: night theme is the default; a saved 'light' choice is kept
+    const p = pref(), d = p ? p === 'dark' : !adm(); // 2026-12-13 Aurora: night theme is the default; a saved 'light' choice is kept
     document.documentElement.dataset.pt = d ? 'dark' : 'light';
-    const m = $q('meta[name=theme-color]'); if (m) m.content = d ? '#081426' : '#0f2a4a';
+    const m = $q('meta[name=theme-color]'); if (m) m.content = adm() ? (d ? '#101114' : '#f5f5f7') : d ? '#081426' : '#0f2a4a';
     const b = document.getElementById('thBtn');
     if (b) { b.innerHTML = I(d ? 'sun' : 'moon'); const l = window.T ? T(d ? 'Light mode' : 'Dark mode', d ? 'Yorugʻ rejim' : 'Qorongʻi rejim') : 'Theme'; b.title = l; b.setAttribute('aria-label', l) }
   }
-  applyTheme();
+  applyTheme(); window.prepApplyTheme = applyTheme;
   sys.addEventListener && sys.addEventListener('change', applyTheme);
   window.prepToggleTheme = function () {
-    const d = !isDark(); try { localStorage.setItem(TK, d ? 'dark' : 'light') } catch (e) { }
+    const d = !isDark(); try { localStorage.setItem(TK(), d ? 'dark' : 'light') } catch (e) { }
     document.documentElement.classList.add('pt-swap'); applyTheme(); setTimeout(() => document.documentElement.classList.remove('pt-swap'), 400);
   };
 
