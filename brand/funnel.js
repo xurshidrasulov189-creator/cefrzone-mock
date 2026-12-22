@@ -1,5 +1,8 @@
 /* CEFRprep growth funnel (2026-12-12), prep site only.
-   1. Right after sign-up: the level test only if the student tapped it before signing up (2026-12-21: plain sign-up → home).
+   1. Right after sign-up (2026-12-22, Islamov: "first a result, then the rest"): a plain sign-up opens the FIRST PRACTICE at once
+      (#first = Reading Test 1 Part 1, 6 gaps, ~5 min, an ordinary free part, not a level test) and shows the score. A student who
+      tapped something before signing up goes to that instead. The intro video and the channel page (mls_obv) come later: the
+      first time the student goes to the home page (window.prepHome is wrapped below).
    2. Level test result as a shareable picture (1080×1350 PNG with level, score, QR code to the site ?src=share).
    3. "Premiumda nimalar bor?" card when a free student has finished / used up the free part of a skill
       (Reading, Listening: every free test done; Writing: free checks used up; Speaking: every part of the free topics).
@@ -40,19 +43,55 @@
       try {
         const nx = G('afterLogin', null);
         /* since 2026-12-21 only when the student asked for the level test (e.g. a "Daraja testi" button); a plain sign-up goes home */
-        if (isNew && !G('lvl', null) && nx === 'level') {
-          S('afterLogin', 'level'); S('lvlFirst', Date.now()); ev('signup_lvl');
-          /* quiet onboarding (2026-12-16): sign-up → level test → result → plan with no automatic pop-ups (brand/prep.js prepQuiet) */
+        if (isNew && !G('lvl', null) && nx === 'level') { S('lvlFirst', Date.now()); ev('signup_lvl') }
+        if (isNew && nx !== 'rprem') { /* a student on the way to payment goes straight to payment, with no extra pages (2026-12-22) */
+          /* quiet onboarding (2026-12-16): no automatic pop-ups between sign-up and the first result (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
+          if (!nx || nx === 'home') S('afterLogin', 'first');
+          S('obv', Date.now());
         }
-        /* 2026-12-21 (Islamov): a new student's next screen is ONE step "join our Telegram channel" (#kanal), then where they were going */
-        if (isNew && !G('chan', null) && G('afterLogin', null) !== 'rprem') { /* a student on the way to payment goes straight to payment (2026-12-22) */ S('chanNext', G('afterLogin', null) || 'home'); S('afterLogin', 'kanal') }
-        /* 2026-12-21 (Islamov): before that, the 31-second intro video (#intro, his voice), then the channel step */
-        if (isNew && !G('intro', null) && G('afterLogin', null) !== 'rprem') { S('introNext', G('afterLogin', null) || 'home'); S('afterLogin', 'intro') }
       } catch (e) { }
       return oDone.apply(this, arguments);
     };
   }
+
+  /* ---------- 1b. the first practice (#first) ---------- */
+  const F1 = '1:part:1';
+  RV.first = function () {
+    if (!ME() || (G('rdbest', {}) || {})[F1]) return go('home');
+    S('first1', Date.now()); if (window.prepObStart) prepObStart();
+    ev('first_start'); return go('rtest', '1|part|1');
+  };
+  window.firstExercise = () => go('first'); /* for links from the bot */
+  /* reading.js asks: is this test the first practice? (it was opened through #first and has no result yet) */
+  window.prepFirstOn = (n, mode, part) => !!(n === 1 && mode === 'part' && part === 1 && G('first1', 0) && !(G('rdbest', {}) || {})[F1]);
+  window.prepFirstHint = () => `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash» ni bosing, ballingiz chiqadi.')}</small></span></div>`;
+  /* the line on top of the first result (brand/ux.js afterResult): one main button, to the home page (video and channel on the way) */
+  window.prepFirstBanner = E => {
+    if (G('first1', 0)) { try { localStorage.removeItem('mls_first1') } catch (e) { } ev('first_done') }
+    const r = E.tot ? E.score / E.tot : 0;
+    const b = r >= .8 ? T('A great start!', 'Zoʻr boshladingiz!') : r >= .5 ? T('A good start!', 'Yaxshi boshladingiz!') : T('Your first result is ready', 'Birinchi natijangiz tayyor');
+    const x = r === 1 ? T('Every answer is right. The next parts are a little harder.', 'Hamma javob toʻgʻri. Keyingi partlar biroz qiyinroq.') : T('Tap a mistake below to see why, in simple words.', 'Pastdagi xatoni bosing, sababi oʻzbekcha tushuntiriladi.');
+    const go1 = `<button class="pri" data-go="home">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button>`;
+    const rv = q$('#rdRev'); if (rv) { rv.classList.remove('pri'); rv.closest('.row').insertAdjacentHTML('beforeend', go1.replace('"pri"', '"pri big"')) }
+    return `<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${b} ${E.score}/${E.tot}</b><small>${x}</small></span>${go1}</div>`;
+  };
+  /* the intro video, then the channel page: once, the first time a new student goes home (after the first practice, or after
+     leaving it). mls_obv = time of the sign-up; dropped after 3 days. */
+  const oHome = window.prepHome;
+  if (typeof oHome === 'function') window.prepHome = function () {
+    const at = G('obv', 0);
+    if (at && ME()) {
+      try { localStorage.removeItem('mls_obv') } catch (e) { }
+      const ch = !G('chan', null), vi = !G('intro', null);
+      if (Date.now() - at < 3 * 864e5 && (ch || vi)) {
+        if (ch) S('chanNext', 'home');
+        if (vi) S('introNext', ch ? 'kanal' : 'home');
+        return go(vi ? 'intro' : 'kanal');
+      }
+    }
+    return oHome.apply(this, arguments);
+  };
 
   /* ---------- 5. after sign-up: join the Telegram channel (one page, not a pop-up) ----------
      One tap opens the channel (inside the Telegram mini app with openTelegramLink, so the app stays open). When the student
@@ -148,7 +187,7 @@
     v.play().catch(() => { }); /* muted autoplay; if even that is blocked the poster + sound button stay */
   };
   const chSt = document.createElement('style');
-  chSt.textContent = `.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:36px;padding:6px 12px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
+  chSt.textContent = `.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:36px;padding:6px 12px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
   document.head.appendChild(chSt);
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */
