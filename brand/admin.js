@@ -103,7 +103,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
     const b = document.body;
     if (!on) { if (b.classList.contains('admx')) { b.classList.remove('admx'); if (window.prepApplyTheme) prepApplyTheme() } return }
     if (b.classList.contains('admx')) return;
-    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=1'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
+    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=2'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
     skP.then(ok2 => { if (!ok2 || b.classList.contains('admx') || !isT() || !isAdm() || !ADV.includes(curV())) return; b.classList.add('admx'); if (window.prepApplyTheme) prepApplyTheme(); decorateNav() });
   }
   function badge(b, n) { let bd = b.querySelector('.nb'); if (n && !bd) b.insertAdjacentHTML('beforeend', `<span class="nb">${n}</span>`); else if (bd) { if (!n) bd.remove(); else if (bd.textContent !== String(n)) bd.textContent = n } }

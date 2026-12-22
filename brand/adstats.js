@@ -10,7 +10,7 @@
      dashboard
      ===================================================================== */
   const css = `
-.ad{max-width:1320px;margin:0 auto;min-width:0}
+.ad{max-width:1900px;margin:0 auto;min-width:0}
 /* chart colours if brand/adskin.css did not load */
 body:not(.admx) .ad{--s1:#2f6fd6;--s2:#16a06a;--s3:#d9822b;--s4:#7c5cff}
 .ad h2{margin:0 0 10px;font-size:19px}.ad h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}.ad h3 .li{color:var(--mut)}
