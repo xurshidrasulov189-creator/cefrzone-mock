@@ -460,12 +460,17 @@ function pmExtendView() {
 }
 const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
 
+/* what the chosen plan opens, the same promise as on the plan cards: Standard opens PM_LIM tests of every section, Pro and Max all */
+const pmPayNote = p => `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
+  ? T(`${PM_LIM} tests each in Reading, Listening and Writing and ${PM_LIM} Speaking topics.`, `Reading, Listening va Writing boʻlimlarining har biridan ${PM_LIM} ta test, Speaking boʻlimidan ${PM_LIM} ta mavzu.`)
+  : T('all Reading, Listening and Writing tests and all Speaking topics.', 'barcha Reading, Listening va Writing testlari, barcha Speaking mavzulari.'))
+  + ' ' + T('With explanations, feedback, full mocks and your personal plan.', 'Izohlar, feedback, toʻliq mocklar va shaxsiy reja ham kiradi.');
 /* make the payment page talk about Premium as a whole, not only Reading */
 (function () {
   const orig = RV.rprem; if (!orig) return;
   RV.rprem = async function () {
     await orig.apply(this, arguments);
-    const p = document.querySelector('.rpay > p.note'); if (p) p.textContent = T('All Speaking topics with feedback, a full Speaking mock any time, your personal 1-month plan with Telegram reminders, all Reading and Listening tests with explanations, Writing feedback every day with all templates and exercises.', 'Barcha Speaking mavzulari va feedback, istalgan vaqtda toʻliq Speaking mock, Telegram eslatmalari bilan shaxsiy 1 oylik reja, barcha Reading va Listening testlari va izohlar, har kuni Writing feedback, barcha shablon va mashqlar.');
+    const note = document.querySelector('.rpay > p.note'), say = p => { if (note) note.textContent = pmPayNote(p) }; say(pmSel());
     const back = document.querySelector('.rpay > button[data-go="reading"]'); if (back) { back.dataset.go = 'premium'; back.textContent = '← Premium' }
     const g = document.querySelector('.rpay button[data-go="reading"].pri'); if (g) { g.dataset.go = 'plan'; g.textContent = '📅 ' + T('Go to my plan', 'Rejamga oʻtish') }
     let F = $('#payF');
@@ -482,7 +487,7 @@ const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
     const box = document.createElement('div'); box.className = 'card'; box.style.marginTop = '16px';
     box.innerHTML = `<h3 style="margin-top:0">${T('Choose a plan', 'Tarifni tanlang')}</h3><div></div>`;
     step1?.parentNode.insertBefore(box, step1);
-    const upd = p => { if (pill) pill.textContent = pmSom(p.price); const a = $('#payA'); if (a) a.value = p.price };
+    const upd = p => { say(p); if (pill) pill.textContent = pmSom(p.price); const a = $('#payA'); if (a) a.value = p.price };
     pmPayPlans(box.lastElementChild, upd);
     pmPayBind(F, () => RV.rprem());
   };
