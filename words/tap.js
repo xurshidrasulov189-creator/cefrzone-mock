@@ -3,13 +3,21 @@
    that is marked with [data-tw] and a small card shows its Uzbek meaning, like the Articles section.
    Works for every test, new ones included: the word is read from the screen when it is tapped, and
    looked up in words/uz.json (a general English → Uzbek dictionary, loaded on the first tap).
+   On phones the card is one small line with only the meaning, above the word; ⋯ opens the full card
+   (listen, my words, highlight). With a mouse the full card opens at once.
    The 🔤 button in the test's top bar turns it on/off (kept in localStorage 'tw_on'). */
 (function () {
   const S = document.createElement('style');
   S.textContent = `
-.twpop{position:fixed;z-index:60;max-width:min(320px,92vw);background:var(--plum,#3b1d4a);color:#fff;padding:10px 14px 10px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.4;animation:twIn .12s ease-out}
+.twpop{position:fixed;left:0;top:0;scroll-margin-top:var(--tgtop,0px);z-index:60;box-sizing:border-box;width:max-content;max-width:min(320px,calc(100vw - 16px));overflow-wrap:break-word;background:var(--plum,#3b1d4a);color:#fff;padding:10px 14px 10px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:15px;line-height:1.4;animation:twIn .12s ease-out}
 .twpop b{font-size:16px}.twpop .tws{opacity:.75;font-size:13px}.twpop .twu{display:block;margin-top:3px;font-size:16px}
 .twpop .twb{display:flex;gap:8px;margin-top:8px}.twpop .twb button,.twpop .twb a{min-height:30px;padding:3px 10px;border-radius:999px;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:13px;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.twpop .twb button svg{flex:none;margin:0}
+.twpop:not(.mini):has(.twb){width:min(320px,calc(100vw - 16px))}.twpop .twb button,.twpop .twb a{flex:1;min-width:0;min-height:48px;flex-direction:column;justify-content:center;gap:3px;padding:5px 4px;border-radius:12px;font-size:12.5px;line-height:1.15;text-align:center}
+.twpop.mini{display:flex;align-items:center;gap:2px;padding:0 0 0 14px;max-width:min(280px,calc(100vw - 16px))}
+.twpop.mini .twu{margin:0;padding:6px 0;font-size:16px;line-height:1.25;font-weight:700;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.twpop.mini a{color:#fff;font-size:14px;font-weight:700;padding:10px 4px;white-space:nowrap}
+.twpop.mini button[data-more]{flex:none;width:44px;min-height:40px;padding:0;border:0;background:transparent!important;color:#fff!important;box-shadow:none;font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation}
 .twmark{background:color-mix(in srgb,var(--acc,#ffe866) 70%,transparent);border-radius:3px;color:inherit}
 .tw-on .rx-pane,.tw-on .rmod{cursor:text}
 #rxTr.off{opacity:.55;text-decoration:line-through}
@@ -44,7 +52,7 @@
     if (/'s$/.test(w)) add(w.slice(0, -2));
     return c;
   }
-  const CONTR = { "can't": 'can', "won't": 'will', "shan't": 'shall', "ain't": 'be', "i'm": 'be' };
+  const CONTR = { "can't": 'can', "won't": 'will', "shan't": 'shall', "ain't": 'be' };
   /* returns [{w, uz}] — the word itself and, if different, its dictionary form */
   function lookup(raw) {
     let w = raw.toLowerCase().replace(/[’‘]/g, "'").replace(/^'+|'+$/g, '');
@@ -85,7 +93,9 @@
   }
 
   /* ---------- popup ---------- */
-  const close = () => { document.querySelectorAll('.twpop').forEach(p => p.remove()) };
+  let cur = null; /* the word whose card is open */
+  const small = () => matchMedia('(pointer:coarse),(max-width:820px)').matches;
+  const close = () => { cur = null; document.querySelectorAll('.twpop').forEach(p => p.remove()) };
   function say(w) {
     if (!('speechSynthesis' in window)) return; speechSynthesis.cancel();
     const vs = speechSynthesis.getVoices(), v = vs.find(v => /en-GB/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang));
@@ -97,26 +107,44 @@
     /* inside a running Reading/Listening test, offer a one-tap highlight of this word (not on words already marked) */
     const hl = typeof window.rxHlWord === 'function' && document.getElementById('rxHl') && hit.rg && !hit.rg.startContainer.parentNode.closest('mark.rhl') && hit.rg.startContainer.parentNode.closest('.rx-pane');
     const p = document.createElement('div'); p.className = 'twpop'; p.setAttribute('role', 'dialog');
+    let mini = small(); cur = hit;
+    const pane = hit.rg.startContainer.parentNode.closest('.rx-pane');
     const place = () => {
       const r = hit.rc, vw = document.documentElement.clientWidth, vh = window.innerHeight;
       p.style.left = Math.max(8, Math.min(r.left, vw - p.offsetWidth - 8)) + 'px';
       const below = r.bottom + 8, above = r.top - p.offsetHeight - 8;
+      /* phone: above the word, so the lines still to be read stay open */
+      if (small()) {
+        const h = p.offsetHeight, safe = (parseFloat(getComputedStyle(p).scrollMarginTop) || 0) + 8 /* below Telegram's own buttons */, max = vh - h - 8;
+        const lim = pane ? Math.max(safe, pane.getBoundingClientRect().top) : safe;
+        const t = above >= lim ? above : below <= max ? below : above;
+        p.style.top = Math.max(safe, Math.min(t, max)) + 'px'; return;
+      }
       p.style.top = (below + p.offsetHeight < vh - 70 || above < 8 ? below : above) + 'px';
     };
-    p.innerHTML = `<b>${e2(hit.w)}</b> <span class="tws">…</span>`;
+    p.classList.toggle('mini', mini);
+    p.innerHTML = mini ? '<span class="twu" style="padding-right:14px">…</span>' : `<b>${e2(hit.w)}</b> <span class="tws">…</span>`;
     document.body.appendChild(p); place();
     load().then(() => {
       if (!p.isConnected) return;
       const r = lookup(hit.w), gt = 'https://translate.google.com/?sl=en&tl=uz&op=translate&text=' + encodeURIComponent(hit.w);
+      if (mini) {
+        p.innerHTML = `<span class="twu">${r.length ? e2(r.map(x => x.uz).join(' + ')) : /^[A-Z]/.test(hit.w) ? T2('Probably a name', 'Ism yoki joy nomi') : T2('Not in the dictionary', 'Lugʻatda yoʻq')}</span>${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ↗</a>`}<button type="button" data-more aria-label="${T2('More: listen, my words, highlight', 'Yana: tinglash, lugʻatim, belgilash')}">⋯</button>`;
+        p.querySelector('[data-more]').onclick = ev => { ev.stopPropagation(); mini = false; p.classList.remove('mini'); full(r, gt) };
+        place(); return;
+      }
+      full(r, gt);
+    }).catch(() => { if (p.isConnected) { p.classList.remove('mini'); p.innerHTML = `<b>${e2(hit.w)}</b><span class="twu">${T2('Could not load the dictionary. Check the internet.', 'Lugʻat yuklanmadi. Internetni tekshiring.')}</span>`; place() } });
+    function full(r, gt) {
       const body = r.length
         ? r.map((x, i) => `${i || x.w !== hit.w.toLowerCase() ? `<span class="tws">${i ? '' : e2(hit.w) + ' → '}${e2(x.w)}</span>` : ''}<span class="twu">${e2(x.uz)}</span>`).join('')
         : `<span class="twu">${/^[A-Z]/.test(hit.w) ? T2('Probably a name (person or place).', 'Bu ism yoki joy nomi boʻlishi mumkin.') : T2('Not in the dictionary yet.', 'Bu soʻz lugʻatda hali yoʻq.')}</span>`;
-      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add>➕ ${T2('My words', 'Lugʻatimga')}</button>` : ''}${hl ? `<button type="button" data-hl>🖍 ${T2('Highlight', 'Belgilash')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
+      p.innerHTML = `<b>${e2(hit.w)}</b>${body}<div class="twb"><button type="button" data-say>🔊 ${T2('Listen', 'Tinglash')}</button>${r.length && window.wordAdd ? `<button type="button" data-add><span aria-hidden="true" style="font-size:18px;line-height:16px">+</span>${T2('My words', 'Lugʻatimga')}</button>` : ''}${hl ? `<button type="button" data-hl>🖍 ${T2('Highlight', 'Belgilash')}</button>` : ''}${r.length ? '' : `<a href="${gt}" target="_blank" rel="noopener">Google ${T2('Translate', 'Tarjimon')} ↗</a>`}</div>`;
       const hb = p.querySelector('[data-hl]'); if (hb) hb.onclick = ev => { ev.stopPropagation(); if (window.rxHlWord(hit.rg)) close() };
       p.querySelector('[data-say]').onclick = ev => { ev.stopPropagation(); say(hit.w) };
       const ad = p.querySelector('[data-add]'); if (ad) ad.onclick = ev => { ev.stopPropagation(); const x = r[0]; const n = window.wordAdd({ w: x.w || hit.w.toLowerCase(), uz: x.uz }); ad.disabled = true; ad.textContent = n ? '✅ ' + T2('Added', 'Qoʻshildi') : '✓ ' + T2('Already in My words', 'Lugʻatimda bor') };
       place();
-    }).catch(() => { if (p.isConnected) { p.innerHTML = `<b>${e2(hit.w)}</b><span class="twu">${T2('Could not load the dictionary. Check the internet.', 'Lugʻat yuklanmadi. Internetni tekshiring.')}</span>`; place() } });
+    }
   }
 
   /* ---------- where it works ---------- */
@@ -134,6 +162,8 @@
   });
   ['scroll', 'resize'].forEach(ev => window.addEventListener(ev, close, { capture: true, passive: true }));
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close() });
+  /* a long press starts a text selection with its own 🖍 button: do not keep an older word's card open under it */
+  document.addEventListener('selectionchange', () => { if (!cur) return; const s = getSelection(), t = s && !s.isCollapsed ? s.toString().trim() : ''; if (t && t !== cur.w) close() });
 
   /* 🔤 on/off button, put into the top bar of every Reading/Listening test */
   function addBtn(bar) {

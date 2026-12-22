@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "wordmini_1222",
+   "date": "2026-12-22",
+   "icon": "smartphone",
+   "color": "#3ddc97",
+   "go": "reading",
+   "uz": {
+    "t": "Soʻz tarjimasi endi matnni toʻsmaydi",
+    "x": "Telefonda testdagi soʻzni bossangiz, faqat kichkina tarjima chiqadi. Tinglash, lugʻatga qoʻshish va belgilash ⋯ tugmasi ichida."
+   },
+   "en": {
+    "t": "Word translation no longer covers the text",
+    "x": "On a phone, tapping a word in a test shows only a small translation. Listen, My words and Highlight are under ⋯."
+   },
+   "ru": {
+    "t": "Перевод слова больше не закрывает текст",
+    "x": "На телефоне при нажатии на слово в тесте появляется только короткий перевод. Прослушать, добавить в словарь и выделить можно через ⋯."
+   }
+  },
+  {
    "id": "tgfull_1222",
    "date": "2026-12-22",
    "icon": "smartphone",
