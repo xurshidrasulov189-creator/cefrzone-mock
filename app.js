@@ -587,7 +587,7 @@ function errT(m){m=String((m&&m.message)||m||'').trim();const k=m.toLowerCase();
   'not passed':['The result is below the pass mark. Try once more.','Natija oʻtish balidan past. Yana bir bor urinib koʻring.'],'too short':['The text is too short.','Matn juda qisqa.'],'page not given':['This page has not been given yet.','Bu bet hali berilmagan.'],
   'not given yet':['This lesson has not been given yet.','Bu dars hali berilmagan.'],'upload a photo':['Add a photo of your work first.','Avval ishingiz rasmini yuklang.'],'answer every question':['Answer every question first.','Avval hamma savolga javob bering.'],
   'no recording':['There is no recording. Record it again.','Yozuv topilmadi. Qayta yozing.'],'bad file':['This file cannot be used. Choose a photo or PDF.','Bu fayl mos emas. Rasm yoki PDF tanlang.'],'size':['The file is too big or empty.','Fayl juda katta yoki boʻsh.'],
-  'too large':['The text is too long.','Matn juda uzun.'],'limit':["Today's limit is used up. Come back tomorrow.",'Bugungi limit tugadi. Ertaga davom eting.'],'premium required':['This is open with Premium.','Bu Premium bilan ochiladi.'],
+  'too large':['The text is too long.','Matn juda uzun.'],'limit':["Today's limit is used up. Come back tomorrow.",'Bugungi limit tugadi. Ertaga davom eting.'],'premium required':['This is open with Premium.','Bu Premium bilan ochiladi.'],'plan limit':['This opens with the Pro and Max plans.','Bu Pro va Max tariflarida ochiladi.'],
   'too many':['Too many tries today. Try again later.','Bugun urinishlar juda koʻp. Keyinroq urinib koʻring.'],'too fast':['Wait a little and try again.','Biroz kutib, qayta urinib koʻring.'],'bad request':['Something went wrong. Reload the page and try again.','Xatolik yuz berdi. Sahifani yangilab, qayta urinib koʻring.']}[k];
  return D?T(D[0],D[1]):m}
 const errMsg=e=>e&&e.kept?T('No connection. Your result is kept on this device and will be sent by itself.','Aloqa yoʻq. Natijangiz shu qurilmada saqlandi va internet kelishi bilan oʻzi yuboriladi.'):errT(e);
@@ -763,12 +763,12 @@ function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onl
 /* ---------- speaking practice platform (bank, vocab, students, groups, leaderboard) ---------- */
 let BANK=null,BANKP=null;
 /* public part (5 open topics) + encrypted Premium part (words of the other topics, phrase decks) for Premium students and teachers */
-async function bank(){if(BANK&&!BANK.locked)return BANK;if(BANKP)return BANKP;
+async function bank(){const lm=window.RD_LIM?RD_LIM():0;if(BANK&&(!BANK.locked||(BANK.locked==='a'&&lm)))return BANK;if(BANKP)return BANKP;
  BANKP=(async()=>{if(!BANK){const r=await fetch('bank/bank_pub.json?v=7');if(!r.ok)throw new Error('HTTP '+r.status);BANK=await r.json()}
   if(ME()&&window.rdState)await rdState().catch(()=>{});
   const want=(window.pmIsPrem&&pmIsPrem())||(isT()&&tpw())||(window.pmFreeN&&pmFreeN()>5);
-  if(want&&window.cpUnlock){try{const x=await cpUnlock('bank','bank/bank.enc?v=1');
-   if(x&&x!=='legacy'&&x.topics){for(const t of BANK.topics){const e=x.topics[t.id];if(e)Object.assign(t,e)}['linkers','idioms','phrasal','phrases'].forEach(k=>{BANK[k]=x[k]});delete BANK.locked}}catch(e){}}
+  if(want&&window.cpUnlock){try{const a=window.RD_LIM&&RD_LIM()&&!(pmFreeN()>5);/* Standard: words of the first 20 topics only */const x=a?await cpUnlock('bank_a','bank/bank_a.enc?v=1'):await cpUnlock('bank','bank/bank.enc?v=1');
+   if(x&&x!=='legacy'&&x.topics){for(const t of BANK.topics){const e=x.topics[t.id];if(e)Object.assign(t,e)}['linkers','idioms','phrasal','phrases'].forEach(k=>{BANK[k]=x[k]});if(a)BANK.locked='a';else delete BANK.locked}}catch(e){}}
   return BANK})().finally(()=>{BANKP=null});return BANKP}
 const ME=()=>store.get('student',null);
 /* setMe(null) = the server refused the key. The login is kept aside (prevme): if the refusal was a server mistake (as on 2026-12-19),

@@ -7,7 +7,7 @@
 --   * The window starts when a logged-in student first opens the Premium or payment page (prem_offer with p_start = true) and
 --     is stored in offer_win, so a refresh, another device or a new browser does not restart it.
 --   * It is switched on only when all 4 book files are in the bot (book_files): nothing is promised that cannot be delivered.
---   * Not started for students whose Premium still has more than 5 days: their one window is kept for the renewal.
+--   * Also for students who have Premium now (they extend it; 2026-12-22). Not for centre groups with free access.
 --   * pay_request_d decides the price itself. A receipt counts as the offer: inside the window; up to 1 hour after it when the
 --     sum is the offer price (the money was sent in time, the receipt came late); or as a corrected receipt within 48 hours
 --     after a rejected offer receipt that was itself sent in the window or that hour (so a retry cannot renew itself).
@@ -63,7 +63,7 @@ begin
   if c is not null and not own then
     select * into w from offer_win where student_id = s.id;
     if w.student_id is null and p_start
-       and (not rd_premium(s) or s.premium_until between now() and now() + interval '5 days')
+       and (not rd_premium(s) or s.premium_until > now())
        and not exists (select 1 from pay_requests where student_id = s.id and status = 'new') then
       insert into offer_win (student_id, ends_at) values (s.id, now() + make_interval(secs => ((c->>'h')::numeric * 3600)::float8))
         on conflict (student_id) do nothing;

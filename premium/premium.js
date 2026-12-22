@@ -17,7 +17,9 @@ async function pmState(force) {
   return pmIsPrem();
 }
 /* index of a topic in the bank: the first N topics are free */
-const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.id === id); return i >= pmFreeN() && !pmIsPrem() };
+const pmTopicLocked = (B, id) => { const i = (B?.topics || []).findIndex(t => t.id === id); return pmIsPrem() ? pmLim() && i >= pmLim() : i >= pmFreeN() };
+/* Standard (10 days): 20 tests / topics of every section; 0 = no limit */
+const pmLim = () => typeof premLim === 'function' ? premLim() : 0;
 
 /* Premium plans: [{m: months, price}] or [{d: days, price}] (e.g. 10 days). Discount is against paying the 30-day price for the same time. */
 const pmD = p => +(p && (p.d || p.m * 30)) || 0;
@@ -72,23 +74,40 @@ function pmBooksStrip() {
   return `<section class="ptbs"><h2>${T('The 4 bonus books', 'Bonusdagi 4 ta kitob')}</h2><p class="note">${T('30 mocks in each. These tests are not on the platform. They come to your Telegram as PDF.', 'Har birida 30 ta mock. Bu testlar platformada yoʻq. PDF boʻlib Telegramingizga keladi.')}</p>
    <div class="ptm" tabindex="0" role="group" aria-label="${T('Pictures of the books', 'Kitoblar rasmlari')}"><div class="ptmt"><div class="ptms">${L}</div><div class="ptms" aria-hidden="true">${L}</div></div></div></section>`;
 }
-/* three separate plan blocks; each has its own button */
+/* plan names (2026-12-22, Islamov): Standard = 10 days, Pro = 1 month, Max = 3 months */
+const pmName = p => { const d = pmD(p); return d < 30 ? 'Standard' : d < 90 ? 'Pro' : 'Max' };
+const PM_LIM = 20; /* tests of every section in Standard; the server keeps the same number in app_pay.lim_n (tools/lim20_1222.sql) */
+function pmCounts() {
+  const C = window.COUNTS || {}, n = (f, k, d) => { try { return +f() || +C[k] || d } catch (e) { return +C[k] || d } };
+  return { rd: n(() => RD.n, 'reading', 70), ls: n(() => LS.n, 'listening', 70), wr: n(() => WR.tests.length, 'writing', 70), sp: n(() => 0, 'speakingTopics', 30), gr: n(() => 0, 'grammar', 30), ar: n(() => 0, 'articles', 150) };
+}
+/* three plan cards side by side, everything a plan gives is inside its card. On a phone the three names stay in one row
+   (.ptsg) and the cards slide under them (pmCardsBind) */
 function pmCards(prem) {
-  const P = pmPlans(), o = pmOffer(), g = pmGuestOffer(), bk = o || g, base = P.find(x => pmD(x) === 30);
+  const P = pmPlans(), o = pmOffer(), g = pmGuestOffer(), bk = o || g, base = P.find(x => pmD(x) === 30), N = pmCounts();
+  const hotD = P.some(p => pmD(p) === (bk ? +bk.d : 90)) ? (bk ? +bk.d : 90) : pmD(P[P.length - 1]);
   const li = (ok, t) => `<li class="${ok ? '' : 'no'}">${pmI(ok ? 'check' : 'x', ok ? '✓' : '✕')}<span>${t}</span></li>`;
-  return `${o && o.state === 'on' ? `<button type="button" class="ptjump" onclick="document.querySelector('.ptc.hot').scrollIntoView({behavior:'smooth',block:'center'})"><span>${T(`3 months + 4 books: ${pmSom(o.price)}`, `3 oy + 4 ta kitob: ${pmSom(o.price)}`)}</span>${pmClock()}</button>` : ''}<div class="ptr">${P.map(p => {
-    const d = pmD(p), hot = d === (bk ? +bk.d : 90), of = hot && o, gs = hot && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0;
-    const F = d < 30 ? [T('All tests and mocks open', 'Hamma test va mocklar ochiq'), T('Feedback every day', 'Har kuni feedback')]
-      : d < 90 ? [T('All tests and mocks open', 'Hamma test va mocklar ochiq'), T('Feedback every day', 'Har kuni feedback'), T('Personal 30-day plan', '30 kunlik shaxsiy reja')]
-        : [T(`Everything in Premium for ${d} days`, `Premiumdagi hamma narsa ${d} kun ochiq`), T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja')];
-    return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}">${of ? `<span class="pttag">${T('A discount for you', 'Siz uchun chegirma')}</span>` : ''}
-     <div class="pthd"><h2><span class="ptic">${d < 30 ? pmI('zap', '⚡') : d < 90 ? pmI('calendar-days', '📅') : pmI('crown', '👑')}</span>${pmLen(p)}</h2><div class="ptpr">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}<b>${pmSom(p.price)}</b>${save > 0 ? `<small>${T(`${pmSom(save)} less than paying monthly`, `oyma-oy toʻlashdan ${pmSom(save)} arzon`)}</small>` : ''}</div></div>
-     <ul>${F.map(f => li(1, f)).join('')}${bk && !hot ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}</ul>
+  const T4 = [['book-open', '📖', N.rd, 'Reading', T('tests', 'test')], ['headphones', '🎧', N.ls, 'Listening', T('tests', 'test')], ['pen-line', '✍️', N.wr, 'Writing', T('tests', 'test')], ['mic', '🎙', N.sp, 'Speaking', T('topics', 'mavzu')]];
+  return `<div class="ptsg">${P.map(p => `<button type="button" data-to="${pmD(p)}" aria-pressed="${pmD(p) === hotD}" class="${pmD(p) === hotD ? 'on' : ''}"><b>${pmName(p)}</b><small>${pmLen(p)}</small><span>${pmSom(p.price).replace(' soʻm', '')}</span></button>`).join('')}</div><div class="ptr">${P.map(p => {
+    const d = pmD(p), hot = d === hotD, of = hot && o, gs = hot && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0, nm = pmName(p), lim = d < 30;
+    return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}"><span class="pttag">${of ? T('A discount for you', 'Siz uchun chegirma') : hot ? T('Best value', 'Eng foydali') : lim ? T('To start with', 'Boshlab koʻrish uchun') : T('All tests open', 'Hamma testlar ochiq')}</span>
+     <div class="pthd"><h2><span class="ptic">${lim ? pmI('zap', '⚡') : d < 90 ? pmI('calendar-days', '📅') : pmI('crown', '👑')}</span><span>${nm}<small>${pmLen(p)}</small></span></h2><div class="ptpr">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}<b>${pmSom(p.price)}</b><small>${save > 0 ? T(`${pmSom(save)} less than paying monthly`, `oyma-oy toʻlashdan ${pmSom(save)} arzon`) : T(`one payment for ${d} days`, `${d} kun uchun bitta toʻlov`)}</small></div></div>
+     <div class="pt4">${T4.map((t, i) => `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${lim ? `${Math.min(PM_LIM, t[2])}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${t[4]}</em></span></div>`).join('')}</div>
+     <ul>${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Pro’dagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !hot ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}</ul>
      ${of || gs ? `<div class="ptbk"><div class="ptbt"><span>${T('Bonus, free', 'Bonus, bepul')}</span><b>${T('4 full mock books', '4 ta toʻliq mock kitob')}</b><small>${T('120 mocks that are not on the platform', 'Platformada yoʻq 120 ta mock')}</small></div><div class="ptbi">${PM_BK.map(n => pmBkImg(n)).join('')}</div></div>` : ''}
      ${of ? (o.state === 'on' ? `<div class="ptt" role="timer" aria-live="off"><span>${T('Offer ends in', 'Taklif tugashiga')}</span>${pmClock()}<small>${T(`After that: ${pmSom(p.was)}, without the books`, `Keyin ${pmSom(p.was)}, kitoblarsiz`)}</small></div>` : `<div class="ptt"><span>${T('Your offer is kept: send the corrected receipt within 48 hours.', 'Taklifingiz saqlangan: tuzatilgan chekni 48 soat ichida yuboring.')}</span></div>`) : ''}
      ${gs ? `<div class="ptt"><span>${T(`Sign up free: for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b> with the books.`, `Bepul roʻyxatdan oʻting: ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>, kitoblari bilan.`)}</span></div>` : ''}
-     <button type="button" class="big ${hot ? 'pri prembtn' : 'ptb'} pmbuy" data-pm="${d}">${gs ? T('Sign up and get the offer', 'Roʻyxatdan oʻtib, taklifni olish') : prem ? T(`Extend by ${pmLen(p)}`, `${pmLen(p)}ga uzaytirish`) : T(`Get ${pmLen(p)}`, `${pmLen(p)}likni olish`)}</button></article>`;
+     <button type="button" class="big ${hot ? 'pri prembtn' : 'ptb'} pmbuy" data-pm="${d}">${gs ? T('Sign up and get the offer', 'Roʻyxatdan oʻtib, taklifni olish') : prem ? T(`Extend with ${nm}`, `${nm} bilan uzaytirish`) : T(`Get ${nm}`, `${nm} tarifini olish`)}</button></article>`;
   }).join('')}</div>`;
+}
+/* phone: the row of names and the sliding cards follow each other; opens on the highlighted plan */
+function pmCardsBind() {
+  const sg = document.querySelector('.ptsg'), r = document.querySelector('.ptr'); if (!sg || !r) return;
+  const B = [...sg.children], C = [...r.children], mark = i => B.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i) });
+  const to = (i, sm) => r.scrollTo({ left: C[i].offsetLeft - C[0].offsetLeft, behavior: sm ? 'smooth' : 'auto' });
+  B.forEach((b, i) => b.onclick = () => { mark(i); to(i, !matchMedia('(prefers-reduced-motion:reduce)').matches) });
+  r.onscroll = () => { const w = C[1] ? C[1].offsetLeft - C[0].offsetLeft : 1; if (r.scrollWidth > r.clientWidth + 4) mark(Math.max(0, Math.min(C.length - 1, Math.round(r.scrollLeft / w)))) };
+  to(Math.max(0, C.findIndex(c => c.classList.contains('hot'))));
 }
 /* the student's own books: paid (get them) or waiting for the admin */
 function pmMyBooks() {
@@ -107,7 +126,7 @@ const pmPer = p => pmD(p) === 30 ? pmSom(p.price) + ' / ' + T('month', 'oy') : p
 const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun') : pmMon(d / 30) };
 function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; return P.find(p => pmD(p) === d) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
-  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmLen(p)}${d ? `<span class="pmbdg">${p.was ? '' : `<span class="pmdisc">−${d}%</span>`}${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small>${p.was ? `<small class="ptpk">${pmI('gift', '🎁')} ${T('+ 4 mock books, free', '+ 4 ta mock kitob bepul')}</small>` : ''}</span><span class="pp">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}${pmSom(p.price)}</span></button>` }).join('')}</div>${pmOffer()?.state === 'on' ? `<p class="ptln">${T('Offer ends in', 'Chegirma tugashiga')} ${pmClock()}</p>` : pmGrace() ? `<div class="ptln ptgr"><span>${T(`The offer has ended, the price is ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)} now. Did you already transfer ${pmSom(PM.of.price)} in time? It counts, with the books, if the receipt arrives within an hour.`, `Taklif vaqti tugadi, endi narx ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)}. ${pmSom(PM.of.price)}ni vaqtida oʻtkazib boʻlganmisiz? Chekni bir soat ichida yuborsangiz, kitoblari bilan hisobga olinadi.`)}</span><button type="button" id="pmGr">${T(`I have already paid ${pmSom(PM.of.price)}`, `Ha, ${pmSom(PM.of.price)} oʻtkazganman`)}</button></div>` : ''}` }
+  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmName(p)} · ${pmLen(p)}${d ? `<span class="pmbdg">${p.was ? '' : `<span class="pmdisc">−${d}%</span>`}${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small>${p.was ? `<small class="ptpk">${pmI('gift', '🎁')} ${T('+ 4 mock books, free', '+ 4 ta mock kitob bepul')}</small>` : ''}</span><span class="pp">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}${pmSom(p.price)}</span></button>` }).join('')}</div>${pmOffer()?.state === 'on' ? `<p class="ptln">${T('Offer ends in', 'Chegirma tugashiga')} ${pmClock()}</p>` : pmGrace() ? `<div class="ptln ptgr"><span>${T(`The offer has ended, the price is ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)} now. Did you already transfer ${pmSom(PM.of.price)} in time? It counts, with the books, if the receipt arrives within an hour.`, `Taklif vaqti tugadi, endi narx ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)}. ${pmSom(PM.of.price)}ni vaqtida oʻtkazib boʻlganmisiz? Chekni bir soat ichida yuborsangiz, kitoblari bilan hisobga olinadi.`)}</span><button type="button" id="pmGr">${T(`I have already paid ${pmSom(PM.of.price)}`, `Ha, ${pmSom(PM.of.price)} oʻtkazganman`)}</button></div>` : ''}` }
 /* the hour after the window: the price is normal again, but money already sent at the offer price still counts (server: pay_request_d) */
 const pmGrace = () => { const o = PM.of, me = ME(); return !!(o && me && o.sid === me.sid && ['on', 'grace'].includes(o.state) && Date.now() >= o.end && Date.now() < o.end + 36e5) };
 /* the plan chooser on the payment page: draws itself again when the offer ends, a chosen screenshot stays */
@@ -194,32 +213,44 @@ html:not([data-pt=dark]) body:has(.pmw,.rpay){background:#f5f5f7}html[data-pt=da
 html :is(.pmw,.rpay) .card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--pwsh);-webkit-backdrop-filter:none;backdrop-filter:none}
 .pthero{padding:6px 2px 0}html .pthero h1{margin:0;font-size:32px;line-height:1.15;letter-spacing:-.03em;color:var(--ink)}.pthero .note{margin:6px 0 0!important;color:var(--mut)}
 .ptic{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:11px;font-size:19px;flex:none;color:var(--pw1);background:color-mix(in srgb,var(--pw1) 14%,var(--card))}.ptc[data-d="30"] .ptic{color:var(--pw2);background:color-mix(in srgb,var(--pw2) 14%,var(--card))}.ptc.hot .ptic{color:var(--amb-ink,#3d2400);background:var(--amb)}
-.ptr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin-top:18px}.ptc.hot{grid-column:2;grid-row:1/span 2}
-.ptjump{display:none}html .pmw .ptjump{width:100%;margin-top:14px;min-height:48px;padding:6px 14px;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--amb);background:var(--card);color:var(--ink);border-radius:16px;font-weight:700;font-size:14.5px;text-align:left;box-shadow:none}.ptjump .ptclk{font-size:15px}
+.ptr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}.pmc:has(.ptr){max-width:1120px}.ptsg{display:none}
 .ptc.card{position:relative;margin:0!important;padding:20px 18px 18px;display:flex;flex-direction:column;gap:14px;border:1.5px solid var(--line)}html .pmw .ptc.hot.card{border:2px solid var(--amb);box-shadow:0 26px 50px -30px color-mix(in srgb,var(--amb) 80%,#000)}
-.pttag{align-self:flex-start;background:var(--amb);color:var(--amb-ink,#3d2400);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;margin-bottom:-4px}
-.pthd h2{margin:0;font-size:20px;line-height:1.2;display:flex;align-items:center;gap:10px}.ptpr{margin-top:6px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.ptpr b{font-size:27px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.ptpr s{color:var(--mut);font-size:17px;white-space:nowrap}.ptpr small{flex-basis:100%;color:var(--mut);font-size:13px}
-.ptc.hot .ptpr b{font-size:34px}.ptc ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;line-height:1.35}.ptc li{display:flex;gap:8px;align-items:flex-start}.ptc li svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--mint-d,#0b7a4f)}.ptc li.no{color:var(--mut)}.ptc li.no svg{color:var(--mut)}
+.pttag{align-self:flex-start;background:var(--amb);color:var(--amb-ink,#3d2400);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;margin-bottom:-4px}.ptc:not(.hot) .pttag{background:var(--soft);color:var(--mut)}
+.pthd h2{margin:0;font-size:20px;line-height:1.2;display:flex;align-items:center;gap:10px}.pthd h2 small{display:block;font-size:14px;font-weight:600;letter-spacing:0;color:var(--mut)}.ptpr{margin-top:12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}.ptpr b{font-size:27px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}.ptpr s{color:var(--mut);font-size:17px;white-space:nowrap}.ptpr small{flex-basis:100%;color:var(--mut);font-size:13px}
+.ptc ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px;line-height:1.35}.ptc li{display:flex;gap:8px;align-items:flex-start}.ptc li svg{width:17px;height:17px;flex:none;margin-top:2px;color:var(--mint-d,#0b7a4f)}.ptc li.no{color:var(--mut)}.ptc li.no svg{color:var(--mut)}
 .ptc .pmbuy{width:100%;margin-top:auto;min-height:48px;justify-content:center}html .pmw .ptc .ptb{background:var(--soft);border:1px solid var(--line);color:var(--ink);box-shadow:none;font-weight:700}
 .ptbk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(135deg,#173f6b,#0f2a4a);color:#fff}
 .ptbt span{display:block;color:#FFB547;font-size:13px;font-weight:800}.ptbt b{display:block;font-size:19px;line-height:1.2;margin:2px 0 4px}.ptbt small{display:block;font-size:13px;color:#d5e3f3;line-height:1.35}
 .ptbi{display:flex;padding-left:22px}.ptbi img{width:58px;height:auto;margin-left:-22px;border-radius:4px;box-shadow:0 6px 14px -4px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)}
 .ptt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:15px;line-height:1.4}.ptt small{flex-basis:100%;color:var(--mut);font-size:13px}.ptclk{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;color:var(--amb-d,#a35f00);white-space:nowrap}.ptclk i{font-style:normal;display:inline-block;min-width:1.9em;text-align:center;padding:5px 6px;margin:0 3px;border-radius:9px;background:var(--amb-s,#fff4df);line-height:1.1}
 .ptln{margin:12px 2px 0;font-size:15px}.ptln .ptclk{font-size:19px}.ptgr{display:grid;gap:10px;line-height:1.45}.ptgr button{min-height:46px;justify-content:center}
-body.tgfs .pmshc{padding-bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px))!important}html .pmshi{display:grid;place-items:center}html .pmshx{width:44px;height:44px;min-height:44px}html .pmc .pmig small{font-size:12.5px}.pmpl .ptpk{color:var(--amb-d,#a35f00)!important;font-weight:700!important;margin-top:2px}.pmpl .ptpk svg{width:14px;height:14px;vertical-align:-2px}.pmpl .pp s{display:block;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
+body.tgfs .pmshc{padding-bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px))!important}html .pmshi{display:grid;place-items:center}html .pmshx{width:44px;height:44px;min-height:44px}.pmpl .ptpk{color:var(--amb-d,#a35f00)!important;font-weight:700!important;margin-top:2px}.pmpl .ptpk svg{width:14px;height:14px;vertical-align:-2px}.pmpl .pp s{display:block;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 .ptmy{display:flex;align-items:center;gap:14px;margin-top:14px!important;padding:14px 16px;border:1.5px solid var(--amb)}.ptmy>div{flex:1;min-width:0}.ptmy b,.ptmy small{display:block}.ptmy button{flex:none}
 .ptbs{margin-top:26px}.ptbs h2{margin:0;font-size:22px}.ptbs>.note{margin:4px 0 6px;font-size:15px}
 .ptm{overflow:hidden;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .ptmt{display:flex;width:max-content;animation:ptmq 44s linear infinite}.ptms{display:flex;gap:16px;padding-right:16px}.ptm:hover .ptmt,.ptm:focus .ptmt{animation-play-state:paused}@keyframes ptmq{to{transform:translateX(-50%)}}
 .ptm figure{margin:0;width:190px;flex:none}.ptm img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 10px 24px -12px rgba(8,26,46,.6),0 0 0 1px var(--line);background:#fff}.ptm figcaption{margin-top:8px;font-size:13.5px;color:var(--mut)}.ptm figcaption b{color:var(--ink);margin-right:6px}
-@media(max-width:860px){.ptr{grid-template-columns:1fr;gap:12px}.ptc.hot{grid-column:auto;grid-row:auto}.ptjump{display:flex}.ptc.card{padding:16px;gap:12px}.ptc:not(.hot) .pthd{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ptc:not(.hot) .ptpr{margin:0}.ptc:not(.hot) .ptpr b{font-size:23px}.ptc:not(.hot) .ptpr small{display:none}}
+/* four numbers of a plan */
+.ptc{--pa:var(--pw1)}.ptc[data-d="30"]{--pa:var(--pw2)}.ptc.hot{--pa:var(--amb-d,#a35f00)}
+.pt4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pt4>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 8px;padding:9px 10px;border-radius:14px;background:color-mix(in srgb,var(--pa) 7%,var(--card));border:1px solid color-mix(in srgb,var(--pa) 18%,var(--card));animation:ptin .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms + .15s)}
+.pt4 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;color:var(--pa)}.pt4 i svg{width:20px;height:20px}
+.pt4 b{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:transparent;background:linear-gradient(105deg,var(--ink) 42%,color-mix(in srgb,var(--pa) 70%,#fff) 50%,var(--ink) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:ptgl 5.5s ease-in-out infinite;animation-delay:calc(var(--i)*.18s + 1s)}
+.pt4 b small{font-size:14px;font-weight:700;letter-spacing:0;opacity:.62}.pt4 span{grid-column:1/-1;font-size:13px;line-height:1.3;color:var(--ink);font-weight:600}.pt4 em{font-style:normal;font-weight:500;color:var(--mut)}
+@keyframes ptgl{0%,45%{background-position:100% 0}80%,100%{background-position:0 0}}@keyframes ptin{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* Max: a light runs round the edge, the books float */
+@property --pta{syntax:'<angle>';inherits:false;initial-value:0deg}
+.ptc.hot::before{content:'';position:absolute;inset:-3px;border-radius:24px;padding:3px;pointer-events:none;background:conic-gradient(from var(--pta),transparent 0 62%,#ffd98a 74%,#fff 80%,#ffb547 86%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ptrun 4.5s linear infinite}
+html:not([data-pt=dark]) .ptc.hot::before{background:conic-gradient(from var(--pta),transparent 0 62%,#ffcf73 72%,#ff8a00 82%,#ffcf73 90%,transparent 96%)}
+@keyframes ptrun{to{--pta:360deg}}.ptc.hot .ptic{animation:ptpul 2.8s ease-in-out infinite}@keyframes ptpul{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--amb) 24%,transparent)}}
+.ptbi img{animation:ptfl 3.6s ease-in-out infinite}.ptbi img:nth-child(2){animation-delay:.25s}.ptbi img:nth-child(3){animation-delay:.5s}.ptbi img:nth-child(4){animation-delay:.75s}@keyframes ptfl{50%{transform:translateY(-5px)}}
+@media(hover:hover){.ptc.card{transition:transform .25s,box-shadow .25s}.ptc.card:hover{transform:translateY(-4px)}}
+@media(min-width:861px){.ptbk{padding:12px;gap:8px}.ptbt b{font-size:17px}.ptbi{padding-left:32px}.ptbi img{width:50px;margin-left:-32px}}@media(min-width:861px) and (max-width:1100px){.ptbk{grid-template-columns:1fr}.pt4>div{padding:8px;gap:0 5px}.pt4 b{font-size:20px}.pt4 b small{font-size:12px}.pt4 i{width:22px}.pt4 i svg{width:17px;height:17px}}
+@media(max-width:860px){.ptsg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:14px}html .pmw .ptsg button{display:grid;gap:1px;justify-items:center;min-height:72px;padding:8px 4px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);box-shadow:none;line-height:1.2}.ptsg b{font-size:16px}.ptsg small{font-size:12.5px;color:var(--mut)}.ptsg span{font-size:14px;font-weight:700}html .pmw .ptsg .on{border-color:var(--amb);background:var(--amb-s,#fff4df);box-shadow:0 0 0 2px color-mix(in srgb,var(--amb) 35%,transparent)}
+body .ptr{display:flex;gap:14px;margin:0 -12px;padding:14px 12px 26px;scroll-padding:0 12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.ptr::-webkit-scrollbar{display:none}.ptc.card{flex:0 0 100%;scroll-snap-align:start;padding:18px 16px 16px;gap:12px}}
 @media(max-width:560px){.ptm figure{width:150px}.ptmy{flex-wrap:wrap}.ptmy button{width:100%}.ptbi img{width:50px}}
-@media(prefers-reduced-motion:reduce){.ptmt{animation:none}.ptm{overflow-x:auto}.ptms[aria-hidden]{display:none}}
-.pmin{margin-top:14px!important;padding:14px 16px!important}.pmin h3{margin:0 0 10px;font-size:16px}
-.pmig{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}.pmig span{display:grid;grid-template-columns:30px auto 1fr;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:var(--card2,#f7f9fb);border:1px solid var(--line);font-size:13px;line-height:1.25}
-.pmig i{font-style:normal;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--mint-s,#effcf5);color:var(--mint-d,#0b7a4f)}.pmig b{font-size:15px;font-weight:800;white-space:nowrap}.pmig b small{font-size:11px;color:var(--mut)}.pmig small{color:var(--mut)}
+html.mlite :is(.ptc.hot::before,.pt4 b,.ptbi img,.ptc.hot .ptic){animation:none}@media(prefers-reduced-motion:reduce){.pt4>div,.pt4 b,.ptc.hot::before,.ptbi img,.ptc.hot .ptic{animation:none}.ptmt{animation:none}.ptm{overflow-x:auto}.ptms[aria-hidden]{display:none}}
 .pmc .pmdet{margin-top:12px}.pmc .sfaq{margin-top:12px!important}
-.pmc .pcin{grid-template-columns:74px 1fr;gap:6px 8px}.pmc .pcin label{font-size:12px;line-height:1.2}.pmc .pcs button{min-height:38px;font-size:13px}.pmc .pcg span{padding:5px 2px}.pmc .pcg b{font-size:16px}.pmc .pcg i{font-size:14px}.pmc .pcout{padding:10px}.pmc .pcbig{font-size:26px}.pmig{grid-template-columns:1fr 1fr}.pmig span{grid-template-columns:26px 1fr;row-gap:0}.pmig span small{grid-column:1/-1;font-size:11.5px}.pmig i{width:26px;height:26px}}
+.pmc .pcin{grid-template-columns:74px 1fr;gap:6px 8px}.pmc .pcin label{font-size:12px;line-height:1.2}.pmc .pcs button{min-height:38px;font-size:13px}.pmc .pcg span{padding:5px 2px}.pmc .pcg b{font-size:16px}.pmc .pcg i{font-size:14px}.pmc .pcout{padding:10px}.pmc .pcbig{font-size:26px}}
 .pmdet{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);padding:4px 14px 14px}
 .pmdet summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:16px;padding:12px 2px 8px}.pmdet summary::-webkit-details-marker{display:none}
 .pmdet .ar{transition:transform .2s;color:var(--mut)}.pmdet[open] .ar{transform:rotate(180deg)}
@@ -284,26 +315,6 @@ function pmRows() {
     [T('Leaderboard and homework', 'Reyting va uyga vazifa'), '✅', '✅'],
   ];
 }
-/* "what 49 000 soʻm buys": a receipt of everything in Premium + a "price per test" slider (replaced the phone screen tour, 2026-12-14).
-   Honest only: every number comes from the site itself (test counts, 10 feedback a day, plan days). */
-async function pmValRows() {
-  let tp = +((window.COUNTS || {}).speakingTopics) || 0; if (!tp) try { const B = window.bank ? await bank() : null; tp = B?.topics?.length || 0 } catch (e) { }
-  const rd = typeof RD !== 'undefined' && RD.n ? RD.n : (+CN('reading') || 70), ls = typeof LS !== 'undefined' && LS.n ? LS.n : (+CN('listening') || 70);
-  const wr = typeof WR !== 'undefined' && WR.tests ? WR.tests.length : (+CN('writing') || 70);
-  const gr = typeof GR !== 'undefined' && GR.L ? (GR.L.lessons || GR.L).length || 30 : (+CN('grammar') || 30);
-  const ar = +CN('articles') || 150;
-  return [
-    [rd, 'book-open', T('Reading tests with explanations', 'Reading testi, izohlari bilan'), 1],
-    [ls, 'headphones', T('Listening tests with transcripts', 'Listening testi, transkript bilan'), 1],
-    [wr, 'pen-line', T('Writing tests with model answers', 'Writing testi, namuna javoblar bilan'), 1],
-    [tp, 'mic', T('Speaking topics with B2/C1 answers', 'Speaking mavzusi, B2/C1 javoblar bilan'), 0],
-    [300, 'message-square-quote', T('feedback on your answers (10 a day)', 'javobingizga feedback (kuniga 10 ta)'), 0, n => T(`<small>up to</small> ${n}`, `${n} <small>gacha</small>`)],
-    [gr, 'ruler', T('grammar lessons', 'grammatika darsi'), 0],
-    [ar, 'newspaper', T('articles with Uzbek word lists', 'maqola, oʻzbekcha soʻzlar bilan'), 0],
-    [341, 'message-circle', T('idioms, linkers and phrases', 'idioma, bogʻlovchi va ibora'), 0],
-    [30, 'calendar-days', T('days of a personal plan + Telegram reminders', 'kunlik shaxsiy reja + Telegram eslatma'), 0],
-  ].filter(r => r[0] > 0);
-}
 const pmNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 RV.premium = async function () {
   app.innerHTML = skel(3);
@@ -311,23 +322,21 @@ RV.premium = async function () {
   if (curViewIs() !== 'premium') return;
   await pmOfferLoad(true);
   if (curViewIs() !== 'premium') return;
-  const rows = pmRows(), vrows = await pmValRows(), vtot = vrows.reduce((a, r) => a + r[0], 0);
-  if (curViewIs() !== 'premium') return;
+  const rows = pmRows();
   pmEv('pm_view');
   const cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
   const cta = prem
-    ? `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
+    ? `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Standard: tests 1–${pmLim()} of every section are open. Take Pro or Max and all of them open at once.`, `Standard: har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
     : M.pay?.status === 'new' ? `<div class="card pmok"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : '';
   /* 2026-12-22 (Islamov): three separate plan blocks right under the title; the "how much practice" calculator is gone;
      the books strip at the bottom only while this student can get (or has) the books */
   const strip = pmOffer() || pmGuestOffer() || PM.of?.books ? pmBooksStrip() : '';
   app.innerHTML = `<div class="pmw pmc"><div class="pmhd pthero">
-  <div><h1>${prem ? 'Premium' : T('Choose your Premium', 'Premium tarifini tanlang')}</h1><p class="note">${T(`One payment, ${pmNum(vtot)}+ things to learn from open.`, `Bitta toʻlov: ${pmNum(vtot)}+ ta material ochiladi.`)}</p></div></div>${cta}${pmMyBooks()}
+  <div><h1>${prem ? 'Premium' : T('Choose your Premium', 'Premium tarifini tanlang')}</h1><p class="note">${T('Three plans: choose how long and how many tests you need.', 'Uchta tarif: necha kun va nechta test kerakligiga qarab tanlang.')}</p></div></div>${cta}${pmMyBooks()}
   <div id="pmPl">${pmCards(prem)}</div>
-  <div class="card pmin"><h3>${T('Inside Premium', 'Premium ichida')}</h3><div class="pmig">${vrows.map(r => `<span><i>${pmI(r[1], '•')}</i><b>${r[4] ? r[4](pmNum(r[0])) : pmNum(r[0])}</b><small>${r[2]}</small></span>`).join('')}</div></div>
   <details class="pmdet"><summary><span>${T('Free vs Premium: full table', 'Bepul va Premium: toʻliq jadval')}</span><span class="ar">▾</span></summary>
-   <table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table></details>${strip}</div>`;
-  const bind = () => app.querySelectorAll('.pmbuy').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); pmBuyGo() });
+   <p class="note" style="margin:10px 0 0">${T(`Premium here means Pro and Max. In Standard ${PM_LIM} tests (Speaking: ${PM_LIM} topics) of every section open, the rest is the same.`, `Jadvaldagi Premium: Pro va Max. Standard tarifida har boʻlimdan ${PM_LIM} ta test (Speaking’da ${PM_LIM} ta mavzu) ochiladi, qolgani bir xil.`)}</p><table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table></details>${strip}</div>`;
+  const bind = () => { pmCardsBind(); app.querySelectorAll('.pmbuy').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); pmBuyGo() }) };
   bind(); pmMyBooksBind();
   pmTick(() => { const w = $('#pmPl'); if (!w || curViewIs() !== 'premium') return; w.innerHTML = pmCards(prem); bind(); if (!PM.of.books) app.querySelector('.ptbs')?.remove() });
 };
@@ -358,6 +367,7 @@ function pmSheet(c, k) {
   pmSheetClose();
   pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
   let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* one line from the student's own results (brand/sell.js) */
+  if (pmLim()) c = [c[0], c[1], T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi'), T(`Your Standard plan opens tests 1–${pmLim()} of every section. Take Pro or Max and all of them open at once; the days you have left are kept.`, `Standard tarifingizda har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi, qolgan kunlaringiz ham saqlanadi.`)];
   const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pmShT');
   w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button>
    <span class="pmshi">${pmI(c[0], c[1])}</span><span class="pmshtag">⭐ Premium</span><h2 id="pmShT">${c[2]}</h2><p>${c[3]}</p>${mi ? `<p class="pmshme">${pmI('target', '🎯')}<span><b>${mi.head}</b>${mi.days != null ? ' ' + T(`${mi.days} days to your exam.`, `Imtihongacha ${mi.days} kun.`) : ''}</span></p>` : ''}
@@ -614,13 +624,13 @@ function pmGen(A, B, AR) {
   const W = { speaking: 2, reading: 1.5, listening: 1.5, writing: 1.5, grammar: 1, vocabulary: .8 };
   weak.forEach(k => { if (W[k] != null) W[k] += 3 });
   const sumW = Object.values(W).reduce((a, b) => a + b, 0), cred = Object.fromEntries(Object.keys(W).map(k => [k, Math.random() * .1]));
-  const topics = (B?.topics || []).map(t => ({ id: t.id, name: t.uz || t.en })), gl = lv <= 1 ? PM_GR.low : lv === 2 ? PM_GR.low.slice(4).concat(PM_GR.mid) : lv === 3 ? PM_GR.mid.slice(2).concat(PM_GR.high) : PM_GR.high;
+  const topics = (B?.topics || []).slice(0, pmLim() || 999).map(t => ({ id: t.id, name: t.uz || t.en })), gl = lv <= 1 ? PM_GR.low : lv === 2 ? PM_GR.low.slice(4).concat(PM_GR.mid) : lv === 3 ? PM_GR.mid.slice(2).concat(PM_GR.high) : PM_GR.high;
   const lis = PM_LI.filter(x => x[1] === 'all' || (lv <= 2 ? x[1] === 'low' : x[1] === 'mid'));
   const C = { sp: 0, rd: 0, gr: 0, li: 0, wr: 0, vo: 0, ar: 0 }, rdParts = lv <= 1 ? [1, 2, 1, 2, 3] : lv === 2 ? [1, 2, 3, 4, 2, 3] : [3, 4, 5, 4, 5, 2];
   const restDow = per >= 7 ? [] : per === 6 ? [6] : [3, 6];
   const nMain = M <= 20 ? 1 : M <= 45 ? 2 : M <= 75 ? 3 : 4, cardsM = M <= 30 ? 5 : 10, slot = Math.max(10, Math.round((M - cardsM) / nMain / 5) * 5);
   const safe = f => { try { return !!f() } catch (e) { return false } };
-  const nRd = pmCnt('reading', 70), nLs = pmCnt('listening', 70), nWr = pmCnt('writing', 70);
+  const lm = pmLim() || 999, nRd = Math.min(lm, pmCnt('reading', 70)), nLs = Math.min(lm, pmCnt('listening', 70)), nWr = Math.min(lm, pmCnt('writing', 70));
   const rdC = { i: 0 }, lsC = { i: 0 }, wrC = { i: 0 }, mkC = { i: Math.floor(nRd / 2) }, rdU = new Set(), lsU = new Set(), wrU = new Set(), mkU = new Set();
   const rdDone = (n, p) => safe(() => typeof rdBest === 'function' && (rdBest(n, 'part', p) || rdBest(n, 'mock', 0)));
   const lsDone = (n, p) => safe(() => typeof lsBest === 'function' && (lsBest(n, 'part', p) || lsBest(n, 'mock', 0)));
