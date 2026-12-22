@@ -1,5 +1,5 @@
 -- CEFRprep offer_1222 (2026-12-22, Islamov): the 3-month plan for 119 000 soʻm + 4 printed-style mock books (PDF) as a bonus,
--- for ONE real 5-hour window per student. After it: the normal price (129 000), no books, and the window never comes back.
+-- for ONE real 7-hour window (5 hours until 2026-12-23) per student. After it: the normal price (129 000), no books, and the window never comes back.
 -- Do not run this file alone: it is part of tools/pending_all.sql (LAST group, it re-creates pay_request_d and pay_job).
 -- Safe to run any number of times.
 --
@@ -13,10 +13,10 @@
 --     after a rejected offer receipt that was itself sent in the window or that hour (so a retry cannot renew itself).
 --   * Books: pay_requests.books = true -> after the admin's ✅ the student bot sends the 4 PDFs by Telegram file_id.
 -- Settings: update public.app_pay set offer = offer || '{"on": false}' where id = 1;   -- switch the offer off
---           update public.app_pay set offer = offer || '{"price": 119000, "h": 5}' where id = 1;
+--           update public.app_pay set offer = offer || '{"price": 119000, "h": 7}' where id = 1;
 
 alter table public.app_pay add column if not exists offer jsonb;
-update public.app_pay set offer = '{"on": true, "d": 90, "price": 119000, "h": 5}'::jsonb where id = 1 and offer is null;
+update public.app_pay set offer = '{"on": true, "d": 90, "price": 119000, "h": 7}'::jsonb where id = 1 and offer is null;
 alter table public.pay_requests add column if not exists books boolean not null default false;
 alter table public.pay_requests add column if not exists books_sent timestamptz;
 
@@ -48,7 +48,7 @@ language sql stable security definer set search_path = public, extensions as $$
      and (select count(*) from book_files) = 4;
 $$;
 
--- what the page shows. state: none | guest | on (with ends) | retry (corrected receipt) |
+-- what the page shows. state: none | guest | wait (not started yet, p_start = false) | on (with ends) | retry (corrected receipt) |
 -- grace (up to 1 hour after the end: only for money already sent) | over
 create or replace function public.prem_offer(p_sid uuid, p_pin text, p_start boolean default false) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -69,13 +69,15 @@ begin
         on conflict (student_id) do nothing;
       select * into w from offer_win where student_id = s.id;
     end if;
-    st := case when w.student_id is null then 'none'
+    st := case when w.student_id is null then case when (not rd_premium(s) or s.premium_until > now())
+                      and not exists (select 1 from pay_requests where student_id = s.id and status = 'new') then 'wait' else 'none' end
                when now() < w.ends_at then 'on'
                when offer_retry(s.id) then 'retry'
                when now() < w.ends_at + interval '1 hour' then 'grace'
                else 'over' end;
   end if;
-  return jsonb_build_object('state', st, 'now', now()) ||
+  return jsonb_build_object('state', st, 'now', now(), 'v', 2) ||
+    case when st = 'wait' then jsonb_build_object('d', c->'d', 'price', c->'price', 'h', c->'h') else '{}'::jsonb end ||
     case when st in ('on', 'retry', 'grace') then jsonb_build_object('d', c->'d', 'price', c->'price', 'h', c->'h', 'ends', w.ends_at) else '{}'::jsonb end ||
     jsonb_build_object('tg', s.tg_chat is not null) ||
     case when own then '{"books": "own"}'::jsonb

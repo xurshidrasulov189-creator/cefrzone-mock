@@ -190,13 +190,15 @@ begin
         on conflict (student_id) do nothing;
       select * into w from offer_win where student_id = s.id;
     end if;
-    st := case when w.student_id is null then 'none'
+    st := case when w.student_id is null then case when (not rd_premium(s) or s.premium_until > now())
+                      and not exists (select 1 from pay_requests where student_id = s.id and status = 'new') then 'wait' else 'none' end
                when now() < w.ends_at then 'on'
                when offer_retry(s.id) then 'retry'
                when now() < w.ends_at + interval '1 hour' then 'grace'
                else 'over' end;
   end if;
-  return jsonb_build_object('state', st, 'now', now()) ||
+  return jsonb_build_object('state', st, 'now', now(), 'v', 2) ||
+    case when st = 'wait' then jsonb_build_object('d', c->'d', 'price', c->'price', 'h', c->'h') else '{}'::jsonb end ||
     case when st in ('on', 'retry', 'grace') then jsonb_build_object('d', c->'d', 'price', c->'price', 'h', c->'h', 'ends', w.ends_at) else '{}'::jsonb end ||
     jsonb_build_object('tg', s.tg_chat is not null) ||
     case when own then '{"books": "own"}'::jsonb

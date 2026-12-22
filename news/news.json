@@ -2,6 +2,36 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "sana_1223",
+   "date": "2026-12-23",
+   "icon": "calendar-days",
+   "color": "#ffb547",
+   "go": "premium",
+   "uz": {
+    "t": "Imtihon sanangizga mos tarif",
+    "x": "Premium sahifasida yanvar, fevral yoki aprel imtihonini tanlang: sizga qaysi tarif yetishini koʻrsatamiz. «Ota-onamga yuborish» tugmasi esa tayyor xabarni Telegramga joʻnatadi."
+   },
+   "en": {
+    "t": "The plan that fits your exam date",
+    "x": "On the Premium page choose the January, February or April exam and we show which plan is enough for you. The new “Send to my parents” button prepares a Telegram message."
+   }
+  },
+  {
+   "id": "chek_1223",
+   "date": "2026-12-23",
+   "icon": "circle-check",
+   "color": "#3ddc97",
+   "go": "premium",
+   "uz": {
+    "t": "Toʻlovdan keyin hammasi aniq",
+    "x": "Chek yuborilgach, uning holati ekranda koʻrinib turadi: admin tekshiradi va Premium 2 daqiqa ichida ochiladi. Savol boʻlsa, karta yonida adminga yozish tugmasi bor."
+   },
+   "en": {
+    "t": "Clear steps after paying",
+    "x": "After you send the receipt you see its status on the screen: the admin checks it and Premium opens within 2 minutes. There is also a button to write to the admin."
+   }
+  },
+  {
    "id": "tarif_smp_1222",
    "date": "2026-12-22",
    "icon": "crown",

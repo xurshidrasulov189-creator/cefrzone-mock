@@ -47,8 +47,9 @@ LAST = [
     ('security_fix_1214.sql', 'admin lockout, no account takeover, server-side price, AI caps, feedback retry'),
     ('fix_1214b.sql', 'clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets'),
     ('security_fix_1216.sql', 'daily ceilings for receipts and inline audio, database-size brake'),
-    ('offer_1222.sql', '3 months for 119 000 + 4 books, one real 5-hour window per student (re-creates pay_request_d, pay_job)'),
+    ('offer_1222.sql', '3 months for 119 000 + 4 books, one real 7-hour window per student (re-creates pay_request_d, pay_job)'),
     ('lim20_1222.sql', '10-day plan = 20 tests in every section, server side (re-creates pay_apply, prem_offer and the key functions)'),
+    ('sales_1223.sql', '7-hour offer, receipts ring again, Telegram log-in on the website, one-week sales report (re-creates pay_job)'),
 ]
 
 HEALTH = r"""
@@ -75,6 +76,9 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        (select count(*) = 1 from cron.job where jobname = 'cp-cleanup') cleanup_job,
        to_regprocedure('public.prem_offer(uuid, text, boolean)') is not null
          and (select prosrc ~ 'offer_win' from pg_proc where proname = 'pay_request_d') offer_ready,
+       to_regprocedure('public.web_login_take(text, text)') is not null
+         and (select count(*) = 1 from cron.job where jobname = 'cp-pay-ring')
+         and (select (offer ->> 'h')::numeric = 7 from app_pay where id = 1) sales_ready,
        (select prosrc ~ 'cp\.lim' from pg_proc where proname = 'pay_apply')
          and (select prosrc ~ 'plan limit' from pg_proc where proname = 'reading_key') plan_limit,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
