@@ -40,6 +40,7 @@ OPTIONAL = [
     ('kpi_1216.sql', 'KPI functions (2026-12-16)'),
     ('renew_1216.sql', 'Premium renewal (2026-12-16)'),
     ('login_1222.sql', 'keep 40 login keys per student, new domain links (2026-12-22)'),
+    ('remind2_1222.sql', 'two personal bot messages a day + Sunday weekly result (2026-12-22)'),
     ('test_keys_fix_1216.sql', 'test keys fix (2026-12-16)'),
 ]
 LAST = [

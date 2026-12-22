@@ -17,6 +17,7 @@
   window.SRC_TAGS = () => ({
     kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
     bot: T('Bot reminders', 'Bot eslatmalari'), nudge: T('Bot: first-test reminder', 'Bot: birinchi test eslatmasi'), renew: T('Bot: Premium renewal reminder', 'Bot: Premium uzaytirish eslatmasi'), guruh: T('Group bot (homework)', 'Guruh boti (uyga vazifa)'),
+    ertalab: T('Bot: morning message', 'Bot: ertalabki eslatma'), kech: T('Bot: evening message', 'Bot: kechki eslatma'), hafta: T('Bot: weekly result', 'Bot: haftalik natija'),
     push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', reels: 'Reels', seo: T('SEO pages', 'SEO sahifalar'),
     target_01: 'Target reklama 1', target_02: 'Target reklama 2', target_03: 'Target reklama 3', target_04: 'Target reklama 4', target_05: 'Target reklama 5', target_06: 'Target reklama 6',
     qollanma: T('Guide pages', 'Qoʻllanma sahifalari'), tgpay: T('Telegram → payment', 'Telegram → toʻlov'), '?': T('Unknown (before tracking)', 'Nomaʼlum (kuzatuvdan oldin)')
