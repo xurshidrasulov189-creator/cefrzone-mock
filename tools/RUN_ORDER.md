@@ -75,5 +75,5 @@ Guarded (stop on a fixed database): 1-10, 12, 13, 16, 20, 22, 23, 25, 26, 27, 29
 | 38 | fix_1214b.sql | Clean names, admin-only key RPCs, caps, nightly cp-cleanup, indexes, pay_steps, 1024 lockout buckets |
 
 Later files (in `pending_all.sql`, not to be run alone): handoff_1215, one_nudge_1215, fb_link_fix_1215, hw_practice,
-hw_practice2, hw_pre_1215, hw_pi_script_writing, student_report, security_fix_1216 (+ kpi_1216, renew_1216,
+hw_practice2, hw_pre_1215, hw_pi_script_writing, student_report, security_fix_1216 (+ kpi_1216, renew_1216, login_1222, remind2_1222,
 test_keys_fix_1216 when present).

@@ -58,6 +58,8 @@
     const first = window.popFirstDay && popFirstDay() && /\d/.test(lg('patt') || '');   // first day: only after the first result
     if (!first && window.popGate && !popGate('bot')) return;
     ls('botask', String(Date.now()));
+    /* an older bot version does not know {tglink}: do not ask for nothing, try again tomorrow */
+    if ((await gwFnPost({ tglink: {} })).error !== 'bad init') return ls('botask', String(Date.now() - 4 * 864e5));
     const allow = () => u.allows_write_to_pm ? send() : W.requestWriteAccess(ok => { if (ok) send() });
     if (linked) return allow();
     /* connecting also lets this Telegram open the account without a password, so the student must say yes (a friend's phone!) */
