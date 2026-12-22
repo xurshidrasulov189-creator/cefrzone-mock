@@ -192,7 +192,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const SIG = [
       [mapArt, T('Level map', 'Daraja xaritasi'), T('Every part of Reading and Listening on one screen: how you do and how many points each part costs you. You know exactly what to fix first.', 'Reading va Listening ning har bir parti bitta ekranda: qanday ishlayapsiz va har bir part sizga necha ball yoʻqotmoqda. Avval nimani tuzatishni aniq bilasiz.')],
       [bookArt, T('Mistake book', 'Xato daftari'), T('Every wrong answer is saved with its explanation in Uzbek and asked again 1, 3 and 7 days later, until you get it right.', 'Har bir xato oʻzbekcha izohi bilan saqlanadi va 1, 3, 7 kundan keyin qayta soʻraladi, toʻgʻri javob bermaguningizcha.')],
-      [dayArt, T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), T('One button a day: your old mistakes, your weakest part and new words. The Telegram bot reminds you at 19:00.', 'Kuniga bitta tugma: eski xatolar, eng zaif part va yangi soʻzlar. Telegram bot soat 19:00 da eslatadi.')],
+      [dayArt, T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), T('One button a day: your old mistakes, your weakest part and new words. The Telegram bot sends you one short task in the morning and one in the evening.', 'Kuniga bitta tugma: eski xatolar, eng zaif part va yangi soʻzlar. Telegram bot ertalab va kechqurun bittadan qisqa vazifa yuboradi.')],
     ];
     const H = [
       ['log-in', T('Sign up free', 'Bepul roʻyxatdan oʻting'), T('Phone number, your name and a password. One minute, no card.', 'Telefon raqam, ism va parol. Bir daqiqa, karta kerak emas.')],
