@@ -12,7 +12,11 @@ const RD_P = {
 };
 const rdPN = p => (LANG() !== 'uz' ? RD_P[p].en : RD_P[p].uz);
 const rdFree = () => (RD.cfg?.free ?? 3);
-const rdLocked = n => n > rdFree() && !RD.me?.premium && n !== window.WEEK?.r && !(window.hwRlOpen && hwRlOpen('r', n)); // WEEK: this week's free mock (brand/week.js)
+/* Standard (10-day plan): only the first `lim` tests of every section (server: tools/lim20_1222.sql); 0 = everything */
+const premLim = () => (RD.me?.premium && +RD.me.lim) || 0, premOver = n => premLim() > 0 && +n > premLim();
+window.RD_LIM = premLim;
+const premLimNote = () => premLim() ? ' · ' + T(`Standard: tests 1–${premLim()} are open`, `Standard: 1–${premLim()}-testlar ochiq`) : '';
+const rdLocked = n => ((n > rdFree() && !RD.me?.premium) || premOver(n)) && n !== window.WEEK?.r && !(window.hwRlOpen && hwRlOpen('r', n)); // WEEK: this week's free mock (brand/week.js)
 const rdQs = p => { const [a, b] = RD_P[p].q, r = []; for (let i = a; i <= b; i++) r.push(i); return r };
 const rdPartOf = q => +Object.keys(RD_P).find(p => q >= RD_P[p].q[0] && q <= RD_P[p].q[1]);
 /* 35 questions → 0–75: approximate bands (10 ≈ 38, 18 ≈ 51, 28 ≈ 65), shared with brand/extra.js on CEFRprep */
@@ -110,7 +114,7 @@ async function rdLoad(n) {
   else {
     let key;
     if (isT() && tpw()) key = await rpc('t_reading_key', { pw: tpw(), p_test: n });
-    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('r', n) && !RD.me?.premium ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'r', p_test: n }) : await rpc('reading_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
+    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('r', n) && (!RD.me?.premium || premOver(n)) ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'r', p_test: n }) : await rpc('reading_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
     const r = await fetch('reading/t' + n + '.enc', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const [iv, ct] = (await r.text()).trim().split('.');
@@ -233,7 +237,7 @@ RV.reading = async function () {
   const mocksDone = (() => { let k = 0; for (let n = 1; n <= RD.n; n++)if (rdBest(n, 'mock')) k++; return k })();
   const C = { 1: 'var(--a2)', 2: 'var(--b1)', 3: 'var(--b2)', 4: '#d97706', 5: 'var(--c1)' };
   const status = !me ? `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span style="flex:1;min-width:220px">👋 ${T(`Tests 1–${free} are free. Sign up with your phone number to save your results.`, `${free} ta test bepul. Natijalaringiz saqlanishi uchun telefon raqamingiz bilan roʻyxatdan oʻting.`)}</span><button class="pri" data-go="account">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</button></div>`
-    : prem ? `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${M.until ? T('Active until ', 'Amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>' : T('All tests are open for you.', 'Barcha testlar siz uchun ochiq.')}</span><span class="note">👤 ${esc(me.name)}</span></div>`
+    : prem ? `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${M.until ? T('Active until ', 'Amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>' : T('All tests are open for you.', 'Barcha testlar siz uchun ochiq.')}${premLimNote()}</span><span class="note">👤 ${esc(me.name)}</span></div>`
       : `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${M?.pay?.status === 'new' ? '⏳ ' + T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.') : T(`Tests 1–${free} are free. Premium opens all ${RD.n} tests, explanations and downloads.`, `1–${free}-testlar bepul. Premium barcha ${RD.n} ta testni, izohlar va yuklab olishni ochadi.`)}</span><button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
   const testCard = n => {
     const lk = rdLocked(n), bm = rdBest(n, 'mock');

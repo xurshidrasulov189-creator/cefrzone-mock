@@ -16,7 +16,7 @@ const wrWC = s => (String(s || '').match(/[A-Za-z0-9'’-]+/g) || []).length;
 const wrFmt = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const wrPrem = () => !!RD.me?.premium;
 const wrFreeN = () => +(RD.cfg?.wfree ?? 3);
-const WR_FREE_T = 3, wrOpen = n => wrPrem() || +n <= WR_FREE_T;
+const WR_FREE_T = 3, wrOpen = n => wrPrem() ? !premOver(n) : +n <= WR_FREE_T;
 const wrLockBtn = () => `<button class="prembtn" data-go="rprem">🔒 Premium</button>`;
 const wrLeft = () => wrPrem() ? Infinity : (WR.me ? WR.me.left : wrFreeN());
 function wrStop() { clearInterval(WR.timer); WR.timer = 0; document.body.classList.remove('rdx-on') }
@@ -36,14 +36,15 @@ async function wrState(force) {
 async function wrLoad() {
   if (ME() && typeof rdState === 'function') await rdState().catch(() => { });
   const want = wrPrem() || (isT() && tpw());
-  if (WR.tests && (WR.full || !want)) return WR.tests;
+  const lv = wrPrem() && premLim() ? 'a' : 1; /* Standard gets a file with tests 4-20 only */
+  if (WR.tests && (WR.full === 1 || WR.full === lv || !want)) return WR.tests;
   if (WR.loading) return WR.loading;
   WR.loading = (async () => {
     if (!WR.tests) { const r = await fetch('writing/tests_pub.json?v=7', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
     if (want) {
       try {
-        const x = await cpUnlock('writing', 'writing/tests.enc?v=3');
-        if (x && x !== 'legacy' && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = true }
+        const x = lv === 'a' ? await cpUnlock('writing_a', 'writing/tests_a.enc?v=1') : await cpUnlock('writing', 'writing/tests.enc?v=3');
+        if (x && x !== 'legacy' && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = lv }
       } catch (e) { }
     }
     return WR.tests;
@@ -132,7 +133,7 @@ const wrPill = () => `<span class="pill rprem">⭐ Premium</span>`;
 function wrStatusHTML() {
   const me = ME(), F = wrFreeN();
   if (!me) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span style="flex:1;min-width:220px">👋 ${T(`You can check ${F} texts for free. Sign up with your phone number to get feedback and save your work.`, `${F} ta yozuvingiz bepul tekshiriladi. Feedback olish va natijalarni saqlash uchun telefon raqamingiz bilan roʻyxatdan oʻting.`)}</span><button class="pri" data-go="account">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</button></div>`;
-  if (wrPrem()) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${wrPill()}<span style="flex:1;min-width:220px">${T('All tests, feedback on every text, templates and exercises are open.', 'Barcha testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.')}${RD.me?.until ? ' ' + T('Until', 'Gacha') + ': <b>' + new Date(RD.me.until).toLocaleDateString('ru-RU') + '</b>' : ''}</span><span class="note">👤 ${esc(me.name)}</span></div>`;
+  if (wrPrem()) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${wrPill()}<span style="flex:1;min-width:220px">${premLim() ? T(`Tests 1–${premLim()}, feedback on every text, templates and exercises are open.`, `1–${premLim()}-testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.`) : T('All tests, feedback on every text, templates and exercises are open.', 'Barcha testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.')}${RD.me?.until ? ' ' + T('Until', 'Gacha') + ': <b>' + new Date(RD.me.until).toLocaleDateString('ru-RU') + '</b>' : ''}</span><span class="note">👤 ${esc(me.name)}</span></div>`;
   const L = WR.me ? WR.me.left : F;
   return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${L > 0 ? T(`<b>${L} of ${F}</b> free checks left. Premium gives feedback on every text.`, `<b>${F} tadan ${L} ta</b> bepul tekshiruv qoldi. Premium bilan har bir yozuvga feedback olasiz.`) : T('Your free checks are used up. Premium opens unlimited Writing practice with feedback.', 'Bepul tekshiruvlar tugadi. Premium bilan Writing mashqlari va feedback cheklovsiz.')}</span><button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
 }
@@ -194,6 +195,7 @@ RV.wtest = async function (id) {
   app.innerHTML = skel(3);
   try { await live(Promise.all([wrState(), wrLoad(), wrLoadTpl()])) } catch (e) { return go('writing') }
   const t = wrTest(n); if (!t) return go('writing');
+  if (premOver(n)) { app.innerHTML = wrLockHTML(T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi'), T(`Your Standard plan opens Writing tests 1–${premLim()}. Take Pro or Max and all of them open at once.`, `Standard tarifingizda Writing 1–${premLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)); return }
   if (!wrOpen(n)) { app.innerHTML = wrLockHTML(T('This test is for Premium students', 'Bu test Premium oʻquvchilar uchun'), T(`Writing Tests 1–${WR_FREE_T} are free. Premium opens all ${WR.tests.length} tests, feedback on every text, all templates and exercises.`, `Writing 1–${WR_FREE_T}-testlar bepul. Premium bilan barcha ${WR.tests.length} ta test, har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   if (t.locked) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><p>${T('Could not open this test. Check your internet and try again.', 'Testni ochib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button data-go="writing">← Writing</button></div>`; return }
   if (ME() && !wrPrem() && WR.me && WR.me.left <= 0) { app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T(`Free students can check ${wrFreeN()} Writing texts. Premium gives feedback on every text, all templates and exercises.`, `Bepul tarifda ${wrFreeN()} ta Writing yozuvi tekshiriladi. Premium bilan har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }

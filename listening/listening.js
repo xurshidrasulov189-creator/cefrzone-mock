@@ -15,7 +15,7 @@ const LS_P = {
 const LS_C = { 1: 'var(--a2)', 2: 'var(--b1)', 3: 'var(--b2)', 4: '#d97706', 5: 'var(--c1)', 6: 'var(--plum)' };
 const lsPN = p => (LANG() !== 'uz' ? LS_P[p].en : LS_P[p].uz);
 const lsFree = () => (RD.cfg?.free ?? 3);
-const lsLocked = n => n > lsFree() && !RD.me?.premium && n !== window.WEEK?.l && !(window.hwRlOpen && hwRlOpen('l', n)); // WEEK: this week's free mock (brand/week.js)
+const lsLocked = n => ((n > lsFree() && !RD.me?.premium) || premOver(n)) && n !== window.WEEK?.l && !(window.hwRlOpen && hwRlOpen('l', n)); // WEEK: this week's free mock (brand/week.js)
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const lsAfter = 180; /* seconds to check answers after the last recording in a mock */
 function lsStop() { try { window.speechSynthesis?.cancel() } catch (e) { } clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
@@ -36,7 +36,7 @@ async function lsLoad(n) {
   else {
     let key;
     if (isT() && tpw()) key = await rpc('t_listening_key', { pw: tpw(), p_test: n });
-    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('l', n) && !RD.me?.premium ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'l', p_test: n }) : await rpc('listening_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
+    else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('l', n) && (!RD.me?.premium || premOver(n)) ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'l', p_test: n }) : await rpc('listening_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
     const r = await fetch('listening/t' + n + '.enc', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
     const [iv, ct] = (await r.text()).trim().split('.');
@@ -316,7 +316,7 @@ RV.listening = async function () {
   const partDone = p => { let k = 0; for (let n = 1; n <= LS.n; n++)if (lsBest(n, 'part', p)) k++; return k };
   const mocksDone = (() => { let k = 0; for (let n = 1; n <= LS.n; n++)if (lsBest(n, 'mock')) k++; return k })();
   const status = !me ? `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span style="flex:1;min-width:220px">👋 ${T(`Tests 1–${free} are free. Sign up with your phone number to save your results.`, `${free} ta test bepul. Natijalaringiz saqlanishi uchun telefon raqamingiz bilan roʻyxatdan oʻting.`)}</span><button class="pri" data-go="account">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</button></div>`
-    : prem ? `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${M.until ? T('Active until ', 'Amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>' : T('All tests are open for you.', 'Barcha testlar siz uchun ochiq.')}</span><span class="note">👤 ${esc(me.name)}</span></div>`
+    : prem ? `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${M.until ? T('Active until ', 'Amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>' : T('All tests are open for you.', 'Barcha testlar siz uchun ochiq.')}${premLimNote()}</span><span class="note">👤 ${esc(me.name)}</span></div>`
       : `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T(`Tests 1–${free} are free. Premium opens all ${LS.n} tests, explanations and downloads.`, `1–${free}-testlar bepul. Premium barcha ${LS.n} ta testni, izohlar va yuklab olishni ochadi.`)}</span><button class="pri prembtn" data-go="premium">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
   const testCard = n => {
     const lk = lsLocked(n), bm = lsBest(n, 'mock');
