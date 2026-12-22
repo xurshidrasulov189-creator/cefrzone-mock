@@ -6,7 +6,7 @@ description: Use for any CEFRprep payment or Premium work - the current manual r
 # Payments in Uzbekistan for CEFRprep
 
 ## Today (live)
-- Plans in `app_pay.plans`: 1 month 49 000 soʻm, 3 months 129 000 soʻm. Student picks a plan, pays by card transfer, uploads the receipt (`pay_request`, 5-arg with months) → `pay_wake` trigger → student-bot sends it to admin with ✅/❌ → `pay_apply` extends `students.premium_until` by `pay_requests.days`.
+- Plans in `app_pay.plans`: 1 month 49 000 soʻm, 3 months 129 000 soʻm (119 000 + 4 books in the student's one 5-hour window: `prem_offer`, `offer_win`, `pay_requests.books`, `tools/offer_1222.sql`). Student picks a plan, pays by card transfer, uploads the receipt (`pay_request`, 5-arg with months) → `pay_wake` trigger → student-bot sends it to admin with ✅/❌ → `pay_apply` extends `students.premium_until` by `pay_requests.days`.
 - Admin pages: 💳 Toʻlovlar in admin; `payments-checker` agent audits mistakes read-only.
 - Rules: no discounts, no trial, no referral, no refund guarantee.
 

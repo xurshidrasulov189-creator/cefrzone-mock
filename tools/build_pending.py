@@ -47,6 +47,7 @@ LAST = [
     ('security_fix_1214.sql', 'admin lockout, no account takeover, server-side price, AI caps, feedback retry'),
     ('fix_1214b.sql', 'clean names, admin-only key RPCs, caps, nightly cleanup, 1024 lockout buckets'),
     ('security_fix_1216.sql', 'daily ceilings for receipts and inline audio, database-size brake'),
+    ('offer_1222.sql', '3 months for 119 000 + 4 books, one real 5-hour window per student (re-creates pay_request_d, pay_job)'),
 ]
 
 HEALTH = r"""
@@ -71,6 +72,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        exists (select 1 from pg_trigger where tgname = 'audio_size_cap') audio_cap,
        not has_function_privilege('anon', 'public.pin_gate(public.students, text)', 'execute') pin_gate_closed,
        (select count(*) = 1 from cron.job where jobname = 'cp-cleanup') cleanup_job,
+       to_regprocedure('public.prem_offer(uuid, text, boolean)') is not null
+         and (select prosrc ~ 'offer_win' from pg_proc where proname = 'pay_request_d') offer_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;
