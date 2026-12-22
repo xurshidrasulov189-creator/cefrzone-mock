@@ -15,7 +15,8 @@ their reports, makes them review each other, and reports to Islamov in Uzbek.
   Supabase) is a separate product. Change it only in that repo; never leak brands between the two.
 - Owner/decider: **Islamov**. He writes in Uzbek; answer in Uzbek (oʻ/gʻ with ʻ U+02BB).
 - Market rules: no referral, no discounts, no free trial, no refund/money-back guarantee. Prices
-  49 000 soʻm / 1 month, 129 000 soʻm / 3 months. Student-facing text says "feedback", never "AI".
+  20 000 soʻm / 10 days, 49 000 / 1 month, 129 000 / 3 months. One exception to "no discounts"
+  (Islamov 2026-12-22): 3 months for 119 000 + 4 mock books inside ONE real 5-hour window per student (`tools/offer_1222.sql`); never a timer that restarts. Student-facing text says "feedback", never "AI".
 - Every generated test (any section) must be **completely different** from every other one: topics,
   texts, questions, answers, answer order. Reading Part 1: the gap answer sits in the sentence just
   before the gap.

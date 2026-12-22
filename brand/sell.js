@@ -82,6 +82,7 @@
   const FAQ = () => [
     [T('How do I pay?', 'Qanday toʻlayman?'), T('Choose a plan, transfer the sum to the card shown on the payment page with Click, Payme or any bank app, and send a screenshot of the receipt.', 'Tarifni tanlang, summani toʻlov sahifasidagi kartaga Click, Payme yoki istalgan bank ilovasi orqali oʻtkazing va chek skrinshotini yuboring.')],
     [T('When does it open?', 'Qachon ochiladi?'), T('As soon as the admin checks your receipt, every section opens. If your Telegram is linked, the bot tells you.', 'Admin chekingizni tekshirib tasdiqlashi bilan hamma boʻlim ochiladi. Telegram ulangan boʻlsa, bot sizga xabar beradi.')],
+    ...(typeof pmOffer === 'function' && (pmOffer() || pmGuestOffer()) ? [[T('How do I get the 4 books?', '4 ta kitobni qanday olaman?'), T('They come only with the 3-month plan bought during the offer. When the admin confirms your payment, the CEFRprep bot sends the 4 PDFs to your Telegram. You can print them.', 'Kitoblar faqat taklif vaqtida olingan 3 oylik tarif bilan beriladi. Admin toʻlovni tasdiqlashi bilan CEFRprep boti 4 ta PDFni Telegramingizga yuboradi. Ularni chop etsangiz ham boʻladi.')]] : []),
     [T('Is money taken automatically every month?', 'Har oy pul avtomatik yechiladimi?'), T('No. Your card is never linked to the site. You pay yourself, only when you want to extend.', 'Yoʻq. Kartangiz saytga ulanmaydi. Uzaytirmoqchi boʻlsangizgina oʻzingiz toʻlaysiz.')],
     [T('What happens when it ends?', 'Muddat tugasa nima boʻladi?'), T('Your results, mistake book and words stay, and the free part stays open. If you extend early, the new days are added after the days you still have.', 'Natijalaringiz, xato daftari va soʻzlaringiz saqlanib qoladi, bepul qism ochiq qoladi. Erta uzaytirsangiz, yangi kunlar qolgan kunlaringiz ustiga qoʻshiladi.')],
     [T('Does it work on my phone?', 'Telefonda ishlaydimi?'), T('Yes: on the phone, on a computer and in Telegram (CEFRprep APP). One account, Premium everywhere.', 'Ha: telefonda, kompyuterda va Telegramdagi CEFRprep APP’da. Bitta akkaunt, Premium hammasida.')],
@@ -97,17 +98,10 @@
     const w = $q('.pmw'); if (!w || w.dataset.sell) return; w.dataset.sell = 1;
     const isP = prem();
     if (!isP) {
-      const mc = mineCard('pm'), g2 = w.querySelector('.pmg2'); if (mc && g2) { g2.insertAdjacentHTML('beforebegin', mc); ev('mine_pm') }
-      const pd = perDay();
+      const mc = mineCard('pm'), g2 = w.querySelector('#pmPl'); if (mc && g2) { g2.insertAdjacentHTML('afterend', mc); ev('mine_pm') }
       const hd = w.querySelector('.pmhd');
       const n = examLeft();
       if (hd && n != null && !w.classList.contains('pmc')) hd.insertAdjacentHTML('beforeend', `<p class="sexam">${I('hourglass')}<span>${n === 0 ? T('Your exam is today. Good luck!', 'Imtihoningiz bugun. Omad!') : T(`<b>${n} days</b> to your exam. The personal plan spreads them day by day.`, `Imtihoningizgacha <b>${n} kun</b> qoldi. Shaxsiy reja shu kunlarni kunma-kun taqsimlaydi.`)}</span></p>`);
-      const pl = $q('#pmPl');
-      if (pl && pd) {
-        pl.insertAdjacentHTML('afterend', `<p class="spd" id="sPd"></p>`);
-        const upd = () => { const p = typeof pmSel === 'function' ? pmSel() : null, e = $q('#sPd'); if (e && p) e.innerHTML = `${I('coffee')}${T(`That is about <b>${som(perDay(p))}</b> a day`, `Bu kuniga taxminan <b>${som(perDay(p))}</b>`)}` };
-        upd(); pl.addEventListener('click', () => setTimeout(upd, 0));
-      }
     }
     const det = w.querySelector('.pmdet');
     if (!isP) usage().then(U => { /* "your free part" meter (was a home card until 2026-12-15) */
@@ -163,7 +157,7 @@
     if (e && !$q('#sEnd')) {
       slot.insertAdjacentHTML('beforebegin', e);
       const c = $q('#sEnd'), k = c.dataset.k; ev(k);
-      c.querySelector('.sgo').onclick = () => { ev(k + '_go'); if (typeof pmBuyGo === 'function') pmBuyGo(); else go('premium') };
+      c.querySelector('.sgo').onclick = () => { ev(k + '_go'); go('premium') };
     }
   }
   const pe = window.prepExtra;
@@ -176,7 +170,6 @@
   st.textContent = `.smine{margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.smine .pdl{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--amb-d,#a35f00)}.smine .pdl svg{width:16px;height:16px}.smine h3{margin:6px 0 4px;font-size:19px;line-height:1.25}.smine p{margin:0}.smine .smh{margin:12px 0 6px;font-weight:700;font-size:15px}
 .smine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.smine li{display:grid;grid-template-columns:20px 34px 1fr;gap:8px;align-items:center;font-size:15px;line-height:1.35}.smine li svg{width:18px;height:18px;color:var(--amb-d,#a35f00)}.smine li b{font-size:18px;text-align:right}.smine .smn{margin-top:8px;font-size:12.5px;color:var(--mut)}
 html .smine .spout{width:100%;margin-top:14px;justify-content:center;gap:6px;background:transparent!important;border:1.5px solid var(--amb)!important;color:var(--amb-d)!important;box-shadow:none!important;font-weight:800}.smine .spout svg{width:17px;height:17px}
-.spd{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:14px;color:var(--mut)}.spd svg{width:16px;height:16px;color:var(--amb-d,#a35f00)}.spd b{color:var(--ink)}
 .sexam{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px}.sexam svg{width:18px;height:18px;flex:none;color:var(--amb-d,#a35f00)}
 .slst,.sfaq{margin-top:16px;padding:16px 18px}.slst h3,.sfaq h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:17px}.slst h3 svg,.sfaq h3 svg{width:20px;height:20px;color:var(--amb-d,#a35f00)}
 .slst ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}

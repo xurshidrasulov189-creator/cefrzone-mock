@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "tarif3_1222",
+   "date": "2026-12-22",
+   "icon": "crown",
+   "color": "#ffb547",
+   "go": "premium",
+   "uz": {
+    "t": "Premium tariflari endi 3 ta alohida blokda",
+    "x": "10 kun, 1 oy va 3 oy alohida turadi: narxi va nimalar kirishi bir qarashda koʻrinadi. Oʻzingizga mosini tanlab, darhol toʻlovga oʻtasiz."
+   },
+   "en": {
+    "t": "Premium plans in three clear blocks",
+    "x": "10 days, 1 month and 3 months, each in its own block: see the price and what is included at a glance, pick one and go straight to payment."
+   }
+  },
+  {
    "id": "bot2_1222",
    "date": "2026-12-22",
    "icon": "send",
