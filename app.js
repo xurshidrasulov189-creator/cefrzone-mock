@@ -548,24 +548,35 @@ async function rpc(fn,args){const rd=RPC_READ.test(fn);let e;
 /* The server refused the login key. Before 2026-12-22 the homework pages showed the bare words "wrong pin" with a "Try again" button that could
    never work. Now the key is checked once more; if it is really dead the student goes to the log-in form and then straight back to this page. */
 let _alAt=0;
-async function authLost(pin){const m=ME();if(!m||m.pin!==pin||Date.now()-_alAt<5000)return;_alAt=Date.now();
+async function authLost(pin){const m=ME();if(!m||m.pin!==pin||Date.now()-_alAt<5000)return;_alAt=Date.now();const inTest=()=>!!(exam||document.querySelector('.rx,.wx'));
+ if(inTest()){setTimeout(()=>authLost(pin),6000);return} /* never log out in the middle of a test: its result is kept first */
  try{await rpcOnce('student_acc',{p_sid:m.sid,p_pin:m.pin},20000);return}catch(e){if(!/wrong pin/i.test(e.message))return}
- if(ME()?ME().pin!==pin:curView==='account')return;if(ME())setMe(null);RD.me=null;rdMeSave(null);navUpdate();
+ if(ME()?ME().pin!==pin:curView==='account')return;if(inTest()){setTimeout(()=>authLost(pin),6000);return}if(ME())setMe(null);RD.me=null;rdMeSave(null);navUpdate();
  const msg=T('Your login has ended. Log in again with your phone number and password: your results are safe.','Akkauntga kirish muddati tugagan. Telefon raqam va parolingiz bilan qayta kiring: natijalaringiz saqlangan.');
- if(exam||document.body.classList.contains('rdx-on')||/^(rtest|ltest|wtest)$/.test(curView))return alertBox(msg);
- store.set('authMode','in');const v=curView,i=curId;if(v!=='account')go(v,i);if(v!=='account'&&curView!=='account')store.set('afterLogin',v);if(v==='account'||curView!=='account')go('account');
- try{sessionStorage.removeItem('mls_gate_for')}catch(e){}document.getElementById('gtCard')?.remove();alertBox(msg);if(window.tgRelogin)tgRelogin()}
+ store.set('authMode','in');if(/^(rtest|ltest|wtest)$/.test(curView))return alertBox(msg);
+ const v=curView,i=curId;if(v!=='account')go(v,i);if(v!=='account'&&curView!=='account')store.set('afterLogin',v);if(v==='account'||curView!=='account')go('account');
+ try{sessionStorage.removeItem('mls_gate_for')}catch(e){}document.getElementById('gtCard')?.remove();alertBox(msg);if(window.tgRelogin)tgRelogin(m.sid)}
 /* results that could not be sent (no internet, dead login) wait on the device and go out by themselves: never lost */
 const obAll=()=>{const l=store.get('outbox',[]);return Array.isArray(l)?l.filter(x=>x&&x.fn&&Date.now()-x.at<14*864e5):[]};
 const obDel=k=>{const l=obAll();if(l.some(x=>x.key===k))store.set('outbox',l.filter(x=>x.key!==k))};
-async function rpcKeep(fn,args,key){key=fn+':'+(key||Date.now());try{const r=await rpc(fn,args);obDel(key);return r}
- catch(e){if(e.net||/wrong pin/i.test(e.message)){const a=Object.assign({},args);delete a.p_sid;delete a.p_pin;store.set('outbox',obAll().filter(x=>x.key!==key).concat({key,fn,a,sid:args.p_sid,at:Date.now()}).slice(-40));e.kept=true}throw e}}
+/* the server ignores a second reading_save / listening_save of one student within 5 seconds (it answers 0), so these are sent at least 6 s apart */
+const OB_GAP={reading_save:6000,listening_save:6000},_obAt={};let _obKey='';
+const obWait=fn=>Math.max(0,(_obAt[fn]||0)+(OB_GAP[fn]||0)-Date.now());
+const obAdd=(fn,args,key)=>{const a=Object.assign({},args);delete a.p_sid;delete a.p_pin;store.set('outbox',obAll().filter(x=>x.key!==key).concat({key,fn,a,sid:args.p_sid,at:Date.now()}).slice(-40))};
+async function rpcKeep(fn,args,key){key=fn+':'+(key||Date.now());if(_ob&&_obKey===key)await _ob;
+ if(obWait(fn)){obAdd(fn,args,key);setTimeout(()=>obFlush(),0);return 0}
+ obDel(key);try{if(OB_GAP[fn])_obAt[fn]=Date.now();const r=await rpc(fn,args);if(OB_GAP[fn])_obAt[fn]=Date.now();return r}
+ catch(e){if(e.net||/wrong pin/i.test(e.message)){obAdd(fn,args,key);e.kept=true}throw e}}
 let _ob=null;
 function obFlush(){if(_ob)return _ob;const m=ME();if(!m||!cloudOn()||navigator.onLine===false||!obAll().some(x=>x.sid===m.sid))return Promise.resolve(0);
- return _ob=(async()=>{let n=0;for(const x of obAll()){if(x.sid!==m.sid)continue;
-   try{await rpcOnce(x.fn,Object.assign({},x.a,{p_sid:m.sid,p_pin:m.pin}),60000);n++}catch(e){if(e.net||/wrong pin/i.test(e.message))break}
-   const c=obAll();store.set('outbox',c.filter(y=>!(y.key===x.key&&y.at===x.at)))}
-  if(n)alertBox('✅ '+T('Your saved results were sent.','Telefonda saqlangan natijalaringiz yuborildi.'));return n})().finally(()=>{_ob=null})}
+ return _ob=(async()=>{let n=0;for(const x of obAll().filter(x=>x.sid===m.sid).sort((a,b)=>!!OB_GAP[a.fn]-!!OB_GAP[b.fn])){
+   const w=obWait(x.fn);if(w)await new Promise(r=>setTimeout(r,w));
+   if(ME()?.sid!==m.sid)break;if(!obAll().some(y=>y.key===x.key&&y.at===x.at))continue;
+   _obKey=x.key;if(OB_GAP[x.fn])_obAt[x.fn]=Date.now();
+   try{await rpcOnce(x.fn,Object.assign({},x.a,{p_sid:m.sid,p_pin:ME().pin}),60000);n++}catch(e){if(e.net||/wrong pin/i.test(e.message))break}
+   if(OB_GAP[x.fn])_obAt[x.fn]=Date.now();
+   store.set('outbox',obAll().filter(y=>!(y.key===x.key&&y.at===x.at)))}
+  if(n&&!document.querySelector('.rx,.wx'))alertBox('✅ '+T('Your saved results were sent.','Telefonda saqlangan natijalaringiz yuborildi.'));return n})().finally(()=>{_ob=null;_obKey=''})}
 /* short server words → a sentence a student understands (anything else is shown as it is) */
 function errT(m){m=String((m&&m.message)||m||'').trim();const k=m.toLowerCase();
  if(/^(failed to fetch|networkerror|load failed|the network|network request failed)/.test(k))return T('No internet connection. Check it and try again.','Internet aloqasi yoʻq. Tekshirib, qayta urinib koʻring.');

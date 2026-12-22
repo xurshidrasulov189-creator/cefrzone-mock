@@ -335,7 +335,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     if (ok && window.hwShDone) { try { await window.hwShDone(H, pct) } catch (e) { ok = !!e.kept; err = errMsg(e) } }
     if (ok && window.prepCelebrate) prepCelebrate(pct / 100, name + ' · ' + pct + '%');
     app.innerHTML = page('audio-lines', ok ? T('Well done!', 'Barakalla!') : name, esc(clip[2]), `<div class="card"><div class="xbig">${pct}%<small> ${dc ? T('correct words', 'toʻgʻri soʻz') : T('match', 'mos kelish')}</small></div>
-      <p style="font-size:18px">${ok ? '✅ ' + T('Homework done! The next task is open.', 'Vazifa bajarildi! Keyingi vazifa ochildi.') : err ? '⚠️ ' + esc(err) : '❌ ' + T(`You need at least 80%. Do these sentences again: ${miss.join(', ')}.`, `Kamida 80% kerak. Shu gaplarni qayta bajaring: ${miss.join(', ')}.`)}</p>
+      <p style="font-size:18px">${ok && err ? '✅ ' + esc(err) : ok ? '✅ ' + T('Homework done! The next task is open.', 'Vazifa bajarildi! Keyingi vazifa ochildi.') : err ? '⚠️ ' + esc(err) : '❌ ' + T(`You need at least 80%. Do these sentences again: ${miss.join(', ')}.`, `Kamida 80% kerak. Shu gaplarni qayta bajaring: ${miss.join(', ')}.`)}</p>
       <div class="row" style="margin-top:12px">${ok ? `<button class="pri" data-go="hwl" data-id="${H.lesson}">${T('Homework', 'Uyga vazifa')} ${I('arrow-right')}</button>` : `<button class="pri" id="shAg">${I('rotate-ccw')}${T('Try again', 'Qayta urinish')}</button><button data-go="hwl" data-id="${H.lesson}">${T('Homework', 'Uyga vazifa')}</button>`}</div></div>`);
     const ag = q$('#shAg'); if (ag) ag.onclick = () => { SH.i = miss.length ? miss[0] - 1 : 0; SH.my = null; shRender(t, clip, lvl) };
   }

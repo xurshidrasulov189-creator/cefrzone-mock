@@ -83,7 +83,7 @@
     if (HW.pv) { HW.me = HW.pv.me; return HW.me }
     const me = MEX(); if (!me || !cloudOn()) return null;
     if (HW.me && !force && Date.now() - HW.at < 15000 && HW.me._sid === me.sid) return HW.me;
-    if (window.obFlush) await obFlush().catch(() => { }); // waiting results first, so the lesson shows them as done
+    if (window.obFlush) await Promise.race([obFlush().catch(() => { }), new Promise(r => setTimeout(r, 4000))]); // waiting results first, so the lesson shows them as done
     HW.me = await hrpc('hw_me', { p_sid: me.sid, p_pin: me.pin }); HW.me._sid = me.sid; HW.at = Date.now();
     store.set('hwg', HW.me.group ? HW.me.group.name : '');
     return HW.me;
