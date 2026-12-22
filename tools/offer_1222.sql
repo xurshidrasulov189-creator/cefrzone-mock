@@ -10,7 +10,7 @@
 --   * Not started for students whose Premium still has more than 5 days: their one window is kept for the renewal.
 --   * pay_request_d decides the price itself. A receipt counts as the offer: inside the window; up to 1 hour after it when the
 --     sum is the offer price (the money was sent in time, the receipt came late); or as a corrected receipt within 48 hours
---     after a rejected offer receipt.
+--     after a rejected offer receipt that was itself sent in the window or that hour (so a retry cannot renew itself).
 --   * Books: pay_requests.books = true -> after the admin's ✅ the student bot sends the 4 PDFs by Telegram file_id.
 -- Settings: update public.app_pay set offer = offer || '{"on": false}' where id = 1;   -- switch the offer off
 --           update public.app_pay set offer = offer || '{"price": 119000, "h": 5}' where id = 1;
@@ -48,7 +48,8 @@ language sql stable security definer set search_path = public, extensions as $$
      and (select count(*) from book_files) = 4;
 $$;
 
--- what the page shows. state: none | guest | on (with ends) | retry (corrected receipt) | over
+-- what the page shows. state: none | guest | on (with ends) | retry (corrected receipt) |
+-- grace (up to 1 hour after the end: only for money already sent) | over
 create or replace function public.prem_offer(p_sid uuid, p_pin text, p_start boolean default false) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare s students; c jsonb := offer_cfg(); w offer_win; st text := 'none'; own boolean;
@@ -71,10 +72,11 @@ begin
     st := case when w.student_id is null then 'none'
                when now() < w.ends_at then 'on'
                when offer_retry(s.id) then 'retry'
+               when now() < w.ends_at + interval '1 hour' then 'grace'
                else 'over' end;
   end if;
   return jsonb_build_object('state', st, 'now', now()) ||
-    case when st in ('on', 'retry') then jsonb_build_object('d', c->'d', 'price', c->'price', 'h', c->'h', 'ends', w.ends_at) else '{}'::jsonb end ||
+    case when st in ('on', 'retry', 'grace') then jsonb_build_object('d', c->'d', 'price', c->'price', 'h', c->'h', 'ends', w.ends_at) else '{}'::jsonb end ||
     jsonb_build_object('tg', s.tg_chat is not null) ||
     case when own then '{"books": "own"}'::jsonb
          when exists (select 1 from pay_requests where student_id = s.id and books and status = 'new') then '{"books": "wait"}'::jsonb
@@ -85,6 +87,7 @@ end $$;
 create or replace function public.offer_retry(p_sid uuid) returns boolean
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce((select p.books and p.status = 'no' and p.decided_at > now() - interval '48 hours'
+                         and p.created_at < (select w.ends_at + interval '1 hour' from offer_win w where w.student_id = p_sid)
                      from pay_requests p where p.student_id = p_sid order by p.created_at desc, p.id desc limit 1), false);
 $$;
 
@@ -111,7 +114,8 @@ create or replace function public.pay_job(p_id bigint, p_tok text) returns jsonb
 language sql security definer set search_path = public, extensions as $$
   select jsonb_build_object('id', p.id, 'name', s.name, 'phone', s.phone, 'amount', p.amount, 'img', p.img, 'status', p.status,
          'at', p.created_at, 'days', coalesce(p.days, (select days from app_pay where id = 1)), 'admin', (select chat from app_tg where id = 1),
-         'chat', s.tg_chat, 'until', s.premium_until, 'books', p.books)
+         'chat', s.tg_chat, 'until', s.premium_until, 'books', p.books,
+         'dup', p.books and exists (select 1 from pay_requests q where q.student_id = p.student_id and q.id <> p.id and q.books and q.status in ('new', 'ok')))
   from pay_requests p join students s on s.id = p.student_id where p.id = p_id and p.tok = p_tok;
 $$;
 
