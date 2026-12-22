@@ -11,6 +11,8 @@
      ===================================================================== */
   const css = `
 .ad{max-width:1320px;margin:0 auto;min-width:0}
+/* chart colours if brand/adskin.css did not load */
+body:not(.admx) .ad{--s1:#2f6fd6;--s2:#16a06a;--s3:#d9822b;--s4:#7c5cff}
 .ad h2{margin:0 0 10px;font-size:19px}.ad h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}.ad h3 .li{color:var(--mut)}
 .ad .card{margin:0;min-width:0}.ad .note2{font-size:13px;color:var(--mut)}.ad svg{display:block}.ad svg.li{display:inline-block}
 .ad .cow{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
@@ -27,7 +29,7 @@
 @media(min-width:1100px) and (max-width:1439px){.ad .ahero .upd{display:none}}
 .ad .actl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .ad .seg,.ad .kseg{display:inline-flex;border-radius:13px;padding:3px;background:var(--soft);border:1px solid var(--line)}
-html body .ad .seg button,html body .ad .kseg button{border:0!important;border-radius:10px;min-height:38px;padding:4px 13px;background:transparent!important;box-shadow:none;color:var(--mut);font-weight:700;font-size:13.5px}
+html body .ad .seg button,html body .ad .kseg button{border:0!important;border-radius:10px;min-height:42px;padding:4px 13px;background:transparent!important;box-shadow:none;color:var(--mut);font-weight:700;font-size:13.5px}
 html body .ad .seg button.on,html body .ad .kseg button.on{background:var(--card)!important;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.14)}
 html body .ad .hb2{position:relative;min-height:44px;min-width:44px;border-radius:13px;background:var(--card);border:1px solid var(--line);color:var(--ink);box-shadow:var(--sh-1);display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px;font-weight:700;font-size:14px}
 html body .ad .hb2.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent;padding:0 16px}.ad .hb2 .rd{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
@@ -44,7 +46,7 @@ html body .ad .atabs button.on{background:color-mix(in srgb,var(--s1) 13%,var(--
 .ad .kp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}@media(max-width:900px){.ad .kp{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ad .kp.k4{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:900px){.ad .kp.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .ad .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.ad .g21{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;margin-top:14px}.ad .cols{align-items:start}.ad .col{min-width:0;display:flex;flex-direction:column;gap:14px}.ad .col>.g2{margin-top:0}
-@media(max-width:900px){.ad .g2,.ad .g21{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.ad .cols>.col{display:contents}.ad #adJobs{order:-1}.ad .cols .g2{margin-top:0}.ad .g2,.ad .g21{grid-template-columns:minmax(0,1fr)}}
 .ad .sec{margin-top:14px}
 /* KPI tiles */
 .ad .k{position:relative;overflow:hidden;padding:15px 17px 14px;border-radius:22px;background:var(--card);border:1px solid var(--glass-b);text-align:left;display:block;width:100%;box-shadow:var(--sh-1);transition:transform .2s var(--ease),box-shadow .2s}
@@ -77,7 +79,7 @@ html body .ad .atabs button.on{background:color-mix(in srgb,var(--s1) 13%,var(--
 html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .ad .clean{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 8px}
 /* goal ring + funnel */
-.ad .ring{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.ad .ring svg{width:116px;height:116px;flex:none;transform:rotate(-90deg)}
+.ad .ring{width:auto;height:auto;margin:0;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.ad .ring svg{width:116px;height:116px;flex:none;transform:rotate(-90deg)}
 .ad .ring .rv{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}.ad .ring circle.on{transition:stroke-dashoffset 1.2s var(--ease)}
 .ad .fun{display:flex;flex-direction:column;gap:6px}.ad .fun .fs{position:relative;border-radius:10px;padding:8px 12px;color:#fff;font-size:13.5px;display:flex;justify-content:space-between;gap:8px;margin:0 auto;min-width:46%;transition:width .9s var(--ease)}
 .ad{--fs1:#0066cc;--fs2:#4a5fd0;--fs3:#8e44c4;--fs4:#1b7f35}html[data-pt=dark] .ad{--fs1:var(--s1);--fs2:#8c96f0;--fs3:var(--s4);--fs4:var(--s2)}.ad .fun .fs{color:#fff}html[data-pt=dark] .ad .fun .fs{color:#0f2a4a}.ad .fun .fs b{font-variant-numeric:tabular-nums}.ad .fun .fs span{opacity:.85}
@@ -94,7 +96,7 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .ad .mb{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:18px}.ad .mb .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mut);min-width:0}
 .ad .mb .bar{overflow:visible;flex:none;width:100%;max-width:52px;border-radius:8px 8px 3px 3px;background:var(--s1);min-height:3px;position:relative;transform-origin:bottom;transition:transform .8s var(--ease)}
 .ad .mb .bar.cur{background:var(--s3)}.ad .mb .bar b{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--ink);white-space:nowrap}
-.ad .co td,.ad .co th{text-align:center;font-variant-numeric:tabular-nums}.ad .co td:first-child,.ad .co th:first-child{text-align:left}.ad{--coh-ink:#fff}html[data-pt=dark] .ad{--coh-ink:#04140d}.ad .co td.c{border-radius:6px;font-weight:700;border:2px solid var(--card)}
+.ad .co td,.ad .co th{text-align:center;font-variant-numeric:tabular-nums}.ad .co td:first-child,.ad .co th:first-child{text-align:left}.ad{--coh-ink:#0b2a12}html[data-pt=dark] .ad{--coh-ink:#04140d}.ad .co td.c{border-radius:6px;font-weight:700;border:2px solid var(--card)}
 .ad .tw{display:flex;flex-wrap:wrap;gap:4px}.ad .tw span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);font-variant-numeric:tabular-nums}
 /* podium */
 .ad .apod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:6px 0 12px}.ad .apod>div{flex:1;max-width:120px;text-align:center;font-size:13px}
@@ -115,8 +117,8 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .ad .bcast textarea{width:100%;min-height:96px}
 @media(max-width:600px){.ad .seg button{padding:4px 9px}.ad .dl{font-size:10.5px;padding:1px 5px}.ad .actl{width:100%}.ad .actl .seg{flex:1 1 100%}.ad .actl .seg button{flex:1}.ad .actl .hb2.pri{flex:1}.ad .k .l{gap:7px;font-size:12.5px}.ad .k .l>.li{width:28px;height:28px;padding:6px;border-radius:9px}.ad .k.hs .v,.ad .k.hs .s{padding-right:0}.ad .k{padding:12px 13px 11px;border-radius:18px}.ad .k .v{font-size:23px}.ad .k .v.sm{font-size:17px}.ad .k .sp{display:none}.ad .hb{grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;font-size:13px}.ad td,.ad th{padding:7px 5px}.ad table{font-size:13px}.ad .ring svg{width:92px;height:92px}}
 @media(prefers-reduced-motion:reduce){.ad *,.ad *::after{animation:none!important;transition:none!important}.ad .draw{stroke-dashoffset:0}.ad .area{opacity:1}}
-.ad .akpi{margin:14px 0 0}.ad .akpi .k{border-color:transparent;background:var(--soft);border-radius:16px}.ad .akpi .k .l>.li{width:28px;height:28px;padding:6px}.ad .akh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ad .akh h3{margin:0}
-.ad .k5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}@media(max-width:1000px){.ad .k5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:560px){.ad .k5{grid-template-columns:repeat(2,minmax(0,1fr))}.ad .k5>.k:last-child{grid-column:1/-1}}
+.ad .akpi{margin:0}.ad .akpi .k{border-color:transparent;background:var(--soft);border-radius:16px}.ad .akpi .k .l>.li{width:28px;height:28px;padding:6px}.ad .akh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}.ad .akh h3{margin:0}
+.ad .k5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:560px){.ad .k5{grid-template-columns:repeat(2,minmax(0,1fr))}.ad .k5>.k:last-child{grid-column:1/-1}}
 .ad .k5 .k{box-shadow:none}.ad .k5 .k .v{font-size:24px}.ad .k5 .k .v.sm{font-size:18px}@media(max-width:600px){.ad .k5 .k .v{font-size:21px}.ad .k5 .k .v.sm{font-size:16px}}.ad .akpi .note2.foot{margin:10px 0 0;font-size:12px}
 html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:none!important}html.mlite .ad .draw{stroke-dashoffset:0}html.mlite .ad .area{opacity:1}
 `;
@@ -225,7 +227,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   }
   function cohorts(C) {
     if (!C.some(c => c.n)) return none();
-    const cell = (p, n) => { if (p == null) return '<td></td>'; const v = pct(p, n); return `<td class="c" title="${p}/${n}" style="background:color-mix(in srgb,var(--s2) ${Math.round(8 + v * .85)}%,var(--card));${v > 50 ? 'color:var(--coh-ink)' : ''}">${n ? v + '%' : '—'}</td>` };
+    const cell = (p, n) => { if (p == null) return '<td></td>'; const v = pct(p, n); return `<td class="c" title="${p}/${n}" style="background:color-mix(in srgb,var(--s2) ${Math.round(8 + v * .85)}%,var(--card));${v > 75 ? 'color:var(--coh-ink)' : ''}">${n ? v + '%' : '—'}</td>` };
     return `<div class="cow"><table class="co"><tr><th>${T('Joined (week of)', 'Qoʻshilgan hafta')}</th><th>${T('people', 'kishi')}</th><th>${T('wk 1', '1-hafta')}</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>${C.map(c => `<tr><td>${dm(c.w)}</td><td>${c.n}</td>${(c.r || []).map(p => cell(p, c.n)).join('')}</tr>`).join('')}</table></div>`;
   }
   function months(M) {
@@ -413,10 +415,10 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
      <div class="kp k4">${tiles.map(t => { const sp = t.sp ? spark(t.sp, t.c) : ''; return `<div class="k${sp ? ' hs' : ''}" data-tab="${t.tab}" role="button" tabindex="0"><div class="l">${I(t.ic)}<span>${t.l}</span>${t.p != null ? delta(t.v, t.p) : ''}</div><div class="v${t.sm ? ' sm' : ''}">${t.money ? cnt(t.v, ' soʻm') : cnt(t.v)}</div><div class="s">${t.s}</div>${sp}</div>` }).join('')}</div>
      <div class="g21 cols"><div class="col"><div class="card"><h3>${T('Every day', 'Kunma-kun')} <span class="note2" style="font-weight:500">${P}</span></h3>${lineChart(D)}</div>
        <div class="g2">${funnel}
-        <div class="card"><h3>${I('globe')}${T('Where visitors come from', 'Qayerdan kelishyapti')}</h3>${src.length ? hbars(src.map(x => [SRCN()[x.s] || x.s, x.n, pct(x.n, ssum) + '%'])) : none()}<p style="margin:12px 0 0"><button class="sm" data-tab="mkt">${T('More', 'Batafsil')} ${I('arrow-right')}</button></p></div></div></div>
+        <div class="card"><h3>${I('globe')}${T('Where visitors come from', 'Qayerdan kelishyapti')}</h3>${src.length ? hbars(src.map(x => [SRCN()[x.s] || x.s, x.n, pct(x.n, ssum) + '%'])) : none()}<p style="margin:12px 0 0"><button class="sm" data-tab="mkt">${T('More', 'Batafsil')} ${I('arrow-right')}</button></p></div></div>
+       ${kpiHTML()}</div>
       <div class="col"><div class="card" id="adJobs"><h3>${T("Today's jobs", 'Bugungi ishlar')} ${box.left ? `<span class="bd">${box.left}</span>` : ''}</h3><p class="note2" style="margin:-4px 0 10px">${T('Tap a row: the message is ready, press “Write” and paste it.', 'Qatorni bosing: matn tayyor, «Yozish»ni bosib, joylashtiring.')}</p>${box.html}</div>
        ${goalCard}</div></div>
-     ${kpiHTML()}
     </div>`;
   }
 
@@ -569,7 +571,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const title = tab === 'home' ? `${I(hr >= 6 && hr < 18 ? 'sun' : 'moon')}<span>${hello()}, ${esc(who)}!</span>` : (TABS().find(t => t[0] === tab) || [])[2];
     const day = `${WD()[x.getUTCDay()]}, ${x.getUTCDate()}-${MNF()[x.getUTCMonth()]}`;
     return `<div class="ahero"><div class="ahr"><div><h1>${title}</h1><div class="sub"><span>${T(day.replace('-', ' '), day)}${left ? ' · ' + T(`${left} jobs waiting`, `${left} ta ish kutmoqda`) : ''}</span><span class="upd" title="${T('Tashkent time', 'Toshkent vaqti')}">${T('updated', 'yangilandi')} ${dt(S.now).slice(-5)}</span>
-      <span class="alive" id="adLive"${nm.length ? ` title="${esc(nm.join(', '))}"` : ''}><span class="dot"></span><span><b>${fmt(S.online)}</b> ${T('on the site now', 'kishi hozir saytda')}</span></span></div></div>
+      <span class="alive" id="adLive"${nm.length ? ` role="button" tabindex="0" title="${T('Who is here', 'Kimlar bor')}"` : ''}><span class="dot"></span><span><b>${fmt(S.online)}</b> ${T('on the site now', 'kishi hozir saytda')}</span></span>${nm.length ? `<span id="adWho" hidden style="flex-basis:100%">${esc(nm.join(', '))}</span>` : ''}</div></div>
       <div class="actl"><div class="seg" role="group" aria-label="${T('Period', 'Davr')}">${[1, 7, 30, 90].map(d => `<button class="${d === days ? 'on' : ''}" data-days="${d}" aria-pressed="${d === days}">${{ 1: T('Today', 'Bugun'), 7: T('7 d', '7 kun'), 30: T('30 d', '30 kun'), 90: T('90 d', '90 kun') }[d]}</button>`).join('')}</div>
        <button class="hb2" id="adBell" aria-label="${T("Today's jobs", 'Bugungi ishlar')}" title="${T("Today's jobs", 'Bugungi ishlar')}">${I('bell')}${left ? '<i class="rd"></i>' : ''}</button><button class="hb2" id="adRef" aria-label="${T('Refresh', 'Yangilash')}" title="${T('Refresh', 'Yangilash')}">${I('refresh-cw')}</button><button class="hb2 pri" id="adRep" title="${T('Copy a short report for Telegram', 'Telegram uchun qisqa hisobotni nusxalash')}">${I('copy')}${T('Report', 'Hisobot')}</button></div></div>
       ${young && S.track_from ? `<p class="young">${T(`Visits are counted since ${dt(S.track_from)}.`, `Tashriflar ${dt(S.track_from)} dan beri sanalmoqda.`)}</p>` : ''}</div>`;
@@ -591,6 +593,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const ad = app.querySelector('.ad'); if (!ad) return;
     ad.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { go('stats', +b.dataset.days) });
     const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { if (tab === 'home') kpiLoad(true); else KPI.at = 0; const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(e.message) } ref.classList.remove('spin') };
+    const lv = ad.querySelector('#adLive'), wh = ad.querySelector('#adWho'); if (lv && wh) { lv.style.cursor = 'pointer'; lv.onclick = () => { wh.hidden = !wh.hidden }; lv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wh.hidden = !wh.hidden } } }
     const bell = ad.querySelector('#adBell'); if (bell) bell.onclick = () => { if (tab !== 'home') { store.set('adTab', 'home'); render(C, 'home', false) } const j = app.querySelector('#adJobs'); if (j) j.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }) };
     const rep = ad.querySelector('#adRep'); if (rep) rep.onclick = () => copy(reportText(C), rep);
     ad.onclick = e => {
