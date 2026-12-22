@@ -140,6 +140,7 @@ html.mlite .pao{display:none}
 .pmsh.on .pmshc{transform:none}
 @media(min-width:761px){.pmsh{align-items:center}.pmshc{border-radius:24px;transform:translateY(30px);opacity:0;transition:transform .25s,opacity .2s}.pmsh.on .pmshc{opacity:1}}
 .pmshc .pmshi{margin:0 auto;width:60px;height:60px;border-radius:18px;font-size:30px}.pmshc h2{margin:8px 0 6px;font-size:22px}.pmshc p{margin:0 0 16px;color:var(--mut);font-size:16px;line-height:1.45}.pmshc .prembtn{width:100%}
+.pmshc .pmshme{display:flex;gap:8px;align-items:flex-start;text-align:left;margin:-4px 0 16px;padding:10px 12px;border-radius:12px;background:var(--amb-s,#fff4df);color:var(--ink);font-size:14.5px}.pmshme svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--amb-d,#a35f00)}
 .pmshtag{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--acc);color:var(--acc-ink)}
 .pmshall{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--blue-d,var(--plum))!important;font-weight:700;margin-top:8px;min-height:0;padding:8px}
 .pmshx{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
@@ -221,8 +222,8 @@ const pmNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 const PMC_LV = ['A2', 'B1', 'B2', 'C1'];
 const pmCalcGet = () => { const d = store.get('pmcalc', null) || {}; const ex = store.get('exam', null); let days = d.days || 30;
   if (!d.days && typeof ex === 'string' && /^\d{4}-\d\d-\d\d$/.test(ex)) { const n = Math.ceil((Date.parse(ex + 'T00:00:00Z') - Date.now()) / 864e5); if (n >= 7 && n <= 120) days = n }
-  const my = (store.get('lvl', null) || {}).lv; const cur = d.cur || (PMC_LV.includes(my) ? my : 'B1');
-  return { cur, goal: d.goal || PMC_LV[Math.min(3, PMC_LV.indexOf(cur) + 1)], days, min: d.min || 40 } };
+  const my = (store.get('lvl', null) || {}).lv; const ob = store.get('onb', null) || {}, cur = d.cur || (PMC_LV.slice(0, 3).includes(my) ? my : PMC_LV.slice(0, 3).includes(ob.cur) ? ob.cur : 'B1');
+  return { cur, goal: d.goal || (PMC_LV.indexOf(ob.target) > PMC_LV.indexOf(cur) ? ob.target : PMC_LV[Math.min(3, PMC_LV.indexOf(cur) + 1)]), days, min: d.min || 40 } };
 function pmCalcHTML() {
   const c = pmCalcGet(), seg = (k, opts, v) => `<div class="pcs" role="radiogroup" data-k="${k}">${opts.map(o => `<button type="button" role="radio" aria-checked="${o[0] == v}" class="${o[0] == v ? 'on' : ''}" data-v="${o[0]}">${o[1]}</button>`).join('')}</div>`;
   return `<div class="card pmcalc" id="pmCalc"><div class="pcin">
@@ -310,9 +311,10 @@ function pmSheet(c, k) {
   pmSheetClose();
   pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
   const P = pmPlans(), one = P.find(p => pmD(p) === 30) || P[0];
+  let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* one line from the student's own results (brand/sell.js) */
   const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pmShT');
   w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button>
-   <span class="pmshi">${pmI(c[0], c[1])}</span><span class="pmshtag">⭐ Premium</span><h2 id="pmShT">${c[2]}</h2><p>${c[3]}</p>
+   <span class="pmshi">${pmI(c[0], c[1])}</span><span class="pmshtag">⭐ Premium</span><h2 id="pmShT">${c[2]}</h2><p>${c[3]}</p>${mi ? `<p class="pmshme">${pmI('target', '🎯')}<span><b>${mi.head}</b>${mi.days != null ? ' ' + T(`${mi.days} days to your exam.`, `Imtihongacha ${mi.days} kun.`) : ''}</span></p>` : ''}
    <button type="button" class="pri big prembtn" id="pmShBuy">⭐ ${T('Get Premium', 'Premium olish')}${one && one.price ? ` · ${pmPer(one)}` : ''}</button>
    <button type="button" class="pmshall" id="pmShAll">${T('What else is in Premium?', 'Premiumda yana nimalar bor?')} →</button></div>`;
   document.body.appendChild(w);
@@ -444,11 +446,21 @@ const PM_Q = () => [
   { k: 'why', ic: '💡', q: T('Why do you need CEFR?', 'CEFR sizga nima uchun kerak?'), opt: 1, opts: [['uni', T('University / grant', 'Universitet / grant')], ['job', T('Job', 'Ish')], ['abroad', T('Study abroad', 'Chet elda oʻqish')], ['teacher', T('Teacher bonus', 'Oʻqituvchi ustamasi')], ['other', T('Other', 'Boshqa')]] },
   { k: 'prev', ic: '📝', q: T('Have you taken CEFR before? Your score (optional)', 'Avval CEFR topshirganmisiz? Natijangiz (ixtiyoriy)'), type: 'num', opt: 1 },
 ];
+/* what the student already told us or showed (first-visit questions, exam date, weakest part): the first plan form opens filled in */
+function pmKnown() {
+  const o = store.get('onb', null) || {}, ex = store.get('exam', null), r = {};
+  if (typeof ex === 'string' && ex >= pmToday()) r.exam = ex;
+  if (['A2', 'B1', 'B2', '?'].includes(o.cur)) r.cur = o.cur;
+  if (['B1', 'B2', 'C1'].includes(o.target)) r.target = o.target;
+  if (o.mins) r.min = { 15: '20', 30: '30', 60: '60' }[o.mins] || '30';
+  try { const w = window.prepMine && uxInfo().w; if (w && w.lost) r.weak = [w.s === 'r' ? 'reading' : 'listening'] } catch (e) { }
+  return r;
+}
 RV.goal = async function () {
   const me = ME(); if (!me) { store.set('afterLogin', 'goal'); return go('account') }
   app.innerHTML = skel(3);
   if (!(await live(pmState()))) { app.innerHTML = pmLockHTML(T('Personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Answer a few questions and get a day-by-day plan for a month, with reminders in Telegram every day. This is a Premium feature.', 'Bir nechta savolga javob bering va bir oylik kunma-kun reja oling, har kuni Telegramda eslatib turiladi. Bu Premium imkoniyati.')); return }
-  const g = await live(pmGoal(true)), A = Object.assign({ min: '30', days: '6', hour: '19', weak: [] }, g?.answers || {});
+  const g = await live(pmGoal(true)), A = Object.assign({ min: '30', days: '6', hour: '19', weak: [] }, g ? {} : pmKnown(), g?.answers || {});
   if (g?.hour != null) A.hour = String(g.hour);
   const today = pmToday();
   app.innerHTML = `<form class="pmq" id="pmF"><button type="button" data-go="plan">← ${T('My plan', 'Mening rejam')}</button><h1 style="margin:14px 0 4px">🎯 ${T('Your personal plan', 'Shaxsiy rejangiz')}</h1><p class="note" style="font-size:16px;margin:0">${T('Answer 9 short questions (2 minutes). We build a day-by-day plan for one month.', '9 ta qisqa savolga javob bering (2 daqiqa). Shunga qarab bir oylik kunma-kun reja tuzamiz.')}</p>

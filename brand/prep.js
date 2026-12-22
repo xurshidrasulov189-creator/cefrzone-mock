@@ -40,7 +40,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
      mls_obflow {at} is set at sign-up (brand/funnel.js) and removed when the student opens any page outside that path
      (the plan page included) or after 2 days. Also quiet for everyone: while the level test runs (its pages only) and for
      10 minutes after it ends, so the result screen is the only "celebration". */
-  const OBV = /^(account|level|[rl](test|res|part))$/;
+  const OBV = /^(account|level|first|[rl](test|res|part))$/;
   const cvq = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const jg = k => { try { return JSON.parse(lg(k) || 'null') } catch (e) { return null } };
   window.prepQuiet = function () {
@@ -272,6 +272,8 @@ window.prepInTest = function () { const c = document.body && document.body.class
   function nextTarget(U, tn) {
     const R = !U.lv && lvlMid() ? sget('route', null) : null;
     if (R && R.i > 0) { const st = R.steps[R.i]; return { k: 'level', ic: 'flag', go: 'level', t: T('Finish the level test', 'Daraja testini yakunlang'), s: T(`${R.i}/${R.steps.length} parts done · next: ${st.s === 'r' ? 'Reading' : 'Listening'} Part ${st.p}`, `${R.i}/${R.steps.length} part tayyor · keyingisi: ${st.s === 'r' ? 'Reading' : 'Listening'} Part ${st.p}`), b: T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` } }
+    /* a student with no practice yet starts with the 5-minute part, not the 20-minute level test (2026-12-22: 42% never reached a first test) */
+    if (!didOwnTest() && !U.lv && !(sget('rdbest', {}) || {})['1:part:1']) return { k: 'first', ic: 'book-open', go: 'first', t: T('Your first practice', 'Birinchi mashqingiz'), s: T('6 gaps · about 5 min · you see your score at once', '6 ta boʻshliq · taxminan 5 daq · ball darhol chiqadi'), b: T('Start', 'Boshlash') };
     if (!U.lv) return { k: 'level', ic: 'flag', go: 'level', t: T('Take the level test', 'Daraja testini ishlang'), s: T('20 min · 3 short parts · estimated 0–75 score and your level map', '20 daq · 3 ta qisqa part · taxminiy 0–75 ball va daraja xaritangiz'), b: T('Start the level test', 'Daraja testini boshlash') };
     if (!didOwnTest()) return { k: 'first', ic: 'book-open', go: 'rtest', id: '1|part|1', t: T('Your first Reading part', 'Birinchi Reading partingiz'), s: T('Test 1 · Part 1 · free · about 6 min', 'Test 1 · Part 1 · bepul · taxminan 6 daq'), b: T('Start Part 1', 'Part 1 ni boshlash') };
     /* 2-week level checkpoint (brand/check.js): only with a level AND an own test, never inside a test; "Keyinroq" = 2 days */
@@ -317,7 +319,8 @@ window.prepInTest = function () { const c = document.body && document.body.class
       return `<div class="card pdpm on" id="pdPrem"><div><b>${I('circle-check')} ${T('You have Premium', 'Sizda Premium bor')}</b><small>${u && !isNaN(u) ? `${T('until ' + u.toLocaleDateString('ru-RU'), u.toLocaleDateString('ru-RU') + ' gacha')} · ${T(left + ' days left', left + ' kun qoldi')}` : T('All tests and mocks are open', 'Barcha testlar va mocklar ochiq')}</small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Extend', 'Uzaytirish')}</button></div>`;
     }
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && p.price > 0), one = P.find(p => +(p.d || p.m * 30) === 30), pr = one ? one.price : 49000;
-    return `<div class="card pdpm" id="pdPrem"><div><b>${T('All tests, full mocks and your personal plan', 'Barcha testlar, toʻliq mocklar va shaxsiy reja')}</b><small>${T('1 month', '1 oy')} · ${som(pr)}</small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>`;
+    let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* the student's own result (brand/sell.js) */
+    return `<div class="card pdpm" id="pdPrem"><div><b>${mi ? mi.head : T('All tests, full mocks and your personal plan', 'Barcha testlar, toʻliq mocklar va shaxsiy reja')}</b><small>${mi ? mi.short + ' · ' : ''}<span style="white-space:nowrap">${T('1 month', '1 oy')} · ${som(pr)}</span></small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>`;
   }
   function dashboard(me) {
     const first = esc(me.name.trim().split(/\s+/)[0]);
