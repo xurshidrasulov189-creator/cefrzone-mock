@@ -26,7 +26,7 @@ async function rdState(force) {
   const tasks = [];
   if (!RD.cfg || force) tasks.push(cloudOn() ? rpc('pay_cfg', {}).then(c => { RD.cfg = c }).catch(() => { RD.cfg = RD.cfg || { free: 3 } }) : Promise.resolve(RD.cfg = { free: 3 }));
   const me = ME();
-  if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid || RD.me._old)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }); RD.off = 0; rdMeSave(me.sid, r) }).catch(e => { if (/wrong pin/i.test(e.message)) { setMe(null); rdMeSave(null); RD.me = null; return } RD.me = rdMeLast(me.sid); RD.off = Date.now() }));
+  if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid || RD.me._old)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }); RD.off = 0; rdMeSave(me.sid, r) }).catch(e => { if (/wrong pin/i.test(e.message)) { RD.me = null; return } RD.me = rdMeLast(me.sid); RD.off = Date.now() }));
   if (!me) RD.me = null;
   if (window.weekLoad) tasks.push(weekLoad().catch(() => { }));
   await Promise.all(tasks);
@@ -101,7 +101,7 @@ async function stLogin(fn, fn0, args) {
   if (r && r.error) throw new Error(r.error === 'locked' ? 'locked ' + (r.mins || 15) : r.error);
   return r;
 }
-const stLockMsg = m => { const x = /locked (\d+)/.exec(m); return x ? T(`Too many wrong PINs. Try again in ${x[1]} min.`, `Juda koʻp notoʻgʻri PIN. ${x[1]} daqiqadan keyin qayta urinib koʻring.`) : '' };
+const stLockMsg = m => { const x = /locked (\d+)/.exec(m); return x ? T(`Too many wrong passwords. Try again in ${x[1]} min, or tap “Forgot your password?”.`, `Parol koʻp marta notoʻgʻri kiritildi. ${x[1]} daqiqadan keyin qayta urinib koʻring yoki «Parolni unutdingizmi?» ni bosing.`) : '' };
 function b64u8(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); return u }
 async function rdLoad(n) {
   if (RD.cache[n]) return RD.cache[n];
@@ -227,7 +227,7 @@ mark.ev{background:var(--acc);color:var(--acc-ink);border-radius:6px;padding:0 2
 RV.reading = async function () {
   rdStop();
   app.innerHTML = skel(2) + skel(3);
-  await rdState();
+  await live(rdState());
   const me = ME(), M = RD.me, prem = !!M?.premium, free = rdFree();
   const partDone = p => { let k = 0; for (let n = 1; n <= RD.n; n++)if (rdBest(n, 'part', p)) k++; return k };
   const mocksDone = (() => { let k = 0; for (let n = 1; n <= RD.n; n++)if (rdBest(n, 'mock')) k++; return k })();
@@ -257,9 +257,9 @@ RV.reading = async function () {
 
 RV.rpart = async function (p) {
   rdStop(); p = +p || 1; if (!RD_P[p]) return go('reading');
-  app.innerHTML = skel(3); await rdState();
+  app.innerHTML = skel(3); await live(rdState());
   let tips = [];
-  try { tips = (await rdLoad(1)).parts[p - 1].tips || [] } catch (e) { }
+  try { tips = (await live(rdLoad(1))).parts[p - 1].tips || [] } catch (e) { }
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="reading">← Reading</button>
   <h1 style="margin:14px 0 4px">${RD_P[p].ic} Part ${p}: ${esc(rdPN(p))}</h1><p class="note" style="margin:0;font-size:16px">${T('Questions', 'Savollar')} ${RD_P[p].q.join('–')} · ${RD_P[p].lv} · ${esc(T(...RD_P[p].d))}</p>
   ${tips.length ? `<div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${tips.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : ''}
@@ -438,9 +438,9 @@ function rdNetCard(back, view, id) {
 RV.rtest = async function (id) {
   rdStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
   if (!n || !['mock', 'part'].includes(mode)) return go('reading');
-  app.innerHTML = skel(3); await rdState();
+  app.innerHTML = skel(3); await live(rdState());
   if (rdLocked(n)) return go('rprem');
-  let t; try { t = await rdLoad(n) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) return go('account'); if (/premium/i.test(e.message)) return go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(e.message)}</p><button data-go="reading">← Reading</button></div>`; return }
+  let t; try { t = await live(rdLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) return go('account'); if (/premium/i.test(e.message)) return go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="reading">← Reading</button></div>`; return }
   const key = rdKey(n, mode, part), cur = store.get('rdcur', null), resume = cur && cur.k === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3);
   RD.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? cur.start : Date.now(), rev: false, back: mode === 'part' ? 'rpart' : 'reading', backId: mode === 'part' ? part : undefined };
   app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p class="note">${T('The test is open.', 'Test ochiq.')}</p><button class="pri" id="rdBack">${T('Back to the test', 'Testga qaytish')}</button></div>`;
@@ -458,8 +458,8 @@ async function rdSubmit() {
   const me = ME(); E.saved = null;
   if (me && cloudOn()) {
     const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
-    try { E.pts = await rpc('reading_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }); E.saved = true; RD.me = null }
-    catch (e) { E.saved = false }
+    try { E.pts = await rpcKeep('reading_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }); E.saved = true; RD.me = null }
+    catch (e) { E.saved = false; E.kept = e.kept }
   }
   rdClose(); rdResult();
   if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot);
@@ -484,7 +484,7 @@ function rdResult() {
   <div class="card rres" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">${T('Your result', 'Natijangiz')}</div><div class="big3">${E.score} / ${E.tot}</div><div class="note" style="margin-top:6px">${pct}% · ⏱ ${rdFmt(E.secs)}</div></div>
    ${E.mode === 'mock' ? `<div style="text-align:right"><div class="note">${T('Multilevel score (estimate)', 'Multilevel ball (taxminiy)')}</div><div class="big3" style="color:var(--acc)">${s75}<small style="font-size:20px;color:#fff">/75</small></div><span class="chip" style="--c:var(--acc);color:var(--acc-ink)">${cefr(s75)}</span></div>` : ''}</div>
    ${parts.length > 1 ? `<div class="rbars">${bars}</div>` : ''}
-   ${me ? (E.saved === false ? `<p class="note" style="margin:12px 0 0">⚠️ ${T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')}</p>` : E.saved ? `<p class="note" style="margin:12px 0 0">✅ ${T('Saved to your account', 'Hisobingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}</p>` : '') : `<p style="margin:12px 0 0"><button class="pri" data-go="account">${T('Sign up to save results', 'Natijani saqlash uchun roʻyxatdan oʻting')}</button></p>`}</div>
+   ${me ? (E.saved === false ? `<p class="note" style="margin:12px 0 0">⚠️ ${E.kept ? T('No connection: the result is kept on this device and will be sent by itself.', 'Aloqa yoʻq: natija shu qurilmada saqlandi, internet kelishi bilan oʻzi yuboriladi.') : T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')}</p>` : E.saved ? `<p class="note" style="margin:12px 0 0">✅ ${T('Saved to your account', 'Hisobingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}</p>` : '') : `<p style="margin:12px 0 0"><button class="pri" data-go="account">${T('Sign up to save results', 'Natijani saqlash uchun roʻyxatdan oʻting')}</button></p>`}</div>
   <h2>${wrong.length ? `❌ ${T('Your mistakes', 'Xatolaringiz')} (${wrong.length})` : '🎉 ' + T('No mistakes!', 'Birorta xato yoʻq!')}</h2>
   ${wrong.length ? `<p class="note" style="margin-top:-6px">${T('Tap a question to see a short explanation.', 'Qisqa izohni koʻrish uchun savolni bosing.')}</p><div class="card" style="padding:8px 8px"><table class="tbl">${wrong.map(q => `<tr style="cursor:pointer" data-rw="${q}"><td style="width:46px"><span class="qn">${q}</span></td><td><span style="color:var(--red);text-decoration:line-through">${esc(rdShow(t, q, E.ans[q]) || '—')}</span> → <b style="color:var(--ok)">${esc(rdAns(t, q))}</b></td><td style="text-align:right"><button class="rexb">💡 ${T('Why', 'Izoh')}</button></td></tr>`).join('')}</table></div>` : ''}
   <div class="row" style="margin-top:16px"><button class="pri big" id="rdRev">📄 ${T('Review all answers with the text', 'Barcha javoblarni matn bilan koʻrish')}</button><button class="big" data-go="rtest" data-id="${t.id}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">🔁 ${T('Try again', 'Qayta ishlash')}</button>${nx ? `<button class="big" data-go="rtest" data-id="${nx}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">${T('Next', 'Keyingisi')}: ${E.mode === 'part' ? 'Part ' + E.part + ' · ' : ''}Test ${nx} →</button>` : ''}</div>
@@ -560,7 +560,7 @@ RV.rprem = async function () {
   rdStop(); app.innerHTML = skel(3);
   const me = ME();
   if (!me) { store.set('afterLogin', 'rprem'); return go('account') }
-  await rdState(true);
+  await live(rdState(true));
   if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } /* the login ended: log in first, never fill in the form for nothing */
   const c = RD.cfg || {}, M = RD.me || {};
   if (M.premium) { app.innerHTML = `<div class="card rpay" style="text-align:center"><div style="font-size:50px">⭐</div><h1 style="font-size:30px">${T('You have Premium', 'Sizda Premium bor')}</h1><p style="font-size:17px">${M.until ? T('Active until ', 'Amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>' : T('Your teacher opened all tests for you.', 'Oʻqituvchingiz barcha testlarni siz uchun ochgan.')}</p><button class="pri big" data-go="reading">📖 ${T('Go to Reading', 'Readingga oʻtish')}</button></div>`; return }

@@ -149,7 +149,7 @@ const wrTaskText = (t, k) => k === 't2' ? t.t2 : t[k];
 /* ---------- hub ---------- */
 RV.writing = async function () {
   wrClose(); app.innerHTML = skel(2) + skel(3);
-  try { await Promise.all([wrState(), wrLoad()]) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the tests', 'Testlarni yuklab boʻlmadi')}: ${esc(e.message)}</p></div>`; return }
+  try { await live(Promise.all([wrState(), wrLoad()])) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the tests', 'Testlarni yuklab boʻlmadi')}: ${esc(e.message)}</p></div>`; return }
   const N = WR.tests.length, me = ME();
   const tdone = k => WR.tests.filter(t => wrDone(t.id, 'task', k)).length;
   const mocks = WR.tests.filter(t => wrDone(t.id, 'mock')).length;
@@ -176,7 +176,7 @@ RV.writing = async function () {
 
 RV.wtask = async function (k) {
   wrClose(); if (!WR_K[k]) return go('writing');
-  app.innerHTML = skel(3); try { await Promise.all([wrState(), wrLoad(), wrLoadTpl()]) } catch (e) { return go('writing') }
+  app.innerHTML = skel(3); try { await live(Promise.all([wrState(), wrLoad(), wrLoadTpl()])) } catch (e) { return go('writing') }
   const K = WR_K[k], tp = WR.tpl.tasks[k];
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button>
   <h1 style="margin:14px 0 4px">${K.ic} ${wrKN(k)}</h1><p class="note" style="margin:0;font-size:16px">${esc(T(...K.d))} · ${T('suggested time', 'tavsiya etilgan vaqt')} ~${K.mins} ${T('min', 'daq')}</p>
@@ -192,7 +192,7 @@ RV.wtest = async function (id) {
   wrClose(); const [n0, mode, k0] = String(id || '').split('|'), n = +n0, k = mode === 'task' ? k0 : null;
   if (!n || !['mock', 'task'].includes(mode) || (mode === 'task' && !WR_K[k])) return go('writing');
   app.innerHTML = skel(3);
-  try { await Promise.all([wrState(), wrLoad(), wrLoadTpl()]) } catch (e) { return go('writing') }
+  try { await live(Promise.all([wrState(), wrLoad(), wrLoadTpl()])) } catch (e) { return go('writing') }
   const t = wrTest(n); if (!t) return go('writing');
   if (!wrOpen(n)) { app.innerHTML = wrLockHTML(T('This test is for Premium students', 'Bu test Premium oʻquvchilar uchun'), T(`Writing Tests 1–${WR_FREE_T} are free. Premium opens all ${WR.tests.length} tests, feedback on every text, all templates and exercises.`, `Writing 1–${WR_FREE_T}-testlar bepul. Premium bilan barcha ${WR.tests.length} ta test, har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   if (t.locked) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><p>${T('Could not open this test. Check your internet and try again.', 'Testni ochib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button data-go="writing">← Writing</button></div>`; return }
@@ -382,7 +382,7 @@ async function wrSubmit() {
       'too long': T('The text is too long. Make it shorter and send again.', 'Matn juda uzun. Qisqartirib, qayta yuboring.'),
       slow: T('Checking took too long. Your text is kept. Look in "My writing" in a minute; if the feedback is not there, send again.', 'Tekshirish juda uzoq davom etdi. Matningiz saqlandi. Bir daqiqadan keyin «Mening yozganlarim»ga qarang; feedback boʻlmasa, qayta yuboring.'),
     }[d.error] || T('Feedback is busy right now. Your text is kept: try again in a minute.', 'Hozir band. Matningiz saqlandi: bir daqiqadan keyin qayta urinib koʻring.');
-    alertBox(m); E.auto = false; wrTick(); return;
+    alertBox(m); if (d.error === 'login' && window.authLost) authLost(ME()?.pin); E.auto = false; wrTick(); return;
   }
   const t = E.t;
   try { localStorage.removeItem('mls_wrcur') } catch (e) { }
@@ -442,7 +442,7 @@ function wrBindResult(R) {
 }
 RV.wres = async function () {
   wrClose(); const R = WR.R; if (!R) return go('writing');
-  try { await wrLoad() } catch (e) { }
+  try { await live(wrLoad()) } catch (e) { }
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="${R.back || 'writing'}" ${R.backId ? `data-id="${R.backId}"` : ''}>← ${T('Back', 'Orqaga')}</button><span class="note">${new Date(R.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
    ${wrResultHTML(R)}
    <div class="row" style="margin-top:16px"><button class="pri big" data-go="wtest" data-id="${R.t}|${R.m}${R.m === 'task' ? '|' + R.k : ''}">🔁 ${T('Write it again', 'Qayta yozish')}</button><button class="big" data-go="writing">📝 ${T('Other tests', 'Boshqa testlar')}</button>${ME() ? `<button class="big" data-go="whist">🗂 ${T('My writing', 'Mening yozganlarim')}</button>` : ''}</div></div>`;
@@ -451,7 +451,7 @@ RV.wres = async function () {
 RV.whist = async function () {
   wrClose(); app.innerHTML = skel(3);
   const me = ME(); if (!me) { store.set('afterLogin', 'whist'); return go('account') }
-  await Promise.all([wrState(true), wrLoad().catch(() => { })]);
+  await live(Promise.all([wrState(true), wrLoad().catch(() => { })]));
   const L = WR.me?.done || [];
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button><h1 style="margin:14px 0 4px">🗂 ${T('My writing', 'Mening yozganlarim')}</h1><p class="note" style="margin:0 0 14px">${T('Every text you sent, with its feedback.', 'Yuborgan har bir matningiz va uning feedbacki.')}</p>
    <div class="card">${L.length ? `<table class="tbl stack">${L.map(r => { const t = wrTest(r.t); return `<tr><td><b>Test ${r.t}</b>${t ? ` · ${esc(t.title)}` : ''}<div class="note" style="font-size:13px">${r.m === 'mock' ? T('Full mock', 'Toʻliq mock') : esc(wrKN(r.k))}</div></td><td>${r.m === 'mock' && r.s != null ? `<span class="note" style="font-size:13px">${T('estimated score', 'taxminiy ball')}</span> <b>${r.s}</b>/75` : ''} ${r.lv ? `<span class="chip" title="${T('Estimated level', 'Taxminiy daraja')}" style="--c:var(--blue)">${esc(r.lv)}</span>` : ''}</td><td style="white-space:nowrap">${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td><button class="pri" data-wo="${r.id}">${T('Open', 'Ochish')}</button></td></tr>` }).join('')}</table>` : `<p class="note" style="margin:0">${T('Nothing yet. Write your first text!', 'Hozircha hech narsa yoʻq. Birinchi matningizni yozing!')}</p><button class="pri" data-go="writing" style="margin-top:10px">📝 ${T('Start', 'Boshlash')}</button>`}</div></div>`;
@@ -462,7 +462,7 @@ RV.whist = async function () {
 /* ---------- templates and useful phrases ---------- */
 RV.wtpl = async function (sec) {
   wrClose(); app.innerHTML = skel(3);
-  try { await Promise.all([wrState(), wrLoadTpl()]) } catch (e) { return go('writing') }
+  try { await live(Promise.all([wrState(), wrLoadTpl()])) } catch (e) { return go('writing') }
   const P = WR.tpl, prem = wrPrem(), S = P.sections, cur = S.find(s => s.id === sec) || S[0];
   const locked = !prem && !cur.free;
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button>
@@ -486,7 +486,7 @@ function wrBlockHTML(b) {
 /* ---------- template exercises ---------- */
 RV.wdrill = async function (id) {
   wrClose(); app.innerHTML = skel(3);
-  try { await Promise.all([wrState(), wrLoadTpl(), wrLoad()]) } catch (e) { return go('writing') }
+  try { await live(Promise.all([wrState(), wrLoadTpl(), wrLoad()])) } catch (e) { return go('writing') }
   const D = WR.tpl.drills, prem = wrPrem(), best = store.get('wrdrill', {});
   const d = D.find(x => x.id === id);
   if (!d) {
@@ -519,7 +519,7 @@ RV.wdrill = async function (id) {
 /* build an answer from the template, slot by slot, then send it to the writing screen */
 RV.wbuild = async function (id) {
   wrClose(); app.innerHTML = skel(3);
-  try { await Promise.all([wrState(), wrLoadTpl(), wrLoad()]) } catch (e) { return go('writing') }
+  try { await live(Promise.all([wrState(), wrLoadTpl(), wrLoad()])) } catch (e) { return go('writing') }
   if (!wrPrem()) { app.innerHTML = wrLockHTML(T('Build your answer with a template', 'Shablon bilan javob qurish'), T('This exercise is for Premium students.', 'Bu mashq Premium oʻquvchilar uchun.'), 'wdrill'); return }
   const [n0, k0] = String(id || '').split('|'); const k = WR_K[k0] ? k0 : 't12';
   const pool = WR.tests.filter(x => !x.locked), t = (wrTest(+n0)?.locked ? null : wrTest(+n0)) || pool[Math.floor(Math.random() * pool.length)];

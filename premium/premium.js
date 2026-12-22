@@ -447,8 +447,8 @@ const PM_Q = () => [
 RV.goal = async function () {
   const me = ME(); if (!me) { store.set('afterLogin', 'goal'); return go('account') }
   app.innerHTML = skel(3);
-  if (!(await pmState())) { app.innerHTML = pmLockHTML(T('Personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Answer a few questions and get a day-by-day plan for a month, with reminders in Telegram every day. This is a Premium feature.', 'Bir nechta savolga javob bering va bir oylik kunma-kun reja oling, har kuni Telegramda eslatib turiladi. Bu Premium imkoniyati.')); return }
-  const g = await pmGoal(true), A = Object.assign({ min: '30', days: '6', hour: '19', weak: [] }, g?.answers || {});
+  if (!(await live(pmState()))) { app.innerHTML = pmLockHTML(T('Personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Answer a few questions and get a day-by-day plan for a month, with reminders in Telegram every day. This is a Premium feature.', 'Bir nechta savolga javob bering va bir oylik kunma-kun reja oling, har kuni Telegramda eslatib turiladi. Bu Premium imkoniyati.')); return }
+  const g = await live(pmGoal(true)), A = Object.assign({ min: '30', days: '6', hour: '19', weak: [] }, g?.answers || {});
   if (g?.hour != null) A.hour = String(g.hour);
   const today = pmToday();
   app.innerHTML = `<form class="pmq" id="pmF"><button type="button" data-go="plan">← ${T('My plan', 'Mening rejam')}</button><h1 style="margin:14px 0 4px">🎯 ${T('Your personal plan', 'Shaxsiy rejangiz')}</h1><p class="note" style="font-size:16px;margin:0">${T('Answer 9 short questions (2 minutes). We build a day-by-day plan for one month.', '9 ta qisqa savolga javob bering (2 daqiqa). Shunga qarab bir oylik kunma-kun reja tuzamiz.')}</p>
@@ -650,7 +650,7 @@ async function pmGoal(force) {
   const me = ME(); if (!me || !cloudOn()) return null;
   if (!force && PM.goal !== undefined && PM.gsid === me.sid) return PM.goal;
   try { const r = await rpc('goal_me', { p_sid: me.sid, p_pin: me.pin }); PM.goal = r?.goal || null; PM.bot = r?.bot || null; PM.gsid = me.sid }
-  catch (e) { if (/wrong pin/i.test(e.message)) setMe(null); PM.goal = null }
+  catch (e) { PM.goal = null }
   return PM.goal;
 }
 const pmDayNo = g => Math.round((Date.parse(g.today) - Date.parse(g.start)) / 864e5) + 1;
@@ -731,8 +731,8 @@ async function pmPlanBlock() {
 RV.month = async function () {
   const me = ME(); if (!me) return go('account');
   app.innerHTML = skel(4);
-  if (!(await pmState())) return go('plan');
-  const g = await pmGoal(true); if (!g) return go('goal');
+  if (!(await live(pmState()))) return go('plan');
+  const g = await live(pmGoal(true)); if (!g) return go('goal');
   const draw = () => {
     /* 2026-12-21: one compact row per day (tap to open), grouped by week; today is open and marked mint */
     const dn = pmDayNo(g), D = g.plan?.days || [], st = pmStats(g);

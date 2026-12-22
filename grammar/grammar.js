@@ -81,8 +81,8 @@ RV.grammar = async function (band) {
   if (GR_B[band]) { GR.band = band; store.set('grBand', band) }
   band = GR.band || (GR.band = store.get('grBand', 'low'));
   app.innerHTML = skel(2) + skel(3);
-  let L; try { L = await grLoad() } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the lessons', 'Darslarni yuklab boʻlmadi')}: ${esc(e.message)}</p><button data-go="home">←</button></div>`; return }
-  if (typeof rdState === 'function') await rdState().catch(() => { });
+  let L; try { L = await live(grLoad()) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the lessons', 'Darslarni yuklab boʻlmadi')}: ${esc(errT(e))}</p><button data-go="home">←</button></div>`; return }
+  if (typeof rdState === 'function') await live(rdState().catch(() => { }));
   const D = grDone(), prem = grPrem(), full = L.filter(x => grFull(D[x.id])).length;
   const status = prem ? `<span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${T('All 30 lessons are open for you.', 'Barcha 30 ta dars siz uchun ochiq.')}</span>`
     : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T('The first 3 lessons of each level are free. Premium opens all 30 lessons.', 'Har bir darajaning dastlabki 3 ta darsi bepul. Premium barcha 30 ta darsni ochadi.')}</span><button class="pri prembtn" data-go="premium">⭐ Premium</button>`;
@@ -103,9 +103,9 @@ RV.gram = async function (arg) {
   grStop();
   const [id, st0] = String(arg || '').split('|');
   app.innerHTML = skel(4);
-  let L; try { L = await grLoad() } catch (e) { app.innerHTML = `<div class="card"><p>${esc(e.message)}</p><button data-go="grammar">←</button></div>`; return }
+  let L; try { L = await live(grLoad()) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(errT(e))}</p><button data-go="grammar">←</button></div>`; return }
   const x = L.find(l => l.id === id); if (!x) return go('grammar');
-  if (typeof rdState === 'function') await rdState().catch(() => { });
+  if (typeof rdState === 'function') await live(rdState().catch(() => { }));
   if (grLocked(id)) return go('premium');
   GR.band = x.band; grSave(id, 'seen', 1);
   const fromPlan = sessionStorage.getItem('grFrom') === 'plan';
