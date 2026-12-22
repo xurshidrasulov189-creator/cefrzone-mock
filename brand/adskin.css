@@ -9,7 +9,7 @@ html[data-pt=dark] body.admx{--bg:#101114;--card:#1a1b1f;--card2:#1e1f24;--ink:#
  --acc:#2f8ff5;--acc-ink:#06121f;--blue:#4b9ff7;--blue-d:#7dbbff;--mint-d:#56d27a;--mint-s:rgba(52,199,89,.16);--ok:#56d27a;--vio:#bb83e6;--vio-s:rgba(187,131,230,.17);
  --glass:#1a1b1f;--glass-b:rgba(255,255,255,.08);--sh-1:none;--sh:0 18px 34px -22px #000;--s1:#4b9ff7;--s2:#3ec765;--s3:#f0a03c;--s4:#bb83e6;background:var(--bg)}
 html body.admx::before,body.admx footer{display:none}
-body.admx #szSnow,body.admx .szice,body.admx #pmPill,body.admx #nwBell,body.admx #fsBtn{display:none!important}
+body.admx #szSnow,body.admx .szice,body.admx #pmPill,body.admx #nwBell{display:none!important}
 html body.admx .card{background:var(--card);border:1px solid var(--glass-b);border-radius:22px;box-shadow:var(--sh-1);-webkit-backdrop-filter:none;backdrop-filter:none}
 html body.admx main button.pri,html body.admx main .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent;box-shadow:0 10px 20px -12px var(--acc)}
 html body.admx main button.pri:hover,html body.admx main .btn.pri:hover{background:var(--acc);filter:brightness(1.07)}
@@ -37,7 +37,7 @@ body:not(.admx) header .axs,body:not(.admx) header .axme,body:not(.admx) #hdrNav
  body.admx header>.sp,body.admx #hdrExam{display:none!important}
  body.admx header .brand{grid-column:1;grid-row:1;padding-left:6px;min-width:0;overflow:hidden}
  html body.admx header .hdrsub,html body.admx header .brand small{display:none}
- body.admx #thBtn{grid-column:2;grid-row:1}
+ body.admx #fsBtn{grid-column:2;grid-row:1}body.admx #thBtn{grid-column:2;grid-row:4;z-index:1;margin-right:8px}
  body.admx header .axs{display:flex;align-items:center;gap:8px;grid-column:1/-1;grid-row:2;margin:12px 0 4px;height:40px;padding:0 10px;border-radius:12px;background:var(--soft);border:1px solid var(--line);color:var(--mut)}
  body.admx header .axs:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
  html body.admx header .axs input{flex:1;min-width:0;min-height:0;height:36px;padding:0;border:0;background:transparent;box-shadow:none;outline:0;font-size:14px;color:var(--ink)}
@@ -61,9 +61,10 @@ body:not(.admx) header .axs,body:not(.admx) header .axme,body:not(.admx) #hdrNav
  body.admx header .axme b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  body.admx header .axme small{display:block;font-size:12px;color:var(--mut)}
  body.admx header .axme>span{flex:1;min-width:0}
- body.admx header .axme u{width:9px;height:9px;border-radius:50%;background:var(--s2);box-shadow:0 0 0 3px color-mix(in srgb,var(--s2) 22%,transparent);flex:none}
+ body.admx header .axme{padding-right:58px}
+ body.admx header .axme u{display:none}
  html body.admx main{margin:0 0 0 264px;width:auto;max-width:none;padding:22px 26px 56px 14px}
- html body.admx main>*{max-width:1320px;margin-left:auto;margin-right:auto}
+ html body.admx main>*{max-width:1900px;margin-left:auto;margin-right:auto}
  body.admx .ad .atabs{display:none}
 }
 @media(prefers-reduced-motion:reduce){body.admx #hdrNav .axblob{transition:none}}

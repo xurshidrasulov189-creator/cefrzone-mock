@@ -10,7 +10,7 @@
      dashboard
      ===================================================================== */
   const css = `
-.ad{max-width:1320px;margin:0 auto;min-width:0}
+.ad{max-width:1900px;margin:0 auto;min-width:0}
 /* chart colours if brand/adskin.css did not load */
 body:not(.admx) .ad{--s1:#2f6fd6;--s2:#16a06a;--s3:#d9822b;--s4:#7c5cff}
 .ad h2{margin:0 0 10px;font-size:19px}.ad h3{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}.ad h3 .li{color:var(--mut)}
@@ -567,7 +567,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   function heroHTML(C, tab, left) {
     const { S, days } = C, nm = S.online_names || [], x = tz(Date.now()), hr = x.getUTCHours();
     const young = S.track_from ? Date.now() - new Date(S.track_from) < days * 864e5 : true;
-    const who = (() => { try { return (JSON.parse(sessionStorage.getItem('mls_role') || 'null') || {}).name } catch (e) { return '' } })() || 'Admin';
+    const who = window.__adName || 'Admin';
     const title = tab === 'home' ? `${I(hr >= 6 && hr < 18 ? 'sun' : 'moon')}<span>${hello()}, ${esc(who)}!</span>` : (TABS().find(t => t[0] === tab) || [])[2];
     const day = `${WD()[x.getUTCDay()]}, ${x.getUTCDate()}-${MNF()[x.getUTCMonth()]}`;
     return `<div class="ahero"><div class="ahr"><div><h1>${title}</h1><div class="sub"><span>${T(day.replace('-', ' '), day)}${left ? ' · ' + T(`${left} jobs waiting`, `${left} ta ish kutmoqda`) : ''}</span><span class="upd" title="${T('Tashkent time', 'Toshkent vaqti')}">${T('updated', 'yangilandi')} ${dt(S.now).slice(-5)}</span>
