@@ -117,7 +117,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
      ({tglogin, silent:1} → tg_find). A Telegram already linked to an account logs in with no password and no screen;
      anything else (not linked, offline, slow, SQL not run) leaves the normal sign-up / log-in exactly as before.
      The page is hidden at most 1.5 s while waiting; after "Chiqish" (log out) it stays off until the next log-in. */
-  async function tgAuto() {
+  async function tgAuto(only) { /* only = log in again to this same account, never to another one linked to this Telegram */
     if (me()) { if (G('tgauto', '') === 'off') try { localStorage.removeItem('mls_tgauto') } catch (e) { } return }
     if (!inMini() || !on() || G('tgauto', '') === 'off') return;
     let ss; try { ss = window.sessionStorage; if (ss.getItem('mls_tgauto')) return } catch (e) { return }
@@ -132,7 +132,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
         const res = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify({ tglogin: init, silent: 1 }) });
         r = res.ok ? await res.json().catch(() => null) : null;
       } catch (e) { } finally { clearTimeout(tm) }
-      if (!r || !r.sid || !r.tok || me()) return;
+      if (!r || !r.sid || !r.tok || me() || (typeof only === 'string' && r.sid !== only)) return;
       setMe({ sid: r.sid, pin: r.tok, name: r.name, group: r.group, phone: r.phone, tg: true });
       try { store.set('lastName', r.name); store.set('authMode', 'in') } catch (e) { }
       try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }
@@ -500,7 +500,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   RV.certs = async function () {
     const m = me(); if (!m) { store.set('afterLogin', 'certs'); return go('account') }
     app.innerHTML = skel(2);
-    let L = []; try { L = await rpc('cert_mine', { p_sid: m.sid, p_pin: m.pin }) || [] } catch (e) { }
+    let L = []; try { L = await live(rpc('cert_mine', { p_sid: m.sid, p_pin: m.pin })) || [] } catch (e) { }
     if (cv() !== 'certs') return;
     app.innerHTML = `<div style="max-width:820px;margin:0 auto"><div class="xhd"><span class="xhi">${I('award')}</span><div><h1>${T('My certificates', 'Sertifikatlarim')}</h1><p class="note">${T('Finish a full Reading or Listening mock to get a certificate with a QR code that anyone can check.', 'Toʻliq Reading yoki Listening mockni yakunlang: istalgan odam tekshira oladigan QR kodli sertifikat olasiz.')}</p></div></div>
       ${L.length ? L.map(c => `<button class="card" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-bottom:10px" data-go="cert" data-id="${esc(c.code)}"><span class="pdi" style="--c:#16a06a">${I('award')}</span><span style="flex:1"><b>${SKN[c.skill] || esc(c.skill)} · ${+c.score}/75 · ${esc(c.lvl)}</b><small class="note" style="display:block">${fD(String(c.created_at).slice(0, 10))} · ${esc(c.code)}</small></span>${I('arrow-right')}</button>`).join('')
@@ -677,6 +677,8 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     setMe(o); try { navUpdate() } catch (e) { }
     if (!q$('.rx') && ['', 'home', 'account', 'welcome'].includes(cv())) go('home');
   }
+  /* the login key was refused by the server (app.js authLost): inside Telegram log in again silently */
+  window.tgRelogin = sid => { if (!inMini()) return; try { sessionStorage.removeItem('mls_tgauto') } catch (e) { } tgAuto(sid).catch(() => { }) };
   /* 1e. log-in page: old students whose login is still in this browser under the old github.io address */
   function mvLink() {
     const F = q$('#phF'); if (!F || q$('#gwMv') || me() || G('mvoff', 0) || G('mvno', 0) || F.querySelector('#ph_code')) return;

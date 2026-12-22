@@ -311,7 +311,7 @@ button.lst-o:disabled{opacity:1;cursor:default}
 RV.listening = async function () {
   lsStop();
   app.innerHTML = skel(2) + skel(3);
-  await lsState();
+  await live(lsState());
   const me = ME(), M = RD.me, prem = !!M?.premium, free = lsFree();
   const partDone = p => { let k = 0; for (let n = 1; n <= LS.n; n++)if (lsBest(n, 'part', p)) k++; return k };
   const mocksDone = (() => { let k = 0; for (let n = 1; n <= LS.n; n++)if (lsBest(n, 'mock')) k++; return k })();
@@ -350,7 +350,7 @@ const LS_TIPS = {
 };
 RV.lpart = async function (p) {
   lsStop(); p = +p || 1; if (!LS_P[p]) return go('listening');
-  app.innerHTML = skel(3); await lsState();
+  app.innerHTML = skel(3); await live(lsState());
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="listening">← Listening</button>
   <h1 style="margin:14px 0 4px">${LS_P[p].ic} Part ${p}: ${esc(lsPN(p))}</h1><p class="note" style="margin:0;font-size:16px">${LS_P[p].lv} · ${esc(T(...LS_P[p].d))}</p>
   <div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${LS_TIPS[p].map(x => `<li>${esc(T(...x))}</li>`).join('')}</ol><button class="sm" style="margin-top:10px" data-go="lstrat" data-id="${p}">📘 ${T('Strategy lesson for this part', 'Shu part uchun strategiya darsi')}</button></div>
@@ -443,7 +443,7 @@ function lsStWire(L) {
 RV.lstrat = async function (id) {
   lsStop(); const p = +id || 0, tok = LS.stTok = (LS.stTok || 0) + 1;
   app.innerHTML = skel(2) + skel(3);
-  let S; try { S = await lsStratLoad() } catch (e) { if (tok !== LS.stTok) return; app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p>${T('Could not load the lessons. Check the internet and try again.', 'Darslarni yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="lstrat" data-id="${p || ''}">🔁 ${T('Try again', 'Qayta urinish')}</button></div>`; return }
+  let S; try { S = await live(lsStratLoad()) } catch (e) { if (tok !== LS.stTok) return; app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p>${T('Could not load the lessons. Check the internet and try again.', 'Darslarni yuklab boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="lstrat" data-id="${p || ''}">🔁 ${T('Try again', 'Qayta urinish')}</button></div>`; return }
   if (tok !== LS.stTok) return;
   const L = p && S.lessons.find(x => x.p === p);
   if (L) { app.innerHTML = lsStLesson(S, L); lsStWire(L); anim(); return }
@@ -590,9 +590,9 @@ function lsClose() { lsStop(); document.querySelector('.rx')?.remove(); document
 RV.ltest = async function (id) {
   lsStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
   if (!n || (n > LS.n && !(window.hwRlOpen && hwRlOpen('l', n))) || !['mock', 'part'].includes(mode)) return go('listening');
-  app.innerHTML = skel(3); await lsState();
+  app.innerHTML = skel(3); await live(lsState());
   if (lsLocked(n)) return go('premium');
-  let t; try { t = await lsLoad(n) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(e.message)}</p><button data-go="listening">← Listening</button></div>`; return }
+  let t; try { t = await live(lsLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="listening">← Listening</button></div>`; return }
   if (mode === 'part' && !t.parts[part - 1]) return go('listening');
   const key = lsKey(n, mode, part), cur = store.get('lscur', null), resume = cur && cur.k === key && Date.now() - cur.start < 3 * 3600e3;
   LS.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? cur.start : Date.now(), rev: false, back: mode === 'part' ? 'lpart' : 'listening', backId: mode === 'part' ? part : undefined, ap: 0, apos: 0, endAt: resume ? cur.endAt || 0 : 0 };
@@ -620,8 +620,8 @@ async function lsSubmit() {
   const me = ME(); E.saved = null;
   if (me && cloudOn()) {
     const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
-    try { E.pts = await rpc('listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }); E.saved = true; LS.me = null }
-    catch (e) { E.saved = false }
+    try { E.pts = await rpcKeep('listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }); E.saved = true; LS.me = null }
+    catch (e) { E.saved = false; E.kept = e.kept }
   }
   lsClose(); lsResult();
   if (window.hwRlDone) hwRlDone('l', E.t.id, E.mode, E.part, E.score, E.tot);
@@ -641,7 +641,7 @@ function lsResult() {
   <div class="card rres" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">${T('Your result', 'Natijangiz')}</div><div class="big3">${E.score} / ${E.tot}</div><div class="note" style="margin-top:6px">${pct}% · ⏱ ${lsFmt(E.secs)}</div></div>
    ${E.mode === 'mock' ? `<div style="text-align:right"><div class="note">${T('Multilevel score (estimate)', 'Multilevel ball (taxminiy)')}</div><div class="big3" style="color:var(--acc)">${s75}<small style="font-size:20px;color:#fff">/75</small></div><span class="chip" style="--c:var(--acc);color:var(--acc-ink)">${cefr(s75)}</span></div>` : ''}</div>
    ${parts.length > 1 ? `<div class="rbars">${bars}</div>` : ''}
-   ${me ? (E.saved === false ? `<p class="note" style="margin:12px 0 0">⚠️ ${T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')}</p>` : E.saved ? `<p class="note" style="margin:12px 0 0">✅ ${T('Saved to your account', 'Hisobingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}</p>` : '') : `<p style="margin:12px 0 0"><button class="pri" data-go="account">${T('Sign up to save results', 'Natijani saqlash uchun roʻyxatdan oʻting')}</button></p>`}</div>
+   ${me ? (E.saved === false ? `<p class="note" style="margin:12px 0 0">⚠️ ${E.kept ? T('No connection: the result is kept on this device and will be sent by itself.', 'Aloqa yoʻq: natija shu qurilmada saqlandi, internet kelishi bilan oʻzi yuboriladi.') : T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')}</p>` : E.saved ? `<p class="note" style="margin:12px 0 0">✅ ${T('Saved to your account', 'Hisobingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}</p>` : '') : `<p style="margin:12px 0 0"><button class="pri" data-go="account">${T('Sign up to save results', 'Natijani saqlash uchun roʻyxatdan oʻting')}</button></p>`}</div>
   <h2>${wrong.length ? `❌ ${T('Your mistakes', 'Xatolaringiz')} (${wrong.length})` : '🎉 ' + T('No mistakes!', 'Birorta xato yoʻq!')}</h2>
   ${wrong.length ? `<p class="note" style="margin-top:-6px">${T('Tap a question: you get the explanation, the transcript and the moment in the audio.', 'Savolni bosing: izoh, transkript va audiodagi oʻsha joy chiqadi.')}</p><div class="card" style="padding:8px 8px"><table class="tbl">${wrong.map(q => `<tr style="cursor:pointer" data-rw="${q}"><td style="width:46px"><span class="qn">${q}</span></td><td><span style="color:var(--red);text-decoration:line-through">${esc(E.ans[q] || '—')}</span> → <b style="color:var(--ok)">${esc(lsAns(t, q))}</b></td><td style="text-align:right"><button class="rexb">💡 ${T('Why', 'Izoh')}</button></td></tr>`).join('')}</table></div>` : ''}
   <div class="row" style="margin-top:16px"><button class="pri big" id="lsRev">🎧 ${T('Review with the audio and transcript', 'Audio va transkript bilan koʻrib chiqish')}</button><button class="big" data-go="ltest" data-id="${t.id}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">🔁 ${T('Try again', 'Qayta ishlash')}</button>${nx ? `<button class="big" data-go="ltest" data-id="${nx}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">${T('Next', 'Keyingisi')}: ${E.mode === 'part' ? 'Part ' + E.part + ' · ' : ''}Test ${nx} →</button>` : ''}</div>

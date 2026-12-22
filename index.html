@@ -431,16 +431,16 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=42"></script>
 <script src="words/tap.js?v=5"></script>
 <script src="words/uzen.js?v=1"></script>
-<script src="reading/reading.js?v=35"></script>
-<script src="premium/premium.js?v=31"></script>
-<script src="writing/writing.js?v=16"></script>
-<script src="listening/listening.js?v=26"></script>
+<script src="reading/reading.js?v=36"></script>
+<script src="premium/premium.js?v=32"></script>
+<script src="writing/writing.js?v=17"></script>
+<script src="listening/listening.js?v=27"></script>
 <script src="hub/hub.js?v=21"></script>
-<script src="brand/extra.js?v=12"></script>
+<script src="brand/extra.js?v=13"></script>
 <script src="brand/ux.js?v=19"></script>
 <script src="brand/admin.js?v=14"></script>
 <script src="brand/news.js?v=17"></script>
-<script src="brand/grow.js?v=15"></script>
+<script src="brand/grow.js?v=16"></script>
 <script src="brand/funnel.js?v=11"></script>
 <script src="brand/sell.js?v=6"></script><script src="brand/week.js?v=7"></script><script src="brand/motion.js?v=6"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=5"></script>
@@ -448,7 +448,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
-(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=41'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
+(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=42'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
@@ -464,7 +464,7 @@ addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_st
    and a duel invitation link (?duel=CODE or Telegram start parameter duel_CODE) loads it at once.
    2026-12-16 (speed): Grammar (grammar.js, ~10 KB gzip; the plan's grFind() lives in premium.js) and the QR code maker
    (qr.js, ~7 KB gzip; window.loadQR() before qrcode(): certificate page, shared level picture, Speaking feedback box) load the same way. */
-(function(){var M={duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=8'],wpath:['articles/articles.js?v=8','brand/wordpath.js?v=2'],grammar:['grammar/grammar.js?v=5'],qr:['brand/qr.js?v=1']},
+(function(){var M={duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=9'],wpath:['articles/articles.js?v=9','brand/wordpath.js?v=2'],grammar:['grammar/grammar.js?v=6'],qr:['brand/qr.js?v=1']},
 V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar'},S={},P={};
 function one(src){if(!S[src])S[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete S[src];s.remove();rej(new Error(src))};document.head.appendChild(s)});return S[src]}
 window.loadMod=function(k){if(!M[k])return Promise.resolve();if(!P[k])P[k]=M[k].reduce(function(p,s){return p.then(function(){return one(s)})},Promise.resolve()).then(function(){if(k==='duel')hubCard()},function(e){P[k]=null;throw e});return P[k]};
@@ -477,7 +477,7 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>

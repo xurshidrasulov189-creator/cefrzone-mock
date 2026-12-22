@@ -118,7 +118,7 @@ html[data-pt=dark] .xtool{background:#13233a}
   let demoRec = null, demoTm = 0;
   RV.demo = async function () {
     clearInterval(demoTm); if (demoRec) { try { await demoRec.stop() } catch (e) { } demoRec = null }
-    const q = await demoQ();
+    const q = await live(demoQ());
     app.innerHTML = page('mic', T('Free Speaking demo', 'Bepul Speaking demo'), T('Find out your level without signing up: answer one question for 15 seconds.', 'Roʻyxatdan oʻtmasdan darajangizni biling: bitta savolga 15 soniya javob bering.'), `
      <div class="card"><span class="xtag">${I('audio-lines')} Part 1 · ${T('Question', 'Savol')}</span><p class="xq" id="dmQ">"${esc(q)}"</p>
       <p class="note" style="margin:0">${T('Tip: talk about yourself, give a reason and an example.', 'Maslahat: oʻzingiz haqingizda gapiring, sabab va misol keltiring.')}</p>
@@ -236,7 +236,7 @@ html[data-pt=dark] .xtool{background:#13233a}
   }
   RV.shadow = async function (arg) {
     shStop();
-    let B; try { B = await bank() } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the materials. Check your internet.', 'Materiallarni yuklab boʻlmadi. Internetni tekshiring.')}</p></div>`; return }
+    let B; try { B = await live(bank()) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the materials. Check your internet.', 'Materiallarni yuklab boʻlmadi. Internetni tekshiring.')}</p></div>`; return }
     const done = store.get('shdone', {});
     const [tid, ck, lvl] = String(arg || '').split('|'), t = B.topics.find(x => x.id === tid);
     if (!t) {
@@ -332,10 +332,10 @@ html[data-pt=dark] .xtool{background:#13233a}
     const H = SH.hw, dc = SH.mode === 'dc', S = SH.S, sc = S.map((_, k) => dc ? (SH.dict[k] ? SH.dict[k].pct : 0) : (SH.shp[k] ?? 0)), pct = Math.round(avg(sc));
     const miss = sc.map((v, k) => v < 80 ? k + 1 : 0).filter(Boolean), name = dc ? T('Dictation', 'Diktant') : 'Shadowing';
     let ok = pct >= 80, err = '';
-    if (ok && window.hwShDone) { try { await window.hwShDone(H, pct) } catch (e) { ok = false; err = e.message } }
+    if (ok && window.hwShDone) { try { await window.hwShDone(H, pct) } catch (e) { ok = !!e.kept; err = errMsg(e) } }
     if (ok && window.prepCelebrate) prepCelebrate(pct / 100, name + ' · ' + pct + '%');
     app.innerHTML = page('audio-lines', ok ? T('Well done!', 'Barakalla!') : name, esc(clip[2]), `<div class="card"><div class="xbig">${pct}%<small> ${dc ? T('correct words', 'toʻgʻri soʻz') : T('match', 'mos kelish')}</small></div>
-      <p style="font-size:18px">${ok ? '✅ ' + T('Homework done! The next task is open.', 'Vazifa bajarildi! Keyingi vazifa ochildi.') : err ? '⚠️ ' + esc(err) : '❌ ' + T(`You need at least 80%. Do these sentences again: ${miss.join(', ')}.`, `Kamida 80% kerak. Shu gaplarni qayta bajaring: ${miss.join(', ')}.`)}</p>
+      <p style="font-size:18px">${ok && err ? '✅ ' + esc(err) : ok ? '✅ ' + T('Homework done! The next task is open.', 'Vazifa bajarildi! Keyingi vazifa ochildi.') : err ? '⚠️ ' + esc(err) : '❌ ' + T(`You need at least 80%. Do these sentences again: ${miss.join(', ')}.`, `Kamida 80% kerak. Shu gaplarni qayta bajaring: ${miss.join(', ')}.`)}</p>
       <div class="row" style="margin-top:12px">${ok ? `<button class="pri" data-go="hwl" data-id="${H.lesson}">${T('Homework', 'Uyga vazifa')} ${I('arrow-right')}</button>` : `<button class="pri" id="shAg">${I('rotate-ccw')}${T('Try again', 'Qayta urinish')}</button><button data-go="hwl" data-id="${H.lesson}">${T('Homework', 'Uyga vazifa')}</button>`}</div></div>`);
     const ag = q$('#shAg'); if (ag) ag.onclick = () => { SH.i = miss.length ? miss[0] - 1 : 0; SH.my = null; shRender(t, clip, lvl) };
   }
@@ -423,7 +423,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     /* old deep links (#calc, #map, #predict) open this page at the right section */
     const old = { '#calc': 'scCalc', '#map': 'scMap', '#predict': 'scPred' }[location.hash]; if (old) setTimeout(() => jump(old), 60);
     if (!me) return;
-    let rep; try { rep = await rpc('student_report', { p_sid: me.sid, p_pin: me.pin }) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
+    let rep; try { rep = await live(rpc('student_report', { p_sid: me.sid, p_pin: me.pin })) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
     const b = q$('#scPredB'); if (__curView() !== 'score' || !b) return;
     b.innerHTML = predHTML(predict(rep || {})) + `<p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`;
   };

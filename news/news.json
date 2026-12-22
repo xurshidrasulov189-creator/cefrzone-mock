@@ -21,6 +21,21 @@
    }
   },
   {
+   "id": "steady_1222",
+   "date": "2026-12-22",
+   "icon": "wifi-off",
+   "color": "#3ddc97",
+   "go": "home",
+   "uz": {
+    "t": "Internet uzilsa ham natijangiz yoʻqolmaydi",
+    "x": "Test yoki uyga vazifa tugaganda aloqa boʻlmasa, natija telefoningizda saqlanadi va internet kelishi bilan oʻzi yuboriladi. Sekin internetda sahifalar ham adashmay ochiladi."
+   },
+   "en": {
+    "t": "Your results stay safe without internet",
+    "x": "If the connection drops when you finish a test or homework, the result is kept on your phone and sent by itself later. Pages also open correctly on slow internet."
+   }
+  },
+  {
    "id": "wordmini_1222",
    "date": "2026-12-22",
    "icon": "smartphone",

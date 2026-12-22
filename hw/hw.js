@@ -21,7 +21,7 @@
     let r; try { r = await fetch(FN(), { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLOUD().key }, body: JSON.stringify(body) }) }
     catch (e) { throw new Error(T('No connection to the homework server.', 'Uyga vazifa serveriga ulanib boʻlmadi.')) }
     const j = await r.json().catch(() => ({ error: 'HTTP ' + r.status }));
-    if (!r.ok || j.error) throw new Error(j.error || 'HTTP ' + r.status);
+    if (!r.ok || j.error) { const m = j.error || 'HTTP ' + r.status, me = ME(); if (m === 'wrong pin' && me && window.authLost) authLost(me.pin); throw new Error(m) }
     return j;
   }
   /* ---------- admin "student's eyes" preview: any level's lessons, nothing is saved on the server ---------- */
@@ -44,6 +44,8 @@
     if (fn === 'hw_wb_save') { M.wb[a.p_page] = { items: a.p_items, done: !!a.p_done }; M.lessons.forEach(l => { if ('wb' in l.st) { l.st.wbn = l.d.wb.filter(q => M.wb[q]?.done).length; l.st.wb = l.st.wbn === l.st.wbt } }); return true }
     return rpc(fn, a);
   }
+  /* saving a task or a Workbook page: without a connection the result waits on the device and goes out by itself (app.js rpcKeep) */
+  const hsave = (fn, a) => HW.pv || !window.rpcKeep ? hrpc(fn, a) : rpcKeep(fn, a, a.p_sid + ':' + (a.p_page ?? a.p_lesson + ':' + a.p_task));
   const hfn = body => HW.pv ? Promise.resolve({ path: 'preview/0-00000000.jpg' }) : fnCall(body);
   function pvBar() {
     let b = document.getElementById('hwpvbar');
@@ -81,6 +83,7 @@
     if (HW.pv) { HW.me = HW.pv.me; return HW.me }
     const me = MEX(); if (!me || !cloudOn()) return null;
     if (HW.me && !force && Date.now() - HW.at < 15000 && HW.me._sid === me.sid) return HW.me;
+    if (window.obFlush) await Promise.race([obFlush().catch(() => { }), new Promise(r => setTimeout(r, 4000))]); // waiting results first, so the lesson shows them as done
     HW.me = await hrpc('hw_me', { p_sid: me.sid, p_pin: me.pin }); HW.me._sid = me.sid; HW.at = Date.now();
     store.set('hwg', HW.me.group ? HW.me.group.name : '');
     return HW.me;
@@ -229,19 +232,19 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const me = MEX();
     if (!me) { app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${T('Log in first. Then type the group code your teacher gave you, once, and your group\'s homework appears here.', 'Avval akkauntingizga kiring. Keyin ustozingiz bergan guruh kodini bir marta kiritasiz va guruhingiz uyga vazifalari shu yerda chiqadi.')}</p><button class="pri big" data-go="account">${T('Log in', 'Kirish')}</button></div>`; return }
     app.innerHTML = skel(4);
-    let d; try { d = await load(true) } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('This section is not switched on yet.', 'Bu boʻlim hali ishga tushirilmagan.') : esc(e.message)}</p>${sqlMissing(e) ? '' : `<button class="pri" data-go="hw">${T('Try again', 'Qayta urinish')}</button>`}</div>`; return }
+    let d; try { d = await live(load(true)) } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('This section is not switched on yet.', 'Bu boʻlim hali ishga tushirilmagan.') : esc(errMsg(e))}</p>${sqlMissing(e) ? '' : `<button class="pri" data-go="hw">${T('Try again', 'Qayta urinish')}</button>`}</div>`; return }
     if (!d.group) {
       app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p>${T('This section is for students of our centre groups. Type the group code your teacher gave you. You do it only once.', 'Bu boʻlim markazimiz guruhlari oʻquvchilari uchun. Ustozingiz bergan guruh kodini kiriting. Bu faqat bir marta qilinadi.')}</p>
       <form id="hwJ"><label for="hwC">${T('Group code', 'Guruh kodi')}</label><input id="hwC" maxlength="20" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:.06em" placeholder="PI-01">
       <p class="note" id="hwE" role="alert" style="color:var(--red);min-height:20px"></p><button class="pri big" style="width:100%">${T('Join the group', 'Guruhga qoʻshilish')}</button></form></div>`;
       $('#hwJ').onsubmit = async e => { e.preventDefault(); const c = $('#hwC').value.trim(); if (!c) return $('#hwC').focus(); const b = e.target.querySelector('button'); b.disabled = true;
-        try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { $('#hwE').textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : er.message; b.disabled = false } };
+        try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { $('#hwE').textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : errT(er); b.disabled = false } };
       return;
     }
     const G = d.group, L0 = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), L = L0.filter(l => !isExam(l)), ex0 = L0[0] && isExam(L0[0]) ? L0[0] : null, open = L.filter(l => !isDone(l)).length;
     const days = (G.days || []).map(x => DS()[x]).join(', '), cur = L[0], rest = L.slice(1);
-    const A = cur ? await arts() : [], V = cur ? await vocab() : {}, C = cur ? await course() : null; if (cur) await exIndex().catch(() => { });
+    const A = cur ? await live(arts()) : [], V = cur ? await live(vocab()) : {}, C = cur ? await live(course()) : null; if (cur) await live(exIndex().catch(() => { }));
     const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
@@ -369,10 +372,10 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   RV.hwl = async function (id) {
     if (!MEX()) return go('hw');
     app.innerHTML = skel(4);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L) return go('hw');
     if (isExam(L)) { app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>${examCard(L)}</div>`; return }
-    const D = L.d || {}, A = await arts(), V = await vocab(); await exIndex().catch(() => { });
+    const D = L.d || {}, A = await live(arts()), V = await live(vocab()); await live(exIndex().catch(() => { }));
     if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${debtCard(L)}<div data-lid="${L.id}">${pxList(L)}</div></div>`; bindLocks(); bindPdf(); return }
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
       <h1 style="margin:12px 0 4px">${T('Lesson', 'Dars')} ${L.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</h1><p class="note" style="margin:0;font-size:16px">${esc(D.t || '')}${D.g ? ' · ' + esc(D.g) : ''}</p>
@@ -381,24 +384,24 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     bindLocks(); bindPdf();
   };
   RV.hwart = async function (id) {
-    await load(false).catch(() => { }); const L = lesson(id); if (!L || !L.d?.art) return go('hw');
+    await live(load(false).catch(() => { })); const L = lesson(id); if (!L || !L.d?.art) return go('hw');
     if (!okUpTo(L, 'art')) return go('hwl', id);
-    if (L.d.px) { try { await pxLoad(L) } catch (e) { return alertBox(e.message) } }
+    if (L.d.px) { try { await live(pxLoad(L)) } catch (e) { return alertBox(errMsg(e)) } }
     window.__hwArt = { lesson: L.id, id: L.d.art }; go('article', L.d.art);
   };
   /* Reading / Listening part and Grammar lesson (Practice syllabus): open the normal page in homework mode.
      reading.js / listening.js / grammar.js ask hwRlOpen / hwGrOpen (no Premium lock, key from hw_rl_key) and report with hwRlDone / hwGrDone. */
   async function openRl(id, k) {
-    await load(false).catch(() => { }); const L = lesson(id), x = L?.d?.[k]; if (!x || !x.t) return go('hw');
+    await live(load(false).catch(() => { })); const L = lesson(id), x = L?.d?.[k]; if (!x || !x.t) return go('hw');
     if (!okUpTo(L, k)) return go('hwl', id);
     window.__hwRl = { lesson: L.id, k, sec: k === 'rd' ? 'r' : 'l', t: +x.t, p: +x.p }; go(k === 'rd' ? 'rtest' : 'ltest', `${+x.t}|part|${+x.p}`);
   }
   RV.hwrd = id => openRl(id, 'rd');
   RV.hwls = id => openRl(id, 'ls');
   RV.hwgr = async function (id) {
-    await load(false).catch(() => { }); const L = lesson(id); if (!L || !L.d?.gr) return go('hw');
+    await live(load(false).catch(() => { })); const L = lesson(id); if (!L || !L.d?.gr) return go('hw');
     if (!okUpTo(L, 'gr')) return go('hwl', id);
-    if (L.d.px) { try { await pxLoad(L) } catch (e) { return alertBox(e.message) } }
+    if (L.d.px) { try { await live(pxLoad(L)) } catch (e) { return alertBox(errMsg(e)) } }
     window.__hwGr = { lesson: L.id, id: L.d.gr }; go('gram', L.d.gr);
     const d = (store.get('grDone', {}) || {})[L.d.gr]; if (d && d.ex >= 70 && d.sp && d.wr && L.st.gr !== true) window.hwGrDone(L.d.gr, d.ex);
   };
@@ -406,8 +409,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   window.hwGrOpen = id => !!window.__hwGr && window.__hwGr.id === id;
   async function taskDone(lid, k, p_d, okMsg) {
     const me = MEX(); if (!me) return;
-    try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: lid, p_task: k, p_d }); HW.at = 0; alertBox('✅ ' + okMsg); await load(true).catch(() => { }) }
-    catch (e) { alertBox(e.message) }
+    try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: lid, p_task: k, p_d }); HW.at = 0; alertBox('✅ ' + okMsg); await load(true).catch(() => { }) }
+    catch (e) { alertBox(errMsg(e)) }
   }
   window.hwRlDone = function (sec, n, mode, part, s, tot) {
     const H = window.__hwRl; if (!H || H.sec !== sec || H.t !== +n || mode !== 'part' || H.p !== +part) return;
@@ -453,7 +456,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       const url = URL.createObjectURL(new Blob([buf], { type: 'application/pdf' })), a = document.createElement('a');
       a.href = url; a.download = `CEFRprep_${L.d.px}_${sk && PDFN[sk] ? PDFN[sk] : 'all'}.pdf`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000);
       if (window.Telegram?.WebApp?.initData) alertBox(T('If the file did not save, open the page in the browser (⋯ → Open in browser).', 'Fayl saqlanmasa, sahifani brauzerda oching (⋯ → Brauzerda ochish).'));
-    } catch (e) { alertBox(e.message) }
+    } catch (e) { alertBox(errMsg(e)) }
     btn.disabled = false; btn.textContent = old;
   }
   const PXSK = { ls: 'ls', rd: 'rd', sc: 'wr', sp: 'sp', art: 'art', vocab: 'vocab', gr: 'gr' };
@@ -496,9 +499,9 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   RV.hwpx = async function (arg) {
     const [id, k] = String(arg || '').split('_'), me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !L.d?.px || !(k in L.st)) return go('hw'); if (!okUpTo(L, k)) return go('hwl', id);
-    let B; try { B = await pxLoad(L) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(e.message)}</p><button data-go="hwl" data-id="${id}">←</button></div>`; return }
+    let B; try { B = await live(pxLoad(L)) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(errMsg(e))}</p><button data-go="hwl" data-id="${id}">←</button></div>`; return }
     const D = L.d, done = L.st[k] === true, prev = L.done?.[k] || {}, st = pxSt(L.id, k), files = store.get('hwpxf_' + L.id + '_' + k, []);
     let body = '';
     if (k === 'ls' || k === 'rd') {
@@ -548,8 +551,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       else { const t = $('#pxT').value.trim(); if (t) p_d.text = t.slice(0, 6000); if (!got.length && wc(t) < +B.wr.min) return alertBox(T(`Upload a photo or type at least ${+B.wr.min} words.`, `Rasm yuklang yoki kamida ${+B.wr.min} soʻz yozing.`)) }
       if (k !== 'sc' && !got.length) return alertBox(T('Upload a photo of your work first.', 'Avval ishingiz rasmini yuklang.'));
       $('#pxGo').disabled = true;
-      try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d }); HW.at = 0; store.set('hwpxf_' + L.id + '_' + k, []); alertBox('✅ ' + T('Handed in! The next task is open.', 'Topshirildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); k === 'sc' ? RV.hwpx(arg) : go('hwl', id) }
-      catch (er) { $('#pxGo').disabled = false; alertBox(er.message) }
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d }); HW.at = 0; store.set('hwpxf_' + L.id + '_' + k, []); alertBox('✅ ' + T('Handed in! The next task is open.', 'Topshirildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); k === 'sc' ? RV.hwpx(arg) : go('hwl', id) }
+      catch (er) { $('#pxGo').disabled = false; alertBox(errMsg(er)) }
     };
   };
   RV.hwfilm = () => go('hw'); // Movies and series removed (Islamov, 2026-12-15)
@@ -557,19 +560,19 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   window.hwArtDone = async function (artId, s, n) {
     const H = window.__hwArt, me = MEX(); if (!H || H.id !== artId || !me) return;
     if (s < Math.ceil(0.9 * n)) { alertBox(T(`${s}/${n}. You need 90% (${Math.ceil(0.9 * n)}/${n}) for the homework. Read again and try once more.`, `${s}/${n}. Uyga vazifa uchun 90% (${Math.ceil(0.9 * n)}/${n}) kerak. Qayta oʻqib, yana urinib koʻring.`)); return }
-    try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done! The next task is open.', 'Maqola vazifasi bajarildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); const L = lesson(H.lesson), r = $('#arRes'), nb = L && goBtn(L); if (r && nb && !document.querySelector('.arsc~.hwgo')) r.closest('.arsc').insertAdjacentHTML('afterend', nb) }
-    catch (e) { alertBox(e.message) }
+    try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: 'art', p_d: { s, n, id: artId } }); HW.at = 0; alertBox('✅ ' + T('Article homework done! The next task is open.', 'Maqola vazifasi bajarildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); const L = lesson(H.lesson), r = $('#arRes'), nb = L && goBtn(L); if (r && nb && !document.querySelector('.arsc~.hwgo')) r.closest('.arsc').insertAdjacentHTML('afterend', nb) }
+    catch (e) { alertBox(errMsg(e)) }
   };
   window.hwArtOpen = id => window.__hwArt && window.__hwArt.id === id;
   /* shadowing / dictation: brand/extra.js RV.shadow does the work, calls hwShDone(H, pct) at the end */
   RV.hwsh = async function (arg) {
     const [id, k] = String(arg || '').split('_'); if (!MEX()) return go('hw');
-    await load(false).catch(() => { }); const L = lesson(id); if (!L || !(k in L.st) || !L.d?.[k]) return go('hw');
+    await live(load(false).catch(() => { })); const L = lesson(id); if (!L || !(k in L.st) || !L.d?.[k]) return go('hw');
     if (!okUpTo(L, k)) return go('hwl', id);
     window.__hwSh = { lesson: L.id, task: k, key: L.d[k] }; go('shadow', L.d[k]);
   };
   window.hwShDone = async function (H, pct) {
-    const me = MEX(); await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: H.task, p_d: { s: pct, key: H.key } }); HW.at = 0;
+    const me = MEX(); await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: H.lesson, p_task: H.task, p_d: { s: pct, key: H.key } }); HW.at = 0;
   };
 
   /* ---------- workbook pages ---------- */
@@ -652,15 +655,15 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const save = async (s, n, ok) => {
       clearTimeout(tm); dirty = false; ($('#hwSv') || {}).textContent = T('Saving…', 'Saqlanmoqda…');
       const it = [{ k: 'ex', a: R.answers(), s: s ?? saved.s ?? null, n: n ?? saved.n ?? null }];
-      try { await hrpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi') }
-      catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + e.message; dirty = true }
+      try { await hsave('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: it, p_done: !!ok }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: it, done: !!ok }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi'); return true }
+      catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + errMsg(e); dirty = !e.kept; return e }
     };
     const R = HWX.render($('#hwX'), X, saved, { img, step: matchMedia('(max-width: 700px)').matches, back: lid ? ['hwl', lid] : ['hw', ''], onEnd: () => check(), onChange: () => { dirty = true; if (done) { done = false; ($('#hwCk') || {}).textContent = T('Check ✓', 'Tekshirish ✓') } clearTimeout(tm); tm = setTimeout(() => save(null, null, false), 1500) } });
     const check = async () => {
       const r = R.check(true);
       if (r.empty) { alertBox(T(`${r.empty} answer(s) are missing. Do every exercise completely: until the workbook is complete, the next homework stays locked.`, `${r.empty} ta javob yozilmagan. Hamma mashqlarni toʻliq bajaring: workbook toʻliq bajarilmaguncha keyingi vazifalar ochilmaydi.`)); R.focusProblem(); await save(r.s, r.n, false); return }
       if (!r.ok) { alertBox(T(`Result: ${r.s}/${r.n}. Every answer must be right (100%). Fix the red answers and check again: until it is done correctly, the next homework stays locked.`, `Natija: ${r.s}/${r.n}. Hamma javob toʻgʻri boʻlishi kerak (100%). Qizil javoblarni tuzatib, qayta tekshiring: toʻgʻri bajarilmaguncha keyingi vazifalar ochilmaydi.`)); R.focusProblem(); await save(r.s, r.n, false); return }
-      done = true; await save(r.s, r.n, true); ($('#hwCk') || {}).textContent = '✅ ' + T('Done', 'Bajarildi');
+      done = true; const sv1 = await save(r.s, r.n, true); if (sv1 !== true) { done = !!sv1.kept; return alertBox(errMsg(sv1)) } /* never say "done" when it was not saved */ ($('#hwCk') || {}).textContent = '✅ ' + T('Done', 'Bajarildi');
       let msg = `✅ ${r.s}/${r.n} — ${T('page done!', 'bet bajarildi!')}`;
       await load(true).catch(() => { }); const L = lid ? lesson(lid) : null; if (L && L.st.wb) msg += ' ' + T('The workbook is done: the next task is open now.', 'Workbook bajarildi: endi keyingi vazifa ochildi.');
       alertBox(msg);
@@ -669,18 +672,18 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       const r2 = $('#hwCk2'); if (r2) r2.outerHTML = nb.replace('hwgo', 'hwgo hwgo2" style="flex:1;margin:0');
     };
     $('#hwCk').onclick = check; $('#hwCk2').onclick = check;
-    $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(e.message) } };
+    $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(errMsg(e)) } };
     window.__hwLeave = () => { window.__hxCleanup && window.__hxCleanup(); return dirty ? save(null, null, false) : Promise.resolve() };
   }
   RV.hwp = async function (arg) {
     const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_N)) return go('hw');
     const me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     if (!HW.me.group) return go('hw');
-    const MY = myPages(); if (!MY.has(p)) { HW.at = 0; await load(true).catch(() => { }); if (!myPages().has(p)) { alertBox(T('This page opens when your teacher gives it as homework.', 'Bu bet ustozingiz uni uyga vazifa qilib berganda ochiladi.')); return go('hw') } }
+    const MY = myPages(); if (!MY.has(p)) { HW.at = 0; await live(load(true).catch(() => { })); if (!myPages().has(p)) { alertBox(T('This page opens when your teacher gives it as homework.', 'Bu bet ustozingiz uni uyga vazifa qilib berganda ochiladi.')); return go('hw') } }
     { const LL = lesson(lid); if (LL && debtOf(LL) && !HW.me.wb?.[p]?.done) return go('hwl', LL.id) }
-    const X = await exPage(p).catch(() => null);
+    const X = await live(exPage(p).catch(() => null));
     if (X) return exView(p, lid, X);
     const saved = HW.me.wb?.[p] || { items: [], done: false };
     const items = JSON.parse(JSON.stringify(saved.items || [])); let done = !!saved.done, z = 1, tm = 0, dirty = false;
@@ -699,15 +702,15 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       clearTimeout(tm); if (!dirty) return; dirty = false; ($('#hwSv') || {}).textContent = T('Saving…', 'Saqlanmoqda…');
       const clean = items.filter(i => (i.t || '').trim()).map(i => ({ x: i.x, y: i.y, t: i.t.trim().slice(0, 200) }));
       if (!clean.length) done = false;
-      try { await hrpc('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: clean, p_done: done }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: clean, done }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi') }
-      catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + e.message; dirty = true }
+      try { await hsave('hw_wb_save', { p_sid: me.sid, p_pin: me.pin, p_page: p, p_items: clean, p_done: done }); HW.me.wb = HW.me.wb || {}; HW.me.wb[p] = { items: clean, done }; HW.at = 0; ($('#hwSv') || {}).textContent = '✓ ' + T('Saved', 'Saqlandi') }
+      catch (e) { ($('#hwSv') || {}).textContent = '⚠️ ' + errMsg(e); dirty = true }
       btn();
     };
     const changed = () => { dirty = true; ($('#hwSv') || {}).textContent = ''; clearTimeout(tm); tm = setTimeout(save, 1200) };
     $('#hwDn').onclick = async () => { if (!done && !items.some(i => (i.t || '').trim())) return alertBox(T('Type your answers on the page first.', 'Avval javoblarni betga yozing.')); done = !done; dirty = true; await save(); if (done && lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) alertBox('✅ ' + T('Workbook done! The other tasks are open now.', 'Workbook bajarildi! Endi qolgan vazifalar ochildi.')) } };
     let ed;
     try { const [u] = await pageUrls([p]); if (!u) throw new Error(T('This page is not uploaded yet.', 'Bu bet hali yuklanmagan.')); ed = pageEditor($('#hwPg'), u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), items, false, changed); await ed.ready }
-    catch (e) { $('#hwPg').innerHTML = `<div class="card"><p>${esc(e.message)}</p></div>`; return }
+    catch (e) { $('#hwPg').innerHTML = `<div class="card"><p>${esc(errMsg(e))}</p></div>`; return }
     $('#hwZi').onclick = () => { z = Math.min(2.5, z + .5); ed.zoom(z) }; $('#hwZo').onclick = () => { z = Math.max(1, z - .5); ed.zoom(z) };
     window.__hwLeave = save;
   };
@@ -718,16 +721,16 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   RV.hwv = async function (arg) {
     const [id, k] = String(arg || '').split('_'); const me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !(k in L.st)) return go('hw'); if (!okUpTo(L, k)) return go('hwl', id);
-    const V = await vocab(), D = L.d || {};
+    const V = await live(vocab()), D = L.d || {};
     const words = (k === 'vt' ? V[D.vt] || [] : (D.vocab || [])).filter(w => w && w[0] && w[1]);
     if (words.length < 4) { app.innerHTML = `<div class="card"><p>${T('No words yet.', 'Soʻzlar hali kiritilmagan.')}</p><button data-go="hwl" data-id="${id}">←</button></div>`; return }
     const pool = [...new Set([...words.map(w => w[1]), ...Object.values(V).flat().map(w => w[1])])];
     const title = k === 'vt' ? 'Vocabulary test · Unit ' + esc(D.vt) : tName(L, k);
     const best = store.get('hwvbest', {}), bk = L.id + '_' + k;
     /* Unit vocabulary test, step 2 (Islamov 2026-12-19): fill the gap in 10 sentences with the unit's words, 80%+ */
-    const G = k === 'vt' ? ((await vocgap())[D.vt] || []).filter(x => x && x[0] && x[1] && x[0].includes('___')) : [], GN = Math.min(10, G.length), GOK = Math.ceil(GN * .8);
+    const G = k === 'vt' ? ((await live(vocgap()))[D.vt] || []).filter(x => x && x[0] && x[1] && x[0].includes('___')) : [], GN = Math.min(10, G.length), GOK = Math.ceil(GN * .8);
     const f5k = 'hwvt5_' + bk, step2 = GN >= 5;
     let order, i, timer, raf, t0, busy;
     const intro = () => {
@@ -785,14 +788,14 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     };
     const save = async gs => {
       app.insertAdjacentHTML('beforeend', `<div class="hwq card" style="margin-top:12px"><p class="note" id="hwPs">${T('Saving…', 'Saqlanmoqda…')}</p><button class="pri big" data-go="hwl" data-id="${id}">← ${T('Back to the lesson', 'Darsga qaytish')}</button></div>`);
-      try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: Object.assign({ ok: true, n: words.length }, gs != null ? { g: gs, gn: GN } : {}) }); HW.at = 0; store.set(f5k, 0); ($('#hwPs') || {}).textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
-      catch (e) { ($('#hwPs') || {}).textContent = '⚠️ ' + e.message }
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: Object.assign({ ok: true, n: words.length }, gs != null ? { g: gs, gn: GN } : {}) }); HW.at = 0; store.set(f5k, 0); ($('#hwPs') || {}).textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
+      catch (e) { ($('#hwPs') || {}).textContent = '⚠️ ' + errMsg(e) }
     };
     const pass = async () => {
       if (step2 && !L.st[k]) { store.set(f5k, 1); return gapIntro() }
       app.innerHTML = `<div class="hwq card"><div style="font-size:64px">🎉</div><h1>${T('All words right!', 'Hamma soʻz toʻgʻri!')}</h1><p class="note" id="hwPs">${T('Saving…', 'Saqlanmoqda…')}</p><button class="pri big" data-go="hwl" data-id="${id}">← ${T('Back to the lesson', 'Darsga qaytish')}</button></div>`;
-      try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: { ok: true, n: words.length } }); HW.at = 0; ($('#hwPs') || {}).textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
-      catch (e) { ($('#hwPs') || {}).textContent = '⚠️ ' + e.message }
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d: { ok: true, n: words.length } }); HW.at = 0; ($('#hwPs') || {}).textContent = '✅ ' + T('Homework done.', 'Vazifa bajarildi.') }
+      catch (e) { ($('#hwPs') || {}).textContent = '⚠️ ' + errMsg(e) }
     };
     intro();
   };
@@ -814,7 +817,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   RV.hws = async function (id) {
     const me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!okUpTo(L, 'sp')) return go('hwl', id);
     const S = L.d.sp, prev = L.done?.sp;
     const PX = !!L.d.px, secOf = q => { const m = /\((\d{2,3})\s*s/i.exec(q); return m ? +m[1] : 30 };
@@ -862,10 +865,10 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       try { r = HW.pv ? { ok: true, band: 5, cov: 100, new: ['…', '…', '…'], path: 'preview/0-00000000.webm' } : await fnCall({ spx: { sid: me.sid, pin: me.pin, lesson: L.id, q: i, stage: st, t1: st === 3 ? (p.t1 || '') : '', mime: blob.type, b64 } }) }
       catch (e) {
         const fk = i + '_' + st; FAIL[fk] = (FAIL[fk] || 0) + 1;
-        if (/wrong pin|not in a group/.test(e.message)) return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${esc(e.message)}</p>`);
+        if (/wrong pin|not in a group/.test(e.message)) return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${esc(errMsg(e))}</p>`);
         /* 2026-12-20: the checker failing must never block the student: accept by length now, the teacher sees "not checked" */
         try { r = { ok: true, nc: true, path: st === 2 ? null : (await hfn({ up: { sid: me.sid, pin: me.pin, lesson: L.id, mime: blob.type, b64 } })).path } }
-        catch (e2) { return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${esc(e2.message)}</p>`) }
+        catch (e2) { return show(i, `<p class="note" style="color:var(--red);margin:0">⚠️ ${esc(errMsg(e2))}</p>`) }
       }
       if (r.nc) p.nc = true;
       if (!r.ok) {
@@ -924,9 +927,9 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         const fin = Q.map((_, i) => P[i].p3 || P[i].p1).filter(Boolean);
         const p_d = { paths: fin, path: fin[0], p1: Q.map((_, i) => P[i].p1 || null), b: Q.map((_, i) => P[i].b1 ?? null), nw: Q.map((_, i) => P[i].nw ?? null), cue: !!S.cue, sec: Q.reduce((s, _, i) => s + (P[i].sec1 || 0) + (P[i].sec3 || 0), 0), v: 2 };
         if (Q.some((_, i) => P[i].nc)) p_d.nc = true;
-        await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sp', p_d });
+        await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sp', p_d });
         store.set(SK, {}); HW.at = 0; alertBox('✅ ' + T('Speaking handed in!', 'Speaking topshirildi!')); go('hwl', id);
-      } catch (e) { u.disabled = false; u.textContent = '📤 ' + T('Try again', 'Qayta urinish'); alertBox(e.message) }
+      } catch (e) { u.disabled = false; u.textContent = '📤 ' + T('Try again', 'Qayta urinish'); alertBox(errMsg(e)) }
     };
   };
 
@@ -934,7 +937,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   RV.hwsc = async function (id) {
     const me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('sc' in L.st)) return go('hw'); if (!okUpTo(L, 'sc')) return go('hwl', id);
     if (L.d.sct) return dict(L, id, me);
     const D = L.d, prev = L.done?.sc?.text || store.get('hwsc_' + L.id, ''), MIN = +D.scw || SC_MIN, AIM = +D.scw || SC_AIM, WR = !!D.scw;
@@ -949,8 +952,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     $('#hwSS').onclick = async () => {
       const t = $('#hwS').value.trim(); if (wc(t) < MIN) return alertBox(WR ? T(`Write at least ${MIN} words. Now: ${wc(t)}.`, `Kamida ${MIN} soʻz yozing. Hozir: ${wc(t)}.`) : T(`Write about ${AIM} words (at least ${MIN}). Now: ${wc(t)}.`, `Taxminan ${AIM} soʻz yozing (kamida ${MIN}). Hozir: ${wc(t)}.`));
       $('#hwSS').disabled = true;
-      try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + (WR ? T('Writing handed in! The model answer is below.', 'Writing topshirildi! Namuna javob pastda.') : T('Script handed in! The next task is open.', 'Script topshirildi! Keyingi vazifa ochildi.'))); await load(true).catch(() => { }); WR && D.scm ? RV.hwsc(id) : go('hw') }
-      catch (e) { $('#hwSS').disabled = false; alertBox(e.message) }
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + (WR ? T('Writing handed in! The model answer is below.', 'Writing topshirildi! Namuna javob pastda.') : T('Script handed in! The next task is open.', 'Script topshirildi! Keyingi vazifa ochildi.'))); await load(true).catch(() => { }); WR && D.scm ? RV.hwsc(id) : go('hw') }
+      catch (e) { $('#hwSS').disabled = false; alertBox(errMsg(e)) }
     };
   };
 
@@ -988,8 +991,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       const t = ta.value.trim(), s = dScore(D.sct, t);
       if (s < 80) { $('#dtR').innerHTML = `<p class="note" style="font-size:16px;margin:10px 0 0">❌ <b>${s}%</b> · ${T('You need 80%. Listen again and correct the missing or wrong words.', 'Kamida 80% kerak. Yana tinglab, tushib qolgan yoki xato soʻzlarni tuzating.')}</p>`; return }
       $('#dtGo').disabled = true;
-      try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { s, text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + s + '% · ' + T('Well done! The next task is open.', 'Barakalla! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); RV.hwsc(id) }
-      catch (e) { $('#dtGo').disabled = false; alertBox(e.message) }
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { s, text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + s + '% · ' + T('Well done! The next task is open.', 'Barakalla! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); RV.hwsc(id) }
+      catch (e) { $('#dtGo').disabled = false; alertBox(errMsg(e)) }
     };
   }
 
@@ -997,7 +1000,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   RV.hwwr = async function (id) {
     const me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
-    try { await load(false) } catch (e) { return RV.hw() }
+    try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('wr' in L.st)) return go('hw'); if (!okUpTo(L, 'wr')) return go('hwl', id);
     const W = L.d.wr || {}, MIN = +W.min || 60, dn = L.done?.wr, prev = dn?.text || store.get('hwwr_' + L.id, '');
     const wc = s => (s.trim().match(/\S+/g) || []).length;
@@ -1011,8 +1014,8 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     $('#wrGo').onclick = async () => {
       const t = $('#wrT').value.trim(); if (wc(t) < MIN) return alertBox(T(`Write at least ${MIN} words. Now: ${wc(t)}.`, `Kamida ${MIN} soʻz yozing. Hozir: ${wc(t)}.`));
       $('#wrGo').disabled = true;
-      try { await hrpc('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'wr', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Letter handed in! The model letter is below.', 'Xat topshirildi! Namuna xat pastda.')); await load(true).catch(() => { }); RV.hwwr(id) }
-      catch (e) { $('#wrGo').disabled = false; alertBox(e.message) }
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'wr', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Letter handed in! The model letter is below.', 'Xat topshirildi! Namuna xat pastda.')); await load(true).catch(() => { }); RV.hwwr(id) }
+      catch (e) { $('#wrGo').disabled = false; alertBox(errMsg(e)) }
     };
   };
 

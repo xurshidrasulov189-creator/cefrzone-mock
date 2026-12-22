@@ -91,8 +91,8 @@ RV.articles = async function (lvl) {
   lvl = AR.lvl || (AR.lvl = store.get('arLvl', 'b1'));
   app.innerHTML = skel(2) + skel(3);
   rdState().catch(() => { });
-  let list; try { list = await arLoad(lvl) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the articles', 'Maqolalarni yuklab boʻlmadi')}: ${esc(e.message)}</p><button data-go="home">←</button></div>`; return }
-  await rdState().catch(() => { });
+  let list; try { list = await live(arLoad(lvl)) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the articles', 'Maqolalarni yuklab boʻlmadi')}: ${esc(errT(e))}</p><button data-go="home">←</button></div>`; return }
+  await live(rdState().catch(() => { }));
   const done = arDone(), me = ME(), prem = arPrem();
   const tps = [...new Set(list.map(a => a.tp))].sort();
   if (AR.tp && !tps.includes(AR.tp)) AR.tp = '';
@@ -126,8 +126,8 @@ RV.article = async function (id) {
   const lvl = String(id || '').split('-')[0];
   if (!AR_L[lvl]) return go('articles');
   app.innerHTML = skel(4);
-  let list; try { list = await arLoad(lvl) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(e.message)}</p><button data-go="articles">← Articles</button></div>`; return }
-  await rdState().catch(() => { });
+  let list; try { list = await live(arLoad(lvl)) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(errT(e))}</p><button data-go="articles">← Articles</button></div>`; return }
+  await live(rdState().catch(() => { }));
   const i = list.findIndex(a => a.id === id), a = list[i];
   if (!a) return go('articles', lvl);
   if (arLocked(id) && !(window.hwArtOpen && hwArtOpen(id))) return go('premium');
