@@ -1082,7 +1082,7 @@ onRoute((v,i)=>{cid=curView===siteView(v)?i:curId;const k=kOf(curView,cid),n=tr.
  const t0=Date.now();let on=true;const off=()=>{on=false;['wheel','touchstart','keydown','mousedown'].forEach(x=>removeEventListener(x,off,true))};stopW=off;
  ['wheel','touchstart','keydown','mousedown'].forEach(x=>addEventListener(x,off,{capture:true,passive:true}));
  const f=()=>{if(!on)return;if(document.documentElement.scrollHeight>=y+innerHeight){scrollTo(0,y);if(Math.abs(scrollY-y)<4&&Date.now()-t0>500)return off()}if(Date.now()-t0>4000)return off();setTimeout(f,60)};f()},true)}
-applyLang();applyBrand();navUpdate();if(/^#admin$/.test(location.hash)||/[?&]admin\b/.test(location.search))go('teacher');else if(/^#(plan|cards|lstrat|chk|wpath|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|wbuild|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs|hw|hwb|weekly|listening|coach|duel|news|yutuqlar|learn|leaders|account|goal|tests)$/.test(location.hash))go(location.hash.slice(1));else home();
+applyLang();applyBrand();navUpdate();if(/^#admin$/.test(location.hash)||/[?&]admin\b/.test(location.search))go('teacher');else if(/^#(plan|cards|lstrat|chk|wpath|first|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|wbuild|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs|hw|hwb|weekly|listening|coach|duel|news|yutuqlar|learn|leaders|account|goal|tests)$/.test(location.hash))go(location.hash.slice(1));else home();
 hsStart();
 setTimeout(()=>syncPending().catch(()=>{}),1500);setTimeout(()=>auGC().catch(()=>{}),9000);setTimeout(()=>obFlush(),2500);addEventListener('online',()=>{obFlush()});addEventListener('online',()=>syncPending().catch(()=>{}));
 }

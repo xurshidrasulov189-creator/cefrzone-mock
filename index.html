@@ -428,23 +428,23 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <nav id="hdrNav" class="row nav" style="gap:2px"></nav>
 </header>
 <main id="app"><div class="bootsk" role="status" aria-live="polite"><span class="bootsp"></span><span>Yuklanmoqda…</span></div><style>.bootsk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:#5b6b80;font:600 15px system-ui,sans-serif}.bootsp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(61,220,151,.25);border-top-color:#3ddc97;animation:bootr .8s linear infinite}@keyframes bootr{to{transform:rotate(360deg)}}</style></main>
-<script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=43"></script>
+<script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=44"></script>
 <script src="words/tap.js?v=5"></script>
 <script src="words/uzen.js?v=1"></script>
-<script src="reading/reading.js?v=36"></script>
-<script src="premium/premium.js?v=32"></script>
+<script src="reading/reading.js?v=37"></script>
+<script src="premium/premium.js?v=33"></script>
 <script src="writing/writing.js?v=17"></script>
 <script src="listening/listening.js?v=27"></script>
 <script src="hub/hub.js?v=21"></script>
 <script src="brand/extra.js?v=13"></script>
-<script src="brand/ux.js?v=19"></script>
-<script src="brand/admin.js?v=16"></script>
+<script src="brand/ux.js?v=20"></script>
+<script src="brand/admin.js?v=17"></script>
 <script src="brand/news.js?v=17"></script>
 <script src="brand/grow.js?v=16"></script>
-<script src="brand/funnel.js?v=11"></script>
-<script src="brand/sell.js?v=6"></script><script src="brand/week.js?v=7"></script><script src="brand/motion.js?v=6"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
+<script src="brand/funnel.js?v=12"></script>
+<script src="brand/sell.js?v=7"></script><script src="brand/week.js?v=7"></script><script src="brand/motion.js?v=6"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=5"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=6"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=1"></script><script src="brand/guide.js?v=16"></script><script src="brand/hello.js?v=3"></script><script src="brand/season.js?v=1"></script>
+<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=6"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=1"></script><script src="brand/guide.js?v=17"></script><script src="brand/hello.js?v=3"></script><script src="brand/season.js?v=1"></script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
@@ -477,7 +477,7 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=18"></script>
+<script src="app.js?v=19"></script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>

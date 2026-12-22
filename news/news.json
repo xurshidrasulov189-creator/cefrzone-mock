@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "mine_1222",
+   "date": "2026-12-22",
+   "icon": "target",
+   "color": "#ffb547",
+   "go": "premium",
+   "uz": {
+    "t": "Oʻz natijangizga qarab reja",
+    "x": "Premium sahifasi endi qaysi partda koʻproq xato qilayotganingizni va imtihongacha qancha mashq qilishga ulgurishingizni koʻrsatadi. Yangi oʻquvchilar esa darhol 5 daqiqalik birinchi mashqdan boshlaydi."
+   },
+   "en": {
+    "t": "A plan based on your own results",
+    "x": "The Premium page now shows the part where you lose most and how much you can practise before your exam. New students start with a 5-minute first practice right away."
+   },
+   "ru": {
+    "t": "План по вашим результатам",
+    "x": "Страница Premium теперь показывает, в какой части у вас больше всего ошибок и сколько вы успеете сделать до экзамена. Новые ученики сразу начинают с 5-минутного задания."
+   }
+  },
+  {
    "id": "reinstall_1222",
    "date": "2026-12-22",
    "icon": "download",

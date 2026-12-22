@@ -30,6 +30,54 @@
   }
   const examLeft = () => { const ex = store.get('exam', null); if (!ex || !/^\d{4}-\d\d-\d\d$/.test(ex)) return null; const n = s2d(ex) - DAY(); return n >= 0 ? n : null };
 
+  /* ================= 0. the offer from the student's OWN results (2026-12-22, Islamov) =================
+     prepMine() → null (Premium, guest, or no mistakes yet) or { head, short, days, plan }. Facts only: the part with the most lost
+     points (brand/ux.js uxInfo().w), wrong answers counted from the saved attempts (mls_patt), Writing mistakes in the mistake
+     book, days to the exam date the student gave. The plan is arithmetic on days, never a promised score.
+     Shown on: Premium page (top), result pages (inline, once a day, from the 2nd attempt), home Premium card, 🔒 sheet. */
+  window.prepMine = function () {
+    if (!(typeof ME === 'function' && ME()) || prem() || !window.uxInfo) return null;
+    const w = uxInfo().w; if (!w || !w.lost) return null;
+    const nm = (w.s === 'r' ? 'Reading' : 'Listening') + ' Part ' + w.p;
+    const L = (store.get('patt', []) || []).filter(a => a && a.s === w.s && a.P && a.P[w.p]).slice(-3).map(a => a.P[w.p]);
+    const tot = L.reduce((x, y) => x + y[1], 0), bad = tot - L.reduce((x, y) => x + y[0], 0), rep = L.filter(y => y[0] < y[1]).length;
+    if (!bad) return null;
+    const head = rep >= 2 ? T(`Mistakes keep coming back in ${nm}`, `${nm} da xatolar takrorlanyapti`) : T(`Your weakest part so far: ${nm}`, `Hozircha eng zaif joyingiz: ${nm}`);
+    const fact = rep >= 2 ? T(`${bad} of ${tot} questions wrong in your last ${L.length} attempts`, `oxirgi ${L.length} urinishda ${tot} ta savoldan ${bad} tasi xato`) : T(`${bad} of ${tot} questions wrong`, `${tot} ta savoldan ${bad} tasi xato`);
+    const B = (store.get('mbook', null) || {}).items || {}, wr = Object.values(B).filter(x => x && x.s === 'w').length;
+    const days = examLeft(), D = days == null ? 30 : Math.min(days, 90);
+    const all = w.s === 'r' ? (typeof RD !== 'undefined' && RD.n) || 70 : (typeof LS !== 'undefined' && LS.n) || 70;
+    const plan = D < 3 ? null : { D, n: Math.min(all, Math.ceil(D / 2)), nm, wr: Math.ceil(D * 2 / 7), mk: Math.max(1, Math.floor(D / 7)) };
+    return { head, fact, short: T(`${bad} of ${tot} wrong`, `${tot} tadan ${bad} xato`) + (days != null ? ' · ' + T(`${days} days to the exam`, `imtihongacha ${days} kun`) : ''), days, wr, plan };
+  };
+  function mineCard(where) {
+    const m = prepMine(); if (!m || !m.plan) return '';
+    const p = m.plan, row = (ic, n, t) => `<li>${I(ic)}<b>${n}</b><span>${t}</span></li>`;
+    return `<div class="card smine" id="sMine"><div class="pdl">${I('target')}${T('From your own results', 'Oʻz natijangiz boʻyicha')}</div>
+      <h3>${m.head}</h3><p class="note">${m.fact.charAt(0).toUpperCase() + m.fact.slice(1)}.${m.wr > 1 ? ' ' + T(`Writing: ${m.wr} mistakes in your mistake book.`, `Writing: xato daftaringizda ${m.wr} ta xato.`) : ''}${m.days != null ? ' ' + T(`<b>${m.days} days</b> to your exam.`, `Imtihongacha <b>${m.days} kun</b>.`) : ''}</p>
+      <p class="smh">${T(`What Premium lets you do in ${p.D} days:`, `Premium bilan ${p.D} kunda ulgurishingiz mumkin:`)}</p>
+      <ul>${row('repeat', p.n, T(`${p.nm} tests`, `ta ${p.nm} testi`))}${row('pen-line', p.wr, T('Writing texts with feedback', 'ta Writing, feedback bilan'))}${row('clipboard-check', p.mk, T(p.mk > 1 ? 'full mocks' : 'full mock', 'ta toʻliq mock'))}</ul>
+      ${where === 'res' ? `<button class="big spout" id="sMineGo">${I('star')}${T('See Premium', 'Premiumni koʻrish')} ${I('arrow-right')}</button>` : ''}
+      <p class="smn">${T('A practice plan, not a promised score.', 'Bu mashq rejasi, ball kafolati emas.')}</p></div>`;
+  }
+  /* result pages: inline under the mistakes, never a pop-up; not on the first practice, homework, duel or level test */
+  let mineFor = 0;
+  window.sellResult = function (s) {
+    const E = s === 'r' ? RD.E : LS.E; if (!E || !E.rev || E.first || !/^(reading|rpart|listening|lpart)$/.test(E.back) || (typeof rdGuided === 'function' && rdGuided(E, s === 'r' ? 'rtest' : 'ltest'))) return;
+    if ((store.get('patt', []) || []).length < 2) return;
+    if (mineFor !== E.when) { if (store.get('mineDay', 0) === DAY()) return }
+    const at = $q(s === 'r' ? '#rdRev' : '#lsRev'); if (!at || $q('#sMine')) return;
+    const put = () => {
+      if (prem() || !at.isConnected || $q('#sMine')) return;
+      const h = mineCard('res'); if (!h) return;
+      at.closest('.row').insertAdjacentHTML('afterend', h);
+      if (mineFor !== E.when) { mineFor = E.when; store.set('mineDay', DAY()); ev('mine') }
+      $q('#sMineGo').onclick = () => { ev('mine_go'); go('premium') };
+    };
+    /* rdSubmit clears RD.me after saving: ask the server again before calling a paying student "free" */
+    if (typeof pmState === 'function') pmState().then(() => { if (typeof RD !== 'undefined' && RD.me) put() }).catch(() => { });
+  };
+
   /* ================= 1. Premium page ================= */
   const FAQ = () => [
     [T('How do I pay?', 'Qanday toʻlayman?'), T('Choose a plan, transfer the sum to the card shown on the payment page with Click, Payme or any bank app, and send a screenshot of the receipt.', 'Tarifni tanlang, summani toʻlov sahifasidagi kartaga Click, Payme yoki istalgan bank ilovasi orqali oʻtkazing va chek skrinshotini yuboring.')],
@@ -49,6 +97,7 @@
     const w = $q('.pmw'); if (!w || w.dataset.sell) return; w.dataset.sell = 1;
     const isP = prem();
     if (!isP) {
+      const mc = mineCard('pm'), g2 = w.querySelector('.pmg2'); if (mc && g2) { g2.insertAdjacentHTML('beforebegin', mc); ev('mine_pm') }
       const pd = perDay();
       const hd = w.querySelector('.pmhd');
       const n = examLeft();
@@ -124,7 +173,10 @@
   };
 
   const st = document.createElement('style');
-  st.textContent = `.spd{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:14px;color:var(--mut)}.spd svg{width:16px;height:16px;color:var(--amb-d,#a35f00)}.spd b{color:var(--ink)}
+  st.textContent = `.smine{margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.smine .pdl{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--amb-d,#a35f00)}.smine .pdl svg{width:16px;height:16px}.smine h3{margin:6px 0 4px;font-size:19px;line-height:1.25}.smine p{margin:0}.smine .smh{margin:12px 0 6px;font-weight:700;font-size:15px}
+.smine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.smine li{display:grid;grid-template-columns:20px 34px 1fr;gap:8px;align-items:center;font-size:15px;line-height:1.35}.smine li svg{width:18px;height:18px;color:var(--amb-d,#a35f00)}.smine li b{font-size:18px;text-align:right}.smine .smn{margin-top:8px;font-size:12.5px;color:var(--mut)}
+html .smine .spout{width:100%;margin-top:14px;justify-content:center;gap:6px;background:transparent!important;border:1.5px solid var(--amb)!important;color:var(--amb-d)!important;box-shadow:none!important;font-weight:800}.smine .spout svg{width:17px;height:17px}
+.spd{display:flex;align-items:center;gap:6px;margin:8px 2px 0;font-size:14px;color:var(--mut)}.spd svg{width:16px;height:16px;color:var(--amb-d,#a35f00)}.spd b{color:var(--ink)}
 .sexam{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px}.sexam svg{width:18px;height:18px;flex:none;color:var(--amb-d,#a35f00)}
 .slst,.sfaq{margin-top:16px;padding:16px 18px}.slst h3,.sfaq h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:17px}.slst h3 svg,.sfaq h3 svg{width:20px;height:20px;color:var(--amb-d,#a35f00)}
 .slst ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
