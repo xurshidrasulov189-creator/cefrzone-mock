@@ -36,14 +36,16 @@ function pmPlansRaw() {
   return one > 0 ? [{ m: 1, price: one }] : PM_DEF_PLANS;
 }
 /* ---------- the 3-month offer (2026-12-22, Islamov; tools/offer_1222.sql) ----------
-   One REAL 5-hour window per student, kept on the server: it starts when the Premium or payment page is first opened
-   and never restarts. PM.of = what the server answered + `end` (the deadline on this device's clock). Before the SQL is
+   One REAL window per student (7 hours since 2026-12-23), kept on the server: it starts when the payment page is first opened, or the
+   Premium page by a student who has at least one result, and never restarts. PM.of = what the server answered + `end` (the deadline on this device's clock). Before the SQL is
    run, or when the offer is off, everything shows the normal prices. The server decides the price of a receipt itself. */
 async function pmOfferLoad(start) {
   if (window.SITE !== 'prep' || !cloudOn()) return;
   const me = ME();
   try {
-    const r = await rpc('prem_offer', { p_sid: me ? me.sid : null, p_pin: me ? me.pin : null, p_start: !!start }) || {};
+    const ask = s => rpc('prem_offer', { p_sid: me ? me.sid : null, p_pin: me ? me.pin : null, p_start: !!s });
+    let r = await ask(start) || {};
+    if (me && !start && r.state === 'none' && !r.v) r = await ask(true) || {}; /* server without the "wait" state (before sales_1223.sql): as before */
     PM.of = { ...r, sid: me ? me.sid : null, end: r.ends ? Date.now() + (Date.parse(r.ends) - Date.parse(r.now)) : 0 };
   } catch (e) { if (!PM.of || PM.of.sid !== (me ? me.sid : null)) PM.of = null }
 }
@@ -51,6 +53,8 @@ function pmOffer() {
   const o = PM.of, me = ME(); if (!o || o.sid !== (me ? me.sid : null)) return null;
   return o.state === 'retry' || (o.state === 'on' && Date.now() < o.end) ? o : null;
 }
+/* logged in, no result yet: the hours have not begun, the payment page starts them */
+const pmWaitOffer = () => { const o = PM.of, me = ME(); return me && o && o.state === 'wait' && o.sid === me.sid ? o : null };
 const pmGuestOffer = () => !ME() && PM.of && PM.of.state === 'guest' ? PM.of : null;
 function pmPlans() { const P = pmPlansRaw(), o = pmOffer(); return o ? P.map(p => pmD(p) === +o.d && o.price < p.price ? { ...p, was: p.price, price: o.price } : p) : P }
 const pmLeft = () => { const s = Math.max(0, Math.ceil(((PM.of || {}).end - Date.now()) / 1000)) || 0, z = n => String(n).padStart(2, '0'); return z(Math.floor(s / 3600)) + ':' + z(Math.floor(s / 60) % 60) + ':' + z(s % 60) };
@@ -84,20 +88,21 @@ function pmCounts() {
 /* three plan cards side by side, everything a plan gives is inside its card. On a phone the three names stay in one row
    (.ptsg) and the cards slide under them (pmCardsBind) */
 function pmCards(prem) {
-  const P = pmPlans(), o = pmOffer(), g = pmGuestOffer(), bk = o || g, base = P.find(x => pmD(x) === 30), N = pmCounts();
-  const hotD = P.some(p => pmD(p) === (bk ? +bk.d : 90)) ? (bk ? +bk.d : 90) : pmD(P[P.length - 1]);
+  const P = pmPlans(), o = pmOffer(), g = pmGuestOffer() || pmWaitOffer(), bk = o || g, rec = window.pmRec ? pmRec() : null, base = P.find(x => pmD(x) === 30), N = pmCounts();
+  /* highlighted card: the plan that fits the exam date (brand/boost.js), else the offer / 3 months. The offer itself always stays on its own plan (offD) */
+  const has = d => P.some(p => pmD(p) === d), offD = bk ? +bk.d : 0, hotD = rec && has(rec.d) ? rec.d : has(offD || 90) ? offD || 90 : pmD(P[P.length - 1]);
   const li = (ok, t) => `<li class="${ok ? '' : 'no'}">${pmI(ok ? 'check' : 'x', ok ? '✓' : '✕')}<span>${t}</span></li>`;
-  const T4 = [['book-open', '📖', N.rd, 'Reading', T('tests', 'test')], ['headphones', '🎧', N.ls, 'Listening', T('tests', 'test')], ['pen-line', '✍️', N.wr, 'Writing', T('tests', 'test')], ['mic', '🎙', N.sp, 'Speaking', T('topics', 'mavzu')]];
+  const T4 = [['book-open', '📖', N.rd, 'Reading', T('tests', 'test')], ['headphones', '🎧', N.ls, 'Listening', T('tests', 'test')], ['pen-line', '✍️', N.wr, 'Writing', T('tests', 'test')], ['mic', '🎙', N.sp, 'Speaking', T('topics + 70 mocks', 'mavzu + 70 mock')]];
   return `<div class="ptsg">${P.map(p => `<button type="button" data-to="${pmD(p)}" aria-pressed="${pmD(p) === hotD}" class="${pmD(p) === hotD ? 'on' : ''}"><b>${pmName(p)}</b><small>${pmLen(p)}</small><span>${pmSom(p.price).replace(' soʻm', '')}</span></button>`).join('')}</div><div class="ptr">${P.map(p => {
-    const d = pmD(p), hot = d === hotD, of = hot && o, gs = hot && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0, nm = pmName(p), lim = d < 30;
-    return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}"><span class="pttag">${of ? T('A discount for you', 'Siz uchun chegirma') : hot ? T('Best value', 'Eng foydali') : lim ? T('To start with', 'Boshlab koʻrish uchun') : T('All tests open', 'Hamma testlar ochiq')}</span>
+    const d = pmD(p), hot = d === hotD, off = d === offD, of = off && o, gs = off && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0, nm = pmName(p), lim = d < 30;
+    return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}"><span class="pttag">${hot && rec ? T(`Fits you: ${rec.n} days to the exam`, `Sizga mos: imtihongacha ${rec.n} kun`) : of ? T('A discount for you', 'Siz uchun chegirma') : hot || d >= 90 ? T('Best value', 'Eng foydali') : lim ? T('To start with', 'Boshlab koʻrish uchun') : T('All tests open', 'Hamma testlar ochiq')}</span>
      <div class="pthd"><h2><span class="ptic">${lim ? pmI('zap', '⚡') : d < 90 ? pmI('calendar-days', '📅') : pmI('crown', '👑')}</span><span>${nm}<small>${pmLen(p)}</small></span></h2><div class="ptpr">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}<b>${pmSom(p.price)}</b><small>${save > 0 ? T(`${pmSom(save)} less than paying monthly`, `oyma-oy toʻlashdan ${pmSom(save)} arzon`) : T(`one payment for ${d} days`, `${d} kun uchun bitta toʻlov`)}</small></div></div>
      <div class="pt4">${T4.map((t, i) => `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${lim ? `${Math.min(PM_LIM, t[2])}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${t[4]}</em></span></div>`).join('')}</div>
-     <ul>${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Pro’dagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !hot ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}</ul>
+     <ul>${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Pro’dagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}</ul>
      ${of || gs ? `<div class="ptbk"><div class="ptbt"><span>${T('Bonus, free', 'Bonus, bepul')}</span><b>${T('4 full mock books', '4 ta toʻliq mock kitob')}</b><small>${T('120 mocks that are not on the platform', 'Platformada yoʻq 120 ta mock')}</small></div><div class="ptbi">${PM_BK.map(n => pmBkImg(n)).join('')}</div></div>` : ''}
      ${of ? (o.state === 'on' ? `<div class="ptt" role="timer" aria-live="off"><span>${T('Offer ends in', 'Taklif tugashiga')}</span>${pmClock()}<small>${T(`After that: ${pmSom(p.was)}, without the books`, `Keyin ${pmSom(p.was)}, kitoblarsiz`)}</small></div>` : `<div class="ptt"><span>${T('Your offer is kept: send the corrected receipt within 48 hours.', 'Taklifingiz saqlangan: tuzatilgan chekni 48 soat ichida yuboring.')}</span></div>`) : ''}
-     ${gs ? `<div class="ptt"><span>${T(`Sign up free: for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b> with the books.`, `Bepul roʻyxatdan oʻting: ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>, kitoblari bilan.`)}</span></div>` : ''}
-     <button type="button" class="big ${hot ? 'pri prembtn' : 'ptb'} pmbuy" data-pm="${d}">${gs ? T('Sign up and get the offer', 'Roʻyxatdan oʻtib, taklifni olish') : prem ? T(`Extend with ${nm}`, `${nm} bilan uzaytirish`) : T(`Get ${nm}`, `${nm} tarifini olish`)}</button></article>`;
+     ${gs ? `<div class="ptt"><span>${ME() ? T(`From the moment you open the payment page, for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b> with the books.`, `Toʻlov sahifasini ochganingizdan boshlab ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>, kitoblari bilan.`) : T(`Sign up free: for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b> with the books.`, `Bepul roʻyxatdan oʻting: ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>, kitoblari bilan.`)}</span></div>` : ''}
+     <button type="button" class="big ${hot ? 'pri prembtn' : 'ptb'} pmbuy" data-pm="${d}">${gs && !ME() ? T('Sign up and get the offer', 'Roʻyxatdan oʻtib, taklifni olish') : prem ? T(`Extend with ${nm}`, `${nm} bilan uzaytirish`) : T(`Get ${nm}`, `${nm} tarifini olish`)}</button></article>`;
   }).join('')}</div>`;
 }
 /* phone: the row of names and the sliding cards follow each other; opens on the highlighted plan */
@@ -124,7 +129,7 @@ function pmDisc(p, P) { const b = (P || pmPlans()).find(x => pmD(x) === 30); if 
 const pmMon = m => m === 1 ? T('1 month', '1 oy') : T(m + ' months', m + ' oy');
 const pmPer = p => pmD(p) === 30 ? pmSom(p.price) + ' / ' + T('month', 'oy') : pmSom(p.price) + ' / ' + pmLen(p);
 const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun') : pmMon(d / 30) };
-function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; return P.find(p => pmD(p) === d) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
+function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; const r = !d && window.pmRec ? pmRec() : null; return P.find(p => pmD(p) === (r ? r.d : d)) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
   return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmName(p)} · ${pmLen(p)}${d ? `<span class="pmbdg">${p.was ? '' : `<span class="pmdisc">−${d}%</span>`}${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small>${p.was ? `<small class="ptpk">${pmI('gift', '🎁')} ${T('+ 4 mock books, free', '+ 4 ta mock kitob bepul')}</small>` : ''}</span><span class="pp">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}${pmSom(p.price)}</span></button>` }).join('')}</div>${pmOffer()?.state === 'on' ? `<p class="ptln">${T('Offer ends in', 'Chegirma tugashiga')} ${pmClock()}</p>` : pmGrace() ? `<div class="ptln ptgr"><span>${T(`The offer has ended, the price is ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)} now. Did you already transfer ${pmSom(PM.of.price)} in time? It counts, with the books, if the receipt arrives within an hour.`, `Taklif vaqti tugadi, endi narx ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)}. ${pmSom(PM.of.price)}ni vaqtida oʻtkazib boʻlganmisiz? Chekni bir soat ichida yuborsangiz, kitoblari bilan hisobga olinadi.`)}</span><button type="button" id="pmGr">${T(`I have already paid ${pmSom(PM.of.price)}`, `Ha, ${pmSom(PM.of.price)} oʻtkazganman`)}</button></div>` : ''}` }
 /* the hour after the window: the price is normal again, but money already sent at the offer price still counts (server: pay_request_d) */
@@ -320,24 +325,31 @@ RV.premium = async function () {
   app.innerHTML = skel(3);
   const prem = await pmState(true), M = RD.me || {};
   if (curViewIs() !== 'premium') return;
-  await pmOfferLoad(true);
+  let tried = true; try { tried = !window.uxInfo || uxInfo().tried } catch (e) { }
+  await pmOfferLoad(tried);
   if (curViewIs() !== 'premium') return;
   const rows = pmRows();
   pmEv('pm_view');
   const cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
+  const wait = M.pay?.status === 'new' ? `<div class="card pmok"><b>✅ ${T('Your payment was received!', 'Toʻlovingiz qabul qilindi!')}</b><p class="note" style="margin:6px 0 0">${T('The admin checks your receipt and Premium opens within 2 minutes.', 'Admin chekingizni koʻrib chiqadi va Premium 2 daqiqa ichida ochiladi.')}</p></div>` : '';
   const cta = prem
-    ? `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Standard: tests 1–${pmLim()} of every section are open. Take Pro or Max and all of them open at once.`, `Standard: har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
-    : M.pay?.status === 'new' ? `<div class="card pmok"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : '';
+    ? wait + `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Standard: tests 1–${pmLim()} of every section are open. Take Pro or Max and all of them open at once.`, `Standard: har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
+    : wait;
   /* 2026-12-22 (Islamov): three separate plan blocks right under the title; the "how much practice" calculator is gone;
      the books strip at the bottom only while this student can get (or has) the books */
-  const strip = pmOffer() || pmGuestOffer() || PM.of?.books ? pmBooksStrip() : '';
+  const strip = pmOffer() || pmGuestOffer() || pmWaitOffer() || PM.of?.books ? pmBooksStrip() : '';
   app.innerHTML = `<div class="pmw pmc"><div class="pmhd pthero">
   <div><h1>${prem ? 'Premium' : T('Choose your Premium', 'Premium tarifini tanlang')}</h1><p class="note">${T('Three plans: choose how long and how many tests you need.', 'Uchta tarif: necha kun va nechta test kerakligiga qarab tanlang.')}</p></div></div>${cta}${pmMyBooks()}
-  <div id="pmPl">${pmCards(prem)}</div>
+  <div id="pmEx">${!prem && window.pmExamBox ? pmExamBox() : ''}</div><div id="pmPl">${pmCards(prem)}</div>
+  ${window.parBtn && !prem ? `<div id="pmUn">${parBtn()}${payAsk()}</div>` : ''}
   <details class="pmdet"><summary><span>${T('Free vs Premium: full table', 'Bepul va Premium: toʻliq jadval')}</span><span class="ar">▾</span></summary>
    <p class="note" style="margin:10px 0 0">${T(`Premium here means Pro and Max. In Standard ${PM_LIM} tests (Speaking: ${PM_LIM} topics) of every section open, the rest is the same.`, `Jadvaldagi Premium: Pro va Max. Standard tarifida har boʻlimdan ${PM_LIM} ta test (Speaking’da ${PM_LIM} ta mavzu) ochiladi, qolgani bir xil.`)}</p><table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table></details>${strip}</div>`;
   const bind = () => { pmCardsBind(); app.querySelectorAll('.pmbuy').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); pmBuyGo() }) };
   bind(); pmMyBooksBind();
+  const exam = () => { if (window.pmExamBind) pmExamBind(() => { const x = $('#pmEx'), w = $('#pmPl'); if (!x || !w) return; x.innerHTML = pmExamBox(); w.innerHTML = pmCards(prem); bind(); exam() }) };
+  exam();
+  if (window.parBind) parBind(() => { const d = +document.querySelector('.ptsg .on')?.dataset.to, P = pmPlans(); return P.find(p => pmD(p) === d) || pmSel() });
+  if (window.pmProof && !prem) pmProof($('#pmUn'));
   pmTick(() => { const w = $('#pmPl'); if (!w || curViewIs() !== 'premium') return; w.innerHTML = pmCards(prem); bind(); if (!PM.of.books) app.querySelector('.ptbs')?.remove() });
 };
 
@@ -443,8 +455,19 @@ function pmPayBind(F, onDone) {
       b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /bad image/i.test(x.message) ? T('This picture cannot be sent. Take a screenshot of the receipt and choose it.', 'Bu rasm yuborilmadi. Chekni skrinshot qilib, oʻshani tanlang.') : /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
   };
 }
+/* the waiting page → "send another receipt": the form opens again for this one receipt */
+function pmPayAgain() { store.set('payAgain', RD.me?.pay?.id || 0); store.set('pmExt', pmIsPrem() ? 1 : 0); go('rprem') }
+/* contact and "send to my parents" by the card, how long it takes under the send button */
+function pmPayHelp(step1, F) {
+  if (!window.payAsk || !step1 || !F) return;
+  step1.insertAdjacentHTML('beforeend', parBtn()); F.insertAdjacentHTML('afterend', payAsk());
+  F.querySelector('button[type=submit]').insertAdjacentHTML('afterend', `<p class="note" style="margin:10px 0 0;text-align:center">${T('The admin checks the receipt and Premium opens within 2 minutes.', 'Admin chekni koʻrib chiqadi, Premium 2 daqiqa ichida ochiladi.')}</p>`);
+  const L = F.parentElement.querySelector(':scope > p.note:last-child'); if (L && /^3\./.test(L.textContent.trim())) L.remove();
+  parBind(() => pmSel());
+}
 /* Premium students can extend: their own payment form (the Reading page only shows "You have Premium") */
 function pmExtendView() {
+  if (window.payWait && RD.me?.pay?.status === 'new' && store.get('payAgain', 0) !== RD.me.pay.id) return payWait(pmPayAgain);
   const c = RD.cfg || {}, M = RD.me || {}, sel = pmSel();
   app.innerHTML = `<div class="rpay"><button data-go="premium">← Premium</button><h1 style="margin:14px 0 4px">⭐ ${T('Extend Premium', 'Premium muddatini uzaytirish')}</h1><p class="note" style="font-size:16px;margin:0">${M.until ? T('Active until ', 'Hozir amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>. ' : ''}${T('The new days are added to the end.', 'Yangi kunlar oxiriga qoʻshiladi.')}</p>
   ${M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc);background:var(--mint-s,#fdffe0)"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : ''}
@@ -455,6 +478,7 @@ function pmExtendView() {
    <label class="btn" style="margin:0;width:100%">📎 ${T('Choose a screenshot', 'Skrinshotni tanlash')}<input type="file" id="payI" accept="image/*" class="hide"></label><img id="payP" class="rprev hide" alt="">
    <label for="payA">${T('Amount paid', 'Toʻlangan summa')}</label><input id="payA" inputmode="numeric" value="${sel.price}">
    <p class="note" id="payE" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit">${T('Send to the admin', 'Adminga yuborish')}</button></form></div>`;
+  pmPayHelp($('#pmXp').nextElementSibling, $('#payF'));
   pmPayPlans($('#pmXp').lastElementChild, p => { $('#pmXpr').textContent = pmSom(p.price); $('#payA').value = p.price });
   pmPayBind($('#payF'), async () => { await rdState(true); pmExtendView() });
 }
@@ -470,8 +494,9 @@ const pmPayNote = p => `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
   const orig = RV.rprem; if (!orig) return;
   RV.rprem = async function () {
     await orig.apply(this, arguments);
+    if (window.payWait && document.querySelector('.rpay') && RD.me?.pay?.status === 'new' && store.get('payAgain', 0) !== RD.me.pay.id) { await pmOfferLoad(false); if (curViewIs() === 'rprem' && RD.me?.pay?.status === 'new') payWait(pmPayAgain); return }
     const note = document.querySelector('.rpay > p.note'), say = p => { if (note) note.textContent = pmPayNote(p) }; say(pmSel());
-    const back = document.querySelector('.rpay > button[data-go="reading"]'); if (back) { back.dataset.go = 'premium'; back.textContent = '← Premium' }
+    const back = document.querySelector('.rpay > button[data-go="reading"]:not(.pri)'); if (back) { back.dataset.go = 'premium'; back.textContent = '← Premium' }
     const g = document.querySelector('.rpay button[data-go="reading"].pri'); if (g) { g.dataset.go = 'plan'; g.textContent = '📅 ' + T('Go to my plan', 'Rejamga oʻtish') }
     let F = $('#payF');
     if (!F) {
@@ -489,6 +514,7 @@ const pmPayNote = p => `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
     step1?.parentNode.insertBefore(box, step1);
     const upd = p => { say(p); if (pill) pill.textContent = pmSom(p.price); const a = $('#payA'); if (a) a.value = p.price };
     pmPayPlans(box.lastElementChild, upd);
+    pmPayHelp(step1, F);
     pmPayBind(F, () => RV.rprem());
   };
 })();

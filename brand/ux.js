@@ -199,7 +199,16 @@
     } else if (L.wrong || L.fixed || L.empty) {
       const em = L.empty ? T(`${L.empty} left empty (not added to the book)`, `${L.empty} ta savol boʻsh qoldi (daftarga qoʻshilmadi)`) : '';
       banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato Xato daftariga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}${!L.wrong && !L.fixed ? em : ''}</b><small>${L.wrong && em ? em + '. ' : ''}${L.wrong || L.fixed ? T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.') : T('Next time try every question: a guess is better than an empty box.', 'Keyingi safar har bir savolga javob bering: taxmin boʻsh joydan yaxshiroq.')}</small></span><button data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button></div>`);
+      easier(s, E);
     }
+  }
+  /* a hard result (under half right): one easier step instead of leaving with a low score (2026-12-23) */
+  function easier(s, E) {
+    const qs = s === 'r' ? rdQsOf(E) : lsQsOf(E), right = qs.filter(q => s === 'r' ? rdOk(E.t, q, E.ans[q]) : lsOk(E.t, q, E.ans[q])).length, B = document.querySelector('.ubr');
+    if (!B || !qs.length || right / qs.length >= .5 || document.querySelector('#uEasy') || E.back === 'hw' || E.duel) return;
+    const p1 = !(E.mode === 'part' && +E.part === 1), t = p1 ? T(`A shorter one: ${s === 'r' ? 'Reading' : 'Listening'} Part 1`, `Osonrogʻi: ${s === 'r' ? 'Reading' : 'Listening'} Part 1`) : T('Look at these mistakes with explanations', 'Shu xatolarni izohi bilan koʻring');
+    B.insertAdjacentHTML('afterend', `<div class="ubr" id="uEasy"><span class="ubi">${I('zap')}</span><span><b>${T('This one was hard, that is normal', 'Bu qiyinroq chiqdi, bu normal holat')}</b><small>${t}, ~${p1 ? MIN[s][1] : 4} ${T('min', 'daqiqa')}</small></span><button class="pri">${T('Start', 'Boshlash')} ${I('arrow-right')}</button></div>`);
+    document.querySelector('#uEasy button').onclick = () => { if (window.prepEv) try { prepEv('easy_go') } catch (e) { } p1 ? practisePart(s, 1) : go('mistakes') };
   }
   function wrapResult(name, s) { const o = window[name]; if (typeof o !== 'function' || o.__ux) return; const f = function () { const r = o.apply(this, arguments); try { afterResult(s) } catch (e) { console.warn('ux', e) } if (window.sellResult) try { sellResult(s) } catch (e) { console.warn('ux', e) } return r }; f.__ux = 1; window[name] = f }
 
@@ -333,7 +342,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       if (q.date) {
         const t = DAY(), live = exLeft(A.exam) != null;
         body = `<div class="card uobd"><label for="obDate">${T('Exam date', 'Imtihon sanasi')}</label><input type="date" id="obDate" min="${d2s(t)}" max="${d2s(t + 400)}" value="${live ? esc(A.exam) : ''}">
-          <p class="note" id="obDn" aria-live="polite">${live ? cdText(exLeft(A.exam)) : ''}</p></div>
+          <p class="note" id="obDn" aria-live="polite">${live ? cdText(exLeft(A.exam)) : ''}</p>${window.examChips ? examChips(live ? A.exam : null) : ''}</div>
           <button class="pri big ugo" id="obNext" ${live ? '' : 'disabled'}>${ME() ? T('Save', 'Saqlash') : T('Continue to sign-up', 'Roʻyxatdan oʻtishga')} ${I('arrow-right')}</button>
           <button class="big ugo" style="margin-top:10px" id="obNoDate">${I('circle-help')}${T('No date yet', 'Sana hali yoʻq')}</button>`;
       } else {
@@ -350,6 +359,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       });
       const nb = q$('#obNext'), dt = q$('#obDate');
       if (dt) dt.oninput = () => { const n = exLeft(dt.value); nb.disabled = n == null; q$('#obDn').textContent = n == null ? (dt.value ? T('Choose a date in the next 13 months.', 'Keyingi 13 oy ichidagi sanani tanlang.') : '') : cdText(n) };
+      if (dt) app.querySelectorAll('[data-ses]').forEach(b => b.onclick = () => { dt.value = b.dataset.ses; dt.oninput(); app.querySelectorAll('[data-ses]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b) }) });
       if (nb) nb.onclick = () => { setExam(dt.value); saveD(); finish() };
       const nd = q$('#obNoDate'); if (nd) nd.onclick = () => { setExam(null); saveD(); finish() };
       const bk = q$('#obBack'); if (bk) bk.onclick = () => { i--; saveD(); draw() };

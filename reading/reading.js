@@ -63,21 +63,21 @@ const rdNetMsg = had => [T('No connection', 'Internet aloqasi yoʻq'), had ? T('
 let rdNetK = '';
 /* once per page (the Premium page shows it inline next to the buy button instead); called after the page has drawn */
 function rdNetNote(had) { setTimeout(() => { const v = window.__curView ? __curView() : ''; if (v === 'premium' || rdNetK === v + had || document.getElementById('rdNetR')) return; rdNetK = v + had; const [a, b] = rdNetMsg(had); rdToast('wifi-off', a, b, 4200) }, 600) }
-/* tell the student when the admin confirms or rejects their payment (checks every 20 s while it is pending) */
+/* tell the student when the admin confirms or rejects their payment (checks every 8 s in the first 10 minutes, then every 20 s) */
 let rdPollT = 0;
 function rdPayNotice() {
   const P = RD.me?.pay; clearTimeout(rdPollT);
   if (!P || !ME()) return;
-  if (P.status === 'new') { rdPollT = setTimeout(() => { if (document.visibilityState === 'visible') rdState(true); else rdPayNotice() }, 20000); return }
+  if (P.status === 'new') { rdPollT = setTimeout(() => { if (document.visibilityState === 'visible') rdState(true); else rdPayNotice() }, Date.now() - Date.parse(P.at) < 6e5 ? 8000 : 20000); return }
   const k = P.id + ':' + P.status; if (store.get('rdpayseen', '') === k || RD.shownK === k) return; RD.shownK = k;
   document.querySelector('.rpbn')?.remove();
   const ok = P.status === 'ok', d = document.createElement('div'); d.className = 'card rpbn'; d.setAttribute('role', 'status');
   d.style.cssText = `position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:30;width:min(560px,94vw);display:flex;gap:12px;align-items:center;flex-wrap:wrap;border:2px solid ${ok ? 'var(--ok)' : 'var(--red)'};background:var(--card,#fff)`;
-  d.innerHTML = `<span style="font-size:30px">${ok ? '🎉' : '❌'}</span><span style="flex:1;min-width:200px"><b>${ok ? T('Your payment was accepted!', 'Toʻlovingiz qabul qilindi!') : T('Your payment was not accepted.', 'Toʻlovingiz qabul qilinmadi.')}</b><br><span class="note">${ok ? (RD.me.until ? T('Premium is active until ', 'Premium amal qiladi: ') + new Date(RD.me.until).toLocaleDateString('ru-RU') : 'Premium') : T('Check the receipt and send it again, or contact the centre.', 'Chekni tekshirib qayta yuboring yoki markazga murojaat qiling.')}</span></span><button class="pri" id="rpbGo">${ok ? '📖 ' + T('Open tests', 'Testlarni ochish') : T('Send again', 'Qayta yuborish')}</button><button id="rpbX" aria-label="Close">✕</button>`;
+  d.innerHTML = `<span style="font-size:30px">${ok ? '🎉' : '❌'}</span><span style="flex:1;min-width:200px"><b>${ok ? T('Premium is open!', 'Premium ochildi!') : T('Your payment was not accepted.', 'Toʻlovingiz qabul qilinmadi.')}</b><br><span class="note">${ok ? T('Your receipt was checked. ', 'Chekingiz tekshirildi. ') + (RD.me.until ? T('Premium is active until ', 'Premium amal qiladi: ') + new Date(RD.me.until).toLocaleDateString('ru-RU') : 'Premium') : T('Check the receipt and send it again, or write to the admin: @xurshidvdv.', 'Chekni tekshirib qayta yuboring yoki adminga yozing: @xurshidvdv.')}</span></span><button class="pri" id="rpbGo">${ok ? '📖 ' + T('Open tests', 'Testlarni ochish') : T('Send again', 'Qayta yuborish')}</button><button id="rpbX" aria-label="Close">✕</button>`;
   document.body.appendChild(d);
   const seen = () => { store.set('rdpayseen', k); d.remove() };
-  d.querySelector('#rpbX').onclick = seen; d.querySelector('#rpbGo').onclick = () => { seen(); go(ok ? 'reading' : 'rprem') };
-  if (document.querySelector('.rhero') && RV.reading) RV.reading(); else if (document.querySelector('.rpay') && RV.rprem) RV.rprem();
+  d.querySelector('#rpbX').onclick = seen; d.querySelector('#rpbGo').onclick = () => { seen(); if (!ok && RD.me && RD.me.premium) store.set('pmExt', 1); go(ok ? 'reading' : 'rprem') };
+  if (document.querySelector('.rhero') && RV.reading) RV.reading(); else if (document.querySelector('.rpay') && RV.rprem && !(!ok && document.querySelector('#payP:not(.hide)'))) RV.rprem(); /* a new receipt picture already chosen in the form stays */
 }
 window.addEventListener('load', () => setTimeout(() => { if (ME() && cloudOn()) rdState(true) }, 1500));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && RD.me?.pay?.status === 'new') rdState(true) });
