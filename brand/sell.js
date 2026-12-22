@@ -40,15 +40,15 @@
     const w = uxInfo().w; if (!w || !w.lost) return null;
     const nm = (w.s === 'r' ? 'Reading' : 'Listening') + ' Part ' + w.p;
     const L = (store.get('patt', []) || []).filter(a => a && a.s === w.s && a.P && a.P[w.p]).slice(-3).map(a => a.P[w.p]);
-    const tot = L.reduce((x, y) => x + y[1], 0), bad = tot - L.reduce((x, y) => x + y[0], 0), rep = L.filter(y => y[0] < y[1]).length;
+    const tot = L.reduce((x, y) => x + y[1], 0), bad = tot - L.reduce((x, y) => x + y[0], 0), rep = L.length && L[L.length - 1][0] < L[L.length - 1][1] ? L.filter(y => y[0] < y[1]).length : 0; /* "keeps coming back" only if the latest attempt had mistakes too */
     if (!bad) return null;
     const head = rep >= 2 ? T(`Mistakes keep coming back in ${nm}`, `${nm} da xatolar takrorlanyapti`) : T(`Your weakest part so far: ${nm}`, `Hozircha eng zaif joyingiz: ${nm}`);
-    const fact = rep >= 2 ? T(`${bad} of ${tot} questions wrong in your last ${L.length} attempts`, `oxirgi ${L.length} urinishda ${tot} ta savoldan ${bad} tasi xato`) : T(`${bad} of ${tot} questions wrong`, `${tot} ta savoldan ${bad} tasi xato`);
+    const fact = rep >= 2 ? T(`${bad} of ${tot} answers not correct in your last ${L.length} attempts`, `oxirgi ${L.length} urinishda ${tot} ta javobdan ${bad} tasi toʻgʻri emas`) : T(`${bad} of ${tot} answers not correct`, `${tot} ta javobdan ${bad} tasi toʻgʻri emas`);
     const B = (store.get('mbook', null) || {}).items || {}, wr = Object.values(B).filter(x => x && x.s === 'w').length;
     const days = examLeft(), D = days == null ? 30 : Math.min(days, 90);
     const all = w.s === 'r' ? (typeof RD !== 'undefined' && RD.n) || 70 : (typeof LS !== 'undefined' && LS.n) || 70;
     const plan = D < 3 ? null : { D, n: Math.min(all, Math.ceil(D / 2)), nm, wr: Math.ceil(D * 2 / 7), mk: Math.max(1, Math.floor(D / 7)) };
-    return { head, fact, short: T(`${bad} of ${tot} wrong`, `${tot} tadan ${bad} xato`) + (days != null ? ' · ' + T(`${days} days to the exam`, `imtihongacha ${days} kun`) : ''), days, wr, plan };
+    return { head, fact, short: T(`${tot - bad} of ${tot} correct`, `${tot} tadan ${tot - bad} toʻgʻri`) + (days != null ? ' · ' + T(`${days} days to the exam`, `imtihongacha ${days} kun`) : ''), days, wr, plan };
   };
   function mineCard(where) {
     const m = prepMine(); if (!m || !m.plan) return '';
