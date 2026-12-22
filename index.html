@@ -7,14 +7,16 @@
    A browser keeps logins per domain, so a logged-in student would arrive on cefrprepxr.uz as a stranger. On the old address:
    student logged in -> a one-time login code (st_handoff, 10 min, single use) goes along as ?h=CODE&mv=1 (brand/grow.js hoConsume);
    settings and progress go along after the # (never sent to a server). ?back=1 = "find my old account" pressed on the new site;
-   ?out=1 = "Chiqish" pressed there: the login left on the old address is ended too (shared computers). An &mg= / h / mv that arrives in the link itself is dropped.
+   ?out=1 = "Chiqish" pressed there: the login left on the old address is ended too (shared computers). An &mg= / h / mv / oa that arrives in the link itself is dropped.
+   ?oa=1 = this window is an app installed from the old address (it shows the browser's https bar on the new one): brand/grow.js 8b asks to reinstall it.
    On the new address: that data is taken only when it really comes from the old address (referrer), only the names listed in K,
    and only into a browser where nobody has logged in yet. */
 (function(){
 var OLD='xurshidrasulov189-creator.github.io',L=location,S=null,K=/^mls_(mbook|lvl|patt|today|onb|onbi|onbd|plv|pdays|plast|rdwords|srs|fbphr|rdbest|lsbest|wrdone|wrdrill|wrbuild|grDone|grBand|grWr|arDone|arLvl|shdone|pcdone|done|history|calc|expts|news_seen|used|freeze|gx|lstrat|hwvbest|minilv|unl_ex|wplv|frz|exam|certs|avatar|chk|chksn|symeta|sydirty|sysid|theme|lang|sfx|snow|rdfs|arfs|tdeck|lastName|lastPhone|authMode|loginMode|src|dev|first_at|gd|rdcur|lscur|wrcur|wrpre|route|pmPlanD|examPend|rdpayseen|tgok|secLater)$/;
 try{S=localStorage}catch(e){}
 if(/\.github\.io$/.test(L.hostname)){
-  var q=new URLSearchParams(L.search),back=q.has('back'),out=q.has('out'),me=null,gone=0,H=L.hash.replace(/[#&]mg=.*$/,'');q.delete('back');q.delete('out');q.delete('h');q.delete('mv');
+  var q=new URLSearchParams(L.search),back=q.has('back'),out=q.has('out'),me=null,gone=0,H=L.hash.replace(/[#&]mg=.*$/,'');q.delete('back');q.delete('out');q.delete('h');q.delete('mv');q.delete('oa');
+  try{if(!back&&!out&&document.referrer.indexOf('https://cefrprepxr.uz/')!==0&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true))q.set('oa','1')}catch(e){}
   try{me=JSON.parse(S.getItem('mls_student')||'null')}catch(e){}
   var leave=function(code){
     if(gone)return;gone=1;var h=H,o=[],d={},n=0,i,k,v;
@@ -438,7 +440,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/ux.js?v=19"></script>
 <script src="brand/admin.js?v=14"></script>
 <script src="brand/news.js?v=17"></script>
-<script src="brand/grow.js?v=14"></script>
+<script src="brand/grow.js?v=15"></script>
 <script src="brand/funnel.js?v=11"></script>
 <script src="brand/sell.js?v=6"></script><script src="brand/week.js?v=7"></script><script src="brand/motion.js?v=6"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=5"></script>
