@@ -82,7 +82,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and (select (offer ->> 'h')::numeric = 7 from app_pay where id = 1) sales_ready,
        (select prosrc ~ 'cp\.tier' from pg_proc where proname = 'pay_apply')
          and (select prosrc ~ 'plan limit' from pg_proc where proname = 'reading_key') plan_limit,
-       to_regprocedure('public.plan_use(uuid, text, text, text)') is not null and (select tiers_at is not null from app_pay where id = 1) tiers_ready,
+       to_regprocedure('public.plan_use(uuid, text, text, text)') is not null and (select tiers_at is not null from app_pay where id = 1)
+       and to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null tiers_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;

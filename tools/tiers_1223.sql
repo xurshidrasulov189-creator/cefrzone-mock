@@ -8,7 +8,8 @@
 --   articles            30 of your choice    100 of your choice   all 150
 --   grammar lessons     10 of your choice    20 (A2-B2)           all 30 (the 10 B2-C1 lessons are only in Max)
 --   feedback a day      1                    3                    as before (the bot's own limit, 10)
---   teacher             -                    -                    one individual talk a week (talk_book)
+--   teacher             -                    -                    one Writing text a week read by the teacher (tcheck_send)
+--   mock books (PDF)    -                    -                    4 books, once per student (pay_requests.books, offer_1222)
 --
 -- How it works
 --   * students.prem_full = until when Max is open, prem_pro = until when at least Pro is open, premium_until = the end of everything.
@@ -30,7 +31,7 @@ alter table public.app_pay add column if not exists tiers_at timestamptz;
 alter table public.students add column if not exists prem_pro timestamptz;
 alter table public.students add column if not exists prem_old timestamptz;
 alter table public.students add column if not exists prem_from timestamptz;     -- the last time days were added: counters start here
-alter table public.students add column if not exists talk_until timestamptz;    -- weekly talk with the teacher (paid Max only)
+alter table public.students add column if not exists talk_until timestamptz;    -- weekly Writing check by the teacher (paid Max only)
 
 -- the first run only: what was bought before keeps its rules
 update public.students set prem_old = premium_until, prem_full = coalesce(prem_full, premium_until)
@@ -49,17 +50,22 @@ create table if not exists public.plan_use (
 alter table public.plan_use enable row level security;       -- no policies: only the functions below
 revoke all on table public.plan_use from public, anon, authenticated;
 
-create table if not exists public.talks (
+-- Max: one Writing text a week read by the teacher (the talk of the first version of this file was dropped the same evening)
+create table if not exists public.tchecks (
   id bigserial primary key,
   student_id uuid not null references public.students(id) on delete cascade,
   week date not null,                             -- Monday of the week (Tashkent)
-  topic text not null,
-  slot text not null,
+  attempt_id bigint not null references public.writing_attempts(id) on delete cascade,
+  note text not null default '',                  -- what the student asks the teacher to look at
+  fb jsonb,                                       -- {good, fix, next, score}: the teacher's answer
   created_at timestamptz not null default now(),
-  unique (student_id, week)
+  done_at timestamptz,
+  seen_at timestamptz,
+  unique (student_id, week),
+  unique (attempt_id)
 );
-alter table public.talks enable row level security;
-revoke all on table public.talks from public, anon, authenticated;
+alter table public.tchecks enable row level security;
+revoke all on table public.tchecks from public, anon, authenticated;
 
 -- ---------- which plan is running ----------
 create or replace function public.tier_days(d int) returns int
@@ -111,9 +117,11 @@ language sql stable security definer set search_path = public, extensions as $$
     'use', coalesce((select jsonb_object_agg(kind, l) from (select kind, jsonb_agg(item) l from plan_use
               where student_id = s.id and at >= plan_start(s) group by kind) x), '{}'::jsonb),
     'fb', fb_today(s.id),
-    'talk', case when s.talk_until > now() and s.premium_until > now() then jsonb_build_object('until', s.talk_until,
-      'week', (select jsonb_build_object('topic', topic, 'slot', slot) from talks
-                where student_id = s.id and week = date_trunc('week', now() at time zone 'Asia/Tashkent')::date)) end);
+    -- the teacher's weekly check: until = open for this student, sent = this week's one is used, list = all of them (a = the writing attempt)
+    'tch', jsonb_build_object('until', case when s.talk_until > now() and s.premium_until > now() then s.talk_until end,
+      'sent', exists (select 1 from tchecks where student_id = s.id and week = date_trunc('week', now() at time zone 'Asia/Tashkent')::date),
+      'list', coalesce((select jsonb_agg(jsonb_build_object('a', attempt_id, 'at', created_at, 'done', done_at, 'seen', seen_at is not null) order by created_at desc)
+                          from tchecks where student_id = s.id), '[]'::jsonb)));
 $$;
 
 -- ---------- an article, a lesson or a mock is opened ----------
@@ -209,9 +217,10 @@ begin
   select * into r from pay_requests where id = p_id for update;
   if r.id is null then raise exception 'not found'; end if;
   d := coalesce(r.days, (select days from app_pay where id = 1));
-  select * into s from students where id = r.student_id;
+  select * into s from students where id = r.student_id for update;
   if r.status <> 'new' then return jsonb_build_object('already', true, 'status', r.status, 'name', s.name, 'until', s.premium_until); end if;
   update pay_requests set status = case when p_ok then 'ok' else 'no' end, decided_at = now(),
+         books = books and not (p_ok and exists (select 1 from pay_requests q where q.student_id = r.student_id and q.id <> r.id and q.books and q.status = 'ok')),
          amount = case when p_ok then coalesce(nullif(amount, 0), plan_price(d)) else amount end
    where id = r.id;
   if p_ok then
@@ -228,7 +237,7 @@ end $$;
 -- pay_fix version: money taken by hand opens the plan of that length; days without money stay a gift with everything open
 create or replace function public.a_premium_paid(pw text, p_sid uuid, p_days int, p_amount int) returns timestamptz
 language plpgsql security definer set search_path = public, extensions as $$
-declare u timestamptz;
+declare u timestamptz; v_id bigint; v_books boolean;
 begin
   perform admin_only(pw);
   if coalesce(p_days, 0) <= 0 then raise exception 'bad days'; end if;
@@ -238,8 +247,15 @@ begin
   perform set_config('cp.tier', '', true);
   if u is null then raise exception 'not found'; end if;
   if coalesce(p_amount, 0) > 0 then
-    insert into pay_requests (student_id, amount, img, status, created_at, decided_at, days, by_hand)
-    values (p_sid, p_amount, '', 'ok', now(), now(), p_days, true);
+    insert into pay_requests (student_id, amount, img, status, created_at, decided_at, days, by_hand, books)
+    values (p_sid, p_amount, '', 'ok', now(), now(), p_days, true, max_books(p_sid, p_days)) returning id, books into v_id, v_books;
+    if v_books then                                           -- the student bot tells the student and sends the 4 books, as after a receipt
+      begin
+        perform net.http_post(url := (select fn_url from app_fb where id = 1),
+          body := jsonb_build_object('paynote', v_id, 'tok', (select tok from pay_requests where id = v_id)),
+          headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 10000);
+      exception when others then null; end;
+    end if;
   end if;
   return u;
 end $$;
@@ -288,50 +304,90 @@ language sql stable security definer set search_path = public, extensions as $$
     'free_topics', coalesce((select free_topics from app_pay where id = 1), 5),
     'plan_bot', (select bot from app_fb where id = 1),
     'plans', coalesce((select plans from app_pay where id = 1), '[]'::jsonb),
-    'tiers', (select case when lim_n > 0 then tiers end from app_pay where id = 1));
+    'tiers', (select case when lim_n > 0 then tiers end from app_pay where id = 1),
+    -- what comes free with every Max: the usual prices, shown crossed out (Islamov). books = 0 while the 4 files are not in the bot
+    'max', jsonb_build_object('check', 50000, 'books', case when (select count(*) from book_files) = 4 then 120000 else 0 end));
 $$;
 
--- ---------- Max: one individual talk with the teacher a week ----------
-create or replace function public.talk_book(p_sid uuid, p_pin text, p_topic text, p_slot text) returns jsonb
+-- ---------- Max: one Writing check by the teacher a week ----------
+drop function if exists public.talk_book(uuid, text, text, text);
+drop function if exists public.a_talks(text);
+
+-- p_attempt = one of the student's own checked texts; null = the last one
+create or replace function public.tcheck_send(p_sid uuid, p_pin text, p_attempt bigint, p_note text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare s students; w date := date_trunc('week', now() at time zone 'Asia/Tashkent')::date; tok text; chat text; t text; v_n int;
-  h text[] := array['&', '&amp;', '<', '&lt;', '>', '&gt;'];
+declare s students; w date := date_trunc('week', now() at time zone 'Asia/Tashkent')::date; a writing_attempts; tok text; chat text; t text; v_n int;
 begin
   s := st_check(p_sid, p_pin);
   if s.talk_until is null or s.talk_until <= now() or coalesce(s.premium_until <= now(), true) then raise exception 'plan limit'; end if;
-  p_topic := left(btrim(regexp_replace(coalesce(p_topic, ''), '\s+', ' ', 'g')), 200);
-  p_slot := left(btrim(regexp_replace(coalesce(p_slot, ''), '\s+', ' ', 'g')), 120);
-  if length(p_topic) < 2 or length(p_slot) < 2 then raise exception 'bad input'; end if;
-  insert into talks (student_id, week, topic, slot) values (s.id, w, p_topic, p_slot) on conflict (student_id, week) do nothing;
+  select * into a from writing_attempts where student_id = s.id and (p_attempt is null or id = p_attempt) order by created_at desc, id desc limit 1;
+  if a.id is null then raise exception 'not found'; end if;
+  p_note := left(btrim(regexp_replace(coalesce(p_note, ''), '\s+', ' ', 'g')), 300);
+  insert into tchecks (student_id, week, attempt_id, note) values (s.id, w, a.id, p_note) on conflict do nothing;
   get diagnostics v_n = row_count;
-  if v_n = 0 then raise exception 'talk booked'; end if;
+  if v_n = 0 then raise exception 'check used'; end if;
   select v into tok from private_cfg where k = 'kpi_bot_token';
   select v into chat from private_cfg where k = 'kpi_chat_id';
   if coalesce(tok, '') ~ '^[0-9]{6,12}:[A-Za-z0-9_-]{30,}$' and coalesce(chat, '') ~ '^-?[0-9]{3,20}$' then
-    t := '👑 <b>Max: ustoz bilan suhbat</b>' || chr(10) || chr(10) || '👤 ' || replace(replace(replace(s.name, h[1], h[2]), h[3], h[4]), h[5], h[6])
-      || chr(10) || '📱 +' || coalesce(s.phone, '—') || chr(10) || '💬 ' || replace(replace(replace(p_topic, h[1], h[2]), h[3], h[4]), h[5], h[6])
-      || chr(10) || '🕒 ' || replace(replace(replace(p_slot, h[1], h[2]), h[3], h[4]), h[5], h[6]) || chr(10) || chr(10) || '#suhbat';
+    t := '✍️ <b>Max: Writing tekshiruvi kutilmoqda</b>' || chr(10) || chr(10) || '👤 ' || replace(replace(replace(s.name, '&', '&amp;'), '<', '&lt;'), '>', '&gt;')
+      || chr(10) || '📱 +' || coalesce(s.phone, '—') || chr(10) || '📝 Writing Test ' || a.test_no || ' · '
+      || case when a.mode = 'mock' then 'toʻliq mock' else case a.task when 't11' then 'Task 1.1' when 't12' then 'Task 1.2' else 'Part 2' end end
+      || case when p_note <> '' then chr(10) || '💬 ' || replace(replace(replace(p_note, '&', '&amp;'), '<', '&lt;'), '>', '&gt;') else '' end
+      || chr(10) || chr(10) || 'Javob yozish: saytda admin → Toʻlovlar → «Ustoz tekshiruvi».' || chr(10) || chr(10) || '#tekshiruv';
     perform net.http_post(url := 'https://api.telegram.org/bot' || tok || '/sendMessage',
       body := jsonb_build_object('chat_id', chat, 'text', t, 'parse_mode', 'HTML', 'disable_web_page_preview', true),
       headers := '{"Content-Type": "application/json"}'::jsonb, timeout_milliseconds := 10000);
   end if;
-  return jsonb_build_object('topic', p_topic, 'slot', p_slot);
+  return jsonb_build_object('a', a.id, 'at', now(), 'done', null, 'seen', false);
 end $$;
 
--- the admin panel: talks asked for in the last 30 days
-create or replace function public.a_talks(pw text) returns jsonb
+-- the teacher's answer to one text; also marks it as seen. Stays open after Premium ends
+create or replace function public.tcheck_get(p_sid uuid, p_pin text, p_attempt bigint) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students; r tchecks;
+begin
+  s := st_check(p_sid, p_pin);
+  select * into r from tchecks where student_id = s.id and attempt_id = p_attempt;
+  if r.id is null then return null; end if;
+  if r.done_at is not null and r.seen_at is null then update tchecks set seen_at = now() where id = r.id; end if;
+  return jsonb_build_object('at', r.created_at, 'note', r.note, 'done', r.done_at, 'fb', r.fb);
+end $$;
+
+-- admin panel: waiting ones first, then the last 60 days
+create or replace function public.a_tchecks(pw text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform admin_only(pw);
-  return coalesce((select jsonb_agg(jsonb_build_object('id', t.id, 'name', s.name, 'phone', s.phone, 'topic', t.topic, 'slot', t.slot, 'at', t.created_at) order by t.created_at desc)
-    from talks t join students s on s.id = t.student_id where t.created_at > now() - interval '30 days'), '[]'::jsonb);
+  return coalesce((select jsonb_agg(x.j order by x.d, x.c) from (
+    select jsonb_build_object('id', c.id, 'name', s.name, 'phone', s.phone, 'note', c.note, 'at', c.created_at, 'done', c.done_at, 'tfb', c.fb,
+             't', w.test_no, 'm', w.mode, 'k', w.task, 'answers', w.answers, 'fb', w.fb, 's', w.score, 'secs', w.secs) j,
+           c.done_at is not null d, case when c.done_at is null then extract(epoch from c.created_at) else -extract(epoch from c.done_at) end c
+      from tchecks c join students s on s.id = c.student_id join writing_attempts w on w.id = c.attempt_id
+     where c.done_at is null or c.done_at > now() - interval '60 days') x), '[]'::jsonb);
+end $$;
+
+create or replace function public.a_tcheck_save(pw text, p_id bigint, p_fb jsonb) returns timestamptz
+language plpgsql security definer set search_path = public, extensions as $$
+declare v jsonb; sc int; d timestamptz;
+begin
+  perform admin_only(pw);
+  sc := case when p_fb ->> 'score' ~ '^[0-9]{1,2}$' then (p_fb ->> 'score')::int end;
+  if sc > 75 then raise exception 'bad input'; end if;
+  v := jsonb_build_object('good', left(btrim(coalesce(p_fb ->> 'good', '')), 4000), 'fix', left(btrim(coalesce(p_fb ->> 'fix', '')), 6000),
+                          'next', left(btrim(coalesce(p_fb ->> 'next', '')), 4000), 'score', sc);
+  if length(v ->> 'good') + length(v ->> 'fix') + length(v ->> 'next') < 10 then raise exception 'bad input'; end if;
+  update tchecks set fb = v, done_at = now(), seen_at = null where id = p_id returning done_at into d;
+  if d is null then raise exception 'not found'; end if;
+  return d;
 end $$;
 
 revoke all on function public.tier_days(int), public.plan_tier(public.students), public.plan_cap(public.students, text), public.rd_lim(public.students),
   public.plan_start(public.students), public.fb_today(uuid), public.plan_json(public.students), public.prem_full_sync(), public.pay_apply(bigint, boolean)
   from public, anon, authenticated;
-revoke all on function public.plan_use(uuid, text, text, text), public.talk_book(uuid, text, text, text), public.a_talks(text) from public;
-grant execute on function public.plan_use(uuid, text, text, text), public.talk_book(uuid, text, text, text), public.a_talks(text),
+revoke all on function public.plan_use(uuid, text, text, text), public.tcheck_send(uuid, text, bigint, text), public.tcheck_get(uuid, text, bigint),
+  public.a_tchecks(text), public.a_tcheck_save(text, bigint, jsonb) from public;
+grant execute on function public.plan_use(uuid, text, text, text), public.tcheck_send(uuid, text, bigint, text), public.tcheck_get(uuid, text, bigint),
+  public.a_tchecks(text), public.a_tcheck_save(text, bigint, jsonb),
   public.reading_me(uuid, text), public.prem_key(uuid, text, text), public.prem_cfg(), public.writing_check(uuid, text, int),
   public.fb_practice_check(uuid, text, int), public.a_premium_paid(text, uuid, int, int) to anon, authenticated, service_role;
 
