@@ -121,7 +121,7 @@ function pmCards(prem) {
     const d = pmD(p), hot = d === hotD, off = d === offD, of = off && o, gs = off && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0, nm = pmName(p), lim = d < 30, tr = pmTier(pmTierN(p)), cap = tr && tr.test;
     return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}"><span class="pttag">${hot && rec ? T(`Fits you: ${rec.n} days to the exam`, `Sizga mos: imtihongacha ${rec.n} kun`) : of ? T('A discount for you', 'Siz uchun chegirma') : hot || d >= 90 ? T('Best value', 'Eng foydali') : lim ? T('To start with', 'Boshlab koʻrish uchun') : tr ? T('For steady practice', 'Muntazam tayyorgarlik uchun') : T('All tests open', 'Hamma testlar ochiq')}</span>
      <div class="pthd"><h2><span class="ptic">${lim ? pmI('zap', '⚡') : d < 90 ? pmI('calendar-days', '📅') : pmI('crown', '👑')}</span><span>${nm}<small>${pmLen(p)}</small></span></h2><div class="ptpr">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}<b>${pmSom(p.price)}</b><small>${save > 0 ? T(`${pmSom(save)} less than paying monthly`, `oyma-oy toʻlashdan ${pmSom(save)} arzon`) : T(`one payment for ${d} days`, `${d} kun uchun bitta toʻlov`)}</small></div></div>
-     ${tr && d >= 90 ? pmTeach() : ''}
+     
      <div class="pt4">${T4.map((t, i) => { const m = tr ? cap || 999 : lim ? PM_LIM : 999, x = Math.min(m, t[2]); return `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${x < t[2] ? `${x}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${tr && i === 3 ? T('topics', 'mavzu') : t[4]}</em></span></div>` }).join('')}</div>
      <ul>${tr ? pmTierList(p, N, li) + (bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : '') : `${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Pro’dagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}`}</ul>
      ${of || gs ? `<div class="ptbk"><div class="ptbt"><span>${T('Bonus, free', 'Bonus, bepul')}</span><b>${T('4 full mock books', '4 ta toʻliq mock kitob')}</b><small>${T('120 mocks that are not on the platform', 'Platformada yoʻq 120 ta mock')}</small></div><div class="ptbi">${PM_BK.map(n => pmBkImg(n)).join('')}</div></div>` : ''}
@@ -365,7 +365,6 @@ function pmTable() {
     [T('Feedback on Writing and Speaking', 'Writing va Speaking uchun feedback'), T('3 texts in total', 'jami 3 ta matn'), T(`${a.fb} a day`, `kuniga ${a.fb}`), T(`${b.fb} a day`, `kuniga ${b.fb}`), T('10 a day', 'kuniga 10')],
     [T('Articles', 'Maqolalar'), 15, a.art, b.art, N.ar],
     [T('Grammar lessons', 'Grammatika darslari'), 9, a.gr, b.gr, N.gr],
-    [T('Weekly talk with the teacher', 'Har hafta ustoz bilan suhbat'), '–', '–', '–', '✅'],
     [T('Day-by-day plan, Telegram reminders', 'Kunma-kun reja, Telegram eslatma'), '–', '✅', '✅', '✅'],
     [T('Idioms, linkers, templates, model answers', 'Idiomalar, bogʻlovchilar, shablonlar, namunalar'), T('a part', 'bir qismi'), '✅', '✅', '✅'],
   ], cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
@@ -383,7 +382,7 @@ function pmMine() {
 }
 /* Max: ask for this week's talk with the teacher (rpc talk_book, the admin gets it in Telegram) */
 function pmTalk() {
-  const P = window.planNow && planNow(), K = P && P.talk; if (!K) return '';
+  return '';
   return `<div class="card pmtk1" id="pmTk1"><span class="ptuk">${pmI('crown', '👑')} Max</span><h2>${T('Your talk with the teacher this week', 'Bu haftalik ustoz bilan suhbat')}</h2><p class="note">${PM_TCH.name} · CEFR ${PM_TCH.cefr} · IELTS ${PM_TCH.ielts}</p>${K.week
     ? `<div class="pmtkd">${pmI('circle-check', '✓')}<span><b>${T('You are on the list', 'Soʻrovingiz qabul qilindi')}</b><br>${esc(K.week.topic)} · ${esc(K.week.slot)}<br><small class="note">${T('The teacher contacts you by Telegram or phone. You can book the next talk from Monday.', 'Ustoz siz bilan Telegram yoki telefon orqali bogʻlanadi. Keyingi suhbatga dushanbadan yozilasiz.')}</small></span></div>`
     : `<form id="pmTkF"><label for="pmTkT">${T('What do you want to talk about?', 'Nima haqida gaplashmoqchisiz?')}</label><input id="pmTkT" maxlength="200" autocomplete="off" placeholder="${T('e.g. Speaking Part 3, my essay, IELTS plan', 'masalan: Speaking Part 3, essem, IELTS rejasi')}"><label for="pmTkS">${T('Which day and time suit you?', 'Qaysi kun va soat qulay?')}</label><input id="pmTkS" maxlength="120" autocomplete="off" placeholder="${T('e.g. Friday after 18:00', 'masalan: juma, 18:00 dan keyin')}"><p class="note" id="pmTkE" role="alert" style="color:var(--red);margin:6px 0 0"></p><button class="pri big prembtn" type="submit">${T('Book the talk', 'Suhbatga yozilish')}</button></form>`}</div>`;
@@ -461,7 +460,7 @@ function pmPlanCtx(k) {
   const X = {
     art: ['newspaper', '📰', T(`You have opened all ${c.art} articles of ${nm}.`, `${nm} tarifidagi ${c.art} ta maqolaning hammasini ochdingiz.`), T(up && b ? `Pro opens ${b.art} articles, Max all 150.` : 'Max opens all 150.', up && b ? `Pro ${b.art} ta maqola ochadi, Max 150 tasini ham.` : 'Max 150 tasini ham ochadi.')],
     gr: ['ruler', '📐', T(`You have opened all ${c.gr} grammar lessons of ${nm}.`, `${nm} tarifidagi ${c.gr} ta grammatika darsining hammasini ochdingiz.`), T(up && b ? `Pro opens ${b.gr} lessons, Max all 30.` : 'Max opens all 30.', up && b ? `Pro ${b.gr} ta dars ochadi, Max 30 tasini ham.` : 'Max 30 tasini ham ochadi.')],
-    grmax: ['ruler', '📐', T('This is one of the special B2–C1 lessons.', 'Bu maxsus B2–C1 darslaridan biri.'), T('They come with Max, together with a weekly talk with the teacher.', 'Ular Max tarifida, har haftalik ustoz bilan suhbat bilan birga beriladi.')],
+    grmax: ['ruler', '📐', T('This is one of the special B2–C1 lessons.', 'Bu maxsus B2–C1 darslaridan biri.'), T('They come with Max.', 'Ular Max tarifida ochiladi.')],
     mock: ['timer', '⏱', T(`You have used all ${c.mock} full mocks of ${nm}. The single parts of your tests stay open.`, `${nm} tarifidagi ${c.mock} ta toʻliq mockni ishlatdingiz. Testlaringizning alohida partlari ochiq qoladi.`), T(up ? 'Pro opens full mocks of 50 tests in every section, Max all of them.' : 'Max opens all of them.', up ? 'Pro har boʻlimda 50 ta testning toʻliq mockini ochadi, Max hammasini.' : 'Max hammasini ochadi.')],
     smock: ['mic', '🎙', T(`You have used all ${c.smock} Speaking mocks of ${nm}.`, `${nm} tarifidagi ${c.smock} ta Speaking mockni ishlatdingiz.`), T(up && b ? `Pro gives ${b.smock} Speaking mocks, Max all of them.` : 'Max opens all of them.', up && b ? `Pro ${b.smock} ta Speaking mock beradi, Max hammasini.` : 'Max hammasini ochadi.')],
   }[one] || (c.test != null ? ['book-open', '📖', T(`Your ${nm} plan opens tests 1–${c.test} of every section.`, `${nm} tarifingizda har boʻlimda 1–${c.test}-testlar ochiq.`), T(up && b ? `Pro opens ${b.test} tests of every section, Max all of them.` : 'Max opens all of them.', up && b ? `Pro har boʻlimda ${b.test} ta test ochadi, Max hammasini.` : 'Max hammasini ochadi.')] : null);
@@ -584,7 +583,7 @@ const pmPayNote = p => pmTiers() ? pmPayNew(p) : PM.bad ? `${pmName(p)}, ${pmLen
   + ' ' + T('With explanations, feedback, full mocks and your personal plan.', 'Izohlar, feedback, toʻliq mocklar va shaxsiy reja ham kiradi.');
 function pmPayNew(p) {
   const n = pmTierN(p), c = pmTier(n), h = `${pmName(p)}, ${pmLen(p)}: `;
-  if (n === 3) return h + T(`everything is open, and an individual talk with the teacher ${PM_TCH.name} (CEFR ${PM_TCH.cefr}, IELTS ${PM_TCH.ielts}) every week.`, `hamma narsa ochiq va har hafta ustoz ${PM_TCH.name} (CEFR ${PM_TCH.cefr}, IELTS ${PM_TCH.ielts}) bilan individual suhbat.`);
+  if (n === 3) return h + T('everything is open.', 'hamma narsa ochiq.');
   return h + T(`${c.test} tests in every section, ${c.mock != null ? c.mock + ' full mocks' : 'their full mocks'}, ${c.smock} Speaking mocks, ${c.art} articles, ${c.gr} grammar lessons, feedback ${c.fb} a day and your personal plan.`, `har boʻlimda ${c.test} tagacha test, ${c.mock != null ? c.mock + ' ta toʻliq mock' : 'ularning toʻliq mocklari'}, ${c.smock} ta Speaking mock, ${c.art} ta maqola, ${c.gr} ta grammatika darsi, kuniga ${c.fb} ta feedback va shaxsiy reja.`);
 }
 /* make the payment page talk about Premium as a whole, not only Reading */
