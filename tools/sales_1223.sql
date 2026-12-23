@@ -40,8 +40,11 @@ begin
   select * into s from students where id = p.student_id;
   return jsonb_build_object('id', p.id, 'name', s.name, 'phone', s.phone, 'amount', p.amount, 'img', p.img, 'status', p.status,
     'at', p.created_at, 'days', coalesce(p.days, (select days from app_pay where id = 1)), 'admin', (select chat from app_tg where id = 1),
-    'chat', s.tg_chat, 'until', s.premium_until, 'books', p.books, 'first', v_first, 'rang', p.rang,
-    'dup', p.books and exists (select 1 from pay_requests q where q.student_id = p.student_id and q.id <> p.id and q.books and q.status in ('new', 'ok')));
+    'chat', s.tg_chat, 'until', s.premium_until, 
+    -- a waiting receipt: only a real offer receipt is marked for the admin (books now come with every Max)
+    'books', p.books and (p.status <> 'new' or p.amount < plan_price(p.days)), 'first', v_first, 'rang', p.rang,
+    'dup', p.books and p.amount < plan_price(p.days) and exists (select 1 from pay_requests q where q.student_id = p.student_id and q.id <> p.id
+      and q.books and q.amount < plan_price(q.days) and q.status in ('new', 'ok')));
 end $$;
 
 -- the bot, after the admin really got the photo: true only once, then the student is told
@@ -204,7 +207,7 @@ language sql stable security definer set search_path = public, extensions as $$
     'sent', (select count(distinct student_id) from pay_requests where created_at >= p_from and created_at < p_to),
     'paid', (select count(distinct student_id) from ok), 'sum', (select coalesce(sum(amount), 0) from ok),
     'd10', (select count(*) from ok where d < 30), 'd30', (select count(*) from ok where d between 30 and 89), 'd90', (select count(*) from ok where d >= 90),
-    'books', (select count(*) from ok where books),
+    'books', (select count(*) from ok where books and amount < plan_price(d)),
     'src', (select coalesce(jsonb_agg(jsonb_build_object('s', src, 'n', n) order by n desc), '[]'::jsonb)
               from (select coalesce(nullif(src, ''), '?') src, count(distinct dev) n from v group by 1 order by 2 desc limit 6) x));
 $$;

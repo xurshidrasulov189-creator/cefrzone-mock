@@ -88,9 +88,16 @@ end $$;
 -- the last receipt was an offer receipt, rejected less than 48 hours ago: a corrected one keeps the price
 create or replace function public.offer_retry(p_sid uuid) returns boolean
 language sql stable security definer set search_path = public, extensions as $$
-  select coalesce((select p.books and p.status = 'no' and p.decided_at > now() - interval '48 hours'
+  select coalesce((select p.books and p.amount < plan_price(p.days) and p.status = 'no' and p.decided_at > now() - interval '48 hours'
                          and p.created_at < (select w.ends_at + interval '1 hour' from offer_win w where w.student_id = p_sid)
                      from pay_requests p where p.student_id = p_sid order by p.created_at desc, p.id desc limit 1), false);
+$$;
+
+-- the 4 books come with every Max (2026-12-23, Islamov), once per student, when all 4 files are in the bot
+create or replace function public.max_books(p_sid uuid, p_days int) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select p_days >= 90 and (select count(*) from book_files) = 4
+     and not exists (select 1 from pay_requests where student_id = p_sid and books and status = 'ok');
 $$;
 
 create or replace function public.pay_request_d(p_sid uuid, p_pin text, p_amount int, p_img text, p_days int) returns bigint
@@ -107,7 +114,7 @@ begin
     v_offer := coalesce(now() < e
       or (coalesce(p_amount, 0) between 1 and (c->>'price')::int and (now() < e + interval '1 hour' or v_retry)), false);
   end if;
-  update pay_requests set days = p_days, books = v_offer,
+  update pay_requests set days = p_days, books = v_offer or max_books(p_sid, p_days),
          amount = case when v_offer then (c->>'price')::int else plan_price(p_days) end where id = v_id;
   return v_id;
 end $$;
@@ -156,7 +163,7 @@ language sql security definer set search_path = public, extensions as $$
   update pay_requests set books_sent = null where id = any(p_ids) and books;
 $$;
 
-revoke all on function public.offer_cfg(), public.offer_retry(uuid), public.pay_job(bigint, text), public.book_save(text, text, text),
+revoke all on function public.max_books(uuid, int), public.offer_cfg(), public.offer_retry(uuid), public.pay_job(bigint, text), public.book_save(text, text, text),
   public.books_take(text, boolean), public.books_undo(bigint[]) from public, anon, authenticated;
 grant execute on function public.pay_job(bigint, text), public.book_save(text, text, text), public.books_take(text, boolean),
   public.books_undo(bigint[]) to service_role;

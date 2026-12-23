@@ -400,7 +400,7 @@ async function wrSubmit() {
   if (planNow()) planNow().fb = (+planNow().fb || 0) + 1;
   wrMarkDone(t.id, E.mode, E.k, d.score, d.fb.level || d.fb.tasks?.[E.k]?.level);
   WR.me = null; wrClose();
-  WR.R = { t: t.id, m: E.mode, k: E.k, answers: A, fb: d.fb, s: d.score, secs: Math.round((Date.now() - E.start) / 1000), at: new Date().toISOString(), left: d.left, premium: d.premium, back: E.back, backId: E.backId };
+  WR.R = { id: d.id, t: t.id, m: E.mode, k: E.k, answers: A, fb: d.fb, s: d.score, secs: Math.round((Date.now() - E.start) / 1000), at: new Date().toISOString(), left: d.left, premium: d.premium, back: E.back, backId: E.backId };
   go('wres');
 }
 
@@ -456,9 +456,9 @@ RV.wres = async function () {
   wrClose(); const R = WR.R; if (!R) return go('writing');
   try { await live(wrLoad()) } catch (e) { }
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="${R.back || 'writing'}" ${R.backId ? `data-id="${R.backId}"` : ''}>← ${T('Back', 'Orqaga')}</button><span class="note">${new Date(R.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
-   ${wrResultHTML(R)}
+   <div id="tchB"></div>${wrResultHTML(R)}
    <div class="row" style="margin-top:16px"><button class="pri big" data-go="wtest" data-id="${R.t}|${R.m}${R.m === 'task' ? '|' + R.k : ''}">🔁 ${T('Write it again', 'Qayta yozish')}</button><button class="big" data-go="writing">📝 ${T('Other tests', 'Boshqa testlar')}</button>${ME() ? `<button class="big" data-go="whist">🗂 ${T('My writing', 'Mening yozganlarim')}</button>` : ''}</div></div>`;
-  wrBindResult(R); anim();
+  wrBindResult(R); anim(); if (ME() && R.id && window.pmTchBox) rdState().then(() => pmTchBox($('#tchB'), R)).catch(() => { });
 };
 RV.whist = async function () {
   wrClose(); app.innerHTML = skel(3);
@@ -466,7 +466,7 @@ RV.whist = async function () {
   await live(Promise.all([wrState(true), wrLoad().catch(() => { })]));
   const L = WR.me?.done || [];
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button><h1 style="margin:14px 0 4px">🗂 ${T('My writing', 'Mening yozganlarim')}</h1><p class="note" style="margin:0 0 14px">${T('Every text you sent, with its feedback.', 'Yuborgan har bir matningiz va uning feedbacki.')}</p>
-   <div class="card">${L.length ? `<table class="tbl stack">${L.map(r => { const t = wrTest(r.t); return `<tr><td><b>Test ${r.t}</b>${t ? ` · ${esc(t.title)}` : ''}<div class="note" style="font-size:13px">${r.m === 'mock' ? T('Full mock', 'Toʻliq mock') : esc(wrKN(r.k))}</div></td><td>${r.m === 'mock' && r.s != null ? `<span class="note" style="font-size:13px">${T('estimated score', 'taxminiy ball')}</span> <b>${r.s}</b>/75` : ''} ${r.lv ? `<span class="chip" title="${T('Estimated level', 'Taxminiy daraja')}" style="--c:var(--blue)">${esc(r.lv)}</span>` : ''}</td><td style="white-space:nowrap">${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td><button class="pri" data-wo="${r.id}">${T('Open', 'Ochish')}</button></td></tr>` }).join('')}</table>` : `<p class="note" style="margin:0">${T('Nothing yet. Write your first text!', 'Hozircha hech narsa yoʻq. Birinchi matningizni yozing!')}</p><button class="pri" data-go="writing" style="margin-top:10px">📝 ${T('Start', 'Boshlash')}</button>`}</div></div>`;
+   <div class="card">${L.length ? `<table class="tbl stack"><tr><th>Test</th><th>${T('Result', 'Natija')}</th><th>${T('Date', 'Sana')}</th><th></th></tr>${L.map(r => { const t = wrTest(r.t); return `<tr><td><b>Test ${r.t}</b>${t ? ` · ${esc(t.title)}` : ''}<div class="note" style="font-size:13px">${r.m === 'mock' ? T('Full mock', 'Toʻliq mock') : esc(wrKN(r.k))}</div></td><td>${r.m === 'mock' && r.s != null ? `<span class="note" style="font-size:13px">${T('estimated score', 'taxminiy ball')}</span> <b>${r.s}</b>/75` : ''} ${r.lv ? `<span class="chip" title="${T('Estimated level', 'Taxminiy daraja')}" style="--c:var(--blue)">${esc(r.lv)}</span>` : ''}</td><td style="white-space:nowrap">${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td><button class="pri" data-wo="${r.id}">${T('Open', 'Ochish')}</button></td></tr>` }).join('')}</table>` : `<p class="note" style="margin:0">${T('Nothing yet. Write your first text!', 'Hozircha hech narsa yoʻq. Birinchi matningizni yozing!')}</p><button class="pri" data-go="writing" style="margin-top:10px">📝 ${T('Start', 'Boshlash')}</button>`}</div></div>`;
   app.querySelectorAll('[data-wo]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await rpc('writing_one', { p_sid: me.sid, p_pin: me.pin, p_id: +b.dataset.wo }); if (!r) throw new Error('not found'); WR.R = Object.assign(r, { back: 'whist' }); go('wres') } catch (e) { alertBox(e.message); b.disabled = false } });
   anim();
 };

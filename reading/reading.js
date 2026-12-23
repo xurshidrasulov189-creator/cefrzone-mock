@@ -63,7 +63,7 @@ async function rdState(force) {
   if (window.weekLoad) tasks.push(weekLoad().catch(() => { }));
   await Promise.all(tasks);
   if (me && RD.off) rdNetNote(!!RD.me);
-  rdPayNotice();
+  rdPayNotice(); if (me && window.pmTchNote) pmTchNote();
 }
 /* last known Premium state (mls_rdme): when the server cannot be reached, a Premium student keeps Premium for up to 3 days
    instead of seeing tests 4-70 locked with no reason; the stored "until" still ends it on time */
@@ -906,7 +906,7 @@ RV.rpay = async function () {
   app.querySelectorAll('[data-pd]').forEach(b => b.onclick = async () => { const [id, ok] = b.dataset.pd.split('|'); b.disabled = true; try { await rpc('a_pay_decide', { pw: tpw(), p_id: +id, p_ok: ok === '1' }); RV.rpay() } catch (e) { alertBox(e.message); b.disabled = false } });
   const pm = async (sid, days) => { try { await rpc('a_premium', { pw: tpw(), p_sid: sid, p_days: +days }); RV.rpay() } catch (e) { alertBox(e.message) } };
   app.querySelectorAll('[data-pm]').forEach(b => b.onclick = async () => { const [s, d] = b.dataset.pm.split('|'); if (+d === 0 && !await rdAsk(T('Remove Premium from this student?', 'Bu oʻquvchidan Premiumni olib tashlaysizmi?'), T('Remove', 'Olib tashlash'), T('Cancel', 'Bekor qilish'))) return; pm(s, d) });
-  const find = async () => { const q = $('#fq').value.trim(), box = $('#fres'); if (q.length < 3) return box.innerHTML = `<p class="note">${T('Type at least 3 letters or digits.', 'Kamida 3 ta harf yoki raqam yozing.')}</p>`; try { const L = await rpc('a_find_student', { pw: tpw(), p_q: q }); box.innerHTML = L.length ? `<table class="tbl stack" style="margin-top:10px">${L.map(s => `<tr><td><b>${esc(s.name)}</b><div class="note" style="font-size:13px">${esc([s.group, s.phone ? '+' + s.phone : ''].filter(Boolean).join(' · '))}</div></td><td>${s.prem ? `⭐ ${s.until ? dd(s.until) : T('group', 'guruh')}` : '–'}</td><td><button class="pri" data-pm2="${s.sid}">${T('Open', 'Ochish')}</button></td></tr>`).join('')}</table>` : `<p class="note">${T('Nobody found.', 'Hech kim topilmadi.')}</p>`; box.querySelectorAll('[data-pm2]').forEach(b => b.onclick = async () => {
+  const find = async () => { const q = $('#fq').value.trim(), box = $('#fres'); if (q.length < 3) return box.innerHTML = `<p class="note">${T('Type at least 3 letters or digits.', 'Kamida 3 ta harf yoki raqam yozing.')}</p>`; try { const L = await rpc('a_find_student', { pw: tpw(), p_q: q }); box.innerHTML = L.length ? `<table class="tbl stack" style="margin-top:10px"><tr><th>${T('Student', 'Oʻquvchi')}</th><th>Premium</th><th></th></tr>${L.map(s => `<tr><td><b>${esc(s.name)}</b><div class="note" style="font-size:13px">${esc([s.group, s.phone ? '+' + s.phone : ''].filter(Boolean).join(' · '))}</div></td><td>${s.prem ? `⭐ ${s.until ? dd(s.until) : T('group', 'guruh')}` : '–'}</td><td><button class="pri" data-pm2="${s.sid}">${T('Open', 'Ochish')}</button></td></tr>`).join('')}</table>` : `<p class="note">${T('Nobody found.', 'Hech kim topilmadi.')}</p>`; box.querySelectorAll('[data-pm2]').forEach(b => b.onclick = async () => {
     const amt = +String($('#fam')?.value || '').replace(/\D/g, '') || 0, fd = +String($('#fpl')?.value || '').split('|')[0] || +c.days || 30;
     if (!amt) return pm(b.dataset.pm2, fd);
     b.disabled = true; try { await rpc('a_premium_paid', { pw: tpw(), p_sid: b.dataset.pm2, p_days: fd, p_amount: amt }); RV.rpay() }

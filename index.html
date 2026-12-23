@@ -437,9 +437,9 @@ document.getElementById('earlyGo').onclick=function(){window.__early='welcome';t
 <script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=50"></script>
 <script src="words/tap.js?v=5"></script>
 <script src="words/uzen.js?v=1"></script>
-<script src="reading/reading.js?v=43"></script>
-<script src="premium/premium.js?v=40"></script>
-<script src="writing/writing.js?v=21"></script>
+<script src="reading/reading.js?v=44"></script>
+<script src="premium/premium.js?v=41"></script>
+<script src="writing/writing.js?v=22"></script>
 <script src="listening/listening.js?v=30"></script>
 <script src="hub/hub.js?v=22"></script>
 <script src="brand/extra.js?v=14"></script>
@@ -448,7 +448,7 @@ document.getElementById('earlyGo').onclick=function(){window.__early='welcome';t
 <script src="brand/news.js?v=17"></script>
 <script src="brand/grow.js?v=16"></script>
 <script src="brand/funnel.js?v=14"></script>
-<script src="brand/sell.js?v=12"></script><script src="brand/boost.js?v=3"></script><script src="brand/week.js?v=8"></script><script src="brand/motion.js?v=7"></script><script src="brand/soffit.js?v=4"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=3"></script>
+<script src="brand/sell.js?v=13"></script><script src="brand/boost.js?v=4"></script><script src="brand/week.js?v=8"></script><script src="brand/motion.js?v=7"></script><script src="brand/soffit.js?v=4"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=3"></script>
 <script src="brand/sync.js?v=5"></script>
 <link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=7"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=2"></script><script src="brand/guide.js?v=18"></script><script src="brand/hello.js?v=4"></script><script src="brand/season.js?v=2"></script><script src="brand/deep.js?v=1"></script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
@@ -483,7 +483,7 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=23" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script src="app.js?v=24" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
 <script>if(window.__early&&window.go)go(window.__early)</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
