@@ -147,10 +147,10 @@
     if (me() || cv() !== 'home' || !$q('section.ph') || $q('#prRes,#prRev,#prPill')) return;
     const okV = V && (V.list || []).length >= 3, n = V && +V.n || 0;
     /* hero pill */
-    const cta = $q('section.ph .lsub');
-    if (cta && (R.length || (V && n >= 5))) {
+    const cta = $q('#prSlot') || $q('section.ph .lsub'), slot = cta && cta.id === 'prSlot';
+    if (slot && !(R.length || (V && n >= 5))) cta.remove(); else if (cta && (R.length || (V && n >= 5))) {
       const best = R.slice().sort((a, b) => (+b.score || 0) - (+a.score || 0))[0];
-      cta.insertAdjacentHTML('afterend', `<a class="prpill" id="prPill" href="#${R.length ? 'prRes' : 'prRev'}">${best ? `<span class="prth">${R.slice(0, 3).map(x => `<img src="${E(x.img)}" alt="" loading="lazy">`).join('')}</span><span class="prpt"><b>${T('Our students reached', 'Oʻquvchilarimiz natijasi')} ${E(best.level || lvlOf(+best.score))}${best.score != null ? ' · ' + E(best.score) : ''}</b><small>${R.length} ${T('results', 'ta natija')}</small></span>` : ''}
+      cta.insertAdjacentHTML(slot ? 'beforeend' : 'afterend', `<a class="prpill" id="prPill" href="#${R.length ? 'prRes' : 'prRev'}">${best ? `<span class="prth">${R.slice(0, 3).map(x => `<img src="${E(x.img)}" alt="" loading="lazy">`).join('')}</span><span class="prpt"><b>${T('Our students reached', 'Oʻquvchilarimiz natijasi')} ${E(best.level || lvlOf(+best.score))}${best.score != null ? ' · ' + E(best.score) : ''}</b><small>${R.length} ${T('results', 'ta natija')}</small></span>` : ''}
         ${V && n >= 5 ? `<span class="prpr">${stars(+V.avg)}<small><b>${E(V.avg)}</b> · ${n} ${T('ratings', 'ta baho')}</small></span>` : ''}</a>`);
       $q('#prPill').onclick = e => { e.preventDefault(); const t = document.getElementById(R.length ? 'prRes' : 'prRev'); if (t) t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) };
     }

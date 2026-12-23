@@ -12,7 +12,7 @@
    On the new address: that data is taken only when it really comes from the old address (referrer), only the names listed in K,
    and only into a browser where nobody has logged in yet. */
 (function(){
-var OLD='xurshidrasulov189-creator.github.io',L=location,S=null,K=/^mls_(mbook|lvl|patt|today|onb|onbi|onbd|plv|pdays|plast|rdwords|srs|fbphr|rdbest|lsbest|wrdone|wrdrill|wrbuild|grDone|grBand|grWr|arDone|arLvl|shdone|pcdone|done|history|calc|expts|news_seen|used|freeze|gx|lstrat|hwvbest|minilv|unl_ex|wplv|frz|exam|certs|avatar|chk|chksn|symeta|sydirty|sysid|theme|lang|sfx|snow|rdfs|arfs|tdeck|lastName|lastPhone|authMode|loginMode|src|dev|first_at|gd|rdcur|lscur|wrcur|wrpre|route|pmPlanD|examPend|rdpayseen|tgok|secLater)$/;
+var OLD='xurshidrasulov189-creator.github.io',L=location,S=null,K=/^mls_(mbook|lvl|patt|today|onb|onbi|onbd|plv|pdays|plast|rdwords|srs|fbphr|rdbest|lsbest|wrdone|wrdrill|wrbuild|grDone|grBand|grWr|arDone|arLvl|shdone|pcdone|done|history|calc|expts|news_seen|used|freeze|gx|lstrat|hwvbest|minilv|unl_ex|wplv|frz|exam|certs|avatar|chk|chksn|symeta|sydirty|sysid|lang|sfx|snow|rdfs|arfs|tdeck|lastName|lastPhone|authMode|loginMode|src|dev|first_at|gd|rdcur|lscur|wrcur|wrpre|route|pmPlanD|examPend|rdpayseen|tgok|secLater)$/;
 try{S=localStorage}catch(e){}
 if(/\.github\.io$/.test(L.hostname)){
   var q=new URLSearchParams(L.search),back=q.has('back'),out=q.has('out'),me=null,gone=0,H=L.hash.replace(/[#&]mg=.*$/,'');q.delete('back');q.delete('out');q.delete('h');q.delete('mv');q.delete('oa');
@@ -62,12 +62,13 @@ var r=document.documentElement.style,ios=pf==='ios',tall=Math.max(screen.height,
 r.setProperty('--tg-safe-area-inset-top',(ios?(tall?56:20):32)+'px');r.setProperty('--tg-content-safe-area-inset-top','46px');if(ios&&tall)r.setProperty('--tg-safe-area-inset-bottom','34px');
 }catch(e){}})()</script>
 <script src="brand/counts.js?v=3"></script>
-<script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=33">');
+<script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=34">');
 /* speed (2026-12-16): the theme is set here, before the first paint; brand/icons.js + brand/prep.js now load at the top of <body>
    (same order before every other script) so the page shell and the "Yuklanmoqda…" spinner can paint while scripts download */
-try{var _t=localStorage.getItem('mls_theme');document.documentElement.dataset.pt=_t?(_t==='dark'?'dark':'light'):'dark'}catch(e){document.documentElement.dataset.pt='dark'}</script>
+/* 2026-12-23 (Islamov): everyone, new or returning, opens in the light theme once (mls_thv marks that); after that the student's own choice is kept */
+document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getItem('mls_thv')){_l.removeItem('mls_theme');_l.setItem('mls_thv','1')}if(_l.getItem('mls_theme')==='dark')document.documentElement.dataset.pt='dark'}catch(e){}</script>
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
-<meta name="theme-color" content="#0f2a4a">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
 <meta property="og:type" content="website"><meta property="og:site_name" content="CEFRprep"><meta property="og:title" content="CEFRprep: Multilevel / CEFR tayyorlov">
 <meta property="og:description" content="Reading, Listening, Writing va Speaking mashqlari bir joyda: haqiqiy imtihon formati, oʻzbekcha izohlar va shaxsiy reja.">
@@ -428,10 +429,15 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <nav id="hdrNav" class="row nav" style="gap:2px"></nav>
 </header>
 <main id="app"><div class="bootsk" role="status" aria-live="polite"><span class="bootsp"></span><span>Yuklanmoqda…</span></div><style>.bootsk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:#5b6b80;font:600 15px system-ui,sans-serif}.bootsp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(61,220,151,.25);border-top-color:#3ddc97;animation:bootr .8s linear infinite}@keyframes bootr{to{transform:rotate(360deg)}}</style></main>
-<script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=47"></script>
+<script>/* a new visitor (paid ads, 2026-12-23) sees the real first screen at once, not "Yuklanmoqda…": the same hero as landing() in brand/prep.js (keep the words
+   the same), drawn before the scripts arrive. A tap on the button before they arrive is remembered (window.__early) and opened after app.js. */
+(function(){try{var L=localStorage,l=L.getItem('mls_lang');if(SITE!=='prep'||location.hash||/[?&](go|h|mv|admin|duel|cert|reinst)\b/.test(location.search)||L.getItem('mls_student')||L.getItem('mls_prevme')||(l&&l!=='"uz"'))return;
+document.getElementById('app').innerHTML='<section class="ph"><div class="in"><div><span class="eyb"><i></i>Multilevel / CEFR tayyorgarlik</span><h1>Multilevelʼga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.</h1><p class="lead">Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.</p><div class="cta"><button class="pri big" id="earlyGo" type="button">Bepul boshlash · 4 ta savol</button></div></div></div></section>';
+document.getElementById('earlyGo').onclick=function(){window.__early='welcome';this.textContent='Ochilmoqda…'}}catch(e){}})()</script>
+<script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=48"></script>
 <script src="words/tap.js?v=5"></script>
 <script src="words/uzen.js?v=1"></script>
-<script src="reading/reading.js?v=39"></script>
+<script src="reading/reading.js?v=40"></script>
 <script src="premium/premium.js?v=37"></script>
 <script src="writing/writing.js?v=19"></script>
 <script src="listening/listening.js?v=28"></script>
@@ -442,9 +448,9 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 <script src="brand/news.js?v=17"></script>
 <script src="brand/grow.js?v=16"></script>
 <script src="brand/funnel.js?v=13"></script>
-<script src="brand/sell.js?v=10"></script><script src="brand/boost.js?v=1"></script><script src="brand/week.js?v=8"></script><script src="brand/motion.js?v=6"></script><script src="brand/soffit.js?v=3"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
+<script src="brand/sell.js?v=10"></script><script src="brand/boost.js?v=1"></script><script src="brand/week.js?v=8"></script><script src="brand/motion.js?v=7"></script><script src="brand/soffit.js?v=4"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=2"></script>
 <script src="brand/sync.js?v=5"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=6"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=1"></script><script src="brand/guide.js?v=17"></script><script src="brand/hello.js?v=3"></script><script src="brand/season.js?v=1"></script><script src="brand/deep.js?v=1"></script>
+<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=6"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=2"></script><script src="brand/guide.js?v=17"></script><script src="brand/hello.js?v=4"></script><script src="brand/season.js?v=2"></script><script src="brand/deep.js?v=1"></script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
@@ -477,7 +483,8 @@ Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElemen
 var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=duel_/.test(location.hash+'&'+(sessionStorage.getItem('mls_tgh')||''))}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=20"></script>
+<script src="app.js?v=21" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script>if(window.__early&&window.go)go(window.__early)</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>

@@ -99,11 +99,11 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     if (!has('snow') || snowOff() || calm() || H.classList.contains('mlite')) return false;
     return homeish() && !document.hidden;
   }
-  function sprite(dark) { // white soft flake; on light pages a faint blue-grey rim so it reads on white cards
+  function sprite(dark) { // white soft flake; on light pages a small soft blue-grey dot
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
     const r = g.createRadialGradient(32, 32, 0, 32, 32, 30);
     if (dark) { r.addColorStop(0, '#fff'); r.addColorStop(.45, 'rgba(255,255,255,.95)'); r.addColorStop(1, 'rgba(255,255,255,0)') }
-    else { r.addColorStop(0, '#fff'); r.addColorStop(.4, 'rgba(236,243,253,.97)'); r.addColorStop(.7, 'rgba(150,178,222,.5)'); r.addColorStop(1, 'rgba(150,178,222,0)') }
+    else { r.addColorStop(0, 'rgba(176,199,232,.75)'); r.addColorStop(.45, 'rgba(186,206,236,.5)'); r.addColorStop(1, 'rgba(186,206,236,0)') } /* 2026-12-23: soft blue-grey dots; the old white flake with a rim looked like bubbles over the text */
     g.fillStyle = r; g.beginPath(); g.arc(32, 32, 32, 0, 6.283); g.fill(); return c;
   }
   const rnd = (a) => a[0] + Math.random() * (a[1] - a[0]);
@@ -131,6 +131,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
       else if (f.y < -60) f.y = Hh + 10;
       if (f.x > W + 40) f.x = -30; else if (f.x < -40) f.x = W + 30;
       const z = f.r * 2.6 * (1 + Math.sin(f.t) * .08); // slight tumble
+      if (!dark && d > 1) continue; /* light theme: no big near flakes over the text */
       ctx.globalAlpha = f.a * fade; ctx.drawImage(S, f.x - z, f.y - z, z * 2, z * 2);
     }
     raf = requestAnimationFrame(loop);

@@ -142,8 +142,9 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Positio
 
   function check() {
     const hero = document.querySelector('#app section.ph, #app .pdh');
-    if (cur && (!hero || cur.hero !== hero || !hero.contains(cur.canvas))) { cur.stop(); cur = null }
-    if (!hero || cur || document.documentElement.classList.contains('mlite')) return;
+    const dark = document.documentElement.dataset.pt === 'dark'; /* light theme: white hero (prep.css), no canvas, no GPU work */
+    if (cur && (!dark || !hero || cur.hero !== hero || !hero.contains(cur.canvas))) { cur.stop(); cur.canvas.remove(); cur.hero.classList.remove('sfon'); cur = null }
+    if (!hero || cur || !dark || document.documentElement.classList.contains('mlite')) return;
     try { cur = mount(hero) } catch (e) { cur = null }
   }
   const st = document.createElement('style');
@@ -154,6 +155,6 @@ section.ph.sfon .mblobs,.pdh.sfon .mblobs{display:none}
 section.ph.sfon::after,.pdh.sfon::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(6,20,38,.55),rgba(6,20,38,.2) 55%,transparent),linear-gradient(0deg,rgba(8,20,38,.5),transparent 30%)}
 @media (max-width:720px){section.ph.sfon::after,.pdh.sfon::after{background:linear-gradient(180deg,rgba(6,20,38,.45),rgba(6,20,38,.35) 45%,rgba(8,20,38,.7))}}`;
   document.head.appendChild(st);
-  const go = () => { const app = document.getElementById('app'); if (!app) return setTimeout(go, 300); new MutationObserver(check).observe(app, { childList: true }); check() };
+  const go = () => { const app = document.getElementById('app'); if (!app) return setTimeout(go, 300); new MutationObserver(check).observe(app, { childList: true }); new MutationObserver(check).observe(document.documentElement, { attributes: true, attributeFilter: ['data-pt'] }); check() };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
 })();

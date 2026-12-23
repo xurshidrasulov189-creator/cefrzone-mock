@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "oq_1223",
+   "date": "2026-12-23",
+   "icon": "sun",
+   "color": "#ffb547",
+   "go": "home",
+   "uz": {
+    "t": "Platforma endi oq fonda ochiladi",
+    "x": "Sahifalar yorugʻ va oʻqishga oson boʻldi. Qorongʻi rejim yoqsa, «Men» menyusidan bir marta tanlang, tanlovingiz saqlanadi."
+   },
+   "en": {
+    "t": "The platform now opens in light mode",
+    "x": "Pages are bright and easier to read. If you prefer dark mode, choose it once in the \"Me\" menu and it stays."
+   },
+   "ru": {
+    "t": "Платформа теперь открывается в светлой теме",
+    "x": "Страницы стали светлее и легче читаются. Если нравится тёмная тема, выберите её один раз в меню «Я», выбор сохранится."
+   }
+  },
+  {
    "id": "wres_1223",
    "date": "2026-12-23",
    "icon": "pen-line",

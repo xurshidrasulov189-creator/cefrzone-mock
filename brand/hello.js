@@ -26,6 +26,9 @@ transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s ease;will-change:tr
 #phello .hline{margin:10px 0 0;font-size:clamp(18px,5vw,24px);font-weight:700;color:#fff;opacity:0;animation:phUp .6s ease 1.15s forwards}
 #phello .hline i{font-style:normal;color:#3ddc97}
 #phello .hbar{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:14px}
+html:not([data-pt=dark]) #phello{color:#0f2a4a;background:radial-gradient(760px 400px at 100% 0%,rgba(61,220,151,.22),transparent 62%),radial-gradient(640px 420px at 0% 100%,rgba(124,92,255,.12),transparent 62%),linear-gradient(180deg,#fff,#f7faff)}
+html:not([data-pt=dark]) #phello :is(.hline,.hgrp){color:#0f2a4a}html:not([data-pt=dark]) #phello :is(.hhi,.hline i,.hlogo .pwt b i){color:#0b6b47}
+html:not([data-pt=dark]) #phello .hgrp{background:#eef3f9}html:not([data-pt=dark]) #phello .hbar{background:rgba(15,42,74,.12)}html:not([data-pt=dark]) #phello .hskip{color:#5b6b80}
 #phello .hbar b{display:block;height:100%;width:100%;background:#3ddc97;transform-origin:left;transform:scaleX(0);animation:phBar 2.4s linear .2s forwards}
 #phello .hskip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;font-size:12px;color:rgba(255,255,255,.5)}
 @keyframes phPop{to{opacity:1;transform:none}}
@@ -55,9 +58,10 @@ transition:transform .7s cubic-bezier(.7,0,.2,1),opacity .7s ease;will-change:tr
       <p class="hline">Be better than <i>yesterday</i></p>
       <div class="hbar"><b></b></div></div>
       <div class="hskip">${T2('Tap to continue', 'Davom etish uchun bosing')}</div>`;
-    /* logo text must stay white on the navy layer */
-    el.querySelectorAll('.pwt b').forEach(b => b.style.color = '#fff');
-    el.querySelectorAll('.pwt small').forEach(s => s.style.color = 'rgba(255,255,255,.65)');
+    /* logo text: white on the navy layer (dark theme), navy on the white one (light theme) */
+    const dk = document.documentElement.dataset.pt === 'dark';
+    el.querySelectorAll('.pwt b').forEach(b => b.style.color = dk ? '#fff' : '#0f2a4a');
+    el.querySelectorAll('.pwt small').forEach(s => s.style.color = dk ? 'rgba(255,255,255,.65)' : '#5b6b80');
     document.body.appendChild(el);
     let done = false;
     let iv = 0;
