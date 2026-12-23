@@ -36,14 +36,14 @@ async function wrState(force) {
 async function wrLoad() {
   if (ME() && typeof rdState === 'function') await rdState().catch(() => { });
   const want = wrPrem() || (isT() && tpw());
-  const lv = wrPrem() && premLim() ? 'a' : 1; /* Standard gets a file with tests 4-20 only */
+  const lv = wrPrem() && premLim() ? (premLim() < 50 ? 'a' : 'b') : 1; /* Standard gets a file with tests 4-20 only, Pro 4-50 */
   if (WR.tests && (WR.full === 1 || WR.full === lv || !want)) return WR.tests;
   if (WR.loading) return WR.loading;
   WR.loading = (async () => {
     if (!WR.tests) { const r = await getFile('writing/tests_pub.json?v=7'); WR.tests = (await r.json()).tests }
     if (want) {
       try {
-        const x = lv === 'a' ? await cpUnlock('writing_a', 'writing/tests_a.enc?v=1') : await cpUnlock('writing', 'writing/tests.enc?v=3');
+        const x = lv === 'a' ? await cpUnlock('writing_a', 'writing/tests_a.enc?v=1') : lv === 'b' ? await cpUnlock('writing_b', 'writing/tests_b.enc?v=1') : await cpUnlock('writing', 'writing/tests.enc?v=3');
         if (x && x !== 'legacy' && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = lv }
       } catch (e) { }
     }
@@ -133,9 +133,9 @@ const wrPill = () => `<span class="pill rprem">⭐ Premium</span>`;
 function wrStatusHTML() {
   const me = ME(), F = wrFreeN();
   if (!me) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span style="flex:1;min-width:220px">👋 ${T(`You can check ${F} texts for free. Sign up with your phone number to get feedback and save your work.`, `${F} ta yozuvingiz bepul tekshiriladi. Feedback olish va natijalarni saqlash uchun telefon raqamingiz bilan roʻyxatdan oʻting.`)}</span><button class="pri" data-go="account">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</button></div>`;
-  if (wrPrem()) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${wrPill()}<span style="flex:1;min-width:220px">${premLim() ? T(`Tests 1–${premLim()}, feedback on every text, templates and exercises are open.`, `1–${premLim()}-testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.`) : T('All tests, feedback on every text, templates and exercises are open.', 'Barcha testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.')}${RD.me?.until ? ' ' + T('Until', 'Gacha') + ': <b>' + new Date(RD.me.until).toLocaleDateString('ru-RU') + '</b>' : ''}</span><span class="note">👤 ${esc(me.name)}</span></div>`;
+  if (wrPrem()) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${wrPill()}<span style="flex:1;min-width:220px">${premLim() ? T(`${planNm()}: tests 1–${premLim()}, templates and exercises are open.`, `${planNm()}: 1–${premLim()}-testlar, shablonlar va mashqlar ochiq.`) + (planCap('fb') != null ? ' ' + T(`Feedback: ${planCap('fb')} a day, ${planLeft('fb')} left today.`, `Feedback: kuniga ${planCap('fb')} ta, bugun ${planLeft('fb')} ta qoldi.`) : '') : T('All tests, feedback on every text, templates and exercises are open.', 'Barcha testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.')}${RD.me?.until ? ' ' + T('Until', 'Gacha') + ': <b>' + new Date(RD.me.until).toLocaleDateString('ru-RU') + '</b>' : ''}</span><span class="note">👤 ${esc(me.name)}</span></div>`;
   const L = WR.me ? WR.me.left : F;
-  return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${L > 0 ? T(`<b>${L} of ${F}</b> free checks left. Premium gives feedback on every text.`, `<b>${F} tadan ${L} ta</b> bepul tekshiruv qoldi. Premium bilan har bir yozuvga feedback olasiz.`) : T('Your free checks are used up. Premium gives feedback on up to 10 texts a day.', 'Bepul tekshiruvlar tugadi. Premium bilan kuniga 10 tagacha yozuvingizga feedback olasiz.')}</span><button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
+  return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${L > 0 ? T(`<b>${L} of ${F}</b> free checks left. Premium gives feedback on every text.`, `<b>${F} tadan ${L} ta</b> bepul tekshiruv qoldi. Premium bilan har bir yozuvga feedback olasiz.`) : T('Your free checks are used up. Premium gives feedback every day.', 'Bepul tekshiruvlar tugadi. Premium bilan har kuni feedback olasiz.')}</span><button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
 }
 function wrLockHTML(title, text, back) {
   return `<div class="card" style="max-width:620px;margin:4vh auto 0;text-align:center"><div style="font-size:46px">⭐</div><h1 style="font-size:28px">${title}</h1><p class="note" style="font-size:16px">${text}</p>
@@ -154,12 +154,12 @@ RV.writing = async function () {
   const N = WR.tests.length, me = ME();
   const tdone = k => WR.tests.filter(t => wrDone(t.id, 'task', k)).length;
   const mocks = WR.tests.filter(t => wrDone(t.id, 'mock')).length;
-  const card = t => { const b = wrDone(t.id, 'mock'); if (!wrOpen(t.id)) return `<div class="card rtc wtc"><div class="hd"><b>🔒 Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>${wrLockBtn()}</div>`; return `<div class="card rtc wtc"><div class="hd"><b>Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>
-    <button class="pri" data-go="wtest" data-id="${t.id}|mock">📝 ${T('Full mock · 60 min', 'Toʻliq mock · 60 daq')}${b ? ` · ${b.s != null ? T('estimated score', 'taxminiy ball') + ' ' + b.s + '/75' : '✓'}` : ''}</button>
+  const card = t => { const b = wrDone(t.id, 'mock'); if (!wrOpen(t.id)) return `<div class="card rtc wtc"><div class="hd"><b>🔒 Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>${wrLockBtn()}</div>`; const ms = mockShut('w', t.id); return `<div class="card rtc wtc"><div class="hd"><b>Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>
+    <button class="${ms ? '' : 'pri'}" data-go="${ms ? 'premium' : 'wtest'}" ${ms ? 'data-pk="mock" ' : ''}data-id="${t.id}|mock">${ms ? '🔒' : '📝'} ${T('Full mock · 60 min', 'Toʻliq mock · 60 daq')}${b ? ` · ${b.s != null ? T('estimated score', 'taxminiy ball') + ' ' + b.s + '/75' : '✓'}` : ''}</button>
     <div class="pp">${WR_KS.map(k => { const d = wrDone(t.id, 'task', k); return `<button class="${d ? 'ok' : ''}" data-go="wtest" data-id="${t.id}|task|${k}">${WR_K[k].n.replace('Task ', '')}${d ? ' ✓' : ''}</button>` }).join('')}</div></div>` };
   app.innerHTML = `<section class="rhero"><div class="in"><h1>Multilevel <span>Writing</span></h1>
    <p>${T('New exam format: Task 1.1 (informal email), Task 1.2 (formal email) and Part 2 (essay), 60 minutes. After each text you get feedback with your mistakes, marks and a better version.', 'Yangi imtihon formati: Task 1.1 (norasmiy email), Task 1.2 (rasmiy email) va Part 2 (esse), 60 daqiqa. Har bir yozuvingizdan keyin xatolar, ballar va yaxshilangan variant bilan feedback olasiz.')}</p>
-   <div class="facts"><div><b>${N}</b>${T('full tests', 'toʻliq test')}</div><div><b>${N * 3}</b>${T('tasks', 'topshiriq')}</div><div><b>${wrPrem() ? '∞' : (WR.me ? WR.me.left : wrFreeN())}</b>${T('free checks left', 'bepul tekshiruv')}</div><div><b>${mocks}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
+   <div class="facts"><div><b>${N}</b>${T('full tests', 'toʻliq test')}</div><div><b>${N * 3}</b>${T('tasks', 'topshiriq')}</div><div><b>${wrPrem() ? (planCap('fb') != null ? planLeft('fb') : '∞') : (WR.me ? WR.me.left : wrFreeN())}</b>${wrPrem() ? T('feedback left today', 'bugungi feedback') : T('free checks left', 'bepul tekshiruv')}</div><div><b>${mocks}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
   <div class="rstat">${wrStatusHTML()}</div>
   <nav class="wjump" aria-label="${T('Sections', 'Boʻlimlar')}">${[['wj1', '🧩', T('One task', 'Bitta topshiriq')], ['wj2', '📚', T('Templates', 'Shablonlar')], ['wj3', '📝', T('Full mocks', 'Toʻliq mocklar')]].map(([id, ic, l]) => `<button type="button" onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})">${ic} ${l}</button>`).join('')}</nav>
   <h2 id="wj1">🧩 ${T('Practise one task', 'Topshiriqlar boʻyicha mashq')}</h2>
@@ -195,18 +195,22 @@ RV.wtest = async function (id) {
   app.innerHTML = skel(3);
   try { await live(Promise.all([wrState(), wrLoad(), wrLoadTpl()])) } catch (e) { return go('writing') }
   const t = wrTest(n); if (!t) return go('writing');
-  if (premOver(n)) { app.innerHTML = wrLockHTML(T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi'), T(`Your Standard plan opens Writing tests 1–${premLim()}. Take Pro or Max and all of them open at once.`, `Standard tarifingizda Writing 1–${premLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)); return }
+  if (premOver(n)) { app.innerHTML = wrLockHTML(T('Opens with a bigger plan', 'Kattaroq tarifda ochiladi'), T(`Your ${planNm()} plan opens Writing tests 1–${premLim()}.${premLim() < 50 ? ' Pro opens 50 tests, Max all of them.' : ' Max opens all of them.'}`, `${planNm()} tarifingizda Writing 1–${premLim()}-testlar ochiq.${premLim() < 50 ? ' Pro 50 ta testni, Max hammasini ochadi.' : ' Max hammasini ochadi.'}`)); return }
   if (!wrOpen(n)) { app.innerHTML = wrLockHTML(T('This test is for Premium students', 'Bu test Premium oʻquvchilar uchun'), T(`Writing Tests 1–${WR_FREE_T} are free. Premium opens all ${WR.tests.length} tests, feedback on every text, all templates and exercises.`, `Writing 1–${WR_FREE_T}-testlar bepul. Premium bilan barcha ${WR.tests.length} ta test, har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   if (t.locked) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><p>${T('Could not open this test. Check your internet and try again.', 'Testni ochib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button data-go="writing">← Writing</button></div>`; return }
   if (ME() && !wrPrem() && WR.me && WR.me.left <= 0) { app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T(`Free students can check ${wrFreeN()} Writing texts. Premium gives feedback on every text, all templates and exercises.`, `Bepul tarifda ${wrFreeN()} ta Writing yozuvi tekshiriladi. Premium bilan har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   const key = n + ':' + mode + ':' + (k || ''), cur = store.get('wrcur', null), resume = cur && cur.key === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3 + 600e3);
-  const pre = store.get('wrpre', null); let ans = resume ? cur.ans : {};
+  /* a text that met the daily feedback limit waits here, also a mock whose hour is over: it opens with 10 minutes left to send it */
+  const held = !resume && store.get('wrheld', {})[key];
+  if (mode === 'mock' && !resume && !held && !mockFree('w', n) && !(await live(planUse('mock', 'w' + n)))) return planStop('mock', 'writing');
+  const pre = store.get('wrpre', null); let ans = resume ? cur.ans : held ? held.ans : {};
   if (pre && pre.key === key) { ans = Object.assign({}, ans, pre.ans); try { localStorage.removeItem('mls_wrpre') } catch (e) { } }
-  WR.E = { t, mode, k, key, cur: k || 't11', mv: 'p', ans, start: resume ? cur.start : Date.now(), help: false, back: mode === 'task' ? 'wtask' : 'writing', backId: k || undefined };
+  WR.E = { t, mode, k, key, cur: k || 't11', mv: 'p', ans, start: resume ? cur.start : held && mode === 'mock' ? Date.now() - 3000e3 : Date.now(), help: false, back: mode === 'task' ? 'wtask' : 'writing', backId: k || undefined };
   app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p class="note">${T('The test is open.', 'Test ochiq.')}</p><button class="pri" id="wrBack">${T('Back to the test', 'Testga qaytish')}</button></div>`;
   $('#wrBack').onclick = () => wrRender();
   wrRender();
-  if (resume && Object.values(cur.ans || {}).some(Boolean)) alertBox(T('Your text was restored.', 'Yozganlaringiz tiklandi.'));
+  if (planCap('fb') != null && !planLeft('fb')) alertBox(T(`You have used today's feedback (${planCap('fb')} a day in ${planNm()}). You can write now: the text is kept and you send it tomorrow.`, `Bugungi feedback ishlatildi (${planNm()} tarifida kuniga ${planCap('fb')} ta). Hozir yozishingiz mumkin: matn saqlanadi, ertaga yuborasiz.`));
+  else if ((resume && Object.values(cur.ans || {}).some(Boolean)) || held) alertBox(T('Your text was restored.', 'Yozganlaringiz tiklandi.'));
 };
 function wrPromptHTML(E) {
   const t = E.t, k = E.cur, one = E.mode === 'task', U = E.uz && t.uz;
@@ -377,17 +381,19 @@ async function wrSubmit() {
     if (!d.error && r) d.error = r.status === 546 || r.status === 504 ? 'slow' : '';
     const m = {
       login: T('Please log in again. Your text is kept.', 'Iltimos, qaytadan kiring. Matningiz saqlandi.'),
-      limit: T(`Today's limit (${d.limit || ''}) is used up. Your text is kept: send it tomorrow.`, `Bugungi limit (${d.limit || ''} ta) tugadi. Matningiz saqlandi: ertaga yuboring.`),
+      limit: T(`Today's limit (${planCap('fb') ?? (d.limit || '')}) is used up. Your text is kept: open this test tomorrow and send it.${pmFbMore()}`, `Bugungi limit (${planCap('fb') ?? (d.limit || '')} ta) tugadi. Matningiz saqlandi: ertaga shu testni ochib yuboring.${pmFbMore()}`),
       net: T('No internet connection. Your text is kept: try again.', 'Internet aloqasi yoʻq. Matningiz saqlandi: qayta yuboring.'),
       short: T('The text is too short: write at least a few sentences.', 'Matn juda qisqa: kamida bir nechta gap yozing.'),
       empty: T('There is nothing to check yet.', 'Hali tekshiradigan matn yoʻq.'),
       'too long': T('The text is too long. Make it shorter and send again.', 'Matn juda uzun. Qisqartirib, qayta yuboring.'),
       slow: T('Checking took too long. Your text is kept. Look in "My writing" in a minute; if the feedback is not there, send again.', 'Tekshirish juda uzoq davom etdi. Matningiz saqlandi. Bir daqiqadan keyin «Mening yozganlarim»ga qarang; feedback boʻlmasa, qayta yuboring.'),
     }[d.error] || T('Feedback is busy right now. Your text is kept: try again in a minute.', 'Hozir band. Matningiz saqlandi: bir daqiqadan keyin qayta urinib koʻring.');
+    if (d.error === 'limit') { const H = store.get('wrheld', {}); H[E.key] = { ans: E.ans, at: Date.now() }; for (const k of Object.keys(H)) if (Date.now() - H[k].at > 30 * 864e5) delete H[k]; store.set('wrheld', H); rdState(true).catch(() => { }); /* the real count */ if (E.mode === 'mock') { clearInterval(WR.timer); wrClose(); go('writing'); alertBox(m); return } }
     alertBox(m); if (d.error === 'login' && window.authLost) authLost(ME()?.pin); E.auto = false; wrTick(); return;
   }
   const t = E.t;
-  try { localStorage.removeItem('mls_wrcur') } catch (e) { }
+  try { localStorage.removeItem('mls_wrcur'); const H = store.get('wrheld', {}); if (H[E.key]) { delete H[E.key]; store.set('wrheld', H) } } catch (e) { }
+  if (planNow()) planNow().fb = (+planNow().fb || 0) + 1;
   wrMarkDone(t.id, E.mode, E.k, d.score, d.fb.level || d.fb.tasks?.[E.k]?.level);
   WR.me = null; wrClose();
   WR.R = { t: t.id, m: E.mode, k: E.k, answers: A, fb: d.fb, s: d.score, secs: Math.round((Date.now() - E.start) / 1000), at: new Date().toISOString(), left: d.left, premium: d.premium, back: E.back, backId: E.backId };

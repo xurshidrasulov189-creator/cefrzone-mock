@@ -94,7 +94,7 @@
     const where = [
       ['layers', T2('Tests', 'Testlar'), T2('Reading, Listening, Writing and Speaking: the 4 parts of the exam.', 'Reading, Listening, Writing va Speaking: imtihonning 4 qismi.')],
       ['house', T2('Today', 'Bugun'), T2('Your main page: what to do next and your progress.', 'Asosiy sahifangiz: keyingi qadam va natijalaringiz.')],
-      ['star', 'Premium', T2('All tests, full mocks, unlimited Writing checks and the monthly plan.', 'Barcha testlar, toʻliq mocklar, cheksiz Writing tekshiruvi va oylik reja.')],
+      ['star', 'Premium', T2('More tests, full mocks, daily feedback and your personal plan.', 'Koʻproq test, toʻliq mocklar, har kuni feedback va shaxsiy reja.')],
       ['user', T2('Me', 'Men'), T2('Log in, your profile, plan, theme, sound and this help page.', 'Kirish, profilingiz, reja, rejim, ovoz va shu yordam sahifasi.')]];
     const faq = [
       [T2('Where do I start?', 'Nimadan boshlayman?'), T2('Sign up free, then take the free level test. It shows which parts lose you points; then "Today\'s 20 minutes" leads you every day.', 'Bepul roʻyxatdan oʻting va bepul daraja testini ishlang. U qaysi partlarda ball yoʻqotayotganingizni koʻrsatadi, keyin «Bugungi 20 daqiqa» sizni har kuni olib boradi.')],

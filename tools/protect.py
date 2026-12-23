@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 WR_FREE = 3      # Writing tests 1-3 stay open (WR_FREE_T in writing.js)
 BANK_FREE = 5    # first 5 Speaking topics stay open (app_pay.free_topics default)
 LIM = 20         # the 10-day plan: Writing tests 1-20, first 20 Speaking topics (app_pay.lim_n)
+LIM_B = 50       # the 1-month plan: Writing tests 1-50 (tools/tiers_1223.sql); it gets the whole Speaking bank (30 topics)
 PHR_FREE = 4     # general phrases shown per part in free topics (partPhr: G.slice(0,4))
 
 sec, repo = sys.argv[1], sys.argv[2]
@@ -23,6 +24,10 @@ keys = json.load(open(os.path.join(sec, 'keys.json')))
 
 def key_a(k):   # same formula as prem_key('writing_a' | 'bank_a')
     return base64.b64encode(hashlib.sha256((k + ':a20').encode()).digest()).decode()
+
+
+def key_b(k):   # same formula as prem_key('writing_b')
+    return base64.b64encode(hashlib.sha256((k + ':b50').encode()).digest()).decode()
 
 
 # same patterns as the secret grep in tools/ci_check.py: random base64 can look like a JWT ("eyJ...") or a key
@@ -56,6 +61,7 @@ for t in W['tests']:
 dump({'tests': pub}, os.path.join(repo, 'writing/tests_pub.json'))
 enc({'tests': prem}, keys['writing'], os.path.join(repo, 'writing/tests.enc'))
 enc({'tests': [t for t in prem if t['id'] <= LIM]}, key_a(keys['writing']), os.path.join(repo, 'writing/tests_a.enc'))
+enc({'tests': [t for t in prem if t['id'] <= LIM_B]}, key_b(keys['writing']), os.path.join(repo, 'writing/tests_b.enc'))
 
 # Speaking bank: topic words/collocations/phrases of locked topics and the 4 phrase decks are Premium
 B = json.load(open(os.path.join(sec, 'bank_full.json'), encoding='utf-8'))

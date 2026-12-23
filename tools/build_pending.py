@@ -50,6 +50,7 @@ LAST = [
     ('offer_1222.sql', '3 months for 119 000 + 4 books, one real 7-hour window per student (re-creates pay_request_d, pay_job)'),
     ('lim20_1222.sql', '10-day plan = 20 tests in every section, server side (re-creates pay_apply, prem_offer and the key functions)'),
     ('sales_1223.sql', '7-hour offer, receipts ring again, Telegram log-in on the website, one-week sales report (re-creates pay_job)'),
+    ('tiers_1223.sql', 'every plan opens only its own features (re-creates pay_apply, a_premium_paid, writing_check, fb_practice_check, prem_cfg, the keys)'),
 ]
 
 HEALTH = r"""
@@ -79,8 +80,9 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        to_regprocedure('public.web_login_take(text, text)') is not null
          and (select count(*) = 1 from cron.job where jobname = 'cp-pay-ring')
          and (select (offer ->> 'h')::numeric = 7 from app_pay where id = 1) sales_ready,
-       (select prosrc ~ 'cp\.lim' from pg_proc where proname = 'pay_apply')
+       (select prosrc ~ 'cp\.tier' from pg_proc where proname = 'pay_apply')
          and (select prosrc ~ 'plan limit' from pg_proc where proname = 'reading_key') plan_limit,
+       to_regprocedure('public.plan_use(uuid, text, text, text)') is not null and (select tiers_at is not null from app_pay where id = 1) tiers_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;
