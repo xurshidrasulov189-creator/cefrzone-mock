@@ -602,12 +602,16 @@ async function getFile(url,opt){let e;
    version and look for functions the old page does not have ("errT is not defined", 2026-12-23). So the page asks the server now and then whether
    index.html is newer, and refreshes itself while the student moves between two main pages: never in a test, never while something is being sent. */
 const ROOTV=/^(home|reading|listening|writing|learn|articles|grammar|words|hw|plan|leaders|premium|weekly|account)$/;
-let _post=0,_postAt=0,_newV='',_verAt=Date.now();
+let _post=0,_postAt=0,_newV='',_newAt=0,_verAt=Date.now();
 {const f0=window.fetch;window.fetch=function(u,o){const p=f0.apply(this,arguments),m=String(o&&o.method||'GET').toUpperCase();
  if(m!=='GET'&&m!=='HEAD'&&!/\/rpc\/(track|err_report)$/.test(String(u&&u.url||u))){_post++;const d=()=>{_post--;_postAt=Date.now()};p.then(d,d)}return p}}
 async function verCheck(){if(!IS_PREP||_newV||Date.now()-_verAt<6e5||navigator.onLine===false)return;_verAt=Date.now();
- try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified');if(lm&&Date.parse(lm)-Date.parse(document.lastModified)>2000)_newV=lm}catch(e){}}
-function verReload(v,i){if(!_newV||i!=null||!ROOTV.test(v)||!ROOTV.test(curView)||exam||isT()||_post||Date.now()-_postAt<2000||document.querySelector('.rx,.wx'))return false;
+ try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified');if(lm&&Date.parse(lm)-Date.parse(document.lastModified)>2000){_newV=lm;_newAt=Date.now()}}catch(e){}}
+/* only when the server answered in the last minute (a reload without a connection would leave a browser error page); otherwise ask again and open the page as usual.
+   A tab opened from a duel / certificate link would open that link again after a reload, so it is left alone. */
+const verLink=()=>{try{return /[?&](duel|cert)=/.test(location.search)||/startapp=|tgWebAppStartParam=/.test(location.search+location.hash+(sessionStorage.getItem('mls_tgh')||''))}catch(e){return true}};
+function verReload(v,i){if(_newV&&Date.now()-_newAt>6e4){_newV='';_verAt=0}
+ if(!_newV||navigator.onLine===false||verLink()||i!=null||!ROOTV.test(v)||!ROOTV.test(curView)||exam||isT()||_post||Date.now()-_postAt<2000||document.querySelector('.rx,.wx'))return false;
  try{if(sessionStorage.getItem('mls_ver')===_newV)return false;sessionStorage.setItem('mls_ver',_newV);sessionStorage.setItem('mls_verGo',JSON.stringify({v,at:Date.now()}))}catch(e){return false}
  location.reload();return true}
 function verGo(){try{const x=JSON.parse(sessionStorage.getItem('mls_verGo'));sessionStorage.removeItem('mls_verGo');return x&&Date.now()-x.at<30000&&ROOTV.test(x.v)?x.v:''}catch(e){return ''}}

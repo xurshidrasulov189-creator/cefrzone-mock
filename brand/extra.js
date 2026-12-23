@@ -239,7 +239,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     return new Promise(res => {
       let w; const end = () => { clearTimeout(w); res() };
       src.onended = end; SH.src = src; src.start(0, s); src.stop(c.currentTime + sec);
-      w = setTimeout(() => { if (c.currentTime === t0) end() }, sec * 1000 + 1500); // the clock never moved: nothing was played
+      let last = t0; const chk = () => { if (c.currentTime === last) return end(); last = c.currentTime; w = setTimeout(chk, 1500) }; w = setTimeout(chk, sec * 1000 + 1500); // the sound clock stands still (blocked, or a call came in): stop waiting
       up.catch(() => {
         AC === c && (AC = null); try { Promise.resolve(c.close()).catch(() => { }) } catch (x) { }
         if (SH !== me || SH.src !== src || __curView() !== 'shadow') return end();
