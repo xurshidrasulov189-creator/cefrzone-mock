@@ -671,7 +671,7 @@ function rdLogin(mode) {
   <label for="ph_n">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="font-size:16px;padding:10px 12px">+998</span><input id="ph_n" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national" value="${esc(store.get('lastPhone', ''))}"></div>
   ${nw ? `${tgR ? `<button type="button" id="ph_tg" class="pri" style="width:100%;margin-top:12px">📲 ${T('Get a code in Telegram', 'Telegram orqali kod olish')}</button><p class="note" id="ph_tgn" style="font-size:14px;margin:6px 0 0"></p><label for="ph_code">${T('Code from the bot', 'Botdan kelgan kod')}</label><input id="ph_code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">` : `<label for="ph_name">${T('First name and surname', 'Ism va familiya')}</label><input id="ph_name" maxlength="80" autocomplete="name" placeholder="${T('e.g. Aziza Karimova', 'masalan: Aziza Karimova')}">`}
   ${pwBox('ph_pw', rs ? T('New password', 'Yangi parol') : T('Password', 'Parol'), 'new-password')}<div class="note" id="ph_rl" style="margin:6px 0 0;font-size:14px"></div>
-  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400;margin-top:12px"><input type="checkbox" id="ph_ok" style="width:auto;margin-top:4px"><span>${T('I wrote my password down in a safe place. I will not forget it.', 'Parolimni xavfsiz joyga yozib qoʻydim. Uni unutmayman.')}</span></label>`
+  <p class="note" style="font-size:14px;margin:8px 0 0">${T('Keep this password: you will log in with it next time.', 'Parolni eslab qoling: keyingi safar shu parol bilan kirasiz.')}</p>`
     : `${pwBox('ph_pw', T('Password (or old PIN)', 'Parol (yoki eski PIN)'), 'current-password')}`}
   ${up && window.SITE === 'prep' ? `<p class="note" style="font-size:13.5px;margin:10px 0 0">${T('By signing up you accept the <a href="oferta.html" target="_blank">public offer</a> and the <a href="maxfiylik.html" target="_blank">privacy policy</a>.', 'Roʻyxatdan oʻtib, <a href="oferta.html" target="_blank">ommaviy oferta</a> va <a href="maxfiylik.html" target="_blank">maxfiylik siyosati</a> shartlariga rozilik bildirasiz.')}</p>` : ''}
   <p class="note" id="ph_err" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit" id="ph_go">${up ? T('Create my account', 'Akkaunt yaratish') : rs ? T('Save the new password', 'Yangi parolni saqlash') : T('Log in', 'Kirish')}</button>
@@ -710,7 +710,6 @@ function rdLogin(mode) {
       if (name.length < 5 || name.split(' ').length < 2) return er.textContent = T('Write your first name and surname.', 'Ism va familiyangizni yozing.');
       }
       const w = pwWeak(pw, ph); if (w) return er.textContent = w;
-      if (!$('#ph_ok').checked) return er.textContent = T('Write your password down, then tick the box.', 'Parolni yozib qoʻying va belgini qoʻying.');
     } else if (!pw) return er.textContent = T('Write your password.', 'Parolingizni yozing.');
     if (!cloudOn()) return er.textContent = T('Online store is not connected.', 'Onlayn baza ulanmagan.');
     const btn = $('#ph_go'); btn.disabled = true; er.textContent = ''; store.set('lastPhone', ph);

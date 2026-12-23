@@ -71,20 +71,20 @@ window.prepInTest = function () { const c = document.body && document.body.class
   const cv = () => window.__curView ? __curView() : 'home';
   const I = (n, c) => window.LI ? LI(n, c) : '';
 
-  /* ---------- theme: light / dark / follows the phone ---------- */
+  /* ---------- theme: light (default) / dark ---------- */
   /* the admin panel (body.admx, brand/admin.js) keeps its own choice and opens light */
-  const adm = () => !!(document.body && document.body.classList.contains('admx')), TK = () => adm() ? 'mls_admtheme' : 'mls_theme', sys = matchMedia('(prefers-color-scheme: dark)');
+  const adm = () => !!(document.body && document.body.classList.contains('admx')), TK = () => adm() ? 'mls_admtheme' : 'mls_theme';
   const pref = () => { try { return localStorage.getItem(TK()) } catch (e) { return null } };
   const isDark = () => document.documentElement.dataset.pt === 'dark';
   function applyTheme() {
-    const p = pref(), d = p ? p === 'dark' : !adm(); // 2026-12-13 Aurora: night theme is the default; a saved 'light' choice is kept
+    const d = pref() === 'dark'; // 2026-12-23: light is the default everywhere; dark only when the student chose it (index.html resets old choices once)
     document.documentElement.dataset.pt = d ? 'dark' : 'light';
-    const m = $q('meta[name=theme-color]'); if (m) m.content = adm() ? (d ? '#101114' : '#f5f5f7') : d ? '#081426' : '#0f2a4a';
+    const m = $q('meta[name=theme-color]'); if (m) m.content = adm() ? (d ? '#101114' : '#f5f5f7') : d ? '#081426' : '#ffffff';
+    if (window.tgPaint) tgPaint();
     const b = document.getElementById('thBtn');
     if (b) { b.innerHTML = I(d ? 'sun' : 'moon'); const l = window.T ? T(d ? 'Light mode' : 'Dark mode', d ? 'Yorugʻ rejim' : 'Qorongʻi rejim') : 'Theme'; b.title = l; b.setAttribute('aria-label', l) }
   }
   applyTheme(); window.prepApplyTheme = applyTheme;
-  sys.addEventListener && sys.addEventListener('change', applyTheme);
   window.prepToggleTheme = function () {
     const d = !isDark(); try { localStorage.setItem(TK(), d ? 'dark' : 'light') } catch (e) { }
     document.documentElement.classList.add('pt-swap'); applyTheme(); setTimeout(() => document.documentElement.classList.remove('pt-swap'), 400);
@@ -220,6 +220,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
       <p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
       <div class="cta"><button class="pri big" data-go="welcome">${T('Start free · 4 questions', 'Bepul boshlash · 4 ta savol')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
       <p class="lsub">${I('shield-check')} ${T('No card needed · or try the', 'Karta kerak emas · yoki')} <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
+      ${window.SITE === 'prep' && typeof cloudOn === 'function' && cloudOn() ? '<div class="prslot" id="prSlot"></div>' : ''}
       <div class="stats">${st.map(([n, l, g, ic]) => `<button type="button" data-go="${g}">${I(ic)}<b>${n}</b><span>${l}</span></button>`).join('')}</div>
      </div><div class="art hart pcw"><div id="pcert"><div class="pcf"><img src="brand/cert-sample.webp?v=1" width="720" height="1015" alt="${T('Sample Multilevel certificate: 75 in every skill, level C1', 'Multilevel sertifikat namunasi: har bir koʻnikmada 75, C1 daraja')}" decoding="async"></div></div></div></div></section>
      <section class="pwm" id="pwm"><h2 class="pwmt"><span id="pwmT">CEFRprep</span></h2><div class="pwml" id="pwmL" hidden><i></i>${T('Live on CEFRprep', 'CEFRprep da jonli')}</div><div id="pwmN"></div></section>

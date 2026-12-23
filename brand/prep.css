@@ -748,3 +748,31 @@ html[data-pt=dark] button.rexb{color:var(--ink)}
 /* 2026-12-23: low-contrast labels. Light: "Part N" on the part cards (mint, amber on white). Dark: white text on the light blue B2 chip. */
 html:not([data-pt=dark]) .rpc .n{color:color-mix(in srgb,var(--c) 45%,var(--ink))}
 html[data-pt=dark] .chip[style*="--c:var(--b2)"]{color:var(--acc-ink)}
+/* ===================================================================
+   LIGHT FIRST SCREEN (2026-12-23, Islamov: "everyone first opens on a white background"): in the light theme the top blocks of the
+   landing, home and section pages are white too (they used to stay navy). Dark theme: unchanged. brand/soffit.js draws its
+   dark moving gradient in the dark theme only.
+   =================================================================== */
+html:not([data-pt=dark]) :is(section.ph,.pdh,.rhero){background:radial-gradient(760px 400px at 100% 0%,rgba(61,220,151,.22),transparent 62%),radial-gradient(640px 420px at 0% 100%,rgba(124,92,255,.12),transparent 62%),linear-gradient(180deg,#fff,#f7faff)!important;color:var(--ink);border-bottom:1px solid var(--line)}
+html:not([data-pt=dark]) section.ph .mblobs{display:none}
+html:not([data-pt=dark]) :is(section.ph,.pdh,.rhero) h1{color:var(--ink)}
+html:not([data-pt=dark]) :is(section.ph,.pdh,.rhero) h1 span{background:linear-gradient(90deg,#0b8a5a,#0e9f6e 45%,#5b3fe0);-webkit-background-clip:text;background-clip:text;color:transparent}
+html:not([data-pt=dark]) :is(section.ph,.pdh) p.lead,html:not([data-pt=dark]) .rhero p{color:#43536a}
+html:not([data-pt=dark]) :is(section.ph,.pdh) .eyb{background:#e9faf2;border-color:#bfeed8;color:#0b6b47}
+html:not([data-pt=dark]) :is(section.ph,.pdh) .cta .ghost{background:#fff;color:var(--ink);border-color:var(--line)}
+html:not([data-pt=dark]) section.ph .lsub{color:var(--mut)}html:not([data-pt=dark]) section.ph .lsub a{color:#0b6b47}
+html:not([data-pt=dark]) section.ph .stats button{background:#fff;border-color:var(--line);color:var(--mut);box-shadow:0 8px 20px -16px rgba(15,42,74,.4)}
+html:not([data-pt=dark]) section.ph .stats button:hover{background:#fff;border-color:rgba(18,163,107,.5)}
+html:not([data-pt=dark]) section.ph .stats button svg{color:#0b8a5a}html:not([data-pt=dark]) :is(section.ph .stats button,.rhero .facts) b{color:var(--ink)}
+html:not([data-pt=dark]) .rhero .facts div{color:var(--mut)}
+html:not([data-pt=dark]) .achips span{background:#fff;border-color:var(--line);color:var(--ink)}html:not([data-pt=dark]) .achips .fl{color:#a35f00}html:not([data-pt=dark]) .achips .lv{color:#0b6b47}
+html:not([data-pt=dark]) .prpill{background:#fff;border-color:var(--line);color:var(--ink);backdrop-filter:none;box-shadow:0 10px 24px -18px rgba(15,42,74,.45)}
+html:not([data-pt=dark]) .prpill:hover{background:#fff}html:not([data-pt=dark]) :is(.prpt small,.prpr small){color:var(--mut)}html:not([data-pt=dark]) .prpr small b{color:var(--ink)}html:not([data-pt=dark]) .prpt+.prpr{border-left-color:var(--line)}
+html:not([data-pt=dark]) #pcert img{box-shadow:0 34px 60px -30px rgba(15,42,74,.45),0 14px 30px -18px rgba(40,90,200,.3)}
+/* the students' results line in the hero keeps its place while it loads, so the numbers under it do not jump */
+.prslot{min-height:82px}@media(max-width:520px){.prslot{min-height:128px}}
+html:not([data-pt=dark]) .pd4h #pdNext{color:var(--ink);background:#fff!important;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))!important;box-shadow:0 18px 40px -26px rgba(15,42,74,.45)!important}
+html:not([data-pt=dark]) .pd4h .pdnxi{color:var(--mint-d)}html:not([data-pt=dark]) .pd4h .pdnxr b{color:var(--ink)}html:not([data-pt=dark]) .pd4h .pdnxr small{color:var(--mut)}
+html:not([data-pt=dark]) .pd4h .achips button{background:#fff7e8;border-color:#ffd998;color:#8a5200}
+/* the icon in a section title was invisible: the gradient-text rule above also caught its wrapper (both themes) */
+html:root .rhero h1>.lic{background:none!important;color:var(--mint-d)}html[data-pt=dark]:root .rhero h1>.lic{color:#7ef3c0}
