@@ -776,3 +776,5 @@ html:not([data-pt=dark]) .pd4h .pdnxi{color:var(--mint-d)}html:not([data-pt=dark
 html:not([data-pt=dark]) .pd4h .achips button{background:#fff7e8;border-color:#ffd998;color:#8a5200}
 /* the icon in a section title was invisible: the gradient-text rule above also caught its wrapper (both themes) */
 html:root .rhero h1>.lic{background:none!important;color:var(--mint-d)}html[data-pt=dark]:root .rhero h1>.lic{color:#7ef3c0}
+/* an empty chip showed as a small grey pill until the exam chip arrived */
+.achips span[hidden]{display:none}
