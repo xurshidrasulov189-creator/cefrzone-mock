@@ -32,13 +32,13 @@ async function lsState(force) {
 async function lsLoad(n) {
   if (LS.cache[n]) return LS.cache[n];
   let t;
-  if (n <= 3) { const r = await fetch('listening/t' + n + '.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); t = await r.json() }
+  if (n <= 3) { const r = await getFile('listening/t' + n + '.json'); t = await r.json() }
   else {
     let key;
     if (isT() && tpw()) key = await rpc('t_listening_key', { pw: tpw(), p_test: n });
     else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('l', n) && (!RD.me?.premium || premOver(n)) ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'l', p_test: n }) : await rpc('listening_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
-    const r = await fetch('listening/t' + n + '.enc', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await getFile('listening/t' + n + '.enc');
     const [iv, ct] = (await r.text()).trim().split('.');
     const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
     t = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
@@ -361,7 +361,7 @@ RV.lpart = async function (p) {
 const LS_ST_V = 3; /* bump with listening/strategy.json */
 async function lsStratLoad() {
   if (LS.strat) return LS.strat;
-  const r = await fetch('listening/strategy.json?v=' + LS_ST_V); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const r = await getFile('listening/strategy.json?v=' + LS_ST_V, {});
   return (LS.strat = await r.json());
 }
 const lsTx = o => esc(o == null ? '' : typeof o === 'string' ? o : (LANG() !== 'uz' && o.en ? o.en : o.uz));
@@ -592,7 +592,7 @@ RV.ltest = async function (id) {
   if (!n || (n > LS.n && !(window.hwRlOpen && hwRlOpen('l', n))) || !['mock', 'part'].includes(mode)) return go('listening');
   app.innerHTML = skel(3); await live(lsState());
   if (lsLocked(n)) return go('premium');
-  let t; try { t = await live(lsLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="listening">← Listening</button></div>`; return }
+  let t; try { t = await live(lsLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id, e); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="listening">← Listening</button></div>`; return }
   if (mode === 'part' && !t.parts[part - 1]) return go('listening');
   const key = lsKey(n, mode, part), cur = store.get('lscur', null), resume = cur && cur.k === key && Date.now() - cur.start < 3 * 3600e3;
   LS.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? cur.start : Date.now(), rev: false, back: mode === 'part' ? 'lpart' : 'listening', backId: mode === 'part' ? part : undefined, ap: 0, apos: 0, endAt: resume ? cur.endAt || 0 : 0 };

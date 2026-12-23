@@ -10,7 +10,7 @@
   const on = () => { try { return localStorage.getItem('mls_sfx') !== '0' } catch (e) { return true } };
   const busy = () => [...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.ended);
   let ac = null;
-  const ctx = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C() } if (ac.state === 'suspended') ac.resume(); return ac };
+  const ctx = () => { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C() } if (ac.state === 'suspended') Promise.resolve(ac.resume()).catch(() => { }); /* iPhone refuses during a phone call: no sound, no error */ return ac };
   function tone(f, t0, d, type, vol) {
     const a = ctx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t0;
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, s);

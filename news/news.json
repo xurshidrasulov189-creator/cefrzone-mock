@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "silliq_1223",
+   "date": "2026-12-23",
+   "icon": "rotate-ccw",
+   "color": "#3ddc97",
+   "go": "shadow",
+   "uz": {
+    "t": "Sahifalar endi barqarorroq ochiladi",
+    "x": "Internet yoki server bir zum uzilsa, test oʻzi qayta yuklanadi. Shadowing ovozi yoqilmasa, nima qilish kerakligi yoziladi."
+   },
+   "en": {
+    "t": "Pages now open more reliably",
+    "x": "If the internet or the server blinks, the test loads again by itself. If Shadowing sound cannot start, you see what to do."
+   },
+   "ru": {
+    "t": "Страницы теперь открываются стабильнее",
+    "x": "Если интернет или сервер на миг прервётся, тест загрузится сам. Если звук в Shadowing не включился, вы увидите, что делать."
+   }
+  },
+  {
    "id": "oq_1223",
    "date": "2026-12-23",
    "icon": "sun",

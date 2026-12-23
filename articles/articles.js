@@ -1,3 +1,5 @@
+/* an old open tab (its app.js has no getFile()) loading this newer file: refresh the page once, the student gets the current version */
+if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldtab')) { sessionStorage.setItem('mls_oldtab', '1'); location.reload() } } catch (e) { } }
 /* CEFR ZONE — Articles: 150 graded articles (B1, B2, C1 × 50) with a word list (Uzbek definitions), tap-to-translate words,
    read-aloud, exercises (comprehension, True/False/Not Given, gap fill, word matching), discussion questions and PDF.
    Loaded after reading/reading.js (uses RD, rdState, CSS pills); uses the main script's helpers (exported to window):
@@ -56,8 +58,7 @@ function arStopTTS() { try { speechSynthesis.cancel() } catch (e) { } document.q
 
 async function arLoad(lvl) {
   if (!AR.cache[lvl]) {
-    const r = await fetch(`articles/${lvl}.json?v=1`, { cache: 'no-cache' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await getFile(`articles/${lvl}.json?v=1`);
     AR.cache[lvl] = (await r.json()).a;
   }
   return AR.cache[lvl];

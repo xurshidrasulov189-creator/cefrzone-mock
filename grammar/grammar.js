@@ -1,3 +1,5 @@
+/* an old open tab (its app.js has no getFile()) loading this newer file: refresh the page once, the student gets the current version */
+if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldtab')) { sessionStorage.setItem('mls_oldtab', '1'); location.reload() } } catch (e) { } }
 /* CEFR ZONE — Grammar: 30 lessons (A2–B1, B1–B2, B2–C1 × 10), one per grammar topic of the personal study plan.
    Each lesson: explanation in Uzbek with formulas and examples, typical mistakes, exercises (multiple choice, gap fill,
    correct the mistake) with instant checking, then "use it in Speaking" (record yourself, sample answer) and
@@ -71,7 +73,7 @@ function grStop() { try { speechSynthesis.cancel() } catch (e) { } if (GR.rec) {
 })();
 
 async function grLoad() {
-  if (!GR.L) { const r = await fetch('grammar/lessons.json?v=1', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); GR.L = await r.json() }
+  if (!GR.L) { const r = await getFile('grammar/lessons.json?v=1'); GR.L = await r.json() }
   return GR.L;
 }
 
