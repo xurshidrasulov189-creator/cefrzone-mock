@@ -26,6 +26,17 @@ Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline
 - CTA is the one Islamov set last (now the Telegram channel); no site URL inside the video.
 - No two videos alike (audience + pain + format + hook style + setting).
 
+## Hook, retention and testing rules (Islamov 2026-12-23, permanent)
+Full method with the Uzbek hook bank: `/mnt/project-files/reels/sotuv-darslari/METHOD.md`. Read it before any video, and apply it without being asked.
+- Every video always gets: Capuz voice, own cover in the uniform template, an edit and palette unlike the earlier ones, the kaye code-motion methods, own music, critic ≥ 8.
+- Hook = first frame + on-screen text + first sentence + sound, all at 0.0 s, with the action already running. Open with a question, trick, character or story; never with the platform, logo or price. Platform appears at second 4–8 as the answer, real screen ≥ 4 s.
+- Write 3 hooks per video and change only the hook when testing.
+- One video = one person, one pain, one action at the end. The first line of the landing page repeats the promise of the ad.
+- Reading the retention graph: drop at the start = hook; slow slide in the middle = information; cliff at one spot = that shot; cliff at the end = CTA.
+- Judge by sign-ups and started tests per `?src=` tag, not by views.
+- Lists worth saving are the strongest organic format. A "comment one word" CTA only with Islamov's OK and a working automatic reply.
+- Never: fake secrets, invented stories presented as real students, invented numbers.
+
 ## Formats that work for language-learning apps (researched 2026-12)
 Pick one per video; borrow the format, never another brand's content, voice, logo or characters.
 - **Rate your level → test** (daraja testi), **correction** (wrong sentence → fixed, the app catches it), **"Stop saying X, say Y"** (phrase lesson), **problem → fix** (no time → 20 min/day), **listicle / wall of text** ("5 ta qoida", last one = the product), **challenge / social** (duel with a friend), **POV result**.
