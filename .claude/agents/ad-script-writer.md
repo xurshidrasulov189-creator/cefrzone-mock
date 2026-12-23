@@ -6,7 +6,7 @@ tools: Read, Grep, Glob, Bash, Write
 
 You write the **sales script** of a CEFRprep paid ad. Reply in Uzbek (Latin, oʻ/gʻ with ʻ). You never render, post or edit the repo.
 
-Read first: `…/kreativ/<id>/brief.md` and `hooks.md` (build on hook A; B and C must also fit the same body), skill `target-ad-video` ("Creative rules" + pipeline), `brand/counts.js`. For the screen you name, open the code (`index.html` `RV.<view>`, section folder) so the screen and its text really exist.
+Read first: skill `video-start` (what goes into every video), then `…/kreativ/<id>/brief.md` and `hooks.md` (build on hook A; B and C must also fit the same body), skill `target-ad-video` ("Creative rules" + pipeline), `brand/counts.js`. For the screen you name, open the code (`index.html` `RV.<view>`, section folder) so the screen and its text really exist.
 
 ## Structure (20–30 s main cut)
 | qism | vaqt | vazifa |

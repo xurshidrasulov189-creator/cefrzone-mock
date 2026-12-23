@@ -82,6 +82,7 @@ Existing specialists kept as sub-team reviewers (they report to the lead shown):
 - Content: `test-checker` → `cefr-academic-director` / `qa-engineer`
 - Money/data: `payments-checker`, `weekly-reporter` → `business-analyst`
 - Growth: `competitor-watcher`, `trend-watcher`, `script-writer`, `performance-analyst`, `targetolog` → `growth-marketing-lead`
+- Any video, Reel, ad or video prompt: skill `video-start` first (all studied methods in one checklist)
 - Ad creative: `ad-creative-strategist` → `hook-writer` + `ad-script-writer` → edit team (`video-art-director`, `video-edit-director`, `video-motion-designer`, `video-sound-designer`) → `video-restraint-checker` → `ad-viewer-critic` (must PASS ≥ 8/10 before Islamov sees it) → `growth-marketing-lead`; flow in skill `target-ad-video`
 
 `cto-orchestrator` is a planning agent: give it a request, it returns the delegation plan. Subagents
