@@ -36,12 +36,17 @@
     } catch (e) { }
   }
 
+  window.prepEv = ev; /* ux.js, guide.js and grow.js call prepEv(); it was never defined before 2026-12-23, so those events were lost */
+
   /* ---------- 1. after sign-up → level test ---------- */
   const oDone = window.stDone;
   if (typeof oDone === 'function') {
     window.stDone = function (r, pw, isNew) {
       try {
         const nx = G('afterLogin', null);
+        /* the XP promised on the result of the 1-minute exercise (brand/ux.js quick) */
+        const qk = isNew && window.uxQk ? uxQk() : null;
+        if (qk && window.prepGame && prepGame.get()) { uxQkPaid(); prepGame.add(qk.xp, '', true) }
         /* since 2026-12-21 only when the student asked for the level test (e.g. a "Daraja testi" button); a plain sign-up goes home */
         if (isNew && !G('lvl', null) && nx === 'level') { S('lvlFirst', Date.now()); ev('signup_lvl') }
         if (isNew && nx !== 'rprem') { /* a student on the way to payment goes straight to payment, with no extra pages (2026-12-22) */
