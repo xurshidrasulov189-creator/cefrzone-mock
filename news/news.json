@@ -21,6 +21,25 @@
    }
   },
   {
+   "id": "qk_1223",
+   "date": "2026-12-23",
+   "icon": "zap",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Yangi kelganlar endi avval 1 daqiqalik mashq ishlaydi",
+    "x": "Platformaga birinchi marta kirgan odam 3 ta oson savolga javob beradi, natijasini darrov koʻradi, keyin roʻyxatdan oʻtadi. Sizning sahifalaringiz oʻzgarmadi."
+   },
+   "en": {
+    "t": "Newcomers now start with a 1-minute exercise",
+    "x": "A first-time visitor answers 3 easy questions, sees the result at once and then signs up. Your own pages have not changed."
+   },
+   "ru": {
+    "t": "Новички теперь начинают с упражнения на 1 минуту",
+    "x": "Новый посетитель отвечает на 3 простых вопроса, сразу видит результат и затем регистрируется. Ваши страницы не изменились."
+   }
+  },
+  {
    "id": "oq_1223",
    "date": "2026-12-23",
    "icon": "sun",
