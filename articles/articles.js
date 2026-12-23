@@ -13,7 +13,7 @@ const AR_L = {
 const AR_FREE = 5;
 const arPrem = () => !!RD.me?.premium;
 const arNum = id => +id.split('-')[1];
-const arLocked = id => arNum(id) > AR_FREE && !arPrem();
+const arLocked = id => arNum(id) > AR_FREE && (!arPrem() || planShut('art', id)); /* Standard 30, Pro 100 articles of the student's choice (tools/tiers_1223.sql) */
 const arDone = () => store.get('arDone', {});
 const arMin = n => Math.max(1, Math.round(n / 180));
 const arTF = { T: 'True', F: 'False', NG: 'Not Given' };
@@ -99,8 +99,8 @@ RV.articles = async function (lvl) {
   if (AR.tp && !tps.includes(AR.tp)) AR.tp = '';
   const readN = Object.keys(done).filter(k => k.startsWith(lvl)).length;
   const allRead = Object.keys(done).length;
-  const status = prem ? `<span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${T('All 150 articles are open for you.', 'Barcha 150 ta maqola siz uchun ochiq.')}</span>`
-    : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T(`The first ${AR_FREE} articles of each level are free. Premium opens all 150 articles, exercises and PDFs.`, `Har bir darajaning dastlabki ${AR_FREE} ta maqolasi bepul. Premium barcha 150 ta maqola, mashqlar va PDF ni ochadi.`)}</span><button class="pri prembtn" data-go="${me ? 'premium' : 'account'}">⭐ ${me ? T('Get Premium', 'Premium olish') : T('Log in', 'Kirish')}</button>`;
+  const status = prem ? `<span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${planCap('art') != null ? T(`${planNm()}: choose any ${planCap('art')} articles. <b>${planUsed('art').length}</b> opened, <b>${planLeft('art')}</b> left.`, `${planNm()}: istalgan ${planCap('art')} ta maqolani tanlaysiz. <b>${planUsed('art').length}</b> ta ochildi, <b>${planLeft('art')}</b> ta qoldi.`) : T('All 150 articles are open for you.', 'Barcha 150 ta maqola siz uchun ochiq.')}</span>`
+    : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T(`The first ${AR_FREE} articles of each level are free. Premium opens more, up to all 150, with exercises and PDFs.`, `Har bir darajaning dastlabki ${AR_FREE} ta maqolasi bepul. Premium tarifga qarab koʻproq, 150 tagacha maqolani mashqlar va PDF bilan ochadi.`)}</span><button class="pri prembtn" data-go="${me ? 'premium' : 'account'}">⭐ ${me ? T('Get Premium', 'Premium olish') : T('Log in', 'Kirish')}</button>`;
   app.innerHTML = `<section class="rhero arhero"><div class="in"><h1>📰 <span>${T('Articles', 'Maqolalar')}</span></h1>
    <p>${T('Interesting articles written for B1, B2 and C1 learners. Tap a yellow word to see its meaning in Uzbek, listen to the text, learn the word list and check yourself with exercises.', 'B1, B2 va C1 oʻquvchilari uchun yozilgan qiziqarli maqolalar. Sariq soʻzni bossangiz, oʻzbekcha maʼnosi chiqadi. Matnni tinglang, soʻzlar roʻyxatini oʻrganing va mashqlar bilan oʻzingizni tekshiring.')}</p>
    <div class="facts"><div><b>150</b>${T('articles', 'maqola')}</div><div><b>3</b>${T('levels', 'daraja')}</div><div><b>${allRead}</b>${T('done by you', 'siz ishlagan')}</div></div></div></section>
@@ -113,7 +113,7 @@ RV.articles = async function (lvl) {
   const draw = () => {
     const q = AR.q.trim().toLowerCase();
     const L = list.filter(a => (!AR.tp || a.tp === AR.tp) && (!q || (a.t + ' ' + a.tp + ' ' + a.uz).toLowerCase().includes(q)));
-    $('#arG').innerHTML = L.map(a => { const lk = arLocked(a.id), d = done[a.id]; return `<button class="card arc ${lk ? 'lk' : ''} ${d ? 'dn' : ''}" data-go="${lk ? 'premium' : 'article'}" data-id="${a.id}"><span class="no">#${arNum(a.id)}</span><span class="ic">${a.ic}</span><b>${esc(a.t)}</b><span class="note">${esc(a.tp)}</span><span class="meta"><span class="pill">${AR_L[lvl].n}</span><span class="pill">⏱ ${arMin(a.n)} ${T('min', 'daq')}</span>${lk ? '<span class="pill rprem">🔒 Premium</span>' : arNum(a.id) <= AR_FREE && !prem ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : ''}${d ? `<span class="pill" style="background:color-mix(in srgb,var(--a2) 25%,transparent)">✅ ${d.s}/${d.n}</span>` : ''}</span></button>` }).join('') || `<p class="note">${T('Nothing found.', 'Hech narsa topilmadi.')}</p>`;
+    $('#arG').innerHTML = L.map(a => { const lk = arLocked(a.id), d = done[a.id]; return `<button class="card arc ${lk ? 'lk' : ''} ${d ? 'dn' : ''}" data-go="${lk ? 'premium' : 'article'}" data-id="${a.id}"><span class="no">#${arNum(a.id)}</span><span class="ic">${a.ic}</span><b>${esc(a.t)}</b><span class="note">${esc(a.tp)}</span><span class="meta"><span class="pill">${AR_L[lvl].n}</span><span class="pill">⏱ ${arMin(a.n)} ${T('min', 'daq')}</span>${lk ? '<span class="pill rprem">🔒 ' + (prem ? T('Bigger plan', 'Kattaroq tarif') : 'Premium') + '</span>' : arNum(a.id) <= AR_FREE && !prem ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : ''}${d ? `<span class="pill" style="background:color-mix(in srgb,var(--a2) 25%,transparent)">✅ ${d.s}/${d.n}</span>` : ''}</span></button>` }).join('') || `<p class="note">${T('Nothing found.', 'Hech narsa topilmadi.')}</p>`;
   };
   draw();
   app.querySelectorAll('[data-arl]').forEach(b => b.onclick = () => { AR.tp = ''; go('articles', b.dataset.arl) });
@@ -131,7 +131,10 @@ RV.article = async function (id) {
   await live(rdState().catch(() => { }));
   const i = list.findIndex(a => a.id === id), a = list[i];
   if (!a) return go('articles', lvl);
-  if (arLocked(id) && !(window.hwArtOpen && hwArtOpen(id))) return go('premium');
+  if (!(window.hwArtOpen && hwArtOpen(id))) {
+    if (arLocked(id)) return arPrem() ? planStop('art', 'articles', lvl) : go('premium');
+    if (arPrem() && !(await live(planUse('art', id)))) return planStop('art', 'articles', lvl);
+  }
   const seed = arSeed(id), done = arDone()[id];
   const paras = arMark(a);
   const gapOpts = arShuffle(a.gap.map(g => g[1]), seed);

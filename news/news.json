@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "tariflar_1223",
+   "date": "2026-12-23",
+   "icon": "crown",
+   "color": "#ffb547",
+   "go": "premium",
+   "uz": {
+    "t": "Premium tariflari yangilanmoqda",
+    "x": "Standard, Pro va Max nimani ochishi endi kartalarning oʻzida aniq yoziladi. Max tarifiga har hafta ustoz bilan individual suhbat qoʻshiladi. Oldin olingan Premium oʻzgarmaydi."
+   },
+   "en": {
+    "t": "Premium plans are being updated",
+    "x": "Each card now says exactly what Standard, Pro and Max open. Max gets a weekly individual talk with the teacher. Premium you already have does not change."
+   }
+  },
+  {
    "id": "silliq_1223",
    "date": "2026-12-23",
    "icon": "rotate-ccw",

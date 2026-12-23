@@ -16,7 +16,9 @@ const GR_B = {
    a Grammar page opens (index.html window.loadMod) while the plan needs grFind() on every page */
 const GR_FREE = ['g01', 'g02', 'g03', 'g11', 'g12', 'g13', 'g21', 'g22', 'g23'];
 const grPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
-const grLocked = id => !GR_FREE.includes(id) && !grPrem() && !(window.hwGrOpen && hwGrOpen(id));
+/* Standard: 10 lessons of the student's choice, Pro: 20 (A2–B2); the B2–C1 lessons (g21–g30) are the special lessons of Max (tools/tiers_1223.sql) */
+const grMax = id => planCap('gr') != null && id > 'g20';
+const grLocked = id => !GR_FREE.includes(id) && (!grPrem() || grMax(id) || planShut('gr', id)) && !(window.hwGrOpen && hwGrOpen(id));
 const grDone = () => store.get('grDone', {});
 function grSave(id, k, v) { const d = grDone(); d[id] = Object.assign({}, d[id], { [k]: v }); store.set('grDone', d); if (window.hwGrDone && window.hwGrOpen && hwGrOpen(id) && grFull(d[id])) hwGrDone(id, d[id].ex) }
 const grFull = x => !!x && x.ex >= 70 && x.sp && x.wr;
@@ -86,8 +88,8 @@ RV.grammar = async function (band) {
   let L; try { L = await live(grLoad()) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the lessons', 'Darslarni yuklab boʻlmadi')}: ${esc(errT(e))}</p><button data-go="home">←</button></div>`; return }
   if (typeof rdState === 'function') await live(rdState().catch(() => { }));
   const D = grDone(), prem = grPrem(), full = L.filter(x => grFull(D[x.id])).length;
-  const status = prem ? `<span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${T('All 30 lessons are open for you.', 'Barcha 30 ta dars siz uchun ochiq.')}</span>`
-    : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T('The first 3 lessons of each level are free. Premium opens all 30 lessons.', 'Har bir darajaning dastlabki 3 ta darsi bepul. Premium barcha 30 ta darsni ochadi.')}</span><button class="pri prembtn" data-go="premium">⭐ Premium</button>`;
+  const status = prem ? `<span class="pill rprem">⭐ Premium</span><span style="flex:1;min-width:220px">${planCap('gr') != null ? T(`${planNm()}: choose any ${planCap('gr')} lessons from A2 to B2. <b>${planUsed('gr').length}</b> opened, <b>${planLeft('gr')}</b> left. The special B2–C1 lessons are in Max.`, `${planNm()}: A2 dan B2 gacha istalgan ${planCap('gr')} ta darsni tanlaysiz. <b>${planUsed('gr').length}</b> ta ochildi, <b>${planLeft('gr')}</b> ta qoldi. Maxsus B2–C1 darslar Max tarifida.`) : T('All 30 lessons are open for you.', 'Barcha 30 ta dars siz uchun ochiq.')}</span>`
+    : `<span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${T('The first 3 lessons of each level are free. Premium opens more, Max all 30 lessons.', 'Har bir darajaning dastlabki 3 ta darsi bepul. Premium koʻproq dars ochadi, Max esa 30 tasini ham.')}</span><button class="pri prembtn" data-go="premium">⭐ Premium</button>`;
   const list = L.filter(x => x.band === band);
   app.innerHTML = `<section class="rhero grhero"><div class="in"><h1>📐 <span>${T('Grammar', 'Grammatika')}</span></h1>
    <p>${T('Every grammar topic from your study plan: a clear explanation in Uzbek, typical mistakes, exercises with instant checking, and practice using the structure in Speaking and Writing.', 'Rejangizdagi har bir grammatika mavzusi: oʻzbekcha tushuntirish, koʻp uchraydigan xatolar, darhol tekshiriladigan mashqlar va shu qoidani Speaking hamda Writingda qoʻllash.')}</p>
@@ -95,7 +97,7 @@ RV.grammar = async function (band) {
   <div class="rstat"><div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${status}</div></div>
   <div class="grlv">${Object.entries(GR_B).map(([k, B]) => `<button class="${k === band ? 'on' : ''}" style="--c:${B.c}" data-grb="${k}"><b>${B.n}</b><span class="note">${esc(T(...B.d))}</span></button>`).join('')}</div>
   <p class="note">${T('Each lesson: 1 Rule · 2 Mistakes · 3 Exercises · 4 Speaking · 5 Writing. A lesson is complete at 70% in the exercises plus Speaking and Writing.', 'Har dars: 1 Qoida · 2 Xatolar · 3 Mashqlar · 4 Speaking · 5 Writing. Mashqlarda 70% va Speaking hamda Writing bajarilsa, dars tugagan hisoblanadi.')}</p>
-  <div class="grgrid">${list.map(x => { const lk = grLocked(x.id), d = D[x.id], f = grFull(d); return `<button class="card grc ${lk ? 'lk' : ''} ${f ? 'dn' : ''}" data-go="${lk ? 'premium' : 'gram'}" data-id="${x.id}"><span class="no">#${+x.id.slice(1)}</span><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><span class="note">${esc(x.plan)}</span><span class="meta">${lk ? '<span class="pill">🔒 Premium</span>' : f ? `<span class="pill" style="background:#e6f7ef;color:#0b7a4f">✅ ${T('done', 'tugatildi')}</span>` : d ? `<span class="pill">${d.ex != null ? T('exercises', 'mashq') + ' ' + d.ex + '%' : T('started', 'boshlangan')}</span>` : ''}${d?.sp ? '<span class="pill">🎙 ✓</span>' : ''}${d?.wr ? '<span class="pill">✍️ ✓</span>' : ''}</span></button>` }).join('')}</div>`;
+  <div class="grgrid">${list.map(x => { const lk = grLocked(x.id), d = D[x.id], f = grFull(d); return `<button class="card grc ${lk ? 'lk' : ''} ${f ? 'dn' : ''}" data-go="${lk ? 'premium' : 'gram'}" data-id="${x.id}"><span class="no">#${+x.id.slice(1)}</span><span class="ic">${x.ic}</span><b>${esc(x.t)}</b><span class="note">${esc(x.plan)}</span><span class="meta">${lk ? `<span class="pill">🔒 ${grMax(x.id) ? 'Max' : prem ? T('Bigger plan', 'Kattaroq tarif') : 'Premium'}</span>` : f ? `<span class="pill" style="background:#e6f7ef;color:#0b7a4f">✅ ${T('done', 'tugatildi')}</span>` : d ? `<span class="pill">${d.ex != null ? T('exercises', 'mashq') + ' ' + d.ex + '%' : T('started', 'boshlangan')}</span>` : ''}${d?.sp ? '<span class="pill">🎙 ✓</span>' : ''}${d?.wr ? '<span class="pill">✍️ ✓</span>' : ''}</span></button>` }).join('')}</div>`;
   app.querySelectorAll('[data-grb]').forEach(b => b.onclick = () => go('grammar', b.dataset.grb));
 };
 
@@ -108,11 +110,12 @@ RV.gram = async function (arg) {
   let L; try { L = await live(grLoad()) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(errT(e))}</p><button data-go="grammar">←</button></div>`; return }
   const x = L.find(l => l.id === id); if (!x) return go('grammar');
   if (typeof rdState === 'function') await live(rdState().catch(() => { }));
-  if (grLocked(id)) return go('premium');
+  if (grLocked(id)) return grPrem() ? planStop(grMax(id) ? 'grmax' : 'gr', 'grammar', x.band) : go('premium');
+  if (grPrem() && !(window.hwGrOpen && hwGrOpen(id)) && !(await live(planUse('gr', id)))) return planStop('gr', 'grammar', x.band);
   GR.band = x.band; grSave(id, 'seen', 1);
   const fromPlan = sessionStorage.getItem('grFrom') === 'plan';
   let step = st0 || GR.step[id] || 'rule';
-  const i = L.indexOf(x), nx = L[i + 1] && L[i + 1].band === x.band ? L[i + 1] : null;
+  const i = L.indexOf(x), nx = L[i + 1] && L[i + 1].band === x.band && !(grPrem() && grLocked(L[i + 1].id)) ? L[i + 1] : null;
   const steps = () => { const d = grDone()[id] || {}; return `<div class="grsteps">${GR_ST().map(([k, l]) => `<button data-grs="${k}" class="${k === step ? 'on' : ''} ${(k === 'ex' && d.ex >= 70) || (k === 'sp' && d.sp) || (k === 'wr' && d.wr) ? 'ok' : ''}">${l}${(k === 'ex' && d.ex != null) ? ' · ' + d.ex + '%' : ''}${(k === 'sp' && d.sp) || (k === 'wr' && d.wr) ? ' ✓' : ''}</button>`).join('')}</div>` };
   const head = () => `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="row" style="gap:8px"><button data-go="grammar" data-id="${x.band}">← ${T('Grammar', 'Grammatika')}</button>${fromPlan ? `<button data-go="plan">📅 ${T('Back to my plan', 'Rejaga qaytish')}</button>` : ''}</span><span class="pill" style="background:${GR_B[x.band].c};color:#fff">${GR_B[x.band].n}</span></div>
    <h1 style="margin:14px 0 2px">${x.ic} ${esc(x.t)}</h1><p class="note" style="margin:0 0 6px">${esc(x.plan)}</p><p style="margin:6px 0 0;line-height:1.6">${esc(x.intro)}</p>

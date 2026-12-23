@@ -9,10 +9,18 @@ const PM_SK = {
 const pmFreeN = () => +(PM.cfg?.free_topics ?? 5);
 const pmFreePhr = () => +(PM.cfg?.free_phrases ?? 0);
 const pmIsPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
+/* plans and limits. Without `tiers` (the SQL is not run yet, or the last try failed) it is asked again, so nobody pays by an old text */
+function pmCfg(force) {
+  if (!cloudOn() || (!force && PM.cfg && !PM.bad && (PM.cfg.tiers || Date.now() - (PM.at || 0) < 20000))) return Promise.resolve();
+  if (PM.wait) return PM.wait;
+  return PM.wait = rpc('prem_cfg', {}).then(c => { PM.cfg = c || {}; PM.at = Date.now(); PM.bad = 0; try { PM.cfg.tiers ? localStorage.setItem('mls_pmtiers', JSON.stringify(PM.cfg.tiers)) : localStorage.removeItem('mls_pmtiers') } catch (e) { } })
+    .catch(() => { PM.at = 0; if (PM.cfg && !PM.bad) return; PM.bad = 1; PM.cfg = { free_topics: 5 }; try { const t = JSON.parse(localStorage.getItem('mls_pmtiers') || 'null'); if (t) PM.cfg.tiers = t } catch (e) { } }).finally(() => { PM.wait = null });
+}
+window.pmCfg = pmCfg;
 async function pmState(force) {
   const t = [];
   if (typeof rdState === 'function') t.push(rdState(force).catch(() => { }));
-  if ((!PM.cfg || force) && cloudOn()) t.push(rpc('prem_cfg', {}).then(c => { PM.cfg = c || {} }).catch(() => { PM.cfg = PM.cfg || { free_topics: 5 } }));
+  t.push(pmCfg(force));
   await Promise.all(t);
   return pmIsPrem();
 }
@@ -80,7 +88,23 @@ function pmBooksStrip() {
 }
 /* plan names (2026-12-22, Islamov): Standard = 10 days, Pro = 1 month, Max = 3 months */
 const pmName = p => { const d = pmD(p); return d < 30 ? 'Standard' : d < 90 ? 'Pro' : 'Max' };
-const PM_LIM = 20; /* tests of every section in Standard; the server keeps the same number in app_pay.lim_n (tools/lim20_1222.sql) */
+const PM_LIM = 20; /* tests of every section in Standard before tools/tiers_1223.sql is run; after it the numbers come from the server (pmTier) */
+/* what each plan opens (2026-12-23, Islamov): app_pay.tiers through prem_cfg. null = the SQL is not run yet: the old texts and the old rules */
+const pmTierN = p => { const d = pmD(p); return d < 30 ? 1 : d < 90 ? 2 : 3 };
+const pmTiers = () => PM.cfg?.tiers && PM.cfg.tiers['1'] && PM.cfg.tiers['2'] ? PM.cfg.tiers : null;
+const pmTier = n => pmTiers() && (n < 3 ? pmTiers()[n] : {});
+/* one more line under "the daily feedback is used up" */
+const pmFbMore = () => { const P = window.planNow && planNow(), t = pmTiers(); return P && t && planCap('fb') != null ? ' ' + (P.t === 1 ? T(`Pro gives ${t['2'].fb} a day, Max up to 10.`, `Pro tarifida kuniga ${t['2'].fb} ta, Max’da 10 tagacha.`) : T('Max gives up to 10 a day.', 'Max tarifida kuniga 10 tagacha.')) : '' };
+window.pmFbMore = pmFbMore;
+/* the teacher of the weekly talk (Max) */
+const PM_TCH = { name: 'Xurshid Rasulov', cefr: 71, ielts: '7.5', yrs: 4 };
+const pmTeach = () => `<div class="ptus"><span class="ptuk">${pmI('crown', '👑')} ${T('Only in Max', 'Faqat Max’da')}</span><b>${T('An individual talk with the teacher every week', 'Har hafta ustoz bilan individual suhbat')}</b><div class="ptun">${PM_TCH.name}</div><div class="ptuc"><span>CEFR <b>${PM_TCH.cefr}</b></span><span>IELTS <b>${PM_TCH.ielts}</b></span><span>${T(`<b>${PM_TCH.yrs}</b> years of experience`, `<b>${PM_TCH.yrs}</b> yil tajriba`)}</span></div><small>${T('Multilevel, IELTS or English: on any topic you choose.', 'Multilevel, IELTS yoki ingliz tili: istalgan mavzuda.')}</small></div>`;
+/* the list inside a plan card */
+function pmTierList(p, N, li) {
+  const n = pmTierN(p), c = pmTier(n), sm = +((window.COUNTS || {}).speakingMocks) || 70;
+  if (n === 3) return li(1, T('Every test and every mock, nothing is closed', 'Hamma testlar va mocklar, yopiq joy yoʻq')) + li(1, T(`${N.gr} grammar lessons, with 10 special B2–C1 lessons`, `${N.gr} ta grammatika darsi, 10 ta maxsus B2–C1 darsi bilan`)) + li(1, T(`All ${N.ar} articles with word lists`, `${N.ar} ta maqolaning hammasi, soʻzlari bilan`)) + li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha')) + li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'));
+  return li(1, c.mock != null ? T(`${c.mock} full mocks with timing`, `${c.mock} ta toʻliq mock, vaqt bilan`) : T(`Full mocks of all ${c.test} tests`, `${c.test} ta testning hammasida toʻliq mock`)) + li(1, T(`${Math.min(sm, c.smock)} Speaking mocks`, `${Math.min(sm, c.smock)} ta Speaking mock`)) + li(1, T(`Feedback, ${c.fb} a day`, `Feedback, kuniga ${c.fb} ta`)) + li(1, T(`${c.art} articles of your choice`, `${c.art} ta maqola, oʻzingiz tanlaysiz`)) + li(1, T(`${c.gr} grammar lessons`, `${c.gr} ta grammatika darsi`)) + li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'));
+}
 function pmCounts() {
   const C = window.COUNTS || {}, n = (f, k, d) => { try { return +f() || +C[k] || d } catch (e) { return +C[k] || d } };
   return { rd: n(() => RD.n, 'reading', 70), ls: n(() => LS.n, 'listening', 70), wr: n(() => WR.tests.length, 'writing', 70), sp: n(() => 0, 'speakingTopics', 30), gr: n(() => 0, 'grammar', 30), ar: n(() => 0, 'articles', 150) };
@@ -94,11 +118,12 @@ function pmCards(prem) {
   const li = (ok, t) => `<li class="${ok ? '' : 'no'}">${pmI(ok ? 'check' : 'x', ok ? '✓' : '✕')}<span>${t}</span></li>`;
   const T4 = [['book-open', '📖', N.rd, 'Reading', T('tests', 'test')], ['headphones', '🎧', N.ls, 'Listening', T('tests', 'test')], ['pen-line', '✍️', N.wr, 'Writing', T('tests', 'test')], ['mic', '🎙', N.sp, 'Speaking', T('topics + 70 mocks', 'mavzu + 70 mock')]];
   return `<div class="ptsg">${P.map(p => `<button type="button" data-to="${pmD(p)}" aria-pressed="${pmD(p) === hotD}" class="${pmD(p) === hotD ? 'on' : ''}"><b>${pmName(p)}</b><small>${pmLen(p)}</small><span>${pmSom(p.price).replace(' soʻm', '')}</span></button>`).join('')}</div><div class="ptr">${P.map(p => {
-    const d = pmD(p), hot = d === hotD, off = d === offD, of = off && o, gs = off && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0, nm = pmName(p), lim = d < 30;
-    return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}"><span class="pttag">${hot && rec ? T(`Fits you: ${rec.n} days to the exam`, `Sizga mos: imtihongacha ${rec.n} kun`) : of ? T('A discount for you', 'Siz uchun chegirma') : hot || d >= 90 ? T('Best value', 'Eng foydali') : lim ? T('To start with', 'Boshlab koʻrish uchun') : T('All tests open', 'Hamma testlar ochiq')}</span>
+    const d = pmD(p), hot = d === hotD, off = d === offD, of = off && o, gs = off && g, save = base && d > 30 ? Math.round(base.price * d / 30 - p.price) : 0, nm = pmName(p), lim = d < 30, tr = pmTier(pmTierN(p)), cap = tr && tr.test;
+    return `<article class="card ptc${hot ? ' hot' : ''}" data-d="${d}"><span class="pttag">${hot && rec ? T(`Fits you: ${rec.n} days to the exam`, `Sizga mos: imtihongacha ${rec.n} kun`) : of ? T('A discount for you', 'Siz uchun chegirma') : hot || d >= 90 ? T('Best value', 'Eng foydali') : lim ? T('To start with', 'Boshlab koʻrish uchun') : tr ? T('For steady practice', 'Muntazam tayyorgarlik uchun') : T('All tests open', 'Hamma testlar ochiq')}</span>
      <div class="pthd"><h2><span class="ptic">${lim ? pmI('zap', '⚡') : d < 90 ? pmI('calendar-days', '📅') : pmI('crown', '👑')}</span><span>${nm}<small>${pmLen(p)}</small></span></h2><div class="ptpr">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}<b>${pmSom(p.price)}</b><small>${save > 0 ? T(`${pmSom(save)} less than paying monthly`, `oyma-oy toʻlashdan ${pmSom(save)} arzon`) : T(`one payment for ${d} days`, `${d} kun uchun bitta toʻlov`)}</small></div></div>
-     <div class="pt4">${T4.map((t, i) => `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${lim ? `${Math.min(PM_LIM, t[2])}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${t[4]}</em></span></div>`).join('')}</div>
-     <ul>${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Pro’dagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}</ul>
+     ${tr && d >= 90 ? pmTeach() : ''}
+     <div class="pt4">${T4.map((t, i) => { const m = tr ? cap || 999 : lim ? PM_LIM : 999, x = Math.min(m, t[2]); return `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${x < t[2] ? `${x}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${tr && i === 3 ? T('topics', 'mavzu') : t[4]}</em></span></div>` }).join('')}</div>
+     <ul>${tr ? pmTierList(p, N, li) + (bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : '') : `${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Pro’dagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}`}</ul>
      ${of || gs ? `<div class="ptbk"><div class="ptbt"><span>${T('Bonus, free', 'Bonus, bepul')}</span><b>${T('4 full mock books', '4 ta toʻliq mock kitob')}</b><small>${T('120 mocks that are not on the platform', 'Platformada yoʻq 120 ta mock')}</small></div><div class="ptbi">${PM_BK.map(n => pmBkImg(n)).join('')}</div></div>` : ''}
      ${of ? (o.state === 'on' ? `<div class="ptt" role="timer" aria-live="off"><span>${T('Offer ends in', 'Taklif tugashiga')}</span>${pmClock()}<small>${T(`After that: ${pmSom(p.was)}, without the books`, `Keyin ${pmSom(p.was)}, kitoblarsiz`)}</small></div>` : `<div class="ptt"><span>${T('Your offer is kept: send the corrected receipt within 48 hours.', 'Taklifingiz saqlangan: tuzatilgan chekni 48 soat ichida yuboring.')}</span></div>`) : ''}
      ${gs ? `<div class="ptt"><span>${ME() ? T(`From the moment you open the payment page, for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b> with the books.`, `Toʻlov sahifasini ochganingizdan boshlab ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>, kitoblari bilan.`) : T(`Sign up free: for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b> with the books.`, `Bepul roʻyxatdan oʻting: ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>, kitoblari bilan.`)}</span></div>` : ''}
@@ -242,6 +267,16 @@ body.tgfs .pmshc{padding-bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px)
 .pt4 b{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:transparent;background:linear-gradient(105deg,var(--ink) 42%,color-mix(in srgb,var(--pa) 70%,#fff) 50%,var(--ink) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:ptgl 5.5s ease-in-out infinite;animation-delay:calc(var(--i)*.18s + 1s)}
 .pt4 b small{font-size:14px;font-weight:700;letter-spacing:0;opacity:.62}.pt4 span{grid-column:1/-1;font-size:13px;line-height:1.3;color:var(--ink);font-weight:600}.pt4 em{font-style:normal;font-weight:500;color:var(--mut)}
 @keyframes ptgl{0%,45%{background-position:100% 0}80%,100%{background-position:0 0}}@keyframes ptin{from{opacity:0;transform:translateY(10px) scale(.96)}}
+/* the teacher block of Max: gold, a sheen runs over it, a light runs round it */
+.ptus{position:relative;overflow:hidden;isolation:isolate;display:grid;gap:6px;padding:16px;border-radius:18px;color:#3d2400;background:linear-gradient(135deg,#ffe3a6 0%,#ffc45e 45%,#ffab33 100%);box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 16px 34px -16px rgba(255,150,20,.85);animation:ptusg 3.4s ease-in-out infinite}
+.ptus::before{content:'';position:absolute;z-index:-1;top:-20%;bottom:-20%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-18deg);animation:ptuss 3.4s ease-in-out infinite}
+@keyframes ptuss{0%,25%{transform:translateX(-160%) skewX(-18deg)}75%,100%{transform:translateX(330%) skewX(-18deg)}}@keyframes ptusg{50%{box-shadow:0 0 0 1px rgba(255,255,255,.8) inset,0 0 0 6px rgba(255,181,71,.22),0 20px 40px -14px rgba(255,150,20,1)}}
+.ptuk{justify-self:start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#fff;background:#3d2400;border-radius:99px;padding:4px 11px}.ptuk svg{width:15px;height:15px;color:#ffc45e}
+.ptus>b{font-size:20px;line-height:1.2;letter-spacing:-.01em}.ptun{font-size:16px;font-weight:700}.ptuc{display:flex;flex-wrap:wrap;gap:6px}.ptuc span{font-size:13.5px;font-weight:600;background:rgba(255,255,255,.62);border-radius:9px;padding:4px 9px;white-space:nowrap}.ptuc b{font-weight:800}.ptus small{font-size:13.5px;line-height:1.35;font-weight:500}
+.pmlf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.pmlf span{font-size:14px;background:var(--soft);border-radius:10px;padding:6px 11px}.pmlf b{font-variant-numeric:tabular-nums}
+.pmtk1{margin-top:14px!important;border:2px solid var(--amb)!important;display:grid;gap:4px}.pmtk1 h2{margin:6px 0 0;font-size:21px}.pmtk1>.note{margin:0}.pmtk1 form{display:grid;gap:4px;margin-top:6px}.pmtk1 form button{margin-top:10px;justify-content:center}.pmtkd{display:flex;gap:10px;margin-top:10px;line-height:1.45;overflow-wrap:anywhere}.pmtkd svg{flex:none;width:22px;height:22px;color:var(--mint-d,#0b7a4f)}
+.pmx4 td:nth-child(n+2){width:16%}.pmx4 td:nth-child(3){background:none!important}.pmx4 td:nth-child(5){background:var(--amb-s,#fff4df)}@media(max-width:560px){.pmdet:has(.pmx4){padding:4px 8px 10px}.pmx4 td{padding:7px 3px;font-size:12px;overflow-wrap:anywhere}.pmx4 td:nth-child(n+2){font-size:11.5px}.pmx4 th{font-size:11.5px;padding:8px 1px}}
+@media(prefers-reduced-motion:reduce){.ptus,.ptus::before{animation:none}}html.mlite .ptus,html.mlite .ptus::before{animation:none}
 /* Max: a light runs round the edge, the books float */
 @property --pta{syntax:'<angle>';inherits:false;initial-value:0deg}
 .ptc.hot::before{content:'';position:absolute;inset:-3px;border-radius:24px;padding:3px;pointer-events:none;background:conic-gradient(from var(--pta),transparent 0 62%,#ffd98a 74%,#fff 80%,#ffb547 86%,transparent 96%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ptrun 4.5s linear infinite}
@@ -320,6 +355,49 @@ function pmRows() {
     [T('Leaderboard and homework', 'Reyting va uyga vazifa'), '✅', '✅'],
   ];
 }
+/* Free / Standard / Pro / Max, only the lines where the plans differ, then what all three have */
+function pmTable() {
+  const t = pmTiers(), a = t['1'], b = t['2'], N = pmCounts(), F = pmFreeN(), sm = +((window.COUNTS || {}).speakingMocks) || 70, R = [
+    [T('Reading, Listening, Writing: tests in each', 'Reading, Listening, Writing: har biridan test'), 3, a.test, b.test, N.rd],
+    [T('Speaking topics', 'Speaking mavzulari'), F, Math.min(a.test, N.sp), Math.min(b.test, N.sp), N.sp],
+    [T('Full mocks (R / L / W)', 'Toʻliq mocklar (R / L / W)'), T('tests 1–3', '1–3-testlar'), a.mock ?? '✅', b.mock ?? T(`of its ${b.test} tests`, `${b.test} ta testda`), '✅'],
+    [T('Speaking mocks', 'Speaking mocklar'), '–', a.smock, Math.min(b.smock, sm), sm],
+    [T('Feedback on Writing and Speaking', 'Writing va Speaking uchun feedback'), T('3 texts in total', 'jami 3 ta matn'), T(`${a.fb} a day`, `kuniga ${a.fb}`), T(`${b.fb} a day`, `kuniga ${b.fb}`), T('10 a day', 'kuniga 10')],
+    [T('Articles', 'Maqolalar'), 15, a.art, b.art, N.ar],
+    [T('Grammar lessons', 'Grammatika darslari'), 9, a.gr, b.gr, N.gr],
+    [T('Weekly talk with the teacher', 'Har hafta ustoz bilan suhbat'), '–', '–', '–', '✅'],
+    [T('Day-by-day plan, Telegram reminders', 'Kunma-kun reja, Telegram eslatma'), '–', '✅', '✅', '✅'],
+    [T('Idioms, linkers, templates, model answers', 'Idiomalar, bogʻlovchilar, shablonlar, namunalar'), T('a part', 'bir qismi'), '✅', '✅', '✅'],
+  ], cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
+  return `<table class="pmx pmx4"><thead><tr><th></th><th>${T('Free', 'Bepul')}</th><th>Standard</th><th>Pro</th><th class="pp">Max</th></tr></thead><tbody>${R.map(r => `<tr><td>${r[0]}</td>${r.slice(1).map(cell).join('')}</tr>`).join('')}</tbody></table>`;
+}
+/* a Premium student: what is left in the running plan */
+function pmMine() {
+  const P = window.planNow && planNow();
+  if (!P) return pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Standard: tests 1–${pmLim()} of every section are open. Take Pro or Max and all of them open at once.`, `Standard: har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)}</p>` : '';
+  if (!P.t) return '';
+  if (P.old && P.cap.fb == null) return pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Tests 1–${pmLim()} of every section are open.`, `Har boʻlimda 1–${pmLim()}-testlar ochiq.`)}</p>` : '';
+  const q = (k, l) => P.cap[k] == null ? '' : `<span>${l} <b>${planLeft(k)}</b>/${P.cap[k]}</span>`;
+  const L = [q('mock', T('mocks', 'mock')), q('smock', 'Speaking mock'), q('art', T('articles', 'maqola')), q('gr', T('grammar', 'grammatika')), q('fb', T('feedback today', 'bugungi feedback'))].join('');
+  return `<p style="margin:8px 0 0"><b>${planNm()}</b>${P.cap.test != null ? ` · ${T(`tests 1–${P.cap.test} of every section`, `har boʻlimda 1–${P.cap.test}-testlar`)}` : ` · ${T('everything is open', 'hammasi ochiq')}`}</p>${L ? `<p class="note" style="margin:8px 0 0">${T('Left in your plan:', 'Tarifingizda qoldi:')}</p><div class="pmlf">${L}</div>` : ''}`;
+}
+/* Max: ask for this week's talk with the teacher (rpc talk_book, the admin gets it in Telegram) */
+function pmTalk() {
+  const P = window.planNow && planNow(), K = P && P.talk; if (!K) return '';
+  return `<div class="card pmtk1" id="pmTk1"><span class="ptuk">${pmI('crown', '👑')} Max</span><h2>${T('Your talk with the teacher this week', 'Bu haftalik ustoz bilan suhbat')}</h2><p class="note">${PM_TCH.name} · CEFR ${PM_TCH.cefr} · IELTS ${PM_TCH.ielts}</p>${K.week
+    ? `<div class="pmtkd">${pmI('circle-check', '✓')}<span><b>${T('You are on the list', 'Soʻrovingiz qabul qilindi')}</b><br>${esc(K.week.topic)} · ${esc(K.week.slot)}<br><small class="note">${T('The teacher contacts you by Telegram or phone. You can book the next talk from Monday.', 'Ustoz siz bilan Telegram yoki telefon orqali bogʻlanadi. Keyingi suhbatga dushanbadan yozilasiz.')}</small></span></div>`
+    : `<form id="pmTkF"><label for="pmTkT">${T('What do you want to talk about?', 'Nima haqida gaplashmoqchisiz?')}</label><input id="pmTkT" maxlength="200" autocomplete="off" placeholder="${T('e.g. Speaking Part 3, my essay, IELTS plan', 'masalan: Speaking Part 3, essem, IELTS rejasi')}"><label for="pmTkS">${T('Which day and time suit you?', 'Qaysi kun va soat qulay?')}</label><input id="pmTkS" maxlength="120" autocomplete="off" placeholder="${T('e.g. Friday after 18:00', 'masalan: juma, 18:00 dan keyin')}"><p class="note" id="pmTkE" role="alert" style="color:var(--red);margin:6px 0 0"></p><button class="pri big prembtn" type="submit">${T('Book the talk', 'Suhbatga yozilish')}</button></form>`}</div>`;
+}
+function pmTalkBind() {
+  const F = $('#pmTkF'); if (!F) return;
+  F.onsubmit = async e => {
+    e.preventDefault(); const t = $('#pmTkT').value.trim(), s = $('#pmTkS').value.trim(), er = $('#pmTkE'), b = F.querySelector('button'), me = ME();
+    if (t.length < 2 || s.length < 2) return er.textContent = T('Write the topic and the time.', 'Mavzu va vaqtni yozing.');
+    b.disabled = true; er.textContent = '';
+    try { const r = await rpc('talk_book', { p_sid: me.sid, p_pin: me.pin, p_topic: t, p_slot: s }); if (planNow()?.talk) planNow().talk.week = r; const c = $('#pmTk1'); if (c) c.outerHTML = pmTalk() }
+    catch (x) { b.disabled = false; er.textContent = errT(x); if (/talk booked/.test(x.message)) rdState(true).then(() => { const c = $('#pmTk1'); if (c && planNow()?.talk?.week) c.outerHTML = pmTalk() }).catch(() => { }) }
+  };
+}
 const pmNum = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
 RV.premium = async function () {
   app.innerHTML = skel(3);
@@ -333,7 +411,7 @@ RV.premium = async function () {
   const cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
   const wait = M.pay?.status === 'new' ? `<div class="card pmok"><b>✅ ${T('Your payment was received!', 'Toʻlovingiz qabul qilindi!')}</b><p class="note" style="margin:6px 0 0">${T('The admin checks your receipt and Premium opens within 2 minutes.', 'Admin chekingizni koʻrib chiqadi va Premium 2 daqiqa ichida ochiladi.')}</p></div>` : '';
   const cta = prem
-    ? wait + `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Standard: tests 1–${pmLim()} of every section are open. Take Pro or Max and all of them open at once.`, `Standard: har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)}</p>` : ''}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>`
+    ? wait + `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmMine()}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>${pmTalk()}`
     : wait;
   /* 2026-12-22 (Islamov): three separate plan blocks right under the title; the "how much practice" calculator is gone;
      the books strip at the bottom only while this student can get (or has) the books */
@@ -343,9 +421,9 @@ RV.premium = async function () {
   <div id="pmEx">${!prem && window.pmExamBox ? pmExamBox() : ''}</div><div id="pmPl">${pmCards(prem)}</div>
   ${window.parBtn && !prem ? `<div id="pmUn">${parBtn()}${payAsk()}</div>` : ''}
   <details class="pmdet"><summary><span>${T('Free vs Premium: full table', 'Bepul va Premium: toʻliq jadval')}</span><span class="ar">▾</span></summary>
-   <p class="note" style="margin:10px 0 0">${T(`Premium here means Pro and Max. In Standard ${PM_LIM} tests (Speaking: ${PM_LIM} topics) of every section open, the rest is the same.`, `Jadvaldagi Premium: Pro va Max. Standard tarifida har boʻlimdan ${PM_LIM} ta test (Speaking’da ${PM_LIM} ta mavzu) ochiladi, qolgani bir xil.`)}</p><table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table></details>${strip}</div>`;
+   ${pmTiers() ? pmTable() : `<p class="note" style="margin:10px 0 0">${T(`Premium here means Pro and Max. In Standard ${PM_LIM} tests (Speaking: ${PM_LIM} topics) of every section open, the rest is the same.`, `Jadvaldagi Premium: Pro va Max. Standard tarifida har boʻlimdan ${PM_LIM} ta test (Speaking’da ${PM_LIM} ta mavzu) ochiladi, qolgani bir xil.`)}</p><table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table>`}</details>${strip}</div>`;
   const bind = () => { pmCardsBind(); app.querySelectorAll('.pmbuy').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); pmBuyGo() }) };
-  bind(); pmMyBooksBind();
+  bind(); pmMyBooksBind(); pmTalkBind();
   const exam = () => { if (window.pmExamBind) pmExamBind(() => { const x = $('#pmEx'), w = $('#pmPl'); if (!x || !w) return; x.innerHTML = pmExamBox(); w.innerHTML = pmCards(prem); bind(); exam() }) };
   exam();
   if (window.parBind) parBind(() => { const d = +document.querySelector('.ptsg .on')?.dataset.to, P = pmPlans(); return P.find(p => pmD(p) === d) || pmSel() });
@@ -359,7 +437,7 @@ function pmCtx(view, el) {
   const C = {
     speaking: ['mic', '🎙', T('Every Speaking topic', 'Hamma Speaking mavzulari'), T(`Premium opens all${B ? ' ' + B : ''} topics with B2/C1 sample answers, vocabulary and feedback on your answers.`, `Premium bilan${B ? ' ' + B + ' ta' : ''} mavzuning hammasi ochiladi: B2/C1 namuna javoblar, lugʻat va javoblaringizga feedback.`)],
     phrases: ['message-circle', '💬', T('100 idioms, 100 linkers, 81 phrases by part, 60 phrasal verbs', '100 idioma, 100 bogʻlovchi, 81 ta qismlar boʻyicha ibora, 60 frazali feʼl'), T('With examples, word cards and quizzes. They lift your Speaking and Writing score.', 'Misollar, soʻz kartalari va testlar bilan. Speaking va Writing ballingizni oshiradi.')],
-    feedback: ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Send your answer and get a score, your mistakes and a better version. Up to 10 a day.', 'Javobingizni yuborasiz: ball, xatolar va yaxshilangan variantni olasiz. Kuniga 10 tagacha.')],
+    feedback: ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Send your answer and get a score, your mistakes and a better version. Every day.', 'Javobingizni yuborasiz: ball, xatolar va yaxshilangan variantni olasiz. Har kuni.')],
     reading: ['book-open', '📖', T(`All ${CN('reading')} Reading tests`, `Hamma ${CN('reading')} ta Reading testi`), T('Every test with explanations for each answer and a PDF.', 'Har bir test, har bir javobga izoh va PDF bilan.')],
     listening: ['headphones', '🎧', T(`All ${CN('listening')} Listening tests`, `Hamma ${CN('listening')} ta Listening testi`), T('Real exam audio flow, with transcripts and explanations.', 'Haqiqiy imtihon tartibidagi audio, transkript va izohlar bilan.')],
     writing: ['pen-line', '✍️', T(`All ${CN('writing')} Writing tests`, `Hamma ${CN('writing')} ta Writing testi`), T('Feedback on your Writing every day, all templates, model answers and exercises.', 'Har kuni Writing feedback, barcha shablonlar, namuna javoblar va mashqlar.')],
@@ -375,11 +453,26 @@ function pmCtx(view, el) {
   else k = ({ learn: 'speaking', topic: 'speaking', practice: 'speaking', vocab: 'phrases', reading: 'reading', rtest: 'reading', rpart: 'reading', rres: 'reading', listening: 'listening', ltest: 'listening', lpart: 'listening', lres: 'listening', writing: 'writing', wtask: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', grammar: 'grammar', gram: 'grammar', articles: 'articles', article: 'articles', podcasts: 'podcasts', pod: 'podcasts', plan: 'plan', month: 'plan', goal: 'plan', cards: 'plan', pmock: 'mock', tutor: 'tutor' })[view] || 'all';
   return Object.assign(C[k] || C.all, { k: C[k] ? k : 'all' });
 }
+/* the same sheet for a student who has Standard or Pro: what the running plan opened and which plan opens this */
+function pmPlanCtx(k) {
+  const P = window.planNow && planNow(); if (!P || P.t === 3 || !P.t) return pmLim() && !P ? ['book-open', '📖', T('Opens with a bigger plan', 'Kattaroq tarifda ochiladi'), T(`Your plan opens tests 1–${pmLim()} of every section.`, `Tarifingizda har boʻlimda 1–${pmLim()}-testlar ochiq.`)] : null;
+  const c = P.cap || {}, b = pmTiers()?.['2'], nm = planNm(), up = P.t === 1, keep = T(' It opens at once and the days you have left are kept.', ' Darhol ochiladi, qolgan kunlaringiz ham saqlanadi.');
+  const one = { articles: 'art', grammar: 'gr' }[k] || k, title = up && one !== 'grmax' ? T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi') : T('Opens with Max', 'Max tarifida ochiladi');
+  const X = {
+    art: ['newspaper', '📰', T(`You have opened all ${c.art} articles of ${nm}.`, `${nm} tarifidagi ${c.art} ta maqolaning hammasini ochdingiz.`), T(up && b ? `Pro opens ${b.art} articles, Max all 150.` : 'Max opens all 150.', up && b ? `Pro ${b.art} ta maqola ochadi, Max 150 tasini ham.` : 'Max 150 tasini ham ochadi.')],
+    gr: ['ruler', '📐', T(`You have opened all ${c.gr} grammar lessons of ${nm}.`, `${nm} tarifidagi ${c.gr} ta grammatika darsining hammasini ochdingiz.`), T(up && b ? `Pro opens ${b.gr} lessons, Max all 30.` : 'Max opens all 30.', up && b ? `Pro ${b.gr} ta dars ochadi, Max 30 tasini ham.` : 'Max 30 tasini ham ochadi.')],
+    grmax: ['ruler', '📐', T('This is one of the special B2–C1 lessons.', 'Bu maxsus B2–C1 darslaridan biri.'), T('They come with Max, together with a weekly talk with the teacher.', 'Ular Max tarifida, har haftalik ustoz bilan suhbat bilan birga beriladi.')],
+    mock: ['timer', '⏱', T(`You have used all ${c.mock} full mocks of ${nm}. The single parts of your tests stay open.`, `${nm} tarifidagi ${c.mock} ta toʻliq mockni ishlatdingiz. Testlaringizning alohida partlari ochiq qoladi.`), T(up ? 'Pro opens full mocks of 50 tests in every section, Max all of them.' : 'Max opens all of them.', up ? 'Pro har boʻlimda 50 ta testning toʻliq mockini ochadi, Max hammasini.' : 'Max hammasini ochadi.')],
+    smock: ['mic', '🎙', T(`You have used all ${c.smock} Speaking mocks of ${nm}.`, `${nm} tarifidagi ${c.smock} ta Speaking mockni ishlatdingiz.`), T(up && b ? `Pro gives ${b.smock} Speaking mocks, Max all of them.` : 'Max opens all of them.', up && b ? `Pro ${b.smock} ta Speaking mock beradi, Max hammasini.` : 'Max hammasini ochadi.')],
+  }[one] || (c.test != null ? ['book-open', '📖', T(`Your ${nm} plan opens tests 1–${c.test} of every section.`, `${nm} tarifingizda har boʻlimda 1–${c.test}-testlar ochiq.`), T(up && b ? `Pro opens ${b.test} tests of every section, Max all of them.` : 'Max opens all of them.', up && b ? `Pro har boʻlimda ${b.test} ta test ochadi, Max hammasini.` : 'Max hammasini ochadi.')] : null);
+  return X && [X[0], X[1], title, X[2] + ' ' + X[3] + keep];
+}
+window.pmPlanSheet = async k => { await pmCfg(); if (pmPlanCtx(k)) pmSheet(['star', '⭐', '', ''], k); else go('premium') };
 function pmSheet(c, k) {
   pmSheetClose();
   pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
+  const lp = pmPlanCtx(k); if (lp) c = lp;
   let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* one line from the student's own results (brand/sell.js) */
-  if (pmLim()) c = [c[0], c[1], T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi'), T(`Your Standard plan opens tests 1–${pmLim()} of every section. Take Pro or Max and all of them open at once; the days you have left are kept.`, `Standard tarifingizda har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi, qolgan kunlaringiz ham saqlanadi.`)];
   const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pmShT');
   w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button>
    <span class="pmshi">${pmI(c[0], c[1])}</span><span class="pmshtag">⭐ Premium</span><h2 id="pmShT">${c[2]}</h2><p>${c[3]}</p>${mi ? `<p class="pmshme">${pmI('target', '🎯')}<span><b>${mi.head}</b>${mi.days != null ? ' ' + T(`${mi.days} days to your exam.`, `Imtihongacha ${mi.days} kun.`) : ''}</span></p>` : ''}
@@ -408,7 +501,7 @@ window.pmSheet = pmSheet;
     if (g.closest('nav,header,.tabbar,#tabbar,#psheet,.hubp,.npm,.pprem,.pmsh,[data-pmall]')) return;
     if (g.dataset.go === 'rprem' && g.classList.contains('big')) { e.preventDefault(); e.stopImmediatePropagation(); last = null; return go('premium') } /* the big "Get Premium" buttons on lock pages open the three plans */
     e.preventDefault(); e.stopImmediatePropagation(); last = null;
-    { const c = pmCtx(v, g); pmSheet(c, c.k) } pmState().catch(() => { });
+    { const c = pmCtx(v, g); pmSheet(c, g.dataset.pk || (g.dataset.id && /^g(2[1-9]|30)$/.test(g.dataset.id) ? 'grmax' : c.k)) } pmState().catch(() => { });
   }, true);
   /* a locked item that first opens its own page and then redirects (e.g. a locked Speaking topic): go back and show the offer */
   for (const k of ['premium', 'rprem']) {
@@ -485,10 +578,15 @@ function pmExtendView() {
 const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
 
 /* what the chosen plan opens, the same promise as on the plan cards: Standard opens PM_LIM tests of every section, Pro and Max all */
-const pmPayNote = p => `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
+const pmPayNote = p => pmTiers() ? pmPayNew(p) : PM.bad ? `${pmName(p)}, ${pmLen(p)}.` : `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
   ? T(`${PM_LIM} tests each in Reading, Listening and Writing and ${PM_LIM} Speaking topics.`, `Reading, Listening va Writing boʻlimlarining har biridan ${PM_LIM} ta test, Speaking boʻlimidan ${PM_LIM} ta mavzu.`)
   : T('all Reading, Listening and Writing tests and all Speaking topics.', 'barcha Reading, Listening va Writing testlari, barcha Speaking mavzulari.'))
   + ' ' + T('With explanations, feedback, full mocks and your personal plan.', 'Izohlar, feedback, toʻliq mocklar va shaxsiy reja ham kiradi.');
+function pmPayNew(p) {
+  const n = pmTierN(p), c = pmTier(n), h = `${pmName(p)}, ${pmLen(p)}: `;
+  if (n === 3) return h + T(`everything is open, and an individual talk with the teacher ${PM_TCH.name} (CEFR ${PM_TCH.cefr}, IELTS ${PM_TCH.ielts}) every week.`, `hamma narsa ochiq va har hafta ustoz ${PM_TCH.name} (CEFR ${PM_TCH.cefr}, IELTS ${PM_TCH.ielts}) bilan individual suhbat.`);
+  return h + T(`${c.test} tests in every section, ${c.mock != null ? c.mock + ' full mocks' : 'their full mocks'}, ${c.smock} Speaking mocks, ${c.art} articles, ${c.gr} grammar lessons, feedback ${c.fb} a day and your personal plan.`, `har boʻlimda ${c.test} tagacha test, ${c.mock != null ? c.mock + ' ta toʻliq mock' : 'ularning toʻliq mocklari'}, ${c.smock} ta Speaking mock, ${c.art} ta maqola, ${c.gr} ta grammatika darsi, kuniga ${c.fb} ta feedback va shaxsiy reja.`);
+}
 /* make the payment page talk about Premium as a whole, not only Reading */
 (function () {
   const orig = RV.rprem; if (!orig) return;
@@ -655,7 +753,9 @@ function pmGen(A, B, AR) {
   const W = { speaking: 2, reading: 1.5, listening: 1.5, writing: 1.5, grammar: 1, vocabulary: .8 };
   weak.forEach(k => { if (W[k] != null) W[k] += 3 });
   const sumW = Object.values(W).reduce((a, b) => a + b, 0), cred = Object.fromEntries(Object.keys(W).map(k => [k, Math.random() * .1]));
-  const topics = (B?.topics || []).slice(0, pmLim() || 999).map(t => ({ id: t.id, name: t.uz || t.en })), gl = lv <= 1 ? PM_GR.low : lv === 2 ? PM_GR.low.slice(4).concat(PM_GR.mid) : lv === 3 ? PM_GR.mid.slice(2).concat(PM_GR.high) : PM_GR.high;
+  const topics = (B?.topics || []).slice(0, pmLim() || 999).map(t => ({ id: t.id, name: t.uz || t.en })), gl0 = lv <= 1 ? PM_GR.low : lv === 2 ? PM_GR.low.slice(4).concat(PM_GR.mid) : lv === 3 ? PM_GR.mid.slice(2).concat(PM_GR.high) : PM_GR.high;
+  /* Standard and Pro: only lessons the plan can open (the B2–C1 lessons are in Max, three of them are free) */
+  const gOk = g => { const id = grFind(g); return !window.planCap || planCap('gr') == null || !id || id <= 'g20' || ['g21', 'g22', 'g23'].includes(id) }, gl1 = gl0.filter(gOk), gl = gl1.length >= 6 ? gl1 : gl1.concat(PM_GR.mid.filter(g => !gl1.includes(g)));
   const lis = PM_LI.filter(x => x[1] === 'all' || (lv <= 2 ? x[1] === 'low' : x[1] === 'mid'));
   const C = { sp: 0, rd: 0, gr: 0, li: 0, wr: 0, vo: 0, ar: 0 }, rdParts = lv <= 1 ? [1, 2, 1, 2, 3] : lv === 2 ? [1, 2, 3, 4, 2, 3] : [3, 4, 5, 4, 5, 2];
   const restDow = per >= 7 ? [] : per === 6 ? [6] : [3, 6];
@@ -864,6 +964,13 @@ RV.month = async function () {
       box.querySelector('#plSave').onclick = async () => { const m = box.querySelector('#plM'); try { const r = await rpc('a_plans_set', { pw: tpw(), p_plans: P }); P = r.map(p => ({ d: pmD(p), price: p.price })); PM.cfg = null; RD.cfg = null; draw(); const mm = box.querySelector('#plM'); mm.style.color = 'var(--ok)'; mm.textContent = '✅ ' + T('Saved.', 'Saqlandi.'); const pp = $('#pc_p'), one = r.find(p => pmD(p) === 30); if (pp && one) pp.value = one.price } catch (x) { m.style.color = 'var(--red)'; m.textContent = /function|schema|no plans/i.test(x.message) ? T('Run new_features.sql in Supabase first.', 'Avval Supabase da new_features.sql ni ishga tushiring.') : x.message } };
     };
     draw();
+    /* Max: the weekly talks students asked for (a_talks); silent while tools/tiers_1223.sql is not run */
+    rpc('a_talks', { pw: tpw() }).then(L => {
+      if (!$('#pcF') || !h.isConnected) return;
+      const w = document.createElement('div'); w.id = 'pmTalks';
+      w.innerHTML = `<h2>🗓 ${T('Talks with the teacher (Max)', 'Ustoz bilan suhbatlar (Max)')}</h2><div class="card">${(L || []).length ? `<table class="tbl stack"><tr><th>${T('Student', 'Oʻquvchi')}</th><th>${T('Phone', 'Telefon')}</th><th>${T('Topic', 'Mavzu')}</th><th>${T('Time', 'Vaqt')}</th><th>${T('Asked', 'Yozilgan')}</th></tr>${L.map(x => `<tr><td><b>${esc(x.name || '')}</b></td><td>${esc(x.phone || '–')}</td><td>${esc(x.topic)}</td><td>${esc(x.slot)}</td><td>${new Date(x.at).toLocaleDateString('ru-RU')}</td></tr>`).join('')}</table>` : `<p class="note" style="margin:0">${T('Nobody has booked a talk in the last 30 days.', 'Oxirgi 30 kunda hech kim suhbatga yozilmagan.')}</p>`}</div>`;
+      h.parentNode.insertBefore(w, h);
+    }).catch(() => { });
     try {
       const D = await rpc('a_pay_days', { pw: tpw() });
       document.querySelectorAll('[data-pd$="|1"]').forEach(b => { const id = b.dataset.pd.split('|')[0], d = D[id]; if (!d) return; b.textContent = '✅ ' + T('Confirm', 'Tasdiqlash') + ` (+${d} ${T('days', 'kun')})`; const n = b.closest('.rreq')?.querySelector('p.note'); if (n && !n.querySelector('.pmdisc')) n.insertAdjacentHTML('beforeend', ` · <span class="pmdisc" style="margin:0">📦 ${pmLen({ d })}</span>`) });

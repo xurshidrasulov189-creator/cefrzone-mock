@@ -40,7 +40,7 @@
   /* lock rules copied from the sources: premium.js pmTopicLocked and articles.js arLocked (+ homework-opened articles) */
   function locked(s, prem) {
     if (!s) return false;
-    if (prem) { var lm = window.RD_LIM ? RD_LIM() : 0; return !!lm && s.k === 'bank' && s.i >= lm }
+    if (prem) { var lm = window.RD_LIM ? RD_LIM() : 0; if (s.k === 'art') return +String(s.id).split('-')[1] > artFree() && !!(window.planShut && planShut('art', s.id)); return !!lm && s.k === 'bank' && s.i >= lm }
     if (s.k === 'bank') return s.i >= freeN();
     if (s.k === 'art') { if (window.hwArtOpen) { try { if (hwArtOpen(s.id)) return false } catch (e) { } } return +String(s.id).split('-')[1] > artFree() }
     return false;

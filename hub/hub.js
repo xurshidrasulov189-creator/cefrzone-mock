@@ -139,7 +139,7 @@
         /* group members: "Uyga vazifa"; everyone else: a clear way in to join with the teacher's code */
         (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })() ? ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Your group\'s homework', 'Guruhingiz vazifalari')] : null,
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
-        ['premium', 'star', '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')],
+        ['premium', 'star', '#b38f00', 'Premium', T('More tests, full mocks, plan', 'Koʻproq test, mocklar, reja')],
         (() => { try { return !(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return true } })() ? ['hw', 'users', '#7c3aed', T('Join a centre group', 'Markaz guruhiga qoʻshilish'), T('Homework with your teacher\'s group code', 'Ustoz bergan guruh kodi bilan uyga vazifa')] : null,
       ].filter(Boolean),
       head: {
@@ -159,7 +159,7 @@
     if (o.all) h += grp('me', C.me, 3);
     return h;
   }
-  window.prepBanner = () => { const prem = !!(window.pmIsPrem && window.pmIsPrem()); return `<div class="hubg" style="margin-top:clamp(26px,4vw,40px)"><button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('All tests, full mocks and your personal plan are open.', 'Barcha testlar, toʻliq mocklar va shaxsiy reja ochiq.') : T('All tests, full mocks, personal study plan', 'Barcha testlar, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button></div>` };
+  window.prepBanner = () => { const prem = !!(window.pmIsPrem && window.pmIsPrem()); return `<div class="hubg" style="margin-top:clamp(26px,4vw,40px)"><button class="hubp" data-go="premium"><span class="pi">${IC.star}</span><span><b>${prem ? T('Premium is on', 'Premium faol') : 'Premium'}</b><span>${prem ? T('See what your plan opens and what is left.', 'Tarifingizda nima ochiqligi va nima qolgani shu yerda.') : T('More tests, full mocks, personal study plan', 'Koʻproq test, toʻliq mocklar, shaxsiy reja')}</span></span><span class="pg">${prem ? T('Open', 'Ochish') : T('Learn more', 'Batafsil')} →</span></button></div>` };
 
   /* the section cards (2026-12-13: the old CEFR ZONE list with Podcasts and Practice mode was removed; this repo only serves CEFRprep) */
   function hubCards(o) { return prepGroups(o || {}) }
@@ -241,7 +241,7 @@
     const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
-      + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('All tests, full mocks, plan', 'Barcha testlar, mocklar, reja')) : '')
+      + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('More tests, full mocks, plan', 'Koʻproq test, mocklar, reja')) : '')
       + (P ? (h => h ? it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4]) : '')(prepCats().me.find(x => x[0] === 'hw')) : '')
       + (P ? '' : it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`

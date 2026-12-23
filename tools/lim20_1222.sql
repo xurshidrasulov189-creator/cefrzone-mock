@@ -1,6 +1,6 @@
 -- CEFRprep lim20_1222 (2026-12-22, Islamov): the 10-day plan opens 20 tests in every section (Reading, Listening, Writing
 -- tests 1-20 and the first 20 Speaking topics). 1 month and 3 months open everything. Safe to run any number of times,
--- alone (after offer_1222) or inside tools/pending_all.sql (LAST group: it re-creates pay_apply and prem_offer).
+-- but only inside tools/pending_all.sql: tiers_1223.sql re-creates some of its functions after it.
 --
 -- How it works
 --   * students.prem_full: until when ALL tests are open. null = no limit was ever set, so everybody who had Premium before
@@ -18,6 +18,13 @@
 do $$ begin
   if to_regprocedure('public.offer_cfg()') is null then raise exception 'Avval pending_all.sql ni ishga tushiring (offer_1222 topilmadi)'; end if;
 end $$;
+
+-- >>> OLD-FILE-GUARD
+do $$ begin
+  if to_regprocedure('public.plan_tier(public.students)') is not null then
+    raise exception 'Bu eski fayl (lim20_1222): uning oʻrniga pending_all.sql ni toʻliq ishga tushiring'; end if;
+end $$;
+-- <<< OLD-FILE-GUARD
 
 alter table public.app_pay add column if not exists lim_n int not null default 20;
 alter table public.app_pay add column if not exists lim_days int not null default 10;   -- plans up to this many days are limited

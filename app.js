@@ -247,9 +247,14 @@ async function selfMock(){const me=ME();if(!me){store.set('afterLogin','pmock');
  if(!p){app.innerHTML=pmLockHTML(T('Full Speaking mock','Toʻliq Speaking mock'),T('Take a full Speaking mock on your own, any time, in the real exam format. Your recordings and feedback come to your Telegram. This is a Premium feature.','Istalgan vaqtda, haqiqiy imtihon formatida mustaqil toʻliq Speaking mock topshiring. Yozuvlaringiz va feedback Telegramingizga keladi. Bu Premium imkoniyati.'));return}
  app.innerHTML=`<div class="card" style="max-width:640px;margin:4vh auto 0;text-align:center"><div style="font-size:46px">🎙</div><h1 style="font-size:30px">${T('Full Speaking mock','Toʻliq Speaking mock')}</h1>
  <p style="font-size:17px">${T('Real exam format: Part 1.1, 1.2, 2 and 3, 8 questions, about 15 minutes. A test from the platform is chosen at random.','Haqiqiy imtihon formati: Part 1.1, 1.2, 2 va 3, 8 ta savol, taxminan 15 daqiqa. Platformadagi testlardan biri tasodifiy tanlanadi.')}</p>
- <p class="note" style="font-size:15px">${T('After the mock your recordings and feedback come to your Telegram, and the result goes into your progress chart.','Mockdan keyin yozuvlaringiz va feedback Telegramingizga keladi, natija progress grafigingizga qoʻshiladi.')}</p>
+ <p class="note" style="font-size:15px">${T('After the mock your recordings and feedback come to your Telegram, and the result goes into your progress chart.','Mockdan keyin yozuvlaringiz va feedback Telegramingizga keladi, natija progress grafigingizga qoʻshiladi.')}</p>${window.planCap&&planCap('smock')!=null?`<p class="note" style="font-size:15px">${T(`${planNm()}: ${planLeft('smock')} of ${planCap('smock')} Speaking mocks left.`,`${planNm()}: ${planCap('smock')} ta Speaking mockdan ${planLeft('smock')} tasi qoldi.`)}</p>`:''}
  <div class="row" style="justify-content:center"><button class="pri big" id="smGo">▶ ${T('Start','Boshlash')}</button><button class="big" data-go="learn">← ${T('Back','Orqaga')}</button></div></div>`;
- $('#smGo').onclick=()=>{reg={name:me.name,code:'PREMIUM',testId:pickTest(),label:'⭐ Premium mock',self:1};go('check')}}
+ /* a mock that was started but not finished comes again and is not counted twice (tools/tiers_1223.sql, plan_use) */
+ const newMock=()=>{let id=pickTest();for(let i=0;i<60&&window.planUsed&&planUsed('smock').includes(id);i++)id=pickTest();return id};
+ $('#smGo').onclick=async e=>{const b=e.currentTarget,cur=store.get('smCur',null),id=cur&&cur.sid===me.sid&&findTest(cur.id)?cur.id:newMock();
+  if(window.planLeft&&!planLeft('smock')&&!(cur&&cur.id===id))return pmPlanSheet('smock');b.disabled=true;
+  if(window.planUse&&!(await live(planUse('smock',id)))){b.disabled=false;return pmPlanSheet('smock')}
+  store.set('smCur',{sid:me.sid,id});reg={name:me.name,code:'PREMIUM',testId:id,label:'⭐ Premium mock',self:1};go('check')}}
 
 /* ---------- mic check ---------- */
 async function check(){
@@ -587,7 +592,7 @@ function errT(m){m=String((m&&m.message)||m||'').trim();const k=m.toLowerCase();
   'not passed':['The result is below the pass mark. Try once more.','Natija oʻtish balidan past. Yana bir bor urinib koʻring.'],'too short':['The text is too short.','Matn juda qisqa.'],'page not given':['This page has not been given yet.','Bu bet hali berilmagan.'],
   'not given yet':['This lesson has not been given yet.','Bu dars hali berilmagan.'],'upload a photo':['Add a photo of your work first.','Avval ishingiz rasmini yuklang.'],'answer every question':['Answer every question first.','Avval hamma savolga javob bering.'],
   'no recording':['There is no recording. Record it again.','Yozuv topilmadi. Qayta yozing.'],'bad file':['This file cannot be used. Choose a photo or PDF.','Bu fayl mos emas. Rasm yoki PDF tanlang.'],'size':['The file is too big or empty.','Fayl juda katta yoki boʻsh.'],
-  'too large':['The text is too long.','Matn juda uzun.'],'limit':["Today's limit is used up. Come back tomorrow.",'Bugungi limit tugadi. Ertaga davom eting.'],'premium required':['This is open with Premium.','Bu Premium bilan ochiladi.'],'plan limit':['This opens with the Pro and Max plans.','Bu Pro va Max tariflarida ochiladi.'],
+  'too large':['The text is too long.','Matn juda uzun.'],'limit':["Today's limit is used up. Come back tomorrow.",'Bugungi limit tugadi. Ertaga davom eting.'],'premium required':['This is open with Premium.','Bu Premium bilan ochiladi.'],'plan limit':['This opens with a bigger plan.','Bu kattaroq tarifda ochiladi.'],'talk booked':['You have already booked this week\'s talk.','Bu haftalik suhbatga yozilgansiz.'],
   'too many':['Too many tries today. Try again later.','Bugun urinishlar juda koʻp. Keyinroq urinib koʻring.'],'too fast':['Wait a little and try again.','Biroz kutib, qayta urinib koʻring.'],'bad request':['Something went wrong. Reload the page and try again.','Xatolik yuz berdi. Sahifani yangilab, qayta urinib koʻring.']}[k];
  return D?T(D[0],D[1]):m}
 const errMsg=e=>e&&e.kept?T('No connection. Your result is kept on this device and will be sent by itself.','Aloqa yoʻq. Natijangiz shu qurilmada saqlandi va internet kelishi bilan oʻzi yuboriladi.'):errT(e);
@@ -650,7 +655,7 @@ async function finishAttempt(e,complete){
  if(!e||!e.reg)return home();
  await wait(150);
  const nk=x=>String(x||'').trim().replace(/\s+/g,' ').toLowerCase(),me0=ME();const a={id:'a'+Date.now()+Math.random().toString(36).slice(2,6),fbtok:fbTok(),sid:me0&&nk(me0.name)===nk(e.reg.name)?me0.sid:undefined,student:e.reg.name,code:e.reg.code,label:e.reg.label,testId:e.t.id,t:e.t,date:Date.now(),complete,answers:e.answers};
- try{await addVoiced(a)}catch(err){}initScores(a);let ok=true,queued=false;reg=null;
+ try{await addVoiced(a)}catch(err){}initScores(a);let ok=true,queued=false;if(e.reg.self)store.set('smCur',null);reg=null;
  if(cloudOn()){app.innerHTML=`<div class="card done"><div class="spin"></div><h1>${T('Sending your answers…','Javoblaringiz yuborilmoqda…')}</h1><p style="font-size:17px">${T('Please keep this page open.','Iltimos, sahifani yopmang.')}</p></div>`;anim();
   try{await IDB.put({...rec(a),pending:true})}catch(err){}
   try{await sendWithRetry(a);try{await IDB.del(a.id)}catch(err){}}catch(err){queued=true;try{await IDB.get(a.id)?0:(ok=false)}catch(e){ok=false}}
@@ -788,11 +793,11 @@ function shrink(f){return new Promise((res,rej)=>{const r=new FileReader();r.onl
 /* ---------- speaking practice platform (bank, vocab, students, groups, leaderboard) ---------- */
 let BANK=null,BANKP=null;
 /* public part (5 open topics) + encrypted Premium part (words of the other topics, phrase decks) for Premium students and teachers */
-async function bank(){const lm=window.RD_LIM?RD_LIM():0;if(BANK&&(!BANK.locked||(BANK.locked==='a'&&lm)))return BANK;if(BANKP)return BANKP;
+async function bank(){const lm=window.RD_LIM&&RD_LIM()<30?RD_LIM():0;/* 30 topics: Pro (50) gets the whole bank */if(BANK&&(!BANK.locked||(BANK.locked==='a'&&lm)))return BANK;if(BANKP)return BANKP;
  BANKP=(async()=>{if(!BANK){const r=await getFile('bank/bank_pub.json?v=7',{});BANK=await r.json()}
   if(ME()&&window.rdState)await rdState().catch(()=>{});
   const want=(window.pmIsPrem&&pmIsPrem())||(isT()&&tpw())||(window.pmFreeN&&pmFreeN()>5);
-  if(want&&window.cpUnlock){try{const a=window.RD_LIM&&RD_LIM()&&!(pmFreeN()>5);/* Standard: words of the first 20 topics only */const x=a?await cpUnlock('bank_a','bank/bank_a.enc?v=1'):await cpUnlock('bank','bank/bank.enc?v=1');
+  if(want&&window.cpUnlock){try{const a=window.RD_LIM&&RD_LIM()&&RD_LIM()<30&&!(pmFreeN()>5);/* Standard: words of the first 20 topics only */const x=a?await cpUnlock('bank_a','bank/bank_a.enc?v=1'):await cpUnlock('bank','bank/bank.enc?v=1');
    if(x&&x!=='legacy'&&x.topics){for(const t of BANK.topics){const e=x.topics[t.id];if(e)Object.assign(t,e)}['linkers','idioms','phrasal','phrases'].forEach(k=>{BANK[k]=x[k]});if(a)BANK.locked='a';else delete BANK.locked}}catch(e){}}
   return BANK})().finally(()=>{BANKP=null});return BANKP}
 const ME=()=>store.get('student',null);
@@ -819,8 +824,9 @@ async function pfbOffer(w,blob,q,part){if(!w||!(await fbBot())||!w.isConnected)r
   w.innerHTML=`<div class="pfb"><div class="spin" style="margin:4px auto 10px"></div><p class="note" style="margin:0;text-align:center">${T('Listening to your answer… (10–30 seconds)','Javobingiz tinglanmoqda… (10–30 soniya)')}</p></div>`;
   let r,d;try{const c=CLOUD();r=await fetch(c.url.replace(/\/+$/,'')+'/functions/v1/student-bot',{method:'POST',headers:{'Content-Type':'application/json',apikey:c.key},body:JSON.stringify({practice:{sid:me.sid,pin:me.pin,q,part,mime:blob.type,b64:await blob2b64(blob)}})});d=await r.json().catch(()=>({}))}catch(e){d={error:'net'}}
   if(d.error==='login')authLost(me.pin);if(!w.isConnected)return;
-  if(!r||!r.ok||!d.fb){const m={login:T('Please log in again.','Iltimos, qaytadan kiring.'),limit:T(`Today's limit (${d.limit||''}) is used up. Come back tomorrow!`,`Bugungi limit (${d.limit||''} ta) tugadi. Ertaga yana urinib koʻring!`),net:T('No internet connection.','Internet aloqasi yoʻq.')}[d.error]||T('Feedback is busy right now. Try again in a minute.','Hozir band. Bir daqiqadan keyin qayta urinib koʻring.');
+  if(!r||!r.ok||!d.fb){const m={login:T('Please log in again.','Iltimos, qaytadan kiring.'),limit:T(`Today's limit (${window.planCap?planCap('fb')??(d.limit||''):d.limit||''}) is used up. Come back tomorrow!${window.pmFbMore?pmFbMore():''}`,`Bugungi limit (${window.planCap?planCap('fb')??(d.limit||''):d.limit||''} ta) tugadi. Ertaga yana urinib koʻring!${window.pmFbMore?pmFbMore():''}`),net:T('No internet connection.','Internet aloqasi yoʻq.')}[d.error]||T('Feedback is busy right now. Try again in a minute.','Hozir band. Bir daqiqadan keyin qayta urinib koʻring.');
    w.innerHTML=`<div class="pfb"><p style="margin:0">${m}</p>${d.error==='limit'||d.error==='login'?'':`<button class="pfbgo" style="margin-top:10px">${T('Try again','Qayta urinish')}</button>`}</div>`;const b=w.querySelector('.pfbgo');if(b)b.onclick=()=>pfbOffer(w,blob,q,part).then(()=>w.querySelector('.pfbgo')?.click());return}
+  if(window.planNow&&planNow())planNow().fb=(+planNow().fb||0)+1;
   const f=d.fb,L=[];
   if(f.level)L.push(`<span class="chip" style="--c:${({C1:'var(--c1)',B2:'var(--b2)',B1:'var(--b1)'})[f.level]||'var(--a2)'}">${esc(f.level)}</span> <span class="note">${T('estimated level','taxminiy daraja')}</span>`);
   if(f.summary_uz)L.push(`<p style="font-size:17px;margin:8px 0">${esc(f.summary_uz)}</p>`);
