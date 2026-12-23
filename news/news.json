@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "qk_1223",
+   "date": "2026-12-23",
+   "icon": "zap",
+   "color": "#16a06a",
+   "go": "home",
+   "uz": {
+    "t": "Yangi kelganlar endi avval 1 daqiqalik mashq ishlaydi",
+    "x": "Platformaga birinchi marta kirgan odam 3 ta oson savolga javob beradi, natijasini darrov koʻradi, keyin roʻyxatdan oʻtadi. Sizning sahifalaringiz oʻzgarmadi."
+   },
+   "en": {
+    "t": "Newcomers now start with a 1-minute exercise",
+    "x": "A first-time visitor answers 3 easy questions, sees the result at once and then signs up. Your own pages have not changed."
+   },
+   "ru": {
+    "t": "Новички теперь начинают с упражнения на 1 минуту",
+    "x": "Новый посетитель отвечает на 3 простых вопроса, сразу видит результат и затем регистрируется. Ваши страницы не изменились."
+   }
+  },
+  {
    "id": "oq_1223",
    "date": "2026-12-23",
    "icon": "sun",

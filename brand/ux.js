@@ -240,6 +240,7 @@
 .uqk h1{font-size:clamp(20px,5.4vw,26px);margin-bottom:14px}.uqk .uopt{min-height:56px;opacity:1;justify-content:flex-start}.uqk #qkNext{scroll-margin-bottom:calc(110px + var(--tg-safe-area-inset-bottom,0px))}@media(hover:none){.uqk .uopt:not(.ok):not(.no):hover{border-color:var(--line)}}
 .uopt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card))}.uopt.ok .ck{background:var(--ok);border-color:var(--ok);color:#fff}
 .uopt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}.uopt.no .ck{background:var(--red);border-color:var(--red);color:#fff}
+html[data-pt=dark] .uqk .uopt.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 20%,var(--card))!important}html[data-pt=dark] .uqk .uopt.no{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 18%,var(--card))!important}
 .uqf{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:16px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ok) 13%,var(--card))}.uqf.no{background:color-mix(in srgb,var(--red) 10%,var(--card))}
 .uqn{text-align:center;margin-top:16px}.uqr{text-align:center;padding:26px 20px}.uqr .sub{margin-bottom:0}
 .uqi{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--mint-s);color:var(--mint-d)}.uqi svg{width:30px;height:30px}
@@ -334,15 +335,21 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       o: [T('Walk up the stairs', 'Zinadan chiqish'), T('Wait for the lift', 'Liftni kutish'), T('Order a new lift', 'Yangi lift buyurtma qilish')], c: 0, x: T('“out of order” = not working, so take the stairs.', '«out of order» = ishlamayapti. Shuning uchun zinadan chiqiladi.') },
   ];
   const qkOk = K => QK().reduce((n, q, k) => n + (K.a[k] === q.c ? 1 : 0), 0);
-  const qkGet = () => { const K = G('qk', null); return K && Array.isArray(K.a) ? K : { i: 0, a: [] } };
+  const qkGet = () => { const K = G('qk', null); if (!K || !Array.isArray(K.a)) return { i: 0, a: [] }; K.i = Math.max(0, Math.min(QK().length, Math.floor(+K.i) || 0)); return K };
+  let qkSeen = 0; /* also in memory: a browser with blocked storage must not repeat the exercise forever */
   window.uxQk = () => { const K = qkGet(); if (!K.done || K.paid) return null; const c = qkOk(K); return { c, n: QK().length, xp: Math.max(1, c) * 5 } };
   window.uxQkPaid = () => { const K = qkGet(); K.paid = 1; S('qk', K) };
+  /* signed in with a result nobody claimed = an existing account (a new one is paid before this): drop it, so the next person on a shared phone does not get it */
+  if (window.onRoute) window.onRoute(() => { if (ME() && uxQk()) uxQkPaid() }, true);
   function quick(next) {
     const Q = QK(), K = qkGet(), ev = n => { if (window.prepEv) try { prepEv(n) } catch (e) { } };
-    const save = () => S('qk', K), leave = () => { K.seen = 1; save(); next() };
+    const save = () => S('qk', K), leave = () => { K.seen = qkSeen = 1; save(); next() };
+    /* the second tap of a double tap must not hit what has just been drawn under the finger */
+    let at = 0; const fast = () => Date.now() - at < 350;
     if (!K.i && !K.a.length) ev('qk_start');
     const draw = () => {
       if (cv() !== 'welcome') return;
+      at = Date.now();
       if (K.i >= Q.length) {
         const c = qkOk(K), n = Q.length, xp = Math.max(1, c) * 5;
         if (!K.done) { K.done = Date.now(); save(); ev('qk_done') }
@@ -352,7 +359,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
           <p class="sub">${c >= 2 ? T('Now let us build your plan.', 'Endi rejangizni tuzamiz.') : T('Every mistake here comes with a simple explanation, just like these.', 'Bu yerda har bir xato shunday oddiy tilda tushuntiriladi.')} ${T(`Save your result: ${xp} XP goes to your account.`, `Natijangizni saqlang: ${xp} XP akkauntingizga yoziladi.`)}</p>
           <button type="button" class="pri big ugo" id="qkSave">${T('Save my result', 'Natijani saqlash')} ${I('arrow-right')}</button>
           <p class="note" style="margin:12px 0 0">${T('4 short questions, then a free sign-up.', '4 ta qisqa savol, keyin bepul roʻyxatdan oʻtasiz.')}</p></div></div>`;
-        q$('#qkSave').onclick = () => { ev('qk_save'); leave() };
+        q$('#qkSave').onclick = () => { if (fast()) return; ev('qk_save'); leave() };
         return window.scrollTo(0, 0);
       }
       const q = Q[K.i], a = K.a[K.i], did = a !== undefined, ok = a === q.c;
@@ -363,21 +370,22 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
         <div id="qkFb" role="status">${did ? `<div class="uqf ${ok ? 'ok' : 'no'}"><b>${ok ? T('Correct!', 'Toʻgʻri!') : T('Not quite.', 'Notoʻgʻri.')}</b> ${q.x}</div>` : ''}</div>
         ${did ? `<button type="button" class="pri big ugo" id="qkNext">${K.i === Q.length - 1 ? T('See my result', 'Natijani koʻrish') : T('Next question', 'Keyingi savol')} ${I('arrow-right')}</button>`
           : `<p class="note uqn"><a href="#" id="qkSkip">${T('Skip', 'Oʻtkazib yuborish')}</a>${K.i ? '' : ` · ${T('Already have an account?', 'Akkauntingiz bormi?')} <a href="#" id="obIn">${T('Log in', 'Kirish')}</a>`}</p>`}</div>`;
-      app.querySelectorAll('.uopt').forEach(b => b.onclick = () => { if (K.a[K.i] !== undefined) return; K.a[K.i] = +b.dataset.k; save(); draw(); const nx = q$('#qkNext'); if (nx) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' }) } });
-      const nx = q$('#qkNext'); if (nx) nx.onclick = () => { K.i++; save(); draw(); window.scrollTo(0, 0) };
-      const sk = q$('#qkSkip'); if (sk) sk.onclick = e => { e.preventDefault(); K.skip = 1; ev('qk_skip'); leave() };
-      const li = q$('#obIn'); if (li) li.onclick = e => { e.preventDefault(); S('authMode', 'in'); go('account') };
+      app.querySelectorAll('.uopt').forEach(b => b.onclick = () => { if (fast() || K.a[K.i] !== undefined) return; K.a[K.i] = +b.dataset.k; save(); draw(); const nx = q$('#qkNext'); if (nx) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' }) } });
+      const nx = q$('#qkNext'); if (nx) nx.onclick = () => { if (fast()) return; K.i++; save(); draw(); window.scrollTo(0, 0) };
+      const sk = q$('#qkSkip'); if (sk) sk.onclick = e => { e.preventDefault(); if (fast()) return; K.skip = 1; ev('qk_skip'); leave() };
+      const li = q$('#obIn'); if (li) li.onclick = e => { e.preventDefault(); if (fast()) return; S('authMode', 'in'); go('account') };
     };
     draw(); window.scrollTo(0, 0);
   }
   RV.welcome = async function (arg) {
     /* a guest who has not started the 4 questions yet: the quick exercise first */
-    if (!ME() && arg !== 'edit' && !qkGet().seen && !(G('onbd', {}) || {}).target) return quick(() => RV.welcome());
+    if (!ME() && arg !== 'edit' && !qkSeen && !qkGet().seen && !(G('onbd', {}) || {}).target) return quick(() => RV.welcome('quick'));
     const Q = OBQ(), A = G('onbd', {}) || {};
     const old = A.first !== undefined || A.qz !== undefined; /* earlier versions (2026-12-09 / 2026-12-21 morning): start again, keep matching answers */
     if (old) ['first', 'hard', 'name', 'qz', 'qzSeen', 'qzEv', 'planEv'].forEach(k => delete A[k]);
     if (A.exam === undefined) { const ex = G('exam', null); if (exLeft(ex) != null) A.exam = ex }
-    let i = arg === 'edit' || old ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length - 1), busy = 0;
+    let i = arg === 'edit' || old ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length - 1), busy = arg === 'quick' ? 1 : 0;
+    if (busy) setTimeout(() => { busy = 0 }, 350); /* a double tap on "Natijani saqlash" must not choose a target */
     const saveD = () => { S('onbd', A); S('onbi', i) };
     const ev = n => { if (window.prepEv) try { prepEv(n) } catch (e) { } };
     if (!i && !A.target) ev('onb_start');
