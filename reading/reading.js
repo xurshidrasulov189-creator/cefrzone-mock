@@ -93,7 +93,7 @@ async function cpKey(what) {
 }
 async function cpUnlock(what, url) {
   const key = await cpKey(what); if (!key || key === 'legacy') return key;
-  const r = await fetch(url, { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const r = await getFile(url);
   const [iv, ct] = (await r.text()).trim().split('.');
   const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
@@ -110,13 +110,13 @@ function b64u8(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i 
 async function rdLoad(n) {
   if (RD.cache[n]) return RD.cache[n];
   let t;
-  if (n <= 3) { const r = await fetch('reading/t' + n + '.json', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); t = await r.json() }
+  if (n <= 3) { const r = await getFile('reading/t' + n + '.json'); t = await r.json() }
   else {
     let key;
     if (isT() && tpw()) key = await rpc('t_reading_key', { pw: tpw(), p_test: n });
     else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('r', n) && (!RD.me?.premium || premOver(n)) ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'r', p_test: n }) : await rpc('reading_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
-    const r = await fetch('reading/t' + n + '.enc', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status);
+    const r = await getFile('reading/t' + n + '.enc');
     const [iv, ct] = (await r.text()).trim().split('.');
     const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
     t = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
@@ -433,9 +433,9 @@ async function rdCopy(text, msg) {
   await rdCopyDlg(text, msg); return false;
 }
 /* the key for an encrypted test comes from the server: offline, say so instead of a bare error */
-function rdNetCard(back, view, id) {
-  const [a] = rdNetMsg(true);
-  app.innerHTML = `<div class="card" role="status" style="max-width:560px;margin:4vh auto;text-align:center"><p style="font-size:17px;margin:4px 0 6px"><b>${window.LI ? LI('wifi-off') : ''} ${esc(a)}</b></p><p class="note" style="margin:0 0 14px">${T('Premium tests open with a key from the server. Check your internet and try again.', 'Premium testlar serverdan kalit bilan ochiladi. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri" id="rdNetR">${T('Try again', 'Qayta urinish')}</button><button data-go="${esc(back)}">${T('Back', 'Orqaga')}</button></div></div>`;
+function rdNetCard(back, view, id, e) {
+  const a = e && e.status ? T('The server is busy right now', 'Server hozir band') : rdNetMsg(true)[0];
+  app.innerHTML = `<div class="card" role="status" style="max-width:560px;margin:4vh auto;text-align:center"><p style="font-size:17px;margin:4px 0 6px"><b>${window.LI ? LI('wifi-off') : ''} ${esc(a)}</b></p><p class="note" style="margin:0 0 14px">${e && e.status ? T('Wait a minute and try again.', 'Bir daqiqa kutib, qayta urinib koʻring.') : T('The test is loaded from the server. Check your internet and try again.', 'Test serverdan yuklanadi. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri" id="rdNetR">${T('Try again', 'Qayta urinish')}</button><button data-go="${esc(back)}">${T('Back', 'Orqaga')}</button></div></div>`;
   const r = $('#rdNetR'); if (r) r.onclick = () => go(view, id);
 }
 
@@ -444,7 +444,7 @@ RV.rtest = async function (id) {
   if (!n || !['mock', 'part'].includes(mode)) return go('reading');
   app.innerHTML = skel(3); await live(rdState());
   if (rdLocked(n)) return go('rprem');
-  let t; try { t = await live(rdLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) return go('account'); if (/premium/i.test(e.message)) return go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="reading">← Reading</button></div>`; return }
+  let t; try { t = await live(rdLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) return go('account'); if (/premium/i.test(e.message)) return go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id, e); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="reading">← Reading</button></div>`; return }
   const key = rdKey(n, mode, part), cur = store.get('rdcur', null), resume = cur && cur.k === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3);
   RD.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? cur.start : Date.now(), rev: false, back: mode === 'part' ? 'rpart' : 'reading', backId: mode === 'part' ? part : undefined };
   if (window.prepFirstOn && prepFirstOn(n, mode, part)) Object.assign(RD.E, { first: 1, back: 'home', backId: undefined }); /* the first practice after sign-up (brand/funnel.js) */
@@ -583,7 +583,7 @@ RV.rprem = async function () {
   <p class="note" style="text-align:center">3. ${T('The admin checks the payment and Premium opens automatically.', 'Admin toʻlovni tekshiradi va Premium avtomatik ochiladi.')}</p></div>`;
   const cp = $('#cpC'); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(String(c.card).replace(/\s/g, '')).then(() => { cp.textContent = '✅' }, () => { }) };
   let img = null;
-  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide') } catch (er) { $('#payE').textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
+  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide') } catch (er) { ($('#payE') || {}).textContent = T('Could not read the image.', 'Rasmni oʻqib boʻlmadi.') } };
   $('#payF').onsubmit = async e => {
     e.preventDefault(); const er = $('#payE'), b = e.submitter || $('#payF button[type=submit]');
     if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');

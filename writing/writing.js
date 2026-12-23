@@ -40,7 +40,7 @@ async function wrLoad() {
   if (WR.tests && (WR.full === 1 || WR.full === lv || !want)) return WR.tests;
   if (WR.loading) return WR.loading;
   WR.loading = (async () => {
-    if (!WR.tests) { const r = await fetch('writing/tests_pub.json?v=7', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tests = (await r.json()).tests }
+    if (!WR.tests) { const r = await getFile('writing/tests_pub.json?v=7'); WR.tests = (await r.json()).tests }
     if (want) {
       try {
         const x = lv === 'a' ? await cpUnlock('writing_a', 'writing/tests_a.enc?v=1') : await cpUnlock('writing', 'writing/tests.enc?v=3');
@@ -52,7 +52,7 @@ async function wrLoad() {
   return WR.loading;
 }
 async function wrLoadTpl() {
-  if (!WR.tpl) { const r = await fetch('writing/templates.json?v=1', { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); WR.tpl = await r.json() }
+  if (!WR.tpl) { const r = await getFile('writing/templates.json?v=1'); WR.tpl = await r.json() }
   return WR.tpl;
 }
 const wrTest = n => WR.tests.find(t => t.id === +n);

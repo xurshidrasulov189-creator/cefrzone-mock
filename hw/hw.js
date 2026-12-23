@@ -1,3 +1,5 @@
+/* an old open tab (its app.js has no getFile()) loading this newer file: refresh the page once, the student gets the current version */
+if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldtab')) { sessionStorage.setItem('mls_oldtab', '1'); location.reload() } } catch (e) { } }
 /* CEFRprep — "Uyga vazifa": homework for centre groups (2026-12-11).
    Students enter their group code once. After every lesson the group bot posts that lesson's homework:
    Workbook pages (typed straight on the page), the unit Vocabulary test (5 seconds a word, a mistake starts it again),
@@ -239,7 +241,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       <form id="hwJ"><label for="hwC">${T('Group code', 'Guruh kodi')}</label><input id="hwC" maxlength="20" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:.06em" placeholder="PI-01">
       <p class="note" id="hwE" role="alert" style="color:var(--red);min-height:20px"></p><button class="pri big" style="width:100%">${T('Join the group', 'Guruhga qoʻshilish')}</button></form></div>`;
       $('#hwJ').onsubmit = async e => { e.preventDefault(); const c = $('#hwC').value.trim(); if (!c) return $('#hwC').focus(); const b = e.target.querySelector('button'); b.disabled = true;
-        try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { $('#hwE').textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : errT(er); b.disabled = false } };
+        try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { ($('#hwE') || {}).textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : errT(er); b.disabled = false } };
       return;
     }
     const G = d.group, L0 = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), L = L0.filter(l => !isExam(l)), ex0 = L0[0] && isExam(L0[0]) ? L0[0] : null, open = L.filter(l => !isDone(l)).length;
@@ -552,7 +554,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       if (k !== 'sc' && !got.length) return alertBox(T('Upload a photo of your work first.', 'Avval ishingiz rasmini yuklang.'));
       $('#pxGo').disabled = true;
       try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: k, p_d }); HW.at = 0; store.set('hwpxf_' + L.id + '_' + k, []); alertBox('✅ ' + T('Handed in! The next task is open.', 'Topshirildi! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); k === 'sc' ? RV.hwpx(arg) : go('hwl', id) }
-      catch (er) { $('#pxGo').disabled = false; alertBox(errMsg(er)) }
+      catch (er) { ($('#pxGo') || {}).disabled = false; alertBox(errMsg(er)) }
     };
   };
   RV.hwfilm = () => go('hw'); // Movies and series removed (Islamov, 2026-12-15)
@@ -710,7 +712,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     $('#hwDn').onclick = async () => { if (!done && !items.some(i => (i.t || '').trim())) return alertBox(T('Type your answers on the page first.', 'Avval javoblarni betga yozing.')); done = !done; dirty = true; await save(); if (done && lid) { await load(true).catch(() => { }); const L = lesson(lid); if (L && L.st.wb) alertBox('✅ ' + T('Workbook done! The other tasks are open now.', 'Workbook bajarildi! Endi qolgan vazifalar ochildi.')) } };
     let ed;
     try { const [u] = await pageUrls([p]); if (!u) throw new Error(T('This page is not uploaded yet.', 'Bu bet hali yuklanmagan.')); ed = pageEditor($('#hwPg'), u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), items, false, changed); await ed.ready }
-    catch (e) { $('#hwPg').innerHTML = `<div class="card"><p>${esc(errMsg(e))}</p></div>`; return }
+    catch (e) { ($('#hwPg') || {}).innerHTML = `<div class="card"><p>${esc(errMsg(e))}</p></div>`; return }
     $('#hwZi').onclick = () => { z = Math.min(2.5, z + .5); ed.zoom(z) }; $('#hwZo').onclick = () => { z = Math.max(1, z - .5); ed.zoom(z) };
     window.__hwLeave = save;
   };
@@ -895,7 +897,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       if (!window.MediaRecorder || !navigator.mediaDevices) return micHelp(aEl0(i));
       let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }) } catch (e) { return micHelp(aEl0(i)) }
       const mt = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
-      /* Safari: "Failed to start the audio device" (another app holds the mic) comes from here or from start() */
+      /* Safari can throw here or in start() when another app holds the microphone */
       let mr; try { mr = new MediaRecorder(stream, Object.assign({ audioBitsPerSecond: 24000 }, mt ? { mimeType: mt } : {})) } catch (e) { stream.getTracks().forEach(t => t.stop()); return micHelp(aEl0(i)) }
       const chunks = [], tEl = app.querySelector(`[data-t="${i}"]`), aEl = app.querySelector(`[data-a="${i}"]`);
       if (prep) { /* exam timer: think / prepare first; a tap on the button starts talking at once */
@@ -953,7 +955,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       const t = $('#hwS').value.trim(); if (wc(t) < MIN) return alertBox(WR ? T(`Write at least ${MIN} words. Now: ${wc(t)}.`, `Kamida ${MIN} soʻz yozing. Hozir: ${wc(t)}.`) : T(`Write about ${AIM} words (at least ${MIN}). Now: ${wc(t)}.`, `Taxminan ${AIM} soʻz yozing (kamida ${MIN}). Hozir: ${wc(t)}.`));
       $('#hwSS').disabled = true;
       try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + (WR ? T('Writing handed in! The model answer is below.', 'Writing topshirildi! Namuna javob pastda.') : T('Script handed in! The next task is open.', 'Script topshirildi! Keyingi vazifa ochildi.'))); await load(true).catch(() => { }); WR && D.scm ? RV.hwsc(id) : go('hw') }
-      catch (e) { $('#hwSS').disabled = false; alertBox(errMsg(e)) }
+      catch (e) { ($('#hwSS') || {}).disabled = false; alertBox(errMsg(e)) }
     };
   };
 
@@ -992,7 +994,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       if (s < 80) { $('#dtR').innerHTML = `<p class="note" style="font-size:16px;margin:10px 0 0">❌ <b>${s}%</b> · ${T('You need 80%. Listen again and correct the missing or wrong words.', 'Kamida 80% kerak. Yana tinglab, tushib qolgan yoki xato soʻzlarni tuzating.')}</p>`; return }
       $('#dtGo').disabled = true;
       try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'sc', p_d: { s, text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + s + '% · ' + T('Well done! The next task is open.', 'Barakalla! Keyingi vazifa ochildi.')); await load(true).catch(() => { }); RV.hwsc(id) }
-      catch (e) { $('#dtGo').disabled = false; alertBox(errMsg(e)) }
+      catch (e) { ($('#dtGo') || {}).disabled = false; alertBox(errMsg(e)) }
     };
   }
 
@@ -1015,7 +1017,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       const t = $('#wrT').value.trim(); if (wc(t) < MIN) return alertBox(T(`Write at least ${MIN} words. Now: ${wc(t)}.`, `Kamida ${MIN} soʻz yozing. Hozir: ${wc(t)}.`));
       $('#wrGo').disabled = true;
       try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'wr', p_d: { text: t.slice(0, 6000) } }); HW.at = 0; alertBox('✅ ' + T('Letter handed in! The model letter is below.', 'Xat topshirildi! Namuna xat pastda.')); await load(true).catch(() => { }); RV.hwwr(id) }
-      catch (e) { $('#wrGo').disabled = false; alertBox(errMsg(e)) }
+      catch (e) { ($('#wrGo') || {}).disabled = false; alertBox(errMsg(e)) }
     };
   };
 
@@ -1113,7 +1115,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       e.preventDefault(); const F = e.target, days = [...F.querySelectorAll('[name=d]:checked')].map(x => +x.value);
       if (!days.length) return $('#hgE').textContent = T('Pick the lesson days.', 'Dars kunlarini tanlang.');
       const p = { id: g.id || null, name: F.name.value, code: F.code.value, level: F.level.value, t_start: F.t_start.value, dur: +F.dur.value, start_date: F.start_date.value, next_n: +F.next_n.value, days, active: F.active.checked };
-      try { await rpc('hw_group_save', { pw: P(), p }); RV.hwadm('g') } catch (er) { $('#hgE').textContent = /duplicate|unique/.test(er.message) ? T('This code is taken.', 'Bu kod band.') : er.message }
+      try { await rpc('hw_group_save', { pw: P(), p }); RV.hwadm('g') } catch (er) { ($('#hgE') || {}).textContent = /duplicate|unique/.test(er.message) ? T('This code is taken.', 'Bu kod band.') : er.message }
     };
   }
   async function groupView(h, id) {
@@ -1187,7 +1189,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         if (vocab.some(w => !w[1])) return $('#hsE').textContent = T('Each word needs a translation: “word - translation”.', 'Har bir soʻzga tarjima kerak: «soʻz - tarjima».');
         if (vocab.length && vocab.length < 4) return $('#hsE').textContent = T('At least 4 words (the test has 4 answers).', 'Kamida 4 ta soʻz (testda 4 ta javob bor).');
         const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt.value || undefined, art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? Object.assign({}, d.sp || {}, { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) }) : undefined });
-        try { await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: JSON.parse(JSON.stringify(nd)) }); admSyl(h, lv) } catch (er) { $('#hsE').textContent = er.message }
+        try { await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: JSON.parse(JSON.stringify(nd)) }); admSyl(h, lv) } catch (er) { ($('#hsE') || {}).textContent = er.message }
       };
     };
     $('#hsN').onclick = () => form((S.length ? Math.max(...S.map(x => x.n)) : 0) + 1, null);

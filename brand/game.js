@@ -31,7 +31,7 @@
   const micOn = () => { mic = mic.filter(s => s.getTracks().some(t => t.readyState === 'live')); return mic.length > 0 };
   const quiet = () => !sOn() || micOn() || document.body.classList.contains('inexam') || [...document.querySelectorAll('audio,video')].some(m => !m.paused && !m.ended && !m.muted);
   let ac = null;
-  const ctx = () => { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C() } if (ac.state === 'suspended') ac.resume(); return ac } catch (e) { return null } };
+  const ctx = () => { try { if (!ac) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C() } if (ac.state === 'suspended') Promise.resolve(ac.resume()).catch(() => { }); return ac } catch (e) { return null } };
   function tone(f, t0, d, type, vol, f2) {
     const a = ctx(); if (!a) return; const o = a.createOscillator(), g = a.createGain(), s = a.currentTime + t0;
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, s); if (f2) o.frequency.exponentialRampToValueAtTime(f2, s + d * .8);

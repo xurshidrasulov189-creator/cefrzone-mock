@@ -229,10 +229,24 @@ html[data-pt=dark] .xtool{background:#13233a}
   }
   let SH = null;
   function shStop() { if (SH && SH.src) { try { SH.src.stop() } catch (e) { } SH.src = null } }
-  function shPlay(i, rate) {
-    shStop(); const [s, e] = i < 0 ? [0, SH.buf.duration] : SH.seg[i], c = ac(); if (c.state === 'suspended') c.resume();
+  /* iPhone: "Failed to start the audio device" (a phone call or another app holds the sound): resume() is refused and onended never comes, so
+     "Listen" stayed silent and "Repeat after it" hung. Now: one more try with a fresh AudioContext, then a clear message, and the promise always ends. */
+  const shMute = () => { const r = q$('#shRes'); if (r) r.textContent = T('The phone did not let the sound start. End the call or close the other app with sound, then press Listen again.', 'Telefon ovozni yoqishga ruxsat bermadi. Qoʻngʻiroqni tugating yoki ovoz chiqarayotgan boshqa ilovani yoping va «Tinglash» ni qayta bosing.') };
+  function shPlay(i, rate, again) {
+    shStop(); const me = SH, [s, e] = i < 0 ? [0, SH.buf.duration] : SH.seg[i], c = ac(), up = c.state === 'running' ? Promise.resolve() : Promise.resolve(c.resume());
     const src = c.createBufferSource(); src.buffer = SH.buf; src.playbackRate.value = rate || SH.rate; src.connect(c.destination);
-    return new Promise(res => { src.onended = () => res(); SH.src = src; src.start(0, s); src.stop(c.currentTime + (e - s) / src.playbackRate.value) });
+    const sec = (e - s) / src.playbackRate.value, t0 = c.currentTime;
+    return new Promise(res => {
+      let w; const end = () => { clearTimeout(w); res() };
+      src.onended = end; SH.src = src; src.start(0, s); src.stop(c.currentTime + sec);
+      let last = t0; const chk = () => { if (c.currentTime === last) return end(); last = c.currentTime; w = setTimeout(chk, 1500) }; w = setTimeout(chk, sec * 1000 + 1500); // the sound clock stands still (blocked, or a call came in): stop waiting
+      up.catch(() => {
+        AC === c && (AC = null); try { Promise.resolve(c.close()).catch(() => { }) } catch (x) { }
+        if (SH !== me || SH.src !== src || __curView() !== 'shadow') return end();
+        if (again) { SH.src = null; shMute(); return end() }
+        clearTimeout(w); shPlay(i, rate, true).then(res);
+      });
+    });
   }
   RV.shadow = async function (arg) {
     shStop();

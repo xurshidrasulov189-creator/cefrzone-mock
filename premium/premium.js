@@ -429,7 +429,7 @@ window.pmSheet = pmSheet;
 function pmBuyGo() { pmEv('pm_buy'); store.set('pmExt', pmIsPrem() ? 1 : 0); if (!ME()) { store.set('afterLogin', 'rprem'); return go('account') } go('rprem') }
 function pmPayBind(F, onDone) {
   const me = ME(); let img = null;
-  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); $('#payE').textContent = ''; pmEv('pm_receipt') } catch (er) { $('#payE').textContent = T('Could not read this file. Choose a screenshot (picture), not a PDF.', 'Bu fayl oʻqilmadi. PDF emas, chekning skrinshotini (rasm) tanlang.') } };
+  $('#payI').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { img = await rdShrink(f); const p = $('#payP'); p.src = img; p.classList.remove('hide'); $('#payE').textContent = ''; pmEv('pm_receipt') } catch (er) { ($('#payE') || {}).textContent = T('Could not read this file. Choose a screenshot (picture), not a PDF.', 'Bu fayl oʻqilmadi. PDF emas, chekning skrinshotini (rasm) tanlang.') } };
   F.onsubmit = async e => {
     e.preventDefault(); const er = $('#payE'), b = e.submitter || F.querySelector('button[type=submit]');
     if (!img) return er.textContent = T('Choose the screenshot first.', 'Avval skrinshotni tanlang.');
