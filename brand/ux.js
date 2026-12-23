@@ -1,5 +1,5 @@
 /* CEFRprep "easy to follow" layer (2026-12-09), prep site only. Three signature features and a first-visit flow:
-   - #welcome  5 short questions before sign-up → "your route" card → level test (data: mls_onb)
+   - #welcome  guests: 3 quick exercises with instant feedback (mls_qk) → 4 short questions → sign-up (data: mls_onb)
    - #level    level test: 3 short parts (Listening P2, Listening P5, Reading P3 of Test 3), ~20 min → 0–75 estimate (mls_lvl)
    - #map      level map: every Reading / Listening part, accuracy, points lost, the part that costs the most, next task
    - #mistakes mistake book: every wrong answer with its Uzbek explanation, asked again 1 → 3 → 7 days later (mls_mbook)
@@ -236,6 +236,15 @@
 .uopt .ck{margin-left:auto;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
 .uopt.on .ck{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
 .ugo{width:100%;margin-top:18px}
+.uqt{margin:0 0 16px;padding:16px 18px;border-radius:16px;background:var(--soft);border-left:4px solid var(--acc);color:var(--ink);font-size:19px;line-height:1.45;font-weight:600}
+.uqk h1{font-size:clamp(20px,5.4vw,26px);margin-bottom:14px}.uqk .uopt{min-height:56px;opacity:1;justify-content:flex-start}.uqk #qkNext{scroll-margin-bottom:calc(110px + var(--tg-safe-area-inset-bottom,0px))}@media(hover:none){.uqk .uopt:not(.ok):not(.no):hover{border-color:var(--line)}}
+.uopt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--card))}.uopt.ok .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.uopt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}.uopt.no .ck{background:var(--red);border-color:var(--red);color:#fff}
+html[data-pt=dark] .uqk .uopt.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 20%,var(--card))!important}html[data-pt=dark] .uqk .uopt.no{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 18%,var(--card))!important}
+.uqf{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:16px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ok) 13%,var(--card))}.uqf.no{background:color-mix(in srgb,var(--red) 10%,var(--card))}
+.uqn{text-align:center;margin-top:16px}.uqr{text-align:center;padding:26px 20px}.uqr .sub{margin-bottom:0}
+.uqi{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--mint-s);color:var(--mint-d)}.uqi svg{width:30px;height:30px}
+.uqs{margin:10px 0 2px;font-size:26px;font-weight:700;color:var(--mut)}.uqs b{font-size:54px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .uobd{padding:16px}.uobd label{display:block;font-weight:700;margin-bottom:8px}.uobd input{width:100%;font-size:18px;min-height:52px}.uobd .note{margin:10px 0 0}
 .usum{border-radius:20px;padding:18px;background:linear-gradient(135deg,var(--hero),#173f6b);color:#fff;margin:6px 0 16px}
 .usum .ut{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9fe9c6}
@@ -313,12 +322,70 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       ['15', 'clock', T('15–20 minutes', '15–20 daqiqa'), ''], ['30', 'clock', T('About 30 minutes', '30 daqiqa atrofida'), ''], ['60', 'clock', T('An hour or more', '1 soat va undan koʻp'), '']] },
     { k: 'exam', date: 1, h: T('When is your exam?', 'Imtihoningiz qachon?'), sub: T('We count the days for you.', 'Imtihongacha qolgan kunlarni sanab boramiz.') },
   ];
+  /* 1a. the 1-minute exercise before the 4 questions (Islamov 2026-12-23: a guest first tries, then signs up): 3 easy items
+         (A2–B1), right / wrong + a one-line reason at once, then the score. Guests only, once per device, can be skipped.
+         mls_qk {i, a: [chosen option per item], done: time, skip, paid}. The XP shown on the result is really given at sign-up
+         (brand/funnel.js stDone); uxQk() is read there and on the sign-up form (reading.js). */
+  const QK = () => [
+    { t: 'Hi Dilnoza! Our lesson starts at 4:00 today, not 5:00. Please don\'t be late.', q: T('What time does the lesson start today?', 'Bugun dars soat nechada boshlanadi?'),
+      o: ['5:00', '4:00', '4:30'], c: 1, x: T('“at 4:00 today, not 5:00” = today at 4:00, not at 5:00.', '«at 4:00 today, not 5:00», yaʼni bugun 5:00 da emas, 4:00 da.') },
+    { t: 'I was very tired, ____ I went to bed early.', q: T('Which word goes in the gap?', 'Boʻsh joyga qaysi soʻz mos?'),
+      o: ['but', 'because', 'so'], c: 2, x: T('Tired → went to bed early. “so” shows the result.', 'Charchagan, shuning uchun erta yotgan. Natijani «so» (shuning uchun) bildiradi.') },
+    { t: 'The lift is out of order. Please use the stairs.', q: T('What should you do?', 'Nima qilishingiz kerak?'),
+      o: [T('Walk up the stairs', 'Zinadan chiqish'), T('Wait for the lift', 'Liftni kutish'), T('Order a new lift', 'Yangi lift buyurtma qilish')], c: 0, x: T('“out of order” = not working, so take the stairs.', '«out of order» = ishlamayapti. Shuning uchun zinadan chiqiladi.') },
+  ];
+  const qkOk = K => QK().reduce((n, q, k) => n + (K.a[k] === q.c ? 1 : 0), 0);
+  const qkGet = () => { const K = G('qk', null); if (!K || !Array.isArray(K.a)) return { i: 0, a: [] }; K.i = Math.max(0, Math.min(QK().length, Math.floor(+K.i) || 0)); return K };
+  let qkSeen = 0; /* also in memory: a browser with blocked storage must not repeat the exercise forever */
+  window.uxQk = () => { const K = qkGet(); if (!K.done || K.paid) return null; const c = qkOk(K); return { c, n: QK().length, xp: Math.max(1, c) * 5 } };
+  window.uxQkPaid = () => { const K = qkGet(); K.paid = 1; S('qk', K) };
+  /* signed in with a result nobody claimed = an existing account (a new one is paid before this): drop it, so the next person on a shared phone does not get it */
+  if (window.onRoute) window.onRoute(() => { if (ME() && uxQk()) uxQkPaid() }, true);
+  function quick(next) {
+    const Q = QK(), K = qkGet(), ev = n => { if (window.prepEv) try { prepEv(n) } catch (e) { } };
+    const save = () => S('qk', K), leave = () => { K.seen = qkSeen = 1; save(); next() };
+    /* the second tap of a double tap must not hit what has just been drawn under the finger */
+    let at = 0; const fast = () => Date.now() - at < 350;
+    if (!K.i && !K.a.length) ev('qk_start');
+    const draw = () => {
+      if (cv() !== 'welcome') return;
+      at = Date.now();
+      if (K.i >= Q.length) {
+        const c = qkOk(K), n = Q.length, xp = Math.max(1, c) * 5;
+        if (!K.done) { K.done = Date.now(); save(); ev('qk_done') }
+        app.innerHTML = `<div class="uob uqk"><div class="card uqr"><span class="uqi">${I(c === n ? 'trophy' : 'flag')}</span>
+          <p class="uqs"><b>${c}</b> / ${n}</p>
+          <h1>${c === n ? T('Excellent, all correct!', 'Zoʻr, hammasi toʻgʻri!') : c === 2 ? T('Well done, 2 out of 3!', 'Yaxshi, 3 tadan 2 tasi toʻgʻri!') : T('You have made a start!', 'Boshladingiz, eng muhimi shu!')}</h1>
+          <p class="sub">${c >= 2 ? T('Now let us build your plan.', 'Endi rejangizni tuzamiz.') : T('Every mistake here comes with a simple explanation, just like these.', 'Bu yerda har bir xato shunday oddiy tilda tushuntiriladi.')} ${T(`Save your result: ${xp} XP goes to your account.`, `Natijangizni saqlang: ${xp} XP akkauntingizga yoziladi.`)}</p>
+          <button type="button" class="pri big ugo" id="qkSave">${T('Save my result', 'Natijani saqlash')} ${I('arrow-right')}</button>
+          <p class="note" style="margin:12px 0 0">${T('4 short questions, then a free sign-up.', '4 ta qisqa savol, keyin bepul roʻyxatdan oʻtasiz.')}</p></div></div>`;
+        q$('#qkSave').onclick = () => { if (fast()) return; ev('qk_save'); leave() };
+        return window.scrollTo(0, 0);
+      }
+      const q = Q[K.i], a = K.a[K.i], did = a !== undefined, ok = a === q.c;
+      app.innerHTML = `<div class="uob uqk"><div class="uobh"><b>${T('1-minute exercise', '1 daqiqalik mashq')}</b><span class="note">${K.i + 1} / ${Q.length}</span></div>
+        <div class="uprog">${Q.map((_, k) => `<i class="${k <= K.i ? 'on' : ''}"></i>`).join('')}</div>
+        <p class="uqt" lang="en">${esc(q.t)}</p><h1>${q.q}</h1>
+        <div class="uopts">${q.o.map((o, k) => `<button type="button" class="uopt${did && k === q.c ? ' ok' : did && k === a ? ' no' : ''}" data-k="${k}"${did ? ' disabled' : ''}><b>${esc(o)}</b>${did && (k === q.c || k === a) ? `<span class="ck">${I(k === q.c ? 'check' : 'x')}</span>` : ''}</button>`).join('')}</div>
+        <div id="qkFb" role="status">${did ? `<div class="uqf ${ok ? 'ok' : 'no'}"><b>${ok ? T('Correct!', 'Toʻgʻri!') : T('Not quite.', 'Notoʻgʻri.')}</b> ${q.x}</div>` : ''}</div>
+        ${did ? `<button type="button" class="pri big ugo" id="qkNext">${K.i === Q.length - 1 ? T('See my result', 'Natijani koʻrish') : T('Next question', 'Keyingi savol')} ${I('arrow-right')}</button>`
+          : `<p class="note uqn"><a href="#" id="qkSkip">${T('Skip', 'Oʻtkazib yuborish')}</a>${K.i ? '' : ` · ${T('Already have an account?', 'Akkauntingiz bormi?')} <a href="#" id="obIn">${T('Log in', 'Kirish')}</a>`}</p>`}</div>`;
+      app.querySelectorAll('.uopt').forEach(b => b.onclick = () => { if (fast() || K.a[K.i] !== undefined) return; K.a[K.i] = +b.dataset.k; save(); draw(); const nx = q$('#qkNext'); if (nx) { nx.focus({ preventScroll: true }); nx.scrollIntoView({ block: 'nearest' }) } });
+      const nx = q$('#qkNext'); if (nx) nx.onclick = () => { if (fast()) return; K.i++; save(); draw(); window.scrollTo(0, 0) };
+      const sk = q$('#qkSkip'); if (sk) sk.onclick = e => { e.preventDefault(); if (fast()) return; K.skip = 1; ev('qk_skip'); leave() };
+      const li = q$('#obIn'); if (li) li.onclick = e => { e.preventDefault(); if (fast()) return; S('authMode', 'in'); go('account') };
+    };
+    draw(); window.scrollTo(0, 0);
+  }
   RV.welcome = async function (arg) {
+    /* a guest who has not started the 4 questions yet: the quick exercise first */
+    if (!ME() && arg !== 'edit' && !qkSeen && !qkGet().seen && !(G('onbd', {}) || {}).target) return quick(() => RV.welcome('quick'));
     const Q = OBQ(), A = G('onbd', {}) || {};
     const old = A.first !== undefined || A.qz !== undefined; /* earlier versions (2026-12-09 / 2026-12-21 morning): start again, keep matching answers */
     if (old) ['first', 'hard', 'name', 'qz', 'qzSeen', 'qzEv', 'planEv'].forEach(k => delete A[k]);
     if (A.exam === undefined) { const ex = G('exam', null); if (exLeft(ex) != null) A.exam = ex }
-    let i = arg === 'edit' || old ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length - 1), busy = 0;
+    let i = arg === 'edit' || old ? 0 : Math.min(+(G('onbi', 0)) || 0, Q.length - 1), busy = arg === 'quick' ? 1 : 0;
+    if (busy) setTimeout(() => { busy = 0 }, 350); /* a double tap on "Natijani saqlash" must not choose a target */
     const saveD = () => { S('onbd', A); S('onbi', i) };
     const ev = n => { if (window.prepEv) try { prepEv(n) } catch (e) { } };
     if (!i && !A.target) ev('onb_start');
