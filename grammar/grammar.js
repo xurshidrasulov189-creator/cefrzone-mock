@@ -115,7 +115,7 @@ RV.gram = async function (arg) {
   GR.band = x.band; grSave(id, 'seen', 1);
   const fromPlan = sessionStorage.getItem('grFrom') === 'plan';
   let step = st0 || GR.step[id] || 'rule';
-  const i = L.indexOf(x), nx = L[i + 1] && L[i + 1].band === x.band ? L[i + 1] : null;
+  const i = L.indexOf(x), nx = L[i + 1] && L[i + 1].band === x.band && !(grPrem() && grLocked(L[i + 1].id)) ? L[i + 1] : null;
   const steps = () => { const d = grDone()[id] || {}; return `<div class="grsteps">${GR_ST().map(([k, l]) => `<button data-grs="${k}" class="${k === step ? 'on' : ''} ${(k === 'ex' && d.ex >= 70) || (k === 'sp' && d.sp) || (k === 'wr' && d.wr) ? 'ok' : ''}">${l}${(k === 'ex' && d.ex != null) ? ' · ' + d.ex + '%' : ''}${(k === 'sp' && d.sp) || (k === 'wr' && d.wr) ? ' ✓' : ''}</button>`).join('')}</div>` };
   const head = () => `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><span class="row" style="gap:8px"><button data-go="grammar" data-id="${x.band}">← ${T('Grammar', 'Grammatika')}</button>${fromPlan ? `<button data-go="plan">📅 ${T('Back to my plan', 'Rejaga qaytish')}</button>` : ''}</span><span class="pill" style="background:${GR_B[x.band].c};color:#fff">${GR_B[x.band].n}</span></div>
    <h1 style="margin:14px 0 2px">${x.ic} ${esc(x.t)}</h1><p class="note" style="margin:0 0 6px">${esc(x.plan)}</p><p style="margin:6px 0 0;line-height:1.6">${esc(x.intro)}</p>

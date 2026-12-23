@@ -3621,11 +3621,11 @@ grant execute on function public.prem_offer(uuid, text, boolean), public.pay_req
 select 'ok: offer_1222' as result, (select count(*) from public.book_files) || '/4 kitob' as books;
 
 -- =====================================================================
--- FILE 21: tools/lim20_1222.sql  (10-day plan = 20 tests in every section, server side (re-creates pay_apply, prem_offer and the key functions))
+-- FILE 21: tools/lim20_1222.sql  (10-day plan = 20 tests in every section, server side (re-creates pay_apply, prem_offer and the key functions)), guard removed
 -- =====================================================================
 -- CEFRprep lim20_1222 (2026-12-22, Islamov): the 10-day plan opens 20 tests in every section (Reading, Listening, Writing
 -- tests 1-20 and the first 20 Speaking topics). 1 month and 3 months open everything. Safe to run any number of times,
--- alone (after offer_1222) or inside tools/pending_all.sql (LAST group: it re-creates pay_apply and prem_offer).
+-- but only inside tools/pending_all.sql: tiers_1223.sql re-creates some of its functions after it.
 --
 -- How it works
 --   * students.prem_full: until when ALL tests are open. null = no limit was ever set, so everybody who had Premium before
@@ -3643,6 +3643,7 @@ select 'ok: offer_1222' as result, (select count(*) from public.book_files) || '
 do $$ begin
   if to_regprocedure('public.offer_cfg()') is null then raise exception 'Avval pending_all.sql ni ishga tushiring (offer_1222 topilmadi)'; end if;
 end $$;
+
 
 alter table public.app_pay add column if not exists lim_n int not null default 20;
 alter table public.app_pay add column if not exists lim_days int not null default 10;   -- plans up to this many days are limited
@@ -4212,7 +4213,8 @@ create or replace function public.fb_today(p_sid uuid) returns int
 language sql stable security definer set search_path = public, extensions as $$
   select ((select count(*) from writing_attempts where student_id = p_sid and created_at >= d.t)
         + (select count(*) from practice_fb where student_id = p_sid and created_at >= d.t))::int
-    from (select date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent' as t) d;
+    from (select greatest(date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent',
+      (select prem_from from students where id = p_sid)) as t) d;      -- free checks used before the payment are not counted
 $$;
 
 -- what the page needs to know
@@ -4327,7 +4329,8 @@ begin
          amount = case when p_ok then coalesce(nullif(amount, 0), plan_price(d)) else amount end
    where id = r.id;
   if p_ok then
-    v_old := r.created_at < (select tiers_at from app_pay where id = 1);      -- sent before the new plans: the old rules
+    -- sent before the new plans: the old rules. The middle plan gets 6 more hours: a page that was already open still said "all tests"
+    v_old := r.created_at < (select tiers_at from app_pay where id = 1) + case when tier_days(d) = 2 then interval '6 hours' else interval '0' end;
     perform set_config('cp.tier', case when not v_old then tier_days(d)::text when r.lim then '1' else '' end, true);
     update students set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => d) where id = s.id returning * into s;
     perform set_config('cp.tier', '', true);

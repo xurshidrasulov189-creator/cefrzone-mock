@@ -189,19 +189,23 @@ RV.wtask = async function (k) {
 };
 
 /* ---------- writing screen ---------- */
+/* texts written while today's feedback is used up: kept per student and per test until they are sent (30 days) */
+const wrHk = key => (ME()?.sid || '') + '|' + key;
+function wrHold(E) { const H = store.get('wrheld', {}); H[wrHk(E.key)] = { ans: E.ans, at: Date.now() }; for (const k of Object.keys(H)) if (Date.now() - H[k].at > 30 * 864e5) delete H[k]; store.set('wrheld', H) }
 RV.wtest = async function (id) {
   wrClose(); const [n0, mode, k0] = String(id || '').split('|'), n = +n0, k = mode === 'task' ? k0 : null;
   if (!n || !['mock', 'task'].includes(mode) || (mode === 'task' && !WR_K[k])) return go('writing');
   app.innerHTML = skel(3);
   try { await live(Promise.all([wrState(), wrLoad(), wrLoadTpl()])) } catch (e) { return go('writing') }
   const t = wrTest(n); if (!t) return go('writing');
+  if (premOver(n) && !planNow()) { app.innerHTML = wrLockHTML(T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi'), T(`Your Standard plan opens Writing tests 1–${premLim()}. Take Pro or Max and all of them open at once.`, `Standard tarifingizda Writing 1–${premLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)); return }
   if (premOver(n)) { app.innerHTML = wrLockHTML(T('Opens with a bigger plan', 'Kattaroq tarifda ochiladi'), T(`Your ${planNm()} plan opens Writing tests 1–${premLim()}.${premLim() < 50 ? ' Pro opens 50 tests, Max all of them.' : ' Max opens all of them.'}`, `${planNm()} tarifingizda Writing 1–${premLim()}-testlar ochiq.${premLim() < 50 ? ' Pro 50 ta testni, Max hammasini ochadi.' : ' Max hammasini ochadi.'}`)); return }
   if (!wrOpen(n)) { app.innerHTML = wrLockHTML(T('This test is for Premium students', 'Bu test Premium oʻquvchilar uchun'), T(`Writing Tests 1–${WR_FREE_T} are free. Premium opens all ${WR.tests.length} tests, feedback on every text, all templates and exercises.`, `Writing 1–${WR_FREE_T}-testlar bepul. Premium bilan barcha ${WR.tests.length} ta test, har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   if (t.locked) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><p>${T('Could not open this test. Check your internet and try again.', 'Testni ochib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button data-go="writing">← Writing</button></div>`; return }
   if (ME() && !wrPrem() && WR.me && WR.me.left <= 0) { app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T(`Free students can check ${wrFreeN()} Writing texts. Premium gives feedback on every text, all templates and exercises.`, `Bepul tarifda ${wrFreeN()} ta Writing yozuvi tekshiriladi. Premium bilan har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
   const key = n + ':' + mode + ':' + (k || ''), cur = store.get('wrcur', null), resume = cur && cur.key === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3 + 600e3);
   /* a text that met the daily feedback limit waits here, also a mock whose hour is over: it opens with 10 minutes left to send it */
-  const held = !resume && store.get('wrheld', {})[key];
+  const held = !resume && store.get('wrheld', {})[wrHk(key)];
   if (mode === 'mock' && !resume && !held && !mockFree('w', n) && !(await live(planUse('mock', 'w' + n)))) return planStop('mock', 'writing');
   const pre = store.get('wrpre', null); let ans = resume ? cur.ans : held ? held.ans : {};
   if (pre && pre.key === key) { ans = Object.assign({}, ans, pre.ans); try { localStorage.removeItem('mls_wrpre') } catch (e) { } }
@@ -295,7 +299,7 @@ function wrRender() {
     <div class="wwc" id="wxWC"></div></div></div></div>
    ${E.mode === 'mock' ? `<div class="rx-nav"><span class="lbl">${WR_KS.map(kk => `${WR_K[kk].n}: <b>${wrWC(E.ans[kk])}</b>`).join(' · ')}</span><span class="sp" style="flex:1"></span>${k !== 't2' ? `<button class="pri" data-wk="${WR_KS[WR_KS.indexOf(k) + 1]}">${WR_K[WR_KS[WR_KS.indexOf(k) + 1]].n} →</button>` : ''}</div>` : ''}`;
   const ta = x.querySelector('#wxT');
-  const save = () => store.set('wrcur', { key: E.key, ans: E.ans, start: E.start });
+  const save = () => { store.set('wrcur', { key: E.key, ans: E.ans, start: E.start }); if (ME() && ((planCap('fb') != null && !planLeft('fb')) || store.get('wrheld', {})[wrHk(E.key)])) wrHold(E) };
   const wc = () => { const n = wrWC(ta.value), K = WR_K[k], cl = n < K.min ? 'lo' : n > K.max + 15 ? 'hi' : 'ok'; x.querySelector('#wxWC').innerHTML = `<span>${T('Words', 'Soʻzlar')}: <b class="${cl}">${n}</b> / ${K.goal}</span><span class="note">${cl === 'lo' ? T('Too short yet', 'Hali qisqa') : cl === 'hi' ? T('Too long: you lose time', 'Juda uzun: vaqt yoʻqotasiz') : '✅ ' + T('Good length', 'Hajm yaxshi')}</span>`; const tb = x.querySelector(`.rx-tabs [data-wk="${k}"] small`); if (tb) tb.textContent = n; const lb = x.querySelector('.rx-nav .lbl'); if (lb) lb.innerHTML = WR_KS.map(kk => `${WR_K[kk].n}: <b>${wrWC(kk === k ? ta.value : E.ans[kk])}</b>`).join(' · ') };
   ta.oninput = () => { E.ans[k] = ta.value; save(); wc() };
   wc();
@@ -388,11 +392,11 @@ async function wrSubmit() {
       'too long': T('The text is too long. Make it shorter and send again.', 'Matn juda uzun. Qisqartirib, qayta yuboring.'),
       slow: T('Checking took too long. Your text is kept. Look in "My writing" in a minute; if the feedback is not there, send again.', 'Tekshirish juda uzoq davom etdi. Matningiz saqlandi. Bir daqiqadan keyin «Mening yozganlarim»ga qarang; feedback boʻlmasa, qayta yuboring.'),
     }[d.error] || T('Feedback is busy right now. Your text is kept: try again in a minute.', 'Hozir band. Matningiz saqlandi: bir daqiqadan keyin qayta urinib koʻring.');
-    if (d.error === 'limit') { const H = store.get('wrheld', {}); H[E.key] = { ans: E.ans, at: Date.now() }; for (const k of Object.keys(H)) if (Date.now() - H[k].at > 30 * 864e5) delete H[k]; store.set('wrheld', H); rdState(true).catch(() => { }); /* the real count */ if (E.mode === 'mock') { clearInterval(WR.timer); wrClose(); go('writing'); alertBox(m); return } }
+    if (d.error === 'limit') { wrHold(E); rdState(true).catch(() => { }); /* the real count */ if (E.mode === 'mock') { clearInterval(WR.timer); wrClose(); go('writing'); alertBox(m); return } }
     alertBox(m); if (d.error === 'login' && window.authLost) authLost(ME()?.pin); E.auto = false; wrTick(); return;
   }
   const t = E.t;
-  try { localStorage.removeItem('mls_wrcur'); const H = store.get('wrheld', {}); if (H[E.key]) { delete H[E.key]; store.set('wrheld', H) } } catch (e) { }
+  try { localStorage.removeItem('mls_wrcur'); const H = store.get('wrheld', {}); if (H[wrHk(E.key)]) { delete H[wrHk(E.key)]; store.set('wrheld', H) } } catch (e) { }
   if (planNow()) planNow().fb = (+planNow().fb || 0) + 1;
   wrMarkDone(t.id, E.mode, E.k, d.score, d.fb.level || d.fb.tasks?.[E.k]?.level);
   WR.me = null; wrClose();

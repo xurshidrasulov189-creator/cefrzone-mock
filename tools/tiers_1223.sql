@@ -99,7 +99,8 @@ create or replace function public.fb_today(p_sid uuid) returns int
 language sql stable security definer set search_path = public, extensions as $$
   select ((select count(*) from writing_attempts where student_id = p_sid and created_at >= d.t)
         + (select count(*) from practice_fb where student_id = p_sid and created_at >= d.t))::int
-    from (select date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent' as t) d;
+    from (select greatest(date_trunc('day', now() at time zone 'Asia/Tashkent') at time zone 'Asia/Tashkent',
+      (select prem_from from students where id = p_sid)) as t) d;      -- free checks used before the payment are not counted
 $$;
 
 -- what the page needs to know
@@ -214,7 +215,8 @@ begin
          amount = case when p_ok then coalesce(nullif(amount, 0), plan_price(d)) else amount end
    where id = r.id;
   if p_ok then
-    v_old := r.created_at < (select tiers_at from app_pay where id = 1);      -- sent before the new plans: the old rules
+    -- sent before the new plans: the old rules. The middle plan gets 6 more hours: a page that was already open still said "all tests"
+    v_old := r.created_at < (select tiers_at from app_pay where id = 1) + case when tier_days(d) = 2 then interval '6 hours' else interval '0' end;
     perform set_config('cp.tier', case when not v_old then tier_days(d)::text when r.lim then '1' else '' end, true);
     update students set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => d) where id = s.id returning * into s;
     perform set_config('cp.tier', '', true);

@@ -9,10 +9,18 @@ const PM_SK = {
 const pmFreeN = () => +(PM.cfg?.free_topics ?? 5);
 const pmFreePhr = () => +(PM.cfg?.free_phrases ?? 0);
 const pmIsPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
+/* plans and limits. Without `tiers` (the SQL is not run yet, or the last try failed) it is asked again, so nobody pays by an old text */
+function pmCfg(force) {
+  if (!cloudOn() || (!force && PM.cfg && !PM.bad && (PM.cfg.tiers || Date.now() - (PM.at || 0) < 20000))) return Promise.resolve();
+  if (PM.wait) return PM.wait;
+  return PM.wait = rpc('prem_cfg', {}).then(c => { PM.cfg = c || {}; PM.at = Date.now(); PM.bad = 0; try { PM.cfg.tiers ? localStorage.setItem('mls_pmtiers', JSON.stringify(PM.cfg.tiers)) : localStorage.removeItem('mls_pmtiers') } catch (e) { } })
+    .catch(() => { PM.at = 0; if (PM.cfg && !PM.bad) return; PM.bad = 1; PM.cfg = { free_topics: 5 }; try { const t = JSON.parse(localStorage.getItem('mls_pmtiers') || 'null'); if (t) PM.cfg.tiers = t } catch (e) { } }).finally(() => { PM.wait = null });
+}
+window.pmCfg = pmCfg;
 async function pmState(force) {
   const t = [];
   if (typeof rdState === 'function') t.push(rdState(force).catch(() => { }));
-  if ((!PM.cfg || force) && cloudOn()) t.push(rpc('prem_cfg', {}).then(c => { PM.cfg = c || {} }).catch(() => { PM.cfg = PM.cfg || { free_topics: 5 } }));
+  t.push(pmCfg(force));
   await Promise.all(t);
   return pmIsPrem();
 }
@@ -365,7 +373,9 @@ function pmTable() {
 }
 /* a Premium student: what is left in the running plan */
 function pmMine() {
-  const P = window.planNow && planNow(); if (!P || !P.t) return '';
+  const P = window.planNow && planNow();
+  if (!P) return pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Standard: tests 1–${pmLim()} of every section are open. Take Pro or Max and all of them open at once.`, `Standard: har boʻlimda 1–${pmLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)}</p>` : '';
+  if (!P.t) return '';
   if (P.old && P.cap.fb == null) return pmLim() ? `<p class="note" style="margin:6px 0 0">${T(`Tests 1–${pmLim()} of every section are open.`, `Har boʻlimda 1–${pmLim()}-testlar ochiq.`)}</p>` : '';
   const q = (k, l) => P.cap[k] == null ? '' : `<span>${l} <b>${planLeft(k)}</b>/${P.cap[k]}</span>`;
   const L = [q('mock', T('mocks', 'mock')), q('smock', 'Speaking mock'), q('art', T('articles', 'maqola')), q('gr', T('grammar', 'grammatika')), q('fb', T('feedback today', 'bugungi feedback'))].join('');
@@ -457,7 +467,7 @@ function pmPlanCtx(k) {
   }[one] || (c.test != null ? ['book-open', '📖', T(`Your ${nm} plan opens tests 1–${c.test} of every section.`, `${nm} tarifingizda har boʻlimda 1–${c.test}-testlar ochiq.`), T(up && b ? `Pro opens ${b.test} tests of every section, Max all of them.` : 'Max opens all of them.', up && b ? `Pro har boʻlimda ${b.test} ta test ochadi, Max hammasini.` : 'Max hammasini ochadi.')] : null);
   return X && [X[0], X[1], title, X[2] + ' ' + X[3] + keep];
 }
-window.pmPlanSheet = k => { if (pmPlanCtx(k)) pmSheet(['star', '⭐', '', ''], k); else go('premium') };
+window.pmPlanSheet = async k => { await pmCfg(); if (pmPlanCtx(k)) pmSheet(['star', '⭐', '', ''], k); else go('premium') };
 function pmSheet(c, k) {
   pmSheetClose();
   pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
@@ -568,7 +578,7 @@ function pmExtendView() {
 const curViewIs = () => (window.__curView ? window.__curView() : 'premium');
 
 /* what the chosen plan opens, the same promise as on the plan cards: Standard opens PM_LIM tests of every section, Pro and Max all */
-const pmPayNote = p => pmTiers() ? pmPayNew(p) : `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
+const pmPayNote = p => pmTiers() ? pmPayNew(p) : PM.bad ? `${pmName(p)}, ${pmLen(p)}.` : `${pmName(p)}, ${pmLen(p)}: ` + (pmD(p) < 30
   ? T(`${PM_LIM} tests each in Reading, Listening and Writing and ${PM_LIM} Speaking topics.`, `Reading, Listening va Writing boʻlimlarining har biridan ${PM_LIM} ta test, Speaking boʻlimidan ${PM_LIM} ta mavzu.`)
   : T('all Reading, Listening and Writing tests and all Speaking topics.', 'barcha Reading, Listening va Writing testlari, barcha Speaking mavzulari.'))
   + ' ' + T('With explanations, feedback, full mocks and your personal plan.', 'Izohlar, feedback, toʻliq mocklar va shaxsiy reja ham kiradi.');

@@ -19,11 +19,12 @@ const premLimNote = () => premLim() ? ' · ' + T(`${planNm()}: tests 1–${premL
 /* ---------- what the running plan opens (RD.me.plan from the server, tools/tiers_1223.sql) ----------
    kinds: mock ('r12' / 'l12' / 'w12'), smock (Speaking mock id), art (article id), gr (lesson id), fb (feedback a day).
    cap null = no limit: Max, days given by the admin, Premium bought under the old rules, centre groups, or the SQL is not run yet. */
+const tzDay = () => new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10); /* the day in Tashkent: the feedback count starts again at midnight */
 const planNow = () => (RD.me?.premium && RD.me.plan) || null;
 const planNm = () => ({ 1: 'Standard', 2: 'Pro', 3: 'Max' })[planNow()?.t] || 'Standard';
 const planCap = k => { const c = planNow()?.cap?.[k]; return c == null ? null : +c };
 const planUsed = k => planNow()?.use?.[k] || [];
-const planLeft = k => planCap(k) == null ? Infinity : Math.max(0, planCap(k) - (k === 'fb' ? +planNow().fb || 0 : planUsed(k).length));
+const planLeft = k => planCap(k) == null ? Infinity : Math.max(0, planCap(k) - (k === 'fb' ? (planNow()._d === tzDay() ? +planNow().fb || 0 : 0) : planUsed(k).length));
 /* true = opening this one is not possible any more (a thing that was already opened stays open) */
 const planShut = (k, item) => planCap(k) != null && !planLeft(k) && !planUsed(k).includes(item);
 /* a full mock of test n: tests 1–3, this week's mock and homework are never counted */
@@ -57,7 +58,7 @@ async function rdState(force) {
   const tasks = [];
   if (!RD.cfg || force) tasks.push(cloudOn() ? rpc('pay_cfg', {}).then(c => { RD.cfg = c }).catch(() => { RD.cfg = RD.cfg || { free: 3 } }) : Promise.resolve(RD.cfg = { free: 3 }));
   const me = ME();
-  if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid || RD.me._old)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { RD.me = Object.assign(r || {}, { _sid: me.sid }); RD.off = 0; rdMeSave(me.sid, r) }).catch(e => { if (/wrong pin/i.test(e.message)) { RD.me = null; return } RD.me = rdMeLast(me.sid); RD.off = Date.now() }));
+  if (me && cloudOn() && (force || !RD.me || RD.me._sid !== me.sid || RD.me._old)) tasks.push(rpc('reading_me', { p_sid: me.sid, p_pin: me.pin }).then(r => { if (r && r.plan) { r.plan._d = tzDay(); window.pmCfg && pmCfg() } RD.me = Object.assign(r || {}, { _sid: me.sid }); RD.off = 0; rdMeSave(me.sid, r) }).catch(e => { if (/wrong pin/i.test(e.message)) { RD.me = null; return } RD.me = rdMeLast(me.sid); RD.off = Date.now() }));
   if (!me) RD.me = null;
   if (window.weekLoad) tasks.push(weekLoad().catch(() => { }));
   await Promise.all(tasks);
