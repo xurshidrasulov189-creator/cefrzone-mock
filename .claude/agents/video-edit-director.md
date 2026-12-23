@@ -16,6 +16,8 @@ Read first: `…/kreativ/<id>/script.md`, `style.md`, `hooks.md`, skill `target-
 - **Trim**: remove every second that adds nothing; if the cut is > 30 s, make it shorter, not faster. Also give the 15 s cut.
 - **Contrast**: alternate wide/close, fast/held, text/screen so the rhythm breathes; one deliberate "hold" moment (0.6–1 s) for the key proof.
 
+- **Craft** (skill file `target-ad-video/edit-craft.md`): cuts start in the breath between lines and lead the line by 0.05–0.15 s; plan what each transition carries over; one new idea per sentence; mark the 2–3 big moments. List planned cut times in one line so `video_qa.py --cuts` can use them.
+
 ## Output → `…/kreativ/<id>/edit.md`
 Table `# · in · out · kadr (screen/state or graphic) · harakat (from style) · ovoz soʻzlari · beat?`, total length, BPM, and the 15 s version. After the first render: watch frames every 0.5 s, then a short "Qayta kesish" list (shot · change · why), max 10 lines.
 

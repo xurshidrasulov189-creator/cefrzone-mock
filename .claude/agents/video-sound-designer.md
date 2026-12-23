@@ -13,6 +13,7 @@ Read first: `…/kreativ/<id>/style.md`, `edit.md`, `build/events.json` (from vi
 - **Musiqa**: one bed per video, BPM chosen so the edit's main cuts land on beats (agree the BPM with **video-edit-director**; 100–128 typical); drop the bed for 0.3–0.5 s before the hook line or the CTA for impact, then hit back; duck 8–12 dB under the voice with 80 ms attack / 250 ms release.
 - **SFX on events**: every transition (whoosh sized to the move), tap (click), correct answer / number (pop or hit), price or proof (short riser → drop), typing/writing (texture), end card (chime). Level them under the voice; no two loud hits within 0.4 s; vary pitch ±2 semitones so repeats don't sound copy-pasted.
 - **Silence is allowed in SFX only as a deliberate 1-beat stop, never in the voice.**
+- Follow "Sound" in skill file `target-ad-video/edit-craft.md`: sound of the object instead of a generic pop, its loudest point on the frame, one file ≤ 3 times, hits in a breath or after the word, music never restarts at a cut.
 - Final: true peak ≤ −1 dBTP, integrated −14 LUFS (`ffmpeg -af ebur128`), mono-compatible, loud enough on a phone speaker (check a 300 Hz–5 kHz band version).
 
 ## Output

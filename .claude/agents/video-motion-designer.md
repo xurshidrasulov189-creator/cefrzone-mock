@@ -17,6 +17,8 @@ Read first: `…/kreativ/<id>/style.md`, `edit.md` (cut sheet with times), `scri
 - **Easing**: ease-out cubic for entries, ease-in for exits, springs only for small elements. Nothing linear except scrolling.
 
 ## Craft rules
+- Follow "Type" and "Motion" in skill file `target-ad-video/edit-craft.md`. Most common fault in our finished videos: the picture freezes for 0.7–2 s. Keep a slow drift on the background or layers while text is read.
+- Run `video_qa.py` from the same skill on the silent render and fix or explain every line about the picture before handing over.
 - Something new for the eye every 1–2 s; no element moves for no reason.
 - Captions and the proof screen stay readable: never animate text while it must be read; hold each caption ≥ 1 s per 3 words.
 - 30 fps (60 only if the style asks), 1080×1920, render with the clock stepped, JPEG frames; check stills at the hook, every transition and the CTA before the full render (`node render… VID 0.2,1.5,…`), look at them.

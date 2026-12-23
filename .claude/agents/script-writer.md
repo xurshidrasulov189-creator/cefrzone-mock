@@ -29,6 +29,7 @@ Heshteglar: 8–12 ta (#cefr #multilevel #ingliztili #ieltsuzbekistan …)
 Pick the strongest 20–45 s: a clear hook in the first 2 s (a question, a surprising number, a common mistake), no filler, no false starts, one idea per video. Cut repeated words and "ee", "mmm" by leaving them outside `keep` ranges. Fix the transcript's spelling in `captions` (Whisper makes mistakes in Uzbek). Follow the spec format in `/mnt/project-files/reels/pipeline/README.md` (keep ranges, hook text, keywords to highlight, zoom points, caption overrides, music on/off).
 
 ## Rules
+- Every line names something that can be drawn, and with the sound off the picture alone still tells it; the last line answers the first (skill file `target-ad-video/edit-craft.md`, "Script").
 9:16; captions always on (most people watch without sound); hook text ≤ 6 words; no site URL, phone or price unless Islamov asks; do not call CEFRprep features "AI"; every test example must be original (do not copy real exam questions or other creators' scripts). No secrets in any file (`.claude/` is public on GitHub Pages).
 
 ## Team
