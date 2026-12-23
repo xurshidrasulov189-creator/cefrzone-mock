@@ -17,6 +17,8 @@ Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline
 ## Edit team (step 4)
 `video-art-director` → `style.md` (the video's own look, unlike `used.md`) · `video-edit-director` → `edit.md` (cut sheet, BPM, 15 s cut) · `video-motion-designer` → `build/` (stage, `events.json`, silent render; reuses `reels/reklama4/eng` and `reels/desk-ad/eng`) · `video-sound-designer` → mixed mp4 (self-made SFX/music on `events.json`, voice gaps ≤ 0.35 s, −14 LUFS) · `video-edit-director` re-cuts after the first render. Builders work only inside `target-ads/kreativ/<id>/build/`; originals and the site repo stay untouched. Site animations are a different agent (`motion-designer`).
 
+**Craft rules for timing, type, motion, sound and checks: [edit-craft.md](edit-craft.md).** Read it before building or judging any video.
+
 ## Creative rules (Islamov's, mandatory for every voiced ad)
 - Voice-over must sound **maximally natural**: one TTS call per sentence with its own emotion (Capuz `emotion`: serious/thoughtful/sad for the problem, excited for the solution, calm for facts and prices), speed ≈1.05, then `atempo` to fit 35–40 s (pipeline: eng/vbuild.py + tempo.py in reels/reklama4/eng).
 - Voice-over has **no pauses** (gaps cut to ~0.12 s) and **no English words** except the four skill names **Reading, Listening, Writing, Speaking**, which are spoken in English (Islamov 2026-12-21; write them in English in the TTS text, Capuz voices read them right). Other words stay Uzbek (mock → sinov imtihoni, vocabulary → soʻz boyligi, part → qism). Brand is shown, not spoken ("bizning platformada").
@@ -66,4 +68,5 @@ pip install edge-tts faster-whisper librosa scipy; fonts: /mnt/project-files/ree
 4. **Timeline**: `cd /home/user/ad/eng && python3 build.py VID` → `out/VID/timeline.json` + `vo.wav`.
 5. **Check stills**: `node render.js VID 1.5,6,12` → `out/VID/pv_*.jpg`. Look at them.
 6. **Render + mix**: `node render.js VID && python3 mix.py VID C` (≈3 min per 40 s; music key C/D/E/F/G; self-made bed ducked under the voice, SFX, loudnorm −14 LUFS).
-7. QA: `ffmpeg -i out/VID/VID.mp4 -af ebur128 -f null -` (≈ −14 LUFS), contact sheet, transcribe the voice with `adtools/tr.py` to catch mispronounced words.
+7. Machine check first: `python3 .claude/skills/target-ad-video/video_qa.py video.mp4 --cuts <planned times> --sheet sheet.jpg`; fix every FAIL, open every LOOK.
+8. QA: `ffmpeg -i out/VID/VID.mp4 -af ebur128 -f null -` (≈ −14 LUFS), contact sheet, transcribe the voice with `adtools/tr.py` to catch mispronounced words.

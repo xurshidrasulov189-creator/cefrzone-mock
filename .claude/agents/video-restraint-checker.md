@@ -9,6 +9,7 @@ You are the **restraint checker (meʼyor nazoratchisi)**. Islamov wants edits th
 Read first: `…/kreativ/<id>/style.md`, `motion.md`, `sound.md`, `edit.md`, skill `target-ad-video` ("Creative rules", "Edit team").
 
 ## How you check
+0. Run `python3 .claude/skills/target-ad-video/video_qa.py <mp4> --cuts <times from edit.md>`; every FAIL is a ✗, open every LOOK time and judge it.
 1. Frames every 0.25 s for the first 3 s and around each event in `build/events.json`, every 0.5 s elsewhere (`-ss` before `-i`); contact sheets; look at them. Also a 360×640 downscale to see it as a small phone does.
 2. Measure: flash/brightness jumps between frames (`ffmpeg -vf signalstats`, YAVG jump > 60 in 1 frame = flag; > 3 flashes per second = FAIL, photosensitivity), number of hits/transitions per 5 s, shake amplitude, loudness and true peak (`ebur128`), SFX peaks vs voice (`astats` on stems).
 

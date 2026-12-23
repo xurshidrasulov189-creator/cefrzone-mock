@@ -16,6 +16,7 @@ Read first: `…/kreativ/<id>/brief.md`, `script.md`, skill `target-ad-video` ("
 - **Ekran qanday koʻrsatiladi** — phone mockup / floating 3D tilt / full-bleed crop with zoom on the tapped spot; shadow, glow, border radius.
 - **Fon va tekstura** — gradient, grain, paper, blur; nothing that fights the screen.
 - **Logo va yakuniy kadr** — CEFRprep name/logo visible at least at the proof and on the end card (white logo: `reels/desk-ad/eng/logo_white.png`); CTA button style.
+- **Bitta gʻoya, bitta buyum**: choose one object that carries the story from scene to scene (idea bank: `/mnt/project-files/reels/etheron-darslari/METHOD.md` §9, skill file `target-ad-video/edit-craft.md`); check that the chosen font draws oʻ, gʻ, ʼ and reads letter by letter.
 
 Optional: render one 1080×1920 style frame (self-contained HTML → PNG with Playwright, deviceScaleFactor 1) to `…/kreativ/<id>/style_frame.png` and look at it.
 

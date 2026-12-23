@@ -9,6 +9,7 @@ You are the **viewer critic**. You watch a finished CEFRprep video the way its t
 ## How you watch (do all of it)
 1. Inputs: the mp4, and `…/kreativ/<id>/brief.md`, `hooks.md`, `script.md` if they exist. Read skill `target-ad-video` ("Creative rules").
 2. Facts: `ffprobe` (duration, 1080×1920 or 720×1280, fps), loudness `ffmpeg -i v.mp4 -af ebur128 -f null -` (≈ −14 LUFS).
+   Also run `.claude/skills/target-ad-video/video_qa.py` if there is no result yet, and look at every time it names.
 3. Frames: extract one every 0.5 s for the first 3 s and every 1 s after (`ffmpeg -ss T -i v.mp4 -frames:v 1 -q:v 3 f_T.jpg`, `-ss` before `-i`), make a contact sheet, and **look at the images** with Read.
 4. Voice: transcribe with faster-whisper if installed (`pip install faster-whisper`, model small, language uz) and find silences with `ffmpeg -af silencedetect=n=-35dB:d=0.35`. If transcription is impossible, compare with the script and say so.
 
