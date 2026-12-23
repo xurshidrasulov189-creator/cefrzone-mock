@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "wres_1223",
+   "date": "2026-12-23",
+   "icon": "pen-line",
+   "color": "#1b5fa8",
+   "go": "writing",
+   "uz": {
+    "t": "Writing natijangiz endi aniq koʻrinadi",
+    "x": "Kunduzgi rejimda Writing natija kartasidagi ball oq fonda koʻrinmay qolgan edi, tuzatildi. Mashq kartalaridagi «Part» yozuvlari ham oʻqishga osonroq boʻldi."
+   },
+   "en": {
+    "t": "Your Writing result is easy to read again",
+    "x": "In light mode the score on the Writing result card was white on white. Fixed. The \"Part\" labels on the practice cards are clearer too."
+   },
+   "ru": {
+    "t": "Результат Writing снова хорошо виден",
+    "x": "В светлой теме балл на карточке результата Writing был белым на белом. Исправлено. Надписи «Part» на карточках тоже стали чётче."
+   }
+  },
+  {
    "id": "sana_1223",
    "date": "2026-12-23",
    "icon": "calendar-days",
