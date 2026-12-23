@@ -5,6 +5,8 @@ description: Use when making CEFRprep paid target ad videos (Instagram/Facebook 
 
 # CEFRprep target ad videos
 
+**Read skill `video-start` first**: it picks the new look and the visible techniques and settles conflicts between the sources. This file is the pipeline.
+
 Pipeline and finished videos live in `/mnt/project-files/target-ads/` (`pipeline/`, `videos/`, `README.md`). First batch: 6 videos, 2026-12-14.
 
 ## Creative team (every new ad video, in this order)
@@ -53,7 +55,7 @@ Pick one per video; borrow the format, never another brand's content, voice, log
 - `tts_all.py` respells for the Uzbek voice: CEFRprep→Sefrprep, Multilevel→Maltilevel, B1/B2/C1→bi van/bi tu/si van, mock→mok. Add new English words there.
 
 ## Voice
-- Default: edge-tts `uz-UZ-SardorNeural`, rate +10 %, pitch +6 Hz (env UZV/UZR/UZP to change), word timings drive the captions.
+- Default: **Capuz** (Islamov's rule), one call per sentence with its own emotion; word timings drive the captions. Edge-tts `uz-UZ-SardorNeural` (rate +10 %, pitch +6 Hz) is only for a free test he asked for.
 - Cloning a real person's voice: only with that person's consent (Islamov's own voice or someone who agreed). Never clone a voice from someone else's ad.
 
 ## Pipeline (paths are hard-coded to the container; copy back first)
@@ -64,7 +66,7 @@ pip install edge-tts faster-whisper librosa scipy; fonts: /mnt/project-files/ree
 ```
 1. **Record real screens**: serve the repo `python3 -m http.server 8811` (in the repo), then `cd /home/user/cap && node rec.js <scenario>` → `clips/<name>.mp4` (CDP screencast, phone 390×844 @2x, Supabase mocked by `mock.js` + per-scenario mocks in `scen.js`, green tap rings). Check with `./sheet.sh clips/x.mp4 out.jpg 1 8`.
 2. Frames: `ffmpeg -i clips/x.mp4 -vf fps=30,scale=576:-2 -q:v 3 /home/user/ad/eng/frames/x/%05d.jpg`.
-3. **Voice**: `cd /home/user/ad/build && python3 tts_all.py [VID]` (edge-tts needs the proxy CA: `adtools/tts.py` patches certifi). Delete `tts/VID_*` to regenerate.
+3. **Voice** (old edge-tts route; for Capuz use `eng/vbuild.py` + `tempo.py` in `reels/reklama4/eng`): `cd /home/user/ad/build && python3 tts_all.py [VID]` (edge-tts needs the proxy CA: `adtools/tts.py` patches certifi). Delete `tts/VID_*` to regenerate.
 4. **Timeline**: `cd /home/user/ad/eng && python3 build.py VID` → `out/VID/timeline.json` + `vo.wav`.
 5. **Check stills**: `node render.js VID 1.5,6,12` → `out/VID/pv_*.jpg`. Look at them.
 6. **Render + mix**: `node render.js VID && python3 mix.py VID C` (≈3 min per 40 s; music key C/D/E/F/G; self-made bed ducked under the voice, SFX, loudnorm −14 LUFS).
