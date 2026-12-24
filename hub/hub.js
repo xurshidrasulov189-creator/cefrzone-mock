@@ -137,11 +137,11 @@
       ].filter(Boolean),
       me: [
         ['leaders', 'trophy', '#7c5cff', T('Ranking', 'Reyting'), T('Your place, leagues and titles', 'Oʻrningiz, ligalar va titullar')],
-        /* group members: "Uyga vazifa"; everyone else: a clear way in to join with the teacher's code */
+        /* group members: "Uyga vazifa"; everyone else: the same name (the group bot and teachers say "Uyga vazifa"), the line below says the code goes here */
         (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })() ? ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Your group\'s homework', 'Guruhingiz vazifalari')] : null,
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
         ['premium', 'star', '#b38f00', 'Premium', T('More tests, full mocks, plan', 'Koʻproq test, mocklar, reja')],
-        (() => { try { return !(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return true } })() ? ['hw', 'users', '#7c3aed', T('Join a centre group', 'Markaz guruhiga qoʻshilish'), T('Homework with your teacher\'s group code', 'Ustoz bergan guruh kodi bilan uyga vazifa')] : null,
+        (() => { try { return !(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return true } })() ? ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Enter your teacher\'s group code', 'Ustoz bergan guruh kodini kiriting')] : null,
       ].filter(Boolean),
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],

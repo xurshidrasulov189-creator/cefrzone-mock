@@ -17,6 +17,21 @@
    }
   },
   {
+    "id": "hw_code_1225",
+    "date": "2026-12-25",
+    "icon": "notebook-pen",
+    "color": "#7c3aed",
+    "go": "hw",
+    "uz": {
+      "t": "Guruh kodi «Uyga vazifa»da kiritiladi",
+      "x": "Ustozingiz guruh kodi berdimi? Men → Uyga vazifa boʻlimini oching va kodni bir marta kiriting. Vazifalaringiz shu yerda chiqadi."
+    },
+    "en": {
+      "t": "Enter your group code in Homework",
+      "x": "Did your teacher give you a group code? Open Me → Homework and type it once. Your homework appears there."
+    }
+  },
+  {
    "id": "fixnow_1225",
    "date": "2026-12-25",
    "icon": "notebook-pen",
