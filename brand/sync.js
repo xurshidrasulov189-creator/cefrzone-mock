@@ -88,7 +88,7 @@
      Before, the first student's words, mistakes and level stayed on the phone: the next one saw them and they were merged into
      the second account. Now everything of that student is put aside in mls_sya_<sid>, removed from the pages, sent to the server
      once more (what was not sent yet), and it comes back when the same student logs in here again. */
-  const LOCAL = ['rdme', 'meCache', 'rdcur', 'lscur', 'wrcur', 'wrpre', 'wrheld', 'route', 'pmPlanD', 'hwg', 'hwck', 'gwme', 'gwday', 'frzmax', 'smCur', 'tgok', 'examPend', 'mineDay', 'lastTest', 'payAgain', 'pmNew', 'pmExt', 'qk'];
+  const LOCAL = ['rdme', 'meCache', 'rdcur', 'lscur', 'wrcur', 'wrpre', 'wrheld', 'route', 'pmPlanD', 'hwg', 'hwck', 'gwme', 'gwday', 'frzmax', 'smCur', 'tgok', 'examPend', 'mineDay', 'lastTest', 'lastres', 'payAgain', 'pmNew', 'pmExt', 'qk'];
   const BOX = P + 'sya_', DRAFT = /^mls_hw(wr|sc|dt|cel|px|pxt|pxf)_/;
   const lk = () => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)) } catch (e) { } return o };
   const rm = k => { try { rawDel.call(localStorage, k) } catch (e) { } };
@@ -97,7 +97,7 @@
     for (const k of KEYS) { const v = lg(P + k); if (v != null) { b.d[k] = v; rm(P + k) } }
     for (const k of LOCAL) { const v = lg(P + k); if (v != null) { b.x[P + k] = v; rm(P + k) } }
     lk().filter(k => DRAFT.test(k)).forEach(k => { b.x[k] = lg(k); rm(k) });
-    delete b.x[P + 'meCache']; delete b.x[P + 'rdme'];
+    delete b.x[P + 'meCache']; delete b.x[P + 'rdme']; delete b.x[P + 'lastres'];
     rm(P + 'symeta'); rm(P + 'sydirty'); rm(P + 'sysid'); for (const k in FLOOR) delete FLOOR[k];
     ep++; busy = false; clearTimeout(timer);
     try { const g = window.prepGame && prepGame.get(); if (g) { for (const k in g) delete g[k]; Object.assign(g, { xp: 0, log: {}, b: {}, c: {}, d: { day: Math.floor((Date.now() + 5 * 36e5) / 864e5) }, q: null, qd: 0, ms: {}, seen: [], v: 1 }) } } catch (e) { } /* game.js keeps XP in memory */

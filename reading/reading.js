@@ -148,6 +148,27 @@ async function cpUnlock(what, url) {
   const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
 }
+/* One paid article or grammar lesson (tools/finish_1224.sql): what = 'art:b1-07' | 'gr:g04'; every one has its own key and its own small file.
+   Returns the decrypted object or null = no key (the SQL with the keys is not run yet, no answer in 8 s): the caller then reads the old open file.
+   Throws only 'plan limit'. */
+async function cpItem(what, url) {
+  if (!cloudOn() || !window.crypto || !crypto.subtle) return null;
+  const me = ME(); let key = null;
+  const ask = p => Promise.race([p, new Promise(r => setTimeout(r, 8000, null))]);
+  if (isT() && isAdm() && tpw()) try { key = await ask(rpc('t_prem_key', { pw: tpw(), p_what: what })) } catch (e) { }
+  if (!key && me) try { key = await ask(rpc('prem_key', { p_sid: me.sid, p_pin: me.pin, p_what: what })) } catch (e) { if (/plan limit/i.test(e.message)) throw e }
+  if (!key) return null;
+  try {
+    const [iv, ct] = (await (await getFile(url)).text()).trim().split('.');
+    const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
+  } catch (e) { console.warn('cpItem', what, e); return null }
+}
+/* the paid text did not come (no internet, no key): one short card with "Try again" */
+function cpItemCard(view, id, back, e) {
+  if (e && e.net && typeof rdNetCard === 'function') return rdNetCard(back, view, id, e);
+  app.innerHTML = `<div class="card" role="alert" style="max-width:560px;margin:4vh auto;text-align:center"><p style="font-size:17px;margin:0 0 12px">${T('This page did not open. Check your internet and try again.', 'Sahifa ochilmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri" data-go="${esc(view)}" data-id="${esc(id)}">${T('Try again', 'Qayta urinish')}</button><button data-go="${esc(back)}">${T('Back', 'Orqaga')}</button></div></div>`;
+}
 /* Login with the PIN lockout (5 wrong PINs = 15 minutes); falls back to the old function until admin_dashboard.sql is run. */
 async function stLogin(fn, fn0, args) {
   let r;
@@ -194,9 +215,25 @@ const cpShareBtn = E => `<button class="big" id="cpShare" data-go="friends" data
 function cpSend(E, fn, args, ok) {
   E.sending = true;
   return rpcKeep(fn, args).then(p => { E.pts = p; E.saved = true; ok() }, e => { E.saved = false; E.kept = e.kept }).then(() => {
-    E.sending = false; const b = document.getElementById('cpSv'); if (!b || b.dataset.w !== String(E.when)) return; /* the student is on another page: nothing is drawn over it */
+    E.sending = false; if (window.lastRes) lastRes.saved(fn === 'reading_save' ? 'r' : 'l', E.when, { saved: E.saved, kept: E.kept, pts: E.pts }); const b = document.getElementById('cpSv'); if (!b || b.dataset.w !== String(E.when)) return; /* the student is on another page: nothing is drawn over it */
     b.innerHTML = cpSaveNote(E); const s = document.getElementById('cpShare'); if (s && cpShareOn(E)) s.style.display = '';
   });
+}
+/* the result page after a refresh (app.js lastRes): own answers and the score are kept, the test itself is loaded again */
+function cpLastKeep(s, E) {
+  if (!window.lastRes || !E || !E.when || E.duel || (window.__hwRl && window.__hwRl.px)) return;
+  const d = { id: E.t.id + '|' + E.mode + (E.mode === 'part' ? '|' + E.part : ''), ans: E.ans, score: E.score, tot: E.tot, secs: E.secs, when: E.when, saved: E.saved, kept: E.kept, pts: E.pts, back: E.back, backId: E.backId, guided: E.guided, first: E.first };
+  if (window.__hwRl) d.hw = window.__hwRl;
+  lastRes.keep(s, d);
+}
+const cpLastE = (d, t, mode, part) => ({ t, mode, part, key: d.id, cur: mode === 'part' ? part : 1, ans: d.ans || {}, start: d.when, rev: true, score: d.score, tot: d.tot, secs: d.secs, when: d.when, saved: d.saved, kept: d.kept, pts: d.pts, back: d.back, backId: d.backId, guided: d.guided, first: d.first });
+/* the test did not load again (no internet): at least the score, and one more try */
+function cpLastCard(s, d) {
+  app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row"><button data-go="${esc(d.back || (s === 'r' ? 'reading' : 'listening'))}" ${d.backId ? `data-id="${esc(d.backId)}"` : ''}>← ${T('Back', 'Orqaga')}</button></div>
+   <div class="card rres" style="margin-top:14px"><div class="note">${T('Your result', 'Natijangiz')} · ${s === 'r' ? 'Reading' : 'Listening'} Test ${+d.id.split('|')[0]}</div><div class="big3">${+d.score} / ${+d.tot}</div>${cpSaveNote(d)}</div>
+   <div class="card" role="alert" style="margin-top:14px"><p style="margin:0 0 12px">${T('Your mistakes and explanations did not load. Check the internet and try again.', 'Xatolaringiz va izohlar yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" id="lrAgain">${T('Try again', 'Qayta urinish')}</button></div></div>`;
+  $('#lrAgain').onclick = () => lastRes.open(s);
+  lastRes.keep(s, d);
 }
 async function rdLoad(n) {
   if (RD.cache[n]) return RD.cache[n];
@@ -556,8 +593,10 @@ function rdNetCard(back, view, id, e) {
 
 RV.rtest = async function (id) {
   rdStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
+  const again = window.lastRes && lastRes.take('r', id);
   if (!n || !['mock', 'part'].includes(mode)) return go('reading');
   app.innerHTML = skel(3); await live(rdState());
+  if (again) { let t; try { t = await live(rdLoad(n)) } catch (e) { return cpLastCard('r', again) } RD.E = cpLastE(again, t, mode, part); rdResult(); return cpLastKeep('r', RD.E) }
   if (rdLocked(n)) return RD.dead ? rdDeadCard('reading') : go('rprem');
   let t; try { t = await live(rdLoad(n)) } catch (e) { if (/wrong pin/i.test(e.message)) return rdDeadCard('reading'); if (e.code === 'login') return go('account'); if (/premium/i.test(e.message)) return planNow() ? planStop('test', 'reading') : go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id, e); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="reading">← Reading</button></div>`; return }
   const key = rdKey(n, mode, part), cur = cpCurGet('rdcur', key), over = cur && mode === 'mock' && Date.now() - cur.start >= 3600e3, resume = cur && !over;
@@ -592,7 +631,7 @@ async function rdSubmit() {
     const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
     cpSend(E, 'reading_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }, () => { if (RD.me) RD.me._re = 1 });
   }
-  rdClose(); rdResult();
+  rdClose(); rdResult(); cpLastKeep('r', E);
   if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot);
 }
 

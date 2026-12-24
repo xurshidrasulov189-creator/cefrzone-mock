@@ -182,12 +182,15 @@
     const key = s + E.t.id + ':' + E.when; let R = null, fixed = 0;
     if (!seen.has(key)) {
       seen.add(key);
+      /* the page opened again after a refresh (app.js lastRes): this attempt is already written, only the banner is drawn */
+      const old = attempts().some(x => x.s === s && x.at === E.when && +x.t === +E.t.id);
       const part = partsOf(s, E), qs = s === 'r' ? rdQsOf(E) : lsQsOf(E), ok = q => s === 'r' ? rdOk(E.t, q, E.ans[q]) : lsOk(E.t, q, E.ans[q]);
-      const A = attempts(); A.push({ s, t: E.t.id, m: E.mode, at: E.when, P: part }); S('patt', A.slice(-300));
+      if (!old) { const A = attempts(); A.push({ s, t: E.t.id, m: E.mode, at: E.when, P: part }); S('patt', A.slice(-300)) }
       const blank = q => { const v = E.ans[q]; return v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.filter(x => x != null && String(x).trim()).length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) };
       /* a question left empty is not a mistake to learn from: it stays out of the book */
-      try { fixed = bookAdd(s, E, qs.filter(q => !ok(q) && !blank(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
-      R = routeAfter(s, E, part);
+      if (!old) try { fixed = bookAdd(s, E, qs.filter(q => !ok(q) && !blank(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
+      if (!old) R = routeAfter(s, E, part);
+      else { const Q = G('route', null), st = Q && Q.steps && Q.steps[Q.i - 1]; if (st && st.s === s && +st.t === +E.t.id && +st.p === +E.part && Date.now() - Q.at < 7 * 864e5) R = Q }
       if (R && R.k === 'today' && R.i >= R.steps.length) { todayMark(1); try { localStorage.removeItem('mls_route') } catch (e) { } }
       afterResult.last = { key, R, fixed, wrong: qs.filter(q => !ok(q) && !blank(q)).length, empty: qs.filter(q => !ok(q) && blank(q)).length };
     } else if (afterResult.last && afterResult.last.key === key) ({ R, fixed } = afterResult.last);

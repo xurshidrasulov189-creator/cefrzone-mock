@@ -613,8 +613,10 @@ function lsClose() { lsStop(); document.querySelector('.lask [data-a="0"]')?.cli
 
 RV.ltest = async function (id) {
   lsStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
+  const again = window.lastRes && lastRes.take('l', id);
   if (!n || (n > LS.n && !(window.hwRlOpen && hwRlOpen('l', n))) || !['mock', 'part'].includes(mode)) return go('listening');
   app.innerHTML = skel(3); await live(lsState());
+  if (again) { let t; try { t = await live(lsLoad(n)) } catch (e) { return cpLastCard('l', again) } LS.E = Object.assign(cpLastE(again, t, mode, part), { ap: 0, apos: 0, endAt: 0 }); lsResult(); return cpLastKeep('l', LS.E) }
   if (lsLocked(n)) return RD.dead ? rdDeadCard('listening') : go('premium');
   let t; try { t = await live(lsLoad(n)) } catch (e) { if (/wrong pin/i.test(e.message)) return rdDeadCard('listening'); if (e.code === 'login') { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return planNow() ? planStop('test', 'listening') : go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id, e); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="listening">← Listening</button></div>`; return }
   if (mode === 'part' && !t.parts[part - 1]) return go('listening');
@@ -648,7 +650,7 @@ async function lsSubmit() {
     const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
     cpSend(E, 'listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }, () => { LS.me = null });
   }
-  lsClose(); lsResult();
+  lsClose(); lsResult(); cpLastKeep('l', E);
   if (window.hwRlDone) hwRlDone('l', E.t.id, E.mode, E.part, E.score, E.tot);
 }
 

@@ -780,11 +780,11 @@ function pmNext(cur, total, used, done) {
   }
   const n = cur.i % total + 1; cur.i = n % total; return n;
 }
-/* article titles for the plan (articles/b1|b2|c1.json); missing lists just give a task without the title */
+/* article titles for the plan (articles/b1|b2|c1_pub.json); missing lists just give a task without the title */
 async function pmArts() {
   const R = {};
   await Promise.all(['b1', 'b2', 'c1'].map(async l => {
-    try { R[l] = typeof arLoad === 'function' ? await arLoad(l) : (await (await fetch('articles/' + l + '.json')).json()).a } catch (e) { }
+    try { R[l] = typeof arLoad === 'function' ? await arLoad(l) : (await (await fetch('articles/' + l + '_pub.json?v=1')).json()).a } catch (e) { }
   }));
   return R;
 }
@@ -898,11 +898,68 @@ const pmDayDone = (g, n) => { const x = g.plan?.days?.[n - 1]; return !!x && x.t
 const pmDaysDone = g => (g.plan?.days || []).filter((x, i) => x.tasks.length && pmDayDone(g, i + 1)).length;
 const pmDateLbl = iso => { const d = new Date(iso + 'T00:00:00Z'); return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') };
 const pmStats = g => { let n = 0, d = 0; (g.plan?.days || []).forEach((x, i) => (x.tasks || []).forEach((_, j) => { n++; if (g.done?.[(i + 1) + ':' + j]) d++ })); return { n, d } };
+/* The saved plan keeps its task texts as they were written (the bot sends them, grFind() reads the lesson from them). Only what is SHOWN is translated:
+   pmTxt(text) in the language of the page. A text that is not known (an old plan) is shown as it is. */
+const PM_GRT = { /* lesson id: [Uzbek, English] */
+  g01: ['Hozirgi oddiy va davomli zamon (Present Simple, Present Continuous)', 'Present Simple and Present Continuous'], g02: ['Oʻtgan oddiy zamon: toʻgʻri va notoʻgʻri feʼllar (Past Simple)', 'Past Simple: regular and irregular verbs'],
+  g03: ['Present Perfect va Past Simple farqi', 'Present Perfect or Past Simple'], g04: ['Kelasi zamon shakllari (will, going to, Present Continuous)', 'Future forms: will, going to, Present Continuous'],
+  g05: ['Sifat darajalari: qiyosiy va orttirma (bigger, the biggest)', 'Comparatives and superlatives'], g06: ['Modal feʼllar (can, must, have to, should)', 'Modal verbs: can, must, have to, should'],
+  g07: ['Sanaladigan va sanalmaydigan otlar (much, many, a lot of)', 'Countable and uncountable nouns: much, many, a lot of'], g08: ['Artikllar (a, an, the)', 'Articles: a, an, the'],
+  g09: ['Vaqt va joy predloglari (in, on, at)', 'Prepositions of time and place'], g10: ['Shart gaplar: 0 va 1-tur (Zero, First Conditional)', 'Zero and First Conditional'],
+  g11: ['Shart gaplar: 2-tur (Second Conditional)', 'Second Conditional'], g12: ['Shart gaplar: 3-tur (Third Conditional)', 'Third Conditional'],
+  g13: ['Majhul nisbat, barcha zamonlarda (Passive Voice)', 'Passive voice in all tenses'], g14: ['Aniqlovchi ergash gaplar (who, which, that, whose)', 'Relative clauses: who, which, that, whose'],
+  g15: ['Oʻzlashtirma gap (Reported speech)', 'Reported speech'], g16: ['Gerund va infinitiv (enjoy doing, want to do)', 'Gerund or infinitive: enjoy doing, want to do'],
+  g17: ['Past Perfect va Past Continuous zamonlari', 'Past Perfect and Past Continuous'], g18: ['Taxmin bildiruvchi modal feʼllar (must, might, can\'t have)', 'Modals of deduction: must, might, can\'t have'],
+  g19: ['Odat bildirish (used to, be used to, get used to)', 'used to, be used to, get used to'], g20: ['Bogʻlovchilar (although, however, despite, whereas)', 'Linking words: although, however, despite, whereas'],
+  g21: ['Aralash shart gaplar (Mixed conditionals)', 'Mixed conditionals'], g22: ['Inversiya: soʻz tartibini oʻzgartirish (Not only…, Rarely…, Had I known…)', 'Inversion: Not only…, Rarely…, Had I known…'],
+  g23: ['Urgʻu beruvchi gaplar (What I like is…, It was… that…)', 'Cleft sentences: What I like is…, It was… that…'], g24: ['Sifatdosh oborotlari (Participle clauses)', 'Participle clauses'],
+  g25: ['Murakkab majhul nisbat (It is said that…, He is believed to…)', 'Advanced passive: It is said that…, He is believed to…'], g26: ['Istak va afsus bildirish (wish, if only, I\'d rather)', 'wish, if only, I\'d rather'],
+  g27: ['Fikrni yumshatib aytish (tend to, it could be argued that…)', 'Hedging: tend to, it could be argued that…'], g28: ['Future Perfect va Future Continuous zamonlari', 'Future Perfect and Future Continuous'],
+  g29: ['Ot birikmalari va otlashtirish (Noun phrases)', 'Noun phrases and nominalisation'], g30: ['Maʼnoni kuchaytirish (do, does, did, such, so)', 'Emphasis: do, does, did, such, so'],
+};
+const PM_TXE = [ /* [saved text, English, Uzbek when it differs from the saved one] */
+  [/^Speaking: mock qismlari mashqi$/, 'Speaking: practise the parts of the mock', 'Speaking: mock qismlari boʻyicha mashq'],
+  [/^Speaking: «(.+)» — Part (1\.1|2|3) \((.+)\), keyin B2\/C1 namuna bilan solishtiring$/, (m, n, p) => `Speaking: “${pmTopic(n)}”, Part ${p} (${p === '1.1' ? '3 questions' : p === '2' ? 'picture, 3 questions' : 'for and against'}), then compare with the B2/C1 sample`, (m, n, p, w) => `Speaking: «${n}», Part ${p} (${w === 'for / against' ? 'yoqlash va qarshi fikr' : w}), keyin B2/C1 namuna bilan solishtiring`],
+  [/^(Reading|Listening) Test (\d+) — Part (\d), (?:xatolaringizning izohini oʻqing|xatolaringizni transkript bilan tekshiring)$/, (m, s, n, p) => `${s} Test ${n}, Part ${p}: ${s === 'Reading' ? 'then read why your mistakes are wrong' : 'then check your mistakes with the transcript'}`],
+  [/^Reading Test (\d+) — toʻliq mock \(60 daq\)(.*)$/, (m, n, x) => `Reading Test ${n}: full mock (60 min)${x ? ', split it into 2 days if you are short of time' : ''}`],
+  [/^Toʻliq Speaking mock \(15 daq\) — .*$/, 'Full Speaking mock (15 min): the result and feedback come to your Telegram'],
+  [/^Writing Test (\d+) — (Task 1\.1|Task 1\.2|Part 2) \(.+\), yozing va feedback oling$/, (m, n, k) => `Writing Test ${n}, ${k} (${pmWkE(k)}): write it and get feedback`],
+  [/^Writing (Task 1\.1|Task 1\.2|Part 2): shablon va foydali iboralarni oʻrganing, keyin shablon mashqini bajaring$/, (m, k) => `Writing ${k}: learn the template and useful phrases, then do the template exercise`],
+  [/^Lugʻat: «(.+)» mavzusidagi 12 ta soʻz — .*$/, (m, n) => `Vocabulary: 12 words on “${pmTopic(n)}”, cards and a test (over 7/10)`],
+  [/^Lugʻat: 15 ta yangi soʻz va misollar$/, 'Vocabulary: 15 new words with examples'],
+  [/^Bugungi soʻz kartalari$/, 'Today\'s word cards'],
+  [/^Soʻz kartalarini takrorlang va 2 ta Speaking.*$/, 'Review your word cards and say 2 Speaking answers out loud. Go to bed early!'],
+  [/^Takroriy xatolaringizni koʻrib chiqing.*$/, 'Look at the mistakes you repeat and say 1 correct sentence for each'],
+  [/^Maqola \((B1|B2|C1)\)(?:: «(.+)»| №(\d+)) — .*$/, (m, l, t, n) => `Article (${l})${t ? ': “' + t + '”' : ' no. ' + n}: read it, write down the new words and do the exercises`],
+  [/^Listening: BBC Learning English .*$/, 'Listening: BBC Learning English “6 Minute English”: listen to 1 episode, write down 5 new words'],
+  [/^Listening: Multilevel Listening testidan 1 ta part.*$/, 'Listening: do 1 part of a Multilevel Listening test, check your mistakes with the transcript'],
+  [/^Listening: TED-Ed .*$/, 'Listening: a TED-Ed video (5 min): first without subtitles, then with English subtitles'],
+  [/^Listening: shadowing .*$/, 'Listening: shadowing: repeat 2 minutes of audio sentence by sentence', 'Listening: 2 daqiqalik audioni gapma-gap ortidan takrorlang (shadowing)'],
+  [/^Listening: inglizcha podcast .*$/, 'Listening: an English podcast, 10 min: write down the 3 main ideas'],
+  [/^Listening: yangiliklar .*$/, 'Listening: the news (BBC / VOA Learning English): 1 story, write down the numbers and names'],
+  [/^Listening: Multilevel Listening toʻliq test.*$/, 'Listening: a full timed Multilevel Listening test, then look at your mistakes'],
+];
+const pmWkE = k => ({ 'Task 1.1': 'informal email, ~50 words', 'Task 1.2': 'formal email, 120–150 words', 'Part 2': 'essay, 180–200 words' })[k];
+const PM_TPE = { 'Oila': 'Family', 'Texnologiya': 'Technology', 'Atrof-muhit': 'Environment', 'Taʼlim': 'Education', 'Ish va kasb': 'Work and careers', 'Salomatlik va sport': 'Health and sport', 'Sayohat va turizm': 'Travel and tourism', 'OAV va ijtimoiy tarmoqlar': 'Media and social media', 'Shahar va qishloq hayoti': 'City and village life', 'Taom va pazandalik': 'Food and cooking', 'Sport va musobaqalar': 'Sport and competitions', 'Qiziqishlar va boʻsh vaqt': 'Hobbies and free time', 'Doʻstlar va munosabatlar': 'Friends and relationships', 'Xarid qilish': 'Shopping', 'Pul va moliya': 'Money and finance', 'Kitob va kitobxonlik': 'Books and reading', 'Musiqa va sanʼat': 'Music and arts', 'Kino va televideniye': 'Films and TV', 'Uy-joy': 'Home and housing', 'Ob-havo va fasllar': 'Weather and seasons', 'Transport': 'Transport', 'Anʼanalar va bayramlar': 'Traditions and celebrations', 'Til oʻrganish': 'Learning languages', 'Kiyim va moda': 'Clothes and fashion', 'Hayvonlar va tabiat': 'Animals and nature', 'Bolalik va xotiralar': 'Childhood and memories', 'Fan va koinot': 'Science and space', 'Qonun va jinoyat': 'Law and crime', 'Muvaffaqiyat va maqsadlar': 'Success and ambitions', 'Mashhur insonlar': 'Famous people' };
+const pmTopic = n => PM_TPE[n] || n;
+function pmTxt(t) {
+  t = String(t || ''); const uz = LANG() === 'uz';
+  const g = /^Grammar: (.+) — (Grammatika boʻlimida dars|qoidani oʻrganing)/.exec(t);
+  if (g) { const id = grFind(g[1]), n = id && PM_GRT[id]; if (!n) return t; const les = g[2][0] === 'G';
+    return uz ? `Grammatika: ${n[0]}. ${les ? 'Dars: qoida, mashqlar, Speaking va Writingda qoʻllash' : 'Qoidani oʻrganing, 10 ta gap yozing va 3 tasini gapirib ayting'}` : `Grammar: ${n[1]}. ${les ? 'Lesson: the rule, exercises, using it in Speaking and Writing' : 'Learn the rule, write 10 sentences and say 3 of them out loud'}` }
+  for (const [rx, en, u] of PM_TXE) if (rx.test(t)) { const to = uz ? u : en; return to ? t.replace(rx, to) : t }
+  return t;
+}
+/* the short title of a day ("Speaking + Grammar", "Mock kuni"): it was saved in the language the plan was made in */
+const pmSkN = n => ({ Grammar: T('Grammar', 'Grammatika'), Vocabulary: T('Vocabulary', 'Lugʻat'), Takrorlash: T('Review', 'Takrorlash') })[n] || n;
+const PM_FOC = [['Speaking'], ['Reading'], ['Listening'], ['Writing'], ['Grammar', 'Grammatika'], ['Vocabulary', 'Lugʻat'], ['Mock day', 'Mock kuni'], ['Rest day', 'Dam olish'], ['Light review', 'Yengil takrorlash'], ['Day before the exam', 'Imtihon oldidan']];
+const pmFoc = f => String(f || '').split(' + ').map(x => { const p = PM_FOC.find(y => y.includes(x)); return p ? T(p[0], p[1] || p[0]) : x }).join(' + ');
+window.pmTxt = pmTxt;
 function pmTaskRow(g, day, i, x, ro) {
   /* plans made before the Grammar section have no link: find the lesson from the task text */
   if (x.s === 'grammar' && !x.go && window.grFind) { const gid = grFind(x.t); if (gid) x = Object.assign({}, x, { go: 'gram', id: gid }) }
   const ok = !!g.done?.[day + ':' + i], sk = PM_SK[x.s] || ['•', ''];
-  return `<div class="pmtk rjk ${ok ? 'ok' : ''}">${ro ? `<span class="cb rjc" aria-hidden="true">${ok ? '✓' : ''}</span>` : `<button class="cb rjc" data-tk="${day}:${i}" aria-pressed="${ok}" aria-label="${T('Done', 'Bajarildi')}">${ok ? '✓' : ''}</button>`}<span class="rji">${sk[0]}</span><span class="rjx"><span class="tt">${esc(x.t)}</span>${x.m ? `<small class="tm">${sk[1] ? esc(sk[1]) + ' · ' : ''}${x.m} ${T('min', 'daq')}</small>` : ''}</span>${!ro && x.go ? `<button class="sm rjo" data-pgo2="${esc(x.go)}" data-pid="${esc(x.id || '')}">${T('Open', 'Ochish')}</button>` : ''}</div>`;
+  return `<div class="pmtk rjk ${ok ? 'ok' : ''}">${ro ? `<span class="cb rjc" aria-hidden="true">${ok ? '✓' : ''}</span>` : `<button class="cb rjc" data-tk="${day}:${i}" aria-pressed="${ok}" aria-label="${T('Done', 'Bajarildi')}">${ok ? '✓' : ''}</button>`}<span class="rji">${sk[0]}</span><span class="rjx"><span class="tt">${esc(pmTxt(x.t))}</span>${x.m ? `<small class="tm">${sk[1] ? esc(pmSkN(sk[1])) + ' · ' : ''}${x.m} ${T('min', 'daq')}</small>` : ''}</span>${!ro && x.go ? `<button class="sm rjo" data-pgo2="${esc(x.go)}" data-pid="${esc(x.id || '')}">${T('Open', 'Ochish')}</button>` : ''}</div>`;
 }
 function pmBindTicks(root, g, redraw) {
   const me = ME();
@@ -940,7 +997,7 @@ async function pmPlanBlock() {
         top = `<span class="rjhi">😌</span><div class="rjht"><small>${T('Monthly plan', 'Oylik reja')} · ${Math.min(dn, len)}-${T('day', 'kun')} / ${len}</small><b>${T('Rest day', 'Dam olish kuni')}</b><span>${T('If you want, review your word cards for 10 minutes.', 'Xohlasangiz, 10 daqiqa soʻz kartalarini takrorlang.')}</span></div>`;
         body = `<button class="rjmain big" data-go="cards">${T('Word cards', 'Soʻz kartalari')} →</button>`;
       } else {
-        top = `<div class="rjht"><small>${T('Monthly plan', 'Oylik reja')} · ${dn}-${T('day', 'kun')} / ${len} · ${pmDateLbl(day.date || g.today)}</small><b>${all ? T('Today is done!', 'Bugun bajarildi!') : esc(day.focus || T('Today', 'Bugun'))}</b><span>${all ? (nx ? (nx.rest && !nx.tasks.length ? T('Tomorrow is a rest day.', 'Ertaga dam olish kuni.') : T('Tomorrow: ', 'Ertaga: ') + esc(nx.focus || '')) : T('This was the last day of the plan.', 'Bu rejaning oxirgi kuni edi.')) : `~${mins} ${T('min', 'daq')} · ${nT} ${T('tasks', 'ta vazifa')}`}</span></div>${pmRing(dd, nT)}`;
+        top = `<div class="rjht"><small>${T('Monthly plan', 'Oylik reja')} · ${dn}-${T('day', 'kun')} / ${len} · ${pmDateLbl(day.date || g.today)}</small><b>${all ? T('Today is done!', 'Bugun bajarildi!') : esc(pmFoc(day.focus) || T('Today', 'Bugun'))}</b><span>${all ? (nx ? (nx.rest && !nx.tasks.length ? T('Tomorrow is a rest day.', 'Ertaga dam olish kuni.') : T('Tomorrow: ', 'Ertaga: ') + esc(pmFoc(nx.focus))) : T('This was the last day of the plan.', 'Bu rejaning oxirgi kuni edi.')) : `~${mins} ${T('min', 'daq')} · ${nT} ${T('tasks', 'ta vazifa')}`}</span></div>${pmRing(dd, nT)}`;
         body = `<div class="rjl">${day.tasks.map((x, i) => pmTaskRow(g, dn, i, x)).join('')}</div>`
           + (all ? '' : `<button class="pri big rjmain pmdone">${T(`Finish day ${dn}`, `${dn}-kunni yakunlash`)}</button>`);
       }
@@ -978,7 +1035,7 @@ RV.month = async function () {
     const dn = pmDayNo(g), D = g.plan?.days || [], st = pmStats(g);
     const row = (x, i) => { const n = i + 1, cur = n === dn, past = n < dn, dOk = pmDayDone(g, n), k = x.tasks.filter((_, j) => g.done?.[n + ':' + j]).length;
       const stt = dOk ? `<span class="rjst ok">✓</span>` : cur ? `<span class="rjst cur">${T('today', 'bugun')}</span>` : x.tasks.length ? (past ? `<span class="rjst">${k}/${x.tasks.length}</span>` : '') : `<span class="rjst">${T('rest', 'dam')}</span>`;
-      return `<details class="rjmd${cur ? ' cur' : ''}${past ? ' past' : ''}"${cur ? ' open' : ''}><summary><span class="rjmn"><b>${n}</b><small>${pmDateLbl(x.date)}</small></span><span class="rjmf">${esc(x.focus || T('Rest day', 'Dam olish kuni'))}</span>${stt}</summary>${x.tasks.length ? `<ul>${x.tasks.map((t, j) => `<li class="${g.done?.[n + ':' + j] ? 'ok' : ''}"><span class="rjmi">${g.done?.[n + ':' + j] ? '✓' : (PM_SK[t.s] || ['•'])[0]}</span>${esc(t.t)}</li>`).join('')}</ul>` : `<p class="note">${T('Rest. If you want, review word cards for 10 minutes.', 'Dam oling. Xohlasangiz, 10 daqiqa soʻz kartalari.')}</p>`}</details>` };
+      return `<details class="rjmd${cur ? ' cur' : ''}${past ? ' past' : ''}"${cur ? ' open' : ''}><summary><span class="rjmn"><b>${n}</b><small>${pmDateLbl(x.date)}</small></span><span class="rjmf">${esc(pmFoc(x.focus) || T('Rest day', 'Dam olish kuni'))}</span>${stt}</summary>${x.tasks.length ? `<ul>${x.tasks.map((t, j) => `<li class="${g.done?.[n + ':' + j] ? 'ok' : ''}"><span class="rjmi">${g.done?.[n + ':' + j] ? '✓' : (PM_SK[t.s] || ['•'])[0]}</span>${esc(pmTxt(t.t))}</li>`).join('')}</ul>` : `<p class="note">${T('Rest. If you want, review word cards for 10 minutes.', 'Dam oling. Xohlasangiz, 10 daqiqa soʻz kartalari.')}</p>`}</details>` };
     const W = []; D.forEach((x, i) => { (W[Math.floor(i / 7)] = W[Math.floor(i / 7)] || []).push(row(x, i)) });
     app.innerHTML = `<div class="rjw"><div class="row" style="justify-content:space-between"><button class="sm" data-go="plan">← ${T('My plan', 'Mening rejam')}</button><span class="pill">${T('done', 'bajarildi')} ${st.d}/${st.n}</span></div><div class="rjtop"><h1>📅 ${T('My month', 'Oylik reja')}</h1><p class="note">${T('Tap a day to see its tasks.', 'Vazifalarni koʻrish uchun kunni bosing.')}</p></div><div class="rjbar" aria-hidden="true" style="margin:0"><i style="width:${st.n ? st.d / st.n * 100 : 0}%"></i></div>
     ${W.map((w, i) => `<section class="rjwk"><h3>${i + 1}-${T('week', 'hafta')}</h3><div class="card rjml">${w.join('')}</div></section>`).join('')}</div>`;

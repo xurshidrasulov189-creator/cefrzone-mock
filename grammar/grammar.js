@@ -84,10 +84,20 @@ function grStop() { try { speechSynthesis.cancel() } catch (e) { } if (GR.rec) {
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
 
+/* the list: the free lessons whole, the paid ones only id, level, titles and picture (tools/protect.py) */
 async function grLoad() {
-  if (!GR.L) { const r = await getFile('grammar/lessons.json?v=2'); GR.L = await r.json() }
+  if (!GR.L) { const r = await getFile('grammar/lessons_pub.json?v=1'); GR.L = await r.json() }
   return GR.L;
 }
+/* the text of one lesson: from its own encrypted file; while the server does not know the keys yet, from the old open file */
+async function grBody(x) {
+  if (x.sec) return x;
+  let y = typeof cpItem === 'function' ? await cpItem('gr:' + x.id, `grammar/x/${x.id}.enc?v=1`) : null;
+  if (!y) { if (!GR.plain) GR.plain = await (await getFile('grammar/lessons.json?v=2')).json(); y = GR.plain.find(l => l.id === x.id); if (!y) throw new Error('no text') }
+  return Object.assign(x, y);
+}
+/* homework bundles bring their own lesson (hw/hw.js pxLoad) */
+async function grPut(g) { const L = await grLoad(), x = L.find(y => y.id === g.id); if (!x) L.push(g); else if (!x.sec) Object.assign(x, g) }
 
 /* ---------- list ---------- */
 RV.grammar = async function (band) {
@@ -122,6 +132,7 @@ RV.gram = async function (arg) {
   if (typeof rdState === 'function') await live(rdState().catch(() => { }));
   if (grLocked(id)) return grPrem() ? planStop(grMax(id) ? 'grmax' : 'gr', 'grammar', x.band) : go('premium');
   if (grPrem() && !(window.hwGrOpen && hwGrOpen(id)) && !(await live(planUse('gr', id)))) return planStop('gr', 'grammar', x.band);
+  try { await live(grBody(x)) } catch (e) { return /plan limit/i.test(e.message) ? planStop('gr', 'grammar', x.band) : cpItemCard('gram', arg, 'grammar', e) }
   GR.band = x.band; grSave(id, 'seen', 1);
   const fromPlan = sessionStorage.getItem('grFrom') === 'plan';
   let step = st0 || GR.step[id] || 'rule';
