@@ -121,8 +121,12 @@ for u, L in hw.items():
     K = [[hw_word(w), uz] for w, uz in L if w.strip().lower() not in drop]
     src['h:' + u] = {'k': 'hw', 'id': u, 'n': len(K), 'w': K}
 levels = {}
+def articles(lv):
+    # full texts: the open file while it exists, then articles_full.json of the secure folder:  CEFR_SECURE=<dir> python3 tools/wordpath_build.py
+    if os.path.isfile(os.path.join(ROOT, 'articles/%s.json' % lv)): return J('articles/%s.json' % lv)['a']
+    return json.load(open(os.path.join(os.environ['CEFR_SECURE'], 'articles_full.json'), encoding='utf-8'))[lv]
 for lv in ('b1', 'b2', 'c1'):
-    A = J('articles/%s.json' % lv)['a']; th = {t[0]: [] for t in THEMES}
+    A = articles(lv); th = {t[0]: [] for t in THEMES}
     for a in A:
         k = OVR.get(a['id']) or TP.get(a['tp'])
         if not k: sys.exit('unmapped article %s %s' % (a['id'], a['tp']))

@@ -742,6 +742,8 @@ def load_articles(units):
     n = 0
     for lvl in ('b1', 'b2', 'c1'):
         f = ROOT / 'articles' / f'{lvl}.json'
+        if not f.is_file():  # the open files are removed after the keys are live: titles only
+            f = ROOT / 'articles' / f'{lvl}_pub.json'
         if not f.is_file():
             continue
         for a in _load_json(f).get('a', []):

@@ -15,7 +15,7 @@ def arts():
     n = 0
     for lv in ('b1', 'b2', 'c1'):
         try:
-            d = json.load(open(p('articles', lv + '.json')))
+            d = json.load(open(p('articles', lv + '_pub.json')))
             n += len(d.get('a', d) if isinstance(d, dict) else d)
         except Exception:
             pass
@@ -26,7 +26,7 @@ C = {
     'writing': jl('writing/tests_pub.json', 'tests'),
     'speakingMocks': len([d for d in os.listdir(p('speaking')) if re.fullmatch(r'm\d+', d)]),
     'speakingTopics': jl('bank/bank_pub.json', 'topics'),
-    'grammar': jl('grammar/lessons.json', 'lessons') or jl('grammar/lessons.json'),
+    'grammar': jl('grammar/lessons_pub.json'),
     'articles': arts(),
 }
 try:  # Speaking phrase lists in the bank (Premium page): linkers + idioms + phrases by part + phrasal verbs

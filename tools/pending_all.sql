@@ -42,6 +42,7 @@
 --   29. chat_1224.sql
 --   30. voice_1224.sql
 --   31. exam_fix_1224.sql
+--   32. finish_1224.sql
 --   (not present when built: test_keys_fix_1216.sql)
 
 -- =====================================================================
@@ -6590,7 +6591,7 @@ grant execute on function public.voice_new(uuid, text, text), public.voice_get(u
 select 'ok: voice_1224' as result, (select count(*) from public.voice_rooms) as talks;
 
 -- =====================================================================
--- FILE 31: tools/exam_fix_1224.sql  (fixes of the 2026-12-24 examination: ALWAYS LAST (typed answers, fast admin pages, disk brake, receipts, recordings, limits))
+-- FILE 31: tools/exam_fix_1224.sql  (fixes of the 2026-12-24 examination (typed answers, fast admin pages, disk brake, receipts, recordings, limits))
 -- =====================================================================
 -- =====================================================================
 -- exam_fix_1224.sql (2026-12-24): fixes after the strict exam of the platform (database, security, bot).
@@ -8029,6 +8030,157 @@ grant execute on function public.writing_save(uuid, int, text, text, jsonb, json
 select 'ok: exam_fix_1224' as result;
 
 -- =====================================================================
+-- FILE 32: tools/finish_1224.sql  (ALWAYS LAST: admin session token, keys of the paid articles and grammar lessons (re-creates teacher_ok, change_pw, prem_key, t_prem_key))
+-- =====================================================================
+-- CEFRprep finish_1224 (2026-12-24): the last points of the 2026-12-24 examination. Part of tools/pending_all.sql (the LAST file, after
+-- exam_fix_1224.sql). Safe to run any number of times. Student log-in / PIN functions are not touched.
+--
+-- 1. Admin session. The site used to keep the admin password in the browser and send it with every call. Now admin_login(password) gives a random
+--    token ("a:" + 48 hex, 12 hours; only its hash is stored) and teacher_ok() accepts it in place of the password, so every admin function works
+--    as before, also the bots (hw_auth). Tries stay limited by adm_blocked / adm_fail. Tokens end on admin_logout(), after 12 hours and at
+--    every password change. The password itself still works (old open pages, SQL Editor). Teacher tokens ("t:...") are not changed.
+-- 2. Keys of the paid articles and grammar lessons. Every one has its own key = sha256(master || ':' || id), so a Standard or Pro student
+--    gets only the ones the plan opens (plan_use counts them as before), and a centre-group student the ones of the given lessons.
+--    The two master keys are NOT in this file and not in the repo: they are in the owner's file with the keys. Until they are in prem_keys the
+--    answer is null and the site reads the old open files.
+
+do $$ begin
+  if to_regprocedure('public.attempt_clean(text, jsonb)') is null or to_regprocedure('public.plan_use(uuid, text, text, text)') is null then
+    raise exception 'Avval pending_all.sql ni toʻliq ishga tushiring (exam_fix_1224 topilmadi)'; end if;
+end $$;
+
+-- ---------- 1. admin session ----------
+create table if not exists public.admin_sessions (
+  token_hash text primary key,
+  created_at timestamptz not null default now(),
+  expires timestamptz not null                       -- log out / new password = now(); the row stays a week, so an old open page is not counted as guessing
+);
+alter table public.admin_sessions enable row level security;       -- no policies: only the functions below
+revoke all on table public.admin_sessions from public, anon, authenticated;
+
+-- fix_1214b version + the token
+create or replace function public.teacher_ok(pw text) returns boolean
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare h text; x timestamptz;
+begin
+  if coalesce(pw, '') = '' then return false; end if;
+  if pw ~ '^a:[0-9a-f]{48}$' then
+    select expires into x from admin_sessions where token_hash = encode(extensions.digest(pw, 'sha256'), 'hex');
+    if x is not null then return x > now(); end if;
+  end if;
+  if adm_blocked() then return false; end if;
+  select pw_hash into h from app_secret where id = 1;
+  if h is not null and h = extensions.crypt(pw, h) then return true; end if;
+  perform adm_fail('admin');
+  return false;
+end $$;
+
+-- {token, until}; null = wrong password (or too many tries). Never raises for a wrong one, so the failed try stays written.
+create or replace function public.admin_login(p_pw text) returns jsonb
+language plpgsql volatile security definer set search_path = public, extensions as $$
+declare tok text; u timestamptz := now() + interval '12 hours';
+begin
+  if coalesce(p_pw, '') ~ '^[at]:[0-9a-f]{48}$' or not teacher_ok(p_pw) then return null; end if;   -- a token cannot make a new token
+  delete from admin_sessions where expires < now() - interval '7 days';
+  tok := 'a:' || encode(extensions.gen_random_bytes(24), 'hex');
+  insert into admin_sessions (token_hash, expires) values (encode(extensions.digest(tok, 'sha256'), 'hex'), u);
+  update admin_sessions set expires = now() where expires > now() and token_hash not in (select token_hash from admin_sessions order by created_at desc, expires desc limit 20);
+  return jsonb_build_object('token', tok, 'until', u);
+end $$;
+
+create or replace function public.admin_logout(pw text) returns boolean
+language sql volatile security definer set search_path = public, extensions as $$
+  update admin_sessions set expires = now() where token_hash = encode(extensions.digest(pw, 'sha256'), 'hex') and expires > now();
+  select true;
+$$;
+
+-- a new password ends every admin session, whatever changed it (the site or the SQL Editor)
+create or replace function public.admin_pw_changed() returns trigger
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  update admin_sessions set expires = now() where expires > now();
+  return new;
+end $$;
+drop trigger if exists admin_pw_changed on public.app_secret;
+create trigger admin_pw_changed after update of pw_hash on public.app_secret for each row
+  when (new.pw_hash is distinct from old.pw_hash) execute function public.admin_pw_changed();
+
+-- teachers_setup version + the admin types the current password (a token is not enough: a borrowed session cannot take the panel over)
+create or replace function public.change_pw(pw text, new_pw text) returns boolean
+language plpgsql security definer set search_path = public, extensions as $$
+declare t uuid;
+begin
+  if pw ~ '^a:[0-9a-f]{48}$' then raise exception 'current password needed'; end if;     -- admin_sessions
+  t := auth_tid(pw);
+  if new_pw is null or length(new_pw) < 4 then raise exception 'too short'; end if;
+  if t is null then
+    if new_pw ~ '^[at]:' then raise exception 'bad input'; end if;                       -- looks like a token
+    update app_secret set pw_hash = extensions.crypt(new_pw, extensions.gen_salt('bf')) where id = 1;
+  else
+    if length(new_pw) < 6 then raise exception 'password: at least 6 characters'; end if;
+    update teachers set pw_hash = extensions.crypt(new_pw, extensions.gen_salt('bf')) where id = t;
+  end if;
+  return true;
+end $$;
+
+-- ---------- 2. keys of the paid articles and grammar lessons ----------
+-- p_what = 'art:b1-07' | 'gr:g04'. null = the master key is not in the database yet
+create or replace function public.content_key(p_what text) returns text
+language sql stable security definer set search_path = public, extensions as $$
+  select encode(sha256(convert_to(k || ':' || split_part(p_what, ':', 2), 'utf8')), 'base64')
+    from prem_keys where what = case split_part(p_what, ':', 1) when 'art' then 'articles' when 'gr' then 'grammar' end;
+$$;
+
+-- tiers_1223 version + 'art:...' and 'gr:...'
+create or replace function public.prem_key(p_sid uuid, p_pin text, p_what text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students; l int; v_item text;
+begin
+  s := st_check(p_sid, p_pin);
+  if p_what ~ '^(art:(b1|b2|c1)-[0-9]{2}|gr:g[0-9]{2})$' then
+    v_item := split_part(p_what, ':', 2);
+    -- the article or lesson of a homework lesson that was given to this student: no Premium needed, not counted
+    if not exists (select 1 from hw_mine(s.id) m join hw_groups g on g.id = m.group_id join hw_syllabus sy on sy.level = g.level and sy.n = m.n
+                    where g.active and sy.d ->> split_part(p_what, ':', 1) = v_item) then
+      perform plan_use(p_sid, p_pin, split_part(p_what, ':', 1), v_item);                -- 'premium required' or 'plan limit'
+    end if;
+    return content_key(p_what);
+  end if;
+  if p_what in ('articles', 'grammar') then raise exception 'bad input'; end if;         -- the master keys never leave the server
+  if not rd_premium(s) and not (p_what = 'bank' and coalesce((select free_topics from app_pay where id = 1), 5) > 5) then
+    raise exception 'premium required';
+  end if;
+  l := rd_lim(s);
+  if p_what in ('writing_a', 'bank_a') then
+    return (select encode(sha256(convert_to(k || ':a20', 'utf8')), 'base64') from prem_keys where what = left(p_what, -2));
+  end if;
+  if p_what = 'writing_b' then                                                -- tests 4-50 for Pro
+    if l < 50 then raise exception 'plan limit'; end if;
+    return (select encode(sha256(convert_to(k || ':b50', 'utf8')), 'base64') from prem_keys where what = 'writing');
+  end if;
+  if p_what = 'writing' and l is not null then raise exception 'plan limit'; end if;
+  if p_what = 'bank' and l < 30 and coalesce((select free_topics from app_pay where id = 1), 5) <= 5 then raise exception 'plan limit'; end if;   -- 30 topics
+  return (select k from prem_keys where what = p_what);
+end $$;
+
+-- fix_1214b version + 'art:...' and 'gr:...' (admin only, not teachers)
+create or replace function public.t_prem_key(pw text, p_what text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if coalesce(pw, '') like 't:%' or not teacher_ok(pw) then raise exception 'wrong password'; end if;
+  if p_what ~ '^(art:(b1|b2|c1)-[0-9]{2}|gr:g[0-9]{2})$' then return content_key(p_what); end if;
+  return (select k from prem_keys where what = p_what);
+end $$;
+
+revoke all on function public.admin_pw_changed(), public.content_key(text) from public, anon, authenticated;
+revoke all on function public.teacher_ok(text), public.admin_login(text), public.admin_logout(text), public.change_pw(text, text),
+  public.prem_key(uuid, text, text), public.t_prem_key(text, text) from public;
+grant execute on function public.teacher_ok(text), public.admin_login(text), public.admin_logout(text), public.change_pw(text, text),
+  public.prem_key(uuid, text, text), public.t_prem_key(text, text) to anon, authenticated;
+
+select 'ok: finish_1224' as result;
+
+-- =====================================================================
 -- Health check (read-only). Every column must be true.
 -- Tekshiruv (faqat oʻqiydi): hamma ustun true boʻlishi kerak.
 -- =====================================================================
@@ -8079,6 +8231,13 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.tg_mark_bad(text)', 'execute')
          and not has_function_privilege('anon', 'public.hw_undo(text, jsonb)', 'execute')
          and not has_function_privilege('anon', 'public.pay_apply(bigint, boolean)', 'execute') exam_fix_ready,
+       to_regprocedure('public.admin_login(text)') is not null and to_regprocedure('public.admin_logout(text)') is not null
+         and (select prosrc ~ 'admin_sessions' and prosrc ~ 'adm_blocked' from pg_proc where proname = 'teacher_ok')
+         and (select prosrc ~ 'plan_use' and prosrc ~ 'content_key' from pg_proc where proname = 'prem_key')
+         and (select prosrc ~ 'content_key' from pg_proc where proname = 't_prem_key')
+         and exists (select 1 from pg_trigger where tgname = 'admin_pw_changed')
+         and not has_table_privilege('anon', 'public.admin_sessions', 'select')
+         and not has_function_privilege('anon', 'public.content_key(text)', 'execute') finish_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;

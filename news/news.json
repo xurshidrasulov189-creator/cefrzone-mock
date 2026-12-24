@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "natija_1224",
+   "date": "2026-12-24",
+   "icon": "clipboard-check",
+   "color": "#0b7a4f",
+   "go": "reading",
+   "uz": {
+    "t": "Natija sahifasi yoʻqolib qolmaydi",
+    "x": "Testni tugatib, sahifani yangilasangiz yoki telefon uni yopib qoʻysa, natijangiz va xatolaringiz qayta ochiladi. Oylik rejadagi grammatika mavzulari ham endi oʻzbekcha yozilgan."
+   },
+   "en": {
+    "t": "Your result page stays open",
+    "x": "If you refresh the page after a test, or your phone closes it, your result and mistakes open again. The monthly plan is now fully in the language you chose."
+   }
+  },
+  {
    "id": "tozalash_1224",
    "date": "2026-12-24",
    "icon": "shield-check",

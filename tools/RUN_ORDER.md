@@ -17,7 +17,7 @@
   The last result row is the health check: every column must be `true`.
 - **Fresh database:** files 1-38 below in order, then `pending_all.sql`.
 - Inside `pending_all.sql` the security fixes (`security_fix_1214`, `fix_1214b`, `security_fix_1216`) always run
-  **last** (`exam_fix_1224` is the very last file), so nothing in it can bring back a weak login / payment / admin-key function.
+  **last** (`finish_1224` is the very last file), so nothing in it can bring back a weak login / payment / admin-key function.
 - Old files that would re-create weak or outdated functions start with an `OLD-FILE-GUARD` block: on a database
   that has the fixes (function `adm_blocked` exists) they raise an exception at once. The SQL Editor sends the
   script as one implicit transaction, so the whole file stops and nothing changes (tested on local Postgres 16
@@ -81,7 +81,12 @@ Later files (in `pending_all.sql`, not to be run alone): handoff_1215, one_nudge
 hw_practice2, hw_pre_1215, hw_pi_script_writing, student_report, hw_control_1224 (homework: forgive / swap / cancel a lesson, days off, new students start from the day they join), security_fix_1216 (+ kpi_1216, renew_1216, login_1222, remind2_1222, offer_1222, lim20_1222, sales_1223, tiers_1223, rank_1224 (ranking, titles, leagues; re-creates student_log), friends_1224 (friends, calls, squads), chat_1224 (chat, shared results, reports), voice_1224 (last: Speaking by voice),
 test_keys_fix_1216 when present).
 
-**exam_fix_1224.sql (2026-12-24, always the last file):** typed Speaking / homework answers, fast admin statistics, visits
+**finish_1224.sql (2026-12-24, always the last file):** admin session token (`admin_login`, 12 hours, `teacher_ok` takes it in place of the
+password), own keys for every paid article and grammar lesson. The two master keys are not in the repo: the owner's file with the keys
+(`pending_all.sql` + keys) puts them into `prem_keys`. Until then the site reads the open files `articles/b1|b2|c1.json` and
+`grammar/lessons.json`; delete those four only after the keys are confirmed live.
+
+**exam_fix_1224.sql (2026-12-24, right before it):** typed Speaking / homework answers, fast admin statistics, visits
 brake, homework bot undo, one offer receipt per student, receipts never refused when the database is full, reserved
 Writing checks, recordings deleted at night by the database, limits on group codes, certificates only for saved
 results, streak freeze limit, teacher's answer message, homework exam days and workbook key functions, 10-day plan on a
