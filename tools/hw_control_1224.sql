@@ -120,7 +120,7 @@ begin
   return jsonb_build_object(
     'name', s.name,
     'group', jsonb_build_object('name', g.name, 'level', g.level, 'days', g.days, 't', to_char(g.t_start, 'HH24:MI'), 'dur', g.dur,
-                                'next', hw_next(g, now()), 'bot', (select bot from hw_cfg where id = 1)),
+                                'next', hw_next(g, now()), 'bot', (select bot from hw_cfg where id = 1), 'on', g.active),
     'lessons', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'n', l.n, 'at', l.at, 'w', l.free,
         'due', hw_next(g, l.at), 'd', coalesce(sy.d, '{}'::jsonb), 'st', hw_status(s.id, l.id),
         'done', coalesce((select jsonb_object_agg(x.task, x.d) from hw_done x where x.student_id = s.id and x.lesson_id = l.id), '{}'::jsonb),

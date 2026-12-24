@@ -177,7 +177,7 @@
   };
   function hubTabs(view) {
     let bar = document.getElementById('tabbar');
-    const on = window.SITE === 'prep' && !(window.isT && isT());
+    const on = window.SITE === 'prep' && !(window.panelOn ? panelOn() : window.isT && isT());
     document.body.classList.toggle('tabon', on);
     if (!on) { if (bar) bar.remove(); return; }
     if (!bar) { bar = document.createElement('nav'); bar.id = 'tabbar'; bar.className = 'tabbar'; bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu')); document.body.appendChild(bar); }
@@ -246,7 +246,8 @@
       + (P ? prepCats().me.filter(x => x[0] === 'hw' || x[0] === 'leaders').map(h => it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4])).join('') : '')
       + (P ? '' : it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
-      + (window.admDev && admDev() ? it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')) : '');
+      + (window.admDev && admDev() ? it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')) : '')
+      + (window.isU && isU() ? it('hwadm', IC.teach, '#0f7a55', T('Teacher panel', 'Ustoz paneli'), T('My groups and homework', 'Guruhlarim va uyga vazifa')) : '');
     const pbtn = me ? `<span class="av sm">${ini}</span><span class="pn">${esc(me.name.split(' ')[0])}</span>` : `<span class="av sm">${IC.user}</span><span class="pn">${T('Log in', 'Kirish')}</span>`;
     if (P) { const N = prepNav(view, it, dd); return N.html + `<div class="dd ddp"><button type="button" class="ddb pbtn${N.g === 'me' ? ' on' : ''}" aria-haspopup="true" aria-expanded="false" aria-label="${T('Profile', 'Profil')}">${pbtn}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${prof}</div></div>` }
     return (window.SITE === 'prep' ? `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>` : `<button data-go="home" class="nt${g === 'mock' ? ' on' : ''}">Mock</button>`)

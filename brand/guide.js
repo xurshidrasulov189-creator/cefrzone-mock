@@ -183,7 +183,7 @@
   const st = { get(k) { try { return JSON.parse(localStorage.getItem('mls_' + k)) } catch (e) { return null } }, set(k, v) { try { localStorage.setItem('mls_' + k, JSON.stringify(v)) } catch (e) { } }, del(k) { try { localStorage.removeItem('mls_' + k) } catch (e) { } } };
   window.prepGate = function (view, id) {
     const me = window.ME && ME();
-    if (me || (window.isT && isT())) {
+    if (me || (window.isT && isT()) || (window.isU && isU() && window.hwPvOn && hwPvOn())) { /* a teacher looks at a lesson with a student's eyes */
       const g = st.get('gateNext'); // back to exactly what they tapped, once
       if (g && g.v === view && id === undefined && Date.now() - g.at < 36e5) { st.del('gateNext'); return { id: g.id } }
       return false;

@@ -60,6 +60,7 @@ LAST = [
     ('voice_1224.sql', 'two friends practise Speaking by voice (new table and functions; adds a kind to chat_msgs; uses chat_1224)'),
     ('exam_fix_1224.sql', 'fixes of the 2026-12-24 examination (typed answers, fast admin pages, disk brake, receipts, recordings, limits)'),
     ('finish_1224.sql', 'admin session token, keys of the paid articles and grammar lessons, no free Premium for centre groups (re-creates teacher_ok, change_pw, prem_key, t_prem_key)'),
+    ('teacher_1224.sql', 'teacher panel: subscriptions, own groups only, own syllabus (swaps the caller check of the homework admin functions; re-creates auth_tid, rd_premium, plan_tier, hw_adm, hw_group_save, hw_student, hw_syl_get, hw_syl_save)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
 # homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again
@@ -124,6 +125,12 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and exists (select 1 from pg_trigger where tgname = 'admin_pw_changed')
          and not has_table_privilege('anon', 'public.admin_sessions', 'select')
          and not has_function_privilege('anon', 'public.content_key(text)', 'execute') finish_ready,
+       to_regprocedure('public.a_tch_sub(text, uuid, jsonb)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-teachers')
+         and (select prosrc ~ 'admin only' from pg_proc where proname = 'auth_tid') and (select prosrc ~ 'tch_prem' from pg_proc where proname = 'rd_premium')
+         and (select bool_and(prosrc ~ 'tch_(own|id|own_st)\(' and prosrc !~ 'admin_only') from pg_proc where proname in ('hw_group_view', 'hw_ctl', 'hw_post_now', 'hw_group_set', 'hw_lesson_act', 'hw_check_set', 'hw_px_key_adm', 'a_rep_student', 'a_rep_group', 'a_rep_find'))
+         and not has_function_privilege('anon', 'public.tch_id(text, boolean)', 'execute') and not has_function_privilege('anon', 'public.hw_file_ok(text, text)', 'execute')
+         and not has_table_privilege('anon', 'public.hw_plans', 'select')
+         and to_regprocedure('public.t_link(text, uuid, text)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 't:%' teacher_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
