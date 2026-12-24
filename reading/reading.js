@@ -630,6 +630,7 @@ function rdOver(id, cur, E0) {
   $('#rdOvR').onclick = () => { RD.E = Object.assign(E0, { ans: cur.ans, start: cur.start }); rdSubmit() };
   $('#rdOvN').onclick = () => { cpCurDel('rdcur', E0.key); go('rtest', id) };
 }
+const cpAns = (E, qs) => { const A = {}; qs.forEach(q => A[q] = E.ans[q] || ''); return A }; /* the server counts the score from these (tools/scores_1224.sql) */
 async function rdSubmit() {
   const E = RD.E; if (!E || E.rev) return; /* a second tap or the timer: the result is saved once */
   clearInterval(RD.timer);
@@ -639,11 +640,10 @@ async function rdSubmit() {
   rdSaveLocal(E.t.id, E.mode, E.part, E.score, E.tot);
   const me = ME(); E.saved = null;
   if (me && cloudOn()) {
-    const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
-    cpSend(E, 'reading_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }, () => { if (RD.me) RD.me._re = 1 });
+    cpSend(E, 'reading_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: cpAns(E, qs) }, () => { if (RD.me) RD.me._re = 1 });
   }
   rdClose(); rdResult(); cpLastKeep('r', E);
-  if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot);
+  if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot, cpAns(E, qs));
 }
 
 /* homework or a running level-check route has its own "continue" step: no "Next" button there */

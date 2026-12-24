@@ -647,11 +647,10 @@ async function lsSubmit() {
   lsSaveLocal(E.t.id, E.mode, E.part, E.score, E.tot);
   const me = ME(); E.saved = null;
   if (me && cloudOn()) {
-    const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
-    cpSend(E, 'listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }, () => { LS.me = null });
+    cpSend(E, 'listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: cpAns(E, qs) }, () => { LS.me = null });
   }
   lsClose(); lsResult(); cpLastKeep('l', E);
-  if (window.hwRlDone) hwRlDone('l', E.t.id, E.mode, E.part, E.score, E.tot);
+  if (window.hwRlDone) hwRlDone('l', E.t.id, E.mode, E.part, E.score, E.tot, cpAns(E, qs));
 }
 
 function lsResult() {

@@ -75,10 +75,10 @@ document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getIt
    A late file's <style> goes to its old place in <head> (a comment mark), so the order of the CSS rules is the same as before.
    New module: add it to M and, if a page needs it, to V. */
 (function(){
-var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=7'],writing:['writing/writing.js?v=24','words/uzen.js?v=3'],listening:['listening/listening.js?v=33'],extra:['brand/extra.js?v=16'],
+var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=7'],writing:['writing/writing.js?v=24','words/uzen.js?v=3'],listening:['listening/listening.js?v=34'],extra:['brand/extra.js?v=16'],
 sell:['brand/sell.js?v=15'],boost:['brand/boost.js?v=7'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
 game:['brand/game.css?v=3','brand/game.js?v=10'],rank:['brand/rank.css?v=4','brand/rank.js?v=4'],live:['brand/live.js?v=8'],check:['brand/check.js?v=4'],proof:['brand/proof.js?v=3'],hello:['brand/hello.js?v=5'],season:['brand/season.js?v=3'],deep:['brand/deep.js?v=2'],
-duel:['brand/duel.js?v=6'],articles:['articles/articles.js?v=13'],wpath:['articles/articles.js?v=13','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=10'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']};
+duel:['brand/duel.js?v=7'],articles:['articles/articles.js?v=13'],wpath:['articles/articles.js?v=13','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=10'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']};
 var ST=['sell','boost','game','rank','live','check','hello'],GS=['lskill','proof'],AF=['testui','tap','soffit','micro','sfx','season'],RX=['testui','tap'];
 function me(){try{var m=JSON.parse(localStorage.getItem('mls_student'));return !!(m&&m.sid)}catch(e){return false}}
 var st=me(),I={},ok={},P={},S={},mark={},late=0;
@@ -501,7 +501,7 @@ document.getElementById('app').innerHTML='<section class="ph"><div class="in"><d
 document.getElementById('earlyGo').onclick=function(){window.__early='welcome';this.textContent='Ochilmoqda…'}}catch(e){}})()</script>
 <script>lzPre()</script><script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script>LZ('lskill')</script><script src="brand/prep.js?v=52"></script>
 <script>LZ('tap')</script>
-<script src="reading/reading.js?v=47"></script>
+<script src="reading/reading.js?v=48"></script>
 <script src="premium/premium.js?v=44"></script>
 <script>LZ('writing')</script>
 <script>LZ('listening')</script>
@@ -512,13 +512,13 @@ document.getElementById('earlyGo').onclick=function(){window.__early='welcome';t
 <script src="brand/news.js?v=18"></script>
 <script src="brand/grow.js?v=19"></script>
 <script src="brand/funnel.js?v=15"></script>
-<script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=9"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
+<script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=10"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
 <script src="brand/sync.js?v=7"></script>
 <script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=23"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */
-(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=46'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
+(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=47'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
@@ -551,7 +551,7 @@ try{var fq=new URLSearchParams(location.search),fc=fq.get('fr');if(fc!==null){fq
 try{var vq=new URLSearchParams(location.search),vc=vq.get('voice');if(vc!==null){vq.delete('voice');history.replaceState(history.state,'',location.pathname+(vq.toString()?'?'+vq:'')+location.hash);if(/^[0-9a-f]{20}$/.test(vc))addEventListener('DOMContentLoaded',function(){setTimeout(function(){go('voice',vc)},0)})}}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=30" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script src="app.js?v=31" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
 <script>lzAfter();if(window.__early&&window.go)go(window.__early)</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
