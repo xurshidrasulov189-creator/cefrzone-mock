@@ -21,14 +21,13 @@
   window.ADMIN_TG = ADMIN;
 
   /* ================= 1. exam sessions =================
-     English Multilevel, paper based, 2027. Two lists that name the agency's channel @BaholashUz agree (infoedu.uz, multitest.uz,
-     checked 2026-12-23); the agency may move them, so the page always says "my.gov.uz da tekshiring". Past sessions disappear by themselves. pay = the last day to pay the exam fee.
-     The list ends with April 2027: add the next sessions by 1 March 2027. */
+     English Multilevel, paper based, 2027. Checked 2026-12-25 against the agency's own schedule picture (t.me/BaholashUz/12555); the agency may move them, so the page always says "my.gov.uz da tekshiring". Past sessions disappear by themselves. pay = the last day to pay the exam fee.
+     The list ends with April 2027: add the next sessions by 1 March 2027, here, in tools/seo_pages.py (EXAMS) and in the bot (EXAM_SES). */
   const MON = () => [['January', 'Yanvar'], ['February', 'Fevral'], ['April', 'Aprel']];
   const SES = [
-    { i: 0, from: '2027-01-09', to: '2027-01-22', reg: '2026-12-28', pay: '2026-12-29' },
-    { i: 1, from: '2027-02-06', to: '2027-02-19', reg: '2027-01-09', pay: '2027-01-10' },
-    { i: 2, from: '2027-04-10', to: '2027-04-30', reg: '2027-03-24', pay: '2027-03-25' }];
+    { i: 0, open: '2026-12-16', from: '2027-01-09', to: '2027-01-22', reg: '2026-12-28', pay: '2026-12-29' },
+    { i: 1, open: '2026-12-22', from: '2027-02-06', to: '2027-02-19', reg: '2027-01-09', pay: '2027-01-10' },
+    { i: 2, open: '2026-12-22', from: '2027-04-10', to: '2027-04-30', reg: '2027-03-24', pay: '2027-03-25' }];
   const UM = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'], EM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const dm = s => { const m = +s.slice(5, 7) - 1, d = +s.slice(8); return T(`${d} ${EM[m]}`, `${d}-${UM[m]}`) };
   const name = x => T(...MON()[x.i]), rng = x => +x.from.slice(8) + '–' + +x.to.slice(8);
@@ -60,6 +59,31 @@
       ${L.length || reg ? `<small>${reg ? reg + ' ' : ''}${T('Check the dates on my.gov.uz.', 'Sanalarni my.gov.uz da tekshiring.')}</small>` : ''}</div>`;
   };
   window.pmExamBind = redraw => document.querySelectorAll('#bxE [data-ses]').forEach(b => b.onclick = () => { ev('pm_exam'); saveExam(b.dataset.ses); store.set('pmPlanD', 0); redraw() });
+
+  /* ================= 1b. the page "2027 imtihon sanalari" (#sanalar, 2026-12-24) =================
+     Same list as above. The public copy for search engines is qollanma/imtihon-sanalari-2027.html (tools/seo_pages.py). */
+  const span = (a, b) => a.slice(0, 7) === b.slice(0, 7) ? T(`${+a.slice(8)}–${dm(b)}`, `${+a.slice(8)}–${dm(b)}`) : `${dm(a)} – ${dm(b)}`;
+  window.RV = window.RV || {};
+  RV.sanalar = function () {
+    const app = $q('#app'), L = list(), t = DAY(), mine = sesOf(examOf()), g = (() => { try { return store.get('gwme', {}) || {} } catch (e) { return {} } })();
+    const linked = g.tg !== false || !!(me() || {}).tg; /* unknown until the first sync: no "connect" link then */
+    const st = x => { const l = s2d(x.reg) - t, p = s2d(x.pay) - t;
+      return s2d(x.from) <= t ? ['off', T('The exam is on', 'Imtihon ketyapti')] : l < 0 ? ['off', p === 0 ? T('Registration closed, last day to pay', 'Roʻyxat yopilgan, toʻlovning oxirgi kuni') : T('Registration closed', 'Roʻyxat yopilgan')]
+        : l === 0 ? ['hot', T('Registration closes today', 'Roʻyxat bugun yopiladi')] : [l <= 7 ? 'hot' : 'ok', T(`${l} ${l === 1 ? 'day' : 'days'} left to register`, `Roʻyxatga ${l} kun qoldi`)] };
+    const card = x => { const s = st(x), on1 = mine === x;
+      return `<section class="card bxs${s[0] === 'off' ? ' off' : ''}"><div class="bxsh"><h2>${T(`${name(x)} exam`, `${name(x)} imtihoni`)}</h2><span class="bxst ${s[0]}">${s[1]}</span></div>
+        <dl><div><dt>${T('Exam', 'Imtihon')}</dt><dd>${span(x.from, x.to)}</dd></div><div><dt>${T('Registration', 'Roʻyxatdan oʻtish')}</dt><dd>${span(x.open, x.reg)}</dd></div><div><dt>${T('Pay until', 'Toʻlov')}</dt><dd>${T(dm(x.pay), dm(x.pay) + 'gacha')}</dd></div></dl>
+        <button type="button" class="bxsb${on1 ? ' on' : ''}" data-ses="${x.from}" aria-pressed="${on1}">${I(on1 ? 'check' : 'calendar-days')}<span>${on1 ? T('This is my exam', 'Shu imtihonga tayyorlanyapman') : T('I will take this one', 'Shu imtihonni topshiraman')}</span></button></section>` };
+    app.innerHTML = `<div class="xw bxsp"><div class="xhd"><span class="xhi">${I('calendar-days', '📅')}</span><div><h1>${T('2027 exam dates', '2027 imtihon sanalari')}</h1><p class="note">${T('English Multilevel, paper based, first half of 2027.', 'Ingliz tili, Multilevel, qogʻoz shaklida, 2027-yilning birinchi yarmi.')}</p></div></div>
+      ${L.length ? L.map(card).join('') : `<div class="card"><p style="margin:0">${T('These sessions are over. New dates will appear here when they are announced.', 'Bu imtihonlar oʻtib boʻldi. Yangi sanalar eʼlon qilingach, shu yerda chiqadi.')}</p></div>`}
+      ${L.length ? `<p class="note">${I('bell')} ${linked ? T('With Telegram connected, our bot reminds you in the morning 5, 3 and 1 day before registration closes, and on the last day.', 'Telegram ulangan boʻlsa, roʻyxat yopilishiga 5, 3 va 1 kun qolganda hamda oxirgi kuni ertalab bot eslatadi.') : T('Connect Telegram: the bot reminds you 5, 3 and 1 day before registration closes, and on the last day.', 'Telegramni ulang: roʻyxat yopilishiga 5, 3 va 1 kun qolganda hamda oxirgi kuni bot eslatadi.') + ` <a href="#" data-go="account">${T('Connect', 'Ulash')}</a>`}</p>` : ''}
+      <div class="card bxsi"><h2>${T('How to register', 'Qanday roʻyxatdan oʻtiladi')}</h2><ol><li>${T('Open my.gov.uz and apply for the foreign language exam.', 'my.gov.uz saytida chet tili imtihoniga ariza bering.')}</li><li>${T('Choose your region.', 'Imtihon topshiradigan hududni tanlang.')}</li><li>${T('Pay the fee (594 000 soʻm) before the payment deadline.', 'Imtihon toʻlovini (594 000 soʻm) belgilangan kungacha toʻlang.')}</li><li>${T('Your exact day is set after registration closes and is announced at least 3 days before the exam.', 'Aniq kuningiz roʻyxat yopilgach belgilanadi va imtihondan kamida 3 kun oldin eʼlon qilinadi.')}</li></ol>
+        <a class="btn" href="https://my.gov.uz/" target="_blank" rel="noopener">${T('Open my.gov.uz', 'my.gov.uz ni ochish')} ${I('arrow-right')}</a>
+        <p class="note">${T('The agency may change the dates. Check them on my.gov.uz before you apply.', 'Agentlik sanalarni oʻzgartirishi mumkin. Ariza berishdan oldin my.gov.uz da tekshiring.')} <a href="https://t.me/BaholashUz/12555" target="_blank" rel="noopener">${T('Official schedule', 'Rasmiy jadval')}</a></p></div></div>`;
+    app.querySelectorAll('.bxsb').forEach(b => b.onclick = async () => { ev('ses_pick'); const r = saveExam(b.dataset.ses); if (cv() === 'sanalar') { const y = scrollY; RV.sanalar(); scrollTo(0, y); const n = $q(`.bxsb[data-ses="${b.dataset.ses}"]`); if (n) n.focus({ preventScroll: true }) } await r });
+  };
+  addEventListener('growsync', () => { if (cv() === 'sanalar') { const y = scrollY; RV.sanalar(); scrollTo(0, y) } }); /* the account's own date and Telegram state arrived */
+  if (/^#sanalar$/.test(location.hash)) addEventListener('load', () => setTimeout(() => { try { if (cv() === 'home') go('sanalar') } catch (e) { } }, 0)); /* not in app.js's start-up list */
 
   /* ================= 2. message for the parent ================= */
   const hhmm = t => new Date(t + 5 * 36e5).toISOString().slice(11, 16);
@@ -173,7 +197,10 @@
   if (!me() && !/tgWebApp/.test(location.hash)) window.addEventListener('load', () => setTimeout(() => { if (!me() && on()) isReady() }, 2500)); /* so the button is there at once on the sign-up page */
 
   const st = document.createElement('style');
-  st.textContent = `#uEasy{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.bxc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}.bxc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.bxc b{font-size:15px}.bxc small{font-size:13px;color:var(--mut)}.bxc .bxcl{font-size:12px;line-height:1.2;text-align:center}
+  st.textContent = `.bxsp{max-width:720px}.bxs{margin:14px 0 0;padding:16px}.bxsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.bxsh h2,.bxsi h2{margin:0;font-size:20px}.bxst{font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft,rgba(127,140,160,.14));color:var(--ink)}.bxst.ok{background:color-mix(in srgb,var(--acc) 16%,var(--card))}.bxst.hot{background:color-mix(in srgb,var(--bad,#d93a3a) 14%,var(--card))}.bxst.off{color:var(--mut)}
+.bxs dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0;width:100%;max-width:none}.bxs dl div{min-width:0}.bxs dt{font-size:13.5px;color:var(--mut)}.bxs dd{margin:2px 0 0;font-size:16px;font-weight:700;line-height:1.35}@media(max-width:560px){.bxs dl{grid-template-columns:1fr;gap:8px}.bxs dl div{display:flex;justify-content:space-between;gap:12px}.bxs dd{margin:0;text-align:right}}
+.bxsb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:46px}.bxsb svg{width:18px;height:18px;flex:none}html .bxsb.on{border-color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 16%,var(--card))!important}.bxsi{margin-top:14px;padding:16px}.bxsi ol{margin:10px 0 14px;padding-left:22px;line-height:1.5}.bxsi li{margin:4px 0}.bxsi .note{margin:12px 0 0}.bxsp>.note svg{width:16px;height:16px;vertical-align:-2px}
+#uEasy{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.bxc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}.bxc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.bxc b{font-size:15px}.bxc small{font-size:13px;color:var(--mut)}.bxc .bxcl{font-size:12px;line-height:1.2;text-align:center}
 html .bxc button.on{border-color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 16%,var(--card))!important}html .bxe .bxc button.on{border-color:var(--amb)!important;background:var(--amb-s)!important}html[data-pt=dark] .bxe .bxc button.on{background:rgba(255,181,71,.18)!important}
 .bxe{margin:14px 0 0!important;padding:14px 16px}.bxe h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.25}.bxe h3 svg{width:20px;height:20px;flex:none;color:var(--amb-d)}.bxe p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}.bxe>small{display:block;margin-top:9px;font-size:13px;line-height:1.4;color:var(--mut)}
 .bxp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;font-weight:700}.bxp svg{width:18px;height:18px}

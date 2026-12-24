@@ -15,6 +15,7 @@ LEGAL_UPD = {'oferta.html': '2026-12-23', 'maxfiylik.html': '2026-12-24'}
 SHORT = {
     'qollanma/index.html': ('Multilevel (CEFR) imtihoni qoʻllanmasi', 'Multilevel imtihoni boʻyicha bepul qoʻllanma: ball jadvali, Reading, Listening, Writing va Speaking formati, maslahatlar.'),
     'qollanma/multilevel-ball-jadvali.html': ('Multilevel ball jadvali: 0–75 ball va daraja', 'Multilevel imtihonida B1, B2, C1 uchun necha ball kerak va Reading, Listeningdagi toʻgʻri javoblar soni boʻyicha taxminiy ball jadvali.'),
+    'qollanma/imtihon-sanalari-2027.html': ('Multilevel imtihon sanalari 2027: roʻyxat', 'Ingliz tili Multilevel (CEFR) imtihoni 2027: yanvar, fevral va aprel sanalari, roʻyxatdan oʻtish va toʻlov muddatlari.'),
     'qollanma/reading-part-1-maslahatlar.html': ('Multilevel Reading Part 1: maslahatlar', 'Reading tuzilishi (5 part, 35 savol) va Part 1 uchun maslahatlar: soʻzni matndan qanday topish, grammatika belgilari, koʻp uchraydigan xatolar.'),
     'qollanma/listening-maslahatlar.html': ('Multilevel Listening: 6 part, maslahatlar', 'Multilevel Listening: 6 part, 35 savol. Qisqa javoblar, eslatma toʻldirish, xarita, suhbat va maʼruza uchun amaliy maslahatlar.'),
     'qollanma/writing-format.html': ('Multilevel Writing formati va soʻzlar soni', 'Multilevel Writing: norasmiy email (~50 soʻz), rasmiy email (120–150) va esse (180–200). Vaqt taqsimoti, tuzilish va maslahatlar.'),
@@ -279,6 +280,31 @@ pages.append(('qollanma/multilevel-mock-bepul.html', 'Multilevel mock bepul: har
   [('Hafta mocki uchun toʻlov kerakmi?', 'Yoʻq. Hafta mocki roʻyxatdan oʻtgan har bir foydalanuvchi uchun bepul. Boshqa testlarning bepul qismi: har boʻlimning dastlabki 3 ta testi.'),
    ('Mock qachon almashadi?', 'Har dushanba, Toshkent vaqti bilan. Oldingi haftaning mocki shu bilan yopiladi.'),
    ('Speaking va Writing mock ham bormi?', 'Hafta mocki Reading va Listeningdan iborat. Speaking va Writingni platformaning tegishli boʻlimlarida mashq qilasiz.')], 'Article', 'seo'))
+
+# ---------- exam dates (the same list as brand/boost.js SES; add new sessions in both) ----------
+EXAMS = [('Yanvar', '9–22-yanvar', '16–28-dekabr', '29-dekabr', '2026-12-28', '2027-01-22'),
+         ('Fevral', '6–19-fevral', '22-dekabr – 9-yanvar', '10-yanvar', '2027-01-09', '2027-02-19'),
+         ('Aprel', '10–30-aprel', '22-dekabr – 24-mart', '25-mart', '2027-03-24', '2027-04-30')]
+ex_rows = ''.join(f'<tr><td><b>{n}</b></td><td>{a}</td><td>{r}<span class="left" data-reg="{d}" data-end="{e}"></span></td><td>{p}</td></tr>' for n, a, r, p, d, e in EXAMS)
+pages.insert(0, ('qollanma/imtihon-sanalari-2027.html', 'Multilevel imtihon sanalari 2027: roʻyxat va toʻlov muddatlari',
+  'Ingliz tili boʻyicha Multilevel (CEFR) milliy sertifikat imtihonlari 2027: yanvar, fevral va aprel sanalari, roʻyxatdan oʻtish va toʻlov muddatlari.',
+  f"""<h1>Multilevel imtihon sanalari 2027</h1>
+<p class="lead">2027-yilning birinchi yarmida ingliz tili boʻyicha milliy sertifikat imtihoni uch marta oʻtkaziladi: yanvar, fevral va aprelda.</p>
+<style>@media(max-width:380px){{main th,main td{{padding:6px 3px;font-size:12px}}}}.left{{display:block;font-weight:800;font-size:14px}}.left.hot{{color:#c62828}}html[data-pt=dark] .left.hot{{color:#ff9c9c}}</style>
+<table><tr><th>Sessiya</th><th>Imtihon</th><th>Roʻyxatdan oʻtish</th><th>Toʻlov, oxirgi kun</th></tr>{ex_rows}</table>
+<p class="note">Ingliz tili imtihoni qogʻoz shaklida oʻtadi. Agentlik sanalarni oʻzgartirishi mumkin, shuning uchun ariza berishdan oldin <a href="https://my.gov.uz/" rel="noopener">my.gov.uz</a> da tekshiring.</p>
+<div class="card"><b>Muddatni oʻtkazib yubormang.</b> CEFRprepda imtihoningizni tanlang va Telegramni ulang: roʻyxat yopilishiga 5, 3 va 1 kun qolganda hamda oxirgi kuni bot eslatadi.
+<p><a class="cta" href="../?src=qollanma#sanalar">Imtihonimni tanlash</a><a class="cta s" href="../?src=qollanma#level">Bepul daraja testi</a></p></div>
+<h2>Qanday roʻyxatdan oʻtiladi</h2>
+<ol><li><a href="https://my.gov.uz/" rel="noopener">my.gov.uz</a> saytida chet tili imtihoniga ariza bering.</li><li>Imtihon topshiradigan hududni tanlang. Hududlar boʻyicha oʻrinlar soni cheklanmagan.</li><li>Imtihon toʻlovini (594 000 soʻm) belgilangan kungacha toʻlang.</li><li>Aniq kuningiz roʻyxat yopilgach belgilanadi va imtihondan kamida 3 kun oldin eʼlon qilinadi.</li></ol>
+<h2>Nogironligi boʻlgan talabgorlar uchun</h2>
+<p>Ingliz tili imtihoni elektron shaklda, alohida kunlarda oʻtadi: 10–12-fevral (roʻyxat 28-yanvargacha, toʻlov 29-yanvargacha) va 5–9-aprel (roʻyxat 25-martgacha, toʻlov 26-martgacha).</p>
+<p class="note">Manba: Bilim va malakalarni baholash agentligining <a href="https://t.me/BaholashUz/12555" rel="noopener">rasmiy jadvali</a>, 2026-yil 25-dekabrda tekshirildi. Savollar uchun agentlik raqami: 1242.</p>
+<script>/* days left, Tashkent time */(function(){{var t=Math.floor((Date.now()+18e6)/864e5);document.querySelectorAll('.left').forEach(function(e){{var d=function(k){{return Math.floor(Date.parse(e.dataset[k]+'T00:00:00Z')/864e5)-t}},n=d('reg');e.textContent=d('end')<0?'Imtihon oʻtgan':n<0?'Roʻyxat yopilgan':n===0?'Bugun yopiladi':n+' kun qoldi';if(n>=0&&n<=7)e.className='left hot'}})}})()</script>""",
+  [('2027-yilda imtihon narxi qancha?', '594 000 soʻm (bazaviy hisoblash miqdorining 1,5 baravarining 90 foizi).'),
+   ('Yanvar imtihoniga roʻyxat qachon yopiladi?', '2026-yil 28-dekabrda. Toʻlovni 29-dekabrgacha qilish kerak.'),
+   ('Aniq imtihon kunimni qachon bilaman?', 'Aniq kun roʻyxat yopilgach belgilanadi va imtihondan kamida 3 kun oldin eʼlon qilinadi.'),
+   ('Bir oyda ikki marta topshirsa boʻladimi?', 'Yoʻq. Bir oyda faqat bitta chet tilidan imtihon topshirish mumkin.')], 'Article'))
 
 toc = ''.join(f'<a href="{os.path.basename(p)}">{E(t)}<span>{E(d)}</span></a>' for p, t, d, *_ in pages)
 pages.insert(0, ('qollanma/index.html', 'Multilevel (CEFR) imtihoniga tayyorgarlik qoʻllanmasi',

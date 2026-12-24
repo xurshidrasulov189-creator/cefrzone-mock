@@ -194,10 +194,13 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
         if (g.exam !== undefined) {
           /* a date chosen in the onboarding before sign-up (brand/ux.js, mls_examPend) goes to the account once, so the bot reminders know it */
           const p = G('examPend', null); try { localStorage.removeItem('mls_examPend') } catch (e) { }
-          if (!g.exam && p && s2d(p) >= DAY()) { S('exam', p); rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: p }).catch(() => { }) }
+          /* a date the server did not take (no internet, server error) is sent again instead of being overwritten */
+          const q = G('examRetry', null), again = q && q.sid === m.sid && (q.v === null || s2d(q.v) >= DAY());
+          if (again) { S('exam', q.v); rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: q.v }).then(() => { const n = G('examRetry', null); if (n && n.v === q.v) S('examRetry', null) }).catch(() => { }) }
+          else if (!g.exam && p && s2d(p) >= DAY()) { S('exam', p); rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: p }).catch(() => { }) }
           else S('exam', g.exam || null);
         }
-        S('gwme', { tg: g.tg, push: g.push, at: Date.now() });
+        S('gwme', { tg: g.tg, push: g.push, at: Date.now() }); try { dispatchEvent(new Event('growsync')) } catch (e) { }
       }
       return g || r;
     } catch (e) { if (noFn(e.message)) synced = true; return null }
@@ -219,7 +222,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     return `<div class="card pdt" id="gwExam"><div class="pdl">${I('hourglass')}${T('Exam countdown', 'Imtihongacha')}</div>
       ${live ? `<div class="gw-ex"><div class="n">${n}<small>${T(n === 1 ? 'day' : 'days', 'kun')}</small></div><div style="flex:1;min-width:180px"><b>${fD(ex)}</b><p class="note" style="margin:2px 0 0">${tip}</p></div><button class="sm" id="gwExC">${T('Change', 'Oʻzgartirish')}</button></div>`
         : `<p class="note" style="margin:4px 0 10px">${ex ? T('Your exam date has passed. Set the next one.', 'Imtihon sanangiz oʻtib ketdi. Keyingisini kiriting.') : T('Write your exam date: we count the days and remind you.', 'Imtihon sanangizni kiriting: kunlarni sanaymiz va eslatib turamiz.')}</p>`}
-      <form class="gw-row" id="gwExF" ${live ? 'hidden' : ''} style="margin-top:6px"><input type="date" id="gwExD" aria-label="${T('Exam date', 'Imtihon sanasi')}" min="${min}" max="${max}" value="${live ? ex : ''}" required><button class="pri" type="submit">${T('Save', 'Saqlash')}</button>${live ? `<button type="button" id="gwExX">${T('Remove', 'Olib tashlash')}</button>` : ''}</form>${bot}</div>`;
+      <form class="gw-row" id="gwExF" ${live ? 'hidden' : ''} style="margin-top:6px"><input type="date" id="gwExD" aria-label="${T('Exam date', 'Imtihon sanasi')}" min="${min}" max="${max}" value="${live ? ex : ''}" required><button class="pri" type="submit">${T('Save', 'Saqlash')}</button>${live ? `<button type="button" id="gwExX">${T('Remove', 'Olib tashlash')}</button>` : ''}</form>${bot}${window.RV && RV.sanalar ? `<p class="note" style="margin:8px 0 0">${I('calendar-days')} <a href="#" data-go="sanalar">${T('2027 exam dates and registration', '2027 imtihon sanalari va roʻyxat muddati')}</a></p>` : ''}</div>`;
   }
   function bindExam() {
     const c = q$('#gwExC'), F = q$('#gwExF'); if (c && F) c.onclick = () => { F.hidden = false; c.hidden = true };
@@ -228,7 +231,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   }
   async function saveExam(v) {
     S('exam', v); const m = me();
-    if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }) } catch (e) { if (!noFn(e.message)) alertBox(errMsg(e)) } }
+    if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }); S('examRetry', null) } catch (e) { if (!noFn(e.message)) { S('examRetry', { sid: m.sid, v }); alertBox(errMsg(e)) } } }
     const box = q$('#gwExam'); if (box) { box.outerHTML = examCard(); bindExam() }
     examChip(); if (v && q$('#pdExamChip')) { const b = q$('#gwExam'); if (b) b.remove() } /* saved: the hero chip shows the countdown */
   }
