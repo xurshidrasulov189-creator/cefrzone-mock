@@ -136,6 +136,7 @@
         has('duel') && ['duel', 'swords', '#e0702e', T('Duel with a friend', 'Doʻst bilan duel'), T('Same Reading / Listening part at the same time', 'Bir xil Reading / Listening part, bir vaqtda')],
       ].filter(Boolean),
       me: [
+        ['leaders', 'trophy', '#7c5cff', T('Ranking', 'Reyting'), T('Your place, leagues and titles', 'Oʻrningiz, ligalar va titullar')],
         /* group members: "Uyga vazifa"; everyone else: a clear way in to join with the teacher's code */
         (() => { try { return !!(typeof store !== 'undefined' && store.get('hwg')) } catch (e) { return false } })() ? ['hw', 'notebook-pen', '#7c3aed', T('Homework', 'Uyga vazifa'), T('Your group\'s homework', 'Guruhingiz vazifalari')] : null,
         ['plan', 'calendar-days', '#c2410c', T('My study plan', 'Mening rejam'), T('Today\'s 20 minutes and your monthly plan', 'Bugungi 20 daqiqa va oylik reja')],
@@ -201,7 +202,7 @@
   };
   if (window.SITE === 'prep') Object.assign(NG, { learn: 'tests', topic: 'tests', vocab: 'tests' });
   const NV = { reading: 'reading', rpart: 'reading', rtest: 'reading', rprem: 'reading', listening: 'listening', lpart: 'listening', ltest: 'listening', writing: 'writing', wtask: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', topic: 'learn', vocab: 'learn', cards: 'plan', goal: 'plan', month: 'plan', gram: 'grammar', article: 'articles', pod: 'podcasts' };
-  /* CEFRprep top nav: Bosh sahifa · Multilevel ▾ · Mashq ▾ · Mening rejam · Premium · profile ▾ (Reyting lives in the profile page) */
+  /* CEFRprep top nav: Bosh sahifa · Multilevel ▾ · Mashq ▾ · Mening rejam · Premium · profile ▾ · Reyting next to Mening rejam (2026-12-24) */
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
@@ -219,6 +220,7 @@
       + (C.live.length ? dd('live', T('Live', 'Jonli'), C.live.map(li).join('')) : '')
       + (window.prepSimple && prepSimple() ? '' : dd('ex', T('Practice', 'Mashq'), C.ex.concat(window.prepTools ? prepTools() : []).map(li).join('')))
       + `<button data-go="plan" class="nt nx${g === 'plan' ? ' on' : ''}">${T('My plan', 'Mening rejam')}</button>`
+      + `<button data-go="leaders" class="nt nx${view === 'leaders' ? ' on' : ''}">${T('Ranking', 'Reyting')}</button>`
       + `<button data-go="premium" class="nt npm${g === 'premium' ? ' on' : ''}">${IC.star}Premium</button>` };
   }
   function hubNav(view) {
@@ -242,7 +244,7 @@
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
       + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('More tests, full mocks, plan', 'Koʻproq test, mocklar, reja')) : '')
-      + (P ? (h => h ? it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4]) : '')(prepCats().me.find(x => x[0] === 'hw')) : '')
+      + (P ? prepCats().me.filter(x => x[0] === 'hw' || x[0] === 'leaders').map(h => it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4])).join('') : '')
       + (P ? '' : it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
       + (window.admDev && admDev() ? it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')) : '');

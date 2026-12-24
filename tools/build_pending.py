@@ -51,6 +51,7 @@ LAST = [
     ('lim20_1222.sql', '10-day plan = 20 tests in every section, server side (re-creates pay_apply, prem_offer and the key functions)'),
     ('sales_1223.sql', '7-hour offer, receipts ring again, Telegram log-in on the website, one-week sales report (re-creates pay_job)'),
     ('tiers_1223.sql', 'every plan opens only its own features (re-creates pay_apply, a_premium_paid, writing_check, fb_practice_check, prem_cfg, the keys)'),
+    ('rank_1224.sql', 'ranking page, 24 titles, monthly leagues (new tables and functions only; uses duels, homework, activity)'),
 ]
 
 HEALTH = r"""
@@ -84,6 +85,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and (select prosrc ~ 'plan limit' from pg_proc where proname = 'reading_key') plan_limit,
        to_regprocedure('public.plan_use(uuid, text, text, text)') is not null and (select tiers_at is not null from app_pay where id = 1)
        and to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null tiers_ready,
+       to_regprocedure('public.rank_board(uuid, text, text)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-rank')
+         and not has_function_privilege('anon', 'public.rank_eval(uuid)', 'execute') rank_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;

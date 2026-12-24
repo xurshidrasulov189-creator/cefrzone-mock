@@ -202,7 +202,7 @@
   }
   function levelUp(n, done) {
     const r = rank(n), newRank = r[0] === n;
-    const c = card(`<div class="gmlvx" style="--c:${r[3]}"><span class="gmhex"><b>${n}</b></span></div><div><small>${T2('Stage up!', 'Yangi bosqich!')}</small><b>${T2(`Stage ${n}`, `${n}-bosqich`)}${newRank ? ' · ' + E(rankName(n)) : ''}</b><p>${newRank ? T2('New rank unlocked', 'Yangi unvon ochildi') : T2(`${LXP(n + 1) - G.xp} XP to stage ${n + 1}`, `${n + 1}-bosqichgacha ${LXP(n + 1) - G.xp} XP`)}</p></div>`, 'gmlv', 'glv', 3200, done);
+    const c = card(`<div class="gmlvx" style="--c:${r[3]}"><span class="gmhex"><b>${n}</b></span></div><div><small>${T2('Level up!', 'Yangi level!')}</small><b>${`Level ${n}`}${newRank ? ' · ' + E(rankName(n)) : ''}</b><p>${newRank ? T2('New rank unlocked', 'Yangi unvon ochildi') : T2(`${LXP(n + 1) - G.xp} XP to Level ${n + 1}`, `Level ${n + 1} gacha ${LXP(n + 1) - G.xp} XP`)}</p></div>`, 'gmlv', 'glv', 3200, done);
     burst(c, ['#3ddc97', '#7c5cff', '#2f6fd6', '#22b8cf']);
   }
   function badgeCard(b, done) {
@@ -275,7 +275,7 @@
   function ring(p, r) { const C = 2 * Math.PI * r; return `<svg class="gmring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}"/><circle class="on" cx="32" cy="32" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}"/></svg>` }
   function lvBlock(big) {
     const n = LV(G.xp), a = LXP(n), b = LXP(n + 1), p = (G.xp - a) / (b - a), r = rank(n);
-    return `<div class="gmlvb${big ? ' big' : ''}" style="--c:${r[3]}"><span class="gmhexw">${ring(p, 28)}<span class="gmhex"><b>${n}</b></span></span><span class="gmlvt"><small>${T2('Stage', 'Bosqich')} ${n}</small><b>${E(rankName(n))}</b><span class="gmxb"><i style="width:${Math.round(p * 100)}%"></i></span><em>${G.xp - a}/${b - a} XP</em></span></div>`;
+    return `<div class="gmlvb${big ? ' big' : ''}" style="--c:${r[3]}"><span class="gmhexw">${ring(p, 28)}<span class="gmhex"><b>${n}</b></span></span><span class="gmlvt"><small>Level ${n}</small><b>${E(rankName(n))}</b><span class="gmxb"><i style="width:${Math.round(p * 100)}%"></i></span><em>${G.xp - a}/${b - a} XP</em></span></div>`;
   }
   function questList() {
     const q = quests();
@@ -299,13 +299,13 @@
     xpLine();
     if (cv() === 'yutuqlar' && $q('#gmPage')) RV.yutuqlar(1);
   }
-  const chip = () => { const n = LV(G.xp); return `<button type="button" class="gmchip" data-go="yutuqlar" style="--c:${rank(n)[3]}">${I('gem')}${T2(`Stage ${n}`, `${n}-bosqich`)} · ${G.xp} XP</button>` };
+  const chip = () => { const n = LV(G.xp); return `<button type="button" class="gmchip" data-go="yutuqlar" style="--c:${rank(n)[3]}">${I('gem')}${`Level ${n}`} · ${G.xp} XP</button>` };
   /* simplified home (2026-12-15): no quests card and no stage chip on home; the streak tile gets one line
      "stage · XP · quests n/3" (#pdXp, brand/prep.js). Quests, chest and badges live on the Yutuqlar page. */
   function xpLine() {
     const x = $q('#pdXp'); if (!x || !G) return;
     const n = LV(G.xp), q = quests(), ready = q.done.length >= 3 && !q.chest;
-    x.innerHTML = `${T2(`Stage ${n}`, `${n}-bosqich`)} · ${G.xp} XP · ${ready ? `<b class="gmrdy">${I('gift')}${T2('chest!', 'sandiq!')}</b>` : T2(`quests ${q.done.length}/3`, `vazifa ${q.done.length}/3`)}`;
+    x.innerHTML = `${`Level ${n}`} · ${G.xp} XP · ${ready ? `<b class="gmrdy">${I('gift')}${T2('chest!', 'sandiq!')}</b>` : T2(`quests ${q.done.length}/3`, `vazifa ${q.done.length}/3`)}`;
   }
   function inject() {
     if (!G || cv() !== 'home' || !me()) return;
@@ -323,7 +323,7 @@
     const HOW = [['layers', T2('Part or test finished', 'Part yoki test tugadi'), '10–30'], ['trophy', T2('Full test bonus', 'Toʻliq test bonusi'), '+25'], ['pen-line', 'Writing', '25'], ['ruler', T2('Grammar lesson · article', 'Grammatika darsi · maqola'), '10'], ['repeat', T2('Old mistake fixed', 'Eski xato tuzatildi'), '3'], ['list-checks', T2('Daily quest', 'Kunlik vazifa'), '20'], ['gift', T2('Daily chest (all 3 quests)', 'Kunlik sandiq (3 vazifa)'), '40–60'], ['flame', T2('Streak 3 · 7 · 14 · 30 days', 'Ketma-ket 3 · 7 · 14 · 30 kun'), '20–200'], ['house', T2('Daily visit', 'Kunlik kirish'), '5']];
     app.innerHTML = `<div id="gmPage">
       <section class="gmhero"><div class="gmhin">${lvBlock(1)}
-        <p class="gmnx">${nr ? T2(`Next rank <b>${E(T2(nr[1], nr[2]))}</b> at stage ${nr[0]} · ${LXP(nr[0]) - G.xp} XP left`, `Keyingi unvon <b>${E(T2(nr[1], nr[2]))}</b>: ${nr[0]}-bosqich · yana ${LXP(nr[0]) - G.xp} XP`) : T2('Top rank reached!', 'Eng yuqori unvon!')}</p>
+        <p class="gmnx">${nr ? T2(`Next rank <b>${E(T2(nr[1], nr[2]))}</b> at Level ${nr[0]} · ${LXP(nr[0]) - G.xp} XP left`, `Keyingi unvon <b>${E(T2(nr[1], nr[2]))}</b>: Level ${nr[0]} · yana ${LXP(nr[0]) - G.xp} XP`) : T2('Top rank reached!', 'Eng yuqori unvon!')}</p>
         <div class="gmst"><div><b>${G.xp}</b><small>XP</small></div><div><b>${got}/${BADGES.length}</b><small>${T2('badges', 'nishon')}</small></div><div><b>${s.streak}</b><small>${T2('best streak', 'rekord kun')}</small></div><div><b>${G.qd || 0}</b><small>${T2('chests', 'sandiq')}</small></div></div>
       </div></section>
       <div class="gmgrid">
