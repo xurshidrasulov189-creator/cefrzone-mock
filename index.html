@@ -87,14 +87,18 @@ try{if(/[?&]go=/.test(location.search)||/tgWebApp/.test(location.hash)||/tgWebAp
 function pre(s){var l=document.createElement('link');l.rel='preload';l.as=/\.css/.test(s)?'style':'script';l.href=s;document.head.appendChild(l);return l}
 /* a student's own files are asked for as soon as <body> starts (after prep.css, so the first paint is not slower); the parser meets them only after the shared ones */
 window.lzPre=function(){if(st)ST.forEach(function(k){M[k].forEach(pre)})};
-window.LZ=function(k){if(I[k]){ok[k]=1;M[k].forEach(function(s){S[s]=Promise.resolve();document.write(/\.css/.test(s)?'<link rel="stylesheet" href="'+s+'">':'<script src="'+s+'"><\/script>')});return}
+/* a start-up file that did not arrive is asked for again when its page is opened */
+window.lzBad=function(k){ok[k]=0;P[k]=null;M[k].forEach(function(s){if(/\.js/.test(s))delete S[s]})};
+window.LZ=function(k){if(I[k]){ok[k]=1;M[k].forEach(function(s){S[s]=Promise.resolve();document.write(/\.css/.test(s)?'<link rel="stylesheet" href="'+s+'">':'<script src="'+s+'" onerror="lzBad(\''+k+'\')"><\/script>')});return}
  mark[k]=[document.head.appendChild(document.createComment('lz '+k)),document.currentScript]};
 function sty(){return Array.prototype.slice.call(document.head.querySelectorAll('style'))}
 function one(src,k,hi){if(!S[src])S[src]=new Promise(function(res,rej){
  var css=/\.css/.test(src),e=document.createElement(css?'link':'script'),m=mark[k];sty().forEach(function(x){x._lz=1});
  if(css){e.rel='stylesheet';e.href=src}else{e.src=src;if(hi)e.fetchPriority='high'}
- e.onload=function(){if(!css&&m)sty().forEach(function(x){if(!x._lz){x._lz=1;document.head.insertBefore(x,m[0])}});res()};
- e.onerror=function(){delete S[src];e.remove();rej(new Error(src))};
+ /* a file that hangs is given up after 25 s, so the page can offer "try again" */
+ var tm=setTimeout(function(){e.onload=null;e.onerror()},25000);
+ e.onload=function(){clearTimeout(tm);if(!css&&m)sty().forEach(function(x){if(!x._lz){x._lz=1;document.head.insertBefore(x,m[0])}});res()};
+ e.onerror=function(){clearTimeout(tm);delete S[src];e.remove();rej(new Error(src))};
  if(css&&m&&m[1]&&m[1].parentNode)m[1].parentNode.insertBefore(e,m[1].nextSibling);else document.head.appendChild(e)});return S[src]}
 window.loadMod=function(k,hi){if(!M[k])return Promise.resolve();if(!P[k])P[k]=ok[k]?Promise.resolve():M[k].reduce(function(p,s){return p.then(function(){return one(s,k,hi)})},/^(friends|chat|voice)$/.test(k)?window.loadMod('rank',hi):Promise.resolve())
  .then(function(){ok[k]=1;if(k==='duel'&&window.duelCard)duelCard();try{window.dispatchEvent(new Event('mod'))}catch(e){}},function(e){P[k]=null;throw e});return P[k]};

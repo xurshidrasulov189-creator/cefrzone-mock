@@ -611,7 +611,9 @@ function obFlush(){if(_ob)return _ob;const m=ME();if(!m||!cloudOn()||navigator.o
    const w=obWait(x.fn);if(w)await new Promise(r=>setTimeout(r,w));
    if(ME()?.sid!==m.sid)break;if(!obAll().some(y=>y.key===x.key&&y.at===x.at))continue;
    _obKey=x.key;if(OB_GAP[x.fn])_obAt[x.fn]=Date.now();
-   try{await rpcOnce(x.fn,Object.assign({},x.a,{p_sid:m.sid,p_pin:ME().pin}),60000);n++}catch(e){if(e.net||/wrong pin/i.test(e.message))break}
+   let pts=0,sent=true;try{pts=await rpcOnce(x.fn,Object.assign({},x.a,{p_sid:m.sid,p_pin:ME().pin}),60000);n++}catch(e){if(e.net||/wrong pin/i.test(e.message))break;sent=false}
+   /* an open or kept result page stops saying "no connection" (reading.js) */
+   if(OB_GAP[x.fn])dispatchEvent(new CustomEvent('obsent',{detail:{fn:x.fn,when:+x.key.split(':')[1]||0,sent,pts}}));
    if(OB_GAP[x.fn])_obAt[x.fn]=Date.now();
    store.set('outbox',obAll().filter(y=>!(y.key===x.key&&y.at===x.at)))}
   if(n&&!document.querySelector('.rx,.wx'))alertBox('✅ '+T('Your saved results were sent.','Telefonda saqlangan natijalaringiz yuborildi.'));return n})().finally(()=>{_ob=null;_obKey=''})}
@@ -1236,7 +1238,8 @@ window.lastRes={
   if(inTG){if(!same&&(Date.now()-x.at>6e5||verLink()))return false}
   else{if(location.hash!=='#'+V[x.on]||verLink())return false;const st=history.state;if(x.on!=='w'&&st&&st.cpv===V[x.on]&&st.id!==x[x.on].id)return false}
   if(x[x.on].hw)window.__hwRl=x[x.on].hw;return this.open(x.on)}};
-onRoute(()=>{if(pend)return;const x=rd();if(x&&x.on){x.on='';wr(x)}});
+/* `pend` waits only while its own page opens (the section file may still be loading); going anywhere else drops it */
+onRoute(v=>{if(pend&&siteView(v)===V[pend.s])return;pend=null;const x=rd();if(x&&x.on){x.on='';wr(x)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){const x=rd();if(x&&x.on){x.at=Date.now();wr(x)}}})}
 applyLang();applyBrand();navUpdate();const _vg=verGo();if(_vg&&!isT())_vg==='home'?home():go(_vg);else if(lastRes.boot());else if(/^#admin$/.test(location.hash)||/[?&]admin\b/.test(location.search))go('teacher');else if(/^#rtest$/.test(location.hash)&&ME()&&window.prepFirstOn&&prepFirstOn(1,'part',1))go('first');else if(/^#(plan|cards|lstrat|chk|wpath|first|intro|kanal|reading|rprem|premium|pmock|month|writing|wtpl|wdrill|whist|wbuild|articles|grammar|demo|calc|shadow|predict|score|words|welcome|level|map|mistakes|today|centers|certs|hw|hwb|weekly|listening|coach|duel|news|yutuqlar|learn|leaders|friends|squad|chat|voice|account|goal|tests)$/.test(location.hash))go(location.hash.slice(1));else home();
 hsStart();

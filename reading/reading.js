@@ -209,26 +209,37 @@ function cpSaveNote(E) {
   if (E.saved === false) return p('⚠️ ' + (E.kept ? T('No connection: the result is kept on this device and will be sent by itself.', 'Aloqa yoʻq: natija shu qurilmada saqlandi, internet kelishi bilan oʻzi yuboriladi.') : T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')));
   return E.saved ? p(`✅ ${T('Saved to your account', 'Akkauntingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}`) : '';
 }
-const cpSaveBox = E => `<div id="cpSv" role="status" data-w="${E.when || 0}">${cpSaveNote(E)}</div>`;
+let cpBoxE = null;
+const cpSent = {}; /* when → how the waiting result was sent, also if that happened while its page was still loading */
+const cpSaveBox = E => (cpBoxE = Object.assign(E, cpSent[E.when]), `<div id="cpSv" role="status" data-w="${E.when || 0}">${cpSaveNote(E)}</div>`);
 const cpShareOn = E => !!(E.saved && window.RANK && RANK.chat && RANK.chat());
 const cpShareBtn = E => `<button class="big" id="cpShare" data-go="friends" data-id="share"${cpShareOn(E) ? '' : ' style="display:none"'}>📤 ${T('Send to a friend', 'Doʻstga yuborish')}</button>`;
 function cpSend(E, fn, args, ok) {
   E.sending = true;
-  return rpcKeep(fn, args).then(p => { E.pts = p; E.saved = true; ok() }, e => { E.saved = false; E.kept = e.kept }).then(() => {
+  return rpcKeep(fn, args, E.when).then(p => { E.pts = p; E.saved = true; ok() }, e => { E.saved = false; E.kept = e.kept }).then(() => {
     E.sending = false; if (window.lastRes) lastRes.saved(fn === 'reading_save' ? 'r' : 'l', E.when, { saved: E.saved, kept: E.kept, pts: E.pts }); const b = document.getElementById('cpSv'); if (!b || b.dataset.w !== String(E.when)) return; /* the student is on another page: nothing is drawn over it */
     b.innerHTML = cpSaveNote(E); const s = document.getElementById('cpShare'); if (s && cpShareOn(E)) s.style.display = '';
   });
 }
+/* a result that waited on the device has been sent (app.js obFlush): the line under the score follows, also on the page kept for a refresh */
+addEventListener('obsent', e => {
+  const { fn, when, sent, pts } = e.detail, o = { saved: sent, kept: false, pts: pts || 0 }; if (!when) return; cpSent[when] = o;
+  if (window.lastRes) lastRes.saved(fn === 'reading_save' ? 'r' : 'l', when, o);
+  if (!cpBoxE || cpBoxE.when !== when) return; Object.assign(cpBoxE, o);
+  const b = document.getElementById('cpSv'); if (b && b.dataset.w === String(when)) b.innerHTML = cpSaveNote(cpBoxE);
+  const s = document.getElementById('cpShare'); if (s && cpShareOn(cpBoxE)) s.style.display = '';
+});
 /* the result page after a refresh (app.js lastRes): own answers and the score are kept, the test itself is loaded again */
 function cpLastKeep(s, E) {
   if (!window.lastRes || !E || !E.when || E.duel || (window.__hwRl && window.__hwRl.px)) return;
-  const d = { id: E.t.id + '|' + E.mode + (E.mode === 'part' ? '|' + E.part : ''), ans: E.ans, score: E.score, tot: E.tot, secs: E.secs, when: E.when, saved: E.saved, kept: E.kept, pts: E.pts, back: E.back, backId: E.backId, guided: E.guided, first: E.first };
+  Object.assign(E, cpSent[E.when]); const d = { id: E.t.id + '|' + E.mode + (E.mode === 'part' ? '|' + E.part : ''), ans: E.ans, score: E.score, tot: E.tot, secs: E.secs, when: E.when, saved: E.saved, kept: E.kept, pts: E.pts, back: E.back, backId: E.backId, guided: E.guided, first: E.first };
   if (window.__hwRl) d.hw = window.__hwRl;
   lastRes.keep(s, d);
 }
 const cpLastE = (d, t, mode, part) => ({ t, mode, part, key: d.id, cur: mode === 'part' ? part : 1, ans: d.ans || {}, start: d.when, rev: true, score: d.score, tot: d.tot, secs: d.secs, when: d.when, saved: d.saved, kept: d.kept, pts: d.pts, back: d.back, backId: d.backId, guided: d.guided, first: d.first });
 /* the test did not load again (no internet): at least the score, and one more try */
 function cpLastCard(s, d) {
+  Object.assign(d, cpSent[d.when]);
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row"><button data-go="${esc(d.back || (s === 'r' ? 'reading' : 'listening'))}" ${d.backId ? `data-id="${esc(d.backId)}"` : ''}>← ${T('Back', 'Orqaga')}</button></div>
    <div class="card rres" style="margin-top:14px"><div class="note">${T('Your result', 'Natijangiz')} · ${s === 'r' ? 'Reading' : 'Listening'} Test ${+d.id.split('|')[0]}</div><div class="big3">${+d.score} / ${+d.tot}</div>${cpSaveNote(d)}</div>
    <div class="card" role="alert" style="margin-top:14px"><p style="margin:0 0 12px">${T('Your mistakes and explanations did not load. Check the internet and try again.', 'Xatolaringiz va izohlar yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" id="lrAgain">${T('Try again', 'Qayta urinish')}</button></div></div>`;

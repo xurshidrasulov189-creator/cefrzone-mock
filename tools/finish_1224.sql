@@ -135,7 +135,52 @@ language plpgsql security definer set search_path = public, extensions as $$
 begin
   if coalesce(pw, '') like 't:%' or not teacher_ok(pw) then raise exception 'wrong password'; end if;
   if p_what ~ '^(art:(b1|b2|c1)-[0-9]{2}|gr:g[0-9]{2})$' then return content_key(p_what); end if;
+  if p_what in ('articles', 'grammar') then raise exception 'bad input'; end if;
   return (select k from prem_keys where what = p_what);
+end $$;
+
+-- a 12-hour admin token cannot make a teacher account with its own longer login: that needs the password itself
+create or replace function public.a_teacher_save(pw text, p_id uuid, p_name text, p_login text, p_pw text) returns uuid
+language plpgsql security definer set search_path = public, extensions as $$
+declare i uuid; l text := lower(trim(p_login));
+begin
+  perform admin_only(pw);
+  if pw like 'a:%' then raise exception 'password required'; end if;
+  if length(trim(p_name)) < 2 then raise exception 'bad name'; end if;
+  if l !~ '^[a-z0-9._-]{3,30}$' then raise exception 'login: 3-30 letters or digits, no spaces'; end if;
+  if exists (select 1 from teachers where login = l and id is distinct from p_id) then raise exception 'this login is taken'; end if;
+  if p_id is null then
+    if length(coalesce(p_pw, '')) < 6 then raise exception 'password: at least 6 characters'; end if;
+    insert into teachers (name, login, pw_hash) values (trim(p_name), l, extensions.crypt(p_pw, extensions.gen_salt('bf'))) returning id into i;
+  else
+    update teachers set name = trim(p_name), login = l where id = p_id returning id into i;
+    if i is null then raise exception 'no such teacher'; end if;
+    if coalesce(p_pw, '') <> '' then
+      if length(p_pw) < 6 then raise exception 'password: at least 6 characters'; end if;
+      update teachers set pw_hash = extensions.crypt(p_pw, extensions.gen_salt('bf')) where id = i;
+      delete from teacher_sessions where teacher_id = i;   -- old logins stop working
+    end if;
+  end if;
+  return i;
+end $$;
+
+-- hw_practice version + only lessons given to this student (not cancelled ones, not those before the day of joining)
+create or replace function public.hw_rl_key(p_sid uuid, p_pin text, p_sec text, p_test int) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students;
+begin
+  s := st_check(p_sid, p_pin);
+  if p_sec not in ('r', 'l') then raise exception 'bad section'; end if;
+  if not exists (select 1 from hw_mine(s.id) m
+                   join hw_groups g on g.id = m.group_id
+                   join hw_syllabus sy on sy.level = g.level and sy.n = m.n
+                  where g.active
+                    and case when trim(sy.d -> (case when p_sec = 'r' then 'rd' else 'ls' end) ->> 't') ~ '^\d{1,4}$'
+                             then trim(sy.d -> (case when p_sec = 'r' then 'rd' else 'ls' end) ->> 't')::int = p_test else false end) then
+    raise exception 'premium required';
+  end if;
+  if p_sec = 'r' then return (select k from reading_keys where test_no = p_test); end if;
+  return (select k from listening_keys where test_no = p_test);
 end $$;
 
 revoke all on function public.admin_pw_changed(), public.content_key(text) from public, anon, authenticated;

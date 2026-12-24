@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The one SQL file the owner runs: tools/pending_all.sql + the secret keys (articles, grammar, test answers).
 Usage: python3 tools/build_owner.py SECURE_DIR OUT.sql     (OUT is never inside the repo; run tools/build_pending.py first)
-SECURE_DIR holds keys.json {"articles","grammar"} and keys_DO_NOT_SHARE_answers.sql."""
-import hashlib, json, os, sys
+SECURE_DIR holds keys.json {"articles","grammar"} and the answers file (keys_*_answers.sql)."""
+import glob, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sec, out = sys.argv[1], os.path.abspath(sys.argv[2])
@@ -10,7 +10,7 @@ if out.startswith(os.path.dirname(HERE) + os.sep):
     sys.exit('ERROR: the output holds secret keys and must stay outside the repo')
 sql = open(os.path.join(HERE, 'pending_all.sql'), encoding='utf-8').read()
 K = json.load(open(os.path.join(sec, 'keys.json')))
-answers = open(os.path.join(sec, 'keys_DO_NOT_SHARE_answers.sql'), encoding='utf-8').read()
+answers = open(glob.glob(os.path.join(sec, 'keys_*_answers.sql'))[0], encoding='utf-8').read()
 md5 = lambda k: hashlib.md5(K[k].encode()).hexdigest()
 LINE = '-- ' + '=' * 69 + '\n'
 keys = f"""{LINE}-- SECRET keys: paid articles and grammar lessons, answers of the tests
