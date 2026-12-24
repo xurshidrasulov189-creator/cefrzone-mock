@@ -50,8 +50,23 @@ His own latest words win over this file, and this file wins over the four source
 | T13 S + F | He acts at home, the place is an exam hall or street | frame 1 with a new place + original clip; his voice put back | Curious Refuge |
 | T14 F | Same character in every scene | sheet: headless body + large face angles, side view, eyes off camera | Curious Refuge, kaye |
 | T15 S | Two angles, full face for feeling, hands and book close-ups | 24 mm plus a far 2–3x side angle | kaye |
+| T16 S | His raw clip cut into a Reel with captions, zooms, colour | `reels/pipeline/README.md` | first pipeline |
+| T17 C | Cuts land exactly on the music beat | voice lines start on the grid, checked by `zarb.py` | Islamov's list 2026-12-24 |
+| T18 C | Each caption word lights up as it is spoken | six styles, a new one each video | same |
+| T19 C | Screen split: wrong above, right below | the right side grows and wins | same |
+| T20 C | Story told as a Telegram chat | typing dots, bubbles, camera on the last message | same |
+| T21 C | A Speaking answer checked live | wrong word red, right word green on the beat | same |
+| T22 C | Pointer does an exercise on the real screen | press, camera moves in, result | same |
+| T23 C | One video, three openings | only the first 2–3 s differ, so the numbers compare the hook | same |
+| T24 S | Pauses, "eee" and repeats are gone | `kes.py` on his footage | same |
+| T25 S | Word, picture or platform beside him while he speaks | cards timed to his words | same |
+| T26 S | A real student's words and result | written consent first | same |
 
 T10–T14 are untested by us as of 2026-12-24: write the result in the source's METHOD.md after the first use.
+
+T17–T26 are ready functions: read [usullar/README.md](usullar/README.md). Used in a finished video: T17, T18, T19, T21, T22, T23 (K26). Seen only on a test page: T20, T25, T26. T24 was measured on synthetic speech and two of his clips; a real spoken "eee" has not been met yet.
+
+A tool our engine lacks (Remotion, ready blocks, FFmpeg recipes): skill `video-tashqi`.
 
 ## 3. Always, whatever the look
 - **Capuz voice**, one call per sentence with its own emotion, no dead pauses (gaps ≤ 0.35 s). Reading, Listening, Writing, Speaking are said in English. Finish the voice before timing any motion.

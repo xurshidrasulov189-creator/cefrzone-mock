@@ -1,0 +1,33 @@
+/* techniques 18–22, 25, 26. Every colour is a variable: set them per video, never keep these defaults twice in a row. */
+:root{--u-ink:#0b1220;--u-bg:#fff;--u-on:#ffe14d;--u-bad:#ff2d3d;--u-ok:#17b663;--u-font:Rub;--u-size:64px}
+.u-a{position:absolute}
+/* 18: caption styles */
+.u-cap{position:absolute;left:60px;right:60px;text-align:center;font:800 var(--u-size)/1.18 var(--u-font);color:var(--u-bg)}
+.u-cap i{font-style:normal;display:inline-block;padding:2px 9px;transform-origin:50% 80%}
+.u-cap.karaoke i{opacity:.42}.u-cap.karaoke i.was{opacity:1}.u-cap.karaoke i.on{opacity:1;color:var(--u-on)}
+.u-cap.marker i{color:var(--u-ink)}.u-cap.marker i.on,.u-cap.marker i.was{background:linear-gradient(transparent 12%,var(--u-on) 12% 90%,transparent 90%)}
+.u-cap.tablo{text-align:left}.u-cap.tablo .u-l{display:inline-block;background:var(--u-ink);transform:skewX(-9deg);padding:12px 26px 14px;border-left:16px solid var(--u-on)}.u-cap.tablo i.on{background:var(--u-on);color:var(--u-ink)}
+.u-cap.yirik{font-size:calc(var(--u-size)*2.1);line-height:1;text-transform:uppercase}.u-cap.yirik i{display:none}.u-cap.yirik i.on{display:inline-block}
+.u-cap.qator{text-align:left}.u-cap.qator i{visibility:hidden}.u-cap.qator i.was,.u-cap.qator i.on{visibility:visible}.u-cap.qator i.on{border-bottom:9px solid var(--u-on)}
+.u-cap.pufak .u-l{display:inline-block;background:var(--u-bg);color:var(--u-ink);border-radius:44px;padding:18px 34px 22px;box-shadow:0 14px 34px rgba(0,0,0,.25)}.u-cap.pufak i.on{color:var(--u-bad)}
+/* 19 */
+.u-vs{position:absolute;overflow:hidden}.u-vs>.u-side{position:absolute;overflow:hidden}.u-vs>.u-line{position:absolute;background:var(--u-bg)}
+.u-tag{position:absolute;font:800 46px/1 var(--u-font);padding:14px 24px 16px;border-radius:12px;color:#fff;white-space:nowrap}
+/* 20 */
+.u-chat{position:absolute;overflow:hidden;background:#d7e4ea;display:flex;flex-direction:column}
+.u-chat .hd{display:flex;align-items:center;gap:24px;background:#fff;padding:26px 34px;flex:none;color:#111}.u-chat .hd .av{width:92px;height:92px;border-radius:50%;background:#5aa9e6;color:#fff;display:flex;align-items:center;justify-content:center;font:700 44px/1 Rub;overflow:hidden}.u-chat .hd .av img{width:100%}
+.u-chat .hd b{display:block;font:700 44px/1.1 Rub}.u-chat .hd span{font:500 32px/1.2 Rub;color:#6b8596}
+.u-chat .bd{position:relative;flex:1;overflow:hidden}.u-chat .in{position:absolute;left:0;right:0;top:0;padding:30px}
+.u-msg{max-width:78%;width:max-content;border-radius:34px;padding:20px 30px 22px;font:500 46px/1.25 Rub;color:#0d1b26;margin-bottom:20px;transform-origin:0 100%}.u-msg small{float:right;font:500 28px/1 Rub;color:#7c97a6;margin:22px 0 0 22px}
+.u-msg.o{background:#fff;border-bottom-left-radius:8px}.u-msg.m{background:#d9fdc4;margin-left:auto;border-bottom-right-radius:8px;transform-origin:100% 100%}.u-msg.m small{color:#4fae4e}.u-msg img{display:block;width:100%;border-radius:22px;margin-bottom:10px}
+.u-dots{display:inline-flex;gap:12px;padding:10px 0}.u-dots i{width:18px;height:18px;border-radius:50%;background:#8fa5b2}
+/* 21 */
+.u-th{position:absolute;font:700 74px/1.42 var(--u-font);color:var(--u-bg)}.u-th .w{position:relative;display:inline-block;padding:0 8px;border-radius:10px;white-space:nowrap}.u-th .w.off{opacity:.25}
+.u-th .w .x{position:absolute;left:2px;right:2px;top:54%;height:9px;background:var(--u-bad);transform-origin:0 50%}
+.u-th .w .f{position:absolute;left:50%;top:-.80em;white-space:nowrap;font-size:.86em;line-height:1;background:var(--u-ok);color:#fff;border-radius:12px;padding:.1em .28em .16em;transform-origin:50% 100%}
+/* 22 */
+.u-cur{position:absolute;left:0;top:0;width:120px;height:120px;pointer-events:none}.u-cur svg{position:absolute;left:0;top:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.u-ring{position:absolute;left:0;top:0;width:150px;height:150px;margin:-75px;border-radius:50%;border:9px solid var(--u-ok);pointer-events:none}
+/* 25, 26 */
+.u-talk{position:absolute;overflow:hidden;background:#000}.u-talk img{position:absolute;transform-origin:0 0}
+.u-fikr{position:absolute;background:#fff;color:#0b1220;border-radius:36px;padding:52px;box-shadow:0 30px 80px rgba(0,0,0,.28)}.u-fikr q{display:block;quotes:none;font:600 58px/1.3 var(--u-font)}.u-fikr .kim{display:flex;align-items:center;gap:22px;margin-top:34px;font:700 42px/1.1 var(--u-font)}.u-fikr .kim small{display:block;font:500 32px/1.3 var(--u-font);color:#5d6b7c}
