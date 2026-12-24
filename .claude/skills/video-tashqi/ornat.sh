@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Installs the checked copies of the 8 outside video skills into ~/.claude/skills (cloud containers start empty).
+# Installs the checked copies of the 9 outside video skills into ~/.claude/skills (cloud containers start empty).
 # usage: bash .claude/skills/video-tashqi/ornat.sh [skill-folder ...]     no names = all but figma (its name hides our own Figma skill)
 set -euo pipefail
 TGZ=/mnt/project-files/reels/tashqi-skillar/tashqi-skillar.tgz
-SHA=38378a071003a0ef00ba6aef0fd0d683417defc8b4d6522dd114e0c3e4ddcd95
+SHA=fc1ae2a70a301a628e06ea70d6d2acccda00363b2ea7956f68c299bcc737e4ca
 DEST="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/skills"; SRC="$HOME/.claude/tashqi"
 
 node -e 'process.exit(+process.versions.node.split(".")[0]>=18?0:1)' || { echo "Node.js 18+ kerak"; exit 1; }
