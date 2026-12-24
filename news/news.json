@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "voice_1224",
+   "date": "2026-12-24",
+   "icon": "mic",
+   "color": "#5a27d6",
+   "go": "friends",
+   "uz": {
+    "t": "Doʻst bilan ovozli Speaking",
+    "x": "Doʻstingiz bilan Part 2 ni birga mashq qiling: 1 daqiqa tayyorgarlik, 2 daqiqagacha javob, keyin bir-biringizga baho berasiz. Doʻstlar sahifasida chatni ochib, mikrofon tugmasini bosing."
+   },
+   "en": {
+    "t": "Speaking with a friend by voice",
+    "x": "Practise Part 2 together: 1 minute to prepare, up to 2 minutes to speak, then you give marks to each other. Open a chat on the Friends page and tap the microphone button."
+   },
+   "ru": {
+    "t": "Speaking с другом голосом",
+    "x": "Тренируйте Part 2 вместе: 1 минута на подготовку, до 2 минут на ответ, затем вы ставите друг другу оценки. Откройте чат на странице друзей и нажмите кнопку микрофона."
+   }
+  },
+  {
    "id": "tozalash_1224",
    "date": "2026-12-24",
    "icon": "shield-check",
