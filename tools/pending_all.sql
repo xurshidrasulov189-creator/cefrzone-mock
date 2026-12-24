@@ -5541,7 +5541,7 @@ begin
     from friend_ids(s.id) x left join chat_state c on c.who = s.id and c.whom = x
     join lateral (select * from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 1) l on true), '{}'::jsonb)
     || jsonb_build_object('gone', coalesce((select jsonb_agg(jsonb_build_object('h', friend_h(s.id, z.a), 'nm', duel_name(z.a)) order by z.at desc) from
-      (select a, max(at) at from chat_msgs where b = s.id and at > now() - interval '30 days' group by a order by 2 desc limit 20) z
+      (select a, max(at) at from chat_msgs where b = s.id and at > now() - interval '30 days' group by a) z
       where not friend_is(s.id, z.a) and not exists (select 1 from chat_reports r where r.a = s.id and r.b = z.a and r.at > z.at)), '[]'::jsonb));
 end $$;
 
@@ -5560,7 +5560,7 @@ begin
   select coalesce(jsonb_agg(chat_msg(s.id, z) order by z.id), '[]'), max(z.id) filter (where z.b = s.id) into L, mx
     from (select m.* from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x)
            and (af is null or m.id > af) and (bf is null or m.id < bf) order by case when af is null then -m.id else m.id end limit case when af is null then 50 else 60 end) z;   -- newer ones: the oldest first, the page asks again while it gets 60
-  if (af is null or jsonb_array_length(L) = 60) and rate_add('chf:' || s.id, 3600, 1) > 300 then raise exception 'too many'; end if;
+  if rate_add('chf:' || s.id, 3600, octet_length(L::text)) > 6000000 then raise exception 'too many'; end if;
   select * into me from chat_state where who = s.id and whom = x;
   if bf is null and mx > coalesce(me.seen, 0) or p_d ->> 'ty' = 'true' then
     insert into chat_state as c (who, whom, seen, typing) values (s.id, x, coalesce(mx, 0), case when p_d ->> 'ty' = 'true' then now() end)
@@ -5652,15 +5652,19 @@ begin
   if w is null then raise exception 'bad input'; end if;
   if rate_add('chr:' || s.id, 86400, 1) > 5 then raise exception 'too many'; end if;
   if not exists (select 1 from chat_msgs where a = x and b = s.id) then raise exception 'empty'; end if;
-  -- the last 30 of the chat and the last 150 of the other one, so that nobody can push an insult out of the copy
+  -- the last 30 of the chat and everything the other one wrote in 3 days (at least the last 150), so that nobody can push an insult out of the copy
   perform pg_advisory_xact_lock(hashtext('chr' || s.id));
-  select id, msgs into r, L from chat_reports where a = s.id and b = x and st = 'new' order by id desc limit 1;
+  select id, msgs into r, L from chat_reports where a = s.id and b = x and st = 'new' order by id desc limit 1 for update;
   select jsonb_agg(q.j order by q.id) into L from (
     select distinct on (u.id) u.id, u.j from (
       select (e ->> 'id')::bigint id, e j from jsonb_array_elements(coalesce(L, '[]'::jsonb)) e
       union all select z.id, jsonb_build_object('id', z.id, 'b', z.a = x, 'k', z.kind, 'x', z.txt, 'at', z.at) from (
         (select m.* from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 30)
-        union (select m.* from chat_msgs m where m.a = x and m.b = s.id order by m.id desc limit 150)) z) u order by u.id limit 500) q;
+        union (select m.* from chat_msgs m where m.a = x and m.b = s.id
+          and (m.at > now() - interval '3 days' or m.id in (select id from chat_msgs where a = x and b = s.id order by id desc limit 150)))) z) u order by u.id) q;
+  if jsonb_array_length(L) > 1200 then   -- a very long one: the beginning and the newest
+    select jsonb_agg(e order by n) into L from jsonb_array_elements(L) with ordinality z(e, n) where n <= 300 or n > jsonb_array_length(L) - 900;
+  end if;
   if r is not null then   -- the open complaint gets the new messages
     update chat_reports set msgs = L, why = w, at = now() where id = r;
     return jsonb_build_object('ok', true);
