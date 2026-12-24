@@ -56,13 +56,27 @@ function arStopTTS() { try { speechSynthesis.cancel() } catch (e) { } document.q
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
 
+/* the list of a level: the free articles whole, the paid ones only id, title, topic, picture, Uzbek line, number of words (tools/protect.py) */
 async function arLoad(lvl) {
   if (!AR.cache[lvl]) {
-    const r = await getFile(`articles/${lvl}.json?v=2`);
+    const r = await getFile(`articles/${lvl}_pub.json?v=1`);
     AR.cache[lvl] = (await r.json()).a;
   }
   return AR.cache[lvl];
 }
+/* the text of one article: from its own encrypted file; while the server does not know the keys yet, from the old open file of the level */
+async function arFull(a) {
+  if (a.p) return a;
+  let x = typeof cpItem === 'function' ? await cpItem('art:' + a.id, `articles/x/${a.id}.enc?v=1`) : null;
+  if (!x) {
+    const lvl = a.id.split('-')[0];
+    AR.plain = AR.plain || {}; if (!AR.plain[lvl]) AR.plain[lvl] = (await (await getFile(`articles/${lvl}.json?v=2`)).json()).a;
+    x = AR.plain[lvl].find(y => y.id === a.id); if (!x) throw new Error('no text');
+  }
+  return Object.assign(a, x);
+}
+/* homework bundles bring their own article (hw/hw.js pxLoad) */
+async function arPut(a) { const L = await arLoad(a.id.split('-')[0]), x = L.find(y => y.id === a.id); if (!x) L.push(a); else if (!x.p) Object.assign(x, a) }
 
 /* regex for a word-list entry: every part matches its stem plus any ending */
 function arStem(w) { w = w.toLowerCase(); for (const s of ['ies', 'ied', 'ing', 'ed', 'es', 's', 'ly', 'e', 'y']) if (w.length > 4 && w.endsWith(s)) return w.slice(0, -s.length); return w }
@@ -135,6 +149,7 @@ RV.article = async function (id) {
     if (arLocked(id)) return arPrem() ? planStop('art', 'articles', lvl) : go('premium');
     if (arPrem() && !(await live(planUse('art', id)))) return planStop('art', 'articles', lvl);
   }
+  try { await live(arFull(a)) } catch (e) { return /plan limit/i.test(e.message) ? planStop('art', 'articles', lvl) : cpItemCard('article', id, 'articles', e) }
   const seed = arSeed(id), done = arDone()[id];
   const paras = arMark(a);
   const gapOpts = arShuffle(a.gap.map(g => g[1]), seed);

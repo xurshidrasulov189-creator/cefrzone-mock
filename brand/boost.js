@@ -194,7 +194,7 @@
     });
     return r;
   };
-  if (!me() && !/tgWebApp/.test(location.hash)) window.addEventListener('load', () => setTimeout(() => { if (!me() && on()) isReady() }, 2500)); /* so the button is there at once on the sign-up page */
+  if (!me() && !/tgWebApp/.test(location.hash)) { const rdy = () => setTimeout(() => { if (!me() && on()) isReady() }, 1500); document.readyState === 'complete' ? rdy() : window.addEventListener('load', rdy) } /* so the button is there at once on the sign-up page */
 
   const st = document.createElement('style');
   st.textContent = `.bxsp{max-width:720px}.bxs{margin:14px 0 0;padding:16px}.bxsh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px}.bxsh h2,.bxsi h2{margin:0;font-size:20px}.bxst{font-size:14px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft,rgba(127,140,160,.14));color:var(--ink)}.bxst.ok{background:color-mix(in srgb,var(--acc) 16%,var(--card))}.bxst.hot{background:color-mix(in srgb,var(--bad,#d93a3a) 14%,var(--card))}.bxst.off{color:var(--mut)}

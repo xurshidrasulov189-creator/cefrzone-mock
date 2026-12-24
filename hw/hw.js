@@ -77,7 +77,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
 
   async function vocgap() { if (!HW.vg) HW.vg = await fetch('hw/vocgap.json?v=1').then(r => r.json()).catch(() => ({})); return HW.vg }
   async function vocab() { if (!HW.voc) HW.voc = await fetch('hw/vocab.json?v=2').then(r => r.json()).catch(() => ({})); return HW.voc }
-  async function arts() { if (!HW.arts) HW.arts = (await Promise.all(['b1', 'b2'].map(lv => fetch(`articles/${lv}.json?v=2`).then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => [])))).flat(); return HW.arts }
+  async function arts() { if (!HW.arts) HW.arts = (await Promise.all(['b1', 'b2'].map(lv => fetch(`articles/${lv}_pub.json?v=1`).then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => [])))).flat(); return HW.arts }
   /* grammar lesson titles (Practice syllabus) */
   const GRT = { g01: 'Present Simple vs Present Continuous', g02: 'Past Simple', g03: 'Present Perfect vs Past Simple', g04: 'Future forms', g05: 'Comparatives and superlatives', g06: 'Modal verbs: can, must, have to, should', g07: 'Countable and uncountable nouns', g08: 'Articles', g09: 'Prepositions of time and place', g10: 'Zero and First Conditional', g11: 'Second Conditional', g12: 'Third Conditional', g13: 'Passive voice', g14: 'Relative clauses', g15: 'Reported speech', g16: 'Gerund or infinitive', g17: 'Past Perfect and Past Continuous', g18: 'Modals of deduction', g19: 'used to, be used to, get used to', g20: 'Linking words', g21: 'Mixed conditionals', g22: 'Inversion', g23: 'Cleft sentences', g24: 'Participle clauses', g25: 'Advanced passive', g26: 'wish, if only, I\'d rather', g27: 'Hedging', g28: 'Future Perfect and Future Continuous', g29: 'Nominalisation', g30: 'Emphasis' };
 
@@ -380,11 +380,14 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const B = await pxDec(`hw/px/${id}.enc?v=${L.d.pv || 1}`, key); B._key = key;
     /* hand the parts to the normal Reading / Listening / Article / Grammar pages */
     if (B.rd && typeof RD !== 'undefined') RD.cache[B.rd.t.id] = B.rd.t;
+    if (B.ls && window.loadMod) await window.loadMod('listening').catch(() => { });
     if (B.ls && typeof LS !== 'undefined') LS.cache[B.ls.t.id] = B.ls.t;
     if (B.art && window.loadMod) await window.loadMod('articles').catch(() => { });
-    if (B.art && typeof arLoad === 'function') { const lv = B.art.id.split('-')[0], list = await arLoad(lv); if (!list.some(a => a.id === B.art.id)) list.push(B.art) }
+    if (B.art && typeof arPut === 'function') await arPut(B.art);
+    else if (B.art && typeof arLoad === 'function') { const lv = B.art.id.split('-')[0], list = await arLoad(lv); if (!list.some(a => a.id === B.art.id)) list.push(B.art) }
     if (B.gr && window.loadMod) await window.loadMod('grammar').catch(() => { }); /* grammar.js loads on demand since 2026-12-16 */
-    if (B.gr && typeof grLoad === 'function') { const list = await grLoad(); if (!list.some(g => g.id === B.gr.id)) list.push(B.gr) }
+    if (B.gr && typeof grPut === 'function') await grPut(B.gr);
+    else if (B.gr && typeof grLoad === 'function') { const list = await grLoad(); if (!list.some(g => g.id === B.gr.id)) list.push(B.gr) }
     return HW.px[id] = B;
   }
   window.hwPxLoad = pxLoad;

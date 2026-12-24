@@ -164,11 +164,14 @@ window.prepInTest = function () { const c = document.body && document.body.class
     if (hooks.done || typeof store === 'undefined') return; hooks.done = 1;
     const ACT = ['rdbest', 'lsbest', 'wrdone', 'done', 'grDone', 'arDone', 'pcdone', 'srs', 'wrdrill', 'wrbuild'];
     const os = store.set; store.set = function (k, v) { const r = os.apply(store, arguments); if (ACT.includes(k)) touch(); return r };
-    const wrap = (name, after) => { const o = window[name]; if (typeof o !== 'function') return; window[name] = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r } };
+    const done = {}, wrap = (name, after) => { const o = window[name]; if (typeof o !== 'function' || done[name]) return; done[name] = 1; window[name] = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r } };
     const fin = (s, view) => (n, m, p, c, tot) => { sset('plast', { s, t: n, m, p, c, tot, at: Date.now(), view }); setTimeout(() => celebrate(tot ? c / tot : 0, `${s} · ${c}/${tot}`, 1), 450) };
+    const all = () => {
     wrap('rdSaveLocal', fin('Reading', 'reading'));
     wrap('lsSaveLocal', fin('Listening', 'listening'));
     wrap('wrMarkDone', (n, m, k, s, lv) => { sset('plast', { s: 'Writing', t: n, m, sc: s, lv, at: Date.now(), view: 'writing' }); if (lv) sset('plv', lv); setTimeout(() => celebrate(1, 'Writing' + (lv ? ' · ' + lv : '')), 450) });
+    };
+    all(); addEventListener('mod', all); /* listening.js / writing.js load on demand */
     if (typeof window.logAct === 'function') { const o = window.logAct; window.logAct = function () { touch(); return o.apply(this, arguments) } }
   }
 

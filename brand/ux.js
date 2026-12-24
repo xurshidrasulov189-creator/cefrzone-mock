@@ -182,12 +182,15 @@
     const key = s + E.t.id + ':' + E.when; let R = null, fixed = 0;
     if (!seen.has(key)) {
       seen.add(key);
+      /* the page opened again after a refresh (app.js lastRes): this attempt is already written, only the banner is drawn */
+      const old = attempts().some(x => x.s === s && x.at === E.when && +x.t === +E.t.id);
       const part = partsOf(s, E), qs = s === 'r' ? rdQsOf(E) : lsQsOf(E), ok = q => s === 'r' ? rdOk(E.t, q, E.ans[q]) : lsOk(E.t, q, E.ans[q]);
-      const A = attempts(); A.push({ s, t: E.t.id, m: E.mode, at: E.when, P: part }); S('patt', A.slice(-300));
+      if (!old) { const A = attempts(); A.push({ s, t: E.t.id, m: E.mode, at: E.when, P: part }); S('patt', A.slice(-300)) }
       const blank = q => { const v = E.ans[q]; return v == null || (typeof v === 'string' && !v.trim()) || (Array.isArray(v) && !v.filter(x => x != null && String(x).trim()).length) || (typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length) };
       /* a question left empty is not a mistake to learn from: it stays out of the book */
-      try { fixed = bookAdd(s, E, qs.filter(q => !ok(q) && !blank(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
-      R = routeAfter(s, E, part);
+      if (!old) try { fixed = bookAdd(s, E, qs.filter(q => !ok(q) && !blank(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
+      if (!old) R = routeAfter(s, E, part);
+      else { const Q = G('route', null), st = Q && Q.steps && Q.steps[Q.i - 1]; if (st && st.s === s && +st.t === +E.t.id && +st.p === +E.part && Date.now() - Q.at < 7 * 864e5) R = Q }
       if (R && R.k === 'today' && R.i >= R.steps.length) { todayMark(1); try { localStorage.removeItem('mls_route') } catch (e) { } }
       afterResult.last = { key, R, fixed, wrong: qs.filter(q => !ok(q) && !blank(q)).length, empty: qs.filter(q => !ok(q) && blank(q)).length };
     } else if (afterResult.last && afterResult.last.key === key) ({ R, fixed } = afterResult.last);
@@ -518,7 +521,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
      3. level map
      ===================================================================== */
   async function bestTest(s, p) {
-    try { await (s === 'r' ? rdState() : lsState()) } catch (e) { }
+    try { if (s === 'l') await loadMod('listening'); await (s === 'r' ? rdState() : lsState()) } catch (e) { }
     const B = G(s === 'r' ? 'rdbest' : 'lsbest', {}), lk = n => { try { return s === 'r' ? rdLocked(n) : lsLocked(n) } catch (e) { return n > 3 } };
     const N = (s === 'r' ? typeof RD !== 'undefined' && RD.n : typeof LS !== 'undefined' && LS.n) || 30;
     for (let n = 1; n <= N; n++) if (!lk(n) && !B[`${n}:part:${p}`]) return n;
@@ -818,5 +821,5 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   function wrapRV(name, s) { const o = RV[name]; if (typeof o !== 'function' || o.__ux) return; const f = async function () { const r = await o.apply(this, arguments); try { if (cv() === name) sectionTop(s) } catch (e) { console.warn('ux', e) } return r }; f.__ux = 1; RV[name] = f }
 
   function boot() { wrapResult('rdResult', 'r'); wrapResult('lsResult', 'l'); wrapRV('reading', 'r'); wrapRV('listening', 'l') }
-  boot(); addEventListener('load', boot);
+  boot(); addEventListener('load', boot); addEventListener('mod', boot); /* 'mod': a module that loads on demand has arrived (index.html LZ) */
 })();

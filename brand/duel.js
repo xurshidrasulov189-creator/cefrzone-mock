@@ -222,7 +222,7 @@
   function wrap(name, after, before) {
     const o = window[name]; if (typeof o !== 'function' || o.__dl) return;
     const f = function () { if (before) { const r = before.apply(this, arguments); if (r === false) return } const r = o.apply(this, arguments); try { after && after() } catch (e) { console.warn('duel', e) } return r };
-    f.__dl = 1; window[name] = f;
+    Object.assign(f, o); f.__dl = 1; window[name] = f;
   }
   function submitWrap(name) {
     const o = window[name]; if (typeof o !== 'function' || o.__dl) return;
@@ -242,7 +242,7 @@
       if (cv() !== v0) return; /* the student has already gone to another page */
       D.code = dc; go('duel', dc);
     };
-    f.__dl = 1; window[name] = f;
+    Object.assign(f, o); f.__dl = 1; window[name] = f;
   }
 
   /* ---------- result ---------- */
@@ -293,10 +293,13 @@
     if (where === 'dashboard') setTimeout(() => dashSec().catch(e => console.warn('duel dash', e)), 0);
   };
 
-  function boot() {
+  const hooks = () => {
     wrap('rdRender', chip); wrap('lsRender', chip);
     wrap('rdNavMark', push); wrap('lsNavMark', push);
     submitWrap('rdSubmit'); submitWrap('lsSubmit');
+  };
+  function boot() {
+    hooks(); addEventListener('mod', hooks); /* listening.js may arrive later */
     // reading inputs call rdNavMark; listening inputs call lsNavMark via save(); typing in gaps also counts
     document.addEventListener('input', ev2 => { if (ev2.target.closest && ev2.target.closest('.rx.dlrx')) push() }, true);
     let c = new URLSearchParams(location.search).get('duel');

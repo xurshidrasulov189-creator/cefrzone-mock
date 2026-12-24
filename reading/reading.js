@@ -1,7 +1,7 @@
 /* CEFR ZONE — Reading section (practice by part, full mocks, explanations, word lists, downloads, Premium).
    Loaded before the main script; uses its globals at call time: app, $, T, esc, rpc, ME, setMe, store, go, alertBox, skel, anim,
    cloudOn, isT, isAdm, tpw, navUpdate, cefr, LANG, tgOpen. */
-var RV = {};
+var RV = window.RV || {};
 const RD = { n: 70, cache: {}, me: null, cfg: null, timer: 0, E: null };
 const RD_P = {
   1: { q: [1, 6], en: 'Gap filling', uz: 'Boʻshliqni toʻldirish', d: ['One word from the text', 'Matndan bitta soʻz'], lv: 'A2–B1', ic: '✏️' },
@@ -148,6 +148,27 @@ async function cpUnlock(what, url) {
   const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
 }
+/* One paid article or grammar lesson (tools/finish_1224.sql): what = 'art:b1-07' | 'gr:g04'; every one has its own key and its own small file.
+   Returns the decrypted object or null = no key (the SQL with the keys is not run yet, no answer in 8 s): the caller then reads the old open file.
+   Throws only 'plan limit'. */
+async function cpItem(what, url) {
+  if (!cloudOn() || !window.crypto || !crypto.subtle) return null;
+  const me = ME(); let key = null;
+  const ask = p => Promise.race([p, new Promise(r => setTimeout(r, 8000, null))]);
+  if (isT() && isAdm() && tpw()) try { key = await ask(rpc('t_prem_key', { pw: tpw(), p_what: what })) } catch (e) { }
+  if (!key && me) try { key = await ask(rpc('prem_key', { p_sid: me.sid, p_pin: me.pin, p_what: what })) } catch (e) { if (/plan limit/i.test(e.message)) throw e }
+  if (!key) return null;
+  try {
+    const [iv, ct] = (await (await getFile(url)).text()).trim().split('.');
+    const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
+  } catch (e) { console.warn('cpItem', what, e); return null }
+}
+/* the paid text did not come (no internet, no key): one short card with "Try again" */
+function cpItemCard(view, id, back, e) {
+  if (e && e.net && typeof rdNetCard === 'function') return rdNetCard(back, view, id, e);
+  app.innerHTML = `<div class="card" role="alert" style="max-width:560px;margin:4vh auto;text-align:center"><p style="font-size:17px;margin:0 0 12px">${T('This page did not open. Check your internet and try again.', 'Sahifa ochilmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri" data-go="${esc(view)}" data-id="${esc(id)}">${T('Try again', 'Qayta urinish')}</button><button data-go="${esc(back)}">${T('Back', 'Orqaga')}</button></div></div>`;
+}
 /* Login with the PIN lockout (5 wrong PINs = 15 minutes); falls back to the old function until admin_dashboard.sql is run. */
 async function stLogin(fn, fn0, args) {
   let r;
@@ -188,15 +209,42 @@ function cpSaveNote(E) {
   if (E.saved === false) return p('⚠️ ' + (E.kept ? T('No connection: the result is kept on this device and will be sent by itself.', 'Aloqa yoʻq: natija shu qurilmada saqlandi, internet kelishi bilan oʻzi yuboriladi.') : T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')));
   return E.saved ? p(`✅ ${T('Saved to your account', 'Akkauntingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}`) : '';
 }
-const cpSaveBox = E => `<div id="cpSv" role="status" data-w="${E.when || 0}">${cpSaveNote(E)}</div>`;
+let cpBoxE = null;
+const cpSent = {}; /* when → how the waiting result was sent, also if that happened while its page was still loading */
+const cpSaveBox = E => (cpBoxE = Object.assign(E, cpSent[E.when]), `<div id="cpSv" role="status" data-w="${E.when || 0}">${cpSaveNote(E)}</div>`);
 const cpShareOn = E => !!(E.saved && window.RANK && RANK.chat && RANK.chat());
 const cpShareBtn = E => `<button class="big" id="cpShare" data-go="friends" data-id="share"${cpShareOn(E) ? '' : ' style="display:none"'}>📤 ${T('Send to a friend', 'Doʻstga yuborish')}</button>`;
 function cpSend(E, fn, args, ok) {
   E.sending = true;
-  return rpcKeep(fn, args).then(p => { E.pts = p; E.saved = true; ok() }, e => { E.saved = false; E.kept = e.kept }).then(() => {
-    E.sending = false; const b = document.getElementById('cpSv'); if (!b || b.dataset.w !== String(E.when)) return; /* the student is on another page: nothing is drawn over it */
+  return rpcKeep(fn, args, E.when).then(p => { E.pts = p; E.saved = true; ok() }, e => { E.saved = false; E.kept = e.kept }).then(() => {
+    E.sending = false; if (window.lastRes) lastRes.saved(fn === 'reading_save' ? 'r' : 'l', E.when, { saved: E.saved, kept: E.kept, pts: E.pts }); const b = document.getElementById('cpSv'); if (!b || b.dataset.w !== String(E.when)) return; /* the student is on another page: nothing is drawn over it */
     b.innerHTML = cpSaveNote(E); const s = document.getElementById('cpShare'); if (s && cpShareOn(E)) s.style.display = '';
   });
+}
+/* a result that waited on the device has been sent (app.js obFlush): the line under the score follows, also on the page kept for a refresh */
+addEventListener('obsent', e => {
+  const { fn, when, sent, pts } = e.detail, o = { saved: sent, kept: false, pts: pts || 0 }; if (!when) return; cpSent[when] = o;
+  if (window.lastRes) lastRes.saved(fn === 'reading_save' ? 'r' : 'l', when, o);
+  if (!cpBoxE || cpBoxE.when !== when) return; Object.assign(cpBoxE, o);
+  const b = document.getElementById('cpSv'); if (b && b.dataset.w === String(when)) b.innerHTML = cpSaveNote(cpBoxE);
+  const s = document.getElementById('cpShare'); if (s && cpShareOn(cpBoxE)) s.style.display = '';
+});
+/* the result page after a refresh (app.js lastRes): own answers and the score are kept, the test itself is loaded again */
+function cpLastKeep(s, E) {
+  if (!window.lastRes || !E || !E.when || E.duel || (window.__hwRl && window.__hwRl.px)) return;
+  Object.assign(E, cpSent[E.when]); const d = { id: E.t.id + '|' + E.mode + (E.mode === 'part' ? '|' + E.part : ''), ans: E.ans, score: E.score, tot: E.tot, secs: E.secs, when: E.when, saved: E.saved, kept: E.kept, pts: E.pts, back: E.back, backId: E.backId, guided: E.guided, first: E.first };
+  if (window.__hwRl) d.hw = window.__hwRl;
+  lastRes.keep(s, d);
+}
+const cpLastE = (d, t, mode, part) => ({ t, mode, part, key: d.id, cur: mode === 'part' ? part : 1, ans: d.ans || {}, start: d.when, rev: true, score: d.score, tot: d.tot, secs: d.secs, when: d.when, saved: d.saved, kept: d.kept, pts: d.pts, back: d.back, backId: d.backId, guided: d.guided, first: d.first });
+/* the test did not load again (no internet): at least the score, and one more try */
+function cpLastCard(s, d) {
+  Object.assign(d, cpSent[d.when]);
+  app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row"><button data-go="${esc(d.back || (s === 'r' ? 'reading' : 'listening'))}" ${d.backId ? `data-id="${esc(d.backId)}"` : ''}>← ${T('Back', 'Orqaga')}</button></div>
+   <div class="card rres" style="margin-top:14px"><div class="note">${T('Your result', 'Natijangiz')} · ${s === 'r' ? 'Reading' : 'Listening'} Test ${+d.id.split('|')[0]}</div><div class="big3">${+d.score} / ${+d.tot}</div>${cpSaveNote(d)}</div>
+   <div class="card" role="alert" style="margin-top:14px"><p style="margin:0 0 12px">${T('Your mistakes and explanations did not load. Check the internet and try again.', 'Xatolaringiz va izohlar yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" id="lrAgain">${T('Try again', 'Qayta urinish')}</button></div></div>`;
+  $('#lrAgain').onclick = () => lastRes.open(s);
+  lastRes.keep(s, d);
 }
 async function rdLoad(n) {
   if (RD.cache[n]) return RD.cache[n];
@@ -234,6 +282,8 @@ const rdAns = (t, q) => (t.ans[q]?.a || []).map(a => rdShow(t, q, a)).join(' / '
 /* ---------- styles ---------- */
 (function () {
   const css = `
+.lstart{position:fixed;inset:0;z-index:25;background:var(--scrim,rgba(8,19,34,.55));display:grid;place-items:center;padding:16px}
+.lstart .card{max-width:560px;text-align:center}
 .rhub-h{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .rhero{margin:calc(-1*clamp(18px,3vw,36px)) calc(50% - 50vw) 0;padding:clamp(26px,4vw,48px) max(5vw,16px) clamp(54px,6vw,72px);background:linear-gradient(160deg,color-mix(in srgb,var(--blue) 90%,#fff) 0%,var(--plum) 60%,#081a30 100%);color:#fff}
 .rhero .in{max-width:1360px;margin:0 auto}.rhero h1{color:#fff;margin:0}.rhero h1 span{color:var(--acc)}.rhero p{color:#e9dcef;margin:8px 0 0;font-size:17px;max-width:40em}
@@ -498,8 +548,29 @@ function rdTick() {
 }
 function rdClose() { rdStop(); document.querySelector('.lask [data-a="0"]')?.click(); document.querySelector('.rx')?.remove(); document.querySelector('.rmod')?.remove() }
 
+/* used outside Listening / Writing too (home, level map, Premium page, questions in tests), so they live here: listening.js and writing.js load on demand (index.html LZ, 2026-12-24) */
+const LS_P = {
+  1: { en: 'Short replies', uz: 'Qisqa javoblar', d: ['Choose the best reply', 'Eng mos javobni tanlang'], lv: 'A2–B1', ic: '💬' },
+  2: { en: 'Note completion', uz: 'Eslatmani toʻldirish', d: ['A talk: write a word or number', 'Nutq: soʻz yoki son yozing'], lv: 'B1', ic: '📝' },
+  3: { en: 'Matching speakers', uz: 'Soʻzlovchilarni moslash', d: ['Four people, six options', 'Toʻrt kishi, olti variant'], lv: 'B1–B2', ic: '👥' },
+  4: { en: 'Map labelling', uz: 'Xaritani belgilash', d: ['Find the places on the map', 'Joylarni xaritada toping'], lv: 'B2', ic: '🗺️' },
+  5: { en: 'Three conversations', uz: 'Uchta suhbat', d: ['Multiple choice A, B or C', 'A, B yoki C ni tanlang'], lv: 'B2–C1', ic: '🎙️' },
+  6: { en: 'Lecture: sentence completion', uz: 'Maʼruza: gapni toʻldirish', d: ['One word for each gap', 'Har bir boʻshliqqa bitta soʻz'], lv: 'C1', ic: '🎓' },
+};
+const lsPN = p => (LANG() !== 'uz' ? LS_P[p].en : LS_P[p].uz);
+const wrFreeN = () => +(RD.cfg?.wfree ?? 3);
+function lsAsk(msg, yes, no) {
+  return new Promise(res => {
+    document.querySelector('.lask [data-a="0"]')?.click(); document.querySelector('.lask')?.remove();
+    const d = document.createElement('div'); d.className = 'lstart lask'; let ans = false;
+    d.innerHTML = `<div class="card"><p style="font-size:17px;line-height:1.5;margin:4px 0 14px">${esc(msg)}</p><div class="row" style="justify-content:center"><button class="pri big" data-a="1">${esc(yes)}</button><button class="big" data-a="0">${esc(no)}</button></div></div>`;
+    document.body.appendChild(d); const shut = cpModal(d, msg, () => { d.remove(); res(ans) });
+    d.onclick = e => { const b = e.target.closest('[data-a]'); if (!b && e.target !== d) return; ans = !!b && b.dataset.a === '1'; shut() };
+    d.querySelector('[data-a="1"]').focus({ preventScroll: true }); /* Enter = yes, Esc = no (brand/testui.js) */
+  });
+}
 /* in-page yes/no (native confirm() is blocked or ignored in some Telegram clients) */
-function rdAsk(msg, yes, no) { return typeof lsAsk === 'function' ? lsAsk(msg, yes, no) : rdDlg({ msg, yes, no }) }
+function rdAsk(msg, yes, no) { return lsAsk(msg, yes, no) }
 /* in-page OK/Cancel, text input or "copy this" dialog (native confirm/prompt are blocked in Telegram).
    rdDlg({msg, input?, ro?, yes?, no?}) → true/false, or the typed text / null when input is given */
 function rdDlg(o) {
@@ -533,8 +604,10 @@ function rdNetCard(back, view, id, e) {
 
 RV.rtest = async function (id) {
   rdStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
+  const again = window.lastRes && lastRes.take('r', id);
   if (!n || !['mock', 'part'].includes(mode)) return go('reading');
   app.innerHTML = skel(3); await live(rdState());
+  if (again) { let t; try { t = await live(rdLoad(n)) } catch (e) { return cpLastCard('r', again) } RD.E = cpLastE(again, t, mode, part); rdResult(); return cpLastKeep('r', RD.E) }
   if (rdLocked(n)) return RD.dead ? rdDeadCard('reading') : go('rprem');
   let t; try { t = await live(rdLoad(n)) } catch (e) { if (/wrong pin/i.test(e.message)) return rdDeadCard('reading'); if (e.code === 'login') return go('account'); if (/premium/i.test(e.message)) return planNow() ? planStop('test', 'reading') : go('rprem'); if (e.net) return rdNetCard('reading', 'rtest', id, e); window.errReport && errReport('reading t' + n + ': ' + e.message, 'rtest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="reading">← Reading</button></div>`; return }
   const key = rdKey(n, mode, part), cur = cpCurGet('rdcur', key), over = cur && mode === 'mock' && Date.now() - cur.start >= 3600e3, resume = cur && !over;
@@ -569,7 +642,7 @@ async function rdSubmit() {
     const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
     cpSend(E, 'reading_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }, () => { if (RD.me) RD.me._re = 1 });
   }
-  rdClose(); rdResult();
+  rdClose(); rdResult(); cpLastKeep('r', E);
   if (window.hwRlDone) hwRlDone('r', E.t.id, E.mode, E.part, E.score, E.tot);
 }
 

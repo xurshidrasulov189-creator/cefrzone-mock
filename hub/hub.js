@@ -267,4 +267,76 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') ddClose() });
   window.hubNav = hubNav;
   window.hubCards = hubCards; window.hubTabs = hubTabs;
+
+  /* moved from brand/extra.js (2026-12-24), which now loads on demand: icons, .x* styles used on many pages, menu items */
+  Object.assign(window.LIP || {}, {
+    calculator: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M16 14v4M16 10h.01M12 10h.01M8 10h.01M12 14h.01M8 14h.01M12 18h.01M8 18h.01"/>',
+    printer: '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+    copy: '<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+    'audio-lines': '<path d="M2 10v3M6 6v11M10 3v18M14 8v7M18 5v13M22 10v3"/>',
+    bot: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2M20 14h2M15 13v2M9 13v2"/>',
+    'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+    'square-stop': '<rect width="14" height="14" x="5" y="5" rx="2"/>',
+    gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  });
+  /* ---------- styles ---------- */
+  const xst = document.createElement('style');
+  xst.textContent = `
+.xw{max-width:860px;margin:0 auto}.xw.xwide{max-width:1100px}
+.xhd{display:flex;gap:14px;align-items:center;margin-bottom:16px}.xhd h1{margin:0}.xhd .note{margin:4px 0 0;font-size:16px}
+.xhi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--pt-acc,#3ddc97) 22%,transparent);color:var(--pt-ink,#0f2a4a)}
+html[data-pt=dark] .xhi{color:#3ddc97}
+.xlv{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:800;color:#fff;background:var(--c);background:color-mix(in srgb,var(--c) 75%,#0f2a4a)}
+.xq{font-size:22px;font-weight:700;line-height:1.35;margin:8px 0 6px}
+.xtag{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.xrec{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px}
+.xring{--p:0;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#3ddc97 calc(var(--p)*1%),color-mix(in srgb,var(--mut) 18%,transparent) 0);flex:none}
+.xring b{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;background:var(--card,#fff);font-size:24px}
+html[data-pt=dark] .xring b{background:#13233a}
+.xbig{font-size:54px;font-weight:800;line-height:1}.xbig small{font-size:20px;color:var(--mut);font-weight:700}
+.xbar{position:relative;height:12px;border-radius:99px;background:color-mix(in srgb,var(--mut) 16%,transparent);margin:14px 0 22px}
+.xbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#14a39a,#3ddc97)}
+.xbar span{position:absolute;top:16px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--mut)}
+.xbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:color-mix(in srgb,var(--mut) 55%,transparent)}
+.xgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.xsk{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+.xsk .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c);font-size:20px}
+.xsk b{font-size:17px}.xin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.xin input[type=number]{width:90px;font-size:20px;font-weight:800;text-align:center}.xin input[type=range]{flex:1;min-width:140px;accent-color:#14a39a}
+.xseg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.xseg button{min-height:44px;padding:4px 12px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:700}
+.xseg button.on{background:var(--pt-ink,#0f2a4a);color:#fff}
+html[data-pt=dark] .xseg button.on{background:#3ddc97;color:#0b1625}
+.xtl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:14px}
+.xtool{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);min-height:0;font-weight:500;width:100%}
+html[data-pt=dark] .xtool{background:#13233a}
+.xtool .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c);font-size:20px}
+.xtool b{display:block;font-size:16px}.xtool small{display:block;color:var(--mut);margin-top:2px;font-size:13px;line-height:1.35}
+.xtool .xb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
+.xdemo{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
+.xdemo .qbox{border-radius:18px;padding:18px;background:color-mix(in srgb,#3ddc97 14%,transparent);border:1px dashed color-mix(in srgb,#14a39a 50%,transparent)}
+@media (max-width:760px){.xdemo{grid-template-columns:1fr}.xbig{font-size:44px}}
+
+.xsent{font-size:22px;line-height:1.5;font-weight:600;margin:10px 0}
+.xtext span{cursor:pointer;border-radius:6px;padding:1px 2px}.xtext span.on{background:color-mix(in srgb,#3ddc97 35%,transparent)}.xtext span.dn{color:#0b7a4f}
+.xdiff .ok{color:#0b7a4f;font-weight:700}.xdiff .miss{color:#b45309;text-decoration:underline wavy;font-weight:700}.xdiff .bad{color:#c0392b;text-decoration:line-through}
+.xchat{display:flex;flex-direction:column;gap:10px;min-height:240px;max-height:62vh;overflow:auto;padding:6px 2px}
+.xmsg{max-width:86%;padding:12px 14px;border-radius:16px;line-height:1.5;font-size:16px;white-space:normal;overflow-wrap:anywhere}
+.xmsg.u{align-self:flex-end;background:var(--pt-ink,#0f2a4a);color:#fff;border-bottom-right-radius:4px}
+.xmsg.a{align-self:flex-start;background:color-mix(in srgb,var(--mut) 12%,transparent);border-bottom-left-radius:4px}
+.xmsg ul{margin:6px 0;padding-left:20px}.xmsg code{background:rgba(0,0,0,.08);padding:1px 5px;border-radius:5px}
+.xsend{display:flex;gap:8px;margin-top:10px}.xsend textarea{flex:1;min-height:52px;max-height:160px;resize:vertical}
+
+@media print{header,#tabbar,#psheet,footer,#foot,.ptoast{display:none!important}body{background:#fff!important}.xw{max-width:none}.card{box-shadow:none!important;break-inside:avoid}}
+`;
+  document.head.appendChild(xst);
+  /* 2026-12-12 merge: Level test + My score = "Darajam"; Mistake book + My words = "Takrorlash"; shadowing lives in Speaking */
+  const TOOLS = () => [
+    ['darajam', 'gauge', '#e5484d', T('My level', 'Darajam'), T('Level test, predicted score, every part, calculator', 'Daraja testi, taxminiy ball, har bir part, kalkulyator')],
+    ['mistakes', 'repeat', '#d97706', T('Review', 'Takrorlash'), T('Your mistakes and your words, as cards', 'Xatolaringiz va soʻzlaringiz, kartochkada')],
+  ];
+  window.prepTools = () => TOOLS();
+  /* "Darajam" has ONE owner: RV.score (brand/extra.js). Old routes are aliases; #darajam is not in app.js's start-up list, so it is handled here. */
+  ['map', 'predict', 'calc', 'darajam'].forEach(k => { RV[k] = () => go('score') });
+  addEventListener('load', () => setTimeout(() => { try { if (/^#(darajam|mylevel)$/.test(location.hash) && __curView() === 'home') go('score') } catch (e) { } }, 0));
 })();

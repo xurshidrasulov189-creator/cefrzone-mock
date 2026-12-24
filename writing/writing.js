@@ -15,7 +15,6 @@ const wrKN = k => WR_K[k].n + ' · ' + (LANG() !== 'uz' ? WR_K[k].en : WR_K[k].u
 const wrWC = s => (String(s || '').match(/[A-Za-z0-9'’-]+/g) || []).length;
 const wrFmt = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const wrPrem = () => !!RD.me?.premium;
-const wrFreeN = () => +(RD.cfg?.wfree ?? 3);
 const WR_FREE_T = 3, wrOpen = n => wrPrem() ? !premOver(n) : +n <= WR_FREE_T;
 const wrLockBtn = () => `<button class="prembtn" data-go="rprem">🔒 Premium</button>`;
 const wrLeft = () => wrPrem() ? Infinity : (WR.me ? WR.me.left : wrFreeN());
@@ -463,12 +462,12 @@ function wrBindResult(R) {
   }));
 }
 RV.wres = async function () {
-  wrClose(); const R = WR.R; if (!R) return go('writing');
+  wrClose(); const R = WR.R = WR.R || (window.lastRes && lastRes.take('w')); if (!R) return go('writing');
   try { await live(wrLoad()) } catch (e) { }
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="${R.back || 'writing'}" ${R.backId ? `data-id="${R.backId}"` : ''}>← ${T('Back', 'Orqaga')}</button><span class="note">${new Date(R.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</span></div>
    <div id="tchB"></div>${wrResultHTML(R)}
    <div class="row" style="margin-top:16px"><button class="pri big" data-go="wtest" data-id="${R.t}|${R.m}${R.m === 'task' ? '|' + R.k : ''}">🔁 ${T('Write it again', 'Qayta yozish')}</button><button class="big" data-go="writing">📝 ${T('Other tests', 'Boshqa testlar')}</button>${ME() ? `<button class="big" data-go="whist">🗂 ${T('My writing', 'Mening yozganlarim')}</button>` : ''}</div></div>`;
-  wrBindResult(R); anim(); if (ME() && R.id && window.pmTchBox) rdState().then(() => pmTchBox($('#tchB'), R)).catch(() => { });
+  wrBindResult(R); anim(); if (window.lastRes) lastRes.keep('w', R); /* a refresh opens it again */ if (ME() && R.id && window.pmTchBox) rdState().then(() => pmTchBox($('#tchB'), R)).catch(() => { });
 };
 RV.whist = async function () {
   wrClose(); app.innerHTML = skel(3);

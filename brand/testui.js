@@ -206,6 +206,7 @@ html[data-pt=dark] #axCoach p{background:rgba(20,38,66,.95);color:#e6eef8;border
   const wrapR = n => { const o = window[n]; if (typeof o !== 'function' || o.__cf) return; const f = function () { const r = o.apply(this, arguments); try { comfort() } catch (e) { console.warn('comfort', e) } return r }; Object.assign(f, o); f.__cf = 1; window[n] = f };
   const wrapAll = () => { wrapR('rdRender'); wrapR('lsRender') };
   document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', wrapAll) : wrapAll();
+  addEventListener('mod', wrapAll);
 
   const mark = q => { document.querySelectorAll('.rx .kbon').forEach(e => e.classList.remove('kbon')); kbQ = q; const b = qBox(q); if (!b) return; b.classList.add('kbon'); b.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }) };
   /* the question the student last touched is the keyboard's current one */
