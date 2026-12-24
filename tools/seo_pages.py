@@ -4,6 +4,8 @@
    Numbers come from brand/counts.js (tools/counts.py). When the domain changes, edit BASE and run again:
    python3 tools/counts.py && python3 tools/seo_pages.py"""
 import json, os, re, html, datetime
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import guide_quiz
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://cefrprepxr.uz/'
 TODAY = datetime.date.today().isoformat()
@@ -49,6 +51,10 @@ def page(path, title, desc, body, faq=None, kind='Article', src=None):
     date = LEGAL_UPD.get(path, TODAY)
     title, desc = SHORT.get(path, (title, desc))
     url = BASE + path.replace('index.html', '')
+    mini = guide_quiz.render(path, E, up)
+    if mini:  # before the last card (the call to the app), with a short link under the lead
+        i = body.rfind('<div class="card"><b>'); body = body[:i] + mini + body[i:]
+        body = re.sub(r'(<p class="lead">.*?</p>)', lambda m: m.group(1) + '\n<p style="margin:0"><a href="#mini">Oʻzingizni sinang: 3 savol ↓</a></p>', body, count=1, flags=re.S)
     ld = [{"@context": "https://schema.org", "@type": kind, "headline": title, "description": desc, "inLanguage": "uz",
            "url": url, "dateModified": "@@DATE@@", "publisher": {"@type": "Organization", "name": "CEFRprep", "url": BASE}}]
     if faq:

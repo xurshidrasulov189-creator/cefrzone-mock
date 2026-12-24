@@ -18,6 +18,7 @@
 
   /* ---------- 4. source tag names for the Statistika page ---------- */
   window.SRC_TAGS = () => ({
+    mini_test: T('Mini test on a guide page', 'Qoʻllanmadagi mini test'),
     kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
     bot: T('Bot reminders', 'Bot eslatmalari'), nudge: T('Bot: first-test reminder', 'Bot: birinchi test eslatmasi'), renew: T('Bot: Premium renewal reminder', 'Bot: Premium uzaytirish eslatmasi'), guruh: T('Group bot (homework)', 'Guruh boti (uyga vazifa)'),
     ertalab: T('Bot: morning message', 'Bot: ertalabki eslatma'), kech: T('Bot: evening message', 'Bot: kechki eslatma'), hafta: T('Bot: weekly result', 'Bot: haftalik natija'),
