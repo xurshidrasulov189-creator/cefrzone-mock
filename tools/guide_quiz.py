@@ -14,7 +14,7 @@ QUIZ = {
    ('Every autumn the villagers pick apples together. Most of the ____ are made into juice.', ['villagers', 'autumn', 'apples'], 2, 'Sharbat apples (olmalar)dan qilinadi. «are» ham koʻplikdagi ot kerakligini koʻrsatadi.'),
   ], '#reading', 'Toʻliq Reading testini boshlash'),
  'qollanma/listening-maslahatlar.html': ('Part 1 dagidek: gapni oʻqing va eng mos javobni tanlang.', [
-   ('“I’ve got my driving test tomorrow.”', ['Good luck! I’m sure you’ll pass.', 'Yes, I drove there.', 'The test was easy.'], 0, 'Imtihon hali ertaga, shuning uchun omad tilash mos. «The test was easy» oʻtgan zamonda.'),
+   ('“My sister is singing on stage for the first time tonight.”', ['She must be nervous! I hope it goes well.', 'Yes, the song was too long.', 'I sang it twice.'], 0, 'Konsert hali boʻlmagan, shuning uchun yaxshi tilak mos. Qolgan ikki javob oʻtgan zamonda.'),
    ('“How far is the stadium from here?”', ['By bus.', 'At six o’clock.', 'About two kilometres.'], 2, '«How far» masofani soʻraydi, transport yoki vaqtni emas.'),
    ('“The lift is out of order again.”', ['I ordered it yesterday.', 'Then we will have to use the stairs.', 'Yes, it is very fast.'], 1, '«out of order» ishlamayapti degani, buyurtma bilan bogʻliq emas. «order» soʻzi tuzoq.'),
   ], '#listening', 'Audio bilan testni boshlash'),
