@@ -150,6 +150,10 @@
   };
   const dueList = () => { const B = MB(), d = DAY(); return Object.entries(B.items).filter(([, x]) => x.due <= d).sort((a, b) => a[1].due - b[1].due || a[1].at - b[1].at) };
 
+  /* today's step 1: up to 5 old mistakes that are due, else the ones made today (first day: nothing is due yet) */
+  const todayList = () => { const L = dueList(); if (L.length) return L.slice(0, 5); const d = DAY();
+    return Object.entries(MB().items).filter(([, x]) => !x.box && Math.floor((x.at + 5 * 36e5) / 864e5) === d).sort((a, b) => a[1].at - b[1].at).slice(0, 5) };
+
   /* ---------- routes (level test, today) ---------- */
   const LEVEL = [{ s: 'l', t: 3, p: 2 }, { s: 'l', t: 3, p: 5 }, { s: 'r', t: 3, p: 3 }];
   const stepGo = st => [st.s === 'r' ? 'rtest' : 'ltest', `${st.t}|part|${st.p}`];
@@ -190,17 +194,24 @@
     const L = afterResult.last && afterResult.last.key === key ? afterResult.last : {};
     if (R && R.k === 'level') {
       if (R.i < R.steps.length) { const nx = R.steps[R.i], [v, id] = stepGo(nx);
-        banner(`<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${T('Level test', 'Daraja testi')}: ${R.i}/${R.steps.length} ${T('done', 'tayyor')}</b><small>${T('Next', 'Keyingisi')}: ${stepName(nx)} · ~${MIN[nx.s][nx.p]} ${T('min', 'daq')}</small></span><button class="pri" data-go="${v}" data-id="${id}">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div>`) }
-      else { const v = finishLevel(R); banner(`<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${T('Level test finished!', 'Daraja testi tugadi!')}</b><small>${T('Your estimated score', 'Taxminiy balingiz')}: ${v}/75 · ${esc(lvOf(v))}</small></span><button class="pri" data-go="level">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button></div>`) }
+        banner(`<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${T('Level test', 'Daraja testi')}: ${R.i}/${R.steps.length} ${T('done', 'tayyor')}</b><small>${T('Next', 'Keyingisi')}: ${stepName(nx)} · ~${MIN[nx.s][nx.p]} ${T('min', 'daq')}</small></span><button class="pri" data-go="${v}" data-id="${id}">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div>`); midLevel() }
+      else { const v = finishLevel(R); banner(`<div class="ubr"><span class="ubi">${I('flag')}</span><span><b>${T('Level test finished!', 'Daraja testi tugadi!')}</b><small>${T('Your estimated score', 'Taxminiy ballingiz')}: ${v}/75 · ${esc(lvOf(v))}</small></span><button class="pri" data-go="level">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button></div>`) }
     } else if (R && R.k === 'today') {
       banner(`<div class="ubr"><span class="ubi">${I('zap')}</span><span><b>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}: ${todayDone()}/3</b><small>${T('The part is done. Keep going.', 'Part bajarildi. Davom eting.')}</small></span><button class="pri" data-go="today">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div>`);
     } else if (E.first && window.prepFirstBanner) {
       banner(prepFirstBanner(E)); /* first practice after sign-up (brand/funnel.js) */
     } else if (L.wrong || L.fixed || L.empty) {
       const em = L.empty ? T(`${L.empty} left empty (not added to the book)`, `${L.empty} ta savol boʻsh qoldi (daftarga qoʻshilmadi)`) : '';
-      banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato Xato daftariga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}${!L.wrong && !L.fixed ? em : ''}</b><small>${L.wrong && em ? em + '. ' : ''}${L.wrong || L.fixed ? T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.') : T('Next time try every question: a guess is better than an empty box.', 'Keyingi safar har bir savolga javob bering: taxmin boʻsh joydan yaxshiroq.')}</small></span><button data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button></div>`);
+      banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato «Xato daftari»ga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}${!L.wrong && !L.fixed ? em : ''}</b><small>${L.wrong && em ? em + '. ' : ''}${L.wrong || L.fixed ? T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.') : T('Next time try every question: a guess is better than an empty box.', 'Keyingi safar har bir savolga javob bering: taxmin boʻsh joydan yaxshiroq.')}</small></span><button data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button></div>`);
       easier(s, E);
     }
+  }
+  /* between the parts of the level test: only "1/3 tayyor · Davom etish"; the full result of the part opens on request */
+  function midLevel() {
+    const b = document.querySelector('.ubn'), w = b && b.parentNode; if (!w) return;
+    w.classList.add('ulvmid');
+    const m = document.createElement('p'); m.className = 'note ulvmore'; m.innerHTML = `<button type="button">${T('Show this part\'s answers', 'Shu part javoblarini koʻrish')}</button>`;
+    b.after(m); m.firstChild.onclick = () => { w.classList.remove('ulvmid'); m.remove() };
   }
   /* a hard result (under half right): one easier step instead of leaving with a low score (2026-12-23) */
   function easier(s, E) {
@@ -215,7 +226,11 @@
   /* ---------- today ---------- */
   function todayState() { const d = DAY(); let x = G('today', null); if (!x || x.d !== d) x = { d, s: [0, 0, 0] }; return x }
   function todayMark(i) { const x = todayState(); x.s[i] = 1; S('today', x); if (x.s.every(Boolean) && window.prepCelebrate) setTimeout(() => prepCelebrate(1, T('Today\'s 20 minutes done', 'Bugungi 20 daqiqa bajarildi')), 300) }
-  const todayDone = () => todayState().s.filter(Boolean).length;
+  /* word cards of today: the step is done when as many cards were answered as there were at the start (x.w), not when the page opens */
+  const srsAhead = () => { const d = DAY(), Z = G('srs', {}); return Object.keys(Z).filter(k => Array.isArray(Z[k]) && Z[k][1] > d).length };
+  const todayDone = () => { const x = todayState(); if (x.w && !x.s[2] && srsAhead() - x.k >= x.w) { todayMark(2); return todayState().s.filter(Boolean).length } return x.s.filter(Boolean).length };
+  /* a step with nothing to do counts as done without a tap ("Bugun kerak emas") */
+  function todayAuto(i) { const x = todayState(); x.s[i] = 1; x.e = x.e || {}; x.e[i] = 1; S('today', x) }
   window.uxStepGo = stepGo;
   window.uxToday = () => ({ done: todayDone(), d: todayState() });
 
@@ -225,7 +240,7 @@
 .uw{max-width:760px;margin:0 auto}.uw.wide{max-width:1000px}
 .uob{max-width:620px;margin:2vh auto 0}
 .uprog{display:flex;gap:6px;margin:4px 0 18px}.uprog i{flex:1;height:6px;border-radius:99px;background:var(--line)}.uprog i.on{background:var(--acc)}
-.uobh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.uobh button{min-height:36px;padding:4px 10px;border:0;background:none;color:var(--mut)}
+.uobh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.uobh button{min-height:44px;padding:4px 10px;border:0;background:none;color:var(--mut)}
 .uob h1{font-size:clamp(26px,4vw,34px);margin:0 0 6px}.uob .sub{color:var(--mut);margin:0 0 18px;font-size:16px}
 .uopts{display:grid;gap:10px}.uopts.two{grid-template-columns:1fr 1fr}
 .uopt{display:flex;gap:14px;align-items:center;text-align:left;padding:14px 16px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);min-height:64px;font-weight:500;width:100%}
@@ -246,10 +261,7 @@ html[data-pt=dark] .uqk .uopt.ok{border-color:var(--ok)!important;background:col
 .uqi{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--mint-s);color:var(--mint-d)}.uqi svg{width:30px;height:30px}
 .uqs{margin:10px 0 2px;font-size:26px;font-weight:700;color:var(--mut)}.uqs b{font-size:54px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .uobd{padding:16px}.uobd label{display:block;font-weight:700;margin-bottom:8px}.uobd input{width:100%;font-size:18px;min-height:52px}.uobd .note{margin:10px 0 0}
-.usum{border-radius:20px;padding:18px;background:linear-gradient(135deg,var(--hero),#173f6b);color:#fff;margin:6px 0 16px}
-.usum .ut{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#9fe9c6}
-.usum h2{color:#fff;margin:6px 0 12px;font-size:20px}
-.ugr{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ugr div{background:rgba(255,255,255,.09);border-radius:12px;padding:10px 12px}.ugr small{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#a9bcd1}.ugr b{font-size:16px}
+
 .usteps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .usteps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
 .usteps .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--soft);color:var(--ink);font-size:14px}
@@ -286,7 +298,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
 .umi .ya s{color:var(--red)}.umi .ya b{color:var(--ok)}.umi details{margin-top:8px}.umi summary{cursor:pointer;color:var(--blue-d);font-weight:700;font-size:14px}
 .utag{display:inline-flex;gap:4px;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:var(--c)}
 .uempty{text-align:center;padding:26px 18px}.uempty .ubi{margin:0 auto 10px;width:56px;height:56px;font-size:28px}
-.uchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.uchips button{min-height:36px;padding:4px 14px;border-radius:99px;font-size:14px}.uchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.uchips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.uchips button{min-height:44px;padding:4px 14px;border-radius:99px;font-size:14px}.uchips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .uring{--p:0;width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--p)*1%),color-mix(in srgb,var(--mut) 18%,transparent) 0);flex:none}
 .uring b{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:22px}
 .ulv .ulvok{display:flex;gap:8px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--acc) 12%,var(--card));border:1px solid color-mix(in srgb,var(--acc) 45%,var(--line));font-weight:600;font-size:15px}
@@ -295,12 +307,12 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
 .ulveta{display:flex;gap:14px;align-items:center;margin-top:14px;padding:16px 18px}.ulveta>div{flex:1;min-width:0}.ulveta .note{margin:4px 0 0;font-size:14.5px;line-height:1.45}
 .ulvw{display:block;font-size:clamp(22px,6vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.15}.ulvw small{font-size:15px;font-weight:700;color:var(--mut)}
 .ulv #lvPlan{margin-top:16px}
+.ulvmid>:not(.ubn):not(.ulvmore){display:none!important}.ulvmore{text-align:center}.ulvmore button{min-height:44px;font-size:14px}
 .ulvd{margin-top:14px;padding:12px 16px}.ulvd summary{cursor:pointer;font-weight:700;min-height:28px;display:flex;align-items:center}.ulvd .usteps{margin-top:12px}
-.ulvl{text-align:center;margin-top:16px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}.ulvl a{display:inline-flex;gap:5px;align-items:center;min-height:32px}.ulvl svg{width:16px;height:16px}
-.uwc{display:grid;gap:10px}.uwc .card{padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer}.uwc .card b{font-size:18px}.uwc .card span{color:var(--mut)}
-.uwc .card.op span{color:var(--ink);font-weight:700}
+.ulvl{text-align:center;margin-top:16px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;align-items:center}.ulvl a{display:inline-flex;gap:5px;align-items:center;min-height:44px}.ulvl svg{width:16px;height:16px}
+
 @media(max-width:560px){.usteps li{flex-wrap:wrap}.usteps li>span:nth-child(2){flex:1 1 calc(100% - 50px);min-width:0}.usteps .act{margin-left:42px;align-self:auto}}
-@media(max-width:760px){.uopts.two{grid-template-columns:1fr}.utiles{grid-template-columns:1fr 1fr}.umr{grid-template-columns:1fr auto;gap:6px 10px}.umr .umb{grid-column:1/-1;grid-row:2}.ugr{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.uopts.two{grid-template-columns:1fr}.utiles{grid-template-columns:1fr 1fr}.umr{grid-template-columns:1fr auto;gap:6px 10px}.umr .umb{grid-column:1/-1;grid-row:2}}
 `;
   document.head.appendChild(st);
 
@@ -317,7 +329,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     { k: 'target', h: T('What score do you want?', 'Maqsadingiz necha ball?'), sub: T('On the 0–75 Multilevel scale.', 'Multilevel 0–75 ballik shkalasi boʻyicha.'), o: [
       ['B1', 'flag', 'B1 · 38–50', T('B1 certificate', 'B1 sertifikat')], ['B2', 'flag', 'B2 · 51–64', T('B2 certificate', 'B2 sertifikat')], ['C1', 'trophy', 'C1 · 65–75', T('C1 certificate', 'C1 sertifikat')]] },
     { k: 'cur', h: T('What is your level now?', 'Hozirgi darajangiz qanday?'), sub: T('A rough guess is fine.', 'Taxminan boʻlsa ham yetadi.'), o: [
-      ['A2', 'sparkles', T('Beginner / A2', 'Boshlangʻich / A2'), T('I understand simple texts', 'Oddiy matnlarni tushunaman')], ['B1', 'book-open', 'B1', T('I understand most everyday English', 'Kundalik inglizchani koʻp qismini tushunaman')], ['B2', 'award', 'B2', T('I read and listen with few problems', 'Oʻqish va tinglashda muammo kam')], ['?', 'circle-help', T('I don\'t know', 'Bilmayman'), '']] },
+      ['A2', 'sparkles', T('Beginner / A2', 'Boshlangʻich / A2'), T('I understand simple texts', 'Oddiy matnlarni tushunaman')], ['B1', 'book-open', 'B1', T('I understand most everyday English', 'Kundalik inglizchaning koʻp qismini tushunaman')], ['B2', 'award', 'B2', T('I read and listen with few problems', 'Oʻqish va tinglashda muammo kam')], ['?', 'circle-help', T('I don\'t know', 'Bilmayman'), '']] },
     { k: 'mins', h: T('How much time a day can you study?', 'Kuniga qancha vaqt ajrata olasiz?'), sub: T('Even 20 minutes a day works if it is every day.', 'Har kuni boʻlsa, 20 daqiqa ham natija beradi.'), o: [
       ['15', 'clock', T('15–20 minutes', '15–20 daqiqa'), ''], ['30', 'clock', T('About 30 minutes', '30 daqiqa atrofida'), ''], ['60', 'clock', T('An hour or more', '1 soat va undan koʻp'), '']] },
     { k: 'exam', date: 1, h: T('When is your exam?', 'Imtihoningiz qachon?'), sub: T('We count the days for you.', 'Imtihongacha qolgan kunlarni sanab boramiz.') },
@@ -450,7 +462,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     return { t, goal, gap, w, m: Math.max(1, Math.round(w / 4.35)) };
   }
   window.uxLvlEta = lvlEta;
-  const PLAN_V = 'today'; /* "Rejamni koʻrish": the daily plan "Bugungi 20 daqiqa" (free; the ETA assumes it) */
+  const PLAN_V = 'today'; /* "Bugungi mashqni boshlash": the daily plan "Bugungi 20 daqiqa" (free; the ETA assumes it) */
 
   /* =====================================================================
      2. level test
@@ -467,7 +479,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       app.innerHTML = `<div class="uw ulv">${fresh ? `<p class="ulvok">${I('check')}<span>${T('Your account is ready' + (first ? ', ' + esc(first) : '') + '. First step: the level test.', 'Akkauntingiz tayyor' + (first ? ', ' + esc(first) : '') + '. Birinchi qadam: daraja testi.')}</span></p>` : ''}
         <div class="xhd"><span class="xhi">${I('flag')}</span><div><h1>${T('Level test', 'Daraja testi')}</h1><p class="note">${T('About 20 minutes · 3 short parts · free', 'Taxminan 20 daqiqa · 3 ta qisqa part · bepul')}</p></div></div>
         <div class="card" style="padding:18px"><p style="margin:0 0 12px;font-size:16px">${T('18 questions from the real exam format. At the end: your estimated score out of 75, your level and how long to B2.', 'Haqiqiy imtihon formatidagi 18 ta savol. Oxirida: 75 dan taxminiy ballingiz, darajangiz va B2 gacha qancha vaqt kerakligi.')}</p>
-        <ul class="ulvf"><li>${I('timer')}<span>${T('The timer starts only when you tap Start. Each part has its own time.', 'Taymer faqat «Boshlash» ni bosganingizda ishga tushadi. Har bir partning oʻz vaqti bor.')}</span></li>
+        <ul class="ulvf"><li>${I('timer')}<span>${T('The timer starts only when you tap Start.', 'Taymer faqat «Boshlash»ni bosganingizda ishga tushadi.')}</span></li>
           <li>${I('headphones')}<span>${T('Listening comes first: put on headphones and find a quiet place.', 'Avval Listening: quloqchin taqing va tinch joy toping.')}</span></li>
           <li>${I('list-checks')}<span>${T('Not sure? Write your best guess: an empty answer never scores.', 'Bilmasangiz, taxmin yozing: boʻsh javob ball bermaydi.')}</span></li></ul>
         <ol class="usteps">${steps}</ol>
@@ -482,15 +494,19 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     /* the result: estimated score, level, "B2 gacha ~N hafta" and ONE main button to the plan */
     const pct = Math.round(lv.v / 75 * 100), w = weakest(), E = lvlEta(lv.v);
     const etaHTML = E ? `<div class="card ulveta"><span class="ubi">${I('calendar-days')}</span><div><b class="ulvw">${T(`~${E.w} weeks to ${E.t}`, `${E.t} gacha ~${E.w} hafta`)}${E.w > 12 ? ` <small>(${T(`≈ ${E.m} months`, `≈ ${E.m} oy`)})</small>` : ''}</b>
-        <p class="note">${T(`At ${ETA_MIN} minutes a day, about +${ETA_PACE} point a week: ${E.goal} − ${+lv.v || 0} = ${E.gap} points.`, `Kuniga ${ETA_MIN} daqiqa mashq bilan haftasiga taxminan +${ETA_PACE} ball: ${E.goal} − ${+lv.v || 0} = ${E.gap} ball.`)}</p></div></div>`
+        <p class="note">${T(`At ${ETA_MIN} minutes a day, ${E.gap} points to go. This is a rough count: it takes ${ETA_PACE} point of growth a week. The 2-week check shows your real speed.`, `Kuniga ${ETA_MIN} daqiqa mashq, yana ${E.gap} ball kerak. Bu hisob taxminiy: haftasiga ${ETA_PACE} ball oʻsish deb olindi. Haqiqiy tezligingizni 2 haftalik tekshiruv koʻrsatadi.`)}</p></div></div>`
       : `<div class="card ulveta"><span class="ubi">${I('trophy')}</span><div><b class="ulvw">${T('You are at C1', 'Siz C1 darajasidasiz')}</b><p class="note">${T(`Keep it: ${ETA_MIN} minutes a day and one full mock a week.`, `Uni saqlang: kuniga ${ETA_MIN} daqiqa mashq va haftada bitta toʻliq mock.`)}</p></div></div>`;
+    /* the exam is nearer than the weeks to the goal: say what can still be done by that day */
+    let rec = null; try { rec = window.pmRec ? pmRec() : null } catch (e) { }
+    const exHTML = E && rec && rec.n > 0 && rec.n < E.w * 7 ? `<div class="card ulveta"><span class="ubi">${I('target')}</span><div><b>${T(`${rec.n} days to your exam`, `Imtihoningizgacha ${rec.n} kun`)}</b>
+        <p class="note">${w ? T(`A real goal for this time: fix your weakest part, ${SKN[w.s]} Part ${w.p}.`, `Shu vaqt uchun real maqsad: eng zaif partingizni tuzatish, ${SKN[w.s]} Part ${w.p}.`) : T('A real goal for this time: practise every day.', 'Shu vaqt uchun real maqsad: har kuni mashq qilish.')}</p></div></div>` : '';
     app.innerHTML = `<div class="uw ulv"><div class="xhd"><span class="xhi">${I('flag')}</span><div><h1>${T('Your level test result', 'Daraja testi natijasi')}</h1><p class="note">${T('Listening + Reading · 18 questions', 'Listening + Reading · 18 ta savol')}</p></div></div>
       <div class="card" style="padding:20px"><span class="xtag">${I('trending-up')} ${T('Estimated level', 'Taxminiy daraja')}</span>
         <div class="row" style="align-items:flex-end;gap:12px;margin-top:8px">${chip(lv.lv)}<div class="xbig">${+lv.v || 0}<small> / 75</small></div><span class="note">${T('(estimate)', '(taxminiy)')}</span></div>
         <div class="xbar"><i style="width:${pct}%"></i><em style="left:${38 / 75 * 100}%"></em><em style="left:${51 / 75 * 100}%"></em><em style="left:${65 / 75 * 100}%"></em><span style="left:${38 / 75 * 100}%">B1</span><span style="left:${51 / 75 * 100}%">B2</span><span style="left:${65 / 75 * 100}%">C1</span></div>
         <p class="note" style="margin:0">${T(`${lv.c} of ${lv.n} correct. An estimate, not an official result: full mocks give a more exact score.`, `${lv.n} tadan ${lv.c} tasi toʻgʻri. Bu taxmin, rasmiy natija emas: toʻliq mocklar aniqroq ball beradi.`)}</p></div>
-      ${etaHTML}
-      <button class="pri big ugo" id="lvPlan" data-go="${PLAN_V}">${I('calendar-days')}${T('See my plan', 'Rejamni koʻrish')} ${I('arrow-right')}</button>
+      ${etaHTML}${exHTML}
+      <button class="pri big ugo" id="lvPlan" data-go="${PLAN_V}">${I('calendar-days')}${T('Start today\'s practice', 'Bugungi mashqni boshlash')} ${I('arrow-right')}</button>
       <details class="card ulvd"><summary>${T('Details: each part', 'Batafsil: partlar boʻyicha')}</summary>
         <ol class="usteps">${LEVEL.map((st, k) => { const r = (lv.parts || [])[k] || [0, 0]; return `<li class="ok"><span class="n">${I('check')}</span><span><b>${stepName(st)} · ${esc(PN(st.s, st.p))}</b><small>${r[0]}/${r[1]} ${T('correct', 'toʻgʻri')}</small></span></li>` }).join('')}</ol>
         ${w ? `<p style="margin:12px 0 0"><b>${I('target')} ${T('Biggest loss so far', 'Hozircha eng katta yoʻqotish')}: ${SKN[w.s]} Part ${w.p} · ${esc(PN(w.s, w.p))}</b></p><p class="note" style="margin:4px 0 0">${tip(w.s, w.p)}</p>` : ''}</details>
@@ -534,7 +550,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
         <div class="row" style="margin-top:10px"><button class="pri" data-ux="${w.s}|${w.p}">${I('circle-play')}${T('Practise this part', 'Shu partni mashq qilish')} · ~${MIN[w.s][w.p]} ${T('min', 'daq')}</button>${mb ? `<button data-go="mistakes">${I('notebook-pen')}${T('Mistake book', 'Xato daftari')} (${mb})</button>` : ''}</div></div>` : ''}
       <h2>${I('book-open')} Reading</h2><div class="umap">${rows('r')}</div>
       <h2 style="margin-top:22px">${I('headphones')} Listening</h2><div class="umap">${rows('l')}</div>
-      <p class="note" style="margin-top:16px">${T('Each bar is your last 3 attempts of that part, in any test. Points are an estimate on the 0–75 scale. Your map is kept on this device.', 'Har bir chiziq shu partdagi oxirgi 3 ta urinishingiz (istalgan testda). Ballar 0–75 shkalasida taxminiy. Xarita shu qurilmada saqlanadi.')}</p>`;
+      <p class="note" style="margin-top:16px">${T('Each bar is your last 3 attempts of that part, in any test. Points are an estimate on the 0–75 scale.', 'Har bir chiziq shu partdagi oxirgi 3 ta urinishingiz (istalgan testda). Ballar 0–75 shkalasida taxminiy.')}</p>`;
   }
   window.uxMap = { html: mapHTML, bind: root => root.querySelectorAll('[data-ux]').forEach(b => b.onclick = () => { const [s, p] = b.dataset.ux.split('|'); b.disabled = true; practisePart(s, +p) }) };
   /* #map, #predict, #calc, #darajam → RV.score: aliases live in brand/extra.js (the owner of the Darajam page) */
@@ -571,10 +587,10 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   RV.mistakes = async function (arg) {
     const B = MB(), all = Object.entries(B.items), due = dueList();
     if (arg === 'quiz' || arg === 'today') {
-      const list = due.length ? due.slice(0, arg === 'today' ? 5 : 15) : [];
+      const list = arg === 'today' ? todayList() : due.slice(0, 15);
       if (!list.length) { if (arg === 'today') { todayMark(0); return go('today') } return go('mistakes') }
       return runQuiz(list, (g, n) => {
-        if (window.exPts && g) exPts('mbook', arg + ':' + new Date().toISOString().slice(0, 10), Math.min(10, g));
+        if (window.exPts && g) exPts('mbook', arg + ':' + new Date(Date.now() + 5 * 36e5).toISOString().slice(0, 10), Math.min(10, g));
         if (arg === 'today') todayMark(0);
         app.innerHTML = `<div class="uw"><div class="card uempty"><span class="ubi">${I(g === n ? 'party-popper' : 'notebook-pen')}</span><h2 style="margin:0 0 6px">${T(`${g} of ${n} right`, `${n} tadan ${g} tasi toʻgʻri`)}</h2><p class="note" style="margin:0 0 14px">${T('Right answers come back later; after three in a row a mistake leaves the book. Wrong ones come back tomorrow.', 'Toʻgʻri javoblar keyinroq qaytadi; ketma-ket uch marta toʻgʻri boʻlsa, xato daftardan chiqadi. Notoʻgʻrilari ertaga qaytadi.')}</p>
           <div class="row" style="justify-content:center">${arg === 'today' ? `<button class="pri big" data-go="today">${T('Back to today', 'Bugungi rejaga qaytish')} ${I('arrow-right')}</button>` : `<button class="pri big" data-go="mistakes">${T('Back to the book', 'Daftarga qaytish')}</button><button class="big" data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button>`}</div></div></div>`;
@@ -585,7 +601,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const byPart = {}; all.forEach(([, x]) => { const k = SKN[x.s] + ' · ' + PL(x); byPart[k] = (byPart[k] || 0) + 1 });
     const top = Object.entries(byPart).sort((a, b) => b[1] - a[1])[0];
     const when = x => { const d = x.due - DAY(); return d <= 0 ? T('to review today', 'bugun takrorlanadi') : d === 1 ? T('tomorrow', 'ertaga') : T(`in ${d} days`, `${d} kundan keyin`) };
-    app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('notebook-pen')}</span><div><h1>${T('Mistake book', 'Xato daftari')}</h1><p class="note">${T('One book for every mistake: wrong answers in Reading and Listening, and mistakes from your Writing and Speaking feedback, with explanations in Uzbek. Each comes back until you get it right three times.', 'Barcha xatolar bitta daftarda: Reading va Listening dagi xato javoblar hamda Writing va Speaking feedbackidagi xatolar, oʻzbekcha izohi bilan. Uch marta toʻgʻri javob bermaguningizcha qaytib keladi.')}</p></div></div>
+    app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('notebook-pen')}</span><div><h1>${T('Mistake book', 'Xato daftari')}</h1><p class="note">${T('One book for every mistake: wrong answers in Reading and Listening, and mistakes from your Writing and Speaking feedback, with explanations in Uzbek. Each comes back until you get it right three times.', 'Barcha xatolar bitta daftarda: Reading va Listeningdagi xato javoblar hamda Writing va Speaking feedbackidagi xatolar, oʻzbekcha izohi bilan. Uch marta toʻgʻri javob bermaguningizcha qaytib keladi.')}</p></div></div>
       ${all.length ? `<div class="card" style="padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="uring" style="--p:${Math.round((B.done || 0) / ((B.done || 0) + all.length) * 100)}"><b>${all.length}</b></div><div style="flex:1;min-width:200px"><b style="font-size:18px">${T(`${due.length} to review today`, `Bugun ${due.length} ta takrorlash`)}</b><p class="note" style="margin:4px 0 0">${T(`${B.done || 0} mistakes fixed so far.`, `Hozirgacha ${B.done || 0} ta xato tuzatildi.`)}${top ? ' ' + T(`Most mistakes: ${top[0]}.`, `Eng koʻp xato: ${top[0]}.`) : ''}</p></div>${due.length ? `<button class="pri big" data-go="mistakes" data-id="quiz">${I('circle-play')}${T('Review now', 'Hozir takrorlash')}</button>` : `<span class="note">${I('circle-check')} ${T('Nothing due today', 'Bugun takrorlash yoʻq')}</span>`}</div>
         <div class="uchips"><button data-go="mistakes" class="${flt ? '' : 'on'}">${T('All', 'Hammasi')} (${all.length})</button>${['r', 'l', 'w', 's'].map(s => `<button data-go="mistakes" data-id="${s}" class="${flt === s ? 'on' : ''}">${SKN[s]} (${all.filter(([, x]) => x.s === s).length})</button>`).join('')}</div>
         ${L.length ? '' : `<div class="card"><p class="note" style="margin:0">${EMPTY[flt] || ''}</p></div>`}
@@ -593,8 +609,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
           ${x.x ? `<div class="x">${esc(clip(x.x, 220))}</div>` : ''}<div class="ya"><s>${esc(x.y)}</s>${I('arrow-right')}<b>${esc(x.ra)}</b></div>
           ${x.uz ? `<details><summary>${T('Why', 'Izoh')}</summary><p style="margin:6px 0 0;line-height:1.5">${esc(x.uz)}</p>${tip(x.s, x.p) ? `<p class="note" style="margin:6px 0 0">${I('lightbulb')} ${tip(x.s, x.p)}</p>` : ''}</details>` : ''}</div>`).join('')}</div>`
       : `<div class="card uempty"><span class="ubi">${I('notebook-pen')}</span><h2 style="margin:0 0 6px">${T('No mistakes saved yet', 'Hali xato yoʻq')}</h2><p class="note" style="margin:0 0 14px">${T('Take any Reading or Listening part or get Writing / Speaking feedback: every mistake comes here with its explanation.', 'Istalgan Reading yoki Listening partini ishlang yoki Writing / Speaking feedback oling: har bir xato izohi bilan shu yerga tushadi.')}</p><button class="pri big" data-go="level">${I('flag')}${T('Start with the level test', 'Daraja testidan boshlash')}</button></div>`}
-      ${flt === 's' || (!flt && !all.length) ? '<div id="mbS"></div>' : ''}
-      <p class="note" style="margin-top:14px">${T('The mistake book is kept on this device.', 'Xato daftari shu qurilmada saqlanadi.')}</p></div>`;
+      ${flt === 's' || (!flt && !all.length) ? '<div id="mbS"></div>' : ''}</div>`;
     /* Speaking: the most frequent mistake types from all your feedback (saved online, Premium) */
     const sb = q$('#mbS'), me = ME(); if (!sb || !me || !window.hubMistakes) return;
     let prem = false; try { prem = !!(window.pmState && await pmState()) } catch (e) { }
@@ -607,7 +622,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   const EMPTY = {
     get r() { return T('No Reading mistakes yet.', 'Hali Reading xatosi yoʻq.') },
     get l() { return T('No Listening mistakes yet.', 'Hali Listening xatosi yoʻq.') },
-    get w() { return T('No Writing mistakes yet. Send a text in Writing: the mistakes from its feedback come here.', 'Hali Writing xatosi yoʻq. Writing da matn yuboring: feedbackdagi xatolar shu yerga tushadi.') },
+    get w() { return T('No Writing mistakes yet. Send a text in Writing: the mistakes from its feedback come here.', 'Hali Writing xatosi yoʻq. Writingda matn yuboring: feedbackdagi xatolar shu yerga tushadi.') },
     get s() { return T('No Speaking mistakes yet. Record an answer in Speaking practice and get feedback.', 'Hali Speaking xatosi yoʻq. Speaking mashqida javob yozib, feedback oling.') },
   };
 
@@ -615,26 +630,25 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
      5. today's 20 minutes
      ===================================================================== */
   RV.today = async function () {
-    const x = todayState(), due = dueList().length, mbN = Object.keys(MB().items).length, w = weakest(), pick = w || firstPick();
+    const due = todayList().length, old = dueList().length, mbN = Object.keys(MB().items).length, w = weakest(), pick = w || firstPick();
     let prem = false; try { prem = !!(window.pmState && await Promise.race([pmState(), new Promise(r => setTimeout(() => r(false), 3000))])) } catch (e) { }
     let Wn = 0; try { Wn = window.wordsDue ? await wordsDue(prem) : 0 } catch (e) { }
     if (cv() !== 'today') return;
-    const n = x.s.filter(Boolean).length, cur = x.s.findIndex(v => !v);
-    const item = (i, ic, b, sub, btn) => `<li class="${x.s[i] ? 'ok' : ''}${i === cur ? ' cur' : ''}"><span class="n">${x.s[i] ? I('check') : i + 1}</span><span><b>${b}</b><small>${sub}</small></span><span class="act">${x.s[i] ? `<span class="note">${T('Done', 'Bajarildi')}</span>` : btn}</span></li>`;
-    const s1 = due ? item(0, 'notebook-pen', T(`${Math.min(5, due)} old mistakes`, `${Math.min(5, due)} ta eski xato`), T('From your mistake book · ~4 min', 'Xato daftaridan · ~4 daq'), `<button class="${cur === 0 ? 'pri' : ''}" data-go="mistakes" data-id="today">${T('Start', 'Boshlash')}</button>`)
-      : item(0, 'notebook-pen', T('Old mistakes', 'Eski xatolar'), mbN ? T('Nothing due today. Well done!', 'Bugun takrorlash yoʻq. Barakalla!') : T('No mistakes saved yet: they appear after your tests.', 'Hali xato yoʻq: ular testlardan keyin paydo boʻladi.'), `<button id="tSkip0">${T('OK', 'Tushunarli')}</button>`);
+    todayDone(); if (!due && !todayState().s[0]) todayAuto(0); if (!Wn && !todayState().s[2]) todayState().w ? todayMark(2) : todayAuto(2);
+    const x = todayState(), n = x.s.filter(Boolean).length, cur = x.s.findIndex(v => !v), E = x.e || {};
+    const item = (i, ic, b, sub, btn) => `<li class="${x.s[i] ? 'ok' : ''}${i === cur ? ' cur' : ''}"><span class="n">${x.s[i] ? I('check') : i + 1}</span><span><b>${b}</b><small>${sub}</small></span><span class="act">${x.s[i] ? `<span class="note">${E[i] ? T('Not needed today', 'Bugun kerak emas') : T('Done', 'Bajarildi')}</span>` : btn}</span></li>`;
+    const s1 = due ? item(0, 'notebook-pen', old ? T(`${due} old mistakes`, `${due} ta eski xato`) : T(`${due} of today\'s mistakes`, `Bugungi ${due} ta xato`), T('From your mistake book · ~4 min', 'Xato daftaridan · ~4 daq'), `<button class="${cur === 0 ? 'pri' : ''}" data-go="mistakes" data-id="today">${T('Start', 'Boshlash')}</button>`)
+      : item(0, 'notebook-pen', T('Old mistakes', 'Eski xatolar'), mbN ? T('Nothing to review today: your mistakes come back tomorrow or later.', 'Bugun takrorlanadigani yoʻq: xatolaringiz ertaga yoki keyinroq qaytadi.') : T('No mistakes saved yet: they appear after your tests.', 'Hali xato yoʻq: ular testlardan keyin paydo boʻladi.'), '');
     const s2 = item(1, SKI[pick.s], `${SKN[pick.s]} · Part ${pick.p}: ${esc(PN(pick.s, pick.p))}`, (w ? T(`Your weakest part · ~${MIN[pick.s][pick.p]} min`, `Eng zaif partingiz · ~${MIN[pick.s][pick.p]} daq`) : T(`A good first part · ~${MIN[pick.s][pick.p]} min`, `Boshlash uchun yaxshi part · ~${MIN[pick.s][pick.p]} daq`)), `<button class="${cur === 1 ? 'pri' : ''}" id="tPart">${T('Start', 'Boshlash')}</button>`);
     const s3 = Wn ? item(2, 'layers', T('My words', 'Lugʻatim'), T(`${Wn} cards · ~5 min`, `${Wn} ta karta · ~5 daq`), `<button class="${cur === 2 ? 'pri' : ''}" id="tCards">${T('Start', 'Boshlash')}</button>`)
-      : item(2, 'layers', T('My words', 'Lugʻatim'), T('No cards today. Tap any word in a test or article and press "My words" (on a phone in tests: ⋯ first).', 'Bugun karta yoʻq. Test yoki maqoladagi istalgan soʻzni bosib «Lugʻatimga» ni tanlang (telefonda testda avval ⋯ ni bosing).'), `<button id="tSkip2">${T('OK', 'Tushunarli')}</button>`);
-    app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('zap')}</span><div><h1>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}</h1><p class="note">${T('The daily button of My plan: three short steps. Do them in order; you can stop and come back.', '«Mening rejam» ning kunlik tugmasi: uchta qisqa qadam. Tartib bilan bajaring; toʻxtab, keyin qaytsangiz ham boʻladi.')}</p></div></div>
+      : item(2, 'layers', T('My words', 'Lugʻatim'), T('No cards today. Tap any word in a test or article and press "My words" (on a phone in tests: ⋯ first).', 'Bugun karta yoʻq. Test yoki maqoladagi istalgan soʻzni bosib «Lugʻatimga»ni tanlang (telefonda testda avval ⋯ ni bosing).'), '');
+    app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('zap')}</span><div><h1>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}</h1><p class="note">${T('Three short steps. Do them in order; you can stop and come back.', 'Uchta qisqa qadam. Tartib bilan bajaring; toʻxtab, keyin qaytsangiz ham boʻladi.')}</p></div></div>
       <div class="card" style="padding:18px"><div class="row" style="gap:16px;align-items:center;margin-bottom:14px"><div class="uring" style="--p:${Math.round(n / 3 * 100)}"><b>${n}/3</b></div><div><b style="font-size:18px">${n === 3 ? T('All done for today!', 'Bugungi reja bajarildi!') : T('Today', 'Bugun')}</b><p class="note" style="margin:4px 0 0">${n === 3 ? T('Come back tomorrow: new mistakes and a new part are waiting.', 'Ertaga qayting: yangi xatolar va yangi part kutmoqda.') : window.prepStreak ? T(`Streak: ${prepStreak().n} days`, `Ketma-ket: ${prepStreak().n} kun`) : ''}</p></div></div>
         <ol class="usteps">${s1}${s2}${s3}</ol></div>
       ${n === 3 ? `<div class="row" style="margin-top:14px"><button class="pri big" data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button><button class="big" data-go="plan">${I('calendar-days')}${T('My plan', 'Mening rejam')}</button></div>` : ''}
       ${!ME() ? `<p class="note" style="margin-top:14px">${T('Tip: sign up with your phone and connect Telegram; the bot sends one short task in the morning and one in the evening.', 'Maslahat: telefon bilan roʻyxatdan oʻting va Telegramni ulang, bot ertalab va kechqurun bittadan qisqa vazifa yuboradi.')} <a href="#" data-go="account">${T('Sign up', 'Roʻyxatdan oʻtish')}</a></p>` : ''}</div>`;
-    const sk0 = q$('#tSkip0'); if (sk0) sk0.onclick = () => { todayMark(0); RV.today() };
-    const sk2 = q$('#tSkip2'); if (sk2) sk2.onclick = () => { todayMark(2); RV.today() };
     const tp = q$('#tPart'); if (tp) tp.onclick = () => { tp.disabled = true; practisePart(pick.s, pick.p, 'today') };
-    const tc = q$('#tCards'); if (tc) tc.onclick = () => { todayMark(2); go('cards') };
+    const tc = q$('#tCards'); if (tc) tc.onclick = () => { const y = todayState(); if (!y.w) { y.w = Wn; y.k = srsAhead(); S('today', y) } go('cards') };
   };
 
   /* =====================================================================
@@ -659,10 +673,9 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const st = id => { const x = SR[id]; return !x ? T('new', 'yangi') : x[0] >= 5 ? T('learned', 'oʻrganildi') : T(`box ${+x[0] || 0}`, `${+x[0] || 0}-quti`) };
     app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('layers')}</span><div><h1>${T('My words', 'Lugʻatim')}</h1><p class="note">${T('Every word you save, from tests, articles or any word you tap, goes into one card queue. Review a few cards a day.', 'Testlar, maqolalar yoki bosib tarjima qilgan istalgan soʻzingiz bitta kartochka navbatiga tushadi. Har kuni bir nechta kartani takrorlang.')}</p></div></div>
       <div class="card" style="padding:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="uring" style="--p:${W.length ? Math.round(W.filter(x => SR[x.id] && SR[x.id][0] >= 5).length / W.length * 100) : 0}"><b>${W.length}</b></div><div style="flex:1;min-width:200px"><b style="font-size:18px">${due ? T(`${due} cards for today`, `Bugun ${due} ta karta`) : T('No cards for today', 'Bugun karta yoʻq')}</b><p class="note" style="margin:4px 0 0">${T('"Knew it" cards come back later, "Didn\'t know" cards come back sooner.', '«Bildim» deganlaringiz kamroq, «Bilmadim» deganlaringiz tez-tez qaytadi.')}</p></div>${due ? `<button class="pri big" data-go="cards">${I('circle-play')}${T('Start cards', 'Kartalarni boshlash')}</button>` : ''}</div>
-      <button class="card" data-go="wpath" style="margin-top:12px;width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px">${I('map')}<span style="flex:1"><b>${T('Word path', 'Soʻz yoʻli')}</b><br><small class="note">${T('Words of your level by topic', 'Darajangizdagi soʻzlar mavzu boʻyicha')}</small></span>${I('chevron-right')}</button><div class="card" style="margin-top:12px"><b>${I('lightbulb')} ${T('How to add words', 'Soʻz qanday qoʻshiladi')}</b><ul style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>${T('Tap any word in a Reading or Listening test, or in an article, and press "My words" (on a phone in tests: ⋯ first).', 'Reading, Listening testida yoki maqolada istalgan soʻzni bosing va «Lugʻatimga» ni tanlang (telefonda testda avval ⋯ ni bosing).')}</li><li>${T('After a test or article: "Add all words to My words".', 'Test yoki maqoladan keyin: «Hammasini Lugʻatimga qoʻshish».')}</li><li>${T('Stronger phrases from your Speaking feedback come in by themselves.', 'Speaking feedbackidagi kuchliroq iboralar oʻzi tushadi.')}</li></ul>
+      <button class="card" data-go="wpath" style="margin-top:12px;width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:14px 16px">${I('map')}<span style="flex:1"><b>${T('Word path', 'Soʻz yoʻli')}</b><br><small class="note">${T('Words of your level by topic', 'Darajangizdagi soʻzlar mavzu boʻyicha')}</small></span>${I('chevron-right')}</button><div class="card" style="margin-top:12px"><b>${I('lightbulb')} ${T('How to add words', 'Soʻz qanday qoʻshiladi')}</b><ul style="margin:8px 0 0;padding-left:20px;line-height:1.6"><li>${T('Tap any word in a Reading or Listening test, or in an article, and press "My words" (on a phone in tests: ⋯ first).', 'Reading, Listening testida yoki maqolada istalgan soʻzni bosing va «Lugʻatimga»ni tanlang (telefonda testda avval ⋯ ni bosing).')}</li><li>${T('After a test or article: "Add all words to My words".', 'Test yoki maqoladan keyin: «Hammasini Lugʻatimga qoʻshish».')}</li><li>${T('Stronger phrases from your Speaking feedback come in by themselves.', 'Speaking feedbackidagi kuchliroq iboralar oʻzi tushadi.')}</li></ul>
         <p class="note" style="margin:10px 0 0">${prem ? I('star') + ' ' + T('Premium: the words of every Speaking topic, idioms and linkers are in your queue too.', 'Premium: har bir Speaking mavzusi soʻzlari, idioma va bogʻlovchilar ham navbatingizda.') : I('star') + ' ' + T('With Premium the words of every Speaking topic, idioms and linkers join your queue.', 'Premium bilan har bir Speaking mavzusi soʻzlari, idioma va bogʻlovchilar ham navbatga qoʻshiladi.') + ` <a href="#" data-go="premium">Premium →</a>`}</p></div>
-      ${W.length ? `<h2>${T('Saved words', 'Saqlangan soʻzlar')} <span class="note">(${W.length})</span></h2><div class="card" style="padding:6px 14px"><table class="tbl">${W.slice(0, 300).map(x => `<tr data-wid="${esc(x.id)}"><td><b>${esc(x.w)}</b></td><td>${esc(x.uz || '')}</td><td class="note" style="white-space:nowrap">${st(x.id)}</td><td style="text-align:right;white-space:nowrap"><button class="sm" data-wsay="${esc(x.w)}" aria-label="${T('Listen', 'Tinglash')}">🔊</button> <button class="sm" data-wdel="${esc(x.id)}" aria-label="${T('Remove', 'Oʻchirish')}">✕</button></td></tr>`).join('')}</table></div>` : `<div class="card uempty" style="margin-top:12px"><span class="ubi">${I('layers')}</span><h2 style="margin:0 0 6px">${T('No saved words yet', 'Hali saqlangan soʻz yoʻq')}</h2><p class="note" style="margin:0 0 14px">${T('Open any Reading test or article and tap a word.', 'Istalgan Reading testi yoki maqolani oching va soʻzni bosing.')}</p><button class="pri big" data-go="articles">${T('Open articles', 'Maqolalarni ochish')}</button></div>`}
-      <p class="note" style="margin-top:14px">${T('My words are kept on this device.', 'Lugʻatim shu qurilmada saqlanadi.')}</p></div>`;
+      ${W.length ? `<h2>${T('Saved words', 'Saqlangan soʻzlar')} <span class="note">(${W.length})</span></h2><div class="card" style="padding:6px 14px"><table class="tbl">${W.slice(0, 300).map(x => `<tr data-wid="${esc(x.id)}"><td><b>${esc(x.w)}</b></td><td>${esc(x.uz || '')}</td><td class="note" style="white-space:nowrap">${st(x.id)}</td><td style="text-align:right;white-space:nowrap"><button class="sm" data-wsay="${esc(x.w)}" aria-label="${T('Listen', 'Tinglash')}">${I('volume-2')}</button> <button class="sm" data-wdel="${esc(x.id)}" aria-label="${T('Remove', 'Oʻchirish')}">${I('x')}</button></td></tr>`).join('')}</table></div>` : `<div class="card uempty" style="margin-top:12px"><span class="ubi">${I('layers')}</span><h2 style="margin:0 0 6px">${T('No saved words yet', 'Hali saqlangan soʻz yoʻq')}</h2><p class="note" style="margin:0 0 14px">${T('Open any Reading test or article and tap a word.', 'Istalgan Reading testi yoki maqolani oching va soʻzni bosing.')}</p><button class="pri big" data-go="articles">${T('Open articles', 'Maqolalarni ochish')}</button></div>`}</div>`;
     /* empty list: one tap gives a starter deck from the free Speaking topics, so the cards work on day one */
     const ue = app.querySelector('.uempty');
     if (ue && !W.length && typeof bank === 'function') {
@@ -777,7 +790,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
 .pava{position:relative;flex:none;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--line);background:var(--plum,#0f2a4a);color:var(--acc,#3ddc97);display:grid;place-items:center;font-weight:800;font-size:26px;box-shadow:var(--sh-1);cursor:pointer}
 .pava img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .pava i{position:absolute;right:-2px;bottom:-2px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--mint,#3ddc97);color:#0b1f33;border:2px solid var(--card,#fff)}
-.pavl{margin:4px 0 0;font-size:14px;color:var(--mut)}.pavl .lnk{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:32px;color:var(--blue)!important;font-weight:700;font-size:14px;cursor:pointer}
+.pavl{margin:4px 0 0;font-size:14px;color:var(--mut)}.pavl .lnk{background:none!important;border:0!important;box-shadow:none!important;padding:6px 0;min-height:44px;color:var(--blue)!important;font-weight:700;font-size:14px;cursor:pointer}
 .pave{display:block;font-size:13px;color:var(--mut)}.pave:empty{display:none}
 .av img,.tav{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}.av:has(img){background:none}
 .ptab .ic img.tav{width:24px;height:24px}
@@ -794,7 +807,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     if (cur && cur.k) { const [n, m, p] = cur.k.split(':');
       html = `<span class="ubi">${I('circle-play')}</span><span><b>${T('Unfinished test', 'Tugallanmagan test')}: ${SKN[s]} Test ${n}${m === 'part' ? ' · Part ' + p : ' · ' + T('full mock', 'toʻliq mock')}</b><small>${T('Your answers are saved.', 'Javoblaringiz saqlangan.')}</small></span><button class="pri" data-go="${s === 'r' ? 'rtest' : 'ltest'}" data-id="${n}|${m}${m === 'part' ? '|' + p : ''}">${T('Continue', 'Davom ettirish')} ${I('arrow-right')}</button>` }
     else { const p = worst && worst.lost ? worst.p : notTried || (worst ? worst.p : 1);
-      const why = worst && worst.lost && p === worst.p ? T(`You get ${Math.round(worst.acc * 100)}% here: the biggest loss in ${SKN[s]}.`, `Bu yerda ${Math.round(worst.acc * 100)}% toʻgʻri: ${SKN[s]} dagi eng katta yoʻqotish.`) : T('You have not tried this part yet.', 'Bu partni hali ishlamagansiz.');
+      const why = worst && worst.lost && p === worst.p ? T(`You get ${Math.round(worst.acc * 100)}% here: the biggest loss in ${SKN[s]}.`, `Bu yerda ${Math.round(worst.acc * 100)}% toʻgʻri: ${SKN[s]}dagi eng katta yoʻqotish.`) : T('You have not tried this part yet.', 'Bu partni hali ishlamagansiz.');
       html = `<span class="ubi">${I('target')}</span><span><b>${T('Next for you', 'Siz uchun keyingisi')}: Part ${p} · ${esc(PN(s, p))}</b><small>${why} ~${MIN[s][p]} ${T('min', 'daq')}</small></span><button class="pri" data-uxp="${s}|${p}">${T('Start', 'Boshlash')} ${I('arrow-right')}</button>` }
     const c = document.createElement('div'); c.className = 'card ubn ucont'; c.innerHTML = `<div class="ubr">${html}</div>`;
     x.parentNode.insertBefore(c, x);

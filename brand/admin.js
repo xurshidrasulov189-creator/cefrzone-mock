@@ -25,7 +25,7 @@
       const r = (document.referrer || '').toLowerCase();
       s = !r || r.includes(location.host) ? 'direct' : /instagram|ig\.me/.test(r) ? 'instagram' : /t\.me|telegram/.test(r) ? 'telegram' : /google\./.test(r) ? 'google' : /yandex/.test(r) ? 'yandex' : /facebook|fb\./.test(r) ? 'facebook' : /youtube/.test(r) ? 'youtube' : 'other';
     }
-    try { localStorage.setItem('mls_src', s) } catch (e) { }
+    try { localStorage.setItem('mls_src', s); if (!localStorage.getItem('mls_src0')) localStorage.setItem('mls_src0', s) } catch (e) { } /* src0 = where this device came from the very first time, never changed */
     return s;
   }
   const mob = () => matchMedia('(max-width: 760px)').matches || /Mobi|Android|iPhone/i.test(navigator.userAgent);
@@ -42,8 +42,11 @@
     const me = typeof ME === 'function' ? ME() : null;
     rpc('track', { p_dev: dev(), p_view: v, p_src: SRC || (SRC = source()), p_mob: mob(), p_sid: me && me.sid || null }).catch(() => { });
   }
+  /* at once, not after the whole page has loaded (2026-12-24): funnel.js, premium.js, sell.js send nothing while mls_dev is missing,
+     so on slow internet the first steps of a new visitor were not counted */
+  if (PREP()) try { dev(); SRC = source() } catch (e) { }
   window.addEventListener('load', () => {
-    SRC = source();
+    if (!SRC) SRC = source();
     setTimeout(() => track(true), 700);
     setInterval(() => { if (document.visibilityState === 'visible') track(false) }, 15e3);
   });
@@ -73,7 +76,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=10';
+  const AD_SRC = 'brand/adstats.js?v=11';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });

@@ -325,11 +325,11 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     try {
       const L = await rpc('admin_export', { pw: tpw() });
       const head = ['Ism', 'Telefon', 'Guruh', 'Qoʻshilgan', 'Oxirgi kirgan', 'Premium gacha', 'Telegram', 'Reading testlar', 'Reading %', 'Listening testlar', 'Listening %', 'Writing', 'Ball', 'Toʻlagan (soʻm)'];
-      const c = v => { v = v == null ? '' : typeof v === 'boolean' ? (v ? 'ha' : 'yoʻq') : /^\d{4}-\d\d-\d\dT/.test(v) ? dd(v) : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v };
+      const c = v => { v = v == null ? '' : typeof v === 'boolean' ? (v ? 'ha' : 'yoʻq') : /^\d{4}-\d\d-\d\dT/.test(v) ? dd(v) : typeof v === 'string' && /^[=+\-@\t\r]/.test(v) && !/^[+-]?[\d\s().-]+$/.test(v) ? "'" + v : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v };
       const csv = '﻿' + [head, ...L].map(r => r.map(c).join(';')).join('\r\n');
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
       a.download = 'cefrprep_oquvchilar_' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000);
-    } catch (e) { alertBox(e.message) }
+    } catch (e) { alertBox(errMsg(e)) }
     btn.disabled = false;
   }
 
@@ -450,7 +450,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const sumOf = re => L.filter(x => re.test(x.v)).reduce((a, x) => a + (+(x.dev != null ? x.dev : x.n) || 0), 0);
     const rows = [
       ['star', T('Opened Premium page', 'Premium sahifasini ochdi'), nOf('pm_view')],
-      ['list-checks', T('Chose a plan', 'Tarif tanladi'), sumOf(/^pm_plan_/)],
+      ['list-checks', T('Chose a plan', 'Tarif tanladi (3 tarif yigʻindisi)'), sumOf(/^pm_plan_/)],
       ['credit-card', T('Opened the payment page', 'Toʻlov sahifasini ochdi'), nOf('rprem')],
       ['image', T('Added a receipt', 'Chek rasmini qoʻshdi'), nOf('pm_receipt')],
       ['send', T('Sent the receipt', 'Chekni yubordi'), nOf('pm_sent')],
@@ -595,7 +595,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   function bind(C, tab) {
     const ad = app.querySelector('.ad'); if (!ad) return;
     ad.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { go('stats', +b.dataset.days) });
-    const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { if (tab === 'home') kpiLoad(true); else KPI.at = 0; const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(e.message) } ref.classList.remove('spin') };
+    const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { if (tab === 'home') kpiLoad(true); else KPI.at = 0; const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(errMsg(e)) } ref.classList.remove('spin') };
     const lv = ad.querySelector('#adLive'), wh = ad.querySelector('#adWho'); if (lv && wh) { lv.style.cursor = 'pointer'; lv.onclick = () => { wh.hidden = !wh.hidden }; lv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wh.hidden = !wh.hidden } } }
     const bell = ad.querySelector('#adBell'); if (bell) bell.onclick = () => { if (tab !== 'home') { store.set('adTab', 'home'); render(C, 'home', false) } const j = app.querySelector('#adJobs'); if (j) j.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }) };
     const rep = ad.querySelector('#adRep'); if (rep) rep.onclick = () => copy(reportText(C), rep);

@@ -83,7 +83,7 @@
     if (e.pointerType !== 'mouse' || !fine() || calm() || lite() || inTest()) return;
     const b = e.target.closest && e.target.closest(MAG);
     if (magEl && magEl !== b) { magEl.style.translate = ''; magEl = null }
-    if (b) { const r = b.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); b.style.translate = `${(dx * .18).toFixed(1)}px ${(dy * .28).toFixed(1)}px`; magEl = b }
+    if (b) { const r = b.getBoundingClientRect(); const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); const lim = x => Math.max(-6, Math.min(6, x)); b.style.translate = `${lim(dx * .18).toFixed(1)}px ${lim(dy * .28).toFixed(1)}px`; magEl = b }
     const c = e.target.closest && e.target.closest('#app .card, #app .hubc, #app .xtool');
     if (c) { const r = c.getBoundingClientRect(); c.style.setProperty('--sx', (e.clientX - r.left) + 'px'); c.style.setProperty('--sy', (e.clientY - r.top) + 'px'); c.classList.add('axspot') }
   }, { passive: true });
@@ -114,7 +114,7 @@
     if (show && !topB.classList.contains('on')) { topB.classList.add('on', 'wide'); clearTimeout(topB._t); topB._t = setTimeout(() => topB.classList.remove('wide'), 1600) }
     if (!show) topB.classList.remove('on', 'wide');
   }
-  addEventListener('scroll', () => { requestAnimationFrame(topBtn) }, { passive: true });
+  let topR = 0; addEventListener('scroll', () => { if (!topR) topR = requestAnimationFrame(() => { topR = 0; topBtn() }) }, { passive: true });
 
   /* ---------- 10 animated sorting (FLIP) ---------- */
   const SORT = [['.wml2', 'li', 'b'], ['.lb', 'li', 'b'], ['#app table.tbl', 'tr[data-wid]', 'td b']];
@@ -157,7 +157,7 @@
     e.preventDefault(); e.stopPropagation();
     if (pick === d.li) return clearPick();
     clearPick(); pick = d.li; pick.classList.add('axpick'); document.body.classList.add('axpicking');
-    hint(T2(`Now tap a question to put "${letterOf(pick)}" there`, `Endi «${letterOf(pick)}» ni qoʻyish uchun savol raqamini bosing`));
+    hint(T2(`Now tap a question to put "${letterOf(pick)}" there`, `Endi «${letterOf(pick)}»ni qoʻyish uchun savol raqamini bosing`));
   }, true);
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.rx .rlist li > b') && document.querySelector('.rx select.rsel:not(:disabled)')) { e.stopImmediatePropagation(); e.preventDefault() } }, true);
   const stopSel = e => { if (pick && e.target.closest && e.target.closest('.rx select.rsel')) { e.preventDefault(); if (e.type === 'click' || e.type === 'touchstart') setSel(e.target.closest('select'), letterOf(pick)) } };
@@ -227,7 +227,7 @@ html .tabbar.ptab.axhasind button.on .ic{background:transparent!important;box-sh
 .rx-top .axind.line::after{bottom:-5px}
 #app.axR{animation:axR .34s cubic-bezier(.2,.8,.2,1)}#app.axL{animation:axL .34s cubic-bezier(.2,.8,.2,1)}
 @keyframes axR{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}@keyframes axL{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-.rx-nav .lbl.axtick{animation:axtick .35s cubic-bezier(.3,1.6,.5,1)}@keyframes axtick{40%{transform:translateY(-3px) scale(1.08);color:#12a36b}}
+.rx-nav .lbl.axtick{animation:axtick .35s cubic-bezier(.3,1.6,.5,1)}@keyframes axtick{40%{transform:translateY(-3px) scale(1.08);color:var(--mint-d)}}
 #app .card.axspot,#app .hubc.axspot,#app .xtool.axspot{background-image:radial-gradient(260px circle at var(--sx) var(--sy),rgba(124,92,255,.10),transparent 60%)}
 html[data-pt=dark] #app .card.axspot,html[data-pt=dark] #app .hubc.axspot{background-image:radial-gradient(260px circle at var(--sx) var(--sy),rgba(126,243,192,.10),transparent 60%),linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035))}
 #axTop{position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:18;display:flex;align-items:center;gap:0;height:46px;min-height:46px;width:46px;padding:0 13px;border-radius:99px;overflow:hidden;white-space:nowrap;background:#0f2a4a;color:#fff;border:0;box-shadow:0 12px 26px -10px rgba(15,42,74,.7);opacity:0;pointer-events:none;translate:0 20px;transition:opacity .25s,translate .35s cubic-bezier(.3,1.4,.5,1),width .38s cubic-bezier(.3,1.2,.5,1),gap .3s}
@@ -242,11 +242,11 @@ body.axpicking .rx select.rsel:not(:disabled){animation:axwait 1.2s ease-in-out 
 .rx select.rsel.axover{box-shadow:0 0 0 5px rgba(61,220,151,.35);border-color:#3ddc97;transform:scale(1.06)}
 .rx select.rsel.axdrop{animation:axdrop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes axdrop{40%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(61,220,151,.3)}}
 body.axdragging,body.axdragging *{cursor:grabbing!important;user-select:none}
-.axghost{position:fixed;left:0;top:0;z-index:60;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 20px Onest,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7c5cff,#2f6fd6);box-shadow:0 14px 28px -10px rgba(76,60,190,.8);pointer-events:none;rotate:-6deg}
-#axHint,#axUndo{position:fixed;left:50%;bottom:calc(var(--rxnav,70px) + 20px);z-index:45;translate:-50% 20px;opacity:0;pointer-events:none;transition:opacity .25s,translate .35s cubic-bezier(.3,1.4,.5,1);background:#0f2a4a;color:#fff;border-radius:16px;padding:10px 16px;font:600 14.5px Onest,system-ui,sans-serif;box-shadow:0 16px 34px -12px rgba(8,19,34,.6);max-width:calc(100vw - 32px)}
+.axghost{position:fixed;left:0;top:0;z-index:60;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font:800 20px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#7c5cff,#2f6fd6);box-shadow:0 14px 28px -10px rgba(76,60,190,.8);pointer-events:none;rotate:-6deg}
+#axHint,#axUndo{position:fixed;left:50%;bottom:calc(var(--rxnav,70px) + 20px);z-index:45;translate:-50% 20px;opacity:0;pointer-events:none;transition:opacity .25s,translate .35s cubic-bezier(.3,1.4,.5,1);background:#0f2a4a;color:#fff;border-radius:16px;padding:10px 16px;font:600 14.5px 'Plus Jakarta Sans',system-ui,sans-serif;box-shadow:0 16px 34px -12px rgba(8,19,34,.6);max-width:calc(100vw - 32px)}
 #axHint.on,#axUndo.on{opacity:1;translate:-50% 0;pointer-events:auto}
 #axHint{bottom:auto;top:calc(110px + var(--tgtop,0px));translate:-50% -16px}#axHint.on{translate:-50% 0}
-#axUndo{bottom:calc(104px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;overflow:hidden}#axUndo button{min-height:34px;padding:4px 12px;border-radius:99px;background:var(--acc);color:#062a1b;border:0;font-weight:800}
+#axUndo{bottom:calc(104px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:12px;overflow:hidden}#axUndo button{min-height:44px;padding:4px 12px;border-radius:99px;background:var(--acc);color:#062a1b;border:0;font-weight:800}
 #axUndo i{position:absolute;left:0;bottom:0;height:3px;background:var(--acc);width:100%;transform-origin:left}#axUndo.on i{animation:axund 5s linear forwards}@keyframes axund{to{transform:scaleX(0)}}
 tr.axgone{opacity:0;transform:translateX(40px);transition:opacity .3s,transform .35s}tr.axgone td{padding-top:0!important;padding-bottom:0!important;line-height:0;transition:padding .35s .1s,line-height .35s .1s}
 tr.axback{animation:axback .45s cubic-bezier(.3,1.4,.5,1)}@keyframes axback{from{opacity:0;transform:translateX(40px)}}

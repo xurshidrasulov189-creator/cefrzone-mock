@@ -22,20 +22,23 @@
 
   /* ================= 1. exam sessions =================
      English Multilevel, paper based, 2027. Two lists that name the agency's channel @BaholashUz agree (infoedu.uz, multitest.uz,
-     checked 2026-12-23); the agency may move them, so the page always says "my.gov.uz da tekshiring". Past sessions disappear by themselves. */
+     checked 2026-12-23); the agency may move them, so the page always says "my.gov.uz da tekshiring". Past sessions disappear by themselves. pay = the last day to pay the exam fee.
+     The list ends with April 2027: add the next sessions by 1 March 2027. */
   const MON = () => [['January', 'Yanvar'], ['February', 'Fevral'], ['April', 'Aprel']];
   const SES = [
-    { i: 0, from: '2027-01-09', to: '2027-01-22', reg: '2026-12-28' },
-    { i: 1, from: '2027-02-06', to: '2027-02-19', reg: '2027-01-09' },
-    { i: 2, from: '2027-04-10', to: '2027-04-30', reg: '2027-03-24' }];
+    { i: 0, from: '2027-01-09', to: '2027-01-22', reg: '2026-12-28', pay: '2026-12-29' },
+    { i: 1, from: '2027-02-06', to: '2027-02-19', reg: '2027-01-09', pay: '2027-01-10' },
+    { i: 2, from: '2027-04-10', to: '2027-04-30', reg: '2027-03-24', pay: '2027-03-25' }];
   const UM = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'], EM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   const dm = s => { const m = +s.slice(5, 7) - 1, d = +s.slice(8); return T(`${d} ${EM[m]}`, `${d}-${UM[m]}`) };
   const name = x => T(...MON()[x.i]), rng = x => +x.from.slice(8) + '–' + +x.to.slice(8);
-  const list = () => SES.filter(x => s2d(x.from) > DAY());
-  const examOf = () => { const e = store.get('exam', null); return typeof e === 'string' && /^\d{4}-\d\d-\d\d$/.test(e) && s2d(e) >= DAY() ? e : null };
+  const list = () => SES.filter(x => s2d(x.to) >= DAY());
+  /* the button saves the first day of a session: until its last day the exam is still ahead */
+  const runs = e => SES.find(x => x.from === e && s2d(x.to) >= DAY());
+  const examOf = () => { const e = store.get('exam', null); return typeof e === 'string' && /^\d{4}-\d\d-\d\d$/.test(e) && (s2d(e) >= DAY() || runs(e)) ? (s2d(e) >= DAY() ? e : runs(e).to) : null };
   const sesOf = e => e ? SES.find(x => e >= x.from && e <= x.to) : null;
   /* onboarding question 4 (brand/ux.js): the same sessions as quick buttons under the date field */
-  window.examChips = cur => { const L = list(); return L.length ? `<div class="bxc" role="group" aria-label="${T('Exam sessions', 'Imtihon sessiyalari')}">${L.map(x => `<button type="button" data-ses="${x.from}" class="${sesOf(cur) === x ? 'on' : ''}" aria-pressed="${sesOf(cur) === x}"><b>${name(x)}</b><small>${rng(x)}</small></button>`).join('')}</div>` : '' };
+  window.examChips = cur => { const L = list(); return L.length ? `<div class="bxc" role="group" aria-label="${T('Exam sessions', 'Imtihon sessiyalari')}">${L.map(x => `<button type="button" data-ses="${x.from}" class="${sesOf(cur) === x ? 'on' : ''}" aria-pressed="${sesOf(cur) === x}"><b>${name(x)}</b><small>${rng(x)}</small>${s2d(x.reg) < DAY() ? `<small class="bxcl">${T('registration closed', 'roʻyxat yopilgan')}</small>` : ''}</button>`).join('')}</div>` : '' };
   function saveExam(v) { if (me() && window.gwSaveExam) return gwSaveExam(v); store.set('exam', v); store.set('examPend', v) }
 
   /* the plan that covers the days left: {n, d, exam} or null when there is no date */
@@ -46,10 +49,12 @@
     const p = r && planOf(r.d), s = r && sesOf(r.exam), left = s ? s2d(s.reg) - DAY() : null;
     const why = !p ? '' : r.n === 0 ? T('Your exam is today. Good luck!', 'Imtihoningiz bugun. Omad!')
       : r.d === 10 ? T(`${r.n} days left: 10 days of Standard are enough.`, `${r.n} kun qoldi: 10 kunlik Standard yetadi.`)
-        : r.d === 30 ? T(`${r.n} days left: one month of Pro covers them all.`, `${r.n} kun qoldi: 1 oylik Pro hammasini qoplaydi.`)
+        : r.d === 30 ? T(`${r.n} days left: Pro works for 30 days, long enough until the exam.`, `${r.n} kun qoldi: Pro 30 kun ishlaydi, imtihongacha yetadi.`)
           : r.n <= 90 ? T(`${r.n} days left: Pro would end before the exam, Max covers all of them.`, `${r.n} kun qoldi: Pro imtihondan oldin tugaydi, Max oxirigacha yetadi.`)
-            : T(`${r.n} days left. Max lasts 90 days: to have it until the exam, start it in ${r.n - 90} days, or start now and extend later.`, `${r.n} kun qoldi. Max 90 kun ishlaydi: imtihongacha yetishi uchun uni ${r.n - 90} kundan keyin boshlang yoki hozir boshlab, keyin uzaytirasiz.`);
-    const reg = left == null ? '' : left >= 0 ? T(`Registration for ${name(s)} closes on ${dm(s.reg)}.`, `${name(s)} imtihoniga roʻyxat ${dm(s.reg)}da yopiladi.`) : T(`Registration for ${name(s)} is closed.`, `${name(s)} imtihoniga roʻyxat yopilgan.`);
+            : T(`${r.n} days to the exam. Max works for 90 days, so it ends ${r.n - 90} days before it. If you start now, extend with Standard for the last weeks.`, `Imtihongacha ${r.n} kun. Max 90 kun ishlaydi, demak imtihondan ${r.n - 90} kun oldin tugaydi. Hozir boshlasangiz, oxirgi haftalar uchun Standard bilan uzaytirasiz.`);
+    /* before a session is chosen: the nearest registration that closes within two weeks */
+    const soon = L.find(x => s2d(x.reg) >= DAY() && s2d(x.reg) - DAY() <= 14);
+    const reg = left == null ? (soon ? T(`Registration for the ${name(soon)} exam closes on ${dm(soon.reg)}, payment until ${dm(soon.pay)}.`, `${name(soon)} imtihoniga roʻyxat ${dm(soon.reg)}da yopiladi, toʻlov ${dm(soon.pay)}gacha.`) : '') : left >= 0 ? T(`Registration for ${name(s)} closes on ${dm(s.reg)}, payment until ${dm(s.pay)}.`, `${name(s)} imtihoniga roʻyxat ${dm(s.reg)}da yopiladi, toʻlov ${dm(s.pay)}gacha.`) : T(`Registration for ${name(s)} is closed.`, `${name(s)} imtihoniga roʻyxat yopilgan.`);
     return `<div class="card bxe" id="bxE"><h3>${I('calendar-days', '📅')}<span>${p && r.n ? T(`Best for you: ${pmName(p)}`, `Sizga shu mos: ${pmName(p)}`) : T('When is your exam?', 'Imtihoningiz qachon?')}</span></h3>
       <p>${why || T('Tap your session: we show the plan that is enough for you.', 'Sessiyangizni bosing: sizga qaysi tarif yetishini koʻrsatamiz.')}</p>${examChips(r && r.exam)}
       ${L.length || reg ? `<small>${reg ? reg + ' ' : ''}${T('Check the dates on my.gov.uz.', 'Sanalarni my.gov.uz da tekshiring.')}</small>` : ''}</div>`;
@@ -58,6 +63,7 @@
 
   /* ================= 2. message for the parent ================= */
   const hhmm = t => new Date(t + 5 * 36e5).toISOString().slice(11, 16);
+  const day2 = t => dm(new Date(t + 5 * 36e5).toISOString().slice(0, 10));
   function parText(p) {
     const U = window.uxInfo ? uxInfo() : {}, r = pmRec(), c = (typeof RD !== 'undefined' && RD.cfg) || {}, L = [];
     const v = U.lv ? U.lv.v : U.eR && U.eL ? Math.round((U.eR.v + U.eL.v) / 2) : null, w = U.w && U.w.lost ? (U.w.s === 'r' ? 'Reading' : 'Listening') + ' Part ' + U.w.p : '';
@@ -68,20 +74,20 @@
     const pay = c.card && !mini() ? T(`💳 Card: ${c.card}${c.holder ? ' (' + c.holder + ')' : ''}. You can pay with Click, Payme or any bank app, then send me the receipt picture.`, `💳 Karta: ${c.card}${c.holder ? ' (' + c.holder + ')' : ''}. Click, Payme yoki istalgan bank ilovasidan oʻtkazib, chek rasmini menga yuboring.`) : '';
     return [T('Hello! I am preparing for the English exam (Multilevel certificate) on the CEFRprep platform.', 'Assalomu alaykum! Men ingliz tili imtihoniga (Multilevel sertifikati) CEFRprep platformasida tayyorlanyapman.'), L.join('\n'),
       T(`I need the ${pmName(p)} plan: ${pmLen(p)}, ${pmSom(p.price)}, one payment. It opens ${lim ? PM_LIM + ' tests of every section' : pmTiers() && pmD(p) < 90 ? pmTier(2).test + ' tests of every section' : 'all tests'}, checks my Writing and Speaking and gives a day-by-day plan.${pmMax() && pmD(p) >= 90 ? ' A teacher (Xurshid Rasulov, CEFR 71, IELTS 7.5) also checks one of my Writing texts every week.' : ''}`, `Menga ${pmName(p)} tarifi kerak: ${pmLen(p)}, ${pmSom(p.price)}, bir marta toʻlanadi. ${lim ? 'Har boʻlimdan ' + PM_LIM + ' ta test' : pmTiers() && pmD(p) < 90 ? 'Har boʻlimdan ' + pmTier(2).test + ' ta test' : 'Hamma testlar'} ochiladi, Writing va Speaking javoblarim tekshiriladi, kunma-kun reja beriladi.${pmMax() && pmD(p) >= 90 ? ' Har hafta bitta Writing matnimni ustoz (Xurshid Rasulov, CEFR 71, IELTS 7.5) ham tekshiradi.' : ''}`)
-      + (of && o.state === 'on' ? ' ' + T(`This price and 4 mock books are available until ${hhmm(o.end)}, then ${pmSom(p.was)}.`, `Bu narx va 4 ta mock kitob soat ${hhmm(o.end)} gacha, keyin ${pmSom(p.was)}.`) : ''),
+      + (of && o.state === 'on' ? ' ' + (pmMax() ? T(`The price ${pmSom(p.price)} is valid until ${day2(o.end)}, ${hhmm(o.end)}, then ${pmSom(p.was)}.`, `${pmSom(p.price)} narx ${day2(o.end)}, soat ${hhmm(o.end)} gacha amal qiladi, keyin ${pmSom(p.was)}.`) + (pmMaxBk() ? T(' The 4 mock books come in both cases.', ' 4 ta mock kitob har ikki holatda ham beriladi.') : '') : T(`This price and 4 mock books are available until ${day2(o.end)}, ${hhmm(o.end)}, then ${pmSom(p.was)}.`, `Bu narx va 4 ta mock kitob ${day2(o.end)}, soat ${hhmm(o.end)} gacha, keyin ${pmSom(p.was)}.`)) : ''),
       pay, T('Questions: t.me/xurshidvdv', 'Savollar uchun: t.me/xurshidvdv')].filter(Boolean).join('\n\n');
   }
   window.parBtn = () => `<button type="button" class="big bxp" data-par>${I('send', '📨')}<span>${T('Send to my parents', 'Ota-onamga yuborish')}</span></button>`;
   window.parBind = get => document.querySelectorAll('[data-par]').forEach(b => b.onclick = () => parSheet(get()));
   function parSheet(p) {
-    ev('par_open'); const tx = parText(p), url = 'https://cefrprepxr.uz/?src=ota';
+    ev('par_open'); const tx = parText(p), url = 'https://cefrprepxr.uz/?src=ota#premium';
     if (typeof pmSheetClose === 'function') pmSheetClose();
-    const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'bxPT');
-    w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc bxps"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button><h2 id="bxPT">${T('Message for your parents', 'Ota-onangizga xabar')}</h2><p class="note">${T('You can change the text before sending.', 'Yuborishdan oldin matnni oʻzgartirsangiz boʻladi.')}</p>
+    const w = document.createElement('div'); w.className = 'pmsh';
+    w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc bxps"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">${I('x', '✕')}</button><h2 id="bxPT">${T('Message for your parents', 'Ota-onangizga xabar')}</h2><p class="note">${T('You can change the text before sending.', 'Yuborishdan oldin matnni oʻzgartirsangiz boʻladi.')}</p>
       <textarea id="bxPX" rows="11" aria-label="${T('Text of the message', 'Xabar matni')}"></textarea><button type="button" class="pri big prembtn" id="bxPG">${I('send', '📨')} ${T('Send in Telegram', 'Telegramda yuborish')}</button><button type="button" class="big" id="bxPC">${I('clipboard-list', '📋')} ${T('Copy the text', 'Matnni nusxalash')}</button></div>`;
     document.body.appendChild(w); const x = w.querySelector('#bxPX'); x.value = tx; const pf = document.activeElement;
     w.querySelectorAll('[data-x]').forEach(b => b.onclick = () => pmSheetClose());
-    w._k = e => { if (e.key === 'Escape') pmSheetClose() }; document.addEventListener('keydown', w._k); w._pf = pf;
+    w._bx = prepBox(w.querySelector('.pmshc'), T('Message for your parents', 'Ota-onangizga xabar'), () => { }); document.addEventListener('keydown', w._k = e => { if (e.key === 'Escape') pmSheetClose() }); w._pf = pf;
     const v0 = cv(); w._iv = setInterval(() => { if (!w.isConnected || cv() !== v0) pmSheetClose() }, 300);
     w.querySelector('#bxPG').onclick = () => { ev('par_send'); tgOpen('https://t.me/share/url?url=' + encodeURIComponent(url) + '&text=' + encodeURIComponent(x.value)) };
     const cp = w.querySelector('#bxPC'); cp.onclick = () => { const done = () => { ev('par_copy'); cp.innerHTML = I('check', '✓') + ' ' + T('Copied', 'Nusxalandi') }, old = () => { x.focus(); x.select(); try { document.execCommand('copy') && done() } catch (e) { } }; const full = x.value + '\n' + url; if (navigator.clipboard) navigator.clipboard.writeText(full).then(done, old); else old() };
@@ -92,7 +98,8 @@
   window.payAsk = () => `<a class="bxa" href="${ADMIN}" target="_blank" rel="noopener" data-ask>${I('message-circle', '💬')}<span><b>${T('A question about payment?', 'Toʻlov boʻyicha savolingiz bormi?')}</b><small>${T('Write to the admin: @xurshidvdv', 'Adminga yozing: @xurshidvdv')}</small></span>${I('arrow-right', '→')}</a>`;
   document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-ask]'); if (!a) return; ev('pay_ask'); const W = mini(); if (W && W.openTelegramLink) { e.preventDefault(); W.openTelegramLink(ADMIN) } });
   window.payWait = again => {
-    app.innerHTML = `<div class="rpay bxw"><button data-go="premium">← Premium</button><div class="card" role="status"><span class="bxok">${I('circle-check', '✓')}</span><h1>${T('Your payment was received!', 'Toʻlovingiz qabul qilindi!')}</h1>
+    window.scrollTo(0, 0); /* the form was further down: the student must see "sent" first */
+    app.innerHTML = `<div class="rpay bxw"><button data-go="premium">← Premium</button><div class="card" role="status"><span class="bxok">${I('circle-check', '✓')}</span><h1>${T('Your receipt was sent!', 'Chekingiz yuborildi!')}</h1>
       <p>${T('The admin checks your receipt and Premium opens <b>within 2 minutes</b>.', 'Admin chekingizni koʻrib chiqadi va Premium <b>2 daqiqa ichida</b> ochiladi.')}</p>
       <ol><li class="ok">${I('check', '✓')}<span>${T('Receipt sent', 'Chek yuborildi')}</span></li><li class="now"><i class="spin"></i><span>${T('The admin is checking it', 'Admin tekshiryapti')}</span></li><li>${I('star', '⭐')}<span>${T('Premium opens and you see a message here', 'Premium ochiladi va shu yerda xabar chiqadi')}</span></li></ol>
       <p class="note">${T('You may close this page: Premium opens by itself.', 'Sahifani yopsangiz ham boʻladi: Premium oʻzi ochiladi.')}${PM.of && PM.of.tg === false ? ' ' + T('Connect Telegram and the message comes there too.', 'Telegramni ulasangiz, xabar u yerga ham keladi.') : ''}</p>
@@ -103,14 +110,14 @@
 
   /* ================= 4. proof row ================= */
   let RES = null;
-  const results = () => RES || (RES = fetch('results/results.json?d=' + DAY()).then(r => r.ok ? r.json() : { items: [] }).then(j => (j.items || []).filter(x => x && x.name && x.score)).catch(() => { RES = null; return [] }));
+  const results = () => RES || (RES = fetch('results/results.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { items: [] }).then(j => (j.items || []).filter(x => x && x.name && x.score)).catch(() => { RES = null; return [] }));
   window.pmProof = async at => {
     if (!at || $q('#bxR')) return; const L = await results(); if (!at.isConnected || $q('#bxR') || cv() !== 'premium') return;
     const two = [...L.filter(x => x.from_score), ...L.filter(x => !x.from_score)].slice(0, 2);
     let w = ''; try { const u = uxInfo().w; if (u && u.lost) w = (u.s === 'r' ? 'Reading' : 'Listening') + ' Part ' + u.p } catch (e) { }
     const first = w || 'Reading Part 1';
     at.insertAdjacentHTML('afterend', `<section class="bxr" id="bxR"><h2>${T('What you get, in examples', 'Nima olasiz: misollarda')}</h2><div class="bxrr">
-      ${two.length ? `<article class="card"><span class="bxt">${I('trophy', '🏆')}${T('Real results', 'Haqiqiy natijalar')}</span>${two.map(x => `<p class="bxs"><b>${x.from_score ? `${+x.from_score} → ` : ''}${+x.score}<small>/75 · ${esc(x.level || '')}</small></b><span>${esc(x.name)}</span></p>`).join('')}<small>${T('Results of our students. Everyone’s result is different.', 'Oʻquvchilarimiz natijalari. Har kimning natijasi har xil boʻladi.')}</small></article>` : ''}
+      ${two.length ? `<article class="card"><span class="bxt">${I('trophy', '🏆')}${T('Our students', 'Oʻquvchilarimiz')}</span>${two.map(x => `<p class="bxs"><b>${x.from_score ? `${+x.from_score} → ` : ''}${+x.score}<small>/75 · ${esc(x.level || '')}</small></b><span>${esc(x.name)}</span></p>`).join('')}<small>${T('From their real Multilevel certificates. Everyone’s result is different.', 'Haqiqiy Multilevel sertifikatlaridan. Har kimning natijasi har xil boʻladi.')}</small></article>` : ''}
       <article class="card"><span class="bxt">${I('pen-line', '✍️')}${T('Feedback (sample)', 'Feedback (namuna)')}</span><p class="bxq"><s>I am agree with this idea.</s><br><b>I agree with this idea.</b></p><p>${T('“agree” is a verb, so “am” is not needed.', '«agree» feʼl, shuning uchun «am» kerak emas.')}</p><small>${T('This is how every text is checked: score, mistakes, a better version.', 'Har bir yozuvingiz shunday tekshiriladi: ball, xatolar, yaxshilangan variant.')}</small></article>
       <article class="card"><span class="bxt">${I('calendar-days', '📅')}${T('Your plan (sample)', 'Reja (namuna)')}</span><p><b>${T('Day 1', '1-kun')}:</b> ${first}, ${T('10 words', '10 ta soʻz')}</p><p><b>${T('Day 2', '2-kun')}:</b> ${T('Writing Task 1.1 with feedback, your mistakes again', 'Writing Task 1.1 feedback bilan, eski xatolar')}</p><small>${T('The full plan is made from 9 short questions.', 'Toʻliq reja 9 ta qisqa savoldan keyin tuziladi.')}</small></article></div></section>`);
   };
@@ -166,7 +173,7 @@
   if (!me() && !/tgWebApp/.test(location.hash)) window.addEventListener('load', () => setTimeout(() => { if (!me() && on()) isReady() }, 2500)); /* so the button is there at once on the sign-up page */
 
   const st = document.createElement('style');
-  st.textContent = `#uEasy{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.bxc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}.bxc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.bxc b{font-size:15px}.bxc small{font-size:13px;color:var(--mut)}
+  st.textContent = `#uEasy{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}.bxc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}.bxc button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:54px;padding:6px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}.bxc b{font-size:15px}.bxc small{font-size:13px;color:var(--mut)}.bxc .bxcl{font-size:12px;line-height:1.2;text-align:center}
 html .bxc button.on{border-color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 16%,var(--card))!important}html .bxe .bxc button.on{border-color:var(--amb)!important;background:var(--amb-s)!important}html[data-pt=dark] .bxe .bxc button.on{background:rgba(255,181,71,.18)!important}
 .bxe{margin:14px 0 0!important;padding:14px 16px}.bxe h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.25}.bxe h3 svg{width:20px;height:20px;flex:none;color:var(--amb-d)}.bxe p{margin:4px 0 0;font-size:15px;line-height:1.45;color:var(--ink)}.bxe>small{display:block;margin-top:9px;font-size:13px;line-height:1.4;color:var(--mut)}
 .bxp{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:14px;font-weight:700}.bxp svg{width:18px;height:18px}

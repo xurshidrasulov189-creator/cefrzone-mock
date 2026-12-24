@@ -14,23 +14,23 @@ const AR_FREE = 5;
 const arPrem = () => !!RD.me?.premium;
 const arNum = id => +id.split('-')[1];
 const arLocked = id => arNum(id) > AR_FREE && (!arPrem() || planShut('art', id)); /* Standard 30, Pro 100 articles of the student's choice (tools/tiers_1223.sql) */
-const arDone = () => store.get('arDone', {});
+const arDone = () => { const D = store.get('arDone', {}), o = {}; for (const k of Object.keys(D || {})) if (D[k] && typeof D[k] === 'object') o[k] = Object.assign({}, D[k], { s: +D[k].s || 0, n: +D[k].n || 0 }); return o }; /* only numbers: this list also comes from the synced account state */
 const arMin = n => Math.max(1, Math.round(n / 180));
 const arTF = { T: 'True', F: 'False', NG: 'Not Given' };
 function arStopTTS() { try { speechSynthesis.cancel() } catch (e) { } document.querySelectorAll('.arsay.on').forEach(b => b.classList.remove('on')) }
 
 (function () {
   const css = `
-.arhero{background:linear-gradient(160deg,color-mix(in srgb,#b45309 55%,var(--plum)) 0%,var(--plum) 62%,#1c0022 100%)}
+.arhero{background:linear-gradient(160deg,color-mix(in srgb,#b45309 55%,var(--plum)) 0%,var(--plum) 62%,#081a30 100%)}
 .arlv{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 4px}
-.arlv button{flex:1;min-width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:16px;text-align:left;border:2px solid var(--line)}
+.arlv button{flex:1;min-width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:16px;text-align:left;border:2px solid var(--line)}html[data-pt=dark] .arlv button.on{background:color-mix(in srgb,var(--c) 26%,var(--card))!important;border-color:var(--c)!important}.arlv button.on .note{color:var(--ink)}
 .arlv button b{font-size:22px}.arlv button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.artp{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.artp button{padding:5px 12px;border-radius:99px;font-size:14px}.artp button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.artp{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.artp button{min-height:40px;padding:5px 12px;border-radius:99px;font-size:14px}.artp button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
 .arsr{width:100%;max-width:420px}
 .argrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:8px}
-.arc{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;position:relative}
+.arc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;position:relative}
 .arc .ic{font-size:30px;line-height:1}.arc b{font-size:16.5px;line-height:1.3}.arc .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto}
-.arc.dn{border-color:color-mix(in srgb,var(--a2) 60%,transparent)}.arc.lk{opacity:.78}
+.arc.dn{border-color:color-mix(in srgb,var(--a2) 60%,transparent)}
 .arc .no{position:absolute;top:12px;right:14px;font-weight:800;color:var(--mut);font-size:13px}
 .arw{max-width:820px;margin:0 auto}
 .artb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0}
@@ -43,12 +43,12 @@ function arStopTTS() { try { speechSynthesis.cancel() } catch (e) { } document.q
 .arwl td:first-child{font-weight:800;white-space:nowrap}.arwl .ps{color:var(--mut);font-size:13px;font-style:italic}.arwl .ex{display:block;color:var(--mut);font-size:14px;margin-top:3px}
 .arex h3{margin:22px 0 6px}.arex .q{padding:10px 0;border-bottom:1px dashed var(--line)}
 .arex .q>p{margin:0 0 6px;font-weight:600}
-.arex label.op{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:10px;cursor:pointer;font-weight:400}
+.arex label.op{display:flex;gap:8px;align-items:flex-start;padding:8px;min-height:40px;border-radius:10px;cursor:pointer;font-weight:400}
 .arex label.op{margin:0;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}.arex label.op:hover{background:var(--soft)}.arex label.op input{margin-top:5px;width:auto;flex:none;min-height:0}.arex label.op span{flex:1}
 .arex .q.ok,.arex .q.bad{border-left:4px solid var(--a2);padding-left:10px}.arex .q.bad{border-left-color:#e11d48}.arex label.ok{background:color-mix(in srgb,var(--a2) 28%,transparent)!important;font-weight:700}.arex label.bad{background:color-mix(in srgb,#e11d48 20%,transparent)!important}
-.artfb{display:flex;gap:6px;flex-wrap:wrap}.artfb button{padding:5px 12px;font-size:14px}.artfb button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
-.arex select{width:auto;display:inline-block;max-width:100%;font:inherit;padding:4px 8px;border-radius:8px;margin:2px 4px;min-height:0}
-.arex .ans{display:block;font-size:14px;color:var(--a2);font-weight:700;margin-top:4px}
+.artfb{display:flex;gap:6px;flex-wrap:wrap}.artfb button{min-height:40px;padding:5px 12px;font-size:14px}.artfb button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.arex select{width:auto;display:inline-block;max-width:100%;font:inherit;padding:4px 8px;border-radius:8px;margin:2px 4px;min-height:40px}
+.arex .ans{display:block;font-size:14px;color:var(--ok);font-weight:700;margin-top:4px}
 .arbank{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.arbank span{background:var(--soft);border-radius:8px;padding:3px 10px;font-weight:700;font-size:14px}
 .arsc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:12px 16px}
 .arsay.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
@@ -58,7 +58,7 @@ function arStopTTS() { try { speechSynthesis.cancel() } catch (e) { } document.q
 
 async function arLoad(lvl) {
   if (!AR.cache[lvl]) {
-    const r = await getFile(`articles/${lvl}.json?v=1`);
+    const r = await getFile(`articles/${lvl}.json?v=2`);
     AR.cache[lvl] = (await r.json()).a;
   }
   return AR.cache[lvl];
@@ -107,7 +107,7 @@ RV.articles = async function (lvl) {
   <div class="rstat"><div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${status}</div></div>
   <div class="arlv">${Object.entries(AR_L).map(([k, L]) => `<button class="${k === lvl ? 'on' : ''}" style="--c:${L.c}" data-arl="${k}"><b>${L.n}</b><span class="note">${esc(T(...L.d))}</span></button>`).join('')}</div>
   <p class="note">${readN}/${list.length} ${T('articles done at this level', 'ta maqola shu darajada ishlangan')}</p>
-  <input class="arsr" id="arQ" placeholder="🔎 ${T('Search a title or topic', 'Sarlavha yoki mavzu boʻyicha qidirish')}" value="${esc(AR.q)}">
+  <input class="arsr" id="arQ" placeholder="🔎 ${T('Search articles', 'Maqola qidirish')}" aria-label="${T('Search by title or topic', 'Sarlavha yoki mavzu boʻyicha qidirish')}" value="${esc(AR.q)}">
   <div class="artp"><button data-tp="" class="${AR.tp ? '' : 'on'}">${T('All topics', 'Barcha mavzular')}</button>${tps.map(t => `<button data-tp="${esc(t)}" class="${AR.tp === t ? 'on' : ''}">${esc(t)}</button>`).join('')}</div>
   <div class="argrid" id="arG"></div>`;
   const draw = () => {
@@ -127,7 +127,7 @@ RV.article = async function (id) {
   const lvl = String(id || '').split('-')[0];
   if (!AR_L[lvl]) return go('articles');
   app.innerHTML = skel(4);
-  let list; try { list = await live(arLoad(lvl)) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(errT(e))}</p><button data-go="articles">← Articles</button></div>`; return }
+  let list; try { list = await live(arLoad(lvl)) } catch (e) { app.innerHTML = `<div class="card"><p>${esc(errT(e))}</p><button data-go="articles">← ${T('Articles', 'Maqolalar')}</button></div>`; return }
   await live(rdState().catch(() => { }));
   const i = list.findIndex(a => a.id === id), a = list[i];
   if (!a) return go('articles', lvl);
@@ -142,7 +142,7 @@ RV.article = async function (id) {
   const mOpts = arShuffle(mw, seed + 5);
   const prev = list[i - 1], next = list[i + 1];
   const nav = (x, lab) => x ? `<button data-go="${arLocked(x.id) ? 'premium' : 'article'}" data-id="${x.id}">${lab}</button>` : '';
-  app.innerHTML = `<div class="arw"><button data-go="articles" data-id="${lvl}">← Articles ${AR_L[lvl].n}</button>
+  app.innerHTML = `<div class="arw"><button data-go="articles" data-id="${lvl}">← ${T('Articles', 'Maqolalar')} ${AR_L[lvl].n}</button>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px"><span class="pill" style="background:${AR_L[lvl].c};color:#fff">${AR_L[lvl].n}</span><span class="pill">${esc(a.tp)}</span><span class="pill">⏱ ${arMin(a.n)} ${T('min read', 'daqiqa')}</span><span class="pill">${a.n} ${T('words', 'soʻz')}</span>${done ? `<span class="pill">✅ ${done.s}/${done.n}</span>` : ''}</div>
   <h1 style="margin:6px 0 6px;line-height:1.2">${a.ic} ${esc(a.t)}</h1>
   <p class="note" style="font-size:16px;margin:0">🇺🇿 ${esc(a.uz)}</p>
@@ -150,7 +150,7 @@ RV.article = async function (id) {
   <div class="card artx" id="arTx">${paras.map(p => `<p>${p}</p>`).join('')}</div>
   <p class="note">💡 ${T('Tap a highlighted word to see its meaning.', 'Belgilangan soʻzni bossangiz, maʼnosi chiqadi.')}</p>
   <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">📒 ${T('Word list', 'Soʻzlar roʻyxati')} <span class="note">(${a.w.length})</span></h2>${window.wordAdd ? `<button class="pri" id="arWords">🃏 ${T('Add all to My words', 'Hammasini Lugʻatimga qoʻshish')}</button>` : ''}</div>
-   <table class="arwl">${a.w.map(w => `<tr><td>${esc(w[0])}<br><span class="ps">${esc(w[1])}</span></td><td>${esc(w[2])}<span class="ex">“${esc(arExample(a, w[0]))}”</span></td><td><button class="arsay" data-say="${esc(w[0])}" aria-label="Listen" style="padding:4px 9px">🔊</button></td></tr>`).join('')}</table></div>
+   <table class="arwl">${a.w.map(w => `<tr><td>${esc(w[0])}<br><span class="ps">${esc(w[1])}</span></td><td>${esc(w[2])}<span class="ex">“${esc(arExample(a, w[0]))}”</span></td><td><button class="arsay" data-say="${esc(w[0])}" aria-label="${T('Listen', 'Tinglash')}" style="padding:4px 9px;min-width:40px;min-height:40px">🔊</button></td></tr>`).join('')}</table></div>
   <div class="card arex" id="arEx" style="margin-top:14px"><h2 style="margin:0">✏️ ${T('Exercises', 'Mashqlar')}</h2>
    <h3>1. ${T('Choose the correct answer', 'Toʻgʻri javobni tanlang')}</h3>
    ${a.mc.map((q, k) => `<div class="q" data-q="mc${k}"><p>${k + 1}. ${esc(q[0])}</p>${q[1].map((o, j) => `<label class="op" data-j="${j}"><input type="radio" name="mc${k}" value="${j}"><span><b>${'ABCD'[j]}</b> ${esc(o)}</span></label>`).join('')}</div>`).join('')}
@@ -212,7 +212,7 @@ RV.article = async function (id) {
     const D = arDone(); if (!D[a.id] || D[a.id].s <= s) D[a.id] = { s, n, at: Date.now() }; store.set('arDone', D); if (window.exPts) exPts('article', a.id, Math.min(20, s)); if (window.hwArtDone) hwArtDone(a.id, s, n);
     $('#arRes').textContent = `${s}/${n} ${s === n ? '🎉' : s >= n * .7 ? '👍' : '📚'} ${s === n ? T('Excellent!', 'Aʼlo!') : s >= n * .7 ? T('Good work!', 'Yaxshi!') : T('Read the article again and try once more.', 'Maqolani yana bir oʻqing va qayta urinib koʻring.')}`;
     $('#arChk').classList.add('hide'); $('#arRst').classList.remove('hide');
-    app.querySelector('[data-q="mc0"]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    app.querySelector('[data-q="mc0"]').scrollIntoView({ behavior: cpSmooth(), block: 'center' });
   };
   $('#arRst').onclick = () => go('article', id);
 };
@@ -220,7 +220,7 @@ RV.article = async function (id) {
 /* ---------- PDF (print) ---------- */
 function arPrint(a) {
   const lvl = a.id.split('-')[0], gapOpts = arShuffle(a.gap.map(g => g[1]), arSeed(a.id));
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>CEFRprep - ${esc(a.t)}</title><style>@page{size:A4;margin:15mm}body{font:12.5px/1.55 Onest,Arial,sans-serif;color:#0f2a4a}h1{font-size:22px;margin:4px 0 4px;color:#0f2a4a}h2{font-size:16px;margin:18px 0 6px;color:#1b5fa8;border-bottom:2px solid #3ddc97;padding-bottom:3px;break-after:avoid}.tx p{font:13.5px/1.7 Georgia,serif;margin:0 0 9px}table{width:100%;border-collapse:collapse}td{border:1px solid #e3d6ea;padding:5px 7px;vertical-align:top}.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #340040;padding-bottom:6px}.o{margin-left:18px}.pb{break-before:page}.mut{color:#6f5f78}.bank span{display:inline-block;border:1px solid #c9b6d4;border-radius:6px;padding:1px 8px;margin:0 4px 4px 0;font-weight:700}</style></head><body>
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>CEFRprep - ${esc(a.t)}</title><style>@page{size:A4;margin:15mm}body{font:12.5px/1.55 Onest,Arial,sans-serif;color:#0f2a4a}h1{font-size:22px;margin:4px 0 4px;color:#0f2a4a}h2{font-size:16px;margin:18px 0 6px;color:#1b5fa8;border-bottom:2px solid #3ddc97;padding-bottom:3px;break-after:avoid}.tx p{font:13.5px/1.7 Georgia,serif;margin:0 0 9px}table{width:100%;border-collapse:collapse}td{border:1px solid #dfe7f1;padding:5px 7px;vertical-align:top}.hd{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0f2a4a;padding-bottom:6px}.o{margin-left:18px}.pb{break-before:page}.mut{color:#5b6b80}.bank span{display:inline-block;border:1px solid #c5d2e2;border-radius:6px;padding:1px 8px;margin:0 4px 4px 0;font-weight:700}</style></head><body>
   <div class="hd"><div><div class="mut">Articles · ${AR_L[lvl].n} · ${esc(a.tp)} · ${a.n} words</div><h1>${esc(a.t)}</h1></div><div style="text-align:right"><b>CEFRprep</b><br><span style="font-size:9.5px;color:#5b6b80">by Xurshidbek Rasulov</span><br>Articles</div></div>
   <div class="tx">${a.p.map(p => `<p>${esc(p)}</p>`).join('')}</div>
   <h2>Word list · Soʻzlar roʻyxati</h2><table>${a.w.map(w => `<tr><td><b>${esc(w[0])}</b><br><i class="mut">${esc(w[1])}</i></td><td>${esc(w[2])}</td></tr>`).join('')}</table>

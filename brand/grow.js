@@ -205,7 +205,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   window.growTouch = () => { const m = me(); if (m && on() && G('gwday', 0) !== DAY()) setTimeout(() => serverSync(null), 1500) };
   function freezeToast(days) {
     const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
-    const n = window.prepStreak ? prepStreak().n : 0;
+    const n = window.prepStreak ? prepStreak().n : 0; if (!n || cv() !== 'home') return;
     t.innerHTML = `<span class="pti">🧊</span><span><b>${T('A streak freeze was used', 'Muzlatish ishlatildi')}</b><small>${T(`You missed ${days.length === 1 ? 'a day' : days.length + ' days'}; your ${n}-day streak is safe.`, `${days.length === 1 ? 'Bir kun' : days.length + ' kun'} oʻtkazib yubordingiz, ${n} kunlik seriyangiz saqlandi.`)}</small></span>`;
     document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 4200); setTimeout(() => t.remove(), 4800);
   }
@@ -214,7 +214,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     const ex = G('exam', null), t = DAY(), n = ex ? s2d(ex) - t : null, live = ex && n >= 0;
     const gm = G('gwme', {}), m = me();
     const min = d2s(t), max = d2s(t + 400);
-    const tip = n == null ? '' : n === 0 ? T('Today is the day. Good luck!', 'Bugun imtihon kuni. Omad!') : n <= 7 ? T('Last week: one full mock a day and your mistake book.', 'Oxirgi hafta: har kuni bitta toʻliq mock va Xato daftari.') : n <= 30 ? T('Keep doing Today\'s 20 minutes every day.', 'Har kuni «Bugungi 20 daqiqa» ni bajaring.') : T('Plenty of time: build the habit now, 20 minutes a day.', 'Vaqt yetarli: hozirdan kuniga 20 daqiqa odat qiling.');
+    const tip = n == null ? '' : n === 0 ? T('Today is the day. Good luck!', 'Bugun imtihon kuni. Omad!') : n <= 7 ? T('Last week: one full mock a day and your mistake book.', 'Oxirgi hafta: har kuni bitta toʻliq mock va Xato daftari.') : n <= 30 ? T('Keep doing Today\'s 20 minutes every day.', 'Har kuni «Bugungi 20 daqiqa»ni bajaring.') : T('Plenty of time: build the habit now, 20 minutes a day.', 'Vaqt yetarli: hozirdan kuniga 20 daqiqa odat qiling.');
     const bot = m && on() && gm && gm.tg === false ? `<p class="note" style="margin:8px 0 0">${I('send')} ${T('Connect Telegram to get a message 30, 14, 7, 3 and 1 day before.', 'Telegramni ulang: 30, 14, 7, 3 va 1 kun qolganda xabar yuboramiz.')} <a href="#" data-go="account">${T('Connect', 'Ulash')}</a></p>` : m ? `<p class="note" style="margin:8px 0 0">${I('bell')} ${T('The bot reminds you 30, 14, 7, 3 and 1 day before.', 'Bot 30, 14, 7, 3 va 1 kun qolganda eslatadi.')}</p>` : '';
     return `<div class="card pdt" id="gwExam"><div class="pdl">${I('hourglass')}${T('Exam countdown', 'Imtihongacha')}</div>
       ${live ? `<div class="gw-ex"><div class="n">${n}<small>${T(n === 1 ? 'day' : 'days', 'kun')}</small></div><div style="flex:1;min-width:180px"><b>${fD(ex)}</b><p class="note" style="margin:2px 0 0">${tip}</p></div><button class="sm" id="gwExC">${T('Change', 'Oʻzgartirish')}</button></div>`
@@ -228,7 +228,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   }
   async function saveExam(v) {
     S('exam', v); const m = me();
-    if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }) } catch (e) { if (!noFn(e.message)) alertBox(e.message) } }
+    if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }) } catch (e) { if (!noFn(e.message)) alertBox(errMsg(e)) } }
     const box = q$('#gwExam'); if (box) { box.outerHTML = examCard(); bindExam() }
     examChip(); if (v && q$('#pdExamChip')) { const b = q$('#gwExam'); if (b) b.remove() } /* saved: the hero chip shows the countdown */
   }
@@ -289,40 +289,40 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       h = T('Open the site in your browser', 'Saytni brauzerda oching');
       steps = [T('This page is open inside another app, which cannot install apps.', 'Sahifa boshqa ilova ichida ochilgan, u yerdan oʻrnatib boʻlmaydi.'),
         T(`Tap ${k('⋯')} or ${k('⋮')} at the top and choose ${k('Open in browser')}.`, `Tepadagi ${k('⋯')} yoki ${k('⋮')} ni bosing va ${k('Brauzerda ochish')} (Open in browser) ni tanlang.`),
-        iOS() ? T('In Safari press Install again.', 'Safari’da yana «Oʻrnatish» ni bosing.') : T('In Chrome press Install again.', 'Chrome’da yana «Oʻrnatish» ni bosing.')];
+        iOS() ? T('In Safari press Install again.', 'Safarida yana «Oʻrnatish»ni bosing.') : T('In Chrome press Install again.', 'Chromeda yana «Oʻrnatish»ni bosing.')];
     } else if (iOS()) {
       const saf = !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/i.test(u);
-      h = T('Add CEFRprep to the Home Screen', 'CEFRprep’ni bosh ekranga qoʻshing');
+      h = T('Add CEFRprep to the Home Screen', 'CEFRprepni bosh ekranga qoʻshing');
       steps = [saf ? T(`Tap the Share button ${k('⬆️')} at the bottom of Safari.`, `Safari pastidagi Ulashish ${k('⬆️')} tugmasini bosing.`) : T(`Tap the Share button ${k('⬆️')} (in the address bar or the ${k('⋯')} menu).`, `Ulashish ${k('⬆️')} tugmasini bosing (manzil qatorida yoki ${k('⋯')} menyusida).`),
         T(`Scroll down and tap ${k('Add to Home Screen')}.`, `Pastga suring va ${k('Add to Home Screen')} (Bosh ekranga qoʻshish) ni bosing.`),
-        T(`Tap ${k('Add')}. Open CEFRprep from the new icon.`, `${k('Add')} (Qoʻshish) ni bosing. Endi CEFRprep’ni yangi ikonkadan oching.`)];
-      if (!saf) steps.unshift(T('If you do not see it, open this page in Safari.', 'Agar topilmasa, sahifani Safari’da oching.'));
+        T(`Tap ${k('Add')}. Open CEFRprep from the new icon.`, `${k('Add')} (Qoʻshish) ni bosing. Endi CEFRprepni yangi ikonkadan oching.`)];
+      if (!saf) steps.unshift(T('If you do not see it, open this page in Safari.', 'Agar topilmasa, sahifani Safarida oching.'));
     } else if (/SamsungBrowser/i.test(u)) {
-      h = T('Install in Samsung Internet', 'Samsung Internet’da oʻrnatish');
+      h = T('Install in Samsung Internet', 'Samsung Internetda oʻrnatish');
       steps = [T(`Tap ${k('≡')} at the bottom right.`, `Pastki oʻngdagi ${k('≡')} ni bosing.`), T(`Tap ${k('+ Add page to')} → ${k('Home screen')}.`, `${k('+ Sahifani qoʻshish')} → ${k('Bosh ekran')} ni tanlang.`), T(`Tap ${k('Add')}.`, `${k('Qoʻshish')} ni bosing.`)];
     } else if (/YaBrowser|YaSearch/i.test(u)) {
       h = T('Install in Yandex Browser', 'Yandex Brauzerda oʻrnatish');
-      steps = [T(`Tap ${k('⋮')} (menu).`, `${k('⋮')} (menyu) ni bosing.`), T(`Choose ${k('Add to Home screen')}.`, `${k('Bosh ekranga qoʻshish')} (Add to Home screen) ni tanlang.`), T(`Or open the site in Chrome for one-tap install.`, `Yoki saytni Chrome’da oching: u yerda bir tugma bilan oʻrnatiladi.`)];
+      steps = [T(`Tap ${k('⋮')} (menu).`, `${k('⋮')} (menyu) ni bosing.`), T(`Choose ${k('Add to Home screen')}.`, `${k('Bosh ekranga qoʻshish')} (Add to Home screen) ni tanlang.`), T(`Or open the site in Chrome for one-tap install.`, `Yoki saytni Chromeda oching: u yerda bir tugma bilan oʻrnatiladi.`)];
     } else if (/Firefox|FxAndroid/i.test(u)) {
-      h = T('Install in Firefox', 'Firefox’da oʻrnatish');
+      h = T('Install in Firefox', 'Firefoxda oʻrnatish');
       steps = [T(`Tap ${k('⋮')} (menu).`, `${k('⋮')} (menyu) ni bosing.`), T(`Choose ${k('Install')} or ${k('Add to Home screen')}.`, `${k('Install')} yoki ${k('Add to Home screen')} ni tanlang.`)];
     } else if (mobile()) {
       h = T('Install from the browser menu', 'Brauzer menyusidan oʻrnating');
-      steps = [T(`Tap ${k('⋮')} at the top right of Chrome.`, `Chrome’ning yuqori oʻng burchagidagi ${k('⋮')} ni bosing.`), T(`Choose ${k('Install app')} or ${k('Add to Home screen')}.`, `${k('Ilovani oʻrnatish')} (Install app) yoki ${k('Bosh ekranga qoʻshish')} ni tanlang.`), T(`Tap ${k('Install')}. The CEFRprep icon appears on your home screen.`, `${k('Oʻrnatish')} ni bosing. Bosh ekranda CEFRprep ikonkasi paydo boʻladi.`)];
+      steps = [T(`Tap ${k('⋮')} at the top right of Chrome.`, `Chromening yuqori oʻng burchagidagi ${k('⋮')} ni bosing.`), T(`Choose ${k('Install app')} or ${k('Add to Home screen')}.`, `${k('Ilovani oʻrnatish')} (Install app) yoki ${k('Bosh ekranga qoʻshish')} ni tanlang.`), T(`Tap ${k('Install')}. The CEFRprep icon appears on your home screen.`, `${k('Oʻrnatish')} ni bosing. Bosh ekranda CEFRprep ikonkasi paydo boʻladi.`)];
     } else {
       h = T('Install on the computer', 'Kompyuterga oʻrnatish');
-      steps = [T(`In Chrome or Edge click the install icon ${k('⊕')} at the right end of the address bar.`, `Chrome yoki Edge’da manzil qatorining oʻng chetidagi ${k('⊕')} belgisini bosing.`), T(`Or open the menu ${k('⋮')} → ${k('Cast, save and share')} → ${k('Install page as app')}.`, `Yoki ${k('⋮')} menyu → ${k('Saqlash va ulashish')} → ${k('Ilova sifatida oʻrnatish')}.`)];
+      steps = [T(`In Chrome or Edge click the install icon ${k('⊕')} at the right end of the address bar.`, `Chrome yoki Edgeda manzil qatorining oʻng chetidagi ${k('⊕')} belgisini bosing.`), T(`Or open the menu ${k('⋮')} → ${k('Cast, save and share')} → ${k('Install page as app')}.`, `Yoki ${k('⋮')} menyu → ${k('Saqlash va ulashish')} → ${k('Ilova sifatida oʻrnatish')}.`)];
     }
     const d = document.createElement('div'); d.id = 'gwIh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.innerHTML = `<div class="bx"><h3>${I('smartphone')} ${h}</h3><p class="note" style="margin:0">${T('The app opens full screen from an icon, with no app store.', 'Ilova ikonkadan toʻliq ekranda ochiladi, Play Market kerak emas.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inApp() ? `<button class="pri" id="gwIhCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : ''}<button id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
-    q$('#gwIh')?.remove(); document.body.appendChild(d);
+    q$('#gwIh')?.remove(); document.body.appendChild(d); if (window.prepModal) prepModal(d, { label: T('Install the app', 'Ilovani oʻrnatish'), close: () => d.remove() });
     d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
     const cp = q$('#gwIhCp'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = '✅ ' + T('Copied', 'Nusxalandi') } catch (e) { window.rdCopyDlg && rdCopyDlg(url, T('Copy the link:', 'Havolani nusxalang:')) } };
   }
   window.gwInstall = async () => {
     if (deferred) {
       const ev = deferred; deferred = null;
-      try { await ev.prompt(); const c = await ev.userChoice.catch(() => null); if (c && c.outcome === 'accepted') { q$('#gwApp')?.remove(); alertBox('✅ ' + T('Installed. Open CEFRprep from your home screen.', 'Oʻrnatildi. CEFRprep’ni bosh ekrandan oching.')) } return } catch (e) { }
+      try { await ev.prompt(); const c = await ev.userChoice.catch(() => null); if (c && c.outcome === 'accepted') { q$('#gwApp')?.remove(); alertBox('✅ ' + T('Installed. Open CEFRprep from your home screen.', 'Oʻrnatildi. CEFRprepni bosh ekrandan oching.')) } return } catch (e) { }
     }
     instHelp();
   };
@@ -349,8 +349,8 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     const steps = inOld ? [T('Open the site in your browser with the button below.', 'Pastdagi tugma bilan saytni brauzerda oching.'), del, T(`On the page in the browser press ${k('Install')}.`, `Brauzerda ochilgan sahifada ${k('Oʻrnatish')} ni bosing.`)]
       : [del, T(`Press ${k('Install')} below.`, `Pastdagi ${k('Oʻrnatish')} tugmasini bosing.`)];
     const d = document.createElement('div'); d.id = 'gwIh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'gwIhT');
-    d.innerHTML = `<div class="bx"><h3 id="gwIhT">${I('smartphone')} ${T('Reinstall the app', 'Ilovani qayta oʻrnating')}</h3><p class="note" style="margin:0">${T('CEFRprep has moved to cefrprepxr.uz. Your account is safe.', 'CEFRprep cefrprepxr.uz manziliga koʻchdi. Akkauntingiz joyida.')} ${tgAcc ? T('If you are asked to log in, open CEFRprep from our Telegram bot @cefrzonemockstudentbot.', 'Kirish soʻralsa, CEFRprep’ni Telegramdagi @cefrzonemockstudentbot botimizdan oching.') : T('If you are asked to log in, use your phone number and password.', 'Kirish soʻralsa, telefon raqam va parolingizni yozing.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inOld ? `<a class="btn pri" id="gwRiGo" href="${SITE_HOME}?reinst=1" target="_blank" rel="noopener">${I('globe')}${T('Open in the browser', 'Brauzerda ochish')}</a><button type="button" id="gwRiCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : `<button type="button" class="pri" id="gwRiIn">${I('download')}${T('Install', 'Oʻrnatish')}</button>`}<button type="button" id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
-    q$('#gwIh')?.remove(); document.body.appendChild(d);
+    d.innerHTML = `<div class="bx"><h3 id="gwIhT">${I('smartphone')} ${T('Reinstall the app', 'Ilovani qayta oʻrnating')}</h3><p class="note" style="margin:0">${T('CEFRprep has moved to cefrprepxr.uz. Your account is safe.', 'CEFRprep cefrprepxr.uz manziliga koʻchdi. Akkauntingiz joyida.')} ${tgAcc ? T('If you are asked to log in, open CEFRprep from our Telegram bot @cefrzonemockstudentbot.', 'Kirish soʻralsa, CEFRprepni Telegramdagi @cefrzonemockstudentbot botimizdan oching.') : T('If you are asked to log in, use your phone number and password.', 'Kirish soʻralsa, telefon raqam va parolingizni yozing.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inOld ? `<a class="btn pri" id="gwRiGo" href="${SITE_HOME}?reinst=1" target="_blank" rel="noopener">${I('globe')}${T('Open in the browser', 'Brauzerda ochish')}</a><button type="button" id="gwRiCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : `<button type="button" class="pri" id="gwRiIn">${I('download')}${T('Install', 'Oʻrnatish')}</button>`}<button type="button" id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
+    q$('#gwIh')?.remove(); document.body.appendChild(d); if (window.prepModal) prepModal(d, { label: T('Install the app', 'Ilovani oʻrnatish'), close: () => d.remove() });
     d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
     const cp = q$('#gwRiCp'), inb = q$('#gwRiIn');
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(SITE_HOME + '?reinst=1'); cp.textContent = T('Copied', 'Nusxalandi') } catch (e) { window.rdCopyDlg && rdCopyDlg(SITE_HOME + '?reinst=1', T('Copy the link:', 'Havolani nusxalang:')) } };
@@ -376,7 +376,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   }
   const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, c => c.charCodeAt(0)) };
   async function pushOn(btn) {
-    if (!pushOK()) return alertBox(iOS() && !standalone() ? T('On iPhone, first add CEFRprep to the Home Screen, open it from there and turn reminders on.', 'iPhone’da avval CEFRprep’ni «Bosh ekranga qoʻshing», oʻsha yerdan oching va eslatmalarni yoqing.') : T('This browser does not support notifications.', 'Bu brauzer bildirishnomalarni qoʻllamaydi.'));
+    if (!pushOK()) return alertBox(iOS() && !standalone() ? T('On iPhone, first add CEFRprep to the Home Screen, open it from there and turn reminders on.', 'iPhone’da avval CEFRprepni «Bosh ekranga qoʻshing», oʻsha yerdan oching va eslatmalarni yoqing.') : T('This browser does not support notifications.', 'Bu brauzer bildirishnomalarni qoʻllamaydi.'));
     btn.disabled = true;
     try {
       const p = await Notification.requestPermission();
@@ -393,7 +393,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       alertBox('🔔 ' + T('Reminders are on. You will get a notification when it is time to practise.', 'Eslatmalar yoqildi. Mashq vaqti kelganda bildirishnoma keladi.'));
       const c = q$('#gwApp'); if (c) c.outerHTML = appCard();
       bindApp();
-    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) || /no key/.test(e.message) ? T('Notifications are being set up. Try again later.', 'Bildirishnomalar sozlanmoqda. Keyinroq urinib koʻring.') : T('Could not turn on notifications: ', 'Bildirishnomani yoqib boʻlmadi: ') + e.message) }
+    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) || /no key/.test(e.message) ? T('Notifications are being set up. Try again later.', 'Bildirishnomalar sozlanmoqda. Keyinroq urinib koʻring.') : T('Could not turn on notifications. Try again later.', 'Bildirishnomani yoqib boʻlmadi. Keyinroq urinib koʻring.')) }
   }
   function appCard() {
     if (inMini()) return '';
@@ -401,7 +401,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     if (!inst && !push) return '';
     if (G('appHide', 0) > Date.now()) return '';
     const ios = iOS();
-    return `<div class="card ginst" id="gwApp" style="margin-top:14px"><span class="pdi" style="--c:#2f6fd6">${I('smartphone')}</span><div class="t"><b>${inst ? T('Install CEFRprep as an app', 'CEFRprep’ni ilova qilib oʻrnating') : T('Turn on practice reminders', 'Mashq eslatmalarini yoqing')}</b><p class="note" style="margin:2px 0 0">${inst ? (ios ? T('In Safari tap Share ⬆️ → "Add to Home Screen". Then open it from the icon: it works like an app and can send reminders.', 'Safari’da Ulashish ⬆️ → «Add to Home Screen» (Bosh ekranga qoʻshish) ni bosing. Keyin ikonkadan oching: ilova kabi ishlaydi va eslatma yubora oladi.') : T('One tap: an icon on your home screen, full screen, no app store.', 'Bir tugma: bosh ekraningizda ikonka, toʻliq ekran, Play Market kerak emas.')) : T('A short notification when your streak is at risk or your exam is near.', 'Seriyangiz yoʻqolay deganda yoki imtihon yaqinlashganda qisqa bildirishnoma.')}</p></div>
+    return `<div class="card ginst" id="gwApp" style="margin-top:14px"><span class="pdi" style="--c:#2f6fd6">${I('smartphone')}</span><div class="t"><b>${inst ? T('Install CEFRprep as an app', 'CEFRprepni ilova qilib oʻrnating') : T('Turn on practice reminders', 'Mashq eslatmalarini yoqing')}</b><p class="note" style="margin:2px 0 0">${inst ? (ios ? T('In Safari tap Share ⬆️ → "Add to Home Screen". Then open it from the icon: it works like an app and can send reminders.', 'Safarida Ulashish ⬆️ → «Add to Home Screen» (Bosh ekranga qoʻshish) ni bosing. Keyin ikonkadan oching: ilova kabi ishlaydi va eslatma yubora oladi.') : T('One tap: an icon on your home screen, full screen, no app store.', 'Bir tugma: bosh ekraningizda ikonka, toʻliq ekran, Play Market kerak emas.')) : T('A short notification when your streak is at risk or your exam is near.', 'Seriyangiz yoʻqolay deganda yoki imtihon yaqinlashganda qisqa bildirishnoma.')}</p></div>
       <div class="row" style="gap:8px">${inst ? `<button class="pri" id="gwInst">${I('download')}${T('Install', 'Oʻrnatish')}</button>` : ''}${push && !(ios && inst) ? `<button id="gwPush">${I('bell')}${T('Reminders', 'Eslatmalar')}</button>` : ''}<button id="gwAppX" title="${T('Hide', 'Yashirish')}" aria-label="${T('Hide', 'Yashirish')}">✕</button></div></div>`;
   }
   function bindApp() {
@@ -413,6 +413,9 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   /* =====================================================================
      dashboard: exam card, freeze line, app card
      ===================================================================== */
+  function strDraw() {
+    const ms = q$('.pdm-str .pdmv'); if (ms && window.prepStreak) { const n = prepStreak().n; ms.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const fl = q$('.pdh .achips .fl'); if (fl) fl.innerHTML = `${I('flame')}${n} ${T(n === 1 ? 'day' : 'days', 'kun')}` }
+  }
   async function dash() {
     if (cv() !== 'home' || !q$('.pdg')) return;
     const fz = autoFreeze();
@@ -420,11 +423,11 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     if (q$('#pdExamChip')) examChip(); else if (!q$('#gwExam')) { g.insertAdjacentHTML('afterend', examCard()); bindExam() }
     streakExtra();
     if (q$('#pdLinks')) appLink(); else if (!q$('#gwApp')) { const h = appCard(); if (h) { (q$('#gwExam') || g).insertAdjacentHTML('afterend', h); bindApp() } }
-    if (fz.length) setTimeout(() => freezeToast(fz), 900);
+    if (fz.length) { strDraw(); let k = 0; const f = () => q$('#phello') && ++k < 40 ? setTimeout(f, 500) : freezeToast(fz); setTimeout(f, 900) } /* not under the opening greeting */
     const r = await serverSync(fz);
     if (r && cv() === 'home' && q$('.pdg')) {
       const e = q$('#gwExam'); if (e) { e.outerHTML = examCard(); bindExam(); q$('#gwExam').classList.add('gwexo') } examChip();
-      const ms = q$('.pdm-str .pdmv'); if (ms && window.prepStreak) { const n = prepStreak().n; ms.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const fl = q$('.pdh .achips .fl'); if (fl) fl.innerHTML = `${I('flame')}${n} ${T(n === 1 ? 'day' : 'days', 'kun')}` }
+      strDraw();
       const sc = q$('.pd-str'); if (sc && window.prepStreak) { const v = sc.querySelector('.pdv'); const n = prepStreak().n; if (v) v.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const old = sc.querySelector('.gfz'); if (old) old.remove(); sc.querySelectorAll('.wkd i').forEach((el, i) => { const d = DAY() - (DAY() + 3) % 7 + i; el.classList.toggle('on', G('pdays', []).includes(d)) }); streakExtra() }
     }
   }
@@ -475,12 +478,12 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       <div class="sc"><div><div class="mut" style="font-size:13px">${T('Score (estimate)', 'Ball (taxminiy)')}</div><div class="v">${+c.score}<small>/75</small></div></div><div><div class="mut" style="font-size:13px">${T('Level', 'Daraja')}</div><span class="lv">${esc(c.lvl === 'below B1' ? T('below B1', 'B1 dan past') : c.lvl)}</span></div>${c.tot ? `<div><div class="mut" style="font-size:13px">${T('Correct answers', 'Toʻgʻri javoblar')}</div><div style="font-size:28px;font-weight:800">${+c.c}/${+c.tot}</div></div>` : ''}</div>
       <div class="ft"><div><div class="mut" style="font-size:13px">${T('Date', 'Sana')}</div><b>${dt ? fD(dt) : ''}</b><p class="mut" style="font-size:12px;max-width:430px;margin:10px 0 0">${T('This is a CEFRprep practice (mock) result, not the official Multilevel certificate. Scan the QR code to check it.', 'Bu CEFRprep mashq (mock) natijasi, rasmiy Multilevel sertifikati emas. Tekshirish uchun QR kodni skanerlang.')}</p></div>
       <div class="qr">${qrSvg(certUrl(c.code))}<div>${T('Scan to verify', 'Tekshirish uchun skanerlang')}</div></div></div></div>
-    <div class="row" style="justify-content:center;gap:8px;margin-top:14px">${!verify ? `<button class="pri" id="gwPrint">${I('download')}${T('Save as PDF / print', 'PDF qilib saqlash / chop etish')}</button><button id="gwShare">${I('send')}${T('Share the link', 'Havolani ulashish')}</button><button data-go="certs">${T('All my certificates', 'Barcha sertifikatlarim')}</button>` : `<button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprep’ni ochish')}</button>`}</div>`;
+    <div class="row" style="justify-content:center;gap:8px;margin-top:14px">${!verify ? `<button class="pri" id="gwPrint">${I('download')}${T('Save as PDF / print', 'PDF qilib saqlash / chop etish')}</button><button id="gwShare">${I('send')}${T('Share the link', 'Havolani ulashish')}</button><button data-go="certs">${T('All my certificates', 'Barcha sertifikatlarim')}</button>` : `<button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprepni ochish')}</button>`}</div>`;
   }
   function bindCert(c) {
     const p = q$('#gwPrint'); if (p) p.onclick = () => window.print();
     const s = q$('#gwShare'); if (s) s.onclick = async () => {
-      const u = certUrl(c.code), txt = T(`My CEFRprep mock result: ${c.score}/75 (${c.lvl})`, `CEFRprep mock natijam: ${c.score}/75 (${c.lvl})`);
+      const u = certUrl(c.code), txt = T(`My CEFRprep mock result: ${+c.score || 0}/75 (${c.lvl})`, `CEFRprep mock natijam: ${+c.score || 0}/75 (${c.lvl})`);
       try { if (navigator.share) return await navigator.share({ title: 'CEFRprep', text: txt, url: u }) } catch (e) { return }
       if (window.rdCopy) rdCopy(u)
     };
@@ -490,18 +493,22 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     app.innerHTML = skel(3);
     const qr = window.loadQR ? window.loadQR().catch(() => { }) : null; /* qr.js loads on demand (index.html, 2026-12-16) */
     let c = null, err = '';
-    try { c = await rpc('cert_get', { p_code: code }) } catch (e) { err = e.message }
+    try { c = await rpc('cert_get', { p_code: code }) } catch (e) { err = e.message || 'error' }
     await qr;
     if (cv() !== 'cert') return;
     const mine = c && me() && c.name === me().name && G('certs', []).includes(c.code);
-    if (!c) { app.innerHTML = `<div class="gbad">❌ ${noFn(err) ? T('Certificates are being set up.', 'Sertifikatlar sozlanmoqda.') : T(`No certificate with the code ${esc(code)} was found. It may be fake or mistyped.`, `${esc(code)} kodli sertifikat topilmadi. U soxta yoki kod notoʻgʻri yozilgan boʻlishi mumkin.`)}</div><div class="row" style="justify-content:center"><button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprep’ni ochish')}</button></div>`; return }
+    if (!c && err && !noFn(err)) { /* the server did not answer: that says nothing about the certificate */
+      app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto;text-align:center"><h1 style="font-size:24px">${T('Could not check right now', 'Hozir tekshirib boʻlmadi')}</h1><p>${T('The certificate was not checked: there is no answer from the server. Try again in a minute.', 'Sertifikat tekshirilmadi: serverdan javob kelmadi. Bir daqiqadan keyin qayta urinib koʻring.')}</p><div class="row" style="justify-content:center"><button class="pri" type="button" id="gwCertR">${T('Try again', 'Qayta urinish')}</button></div></div>`;
+      q$('#gwCertR').onclick = () => RV.cert(code); return }
+    if (!c) { app.innerHTML = `<div class="gbad">❌ ${noFn(err) ? T('Certificates are being set up.', 'Sertifikatlar sozlanmoqda.') : T(`No certificate with the code ${esc(code)} was found. It may be fake or mistyped.`, `${esc(code)} kodli sertifikat topilmadi. U soxta yoki kod notoʻgʻri yozilgan boʻlishi mumkin.`)}</div><div class="row" style="justify-content:center"><button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprepni ochish')}</button></div>`; return }
     app.innerHTML = certHTML(c, !mine); bindCert(c);
   };
   RV.certs = async function () {
     const m = me(); if (!m) { store.set('afterLogin', 'certs'); return go('account') }
     app.innerHTML = skel(2);
-    let L = []; try { L = await live(rpc('cert_mine', { p_sid: m.sid, p_pin: m.pin })) || [] } catch (e) { }
+    let L = [], bad = null; try { L = await live(rpc('cert_mine', { p_sid: m.sid, p_pin: m.pin })) || [] } catch (e) { bad = e }
     if (cv() !== 'certs') return;
+    if (bad && !noFn(bad.message)) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><h1 style="font-size:24px">${T('My certificates', 'Sertifikatlarim')}</h1><p>${esc(errMsg(bad))}</p><p class="note">${T('Your certificates are safe, they just could not be loaded.', 'Sertifikatlaringiz joyida, faqat hozir yuklanmadi.')}</p><button class="pri" data-go="certs">${T('Try again', 'Qayta urinish')}</button></div>`; return }
     app.innerHTML = `<div style="max-width:820px;margin:0 auto"><div class="xhd"><span class="xhi">${I('award')}</span><div><h1>${T('My certificates', 'Sertifikatlarim')}</h1><p class="note">${T('Finish a full Reading or Listening mock to get a certificate with a QR code that anyone can check.', 'Toʻliq Reading yoki Listening mockni yakunlang: istalgan odam tekshira oladigan QR kodli sertifikat olasiz.')}</p></div></div>
       ${L.length ? L.map(c => `<button class="card" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-bottom:10px" data-go="cert" data-id="${esc(c.code)}"><span class="pdi" style="--c:#16a06a">${I('award')}</span><span style="flex:1"><b>${SKN[c.skill] || esc(c.skill)} · ${+c.score}/75 · ${esc(c.lvl)}</b><small class="note" style="display:block">${fD(String(c.created_at).slice(0, 10))} · ${esc(c.code)}</small></span>${I('arrow-right')}</button>`).join('')
         : `<div class="card"><p style="margin:0 0 12px">${T('No certificates yet.', 'Hali sertifikat yoʻq.')}</p><div class="row"><button class="pri" data-go="reading">Reading mock</button><button data-go="listening">Listening mock</button></div></div>`}</div>`;
@@ -513,7 +520,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       const c = await rpc('cert_issue', { p_sid: m.sid, p_pin: m.pin, p_skill: d.skill, p_test: String(d.t), p_c: d.c, p_tot: d.tot, p_score: d.s75, p_lvl: d.lvl });
       const L = G('certs', []); if (!L.includes(c.code)) { L.push(c.code); S('certs', L.slice(-50)) }
       go('cert', c.code);
-    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) ? T('Certificates are being set up. Try again later.', 'Sertifikatlar sozlanmoqda. Keyinroq urinib koʻring.') : e.message) }
+    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) ? T('Certificates are being set up. Try again later.', 'Sertifikatlar sozlanmoqda. Keyinroq urinib koʻring.') : errMsg(e)) }
   }
   const lvl75 = s => s >= 65 ? 'C1' : s >= 51 ? 'B2' : s >= 38 ? 'B1' : 'below B1';
   function certBanner(skill) {
@@ -534,14 +541,14 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
      ===================================================================== */
   RV.centers = function () {
     app.innerHTML = `<div class="gb2">
-     <div class="hero"><span class="xtag" style="background:#3ddc9733;color:#3ddc97">${I('building-2')} ${T('For learning centres', 'Oʻquv markazlari uchun')}</span><h1>${T('CEFRprep Premium for your whole group', 'Butun guruhingiz uchun CEFRprep Premium')}</h1><p>${T('Your students practise Reading, Listening, Writing and Speaking every day at home; you see who practises and how their scores grow.', 'Oʻquvchilaringiz uyda har kuni Reading, Listening, Writing va Speaking mashq qiladi; siz kim mashq qilayotganini va bali qanday oʻsayotganini koʻrasiz.')}</p></div>
+     <div class="hero"><span class="xtag" style="background:#3ddc9733;color:#3ddc97">${I('building-2')} ${T('For learning centres', 'Oʻquv markazlari uchun')}</span><h1>${T('CEFRprep Premium for your whole group', 'Butun guruhingiz uchun CEFRprep Premium')}</h1><p>${T('Your students practise Reading, Listening, Writing and Speaking every day at home; you see who practises and how their scores grow.', 'Oʻquvchilaringiz uyda har kuni Reading, Listening, Writing va Speaking mashq qiladi; siz kim mashq qilayotganini va balli qanday oʻsayotganini koʻrasiz.')}</p></div>
      <div class="grid">
-      <div class="card">${I('book-open')}<b>${T('70+ tests in every skill', 'Har bir koʻnikmada 70+ test')}</b><span class="note">${T('Reading, Listening, Writing, Speaking in the real exam format, with explanations.', 'Haqiqiy imtihon formatidagi Reading, Listening, Writing, Speaking, izohlari bilan.')}</span></div>
+      <div class="card">${I('book-open')}<b>${T('70 tests in every skill', 'Har bir koʻnikmada 70 ta test')}</b><span class="note">${T('Reading, Listening, Writing, Speaking in the real exam format, with explanations.', 'Haqiqiy imtihon formatidagi Reading, Listening, Writing, Speaking, izohlari bilan.')}</span></div>
       <div class="card">${I('mic')}<b>${T('Instant Speaking and Writing feedback', 'Speaking va Writing boʻyicha darhol feedback')}</b><span class="note">${T('4 criteria, the weakest one, phrases to fix it and a C1 sample answer.', '4 ta mezon, eng zaif mezon, uni tuzatadigan iboralar va C1 javob namunasi.')}</span></div>
       <div class="card">${I('calendar-days')}<b>${T('A plan and reminders', 'Reja va eslatmalar')}</b><span class="note">${T('Today\'s 20 minutes, streaks, exam countdown and Telegram reminders keep students practising.', '«Bugungi 20 daqiqa», seriya, imtihon hisobi va Telegram eslatmalar oʻquvchini mashqda ushlab turadi.')}</span></div>
       <div class="card">${I('chart-column')}<b>${T('A monthly report for the centre', 'Markaz uchun oylik hisobot')}</b><span class="note">${T('Excel: every student\'s activity, test scores and level.', 'Excel: har bir oʻquvchining faolligi, test ballari va darajasi.')}</span></div>
       <div class="card">${I('award')}<b>${T('Mock certificates with QR', 'QR kodli mock sertifikatlar')}</b><span class="note">${T('Parents can check each result themselves.', 'Ota-onalar natijani oʻzlari tekshira oladi.')}</span></div>
-      <div class="card">${I('wallet')}<b>${T('One contract, one payment', 'Bitta shartnoma, bitta toʻlov')}</b><span class="note">${T('Pay once for 10 to 50+ students instead of each student paying.', 'Har bir oʻquvchi alohida toʻlamaydi: 10 tadan 50+ gacha oʻquvchi uchun bir marta toʻlov.')}</span></div>
+      <div class="card">${I('wallet')}<b>${T('One contract, one payment', 'Bitta shartnoma, bitta toʻlov')}</b><span class="note">${T('Pay once for 10 to 50+ students instead of each student paying.', 'Har bir oʻquvchi alohida toʻlamaydi: 10 tadan 50 tagacha va undan koʻp oʻquvchi uchun bir marta toʻlov.')}</span></div>
      </div>
      <div class="grid">
       <div class="card"><h3 style="margin-top:0">${T('How it works', 'Qanday ishlaydi')}</h3><ol class="steps">
@@ -567,7 +574,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       try {
         await rpc('b2b_lead', { p_center: q$('#gbC').value.trim(), p_person: q$('#gbN').value.trim(), p_phone: ph, p_n: +q$('#gbS').value || null, p_note: q$('#gbX').value.trim() });
         F.outerHTML = `<div class="gok">✅ ${T('Thank you! We received your request and will call you soon.', 'Rahmat! Soʻrovingiz qabul qilindi, tez orada qoʻngʻiroq qilamiz.')}</div>`;
-      } catch (x) { b.disabled = false; er.textContent = noFn(x.message) ? T('Requests are being set up. Please try again later.', 'Soʻrovlar sozlanmoqda. Keyinroq urinib koʻring.') : x.message }
+      } catch (x) { b.disabled = false; er.textContent = noFn(x.message) ? T('Requests are being set up. Please try again later.', 'Soʻrovlar sozlanmoqda. Keyinroq urinib koʻring.') : errMsg(x) }
     };
   };
   // a small link to the centres page under the Premium page
@@ -612,13 +619,15 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   function hoAsk(cur, nw) {
     return new Promise(res => {
       const o = document.createElement('div'); o.id = 'gwIh'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.innerHTML = `<div class="bx"><h3>${T('Switch account?', 'Akkauntni almashtirasizmi?')}</h3>
+      o.innerHTML = !cur ? `<div class="bx"><h3>${T('Open this account?', 'Shu akkaunt ochilsinmi?')}</h3>
+       <p class="note" style="margin:8px 0">${nw ? T('This link opens the account of', 'Bu havola shu akkauntni ochadi:') + ` <b>${esc(nw)}</b>. ` : ''}${T('Open it only if it is yours.', 'Faqat oʻzingizniki boʻlsa oching.')}</p>
+       <div class="row"><button class="pri" type="button" data-y>${T('Yes, it is mine', 'Ha, bu meniki')}</button><button type="button" data-n>${T('No', 'Yoʻq')}</button></div></div>` : `<div class="bx"><h3>${T('Switch account?', 'Akkauntni almashtirasizmi?')}</h3>
        <p class="note" style="margin:8px 0">${T('This browser is logged in as', 'Bu brauzerda ochiq akkaunt:')} <b>${esc(cur || '')}</b>.<br>${T('Your Telegram app account:', 'Telegram ilovangizdagi akkaunt:')} <b>${esc(nw || '')}</b>.</p>
        <div class="row"><button class="pri" type="button" data-y>${T('Switch', 'Almashtirish')}</button><button type="button" data-n>${T('Stay', 'Qolish')}</button></div></div>`;
       const done = v => { o.remove(); res(v) };
       o.querySelector('[data-y]').onclick = () => done(true); o.querySelector('[data-n]').onclick = () => done(false);
       o.onclick = e => { if (e.target === o) done(false) };
-      document.body.appendChild(o); o.querySelector('[data-y]').focus();
+      document.body.appendChild(o); if (window.prepModal) prepModal(o, { label: cur ? T('Switch account?', 'Akkauntni almashtirasizmi?') : T('Open this account?', 'Shu akkaunt ochilsinmi?'), close: () => done(false) }); else o.querySelector('[data-y]').focus();
     });
   }
   /* mv: the student comes from the old github.io address (index.html head, 2026-12-22).
@@ -639,7 +648,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     if (!/^[0-9a-f]{64}$/.test(c) || !on()) return;
     const B = document.body, unhold = () => B.classList.remove('gwtgw');
     B.classList.add('gwtgw'); setTimeout(unhold, 2500);   // no sign-up page flash while the code is checked
-    const m = me(); let r = null;
+    const m = me(); let r = null, sw = null;
     try {
       if (m) {
         // another account (or the same one) is already open in this browser: never swap it silently
@@ -648,11 +657,22 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
         if (pk.sid === m.sid) { unhold(); rpc('st_handoff_use', { p_code: c, p_sid: m.sid }).catch(() => { }); return }
         unhold();
         if (!(await hoAsk(m.name, pk.name))) return;
-        if (/^k:/.test(m.pin || '')) rpc('student_logout', { p_sid: m.sid, p_pin: m.pin }).catch(() => { });
+        sw = m;
+      }
+      /* a guest is asked too (2026-12-24): a link made by somebody else must not quietly put this phone into his account.
+         Only the real move from the old address, which the browser itself confirms, goes on without a question. */
+      else if (!(mv === '1' && document.referrer.indexOf('https://xurshidrasulov189-creator.github.io/') === 0)) {
+        let pk = null, ans = false; try { pk = await rpc('st_handoff_peek', { p_code: c }); ans = true } catch (e) { }
+        if (ans && (!pk || !pk.sid)) return; // used or old code
+        unhold(); if (!(await hoAsk('', pk ? pk.name : ''))) return; if (me()) return;
       }
       r = await rpc('st_handoff_use', { p_code: c });
     } catch (e) { console.warn('gw handoff', e.message) } finally { unhold() }
-    if (!r || !r.sid || !r.tok) return;
+    if (!r || !r.sid || !r.tok) return sw ? alertBox(T('The account was not switched. Open the link again.', 'Akkaunt almashmadi. Havolani qaytadan oching.')) : undefined;
+    if (sw) { /* the first account's progress leaves with it (brand/sync.js), then its key is ended */
+      if (window.syncLeave) await Promise.race([syncLeave(sw), new Promise(z => setTimeout(z, 4000))]);
+      if (/^k:/.test(sw.pin || '')) rpc('student_logout', { p_sid: sw.sid, p_pin: sw.pin }).catch(() => { });
+    }
     setMe({ sid: r.sid, pin: r.tok, name: r.name, group: r.group, phone: r.phone, tg: !(r.pw && r.phone) });
     try { store.set('lastName', r.name); store.set('authMode', 'in'); localStorage.removeItem('mls_tgauto'); localStorage.removeItem('mls_meCache'); localStorage.removeItem('mls_afterLogin') } catch (e) { }
     try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }

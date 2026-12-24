@@ -11,7 +11,7 @@
   const me = () => { try { return typeof ME === 'function' ? ME() : null } catch (e) { return null } };
   const inMini = () => /tgWebApp/.test(location.hash) || /tgWebApp/.test(sessionStorage.getItem('mls_tgh') || '');
   const busy = () => !!(window.prepInTest && prepInTest());
-  const VIEW = { xato: ['mistakes', 'today'], xatolar: ['mistakes'], soz: ['cards'], natija: ['score'], today: ['today'], plan: ['plan'], premium: ['premium'] };
+  const VIEW = { xato: ['mistakes', 'today'], xatolar: ['mistakes'], soz: ['cards'], ustoz: ['whist'], natija: ['score'], today: ['today'], plan: ['plan'], premium: ['premium'] };
 
   /* ---------- 1. ?go= ---------- */
   let code = '';

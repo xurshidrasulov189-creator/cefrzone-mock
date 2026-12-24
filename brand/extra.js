@@ -1,6 +1,6 @@
 /* CEFRprep extra tools (2026-12-09, simplified 2026-12-11), prep site only:
    - free Speaking demo without sign-up (#demo): only linked from the landing page
-   - "Mening balim" (#score): score prediction + level map + 0–75 calculator on one page (old #map, #predict, #calc open it)
+   - "Mening ballim" (#score): score prediction + level map + 0–75 calculator on one page (old #map, #predict, #calc open it)
    - shadowing and dictation with the question-bank audio (#shadow)
    - askBox(): "ask a question about this feedback" under Writing and Speaking feedback (Premium; replaces the old tutor page)
    Uses the main script's helpers (T, esc, app, go, store, ME, rpc, CLOUD, bank, LANG …) at call time only.
@@ -63,7 +63,7 @@
 .xhd{display:flex;gap:14px;align-items:center;margin-bottom:16px}.xhd h1{margin:0}.xhd .note{margin:4px 0 0;font-size:16px}
 .xhi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:26px;background:color-mix(in srgb,var(--pt-acc,#3ddc97) 22%,transparent);color:var(--pt-ink,#0f2a4a)}
 html[data-pt=dark] .xhi{color:#3ddc97}
-.xlv{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:800;color:#fff;background:var(--c)}
+.xlv{display:inline-block;padding:3px 12px;border-radius:99px;font-weight:800;color:#fff;background:var(--c);background:color-mix(in srgb,var(--c) 75%,#0f2a4a)}
 .xq{font-size:22px;font-weight:700;line-height:1.35;margin:8px 0 6px}
 .xtag{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 .xrec{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-top:16px}
@@ -73,14 +73,14 @@ html[data-pt=dark] .xring b{background:#13233a}
 .xbig{font-size:54px;font-weight:800;line-height:1}.xbig small{font-size:20px;color:var(--mut);font-weight:700}
 .xbar{position:relative;height:12px;border-radius:99px;background:color-mix(in srgb,var(--mut) 16%,transparent);margin:14px 0 22px}
 .xbar i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#14a39a,#3ddc97)}
-.xbar span{position:absolute;top:16px;transform:translateX(-50%);font-size:11px;font-weight:700;color:var(--mut)}
+.xbar span{position:absolute;top:16px;transform:translateX(-50%);font-size:12px;font-weight:700;color:var(--mut)}
 .xbar em{position:absolute;top:-3px;bottom:-3px;width:2px;background:color-mix(in srgb,var(--mut) 55%,transparent)}
 .xgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .xsk{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
 .xsk .ic{grid-row:span 2;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c);font-size:20px}
 .xsk b{font-size:17px}.xin{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .xin input[type=number]{width:90px;font-size:20px;font-weight:800;text-align:center}.xin input[type=range]{flex:1;min-width:140px;accent-color:#14a39a}
-.xseg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.xseg button{min-height:32px;padding:4px 12px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:700}
+.xseg{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:3px;gap:2px}.xseg button{min-height:44px;padding:4px 12px;border:0;border-radius:99px;background:none;font-size:13px;font-weight:700}
 .xseg button.on{background:var(--pt-ink,#0f2a4a);color:#fff}
 html[data-pt=dark] .xseg button.on{background:#3ddc97;color:#0b1625}
 .xtl{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin-top:14px}
@@ -88,12 +88,11 @@ html[data-pt=dark] .xseg button.on{background:#3ddc97;color:#0b1625}
 html[data-pt=dark] .xtool{background:#13233a}
 .xtool .ic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c);font-size:20px}
 .xtool b{display:block;font-size:16px}.xtool small{display:block;color:var(--mut);margin-top:2px;font-size:13px;line-height:1.35}
-.xtool .xb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:11px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
+.xtool .xb{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
 .xdemo{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;align-items:center}
 .xdemo .qbox{border-radius:18px;padding:18px;background:color-mix(in srgb,#3ddc97 14%,transparent);border:1px dashed color-mix(in srgb,#14a39a 50%,transparent)}
 @media (max-width:760px){.xdemo{grid-template-columns:1fr}.xbig{font-size:44px}}
-.xchips{display:flex;flex-wrap:wrap;gap:8px}.xchips button{min-height:36px;padding:6px 14px;border-radius:99px;font-size:14px}
-.xchips button.on{background:var(--pt-ink,#0f2a4a);color:#fff;border-color:transparent}
+
 .xsent{font-size:22px;line-height:1.5;font-weight:600;margin:10px 0}
 .xtext span{cursor:pointer;border-radius:6px;padding:1px 2px}.xtext span.on{background:color-mix(in srgb,#3ddc97 35%,transparent)}.xtext span.dn{color:#0b7a4f}
 .xdiff .ok{color:#0b7a4f;font-weight:700}.xdiff .miss{color:#b45309;text-decoration:underline wavy;font-weight:700}.xdiff .bad{color:#c0392b;text-decoration:line-through}
@@ -103,10 +102,8 @@ html[data-pt=dark] .xtool{background:#13233a}
 .xmsg.a{align-self:flex-start;background:color-mix(in srgb,var(--mut) 12%,transparent);border-bottom-left-radius:4px}
 .xmsg ul{margin:6px 0;padding-left:20px}.xmsg code{background:rgba(0,0,0,.08);padding:1px 5px;border-radius:5px}
 .xsend{display:flex;gap:8px;margin-top:10px}.xsend textarea{flex:1;min-height:52px;max-height:160px;resize:vertical}
-.xrep table{width:100%;border-collapse:collapse;font-size:15px}.xrep th,.xrep td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
-.xrep h2{margin:22px 0 8px;font-size:20px}.xrep .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.xrep .tile{border:1px solid var(--line);border-radius:14px;padding:12px}.xrep .tile b{display:block;font-size:26px}.xrep .tile span{color:var(--mut);font-size:13px}
-@media print{header,#tabbar,#psheet,footer,#foot,.noprint,.ptoast{display:none!important}body{background:#fff!important}.xw{max-width:none}.card{box-shadow:none!important;break-inside:avoid}}
+
+@media print{header,#tabbar,#psheet,footer,#foot,.ptoast{display:none!important}body{background:#fff!important}.xw{max-width:none}.card{box-shadow:none!important;break-inside:avoid}}
 `;
   document.head.appendChild(st);
 
@@ -184,7 +181,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     A.innerHTML = `<p class="note" style="margin:0 0 12px">${T('Enter your scores (0–75) or correct answers and see your Multilevel level.', 'Ballaringizni (0–75) yoki toʻgʻri javoblar sonini kiriting va Multilevel darajangizni biling.')}</p>
      <div class="xdemo" style="align-items:start"><div class="card">${SKL.map(([k, n, ic, c, rl]) => `<div class="xsk" style="--c:${c};margin-bottom:18px"><span class="ic">${I(ic)}</span><b>${n}</b>
        ${rl ? `<span class="xseg" data-k="${k}"><button data-m="1">${T('Correct of 35', '35 tadan toʻgʻri')}</button><button data-m="0">${T('Score 0–75', 'Ball 0–75')}</button></span>` : `<span class="note">${T('Score 0–75', 'Ball 0–75')}</span>`}
-       <div class="xin" style="grid-column:1/-1"><input type="number" inputmode="numeric" data-k="${k}" min="0"><input type="range" data-k="${k}" min="0"><span class="note" data-o="${k}"></span></div></div>`).join('')}</div>
+       <div class="xin" style="grid-column:1/-1"><input type="number" inputmode="numeric" aria-label="${n}" data-k="${k}" min="0"><input type="range" aria-label="${n}" data-k="${k}" min="0"><span class="note" data-o="${k}"></span></div></div>`).join('')}</div>
       <div class="card" id="clOut"></div></div>
      <p class="note">${T('Listening and Reading: correct answers are turned into points with an approximate table (6 ≈ 20, 13 ≈ 38, 20 ≈ 51, 29 ≈ 65); the official table is not published, so every score here is an estimate. The overall score is the average of the four skills.', 'Listening va Reading: toʻgʻri javoblar taxminiy jadval boʻyicha ballga oʻtkaziladi (6 ≈ 20, 13 ≈ 38, 20 ≈ 51, 29 ≈ 65); rasmiy jadval eʼlon qilinmagan, shuning uchun bu yerdagi har bir ball taxminiy. Umumiy ball toʻrt koʻnikmaning oʻrtachasi.')}</p>`;
     const pts = k => { const x = S[k]; return x.raw ? conv75(x.v, 35) : x.v };
@@ -231,7 +228,7 @@ html[data-pt=dark] .xtool{background:#13233a}
   function shStop() { if (SH && SH.src) { try { SH.src.stop() } catch (e) { } SH.src = null } }
   /* iPhone: "Failed to start the audio device" (a phone call or another app holds the sound): resume() is refused and onended never comes, so
      "Listen" stayed silent and "Repeat after it" hung. Now: one more try with a fresh AudioContext, then a clear message, and the promise always ends. */
-  const shMute = () => { const r = q$('#shRes'); if (r) r.textContent = T('The phone did not let the sound start. End the call or close the other app with sound, then press Listen again.', 'Telefon ovozni yoqishga ruxsat bermadi. Qoʻngʻiroqni tugating yoki ovoz chiqarayotgan boshqa ilovani yoping va «Tinglash» ni qayta bosing.') };
+  const shMute = () => { const r = q$('#shRes'); if (r) r.textContent = T('The phone did not let the sound start. End the call or close the other app with sound, then press Listen again.', 'Telefon ovozni yoqishga ruxsat bermadi. Qoʻngʻiroqni tugating yoki ovoz chiqarayotgan boshqa ilovani yoping va «Tinglash»ni qayta bosing.') };
   function shPlay(i, rate, again) {
     shStop(); const me = SH, [s, e] = i < 0 ? [0, SH.buf.duration] : SH.seg[i], c = ac(), up = c.state === 'running' ? Promise.resolve() : Promise.resolve(c.resume());
     const src = c.createBufferSource(); src.buffer = SH.buf; src.playbackRate.value = rate || SH.rate; src.connect(c.destination);
@@ -330,7 +327,7 @@ html[data-pt=dark] .xtool{background:#13233a}
       // score: speech recognition when it works; otherwise (no SR, SR error or SR silent, e.g. in Telegram) a recording with a voice in it counts as done
       SH.shp[i] = heard ? diff(S[i], heard).pct : (await voiced(SH.my)) ? 100 : 0;
       if (heard) { const d = diff(S[i], heard); res.innerHTML = `${T('Match', 'Mos kelish')}: <b>${d.pct}%</b> · <span class="xdiff">${d.ref.map(w => `<span class="${w.ok ? 'ok' : 'miss'}">${esc(w.w)}</span>`).join(' ')}</span>` }
-      else res.textContent = T('Recorded. Press "My voice" or "Compare".', 'Yozib olindi. "Mening ovozim" yoki "Solishtirish" ni bosing.');
+      else res.textContent = T('Recorded. Press "My voice" or "Compare".', 'Yozib olindi. «Mening ovozim» yoki «Solishtirish»ni bosing.');
       if (SH.hw && SH.shp[i] === 0) res.textContent = T('No voice was heard. Say it again, clearly and a bit louder.', 'Ovozingiz eshitilmadi. Aniqroq va balandroq qayta ayting.');
       else if (SH.hw && !heard) res.textContent = '✅ ' + T('Recorded. Press "Compare" to check yourself, then go on.', 'Yozib olindi. «Solishtirish» bilan oʻzingizni tekshiring va davom eting.');
     };
@@ -412,7 +409,7 @@ html[data-pt=dark] .xtool{background:#13233a}
   function predHTML(p, forParent) {
     if (p.o == null) return `<div class="card"><p style="margin:0">${forParent ? T('There are no test results yet.', 'Hali test natijalari yoʻq.') : T('No results yet. Take a Reading or Listening test and come back.', 'Hali natija yoʻq. Reading yoki Listening test ishlang va qayting.')}</p>${forParent ? '' : `<div class="row" style="margin-top:12px"><button class="pri" data-go="reading">Reading</button><button data-go="listening">Listening</button></div>`}</div>`;
     const r = p.n === 4 ? 4 : 6, lo = Math.max(0, p.o - r), hi = Math.min(75, p.o + r);
-    return `<div class="card"><span class="xtag">${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</span>
+    return `<div class="card"><span class="xtag">${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon balli')}</span>
       <div class="row" style="align-items:flex-end;gap:16px;margin-top:8px"><div class="xbig">${p.o}<small> / 75</small></div>${chip(lvOf(p.o))}<span class="note">${T('likely range', 'ehtimoliy oraliq')} ${lo}–${hi}</span></div>${scoreBar(p.o)}
       <p class="note" style="margin:0">${T(`Based on ${p.n} of 4 skills.`, `4 ta koʻnikmadan ${p.n} tasi boʻyicha.`)}${p.n < 4 ? ' ' + T('Results in every skill make the prediction more accurate.', 'Har bir koʻnikmadan natija boʻlsa, prognoz aniqroq boʻladi.') : ''}</p>
       ${p.proj ? `<p style="margin:10px 0 0">${I('calendar-days')} ${T(`At this pace, on the exam day (${fmtD(p.proj.at)}): about <b>${p.proj.v}</b>`, `Shu surʼatda imtihon kuni (${fmtD(p.proj.at)}): taxminan <b>${p.proj.v}</b>`)} ${chip(lvOf(p.proj.v))}</p>` : ''}</div>
@@ -421,13 +418,13 @@ html[data-pt=dark] .xtool{background:#13233a}
   }
   const needLogin = (icon, title, text) => page(icon, title, text, `<div class="card"><p style="margin:0 0 12px">${T('Log in to use this. It is free.', 'Buning uchun kiring. Bu bepul.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`);
   /* =====================================================================
-     4b. "Mening balim": prediction + level map + calculator on one screen
+     4b. "Mening ballim": prediction + level map + calculator on one screen
      ===================================================================== */
   RV.score = async function () {
     const me = ME(), M = window.uxMap;
-    app.innerHTML = page('gauge', T('My level', 'Darajam'), T('Level test, your estimated exam score, every exam part and the 0–75 calculator on one page.', 'Daraja testi, taxminiy imtihon balingiz, imtihonning har bir parti va 0–75 kalkulyator bitta sahifada.'), `
-      <nav class="sctabs" aria-label="${T('Sections', 'Boʻlimlar')}">${[['scTop', 'gauge', T('My score', 'Balim')], ['scMap', 'map', T('Level map', 'Xarita')], ['scCalc', 'calculator', T('Calculator', 'Kalkulyator')]].map(([id, ic, l]) => `<button type="button" class="sm" data-sc="${id}">${I(ic)}${l}</button>`).join('')}</nav>
-      <span id="scTop"></span>${window.uxLevelCard ? uxLevelCard() : ''}${window.chkHTML ? chkHTML() : ''}<section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon bali')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card">${(() => { const U = window.uxInfo ? uxInfo() : {}; const ok = e => e && e.known >= 2 ? e : null, r = ok(U.eR), l = ok(U.eL); if (!r && !l) return ''; const box = (n, e) => e ? `<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:14px;background:var(--soft)"><span class="note">${n}</span><b style="display:block;font-size:28px">${e.v}<small style="font-size:14px;color:var(--mut)">/75</small></b><span class="note">${e.known}/${e.all} ${T('parts tried', 'part ishlangan')}</span></div>` : ''; return `<p style="margin:0 0 10px"><b>${T('From the tests on this device', 'Shu qurilmadagi testlaringizdan')}:</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${box('Reading', r)}${box('Listening', l)}</div>` })()}<p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon balingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
+    app.innerHTML = page('gauge', T('My level', 'Darajam'), T('Level test, your estimated exam score, every exam part and the 0–75 calculator on one page.', 'Daraja testi, taxminiy imtihon ballingiz, imtihonning har bir parti va 0–75 kalkulyator bitta sahifada.'), `
+      <nav class="sctabs" aria-label="${T('Sections', 'Boʻlimlar')}">${[['scTop', 'gauge', T('My score', 'Ballim')], ['scMap', 'map', T('Level map', 'Xarita')], ['scCalc', 'calculator', T('Calculator', 'Kalkulyator')]].map(([id, ic, l]) => `<button type="button" class="sm" data-sc="${id}">${I(ic)}${l}</button>`).join('')}</nav>
+      <span id="scTop"></span>${window.uxLevelCard ? uxLevelCard() : ''}${window.chkHTML ? chkHTML() : ''}<section id="scPred"><h2>${I('trending-up')} ${T('Predicted exam score', 'Taxminiy imtihon balli')}</h2><div id="scPredB">${me ? skel(2) : `<div class="card">${(() => { const U = window.uxInfo ? uxInfo() : {}; const ok = e => e && e.known >= 2 ? e : null, r = ok(U.eR), l = ok(U.eL); if (!r && !l) return ''; const box = (n, e) => e ? `<div style="flex:1;min-width:130px;padding:12px 14px;border-radius:14px;background:var(--soft)"><span class="note">${n}</span><b style="display:block;font-size:28px">${e.v}<small style="font-size:14px;color:var(--mut)">/75</small></b><span class="note">${e.known}/${e.all} ${T('parts tried', 'part ishlangan')}</span></div>` : ''; return `<p style="margin:0 0 10px"><b>${T('From the tests on this device', 'Shu qurilmadagi testlaringizdan')}:</b></p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px">${box('Reading', r)}${box('Listening', l)}</div>` })()}<p style="margin:0 0 12px">${T('Log in (free) and we predict your exam score from all your results.', 'Kiring (bepul) va barcha natijalaringizdan imtihon ballingizni taxmin qilamiz.')}</p><button class="pri" data-go="account">${I('log-in')}${T('Log in', 'Kirish')}</button></div>`}</div></section>
       <section id="scMap" style="margin-top:26px">${M ? M.html() : ''}</section>
       <details class="card scCalc" id="scCalc" style="margin-top:26px"><summary style="cursor:pointer;font-weight:800;font-size:18px">${I('calculator')} ${T('Score calculator', 'Ball kalkulyatori')} <span class="note" style="font-weight:400;font-size:14px">· ${T('type your scores and see the level', 'ballaringizni yozing va darajani biling')}</span></summary><div id="scCalcB" style="margin-top:14px"></div></details>`, 1);
     if (M) M.bind(q$('#scMap'));
@@ -437,7 +434,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     /* old deep links (#calc, #map, #predict) open this page at the right section */
     const old = { '#calc': 'scCalc', '#map': 'scMap', '#predict': 'scPred' }[location.hash]; if (old) setTimeout(() => jump(old), 60);
     if (!me) return;
-    let rep; try { rep = await live(rpc('student_report', { p_sid: me.sid, p_pin: me.pin })) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(e.message)}</p></div>`; return }
+    let rep; try { rep = await live(rpc('student_report', { p_sid: me.sid, p_pin: me.pin })) } catch (e) { const b = q$('#scPredB'); if (b) b.innerHTML = `<div class="card"><p style="margin:0">${/function|schema/i.test(e.message) ? T('This feature is being set up. Try again later.', 'Bu imkoniyat sozlanmoqda. Keyinroq urinib koʻring.') : esc(window.errMsg ? errMsg(e) : T('Could not load. Try again.', 'Yuklab boʻlmadi. Qayta urinib koʻring.'))}</p></div>`; return }
     const b = q$('#scPredB'); if (__curView() !== 'score' || !b) return;
     b.innerHTML = predHTML(predict(rep || {})) + `<p class="note">${T('A prediction, not a promise: it uses your latest results and the approximate 0–75 bands.', 'Bu vaʼda emas, prognoz: oxirgi natijalaringiz va taxminiy 0–75 jadvalidan foydalanadi.')}</p>`;
   };
@@ -500,7 +497,7 @@ html[data-pt=dark] .xtool{background:#13233a}
     }
     if (where === 'dashboard' && false) { /* Tools block merged into the "Mashq" group (2026-12-12) */
       const g = app.querySelector('#pdEnd') || app.querySelector('.pdg'); if (!g || app.querySelector('#xTools')) return;
-      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('My score, my words and shadowing.', 'Mening balim, Lugʻatim va shadowing.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
+      g.insertAdjacentHTML(g.id === 'pdEnd' ? 'beforebegin' : 'afterend', `<section class="hub hgrp" id="xTools"><div class="hh"><div><h2><span class="hgi">${I('zap')}</span>${T('Tools', 'Vositalar')}</h2><p>${T('My score, my words and shadowing.', 'Darajam, Lugʻatim va shadowing.')}</p></div></div><div class="xtl">${TOOLS().filter(t => !['mistakes', 'level'].includes(t[0])).map(toolBtn).join('')}</div></section>`);
     }
   };
 })();

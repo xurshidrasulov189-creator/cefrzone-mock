@@ -9,6 +9,8 @@
 // 2026-12-19 {spx}: checks one Speaking homework answer with Gemini (secret GEMINI_API_KEY, the same one student-bot uses;
 // Supabase secrets are shared by all functions of the project). Stage 1 = first answer, 0–5 band, 3.5+ to pass;
 // stage 2 = the student reads the sample aloud; stage 3 = answers again and must use 3+ new things from the sample.
+// 2026-12-24b (audit fixes): a post Telegram refused goes back to the queue (hw_undo) and the next 5-minute tick sends it; a group that became
+// a supergroup keeps its posts (hw_chat_move); every call has a timeout. Both RPCs are in exam_fix_1224.sql; without them the bot works as before.
 // Secret (Edge Functions -> Secrets): GROUP_BOT_TOKEN (from @BotFather). "Verify JWT" must be OFF for this function.
 // After deploying, open <function URL>?setup=1&key=<SETUP_KEY> once. SETUP_KEY (Edge Functions -> Secrets, same secret as
 // student-bot) is REQUIRED since 2026-12-14: without it ?setup is refused (anyone could re-point the webhook).
@@ -29,16 +31,35 @@ const txt = (s, st = 200) => new Response(s, { status: st, headers: { "Content-T
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const skHeaders = () => { const k = SKEY(); return Object.assign({ apikey: k }, k.startsWith("eyJ") ? { Authorization: "Bearer " + k } : {}); };
 
+const NET_MS = 20000; // a hanging call must not eat the 150 s wall clock
+async function timed(url, opt = {}, ms = NET_MS) { // fetch + body read under one timeout
+  const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), ms);
+  try { const r = await fetch(url, { ...opt, signal: ac.signal }); return { ok: r.ok, status: r.status, text: await r.text() }; }
+  catch (e) { throw new Error(e?.name === "AbortError" ? "timeout" : "fetch failed"); }
+  finally { clearTimeout(tm); }
+}
+const noRpc = (e) => e?.status === 404 || /PGRST202|Could not find the function/i.test(e?.message || "");
 async function rpc(fn, args) {
-  const r = await fetch(SB() + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", ...skHeaders() }, body: JSON.stringify(args) });
-  const t = await r.text();
-  if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch {} throw new Error(m); }
+  const r = await timed(SB() + "/rest/v1/rpc/" + fn, { method: "POST", headers: { "Content-Type": "application/json", ...skHeaders() }, body: JSON.stringify(args) });
+  const t = r.text;
+  if (!r.ok) { let m = t; try { m = JSON.parse(t).message || t; } catch {} const e = new Error(m); e.status = r.status; throw e; }
   return t ? JSON.parse(t) : null;
 }
-async function tg(method, body) {
-  const r = await fetch("https://api.telegram.org/bot" + BOT() + "/" + method, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const j = await r.json().catch(() => ({ ok: false, description: "bad json" }));
-  if (!j.ok && j.parameters?.retry_after) { await wait(j.parameters.retry_after * 1000 + 200); return tg(method, body); }
+// a group that became a supergroup has a new chat id: remember it here and in the database
+const MOVED = new Map();
+async function moveChat(from, to) {
+  if (MOVED.get(String(from)) === String(to)) return;
+  MOVED.set(String(from), String(to));
+  await rpc("hw_chat_move", { p_old: String(from), p_new: String(to) }).catch((e) => console.error("hw_chat_move", e.message));
+}
+async function tg(method, body, tries = 0) {
+  if (body.chat_id !== undefined && MOVED.has(String(body.chat_id))) body = { ...body, chat_id: MOVED.get(String(body.chat_id)) };
+  let j;
+  try { const r = await timed("https://api.telegram.org/bot" + BOT() + "/" + method, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); try { j = JSON.parse(r.text); } catch { j = { ok: false, description: "bad json" }; } }
+  catch (e) { throw new Error(method + ": " + e.message); }
+  // at most 2 retries, each wait 5 s at most: one busy group must not hold up all the others
+  if (!j.ok && j.parameters?.migrate_to_chat_id && tries < 2) { await moveChat(body.chat_id, j.parameters.migrate_to_chat_id); return tg(method, { ...body, chat_id: String(j.parameters.migrate_to_chat_id) }, tries + 1); }
+  if (!j.ok && j.parameters?.retry_after && tries < 2) { await wait(Math.min(5000, j.parameters.retry_after * 1000 + 200)); return tg(method, body, tries + 1); }
   if (!j.ok) throw new Error(method + ": " + j.description);
   return j.result;
 }
@@ -50,20 +71,20 @@ async function hookSecret() {
 
 /* ---------- Storage (private buckets) ---------- */
 async function sign(bucket, paths, secs) {
-  const r = await fetch(SB() + "/storage/v1/object/sign/" + bucket, { method: "POST", headers: { "Content-Type": "application/json", ...skHeaders() }, body: JSON.stringify({ expiresIn: secs, paths }) });
-  const j = await r.json().catch(() => []);
-  if (!r.ok) throw new Error("sign: " + JSON.stringify(j));
+  const r = await timed(SB() + "/storage/v1/object/sign/" + bucket, { method: "POST", headers: { "Content-Type": "application/json", ...skHeaders() }, body: JSON.stringify({ expiresIn: secs, paths }) });
+  if (!r.ok) throw new Error("sign: " + r.text);
+  let j = []; try { j = JSON.parse(r.text); } catch { /* no links */ }
   const out = {};
   for (const x of j) if (x.signedURL) out[x.path] = SB() + "/storage/v1" + (x.signedURL.startsWith("/") ? "" : "/") + x.signedURL;
   return out;
 }
 async function upload(bucket, path, bytes, mime) {
-  const r = await fetch(SB() + "/storage/v1/object/" + bucket + "/" + path, { method: "POST", headers: { "Content-Type": mime, "x-upsert": "true", "cache-control": "3600", ...skHeaders() }, body: bytes });
-  if (!r.ok) throw new Error("upload: " + (await r.text()));
+  const r = await timed(SB() + "/storage/v1/object/" + bucket + "/" + path, { method: "POST", headers: { "Content-Type": mime, "x-upsert": "true", "cache-control": "3600", ...skHeaders() }, body: bytes }, 45000);
+  if (!r.ok) throw new Error("upload: " + r.text);
 }
 async function removeFiles(bucket, paths) {
-  const r = await fetch(SB() + "/storage/v1/object/" + bucket, { method: "DELETE", headers: { "Content-Type": "application/json", ...skHeaders() }, body: JSON.stringify({ prefixes: paths }) });
-  if (!r.ok) throw new Error("remove: " + (await r.text()));
+  const r = await timed(SB() + "/storage/v1/object/" + bucket, { method: "DELETE", headers: { "Content-Type": "application/json", ...skHeaders() }, body: JSON.stringify({ prefixes: paths }) });
+  if (!r.ok) throw new Error("remove: " + r.text);
 }
 const b64bytes = (s) => { const b = atob(String(s).replace(/^data:[^,]*,/, "")); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
 const pageName = (p) => "p" + String(p).padStart(3, "0") + ".webp";
@@ -80,38 +101,38 @@ function when(iso) {
 }
 let ART = null, VOC = null;
 async function siteData(site) {
-  if (!ART) ART = Object.assign({}, ...(await Promise.all(["b1", "b2"].map((lv) => fetch(site + `articles/${lv}.json`).then((r) => r.json()).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}))))));
-  if (!VOC) VOC = await fetch(site + "hw/vocab.json").then((r) => r.json()).catch(() => ({}));
+  if (!ART) ART = Object.assign({}, ...(await Promise.all(["b1", "b2"].map((lv) => timed(site + `articles/${lv}.json`).then((r) => JSON.parse(r.text)).then((j) => Object.fromEntries(j.a.map((a) => [a.id, a.t]))).catch(() => ({}))))));
+  if (!VOC) VOC = await timed(site + "hw/vocab.json").then((r) => JSON.parse(r.text)).catch(() => ({}));
 }
 const PXT = ["ls", "rd", "sc", "sp", "vocab", "gr", "art", "vt", "wb", "dc", "sh"];
 const TASK = { wb: "Workbook", ls: "Listening", rd: "Reading", gr: "Grammatika", vt: "Vocabulary test", vocab: "Lugʻat", sp: "Speaking", art: "Maqola", sc: "Script", sh: "Shadowing", dc: "Diktant", wr: "Writing (xat)" };
 function taskList(d) {
   const L = [];
-  if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b> — platformada toʻliq bajariladi`);
+  if (d?.wb?.length) L.push(`📗 <b>Workbook ${esc((d.wbl || []).join(" va "))}</b>: platformada toʻliq bajariladi`);
   if (d?.px) {
-    if (d.lp?.length) L.push(`🎧 <b>Listening</b> — Part ${esc(d.lp.join(" / "))}: yeching, izohni koʻchiring, rasmini yuklang`);
-    if (d.rp?.length) L.push(`📖 <b>Reading</b> — Part ${esc(d.rp.join(" / "))}: yeching, izohni koʻchiring, rasmini yuklang`);
-    if (d.wt) L.push(`✍️ <b>Writing</b> — Task ${esc(d.wt)}: yozib, rasmini yuklang`);
-    if (d.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
-    if (d.vocab?.length) L.push(`🔤 <b>Vocabulary</b> — Readingdagi ${d.vocab.length} ta soʻz (5 soniya)`);
-    if (d.gr) L.push(`🧩 <b>Grammar</b> — ${esc(d.grt || "")}`);
-    if (d.art) L.push(`📰 <b>Article</b> — «${esc(d.artt || "")}» + mashqlar`);
+    if (d.lp?.length) L.push(`🎧 <b>Listening</b>, Part ${esc(d.lp.join(" / "))}: yeching, izohni koʻchiring, rasmini yuklang`);
+    if (d.rp?.length) L.push(`📖 <b>Reading</b>, Part ${esc(d.rp.join(" / "))}: yeching, izohni koʻchiring, rasmini yuklang`);
+    if (d.wt) L.push(`✍️ <b>Writing</b>, Task ${esc(d.wt)}: yozib, rasmini yuklang`);
+    if (d.sp?.topic) L.push(`🎤 <b>Speaking</b>: ${esc(d.sp.topic)} (har savolga ovozli javob)`);
+    if (d.vocab?.length) L.push(`📝 <b>Lugʻat</b>: Readingdagi ${d.vocab.length} ta soʻz (5 soniya)`);
+    if (d.gr) L.push(`🧩 <b>Grammatika</b>: ${esc(d.grt || "")}`);
+    if (d.art) L.push(`📰 <b>Maqola</b>: «${esc(d.artt || "")}» + mashqlar`);
     L.push(`⬇️ Materiallarni PDF qilib platformadan yuklab olish mumkin`);
     return L;
   }
-  if (d?.rd?.t) L.push(`📖 <b>Reading</b> — Test ${esc(d.rd.t)}, ${esc(d.rd.p)}-qism (60%+)`);
-  if (d?.ls?.t) L.push(`🎧 <b>Listening</b> — Test ${esc(d.ls.t)}, ${esc(d.ls.p)}-qism (60%+)`);
-  if (d?.vt) L.push(`🔤 <b>Vocabulary test</b> — Unit ${esc(d.vt)} (${VOC?.[d.vt]?.length || 50} ta soʻz, har biriga 5 soniya)`);
-  if (d?.vocab?.length) L.push(`📝 <b>Lugʻat</b> — ${d.vocab.length} ta yangi soʻz`);
-  if (d?.gr) L.push(`🧩 <b>Grammatika</b> — ${esc(String(d.gr).toUpperCase())} dars: mashqlar 70%+, speaking va writing`);
-  if (d?.sp?.topic) L.push(`🎤 <b>Speaking</b> — ${esc(d.sp.topic)} (har savolga ovozli javob)`);
-  if (d?.art) L.push(`📰 <b>Maqola (${esc(String(d.art).slice(0, 2).toUpperCase())})</b> — «${esc(ART?.[d.art] || d.art)}» + mashqlar`);
-  if (d?.sct) L.push(`🎧 <b>Script</b> — audioni tinglab, eshitganingizni yozish (~1,5 daqiqa, 80%+)`);
-  else if (d?.scw) L.push(`✍️ <b>Writing</b> — topshiriq, kamida ${esc(d.scw)} soʻz`);
-  else if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b> — speaking mavzusi boʻyicha oʻz matningiz (taxminan 250 soʻz)`);
-  if (d?.wr?.q) L.push(`✉️ <b>Writing</b> — norasmiy xat (taxminan 80 soʻz)`);
-  if (d?.sh) L.push(`🗣️ <b>Shadowing</b> — namuna javobni gapma-gap takrorlash (80%+)`);
-  if (d?.dc) L.push(`🎧 <b>Diktant</b> — eshitib yozish (80%+)`);
+  if (d?.rd?.t) L.push(`📖 <b>Reading</b>: Test ${esc(d.rd.t)}, ${esc(d.rd.p)}-qism (60%+)`);
+  if (d?.ls?.t) L.push(`🎧 <b>Listening</b>: Test ${esc(d.ls.t)}, ${esc(d.ls.p)}-qism (60%+)`);
+  if (d?.vt) L.push(`🔤 <b>Vocabulary test</b>: Unit ${esc(d.vt)} (${VOC?.[d.vt]?.length || 50} ta soʻz, har biriga 5 soniya)`);
+  if (d?.vocab?.length) L.push(`📝 <b>Lugʻat</b>: ${d.vocab.length} ta yangi soʻz`);
+  if (d?.gr) L.push(`🧩 <b>Grammatika</b>: ${esc(String(d.gr).toUpperCase())} dars, mashqlar 70%+, speaking va writing`);
+  if (d?.sp?.topic) L.push(`🎤 <b>Speaking</b>: ${esc(d.sp.topic)} (har savolga ovozli javob)`);
+  if (d?.art) L.push(`📰 <b>Maqola (${esc(String(d.art).slice(0, 2).toUpperCase())})</b>: «${esc(ART?.[d.art] || d.art)}» + mashqlar`);
+  if (d?.sct) L.push(`🎧 <b>Script</b>: audioni tinglab, eshitganingizni yozish (~1,5 daqiqa, 80%+)`);
+  else if (d?.scw) L.push(`✍️ <b>Writing</b>: topshiriq, kamida ${esc(d.scw)} soʻz`);
+  else if (d?.sp?.topic || d?.sc) L.push(`✍️ <b>Script</b>: speaking mavzusi boʻyicha oʻz matningiz (taxminan 250 soʻz)`);
+  if (d?.wr?.q) L.push(`✉️ <b>Writing</b>: norasmiy xat (taxminan 80 soʻz)`);
+  if (d?.sh) L.push(`🗣️ <b>Shadowing</b>: namuna javobni gapma-gap takrorlash (80%+)`);
+  if (d?.dc) L.push(`🎧 <b>Diktant</b>: eshitib yozish (80%+)`);
   return L;
 }
 const btn = (site) => ({ reply_markup: { inline_keyboard: [[{ text: "📲 Platformada ochish", url: site + (String(site).includes("?") ? "&" : "?") + "src=guruh#hw" }]] } });
@@ -123,7 +144,7 @@ async function sendJob(j) {
     const text = `📚 <b>${esc(j.group)} · ${j.n}-dars uyga vazifasi</b>${d.u ? " (Unit " + esc(d.u) + ")" : ""}\n${d.t ? "<i>" + esc(d.t) + "</i>\n" : ""}\n`
       + L.map((x, i) => `${i + 1}. ${x}`).join("\n")
       + (d.wb?.length && L.length > 1 ? "\n\n⚠️ Vazifalar ketma-ket ochiladi: avval <b>Workbook</b>, u 100% boʻlgach keyingisi va hokazo." : L.length > 1 ? "\n\n⚠️ Vazifalar shu tartibda, ketma-ket ochiladi." : "")
-      + (j.due ? `\n\n⏰ Muddat: keyingi dars — <b>${when(j.due)}</b>` : "");
+      + (j.due ? `\n\n⏰ Muddat: keyingi dars, <b>${when(j.due)}</b>` : "");
     return say(j.chat, text, btn(j.site));
   }
   if (j.k === "rep") {
@@ -141,11 +162,11 @@ async function sendJob(j) {
     const short = (n) => { const w = String(n || "").trim().split(/\s+/); return (w[0] || "").slice(0, 18) + (w[1] ? " " + w[1][0].toUpperCase() + "." : ""); };
     const sc = rows.map((r) => ({ r, n: ks.filter((t) => r.st?.[t] === true).length })).sort((x, y) => y.n - x.n || String(x.r.name).localeCompare(String(y.r.name)));
     const grid = sc.map(({ r, n }) => ks.map((t) => (t in (r.st || {}) ? (r.st[t] === true ? "✅" : "❌") : "➖")).join("") + ` ${n}/${ks.length} ${esc(short(r.name))}`);
-    const text = `📊 <b>${esc(j.group)} · ${j.n}-dars vazifasi — ${j.i}-hisobot</b>` + (j.due ? `\n⏰ Muddat: <b>${when(j.due)}</b>` : "") + "\n\n"
+    const text = `📊 <b>${esc(j.group)} · ${j.n}-dars vazifasi, ${j.i}-hisobot</b>` + (j.due ? `\n⏰ Muddat: <b>${when(j.due)}</b>` : "") + "\n\n"
       + (rows.length ? ks.map((t, i) => `${kc(i)} ${nm(t)}`).join("\n") + "\n\n" + ks.map((_, i) => kc(i)).join("") + "\n" + grid.join("\n")
         : "Guruhda hali oʻquvchi yoʻq. Oʻquvchilar platformada «Uyga vazifa» boʻlimida guruh kodini kiritadi.")
       + `\n\n🏁 <b>${ok.length} / ${rows.length}</b> hammasini topshirdi`
-      + (j.i === 3 && ok.length < rows.length ? "\n🔴 Hali bajarmaganlar — darsgacha ulguring!" : "");
+      + (j.i === 3 && ok.length < rows.length ? "\n🔴 Hali bajarmaganlar, darsgacha ulguring!" : "");
     return say(j.chat, text, btn(j.site));
   }
   if (j.k === "rem") {
@@ -158,9 +179,16 @@ async function sendJob(j) {
 const isDone = (st) => Object.entries(st || {}).every(([k, v]) => k === "wbn" || k === "wbt" || v === true);
 
 async function tick(key) {
-  const jobs = await rpc("hw_due", { p_key: key });
+  const t0 = Date.now(), jobs = await rpc("hw_due", { p_key: key });
   let n = 0;
-  for (const j of jobs || []) { try { await sendJob(j); n++; } catch (e) { console.error("job", j.k, j.chat, e.message); } }
+  // hw_due has already marked every job as posted: what Telegram refused (or what does not fit in this run) goes back, the next tick sends it.
+  // After a timeout the post may be in the group already, and a removed bot cannot post: those are not repeated.
+  const undo = ({ rows, d, ...job }) => rpc("hw_undo", { p_key: key, p_job: job }).catch((e) => console.error("hw_undo", e.message));
+  for (const j of jobs || []) {
+    if (Date.now() - t0 > 110000) { await undo(j); continue; }
+    try { await sendJob(j); n++; }
+    catch (e) { console.error("job", j.k, j.chat, e.message); if (!/timeout|fetch failed|kicked|blocked|chat not found|not a member|deactivated/i.test(e.message)) await undo(j); }
+  }
   // once an hour: delete Speaking recordings older than 30 days
   if (new Date().getUTCMinutes() < 5) {
     try {
@@ -178,11 +206,14 @@ async function onUpdate(u) {
     await say(mcm.chat.id, "👋 Salom! Men CEFRprep guruh botiman: dars tugagach uyga vazifani yuboraman, 3 marta kim bajargani haqida hisobot beraman va darsdan 3 soat va 1 soat oldin eslataman.\n\nUlash uchun admin panel → <b>Uyga vazifa</b> → guruhdagi <code>/ulash KOD</code> buyrugʻini shu guruhga yozing.").catch(() => {});
     return;
   }
-  const m = u.message; if (!m?.text) return;
+  const m = u.message;
+  if (m?.migrate_to_chat_id && m.chat) return moveChat(m.chat.id, m.migrate_to_chat_id);
+  if (!m?.text) return;
   const chat = m.chat, text = m.text.trim();
   const ul = /^\/ulash(?:@\w+)?\s+([A-Za-z0-9]{4,12})/.exec(text);
   if (ul && ["group", "supergroup"].includes(chat.type)) {
-    const g = await rpc("hw_link_chat", { p_link: ul[1], p_chat: String(chat.id), p_title: chat.title || "" }).catch(() => null);
+    const g = await rpc("hw_link_chat", { p_link: ul[1], p_chat: String(chat.id), p_title: chat.title || "" }).catch((e) => { console.error("hw_link_chat", e.message); return undefined; });
+    if (g === undefined) return say(chat.id, "⚠️ Xato yuz berdi. Birozdan keyin qayta yozing.");
     if (!g) return say(chat.id, "⚠️ Kod notoʻgʻri. Admin panel → Uyga vazifa boʻlimidagi kodni tekshiring.");
     const days = (g.days || []).map((d) => DAYS[d]).join(", ");
     return say(chat.id, `✅ Guruh ulandi: <b>${esc(g.name)}</b> (${esc(g.level)})\nDarslar: ${esc(days)}, ${esc(g.t)}\n\nEndi har dars tugagach uyga vazifa shu yerga keladi. Oʻquvchilar platformada <b>Uyga vazifa</b> boʻlimida guruh kodini bir marta kiritishi kerak.`);
@@ -207,12 +238,18 @@ async function onWb(b) {
   const s = await sign("workbook", pages.map(pageName), 900);
   return json({ name: who.name, urls: Object.fromEntries(pages.map((p) => [p, s[pageName(p)] || null])) });
 }
+// per-student daily cap (tools/hw_spx_limit.sql). Until that SQL is run the RPC is missing and nothing is counted.
+async function spTick(sid) {
+  try { await rpc("hw_spx_tick", { p_sid: sid }); }
+  catch (e) { if (/limit/.test(String(e?.message))) throw new Error("limit"); if (!noRpc(e)) console.error("hw_spx_tick", e.message); }
+}
 async function onUp(b) {
   const who = await rpc("hw_auth", { p_sid: b.sid, p_pin: b.pin, p_pw: null });
   const bytes = b64bytes(b.b64 || "");
   if (bytes.length < 2000 || bytes.length > 5500000) return json({ error: "size" }, 400);
   const mime = /^audio\/(webm|ogg|mp4|mpeg|wav)/.exec(String(b.mime || ""))?.[0] || "audio/webm";
   const ext = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "m4a", "audio/mpeg": "mp3", "audio/wav": "wav" }[mime];
+  await spTick(who.sid); // the same daily cap as the checks: 150 recordings
   const path = `${who.sid}/${+b.lesson || 0}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   await upload("hw-audio", path, bytes, mime);
   return json({ path });
@@ -272,8 +309,7 @@ const BANDS = `Band scale (0-5, steps of 0.5) for a Pre-Intermediate / B1 learne
 0 = silence, noise, not English, not an answer to this question, or reading/reciting a ready text in a flat reading voice.`;
 async function onSpx(b) {
   const who = await rpc("hw_auth", { p_sid: b.sid, p_pin: b.pin, p_pw: null });
-  // per-student daily cap (tools/hw_spx_limit.sql). Until that SQL is run the RPC is missing and the check is skipped.
-  try { await rpc("hw_spx_tick", { p_sid: who.sid }); } catch (e) { if (/limit/.test(String(e?.message))) throw new Error("busy"); }
+  await spTick(who.sid);
   const me = await rpc("hw_me", { p_sid: b.sid, p_pin: b.pin });
   const L = (me?.lessons || []).find((l) => String(l.id) === String(b.lesson)); const S = L?.d?.sp;
   if (!S) return json({ error: "bad request" }, 400);
@@ -323,7 +359,8 @@ async function onUpFile(b) { // Practice homework: photo / pdf of the student's 
   const okMagic = mime === "image/jpeg" ? hx(0, 3) === "ffd8ff" : mime === "image/png" ? hx(0, 4) === "89504e47"
     : mime === "image/webp" ? asc(0, 4) === "RIFF" && asc(8, 4) === "WEBP" : mime === "application/pdf" ? asc(0, 5) === "%PDF-" : asc(4, 4) === "ftyp";
   if (!okMagic) return json({ error: "Faqat rasm yoki PDF" }, 400);
-  await rpc("hw_upf_tick", { p_sid: who.sid });
+  try { await rpc("hw_upf_tick", { p_sid: who.sid }); }
+  catch (e) { if (/limit/.test(e.message)) return json({ error: "Kuniga 30 ta fayl yuklash mumkin. Ertaga davom eting." }, 429); if (!noRpc(e)) throw e; }
   const ext = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/heic": "heic", "image/heif": "heif", "application/pdf": "pdf" }[mime];
   const path = `${who.sid}/${+b.lesson || 0}-${crypto.randomUUID().slice(0, 8)}.${ext}`;
   await upload("hw-files", path, bytes, mime);
@@ -365,7 +402,7 @@ export async function handler(req) {
       try { const u = await setup(self); return txt(`Tayyor ✅ Guruh boti @${u} ulandi. Endi botni guruhlarga qoʻshing va admin panel → Uyga vazifa dagi /ulash KOD ni guruhga yozing.`); }
       catch (e) { console.error("setup", e); return txt("Xato yuz berdi. GROUP_BOT_TOKEN toʻgʻriligini tekshiring va Supabase → Edge Functions → group-bot → Logs ni qarang.", 500); }
     }
-    return txt("CEFRprep group bot");
+    return txt("CEFRprep group bot 2026-12-24b");
   }
   const body = await req.json().catch(() => ({}));
   try {
@@ -388,7 +425,8 @@ export async function handler(req) {
     if (body.wbup) return await onWbUp(body.wbup);
   } catch (e) {
     const m = String(e?.message || e), known = /wrong pin|wrong password|not in a group|busy/.exec(m);
-    if (!known) console.error("group-bot request", m); // details only in the logs, never to the user (2026-12-14)
+    if (!known && m !== "limit") console.error("group-bot request", m); // details only in the logs, never to the user (2026-12-14)
+    if (m === "limit") return json({ error: "Bugungi ovozli javoblar limiti (150 ta) tugadi. Ertaga davom eting." }, 429); // the site shows this text as it is
     return json({ error: known ? known[0] : "server" }, known ? (known[0] === "busy" ? 503 : 403) : 500);
   }
   return json({ error: "bad request" }, 400);

@@ -3,7 +3,7 @@
    - XP for real study only: finished Reading/Listening part or test (10 + up to 20 for the score, +25 for a full test),
      Writing task 25, grammar lesson / article 10, word cards 2 (max 20 a day), fixed mistake 3, first visit of the day 5,
      daily quest 20, all 3 quests = a chest (40–60), streak 3/7/14/30 days = 20/50/100/200.
-   - Game level from XP (level n starts at 40·(n−1)² XP) with ranks; separate from the CEFR level (motion.js prepLevelUp).
+   - Game level from XP (level n starts at 40·(n−1)² XP) with ranks; separate from the CEFR level.
    - 3 daily quests (same for the whole day, picked from what the student can do), badges page view 'yutuqlar'.
    - Existing students are seeded once from their history (tests, Writing, study days) without pop-ups.
    - Sounds: soft Web Audio taps on buttons, tabs, sheets, answer choices; quiet while audio/video plays, while the
@@ -163,7 +163,7 @@
   const queue = []; let showing = false;
   function enqueue(f) { queue.push(f); if (!showing) next() }
   let waited = 0;
-  const busyTop = () => { const n = $q('#nwNote'); return (n && n.offsetParent !== null && !n.hidden) || !!$q('.ptoast:not(.out)') || !!$q('#mlvl') || !!$q('#psheet.open') || inTest() };
+  const busyTop = () => { const n = $q('#nwNote'); return (n && n.offsetParent !== null && !n.hidden) || !!$q('.ptoast:not(.out)') || !!$q('#psheet.open') || inTest() };
   function next() {
     if (!queue.length) { showing = false; return } showing = true;
     if (inTest()) { waited = 0; return setTimeout(next, 1000) } // inside a running test nothing pops up: held until the test ends (body.inexam rule)
@@ -171,9 +171,14 @@
     waited = 0; const f = queue.shift(); f(() => setTimeout(next, 180));
   }
   const inTest = () => window.prepInTest ? prepInTest() : document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam');
+  /* the score page of a finished test gets a quiet "+18 XP" line (2026-12-24: one celebration per result, no pop-up over the score) */
+  function onPage(n) {
+    const h = $q('#app .rres'); if (!h || h.querySelector('.gmxpl')) return false;
+    h.insertAdjacentHTML('beforeend', `<p class="gmxpl">${I('zap')}+${n} XP</p>`); return true;
+  }
   function add(n, why, silent) {
     if (!G || !n) return; const l0 = LV(G.xp); G.xp += n; const d = DAY(); G.log[d] = (G.log[d] || 0) + n; save();
-    if (!silent) enqueue(done => pop(n, why, done));
+    if (!silent && !onPage(n)) enqueue(done => pop(n, why, done));
     const l1 = LV(G.xp); if (l1 > l0 && !silent) enqueue(done => levelUp(l1, done));
     check(silent); refresh();
   }
@@ -275,7 +280,7 @@
   function ring(p, r) { const C = 2 * Math.PI * r; return `<svg class="gmring" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}"/><circle class="on" cx="32" cy="32" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}"/></svg>` }
   function lvBlock(big) {
     const n = LV(G.xp), a = LXP(n), b = LXP(n + 1), p = (G.xp - a) / (b - a), r = rank(n);
-    return `<div class="gmlvb${big ? ' big' : ''}" style="--c:${r[3]}"><span class="gmhexw">${ring(p, 28)}<span class="gmhex"><b>${n}</b></span></span><span class="gmlvt"><small>Level ${n}</small><b>${E(rankName(n))}</b><span class="gmxb"><i style="width:${Math.round(p * 100)}%"></i></span><em>${G.xp - a}/${b - a} XP</em></span></div>`;
+    return `<div class="gmlvb${big ? ' big' : ''}" style="--c:${r[3]}"><span class="gmhexw">${ring(p, 28)}<span class="gmhex"><b>${n}</b></span></span><span class="gmlvt"><small>Level ${n}</small><${big ? 'h1' : 'b'}>${E(rankName(n))}</${big ? 'h1' : 'b'}><span class="gmxb"><i style="width:${Math.round(p * 100)}%"></i></span><em>${G.xp - a}/${b - a} XP</em></span></div>`;
   }
   function questList() {
     const q = quests();

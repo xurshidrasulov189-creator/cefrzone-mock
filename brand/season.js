@@ -41,7 +41,7 @@ html.mlite .szgar i{animation:none;box-shadow:none}
 .szcd .szn span{min-width:40px;text-align:center;padding:5px 4px;border-radius:10px;background:rgba(255,255,255,.1);font-size:11px;line-height:1.1}
 .szcd .szn span em{display:block;font-style:normal;font-weight:800;font-size:17px;color:#ffd27a}
 @media(max-width:420px){.szcd{flex-wrap:wrap;padding:12px}.szcd .szn{margin-left:52px}}
-#szSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+#szSnow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,body.rdx-on .szcd,body.inexam .szcd{display:none!important}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -75,7 +75,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     let anchor = app.querySelector('.pdh, .ph'); if (!anchor) return;
     if (anchor.classList.contains('pdh') && anchor.nextElementSibling) anchor = anchor.nextElementSibling;
     const T = window.T || ((e, u) => u);
-    anchor.insertAdjacentHTML('afterend', `<div class="szcd" role="note"><span class="szt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M2 12h20"/></svg></span><div><b>${T('New Year 2027 is coming', 'Yangi yil 2027 ga oz qoldi')}</b><small>${T('Meet it one level higher: 20 minutes a day.', 'Uni bir daraja yuqori kutib oling: kuniga 20 daqiqa.')}</small></div><div class="szn"></div></div>`);
+    anchor.insertAdjacentHTML('afterend', `<div class="szcd" role="note"><span class="szt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M2 12h20"/></svg></span><div><b>${T('New Year 2027 is coming', '2027-yilga oz qoldi')}</b><small>${T('Meet it one level higher: 20 minutes a day.', 'Uni bir daraja yuqori kutib oling: kuniga 20 daqiqa.')}</small></div><div class="szn"></div></div>`);
     tick();
   }
   function tick() {
@@ -88,8 +88,11 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
   if (has('ny')) setInterval(() => { if (!document.hidden) tick() }, 30000);
 
   /* snow: one canvas, 3 depth layers (far / mid / near), soft pre-rendered flakes, wind gusts, scroll parallax.
-     ~70 flakes on a phone, ~120 on a computer; home / landing only, paused when hidden or in a test. */
+     ~70 flakes on a phone, ~120 on a computer; home / landing only, paused when hidden, in a test or while a sheet / pop-up is open.
+     2026-12-24: drawn ~20 times a second (it moves slowly) and it rests after 20 s without a touch or scroll; it goes on with the next one. */
   const snowOff = () => { try { return localStorage.mls_snow === '0' } catch (e) { return false } };
+  let act = Date.now(), chk = 0, onNow = false;
+  const wake = () => { act = Date.now(); if (!raf) snow() };
   let cvs, ctx, flakes = [], raf = 0, last = 0, sy = scrollY, born = 0, spr = {};
   const LAY = [ // r: radius px, v: fall px/s, a: alpha, d: depth (wind + parallax)
     { n: [40, 70], r: [.7, 1.5], v: [14, 24], a: [.35, .6], d: .35 },
@@ -97,7 +100,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     { n: [7, 12], r: [3, 5.2], v: [52, 78], a: [.7, .95], d: 1.15 }];
   function snowOn() {
     if (!has('snow') || snowOff() || calm() || H.classList.contains('mlite')) return false;
-    return homeish() && !document.hidden;
+    return homeish() && !document.hidden && Date.now() - act < 20e3 && !document.querySelector('#psheet.open,.lask,.rkov,.rdDlg,#phello,#nwNote:not([hidden]),.pmsh,.fnov,.prmod');
   }
   function sprite(dark) { // white soft flake; on light pages a small soft blue-grey dot
     const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
@@ -107,7 +110,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     g.fillStyle = r; g.beginPath(); g.arc(32, 32, 32, 0, 6.283); g.fill(); return c;
   }
   const rnd = (a) => a[0] + Math.random() * (a[1] - a[0]);
-  function size() { const r = Math.min(devicePixelRatio || 1, innerWidth < 600 ? 1.5 : 2); cvs.width = innerWidth * r; cvs.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0) }
+  function size() { const r = Math.min(devicePixelRatio || 1, innerWidth < 600 ? 1 : 1.5); cvs.width = innerWidth * r; cvs.height = innerHeight * r; ctx.setTransform(r, 0, 0, r, 0, 0) }
   function mk(L, y) {
     return { L, x: Math.random() * (innerWidth + 80) - 40, y: y == null ? -12 - Math.random() * 40 : y, r: rnd(L.r), v: rnd(L.v), a: rnd(L.a),
       p: Math.random() * 6.28, f: .6 + Math.random() * 1.1, s: 8 + Math.random() * 22, t: Math.random() * 6.28 };
@@ -116,8 +119,11 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     return (Math.sin(t * .13) * .6 + Math.sin(t * .37 + 1.3) * .3 + Math.sin(t * .071 + 4) * .4) * 26;
   }
   function loop(ts) {
-    raf = 0; if (!snowOn()) { ctx && ctx.clearRect(0, 0, innerWidth, innerHeight); return }
-    const dt = Math.min(.05, (ts - (last || ts)) / 1000); last = ts; const t = ts / 1000;
+    raf = 0;
+    if (last && ts - last < 48) { raf = requestAnimationFrame(loop); return } /* ~20 frames a second */
+    if (!chk-- || !onNow) { chk = 6; onNow = snowOn() }
+    if (!onNow) { if (ctx) ctx.clearRect(0, 0, innerWidth, innerHeight); return }
+    const dt = Math.min(.1, (ts - (last || ts)) / 1000); last = ts; const t = ts / 1000;
     const dark = H.getAttribute('data-pt') === 'dark', S = spr[dark ? 'd' : 'l'] || (spr[dark ? 'd' : 'l'] = sprite(dark));
     const dy = scrollY - sy; sy = scrollY; const w = wind(t), W = innerWidth, Hh = innerHeight;
     const fade = Math.min(1, (ts - born) / 1500);
@@ -145,7 +151,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
       const big = innerWidth >= 600 ? 1 : 0;
       for (const L of LAY) for (let i = 0; i < L.n[big]; i++) flakes.push(mk(L, Math.random() * innerHeight));
     }
-    if (!raf && snowOn()) { last = 0; sy = scrollY; if (!born) born = performance.now(); raf = requestAnimationFrame(loop) }
+    if (!raf && (onNow = snowOn())) { last = 0; chk = 0; sy = scrollY; if (!born) born = performance.now(); raf = requestAnimationFrame(loop) }
   }
   /* switch "Qor" in the Men sheet, under "Ovoz va titrash" */
   function addSwitch() {
@@ -157,7 +163,8 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     document.getElementById('shSnow').onclick = e => { e.stopPropagation(); try { localStorage.mls_snow = snowOff() ? '1' : '0' } catch (x) { } document.getElementById('shSnow').remove(); addSwitch(); snow() };
   }
 
-  function run() { decorate(); snow(); addSwitch() }
+  let runT = 0;
+  const run = () => { if (!runT) runT = setTimeout(() => { runT = 0; decorate(); snow(); addSwitch() }, 60) };
   const start = () => {
     run();
     const app = document.getElementById('app');
@@ -165,6 +172,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     new MutationObserver(run).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     new MutationObserver(addSwitch).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('visibilitychange', run);
+    ['pointerdown', 'scroll', 'keydown'].forEach(e => addEventListener(e, wake, { passive: true, capture: true }));
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

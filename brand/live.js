@@ -83,7 +83,7 @@
     const p = petState(), s = STG[p.st], nx = STG[p.st + 1], pct = Math.min(100, Math.round(p.food / 30 * 100));
     let svg = window.prepPrepi ? prepPrepi(p.mood === 'sleep' || p.mood === 'sad' ? 'sad' : p.mood, 112) : '';
     const at = svg.lastIndexOf('</g></svg>'); if (at > 0) svg = svg.slice(0, at) + extras(p.st) + svg.slice(at); // inside the body group, so it moves with Prepi
-    const grow = nx ? T2(`${nx[0] - p.g.xp} XP to “${nx[1]}”`, `“${nx[2]}” gacha ${nx[0] - p.g.xp} XP`) : T2('Fully grown!', 'Toʻliq oʻsdi!');
+    const grow = nx ? T2(`${nx[0] - p.g.xp} XP to “${nx[1]}”`, `«${nx[2]}»gacha ${nx[0] - p.g.xp} XP`) : T2('Fully grown!', 'Toʻliq oʻsdi!');
     return `<div class="card gmpet m-${p.mood}" id="gmPet">
       <button type="button" class="gmpa" aria-label="Prepi" style="--ps:${s[3]}" data-nosnd>${svg}</button>
       <div class="gmpb"><div class="gmph"><b>Prepi</b><span class="gmps">${E(T2(s[1], s[2]))}</span></div>
@@ -127,7 +127,7 @@
   }
   function liveCard() {
     const L = live || {}, feed = (L.feed || []).slice(0, 4), online = +L.online || 0, today = +L.today || 0;
-    const nums = (online >= 2 ? `<div class="gmln"><i class="gmdot"></i><b>${online}</b><span>${T2('people on CEFRprep now', 'kishi hozir CEFRprep da')}</span></div>` : '')
+    const nums = (online >= 2 ? `<div class="gmln"><i class="gmdot"></i><b>${online}</b><span>${T2('people on CEFRprep now', 'kishi hozir CEFRprepda')}</span></div>` : '')
       + (today >= 3 ? `<div class="gmln"><span class="gmlt">${I('circle-check')}</span><b>${today}</b><span>${T2('tests done today', 'ta test bugun ishlandi')}</span></div>` : '');
     const fd = feed.length ? `<ul class="gmfeed">${feed.map(x => `<li${x.f ? ' class="fr"' : ''}><span class="gmav">${E((x.n || '?').charAt(0))}</span><span><b>${E(x.n || '')}</b>${x.f ? ` <em>${T2('friend', 'doʻstingiz')}</em>` : ''} · ${E(what(x))}</span><small>${ago(+x.s || 0)}</small></li>`).join('')}</ul>` : '';
     return `<div class="card gmlive" id="gmLive"><div class="gmqh"><h3>${I('users')}${T2('Live', 'Jonli')}</h3>${nums ? `<span class="gmtd"><i class="gmdot"></i>${T2('live', 'jonli')}</span>` : ''}</div>

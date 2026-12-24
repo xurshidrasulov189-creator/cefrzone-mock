@@ -11,6 +11,62 @@ window.rl75 = function (raw, max) {
   for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i]; if (r <= b[0]) return Math.round(a[1] + (r - a[0]) / (b[0] - a[0]) * (b[1] - a[1])) }
   return 75;
 };
+/* Visit events (2026-12-24): brand/admin.js writes the device id and the source tag only after window load, so every event before that
+   ("exercise finished", "Premium opened" on slow 3G) was lost. They are written here at once, by the same rules, and prepTrack(view)
+   keeps an event in a short queue until rpc() exists. Used by brand/funnel.js, brand/sell.js, premium/premium.js. */
+(function () {
+  let L; try { L = localStorage } catch (e) { return }
+  try {
+    if (!L.getItem('mls_dev')) L.setItem('mls_dev', (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '').slice(0, 24));
+    const q = new URLSearchParams(location.search), clean = x => String(x || '').toLowerCase().replace(/^src_/, '').replace(/[^a-z0-9_-]/g, '').slice(0, 30);
+    let th = location.hash + '&' + location.search; try { th += '&' + (sessionStorage.getItem('mls_tgh') || '') } catch (e) { }
+    let sp = (th.match(/tgWebAppStartParam=([^&#]+)/) || [])[1] || ''; try { sp = decodeURIComponent(sp) } catch (e) { }
+    const u = clean(q.get('utm_source') || q.get('src') || q.get('ref') || sp.replace(/^duel_.*/, 'duel')), tg = /tgWebApp/.test(th);
+    let s = L.getItem('mls_src');
+    if (u) s = u;
+    else if (tg && (!s || s === 'direct')) s = 'tgapp';
+    else if (!s) {
+      const r = (document.referrer || '').toLowerCase();
+      s = !r || r.includes(location.host) ? 'direct' : /instagram|ig\.me/.test(r) ? 'instagram' : /t\.me|telegram/.test(r) ? 'telegram' : /google\./.test(r) ? 'google' : /yandex/.test(r) ? 'yandex' : /facebook|fb\./.test(r) ? 'facebook' : /youtube/.test(r) ? 'youtube' : 'other';
+    }
+    L.setItem('mls_src', s); if (!L.getItem('mls_src0')) L.setItem('mls_src0', s);
+  } catch (e) { }
+  const Q = [];
+  const ready = () => typeof window.rpc === 'function' && typeof window.cloudOn === 'function';
+  function flush() {
+    if (!Q.length || !ready()) return; if (!cloudOn()) { Q.length = 0; return }
+    Q.splice(0).forEach(a => { try { rpc('track', a).catch(() => { }) } catch (e) { } });
+  }
+  window.prepTrack = function (view) {
+    try {
+      const d = L.getItem('mls_dev'); if (!d) return;
+      let sid = null; try { sid = (JSON.parse(L.getItem('mls_student') || 'null') || {}).sid || null } catch (e) { }
+      if (Q.length < 30) Q.push({ p_dev: d, p_view: String(view).slice(0, 30), p_src: L.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: sid });
+      flush();
+    } catch (e) { }
+  };
+  document.addEventListener('DOMContentLoaded', () => setTimeout(flush, 0)); addEventListener('load', flush);
+})();
+/* prepBox(el, label, close): one way to make an overlay a real dialog. Uses prepModal (app.js) when it is there; otherwise the same
+   basics: role, name, focus inside, Tab stays inside, Esc closes, focus goes back. Returns the close function to call. */
+window.prepBox = function (el, label, close) {
+  let off = null, dead = false; const from = document.activeElement;
+  const done = () => { if (dead) return; dead = true; try { if (off) off() } catch (e) { } try { close() } catch (e) { } };
+  try { if (typeof window.prepModal === 'function') { off = window.prepModal(el, { label, close: done }); return done } } catch (e) { }
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', label);
+  const F = () => [...el.querySelectorAll('a[href],button,input,select,textarea,[tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+  const key = e => {
+    if (!el.isConnected) return off();
+    if (e.key === 'Escape') { e.preventDefault(); done(); return }
+    if (e.key !== 'Tab') return; const L = F(); if (!L.length) return;
+    const i = L.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); L[L.length - 1].focus() } else if (!e.shiftKey && (i < 0 || i === L.length - 1)) { e.preventDefault(); L[0].focus() }
+  };
+  off = () => { document.removeEventListener('keydown', key); if (from && from.isConnected && from.focus && !(document.activeElement && document.activeElement !== document.body && !el.contains(document.activeElement))) try { from.focus({ preventScroll: true }) } catch (e) { } };
+  document.addEventListener('keydown', key);
+  setTimeout(() => { const x = F()[0]; if (x && el.isConnected && !el.contains(document.activeElement)) x.focus({ preventScroll: true }) }, 60);
+  return done;
+};
 /* ONE "a test is running" check for the whole site (2026-12-15 simplify): Reading / Listening / Writing overlays
    (level test, check, weekly mock, duel, Writing task all use them) set body.rdx-on; the Speaking exam sets body.inexam. */
 window.prepInTest = function () { const c = document.body && document.body.classList; return !!c && (c.contains('rdx-on') || c.contains('inexam')) };
@@ -97,25 +153,19 @@ window.prepInTest = function () { const c = document.body && document.body.class
     return `<span class="pw" role="img" aria-label="CEFRprep by Xurshidbek Rasulov">${icon(sz)}<span class="pwt"><b style="font-size:${Math.round(sz * .58)}px">CEFR<i>prep</i></b><small>by Xurshidbek Rasulov</small></span></span>`;
   };
 
-  /* ---------- activity days (streak) and last result ---------- */
+  /* ---------- activity days (streak) ---------- */
   const DAY = () => Math.floor((Date.now() + 5 * 36e5) / 864e5); // Tashkent day number
   const sget = (k, d) => { try { const v = localStorage.getItem('mls_' + k); return v ? JSON.parse(v) : d } catch (e) { return d } };
   const sset = (k, v) => { try { localStorage.setItem('mls_' + k, JSON.stringify(v)) } catch (e) { } };
   function touch() { const S = sget('pdays', []), d = DAY(); if (!S.includes(d)) { S.push(d); sset('pdays', S.slice(-200)) } if (window.growTouch) growTouch() }
   function streak() { const S = new Set([...sget('pdays', []), ...sget('frz', [])]); let d = DAY(); const today = S.has(d); if (!today) d--; let n = 0; while (S.has(d)) { n++; d-- } return { n, today } }
   window.prepStreak = streak;
-  function lastResult() {
-    let best = sget('plast', null);
-    const scan = (key, s, view) => { const L = sget(key, {}); for (const k in L) { const x = L[k]; if (x && x.at && (!best || x.at > best.at)) { const [n, m, pp] = k.split(':'); best = x.c != null ? { s, t: n, m, p: pp, c: x.c, tot: x.n, at: x.at, view } : { s, t: n, m, sc: x.s, lv: x.lv, at: x.at, view } } } };
-    if (!best) { scan('rdbest', 'Reading', 'reading'); scan('lsbest', 'Listening', 'listening'); scan('wrdone', 'Writing', 'writing') }
-    return best;
-  }
   function hooks() {
     if (hooks.done || typeof store === 'undefined') return; hooks.done = 1;
     const ACT = ['rdbest', 'lsbest', 'wrdone', 'done', 'grDone', 'arDone', 'pcdone', 'srs', 'wrdrill', 'wrbuild'];
     const os = store.set; store.set = function (k, v) { const r = os.apply(store, arguments); if (ACT.includes(k)) touch(); return r };
     const wrap = (name, after) => { const o = window[name]; if (typeof o !== 'function') return; window[name] = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r } };
-    const fin = (s, view) => (n, m, p, c, tot) => { sset('plast', { s, t: n, m, p, c, tot, at: Date.now(), view }); setTimeout(() => celebrate(tot ? c / tot : 0, `${s} · ${c}/${tot}`), 450) };
+    const fin = (s, view) => (n, m, p, c, tot) => { sset('plast', { s, t: n, m, p, c, tot, at: Date.now(), view }); setTimeout(() => celebrate(tot ? c / tot : 0, `${s} · ${c}/${tot}`, 1), 450) };
     wrap('rdSaveLocal', fin('Reading', 'reading'));
     wrap('lsSaveLocal', fin('Listening', 'listening'));
     wrap('wrMarkDone', (n, m, k, s, lv) => { sset('plast', { s: 'Writing', t: n, m, sc: s, lv, at: Date.now(), view: 'writing' }); if (lv) sset('plv', lv); setTimeout(() => celebrate(1, 'Writing' + (lv ? ' · ' + lv : '')), 450) });
@@ -134,10 +184,12 @@ window.prepInTest = function () { const c = document.body && document.body.class
   window.prepLater = function (f) { if (!window.prepInTest()) return f(); if (later.length < 6) later.push(f); flushLater() };
 
   /* ---------- small celebration when a test is finished ---------- */
-  function celebrate(r, label) {
+  /* onPage = the result page itself is open: it already shows the score and the words, so only a short confetti (2026-12-24: one celebration per result) */
+  function celebrate(r, label, onPage) {
     if (window.prepQuiet && window.prepQuiet()) return; /* onboarding / level test: the result screen is the only celebration */
-    if (window.prepInTest()) { if (lvlMid() && /^[rl](test|res)$/.test(cv())) return; return window.prepLater(() => celebrate(r, label)) } /* between level-test parts: the progress banner is enough */
+    if (window.prepInTest()) { if (lvlMid() && /^[rl](test|res)$/.test(cv())) return; return window.prepLater(() => celebrate(r, label, onPage)) } /* between level-test parts: the progress banner is enough */
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!onPage) {
     const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
     const hi = /Welcome|Account created|Xush kelibsiz|Akkaunt yaratildi/.test(String(label || ''));
     const msg = hi ? T('Welcome!', 'Xush kelibsiz!') : r >= .8 ? T('Excellent result!', 'Ajoyib natija!') : r >= .5 ? T('Well done!', 'Barakalla!') : T('Test finished. Check your mistakes below.', 'Test tugadi. Xatolaringizni koʻrib chiqing.');
@@ -145,34 +197,16 @@ window.prepInTest = function () { const c = document.body && document.body.class
     document.querySelectorAll('.ptoast').forEach(x => x.remove());
     t.onclick = () => t.remove();
     document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 2200); setTimeout(() => t.remove(), 2700);
-    if (calm || r < .5) return;
+    }
+    if (calm || r < .6 || document.documentElement.classList.contains('mlite')) return;
     const box = document.createElement('div'); box.className = 'pconf'; box.setAttribute('aria-hidden', 'true');
     const C = ['#3ddc97', '#0f2a4a', '#2f6fd6', '#f5b700', '#14a39a', '#ff7a59'];
-    for (let i = 0; i < 70; i++) { const p = document.createElement('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${C[i % C.length]};animation-delay:${Math.random() * .5}s;animation-duration:${1.8 + Math.random() * 1.4}s;--x:${(Math.random() - .5) * 160}px;--r:${(Math.random() * 720 - 360) | 0}deg;width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px`; box.appendChild(p) }
-    document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+    for (let i = 0; i < 28; i++) { const p = document.createElement('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${C[i % C.length]};animation-delay:${Math.random() * .25}s;animation-duration:${1 + Math.random() * .35}s;--x:${(Math.random() - .5) * 160}px;--r:${(Math.random() * 720 - 360) | 0}deg;width:${6 + Math.random() * 6}px;height:${8 + Math.random() * 8}px`; box.appendChild(p) }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 1700);
   }
   window.prepCelebrate = celebrate;
   /* a toast never follows the student to another page or test */
   window.onRoute(function () { document.querySelectorAll('.ptoast,.pconf').forEach(x => x.remove()); if (later.length) setTimeout(flushLater, 400) });
-
-  /* ---------- hero art ---------- */
-  const ic = (n, x, y, s, c) => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${(window.LIP || {})[n] || ''}</svg>`;
-  const pill = (x, y, w, n, label, solid) => `<g class="pa"><rect x="${x}" y="${y}" width="${w}" height="40" rx="20" fill="${solid ? '#fff' : 'rgba(255,255,255,.12)'}"/>${ic(n, x + 14, y + 11, 18, solid ? '#16a06a' : '#3ddc97')}<text x="${x + 40}" y="${y + 25}" fill="${solid ? '#0f2a4a' : '#fff'}">${label}</text></g>`;
-  const art = () => `<svg viewBox="0 0 440 440" aria-hidden="true">
-   <defs><linearGradient id="pg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc97"/><stop offset="1" stop-color="#1fa873"/></linearGradient></defs>
-   <circle cx="220" cy="220" r="200" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.08)"/>
-   <circle class="spin" cx="220" cy="220" r="140" fill="none" stroke="rgba(255,255,255,.09)" stroke-dasharray="4 8"/>
-   <g>
-    <rect class="b b1" x="110" y="250" width="56" height="90" rx="14" fill="url(#pg1)" opacity=".5"/><text x="138" y="372" text-anchor="middle" fill="#a9bcd1" font-size="18" font-weight="700" font-family="Plus Jakarta Sans,sans-serif">B1</text>
-    <rect class="b b2" x="192" y="190" width="56" height="150" rx="14" fill="url(#pg1)" opacity=".78"/><text x="220" y="372" text-anchor="middle" fill="#a9bcd1" font-size="18" font-weight="700" font-family="Plus Jakarta Sans,sans-serif">B2</text>
-    <rect class="b b3" x="274" y="110" width="56" height="230" rx="14" fill="url(#pg1)"/><text x="302" y="372" text-anchor="middle" fill="#fff" font-size="18" font-weight="800" font-family="Plus Jakarta Sans,sans-serif">C1</text>
-    <path class="ln" d="M120 230 L205 168 L290 92" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 10"/>
-    <circle cx="290" cy="92" r="11" fill="#fff"/><circle cx="290" cy="92" r="5" fill="#0f2a4a"/>
-   </g>
-   <g font-family="Plus Jakarta Sans,sans-serif" font-weight="700" font-size="15">
-    ${pill(22, 96, 134, 'book-open', 'Reading', 1)}${pill(292, 196, 140, 'headphones', 'Listening', 1)}
-    ${pill(34, 168, 124, 'pen-line', 'Writing', 0)}${pill(292, 262, 140, 'mic', 'Speaking', 0)}
-   </g></svg>`;
 
   /* ---------- small helpers ---------- */
   const som = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
@@ -186,51 +220,56 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const C = window.COUNTS || {};
     const st = [[C.reading, 'Reading', 'reading', 'book-open'], [C.listening, 'Listening', 'listening', 'headphones'], [C.writing, 'Writing', 'writing', 'pen-line'], [C.speakingMocks, 'Speaking mock', 'pmock', 'mic']];
     /* the three things only CEFRprep does, each with a tiny picture of the screen */
-    const mapArt = `<div class="lsa lsa-map">${[['P1', 88, '#12a36b'], ['P2', 72, '#f5b700'], ['P3', 34, '#e5484d'], ['P4', 61, '#f5b700'], ['P5', 80, '#12a36b']].map(([p, v, c]) => `<div><span>${p}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`).join('')}<small>${I('target')} ${T('Part 3 costs you ~8 points', 'Part 3 sizga ~8 ball yoʻqotmoqda')}</small></div>`;
+    const mapArt = `<div class="lsa lsa-map">${[['P1', 88, '#12a36b'], ['P2', 72, '#f5b700'], ['P3', 34, '#e5484d'], ['P4', 61, '#f5b700'], ['P5', 80, '#12a36b']].map(([p, v, c]) => `<div><span>${p}</span><i><b style="width:${v}%;background:${c}"></b></i><em>${v}%</em></div>`).join('')}<small>${I('target')} ${T('Part 3 costs you ~8 points', 'Part 3 sizdan taxminan 8 ball olyapti')}</small></div>`;
     const bookArt = `<div class="lsa lsa-book"><span class="tg">Reading · Part 3</span><p>${T('Paragraph C: which heading fits?', 'C paragraf: qaysi sarlavha mos?')}</p><div><s>F</s>${I('arrow-right')}<b>D</b></div><small>${T('Comes back in 3 days', '3 kundan keyin qaytadi')}</small></div>`;
     const dayArt = `<div class="lsa lsa-day">${[[1, T('5 old mistakes', '5 ta eski xato'), 1], [2, 'Listening · Part 5', 1], [3, T('5 words', '5 ta soʻz'), 0]].map(([n, t, ok]) => `<div class="${ok ? 'ok' : ''}"><i>${ok ? I('check') : n}</i>${t}</div>`).join('')}</div>`;
     const SIG = [
-      [mapArt, T('Level map', 'Daraja xaritasi'), T('Every part of Reading and Listening on one screen: how you do and how many points each part costs you. You know exactly what to fix first.', 'Reading va Listening ning har bir parti bitta ekranda: qanday ishlayapsiz va har bir part sizga necha ball yoʻqotmoqda. Avval nimani tuzatishni aniq bilasiz.')],
+      [mapArt, T('Level map', 'Daraja xaritasi'), T('Every part of Reading and Listening on one screen: how you do and how many points each part costs you. You know exactly what to fix first.', 'Reading va Listeningning har bir parti bitta ekranda: qanday ishlayapsiz va har bir part sizdan necha ball olyapti. Avval nimani tuzatishni aniq bilasiz.')],
       [bookArt, T('Mistake book', 'Xato daftari'), T('Every wrong answer is saved with its explanation in Uzbek and asked again 1, 3 and 7 days later, until you get it right.', 'Har bir xato oʻzbekcha izohi bilan saqlanadi va 1, 3, 7 kundan keyin qayta soʻraladi, toʻgʻri javob bermaguningizcha.')],
       [dayArt, T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), T('One button a day: your old mistakes, your weakest part and new words. The Telegram bot sends you one short task in the morning and one in the evening.', 'Kuniga bitta tugma: eski xatolar, eng zaif part va yangi soʻzlar. Telegram bot ertalab va kechqurun bittadan qisqa vazifa yuboradi.')],
     ];
     const H = [
-      ['log-in', T('Sign up free', 'Bepul roʻyxatdan oʻting'), T('Phone number, your name and a password. One minute, no card.', 'Telefon raqam, ism va parol. Bir daqiqa, karta kerak emas.')],
-      ['flag', T('Take the 20-minute level test', '20 daqiqalik daraja testini ishlang'), T('3 short parts give your estimated 0–75 score and your level map.', '3 ta qisqa part taxminiy 0–75 balingizni va daraja xaritangizni beradi.')],
-      ['zap', T('Practise 20 minutes a day', 'Har kuni 20 daqiqa mashq qiling'), T('Today\'s 20 minutes fixes the parts that cost you the most.', '"Bugungi 20 daqiqa" eng koʻp ball yoʻqotayotgan joylarni tuzatadi.')],
+      ['zap', T('Do a 1-minute exercise', '1 daqiqalik mashqni ishlang'), T('3 short questions right here, no sign-up needed.', 'Shu yerning oʻzida 3 ta qisqa savol, roʻyxatdan oʻtish shart emas.')],
+      ['log-in', T('Sign up free', 'Bepul roʻyxatdan oʻting'), T('Phone number, your name and a password. No card needed.', 'Telefon raqam, ism va parol. Karta kerak emas.')],
+      ['flag', T('Find your level, then 20 minutes a day', 'Darajangizni aniqlang, keyin har kuni 20 daqiqa'), T('The level test shows your estimated 0–75 score; Today\'s 20 minutes fixes the weakest parts.', 'Daraja testi taxminiy 0–75 ballingizni koʻrsatadi, «Bugungi 20 daqiqa» esa eng zaif partlarni tuzatadi.')],
     ];
     const dd = p => +(p && (p.d || p.m * 30)) || 0, len = p => { const d = dd(p); return d % 30 ? d + ' ' + T('days', 'kun') : d / 30 + ' ' + T(d === 30 ? 'month' : 'months', 'oy') };
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && dd(p) > 0 && p.price > 0).sort((a, b) => dd(a) - dd(b));
     const plans = P.length ? P : [{ d: 10, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
-    const free = [T('Level test, My level, Review (mistakes and words), Today\'s 20 minutes', 'Daraja testi, Darajam, Takrorlash (xatolar va soʻzlar), Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('First grammar lessons and graded articles', 'Birinchi grammatika darslari va darajali maqolalar')];
-    const prem = [T('20 tests in every section, up to all 70 (by plan)', 'Har boʻlimda 20 tadan 70 tagacha test (tarifga qarab)'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('All Speaking topics, sample answers, idioms', 'Barcha Speaking mavzulari, namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Full My words queue, progress chart, questions about feedback', 'Toʻliq Lugʻatim, progress grafigi, feedback boʻyicha savollar')];
+    const free = [T('A full Reading and a full Listening mock every week', 'Har hafta 1 ta toʻliq Reading va 1 ta toʻliq Listening mock'), T('Level test, My level, Review (mistakes and words), Today\'s 20 minutes', 'Daraja testi, Darajam, Takrorlash (xatolar va soʻzlar), Bugungi 20 daqiqa'), T('3 Reading and 3 Listening tests', '3 ta Reading va 3 ta Listening test'), T('3 Writing checks with feedback', '3 ta Writing tekshiruvi, feedback bilan'), T('5 Speaking practice topics', '5 ta Speaking mashq mavzusi'), T('9 grammar lessons and 15 articles', '9 ta grammatika darsi va 15 ta maqola')];
+    const prem = [T('20 tests in every section, up to all 70 (by plan)', 'Har boʻlimda 20 tadan 70 tagacha test (tarifga qarab)'), T('Full mocks with timing', 'Vaqtli toʻliq mocklar'), T('Speaking topics (20 or 30, by plan), sample answers, idioms', 'Speaking mavzulari (20 yoki 30 ta, tarifga qarab), namuna javoblar, iboralar'), T('Personal monthly plan + Telegram bot', 'Shaxsiy oylik reja + Telegram bot'), T('Review of your words, chart of your results, questions about your feedback', 'Soʻzlaringizni takrorlash, natijalar grafigi va feedback ustidan savol berish')];
     const li = (a, ok) => a.map(x => `<li>${I(ok ? 'circle-check' : 'check')}<span>${x}</span></li>`).join('');
     const one = plans.find(p => dd(p) === 30);
+    /* what each price opens, one line per plan (2026-12-24); the numbers come from the server tiers when they are loaded */
+    const tr = typeof pmTiers === 'function' && pmTiers() || { 1: { test: 20, fb: 1 }, 2: { test: 50, fb: 3 } }, all = (window.COUNTS || {}).reading || 70;
+    const pl3 = plans.map(p => { const d = dd(p), n = d < 30 ? 1 : d < 90 ? 2 : 3, c = tr[n] || {}, cut = c.test && c.test < all; return `<div><b>${['Standard', 'Pro', 'Max'][n - 1]} · ${len(p)} · ${som(p.price)}</b><small>${n < 3 && cut ? T(`${c.test} tests in every section, feedback ${c.fb || 1} a day`, `har boʻlimdan ${c.test} ta test, kuniga ${c.fb || 1} ta feedback`) : T(`all ${all} tests in every section, up to 10 feedbacks a day`, `har boʻlimda ${all} ta testning hammasi, kuniga 10 tagacha feedback`)}</small></div>` }).join('');
     const Q = [
       [T('Is it free?', 'Bepulmi?'), T('Yes. The level test, My level, Review (mistakes and words), Today\'s 20 minutes and part of every section are free forever. Premium opens more tests, full mocks and a personal day-by-day plan; how many depends on the plan.', 'Ha. Daraja testi, Darajam, Takrorlash (xatolar va soʻzlar), Bugungi 20 daqiqa va har bir boʻlimning bir qismi doim bepul. Premium koʻproq test, toʻliq mocklar va kunma-kun shaxsiy rejani ochadi, soni tarifga bogʻliq.')],
       [T('Does it work on a phone?', 'Telefonda ishlaydimi?'), T('Yes. It opens in any browser and inside Telegram; there is a menu at the bottom on phones.', 'Ha. Istalgan brauzerda va Telegram ichida ochiladi, telefonda pastki menyu bor.')],
       [T('Which exam is it for?', 'Qaysi imtihon uchun?'), T('The Multilevel (CEFR) exam in Uzbekistan: Reading, Listening, Writing and Speaking, levels B1 to C1.', 'Oʻzbekistondagi Multilevel (CEFR) imtihoni uchun: Reading, Listening, Writing va Speaking, B1 dan C1 gacha.')],
-      [T('Is this the official exam?', 'Bu rasmiy imtihonmi?'), T('No. CEFRprep is preparation for the Multilevel exam: the format and timing are the same, and the scores are estimates. The official certificate is given only by the state exam.', 'Yoʻq. CEFRprep Multilevel imtihoniga tayyorlov: format va vaqt bir xil, ballar taxminiy. Rasmiy sertifikatni faqat davlat imtihoni beradi.')],
-      [T('How do I buy Premium?', 'Premiumni qanday olaman?'), T('Log in, open Premium, choose a plan and follow the steps on that page.', 'Kiring, Premium sahifasini oching, tarifni tanlang va oʻsha sahifadagi koʻrsatmaga amal qiling.')],
+      [T('Is this the official exam?', 'Bu rasmiy imtihonmi?'), T('No. The parts, the number of questions and the timing are the same, the scores are estimates. The official exam is on paper and only the state gives the certificate.', 'Yoʻq. Partlar, savollar soni va vaqt bir xil, ballar taxminiy. Rasmiy imtihon qogʻozda oʻtadi va sertifikatni faqat davlat beradi.')],
+      [T('How do I buy Premium?', 'Premiumni qanday olaman?'), T('Choose a plan, send the sum to the card with Click, Payme or your bank app and send a photo of the receipt. Your card is not linked to the site and nothing is charged by itself. When the time ends, your results are kept and the free part stays open.', 'Tarifni tanlaysiz, summani kartaga Click, Payme yoki bank ilovasidan oʻtkazasiz va chek rasmini yuborasiz. Kartangiz saytga ulanmaydi, pul oʻzi yechilmaydi. Muddat tugasa, natijalaringiz saqlanadi va bepul qism ochiq qoladi.')],
     ];
     const chips = [T('Real exam format', 'Haqiqiy imtihon formati'), T('Explanations in Uzbek', 'Oʻzbekcha izohlar'), T('Writing feedback', 'Writing feedback'), T('Telegram reminders', 'Telegram eslatmalar'), T('Works in Telegram', 'Telegram ichida ishlaydi')];
-    app.innerHTML = `<section class="ph"><div class="in"><div>
+    /* a parent who opened the link the student sent (?src=ota, brand/boost.js) */
+    const ota = /[?&]src=ota\b/.test(location.search) ? `<div class="lota">${I('graduation-cap')}<span><b>${T('Your child is preparing for Multilevel here', 'Farzandingiz shu yerda Multilevelga tayyorlanmoqda')}</b><small>${T('Tests, checked Writing and a daily plan. See the plans and what each one opens.', 'Testlar, tekshirilgan Writing va kunlik reja. Tariflarni va har biri nimani ochishini koʻring.')}</small></span><button type="button" data-go="premium">${T('See the prices', 'Narxlarni koʻrish')}</button></div>` : '';
+    app.innerHTML = `${ota}<section class="ph"><div class="in"><div>
       <span class="eyb"><i></i>${T('Multilevel / CEFR preparation', 'Multilevel / CEFR tayyorgarlik')}</span>
-      <h1>${T('Prepare for Multilevel <span>anywhere</span>. At home, on the way, on your phone.', 'Multilevelʼga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.')}</h1>
+      <h1>${T('Prepare for Multilevel <span>anywhere</span>. At home, on the way, on your phone.', 'Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.')}</h1>
       <p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
       <div class="cta"><button class="pri big" data-go="welcome">${T('Start free · 1 minute', 'Bepul boshlash · 1 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
-      <p class="lsub">${I('shield-check')} ${T('No card needed · or try the', 'Karta kerak emas · yoki')} <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
+      <p class="lsub"><span>${I('shield-check')} ${T('No card needed', 'Karta kerak emas')}</span> <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
       ${window.SITE === 'prep' && typeof cloudOn === 'function' && cloudOn() ? '<div class="prslot" id="prSlot"></div>' : ''}
       <div class="stats">${st.map(([n, l, g, ic]) => `<button type="button" data-go="${g}">${I(ic)}<b>${n}</b><span>${l}</span></button>`).join('')}</div>
-     </div><div class="art hart pcw"><div id="pcert"><div class="pcf"><img src="brand/cert-sample.webp?v=1" width="720" height="1015" alt="${T('Sample Multilevel certificate: 75 in every skill, level C1', 'Multilevel sertifikat namunasi: har bir koʻnikmada 75, C1 daraja')}" decoding="async"></div></div></div></div></section>
-     <section class="pwm" id="pwm"><h2 class="pwmt"><span id="pwmT">CEFRprep</span></h2><div class="pwml" id="pwmL" hidden><i></i>${T('Live on CEFRprep', 'CEFRprep da jonli')}</div><div id="pwmN"></div></section>
+     </div><div class="art hart pcw"><div id="pcert"><div class="pcf"><img src="brand/cert-sample.webp?v=1" srcset="brand/cert-sample-480.webp 480w, brand/cert-sample.webp?v=1 720w" sizes="(max-width:860px) 240px, 360px" width="720" height="1015" alt="${T('Sample Multilevel certificate: 75 in every skill, level C1', 'Multilevel sertifikat namunasi: har bir koʻnikmada 75, C1 daraja')}" decoding="async"><span class="pcns" aria-hidden="true">${T('Sample', 'Namuna')}</span></div></div></div></div></section>
+     <section class="pwm" id="pwm"><h2 class="pwmt"><span id="pwmT">CEFRprep</span></h2><div class="pwml" id="pwmL" hidden><i></i>${T('Live on CEFRprep', 'CEFRprepda jonli')}</div><div id="pwmN"></div></section>
      ${window.lskHTML ? lskHTML() : ''}
-     ${sec(T('Only on CEFRprep', 'Faqat CEFRprep da'), T('Not another pile of tests: a clear route from your first test to your target.', 'Yana bir test toʻplami emas: birinchi testdan maqsadingizgacha aniq yoʻl.'), `<div class="lsig">${SIG.map(([art, b, sx]) => `<div class="card rv">${art}<b>${b}</b><span>${sx}</span></div>`).join('')}</div><div class="lchips">${chips.map(c => `<span>${I('check')}${c}</span>`).join('')}</div>`)}
+     ${sec(T('How CEFRprep helps you', 'CEFRprep nimasi bilan yordam beradi'), T('Not another pile of tests: a clear route from your first test to your target.', 'Yana bir test toʻplami emas: birinchi testdan maqsadingizgacha aniq yoʻl.'), `<div class="lsig">${SIG.map(([art, b, sx]) => `<div class="card rv">${art}<b>${b}</b><span>${sx}</span></div>`).join('')}</div><div class="lchips">${chips.map(c => `<span>${I('check')}${c}</span>`).join('')}</div>`)}
      ${sec(T('How it works', 'Qanday ishlaydi'), '', `<ol class="lhow">${H.map(([n, b, sx], i) => `<li class="rv"><span class="hn">${i + 1}</span><span class="fi">${I(n)}</span><b>${b}</b><span>${sx}</span></li>`).join('')}</ol><div style="text-align:center;margin-top:22px"><button class="pri big" data-go="welcome">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></div>`)}
      ${window.lskCalcHTML ? lskCalcHTML() : ''}
      ${sec(T('Prices', 'Narxlar'), T('Start free. Go Premium when you are ready.', 'Bepul boshlang. Tayyor boʻlganingizda Premiumga oʻting.'), `<div class="lp">
        <div class="card rv"><span class="ptag">${T('Free', 'Bepul')}</span><div class="ppr">0 <small>soʻm</small></div><p class="note">${T('Always free, no card needed.', 'Doim bepul, karta kerak emas.')}</p><ul>${li(free)}</ul><button class="big" data-go="welcome">${T('Start free', 'Bepul boshlash')}</button></div>
-       <div class="card rv pprem"><span class="ptag">${I('star')} Premium</span><div class="ppr">${som(one ? one.price : plans[0].price)} <small>/ ${T('month', 'oy')}</small></div><p class="note">${plans.filter(p => p !== one).map(p => `${len(p)}: <b>${som(p.price)}</b>`).join(' · ')}</p><ul>${li(prem, 1)}</ul><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
+       <div class="card rv pprem"><span class="ptag">${I('star')} Premium</span><div class="ppr">${som(one ? one.price : plans[0].price)} <small>/ ${T('month', 'oy')}</small></div><div class="lpl">${pl3}</div><ul>${li(prem, 1)}</ul><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
      </div>`)}
      <section class="ls"><div class="lq2"><div class="lsh"><h2>${T('Questions', 'Savollar')}</h2><p>${T('Your question is not here? Write to us in Telegram.', 'Savolingiz bu yerda yoʻqmi? Telegramda yozing.')}</p><a class="btn" href="https://t.me/xurshidvdv" target="_blank" rel="noopener">${I('send')} @xurshidvdv</a></div><div class="lq">${Q.map(([q, a]) => `<details class="card"><summary>${q}${I('chevron-right')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
      <section class="lcta"><div><h2>${T('Your next level starts today.', 'Keyingi darajangiz bugundan boshlanadi.')}</h2><p>${T('A 1-minute exercise first, then a free sign-up.', 'Avval 1 daqiqalik mashq, keyin bepul roʻyxatdan oʻtish.')}</p></div><button class="pri big" data-go="welcome">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></section>`;
@@ -255,11 +294,17 @@ window.prepInTest = function () { const c = document.body && document.body.class
   const DAYMS = 864e5;
   function resumeTest() {
     let best = null;
-    [['rdcur', 'rtest', 'Reading', 'book-open'], ['lscur', 'ltest', 'Listening', 'headphones']].forEach(([k, view, name, ic]) => {
-      const c = sget(k, null); if (!c || !c.k || !c.start) return;
-      const [n, m, p] = String(c.k).split(':'); if (!+n) return;
-      const age = Date.now() - c.start; if (age > (m === 'mock' ? 36e5 : 2 * DAYMS)) return;
-      if (!best || c.start > best.at) best = { at: c.start, go: view, id: m === 'part' ? `${n}|part|${p}` : `${n}|mock`, t: `${name} · Test ${n}${m === 'part' ? ' · Part ' + p : ''}`, ic };
+    const add = x => { if (!best || x.at > best.at) best = x }, sid = (window.ME && ME() || {}).sid || '';
+    /* the unfinished tests kept by reading.js (cpCurSet): the last one, older ones in .o; .s = whose, .at = last change */
+    const all = k => { const c = sget(k, null); return c && typeof c === 'object' ? [c].concat(Array.isArray(c.o) ? c.o : []).filter(y => y && y.start && (!y.s || y.s === sid) && y.ans && Object.values(y.ans).some(v => String(v == null ? '' : v).trim())) : [] };
+    const old = y => Date.now() - (y.at || y.start) > 3 * DAYMS; /* a mock past its time opens too: reading.js / writing.js keep the answers */
+    [['rdcur', 'rtest', 'Reading', 'book-open'], ['lscur', 'ltest', 'Listening', 'headphones']].forEach(([k, view, name, ic]) => all(k).forEach(c => {
+      const [n, m, p] = String(c.k).split(':'); if (!+n || old(c)) return;
+      add({ at: c.at || c.start, key: k[0] + c.k, go: view, id: m === 'part' ? `${n}|part|${p}` : `${n}|mock`, t: `${name} · Test ${n}${m === 'part' ? ' · Part ' + p : ''}`, ic });
+    }));
+    all('wrcur').forEach(c => {
+      const [n, m, k] = String(c.key).split(':'); if (!+n || old(c) || !Object.values(c.ans).some(x => String(x || '').trim().length > 30)) return;
+      add({ at: c.at || c.start, key: 'w' + c.key, go: 'wtest', id: m === 'task' ? `${n}|task|${k}` : `${n}|mock`, t: `Writing · Test ${n}`, ic: 'pen-line' });
     });
     return best;
   }
@@ -269,10 +314,19 @@ window.prepInTest = function () { const c = document.body && document.body.class
     if (own('rdbest', 'r') || own('lsbest', 'l') || Object.keys(sget('wrdone', {}) || {}).length) return true;
     return (sget('patt', []) || []).some(a => !(a && String(a.t) === '3' && a.m === 'part' && LVK[a.s] && Object.keys(a.P || {}).every(p => LVK[a.s].includes('3:part:' + p))));
   }
+  /* how many different parts the student has finished (a full mock = all of them) */
+  function partsKnown() {
+    const S = new Set();
+    [['rdbest', 'r'], ['lsbest', 'l']].forEach(([k, s]) => Object.keys(sget(k, {}) || {}).forEach(x => { const [, m, p] = x.split(':'); if (m === 'part') S.add(s + p); else for (let i = 1; i < 6; i++) S.add(s + i) }));
+    return S.size;
+  }
   function weekOpen() { const W = window.WEEK; return W && (W.r || W.l) && W.ends && Date.parse(W.ends) > Date.now() ? W : null }
   function nextTarget(U, tn) {
     const R = !U.lv && lvlMid() ? sget('route', null) : null;
     if (R && R.i > 0) { const st = R.steps[R.i]; return { k: 'level', ic: 'flag', go: 'level', t: T('Finish the level test', 'Daraja testini yakunlang'), s: T(`${R.i}/${R.steps.length} parts done · next: ${st.s === 'r' ? 'Reading' : 'Listening'} Part ${st.p}`, `${R.i}/${R.steps.length} part tayyor · keyingisi: ${st.s === 'r' ? 'Reading' : 'Listening'} Part ${st.p}`), b: T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` } }
+    /* an unfinished test comes first (2026-12-24: it was offered only after Today was done, so a refresh "lost" the test) */
+    const r = resumeTest();
+    if (r && !(R && LVK[r.key[0]] && LVK[r.key[0]].includes(r.key.slice(1)))) return { k: 'resume', ic: r.ic, go: r.go, id: r.id, t: T('Your unfinished test', 'Tugallanmagan testingiz'), s: esc(r.t) + ' · ' + T('your answers are kept', 'javoblaringiz saqlangan'), b: T('Continue the test', 'Testni davom ettirish') };
     /* a student with no practice yet starts with the 5-minute part, not the 20-minute level test (2026-12-22: 42% never reached a first test) */
     if (!didOwnTest() && !U.lv && !(sget('rdbest', {}) || {})['1:part:1']) return { k: 'first', ic: 'book-open', go: 'first', t: T('Your first practice', 'Birinchi mashqingiz'), s: T('6 gaps · about 5 min · you see your score at once', '6 ta boʻshliq · taxminan 5 daq · ball darhol chiqadi'), b: T('Start', 'Boshlash') };
     if (!U.lv) return { k: 'level', ic: 'flag', go: 'level', t: T('Take the level test', 'Daraja testini ishlang'), s: T('20 min · 3 short parts · estimated 0–75 score and your level map', '20 daq · 3 ta qisqa part · taxminiy 0–75 ball va daraja xaritangiz'), b: T('Start the level test', 'Daraja testini boshlash') };
@@ -282,7 +336,6 @@ window.prepInTest = function () { const c = document.body && document.body.class
     if (ck && ck.cont) return { k: 'chk', ic: 'clipboard-check', go: 'chk', t: T('Finish your level check', 'Daraja tekshiruvini yakunlang'), s: T(`${ck.i}/${ck.n} parts done`, `${ck.i}/${ck.n} part tayyor`), b: T('Continue the level check', 'Tekshiruvni davom ettirish') };
     if (tn < 3) return { k: 'today', ic: 'zap', go: 'today', t: T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), s: T('Old mistakes, your weakest part, new words', 'Eski xatolar, eng zaif part, yangi soʻzlar') + (tn ? ` · ${tn}/3` : ''), b: tn ? T('Continue today\'s 20 minutes', 'Bugungi 20 daqiqani davom ettirish') : T('Start today\'s 20 minutes', 'Bugungi 20 daqiqani boshlash') };
     const done = T('Today is done!', 'Bugun bajarildi!');
-    const r = resumeTest(); if (r) return { k: 'resume', ic: r.ic, go: r.go, id: r.id, t: done, s: T('Unfinished: ', 'Tugallanmagan: ') + esc(r.t), b: T('Continue the test', 'Testni davom ettirish') };
     const W = weekOpen(), wk0 = W ? Date.parse(W.ends) - 7 * DAYMS : 0, wdone = (k, n) => { const x = (sget(k, {}) || {})[n + ':mock:0']; return !n || !!(x && x.at >= wk0) };
     if (W && !(wdone('rdbest', W.r) && wdone('lsbest', W.l))) return { k: 'week', ic: 'trophy', go: 'weekly', id: W.r && !wdone('rdbest', W.r) ? 'r' : 'l', t: done, s: T('Mock of the week is open for free', 'Hafta mocki bepul ochiq'), b: T('Do the mock of the week', 'Hafta mockini ishlash') };
     const q = window.prepNextStep ? prepNextStep() : null;
@@ -319,6 +372,9 @@ window.prepInTest = function () { const c = document.body && document.body.class
       const left = u && !isNaN(u) ? Math.max(0, Math.ceil((u - Date.now()) / 864e5)) : null;
       return `<div class="card pdpm on" id="pdPrem"><div><b>${I('circle-check')} ${T('You have Premium', 'Sizda Premium bor')}</b><small>${u && !isNaN(u) ? `${T('until ' + u.toLocaleDateString('ru-RU'), u.toLocaleDateString('ru-RU') + ' gacha')} · ${T(left + ' days left', left + ' kun qoldi')}` : T('All tests and mocks are open', 'Barcha testlar va mocklar ochiq')}</small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Extend', 'Uzaytirish')}</button></div>`;
     }
+    /* the receipt is sent: nothing to sell, only the status (2026-12-24) */
+    let wait = false; try { wait = !!(RD.me && RD.me.pay && RD.me.pay.status === 'new') } catch (e) { }
+    if (wait) return `<div class="card pdpm" id="pdPrem"><div><b>${I('hourglass')} ${T('Your receipt is being checked', 'Chekingiz tekshirilmoqda')}</b><small>${T('Premium opens by itself after the check. You can keep practising.', 'Tasdiqlangach Premium oʻzi ochiladi. Hozircha mashq qilib turing.')}</small></div><button class="big" data-go="premium">${T('See the status', 'Holatini koʻrish')}</button></div>`;
     const P = (window.PM && PM.cfg && PM.cfg.plans || []).filter(p => p && p.price > 0), dd = p => +(p.d || p.m * 30), rec = window.pmRec ? pmRec() : null, fit = rec && P.find(p => dd(p) === rec.d), low = P.length ? Math.min(...P.map(p => p.price)) : 20000;
     let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* the student's own result (brand/sell.js) */
     return `<div class="card pdpm" id="pdPrem"><div><b>${mi ? mi.head : T('More tests, full mocks and your personal plan', 'Koʻproq test, toʻliq mocklar va shaxsiy reja')}</b><small>${mi ? mi.short + ' · ' : ''}<span style="white-space:nowrap">${fit ? `${T('Best for you', 'Sizga mos')}: ${pmName(fit)} · ${som(fit.price)}` : T(`3 plans from ${som(low)}`, `3 ta tarif, ${som(low)}dan`)}</span></small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>`;
@@ -328,12 +384,14 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const s = streak();
     const U = window.uxInfo ? uxInfo() : { tried: true, today: { s: [0, 0, 0] } };
     const tn = (U.today.s || []).filter(Boolean).length;
-    /* no estimate from 1–2 level-test parts ("0/75 · B1 dan past" after one part scared students): only a finished level test or own tests */
-    const lvV = U.lv ? U.lv.v : (U.eR || U.eL) && !lvlMid() && didOwnTest() ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
+    /* empty rows for brand/rank.js: it fills them later, so the main button does not jump under the finger */
+    let frc = null; try { frc = localStorage.getItem('mls_frc') } catch (e) { }
+    /* no estimate from one or two parts (6 gaps gave "35/75", the level test then said 6/75): only a finished level test or 3 different parts */
+    const lvV = U.lv ? U.lv.v : (U.eR || U.eL) && !lvlMid() && partsKnown() >= 3 ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
     /* home v4 (2026-12-20): the main button card sits in the hero (right on desktop, under the greeting on phones) */
     app.innerHTML = `<section class="pdh pdhc pd4h"><div class="in"><div>
       <span class="eyb"><i></i>${dateLbl()}</span>
-      <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>
+      <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>${window.RANK ? '<button type="button" id="rkHero" data-go="account"></button>' + (frc ? '<button type="button" id="frHint" data-go="friends"></button>' : '') : ''}
       <div class="achips"><span id="pdExamChip" hidden></span></div>
      </div>${nextCard(U, tn)}</div></section>
      <div class="pdg pd4g">${statTiles(U, lvV, s)}</div>
@@ -369,7 +427,8 @@ window.prepInTest = function () { const c = document.body && document.body.class
   /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashq ▴ · Men ▴ (profile, plan, Premium) ---------- */
   const pmOn = () => { try { return !!(window.pmIsPrem && window.pmIsPrem()) } catch (e) { return false } };
   const TABG = { ml: 'ml', live: 'live', ex: 'ex', tools: 'ex', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
-  const tabOf = v => { const g = v === 'teacher' ? '' : ['home', 'check', 'welcome'].includes(v) ? 'home' : TABG[window.prepGroupOf ? prepGroupOf(v) : ''] || 'home'; return g === 'live' && !pmOn() ? 'ml' : g };
+  const TABV = { rprem: 'premium', wpath: 'ex', lstrat: 'ml', weekly: 'ml', certs: 'me', kanal: 'home', intro: 'home', first: 'home' }; /* views without a group of their own */
+  const tabOf = v => { if (TABV[v]) return TABV[v] === 'premium' && pmOn() ? 'me' : TABV[v]; const g = v === 'teacher' ? '' : ['home', 'check', 'welcome'].includes(v) ? 'home' : TABG[window.prepGroupOf ? prepGroupOf(v) : ''] || 'home'; return g === 'live' && !pmOn() ? 'ml' : g };
   const SHT = () => ({ ml: 'Multilevel', live: T('Live', 'Jonli'), ex: T('Practice', 'Mashq'), me: T('Me', 'Men') });
   function sheetItems(k) {
     const prem = pmOn();
@@ -381,18 +440,21 @@ window.prepInTest = function () { const c = document.body && document.body.class
     if (k === 'me') { const me = window.ME && ME(); return it(['account', 'user', '#0f2a4a', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : T('With your phone number', 'Telefon raqam bilan')]) + C.me.map(it).join('') + (window.gwCanInstall && gwCanInstall() ? `<button class="shi" id="shInst" type="button" style="--c:#2f6fd6"><span class="dic">${I('download')}</span><span><b>${T('Install as an app', 'Ilova qilib oʻrnatish')}</b><small>${T('Icon on your home screen', 'Bosh ekranda ikonka')}</small></span></button>` : '') + (window.admDev && admDev() ? it(['teacher', 'lock', '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')]) : '') + (() => { const d = document.documentElement.dataset.pt === 'dark'; return `<button class="shi shtheme" id="shTheme" type="button" style="--c:#5b6b80"><span class="dic">${I(d ? 'sun' : 'moon')}</span><span><b>${d ? T('Light mode', 'Yorugʻ rejim') : T('Dark mode', 'Qorongʻi rejim')}</b><small>${T('Easier on the eyes at night', 'Kechasi koʻzga yengil')}</small></span></button>` })() }
     return window.prepTools ? prepTools().map(it).join('') : '';
   }
-  function closeSheet() { const s = $q('#psheet'); if (!s) return; s.classList.remove('open'); document.querySelectorAll('#tabbar [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false')); setTimeout(() => { if (!s.classList.contains('open')) s.hidden = true }, 260) }
+  let shOff = null;
+  function closeSheet() { if (shOff) return shOff(); shut() }
+  function shut() { shOff = null; const s = $q('#psheet'); if (!s) return; s.classList.remove('open'); document.querySelectorAll('#tabbar [aria-expanded]').forEach(b => b.setAttribute('aria-expanded', 'false')); setTimeout(() => { if (!s.classList.contains('open')) s.hidden = true }, 260) }
   function openSheet(k) {
     let s = $q('#psheet');
-    if (!s) { s = document.createElement('div'); s.id = 'psheet'; s.hidden = true; s.innerHTML = '<div class="shb"></div><div class="shp" role="dialog" aria-modal="true"><span class="shg"></span><h3></h3><div class="shl"></div></div>'; document.body.appendChild(s);
+    if (!s) { s = document.createElement('div'); s.id = 'psheet'; s.hidden = true; s.innerHTML = '<div class="shb"></div><div class="shp" role="dialog" aria-modal="true"><span class="shg" aria-hidden="true"></span><h3></h3><div class="shl"></div></div>'; document.body.appendChild(s);
       s.querySelector('.shb').onclick = closeSheet; s.addEventListener('click', e => { if (e.target.closest('[data-go]')) closeSheet(); if (e.target.closest('#shTheme')) { window.prepToggleTheme && prepToggleTheme(); closeSheet() } }) }
     if (s.classList.contains('open') && s.dataset.k === k) return closeSheet();
     s.dataset.k = k; s.querySelector('h3').textContent = SHT()[k]; s.querySelector('.shl').innerHTML = sheetItems(k);
-    s.hidden = false; requestAnimationFrame(() => s.classList.add('open'));
+    s.hidden = false; requestAnimationFrame(() => s.classList.add('open')); void s.offsetWidth;
+    if (!shOff) shOff = prepBox(s.querySelector('.shp'), SHT()[k], shut); else s.querySelector('.shp').setAttribute('aria-label', SHT()[k]);
     document.querySelectorAll('#tabbar [data-sheet]').forEach(b => b.setAttribute('aria-expanded', b.dataset.sheet === k));
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet() });
-  /* new students see a shorter menu (Bugun · Testlar · Premium · Men) until they take the level test
+  /* new students see a shorter menu (Bosh · Multilevel · Premium · Men; the names never change, 2026-12-24) until they take the level test
      or study on 3 different days; then "Mashq" opens with a small "new section" toast */
   function prepSimple() { if (sget('unl_ex', 0)) return false; const me = window.ME && ME(); if (!me) return true; return !sget('lvl', null) && sget('pdays', []).length < 3 }
   window.prepSimple = prepSimple;
@@ -414,11 +476,11 @@ window.prepInTest = function () { const c = document.body && document.body.class
       bar.addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (b) openSheet(b.dataset.sheet) }) }
     bar.setAttribute('aria-label', T('Main menu', 'Asosiy menyu'));
     /* max 5 tabs (fits 360 px): non-Premium students keep a Premium tab; their "Jonli" items move into the Multilevel sheet */
-    const me = window.ME && ME(), simple = prepSimple(), cur = view === 'premium' && (simple || !pmOn()) ? 'premium' : tabOf(view);
+    const me = window.ME && ME(), simple = prepSimple(), cur = (view === 'premium' || view === 'rprem') && (simple || !pmOn()) ? 'premium' : tabOf(view);
     document.body.classList.toggle('psimple', simple);
     const t = simple
-      ? [['home', 'house', T('Today', 'Bugun')], ['ml', 'layers', T('Tests', 'Testlar'), 1], ['premium', 'star', 'Premium'], ['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]]
-      : [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1]].concat(window.prepCats && (prepCats().live || []).length && pmOn() ? [['live', 'zap', T('Live', 'Jonli'), 1]] : [], [['ex', 'puzzle', T('Practice', 'Mashq'), 1]], pmOn() ? [] : [['premium', 'star', 'Premium']], [['me', 'user', me ? esc(me.name.split(' ')[0]) : T('Me', 'Men'), 1]]);
+      ? [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1], ['premium', 'star', 'Premium'], ['me', 'user', T('Me', 'Men'), 1]]
+      : [['home', 'house', T('Home', 'Bosh')], ['ml', 'layers', 'Multilevel', 1]].concat(window.prepCats && (prepCats().live || []).length && pmOn() ? [['live', 'zap', T('Live', 'Jonli'), 1]] : [], [['ex', 'puzzle', T('Practice', 'Mashq'), 1]], pmOn() ? [] : [['premium', 'star', 'Premium']], [['me', 'user', T('Me', 'Men'), 1]]);
     bar.style.setProperty('--tabn', t.length);
     bar.innerHTML = t.map(([k, n, l, sh]) => `<button ${sh ? `type="button" data-sheet="${k}" aria-haspopup="dialog" aria-expanded="false"` : `data-go="${k}"`} class="${k === cur ? 'on' : ''}${k === 'premium' ? ' tpm' : ''}"${k === cur ? ' aria-current="page"' : ''}><span class="ic">${k === 'me' && me && window.prepAvaUrl && prepAvaUrl(me) ? `<img class="tav" src="${prepAvaUrl(me)}" alt="">` : I(n)}</span><span>${l}</span></button>`).join('');
     if (!simple && sget('simpled', 0) && !sget('unl_ex', 0)) { sset('unl_ex', 1); setTimeout(() => { if (!window.popGate || popGate('unlock')) unlockToast() }, 600) }

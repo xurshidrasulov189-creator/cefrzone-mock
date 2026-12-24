@@ -9,6 +9,18 @@
 -- of a sitting counts 1 minute, a pause of 30+ minutes starts a new sitting ("kirish").
 -- Students never see any of this: every function checks the admin password (admin_only).
 -- Run once in Supabase → SQL editor. Safe to run again.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 
 create index if not exists visits_sid_at on public.visits (sid, at) where sid is not null;
 

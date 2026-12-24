@@ -14,6 +14,18 @@
 --   * Books: pay_requests.books = true -> after the admin's ✅ the student bot sends the 4 PDFs by Telegram file_id.
 -- Settings: update public.app_pay set offer = offer || '{"on": false}' where id = 1;   -- switch the offer off
 --           update public.app_pay set offer = offer || '{"price": 119000, "h": 7}' where id = 1;
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 
 alter table public.app_pay add column if not exists offer jsonb;
 update public.app_pay set offer = '{"on": true, "d": 90, "price": 119000, "h": 7}'::jsonb where id = 1 and offer is null;

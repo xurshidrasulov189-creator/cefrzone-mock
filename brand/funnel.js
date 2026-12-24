@@ -21,29 +21,24 @@
     kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
     bot: T('Bot reminders', 'Bot eslatmalari'), nudge: T('Bot: first-test reminder', 'Bot: birinchi test eslatmasi'), renew: T('Bot: Premium renewal reminder', 'Bot: Premium uzaytirish eslatmasi'), guruh: T('Group bot (homework)', 'Guruh boti (uyga vazifa)'),
     ertalab: T('Bot: morning message', 'Bot: ertalabki eslatma'), kech: T('Bot: evening message', 'Bot: kechki eslatma'), hafta: T('Bot: weekly result', 'Bot: haftalik natija'),
-    push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', reels: 'Reels', seo: T('SEO pages', 'SEO sahifalar'),
+    push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', instagram: 'Instagram', ota: T('Message for parents', 'Ota-onaga xabar'), duel: T('Duel link', 'Duel havolasi'), reels: 'Reels', seo: T('SEO pages', 'SEO sahifalar'),
     target_01: 'Target reklama 1', target_02: 'Target reklama 2', target_03: 'Target reklama 3', target_04: 'Target reklama 4', target_05: 'Target reklama 5', target_06: 'Target reklama 6',
     qollanma: T('Guide pages', 'Qoʻllanma sahifalari'), tgpay: T('Telegram → payment', 'Telegram → toʻlov'), '?': T('Unknown (before tracking)', 'Nomaʼlum (kuzatuvdan oldin)')
   });
 
   /* tiny event log in the same visits table (view names start with "f_"), so the admin can count them */
-  function ev(name) {
-    try {
-      if (typeof cloudOn !== 'function' || !cloudOn()) return;
-      let d = localStorage.getItem('mls_dev'); if (!d) return;
-      const me = typeof ME === 'function' ? ME() : null;
-      rpc('track', { p_dev: d, p_view: ('f_' + name).slice(0, 30), p_src: localStorage.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: me && me.sid || null }).catch(() => { });
-    } catch (e) { }
-  }
+  const ev = name => { if (window.prepTrack) prepTrack('f_' + name) };
 
   window.prepEv = ev; /* ux.js, guide.js and grow.js call prepEv(); it was never defined before 2026-12-23, so those events were lost */
 
-  /* ---------- 1. after sign-up → level test ---------- */
+  /* ---------- 1. after sign-up → first practice ---------- */
   const oDone = window.stDone;
   if (typeof oDone === 'function') {
     window.stDone = function (r, pw, isNew) {
       try {
         const nx = G('afterLogin', null);
+        /* first day = the day of sign-up: the news window and other automatic things wait until tomorrow (brand/prep.js firstDay) */
+        if (isNew) try { localStorage.setItem('mls_first_at', Date.now()) } catch (e) { }
         /* the XP promised on the result of the 1-minute exercise (brand/ux.js quick) */
         const qk = isNew && window.uxQk ? uxQk() : null;
         if (qk && window.prepGame && prepGame.get()) { uxQkPaid(); prepGame.add(qk.xp, '', true) }
@@ -70,12 +65,12 @@
   window.firstExercise = () => go('first'); /* for links from the bot */
   /* reading.js asks: is this test the first practice? (it was opened through #first and has no result yet) */
   window.prepFirstOn = (n, mode, part) => !!(n === 1 && mode === 'part' && part === 1 && G('first1', 0) && !(G('rdbest', {}) || {})[F1]);
-  window.prepFirstHint = () => `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash» ni bosing, ballingiz chiqadi.')}</small></span></div>`;
+  window.prepFirstHint = () => `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash»ni bosing, ballingiz chiqadi.')}</small></span></div>`;
   /* the line on top of the first result (brand/ux.js afterResult): one main button, to the home page (video and channel on the way) */
   window.prepFirstBanner = E => {
     if (G('first1', 0)) { try { localStorage.removeItem('mls_first1') } catch (e) { } ev('first_done') }
     const r = E.tot ? E.score / E.tot : 0;
-    const b = r >= .8 ? T('A great start!', 'Zoʻr boshladingiz!') : r >= .5 ? T('A good start!', 'Yaxshi boshladingiz!') : T('Your first result is ready', 'Birinchi natijangiz tayyor');
+    const b = r >= .8 ? T('A great start:', 'Zoʻr boshladingiz:') : r >= .5 ? T('A good start:', 'Yaxshi boshladingiz:') : T('Your first result:', 'Birinchi natijangiz:');
     const x = r === 1 ? T('Every answer is right. The next parts are a little harder.', 'Hamma javob toʻgʻri. Keyingi partlar biroz qiyinroq.') : T('Tap a mistake below to see why, in simple words.', 'Pastdagi xatoni bosing, sababi oʻzbekcha tushuntiriladi.');
     const go1 = `<button class="pri" data-go="home">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button>`;
     const rv = q$('#rdRev'); if (rv) { rv.classList.remove('pri'); rv.closest('.row').insertAdjacentHTML('beforeend', go1.replace('"pri"', '"pri big"')) }
@@ -129,7 +124,7 @@
         <span class="fnchi">${I('send')}</span>
         <h1 style="margin:12px 0 6px;font-size:clamp(24px,6vw,30px)">${miss ? T('We could not see you in the channel yet', 'Hali kanalda koʻrinmayapsiz') : T('Last step: join our Telegram channel', 'Oxirgi qadam: Telegram kanalimizga qoʻshiling')}</h1>
         <p class="sub" style="margin:0 0 6px">${first ? esc(first) + ', ' : ''}${T('every day: useful words, exam tips, short tests and news about the platform.', 'kanalda har kuni foydali soʻzlar, imtihon maslahatlari, qisqa testlar va platforma yangiliklari.')}</p>
-        <p class="note" style="margin:0 0 16px">${T('Tap "Join", then come back here: we continue automatically.', '«Qoʻshilish» ni bosing, keyin shu yerga qayting: davom etish oʻzi boshlanadi.')}</p>
+        <p class="note" style="margin:0 0 16px">${T('Tap "Join", then come back here: we continue automatically.', '«Qoʻshilish»ni bosing, keyin shu yerga qayting: davom etish oʻzi boshlanadi.')}</p>
         <button type="button" class="pri big ugo" id="chJoin">${I('send')}${T('Join @' + CH, '@' + CH + ' ga qoʻshilish')}</button>
         <button class="big ugo" id="chDone" style="margin-top:10px${away || miss ? '' : ';display:none'}">${I('check')}${T('I joined, continue', 'Qoʻshildim, davom etish')}</button>
         <p class="note" style="margin:14px 0 0"><a href="#" id="chLater">${T('Later', 'Keyinroq')}</a></p></div></div>`;
@@ -174,9 +169,11 @@
     if (!ME()) return go('home');
     const nm = String(ME().name || '').trim().replace(/\s+/g, ' ').slice(0, 40);
     let left = false;
-    app.innerHTML = `<div class="fnin"><div class="fninv"><video id="inV" src="media/intro.mp4" poster="media/intro.jpg" playsinline webkit-playsinline preload="auto" muted></video>
+    /* slow or metered internet: the 1.8 MB video loads only when the student taps it (the poster is shown) */
+    const cn = navigator.connection || {}, slow = !!cn.saveData || /2g|3g/.test(cn.effectiveType || '');
+    app.innerHTML = `<div class="fnin"><div class="fninv"><video id="inV" src="media/intro.mp4" poster="media/intro.jpg" playsinline webkit-playsinline preload="${slow ? 'none' : 'auto'}" muted></video>
       ${nm ? `<div class="fninn" id="inN" hidden>${esc(nm)}</div>` : ''}
-      <button type="button" class="fninsnd" id="inSnd">${I('volume-x')}${T('Turn on sound', 'Ovozni yoqish')}</button>
+      <button type="button" class="fninsnd" id="inSnd">${I(slow ? 'circle-play' : 'volume-x')}${slow ? T('Watch the video', 'Videoni koʻrish') : T('Turn on sound', 'Ovozni yoqish')}</button>
       <div class="fninend" id="inEnd" hidden><b>${nm ? esc(nm) + ',' : T('Dear student,', 'Hurmatli oʻquvchi,')}</b><span>${T('good luck with your Multilevel preparation! We believe in you.', 'Multilevelga tayyorlanishda omad! Biz sizga ishonamiz.')}</span><button type="button" class="pri big" id="inGo">${T('Continue', 'Davom etish')} ${I('arrow-right')}</button></div></div>
       <p class="fninsk"><a href="#" id="inSkip">${T('Skip', 'Oʻtkazib yuborish')}</a></p></div>`;
     const v = q$('#inV'), snd = q$('#inSnd'), N = q$('#inN'), E = q$('#inEnd');
@@ -189,10 +186,10 @@
     v.onended = () => { if (left) return; E.hidden = false; snd.hidden = true; setTimeout(() => { if (!left && cv() === 'intro') { left = true; inGo('done') } }, 4000) };
     q$('#inGo').onclick = () => { left = true; inGo('done') };
     q$('#inSkip').onclick = e => { e.preventDefault(); stop(); inGo('skip') };
-    v.play().catch(() => { }); /* muted autoplay; if even that is blocked the poster + sound button stay */
+    if (!slow) v.play().catch(() => { }); /* muted autoplay; if even that is blocked the poster + sound button stay */
   };
   const chSt = document.createElement('style');
-  chSt.textContent = `.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:36px;padding:6px 12px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
+  chSt.textContent = `.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:44px;padding:10px 14px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
   document.head.appendChild(chSt);
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */
@@ -217,7 +214,7 @@
     if (lv && !on && !app.querySelector('#fnShare')) {
       /* below the main "Rejamni koʻrish" button, as a secondary (outline) action: the result screen has ONE main button */
       const c = document.createElement('div'); c.className = 'card fnsh';
-      c.innerHTML = `<div><b>${T('Share your result', 'Natijangizni ulashing')}</b><p class="note" style="margin:4px 0 0">${T('A picture with your level and score: send it to friends or post it in your story.', 'Darajangiz va balingiz yozilgan rasm: doʻstlaringizga yuboring yoki storyga qoʻying.')}</p></div>
+      c.innerHTML = `<div><b>${T('Share your result', 'Natijangizni ulashing')}</b><p class="note" style="margin:4px 0 0">${T('A picture with your level and score: send it to friends or post it in your story.', 'Darajangiz va ballingiz yozilgan rasm: doʻstlaringizga yuboring yoki storyga qoʻying.')}</p></div>
         <button id="fnShare">${I('image')}${T('Make the picture', 'Rasmni olish')}</button>`;
       const d = w.querySelector('.ulvd') || w.querySelector('#lvPlan'), card = w.querySelector('.card'); w.insertBefore(c, d ? d.nextSibling : card ? card.nextSibling : null);
       c.querySelector('#fnShare').onclick = () => shareLevel(lv);
@@ -255,7 +252,7 @@
   }
   async function shareLevel(lv) {
     const btn = app.querySelector('#fnShare'); if (btn) btn.disabled = true;
-    let P; try { P = await levelPNG(lv) } catch (e) { if (btn) btn.disabled = false; return alertBox(e.message) }
+    let P; try { P = await levelPNG(lv) } catch (e) { if (btn) btn.disabled = false; return alertBox(window.errMsg ? errMsg(e) : e.message) }
     if (btn) btn.disabled = false;
     ev('share_img');
     const text = T(`My Multilevel level: ${lv.lv}, ${lv.v}/75 (estimate). Check yours free: `, `Mening Multilevel darajam: ${lv.lv}, ${lv.v}/75 (taxminiy). Siz ham bepul tekshirib koʻring: `) + SITE_URL() + '?src=share';
@@ -265,12 +262,12 @@
     /* fallback (and Telegram Mini App): show the picture, save it, or share the link in Telegram */
     const o = document.createElement('div'); o.className = 'fnov';
     const tgLink = 'https://t.me/share/url?url=' + encodeURIComponent(SITE_URL() + '?src=share') + '&text=' + encodeURIComponent(text.replace(/\s*https?:\S+$/, ''));
-    o.innerHTML = `<div class="card fnbox" role="dialog" aria-modal="true"><button class="fnx" aria-label="${T('Close', 'Yopish')}">✕</button>
+    o.innerHTML = `<div class="card fnbox"><button class="fnx" aria-label="${T('Close', 'Yopish')}">${I('x')}</button>
       <img src="${P.url}" alt="${esc(T('Level result picture', 'Daraja natijasi rasmi'))}">
       <p class="note" style="margin:8px 0 10px">${tgw ? T('Press and hold the picture to save it, then send it to friends.', 'Rasmni bosib turing va saqlang, keyin doʻstlaringizga yuboring.') : T('Save the picture, then send it or post it in your story.', 'Rasmni saqlang, keyin yuboring yoki storyga qoʻying.')}</p>
       <div class="row" style="gap:8px;justify-content:center"><a class="btn pri" href="${P.url}" download="cefrprep-daraja.png">${I('download')}${T('Save the picture', 'Rasmni saqlash')}</a><button id="fnTg">${I('send')}${T('Share in Telegram', 'Telegramda ulashish')}</button></div></div>`;
     document.body.appendChild(o);
-    const close = () => o.remove();
+    const close = prepBox(o.querySelector('.fnbox'), T('Level result picture', 'Daraja natijasi rasmi'), () => o.remove());
     o.onclick = e => { if (e.target === o) close() }; o.querySelector('.fnx').onclick = close;
     o.querySelector('#fnTg').onclick = () => { ev('share_tg'); try { if (tgw && tgw.openTelegramLink) return tgw.openTelegramLink(tgLink) } catch (e) { } window.open(tgLink, '_blank') };
   }
@@ -320,16 +317,17 @@
   }
   function body(s, f) {
     const more = f.more > 0 ? f.more : '';
-    if (s === 'w') return T(`You have used your ${f.free} free Writing checks. With Premium every text gets marks, mistakes in Uzbek and a better version${more ? `, and all ${more + 3} Writing tests open` : ''}.`, `${f.free} ta bepul Writing tekshiruvingizni ishlatdingiz. Premium bilan har bir yozuvga ball, oʻzbekcha xatolar va yaxshilangan variant${more ? `, hamda barcha ${more + 3} ta Writing testi ochiladi` : ''}.`);
-    if (s === 's') return T(`You have practised every part of the ${f.free} free Speaking topics. Premium opens ${more || 'all the other'} topics, feedback on your answers and full Speaking mocks.`, `${f.free} ta bepul Speaking mavzusining hamma partini ishladingiz. Premium bilan yana ${more || 'barcha'} ta mavzu, javoblaringizga feedback va toʻliq Speaking mocklar ochiladi.`);
-    return T(`You have finished all ${f.free} free ${SK[s]} tests. Premium opens ${more ? more + ' more' : 'all'} ${SK[s]} tests with Uzbek explanations for every mistake.`, `${f.free} ta bepul ${SK[s]} testining hammasini ishladingiz. Premium bilan yana ${more ? more + ' ta' : 'barcha'} ${SK[s]} testi, har bir xatoga oʻzbekcha izoh bilan ochiladi.`);
+    if (s === 'w') return T(`You have used your ${f.free} free Writing checks. With Premium you get marks, mistakes in Uzbek and a better version every day, and more Writing tests open.`, `${f.free} ta bepul Writing tekshiruvingizni ishlatdingiz. Premium bilan har kuni ball, oʻzbekcha xatolar va yaxshilangan variant olasiz, koʻproq Writing testi ochiladi.`);
+    if (s === 's') return T(`You have practised every part of the ${f.free} free Speaking topics. Premium opens more topics, feedback on your answers and full Speaking mocks.`, `${f.free} ta bepul Speaking mavzusining hamma partini ishladingiz. Premium bilan koʻproq mavzu, javoblaringizga feedback va toʻliq Speaking mocklar ochiladi.`);
+    return T(`You have finished all ${f.free} free ${SK[s]} tests. Premium opens more ${SK[s]} tests with Uzbek explanations for every mistake.`, `${f.free} ta bepul ${SK[s]} testining hammasini ishladingiz. Premium bilan koʻproq ${SK[s]} testi, har bir xatoga oʻzbekcha izoh bilan ochiladi.`);
   }
+  const waiting = () => { try { return !!(RD.me && RD.me.pay && RD.me.pay.status === 'new') } catch (e) { return false } };
   function offer(s, f) {
-    if (document.querySelector('.fnpm')) return;
-    const o = document.createElement('div'); o.className = 'fnpm'; o.setAttribute('role', 'dialog');
-    o.innerHTML = `<button class="fnx" aria-label="${T('Close', 'Yopish')}">✕</button><div class="fnpmi">🎉</div>
+    if (document.querySelector('.fnpm') || waiting()) return; /* the receipt is already sent: nothing to sell */
+    const o = document.createElement('div'); o.className = 'fnpm'; o.setAttribute('role', 'region'); o.setAttribute('aria-label', 'Premium');
+    o.innerHTML = `<button class="fnx" aria-label="${T('Close', 'Yopish')}">${I('x')}</button><div class="fnpmi">${I('flag')}</div>
       <b>${T(`Free ${SK[s]} done!`, `Bepul ${SK[s]} tugadi!`)}</b><p>${body(s, f)}</p>
-      <a href="#premium" class="fnpmgo" data-pmall="1">⭐ ${T('What is in Premium?', 'Premiumda nimalar bor?')} ${I('arrow-right')}</a>`;
+      <a href="#premium" class="fnpmgo" data-pmall="1">${I('crown')} ${T('What is in Premium?', 'Premiumda nimalar bor?')} ${I('arrow-right')}</a>`;
     document.body.appendChild(o); requestAnimationFrame(() => o.classList.add('on'));
     const close = () => { o.classList.remove('on'); setTimeout(() => o.remove(), 250) };
     o.querySelector('.fnx').onclick = () => { ev('pm_' + s + '_x'); close() };
@@ -352,14 +350,13 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
 
   const st = document.createElement('style');
-  st.textContent = `.fnw{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));padding:16px 18px;margin:0 0 14px}
-.fnsh{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px;margin-top:14px}.fnsh>div{flex:1;min-width:220px}
-.fnov{position:fixed;inset:0;z-index:80;background:rgba(10,20,35,.6);display:grid;place-items:center;padding:16px;overflow:auto}
+  st.textContent = `.fnsh{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:16px 18px;margin-top:14px}.fnsh>div{flex:1;min-width:220px}
+.fnov{position:fixed;inset:0;z-index:80;background:var(--scrim);display:grid;place-items:center;padding:16px;overflow:auto}
 .fnbox{position:relative;max-width:420px;width:100%;text-align:center;padding:16px}.fnbox img{width:100%;border-radius:12px;display:block;-webkit-touch-callout:default}
-.fnx{position:absolute;top:8px;right:8px;min-height:34px;width:34px;padding:0;border-radius:99px;z-index:1}
+.fnx{position:absolute;top:6px;right:6px;min-height:44px;width:44px;padding:0;border-radius:99px;z-index:1;display:grid;place-items:center}.fnx svg{width:20px;height:20px}
 .fnpm{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;transition:.25s;z-index:70;width:min(440px,calc(100vw - 24px));background:#0f2a4a;color:#fff;border-radius:18px;padding:18px 18px 16px;box-shadow:0 18px 50px rgba(0,0,0,.3)}
-.fnpm.on{transform:translate(-50%,0);opacity:1}.fnpm b{font-size:18px;display:block;margin:2px 40px 6px 0}.fnpm p{margin:0 0 12px;color:#cfe0f0;font-size:15px;line-height:1.5}
-.fnpm .fnx{background:rgba(255,255,255,.12);color:#fff;border:0}.fnpmi{font-size:28px}
+.fnpm.on{transform:translate(-50%,0);opacity:1}.fnpm b{font-size:18px;display:block;margin:2px 44px 6px 0}.fnpm p{margin:0 0 12px;color:#cfe0f0;font-size:15px;line-height:1.5}
+.fnpm .fnx{background:rgba(255,255,255,.12);color:#fff;border:0}.fnpmi svg{width:28px;height:28px;color:#3ddc97}
 .fnpmgo{display:flex;align-items:center;justify-content:center;gap:6px;background:var(--acc,#3ddc97);color:#0f2a4a;font-weight:800;border-radius:12px;padding:12px;text-decoration:none;font-size:16px}
 html[data-pt=dark] .fnpm{background:#13243d;border:1px solid rgba(255,255,255,.12)}
 @media (min-width:900px){.fnpm{bottom:24px}}`;

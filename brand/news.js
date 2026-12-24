@@ -17,36 +17,27 @@
   const prem = () => !!(window.pmIsPrem && pmIsPrem());
   const DAY = () => Math.floor((Date.now() + 5 * 36e5) / 864e5);
 
-
   /* ---------- styles ---------- */
   const st = document.createElement('style');
   st.textContent = `
 .nwbell{position:relative;order:4}.nwbell[hidden]{display:none!important}
-.nwbell i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#e5484d;color:#fff;font:800 11px/18px system-ui,sans-serif;font-style:normal;display:none;box-shadow:0 0 0 2px var(--card,#fff)}
+.nwbell i{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:var(--red,#d0302f);color:#fff;font:800 12px/18px system-ui,sans-serif;font-style:normal;display:none;box-shadow:0 0 0 2px var(--card,#fff)}
 .nwbell.dot i{display:block}.nwbell.dot svg{animation:nwring 1.6s ease 1s 2}
 @keyframes nwring{0%,100%{transform:rotate(0)}15%{transform:rotate(14deg)}30%{transform:rotate(-12deg)}45%{transform:rotate(8deg)}60%{transform:rotate(-4deg)}}
 body.inexam .nwbell{display:none!important}
-#nwModal{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px}
-#nwModal .nwb{position:absolute;inset:0;background:rgba(8,19,34,.5);backdrop-filter:blur(3px);opacity:0;transition:opacity .25s}
-#nwModal .nwp{position:relative;width:min(560px,100%);max-height:min(86vh,760px);overflow:auto;background:var(--card,#fff);color:var(--ink,#0f2a4a);border-radius:24px;padding:22px clamp(16px,4vw,28px) 18px;box-shadow:0 30px 80px -20px rgba(0,0,0,.5);transform:translateY(18px) scale(.97);opacity:0;transition:.3s cubic-bezier(.2,1.2,.4,1)}
-#nwModal.open .nwb{opacity:1}#nwModal.open .nwp{transform:none;opacity:1}
-.nwtop{display:flex;justify-content:space-between;align-items:flex-start}
 .nwbig{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,#3ddc97,#16a06a);color:#fff;box-shadow:0 10px 24px -10px #16a06a}.nwbig svg{width:30px;height:30px}
 .nwx{width:38px;height:38px;min-height:38px!important;padding:0!important;border-radius:99px!important;background:var(--soft,#f1f4f8)!important;border:1px solid var(--line,#e3e8ef)!important;color:var(--ink,#0f2a4a)!important;display:grid;place-items:center;flex:none}.nwx svg{width:18px;height:18px}
-#nwModal h2{margin:14px 0 6px;font-size:clamp(20px,4.6vw,25px);line-height:1.25}
 .nwl{display:flex;flex-direction:column;gap:8px;margin:14px 0 6px}
 .nwr{display:flex;gap:12px;align-items:center;width:100%;height:auto!important;max-height:none!important;flex:none;white-space:normal!important;text-align:left;padding:10px 12px!important;min-height:0!important;border:1px solid var(--line,#e3e8ef)!important;border-radius:16px!important;background:var(--card,#fff)!important;color:inherit!important;font:inherit;box-shadow:none!important;cursor:pointer}div.nwr{cursor:default}button.nwr:hover{border-color:color-mix(in srgb,var(--ink,#0f2a4a) 30%,transparent)!important}.nwa{flex:none;color:var(--mut,#5b6b80);display:grid}.nwa svg{width:20px;height:20px}
 .nwr.new{border-color:color-mix(in srgb,#16a06a 45%,transparent)!important;background:color-mix(in srgb,#3ddc97 7%,var(--card,#fff))!important}
 .nwi{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--c)}.nwi svg{width:21px;height:21px}
-.nwt{flex:1;min-width:0}.nwt b{display:block;font-size:15.5px;line-height:1.3}.nwt small{display:block;color:var(--mut,#5b6b80);font-size:13.5px;line-height:1.4;margin-top:2px}.nwt em{display:block;font-style:normal;color:var(--mut,#5b6b80);font-size:12px;margin-top:3px;opacity:.8}
-.nwn{display:inline-block;font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#16a06a;color:#fff;vertical-align:2px}
-#nwModal .nwp{display:flex;flex-direction:column}#nwModal .nwl{overflow:auto;min-height:0;flex:1 1 auto;margin-right:-6px;padding-right:6px}#nwModal .nwt em{display:none}
+.nwt{flex:1;min-width:0}.nwt b{display:block;font-size:15.5px;line-height:1.3}.nwt small{display:block;color:var(--mut,#5b6b80);font-size:13.5px;line-height:1.4;margin-top:2px}.nwt em{display:block;font-style:normal;color:var(--mut,#5b6b80);font-size:12px;margin-top:3px}
+.nwn{display:inline-block;font-size:12px;font-weight:800;padding:1px 8px;border-radius:99px;background:var(--mint-s);color:var(--mint-d);vertical-align:2px}
 .nwf{justify-content:flex-start!important;text-align:left!important}
-.nwft{justify-content:flex-end;margin-top:14px;gap:8px}
-.nwtip{gap:10px;max-width:min(560px,calc(100vw - 20px));padding-right:10px}.nwtip .nwx{width:32px;height:32px;min-height:32px!important}.nwtip .sm{flex:none}
+
 .nwpage{max-width:900px;margin:0 auto}.nwpage h1{display:flex;align-items:center;gap:10px}.nwpage h1 svg{width:28px;height:28px}.nwpage h2{display:flex;align-items:center;gap:8px;margin:26px 0 10px;font-size:20px}.nwpage h2 svg{width:20px;height:20px}
 .nwtry{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
-@media(max-width:560px){.nwtip small{display:none}.nwt small{font-size:13px}}
+@media(max-width:560px){.nwt small{font-size:13px}}
 @media(max-width:440px){header .thb{width:36px!important;min-width:36px!important;margin-left:2px}header .nwbell i{top:-3px;right:-3px}}
 .nwnote{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px) + var(--tgtop,0px));z-index:90;width:min(460px,calc(100vw - 20px));transform:translate(-50%,calc(-100% - 40px));transition:transform .55s cubic-bezier(.2,1.25,.35,1),opacity .4s;opacity:0;
  border-radius:22px;padding:12px 14px 14px;color:#fff;overflow:hidden;background:linear-gradient(150deg,rgba(15,42,74,.97),rgba(9,26,47,.97));border:1px solid rgba(61,220,151,.28);box-shadow:0 22px 50px -16px rgba(3,12,24,.65),0 0 0 1px rgba(255,255,255,.04) inset;backdrop-filter:blur(14px)}
@@ -65,18 +56,18 @@ body.inexam .nwbell{display:none!important}
 @keyframes nwsl{from{opacity:0;transform:translateX(18px)}}
 .nwnote .nwi{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--c) 30%,transparent);color:#fff}.nwnote .nwi svg{width:18px;height:18px}
 .nws b{display:block;font-size:14.5px;line-height:1.3}.nws small{display:block;font-size:12.8px;line-height:1.4;color:rgba(255,255,255,.75);margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.nwbars{display:flex;gap:4px;width:120px}.nwbars i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.nwbars i b{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#3ddc97,#9b8cff)}.nwbars i.f b{width:100%}.nwbars i.run b{animation:nwbar 4.2s linear forwards}@keyframes nwbar{to{width:100%}}@media(prefers-reduced-motion:reduce){.nwbars i.run b{animation:none;width:100%}}
+.nwbars{display:flex;gap:4px;width:120px}.nwbars i{flex:1;height:4px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}.nwbars i b{display:block;height:100%;transform:scaleX(0);transform-origin:0 50%;background:linear-gradient(90deg,#3ddc97,#9b8cff)}.nwbars i.f b{transform:none}.nwbars i.run b{animation:nwbar 4.2s linear forwards}@keyframes nwbar{to{transform:none}}@media(prefers-reduced-motion:reduce){.nwbars i.run b{animation:none;transform:none}}
 .nwdots{position:relative;display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0 0;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.7)}.nwdots button{width:28px;height:28px;min-height:28px!important;padding:0!important;border-radius:99px!important;background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;font-size:18px;line-height:1}
 .nwbtn{position:relative;display:flex;gap:8px;margin-top:10px}.nwbtn button{flex:1;min-height:40px!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px!important;font-weight:800}
 .nwbtn svg{width:17px;height:17px}.nwnote .nwgo{background:#3ddc97!important;color:#0b2540!important;border:0!important}.nwnote .nwall{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.14)!important}
 @media(prefers-reduced-motion:reduce){.nwnote,.nwglow,.nwnote .nwbig,.nws{transition:opacity .2s!important;animation:none!important}}
-@media(prefers-reduced-motion:reduce){#nwModal .nwp,#nwModal .nwb,.nwbell svg{transition:none!important;animation:none!important}}`;
+@media(prefers-reduced-motion:reduce){.nwbell svg{transition:none!important;animation:none!important}}`;
   document.head.appendChild(st);
 
   /* ---------- news list (fresh from the server, with an offline copy) ---------- */
   let NEWS = get('news_cache', []), loaded = null;
   function load() {
-    if (!loaded) loaded = fetch('news/news.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })
+    if (!loaded) loaded = fetch('news/news.json', { cache: 'no-cache' })
       .then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.items)) { NEWS = j.items; set('news_cache', NEWS) } return NEWS })
       .catch(() => NEWS);
     return loaded;
@@ -128,7 +119,7 @@ body.inexam .nwbell{display:none!important}
     b.innerHTML = `<div class="nwglow" aria-hidden="true"></div>
       <div class="nwh"><span class="nwapp">${window.prepMark ? prepMark(18) : ''}<b>CEFRprep</b><span>· ${T('now', 'hozir')}</span></span><button class="nwx" type="button" aria-label="${T('Close', 'Yopish')}">${I('x')}</button></div>
       <div class="nwm"><span class="nwbig">${I(cfg.icon || 'party-popper')}</span><div class="nwc"><b class="nwhd">${cfg.head(first)}</b></div></div><div class="nwsl"></div>
-      ${many ? `<div class="nwdots"><button type="button" class="nwprev" aria-label="‹">‹</button><span class="nwcnt nwbars" role="img" aria-label="">${S.map(() => '<i><b></b></i>').join('')}</span><button type="button" class="nwnext" aria-label="›">›</button></div>` : ''}
+      ${many ? `<div class="nwdots"><button type="button" class="nwprev" aria-label="${T('Previous', 'Oldingi')}">‹</button><span class="nwcnt nwbars" role="img" aria-label="">${S.map(() => '<i><b></b></i>').join('')}</span><button type="button" class="nwnext" aria-label="${T('Next', 'Keyingi')}">›</button></div>` : ''}
       <div class="nwbtn"><button class="nwgo pri" type="button">${T('Open', 'Ochish')} ${I('arrow-right')}</button>${cfg.all ? `<button class="nwall" type="button" data-go="news">${I('bell')} ${cfg.all}</button>` : ''}</div>`;
     document.body.appendChild(b);
     let k = 0;
@@ -174,7 +165,7 @@ body.inexam .nwbell{display:none!important}
     if (!pool.length || (window.popGate && !popGate('tip'))) return;
     const k = get('tip_i', 0) % pool.length, f = pool[k];
     set('tip_at', Date.now()); set('tip_i', k + 1); try { sessionStorage.setItem('mls_tip_s', '1') } catch (e) { }
-    const H = fresh ? [n => T(`${n ? n + ', have' : 'Have'} you tried this yet?`, `${n ? n + ', buni' : 'Buni'} sinab koʻrdingizmi?`), n => T(`${n ? n + ', this' : 'This'} could raise your score`, `${n ? n + ', bu' : 'Bu'} balingizni oshirishi mumkin`), n => T('Students who use this improve faster', 'Buni ishlatganlar tezroq oʻsadi')]
+    const H = fresh ? [n => T(`${n ? n + ', have' : 'Have'} you tried this yet?`, `${n ? n + ', buni' : 'Buni'} sinab koʻrdingizmi?`), n => T(`${n ? n + ', this' : 'This'} could raise your score`, `${n ? n + ', bu' : 'Bu'} ballingizni oshirishi mumkin`), n => T('10 minutes is enough to try it', 'Sinab koʻrish uchun 10 daqiqa yetadi')]
       : [n => T(`${n ? n + ', you' : 'You'} rarely open this`, `${n ? n + ', siz' : 'Siz'} bu boʻlimga kam kirasiz`), n => T('Today, add 10 minutes of this', 'Bugun bunga ham 10 daqiqa ajrating'), n => T(`${n ? n + ', don’t' : 'Don’t'} forget this one`, `${n ? n + ', buni' : 'Buni'} unutmang`)];
     note({ kind: 'tip', icon: fresh ? 'lightbulb' : 'target', slides: [{ icon: f[1], color: f[2], t: T(f[3], f[4]), x: T(f[5], f[6]), go: f[0] }], head: H[get('tip_i', 0) % H.length] });
   }
@@ -197,11 +188,11 @@ body.inexam .nwbell{display:none!important}
   /* ---------- the News page ---------- */
   window.RV = window.RV || {};
   RV.news = async function () {
-    app.innerHTML = `<div class="nwpage"><h1>${I('megaphone')} ${T('News', 'Yangiliklar')}</h1><p class="note">${T('Every new feature on CEFRprep appears here.', 'CEFRprep’dagi har bir yangi imkoniyat shu yerda chiqadi.')}</p><div id="nwBody"><p class="note">…</p></div></div>`;
+    app.innerHTML = `<div class="nwpage"><h1>${I('megaphone')} ${T('News', 'Yangiliklar')}</h1><p class="note">${T('Every new feature on CEFRprep appears here.', 'CEFRprepdagi har bir yangi imkoniyat shu yerda chiqadi.')}</p><div id="nwBody">${window.skel ? skel(4) : '<p class="note">…</p>'}</div></div>`;
     await load(); if (cv() !== 'news') return;
     const S = new Set(seen()), u = student() ? untried().slice(0, 6) : [];
     $q('#nwBody').innerHTML = (u.length ? `<h2>${I('lightbulb')} ${T('You have not tried these yet', 'Siz hali sinab koʻrmagansiz')}</h2><div class="xtl nwtry">${u.map(featCard).join('')}</div>` : '')
-      + `<h2>${I('sparkles')} ${T('What is new', 'Yangi imkoniyatlar')}</h2><div class="nwl">${NEWS.map(n => row(n, !S.has(n.id))).join('')}</div>`;
+      + `<h2>${I('sparkles')} ${T('What is new', 'Yangi imkoniyatlar')}</h2><div class="nwl">${NEWS.slice(0, 30).map(n => row(n, !S.has(n.id))).join('')}</div>`; /* newest 30: older ones describe things that have changed since */
     if (student()) markSeen(NEWS.map(n => n.id));
   };
   document.addEventListener('click', e => { const a = e.target.closest('.nwpage [data-nact="theme"]'); if (a && window.prepToggleTheme) prepToggleTheme() });
@@ -213,6 +204,9 @@ body.inexam .nwbell{display:none!important}
   function later(fn, ms, n) { setTimeout(() => { if (cv() !== 'home') return; if (busy()) { if (n < 20) later(fn, 3000, n + 1); return } fn() }, ms) }
   function newbie() {
     const has = k => { try { const v = localStorage.getItem('mls_' + k); return v && v !== '{}' && v !== '[]' && v !== 'null' } catch (e) { return false } };
+    /* first: when this student signed up on this device (written at sign-up by brand/funnel.js): the first exercise runs before the
+       first home visit, so "has results" alone would make him an old student after five minutes */
+    try { const s = +localStorage.getItem('mls_first_at') || 0; if (s) return Date.now() - s < 864e5 } catch (e) { }
     if (['lvl', 'patt', 'rdbest', 'lsbest', 'news_seen', 'tip_at'].some(has)) return false;
     let f = 0; try { f = +localStorage.getItem('mls_first_at') || 0; if (!f) { f = Date.now(); localStorage.setItem('mls_first_at', f) } } catch (e) { }
     return Date.now() - f < 864e5;

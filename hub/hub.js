@@ -67,7 +67,7 @@
 .ddi{display:flex;align-items:center;gap:12px;width:100%;justify-content:flex-start;text-align:left;border:0;background:none;border-radius:14px;padding:8px 10px;min-height:0;font-weight:400}
 .ddi:hover,.ddi:focus-visible{background:var(--soft)}.ddi.on{background:var(--soft)}
 .ddi .dic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--c);color:#fff}.ddi .dic svg{width:21px;height:21px}
-.ddi b{display:block;font-size:15px;color:var(--ink);line-height:1.2}.ddi small{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-top:1px}
+.ddi>span:last-child{flex:1;min-width:0}.ddi b{display:block;font-size:15px;color:var(--ink);line-height:1.2}.ddi small{display:block;white-space:normal;font-size:13px;color:var(--mut);line-height:1.3;margin-top:1px}
 .ddm .ddall{margin-top:4px;border:0;background:var(--plum);color:var(--acc);border-radius:12px;min-height:40px;font-size:14px}
 .ddp .ddm{left:auto;right:0;transform:translateY(-6px)}.ddp.open .ddm{transform:none}
 @media(hover:hover) and (min-width:861px){.ddp:hover .ddm{transform:none}}
@@ -145,7 +145,7 @@
       ].filter(Boolean),
       head: {
         ml: ['layers', 'Multilevel', T('The four parts of the exam: tests, parts and full mocks', 'Imtihonning 4 qismi: testlar, partlar va mocklar')],
-        live: ['zap', T('Live', 'Jonli'), T('Speak with a coach, compete with a friend in real time', 'Murabbiy bilan gapiring, doʻst bilan jonli bellashing')],
+        live: ['zap', T('Live', 'Jonli'), T('Compete with a friend in real time', 'Doʻst bilan jonli bellashing')],
         ex: ['puzzle', T('Practice', 'Mashq'), T('Grammar, articles, your level and review', 'Grammatika, maqolalar, darajangiz va takrorlash')],
         me: ['user', T('My plan and progress', 'Reja va natijalar'), T('Your study plan and Premium', 'Shaxsiy reja va Premium')],
       },
@@ -169,10 +169,10 @@
 
   const TAB = {
     home: 'home', check: 'home', tests: 'tests',
-    reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'tests', listening: 'tests', lpart: 'tests', ltest: 'tests',
+    reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'premium', listening: 'tests', lpart: 'tests', ltest: 'tests',
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
-    podcasts: 'tests', pod: 'tests', articles: 'tests', article: 'tests', grammar: 'learn', gram: 'learn',
-    learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', leaders: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
+    articles: 'tests', article: 'tests', grammar: 'learn', gram: 'learn',
+    learn: 'learn', topic: 'learn', vocab: 'learn', leaders: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
     premium: 'premium', account: 'account', friends: 'account', squad: 'account', chat: 'account', voice: 'account',
   };
   function hubTabs(view) {
@@ -193,22 +193,22 @@
   IC.globe = I('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>');
   const NG = {
     home: 'mock', check: 'mock', start: 'mock', premium: 'premium', leaders: 'leaders', account: 'me',
-    tests: 'tests', reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'tests', listening: 'tests', lpart: 'tests', ltest: 'tests',
+    tests: 'tests', reading: 'tests', rpart: 'tests', rtest: 'tests', rprem: 'premium', listening: 'tests', lpart: 'tests', ltest: 'tests',
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
-    learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
-    grammar: 'learn', gram: 'learn', articles: 'learn', article: 'learn', podcasts: 'learn', pod: 'learn',
-    coach: 'learn', demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools', tutor: 'tools',
+    learn: 'learn', topic: 'learn', vocab: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
+    grammar: 'learn', gram: 'learn', articles: 'learn', article: 'learn', wpath: 'learn', lstrat: 'tests',
+    demo: 'tools', calc: 'tools', shadow: 'tools', predict: 'tools',
     today: 'tools', map: 'tools', mistakes: 'tools', level: 'tests', welcome: 'mock',
   };
   if (window.SITE === 'prep') Object.assign(NG, { learn: 'tests', topic: 'tests', vocab: 'tests' });
-  const NV = { reading: 'reading', rpart: 'reading', rtest: 'reading', rprem: 'reading', listening: 'listening', lpart: 'listening', ltest: 'listening', writing: 'writing', wtask: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', topic: 'learn', vocab: 'learn', cards: 'plan', goal: 'plan', month: 'plan', gram: 'grammar', article: 'articles', pod: 'podcasts' };
+  const NV = { reading: 'reading', rpart: 'reading', rtest: 'reading', rprem: 'premium', lstrat: 'listening', wpath: 'words', listening: 'listening', lpart: 'listening', ltest: 'listening', writing: 'writing', wtask: 'writing', wtest: 'writing', wres: 'writing', whist: 'writing', wtpl: 'writing', wdrill: 'writing', wbuild: 'writing', topic: 'learn', vocab: 'learn', cards: 'plan', goal: 'plan', month: 'plan', gram: 'grammar', article: 'articles' };
   /* CEFRprep top nav: Bosh sahifa · Multilevel ▾ · Mashq ▾ · Mening rejam · Premium · profile ▾ · Reyting next to Mening rejam (2026-12-24) */
   const PG = {
-    tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
+    tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'premium', lstrat: 'ml', weekly: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
-    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', coach: 'ml', duel: 'ex',
+    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', wpath: 'ex', duel: 'ex',
     demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
-    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', friends: 'me', squad: 'me', chat: 'me', voice: 'me', premium: 'premium', account: 'me',
+    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', friends: 'me', squad: 'me', chat: 'me', voice: 'me', premium: 'premium', account: 'me', certs: 'me', cert: 'me',
   };
   window.prepGroupOf = v => PG[v] || '';
   function prepNav(view, it, dd) {
@@ -228,7 +228,7 @@
     const it = (go, ic, c, name, sub, id, pm) => `<button class="ddi${cv === go && !id ? ' on' : ''}" data-go="${go}"${id ? ` data-id="${id}"` : ''} role="menuitem"><span class="dic" style="--c:${c}">${ic}</span><span><b>${esc(name)}${pm ? '<span class="xb">Premium</span>' : ''}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></button>`;
     const dd = (key, label, items, cls) => `<div class="dd${cls ? ' ' + cls : ''}"><button type="button" class="ddb${g === key ? ' on' : ''}" aria-haspopup="true" aria-expanded="false">${label}<svg class="chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="ddm" role="menu">${items}</div></div>`;
     const P = window.SITE === 'prep';
-    const tests = (P ? it('level', window.LI ? LI('flag') : '', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 min · where you lose points', '20 daq · qayerda ball yoʻqotyapsiz')) : '') + it('reading', IC.book, '#2f6fd6', 'Reading', T('70 tests · 5 parts', '70 ta test · 5 part'))
+    const tests = (P ? it('level', window.LI ? LI('flag') : '', '#0f2a4a', T('Level test', 'Daraja testi'), T('20 min · where you lose points', '20 daq · qayerda ball yoʻqotyapsiz')) : '') + it('reading', IC.book, '#2f6fd6', 'Reading', T(`${CN('reading')} tests · 5 parts`, `${CN('reading')} ta test · 5 part`))
       + it('listening', IC.head, '#14a39a', 'Listening', T(`${CN('listening')} tests with audio`, `${CN('listening')} ta test · audio bilan`))
       + it('writing', IC.pen, '#e0702e', 'Writing', T(`${CN('writing')} tests · feedback`, `${CN('writing')} ta test · feedback`))
       + (P ? it('learn', IC.chat, '#9b4fc4', T('Speaking practice', 'Speaking mashqlari'), T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')) : it('home', IC.mic, 'var(--blue)', 'Speaking mock', T('70 mocks · real format', '70 ta mock · haqiqiy format'), 'mock'))
@@ -237,8 +237,7 @@
       + it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari'))
       + (window.RV && RV.grammar ? it('grammar', IC.gram, '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons`, `${CN('grammar')} ta dars`)) : '')
       + (window.RV && RV.articles ? it('articles', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
-      + it('podcasts', IC.pod, '#d6336c', T('Podcasts', 'Podcastlar'), 'BBC · B1–C1')
-      + (window.__czPractice !== false && window.SITE !== 'prep' ? it('practice', IC.loop, '#5b5bd6', T('Practice mode', 'Mashq rejimi'), T('Mock parts one by one', 'Mock qismlari alohida')) : '');
+      + '';
     const avu = me && window.prepAvaUrl ? prepAvaUrl(me) : '', ini = avu ? `<img src="${avu}" alt="">` : me ? esc(me.name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()) : ''; /* profile photo: brand/ux.js */
     const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))

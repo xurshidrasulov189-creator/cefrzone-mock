@@ -11,7 +11,7 @@
   const I = n => window.LI ? LI(n) : '';
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const within = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
-  const call = (fn, p, ms) => { const m = ME(); return within(rpc(fn, Object.assign({ p_sid: m.sid, p_pin: m.pin }, p)), ms || 10000) };
+  const call = (fn, p, ms) => { const m = ME(); return within(rpc(fn, Object.assign({ p_sid: m.sid, p_pin: m.pin }, p)), ms || 10000).then(r => { if (!r || typeof r !== 'object') throw new Error('server'); return r }) };
   const noFn = e => /could not find|schema cache|PGRST202|does not exist/i.test(String(e && e.message || e));
   const ev = n => { try { if (window.prepEv) prepEv(n) } catch (e) { } };
   const first = n => String(n || '').split(' ')[0];
@@ -63,7 +63,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   }
-  const micErr = e => alertBox(e && e.message === 'nomic' ? T('This browser cannot use the microphone. Open the site in Chrome or Safari.', 'Bu brauzer mikrofonni ishlata olmaydi. Saytni Chrome yoki Safari da oching.')
+  const micErr = e => alertBox(e && e.message === 'nomic' ? T('This browser cannot use the microphone. Open the site in Chrome or Safari.', 'Bu brauzer mikrofonni ishlata olmaydi. Saytni Chrome yoki Safarida oching.')
     : e && e.name === 'NotFoundError' ? T('No microphone was found.', 'Mikrofon topilmadi.') : e && e.name === 'NotReadableError' ? T('Another app is using the microphone. Close it and try again.', 'Mikrofonni boshqa ilova ishlatyapti. Uni yopib, qayta urinib koʻring.')
       : T('The microphone is not allowed. Allow it in the settings of the browser or Telegram and try again.', 'Mikrofonga ruxsat yoʻq. Brauzer yoki Telegram sozlamalarida ruxsat bering va qayta urinib koʻring.'));
   const err = e => {
@@ -221,7 +221,7 @@
     else if (k === 'tg') tg(v);
     else if (k === 'again') sendClip(v, v.rec);
     else if (k === 'done' && v.rec && v.r.my) { if (v.rec.m.state === 'recording') { t.disabled = true; v.rec.m.stop() } }
-    else if (k === 'done' && v.r.mode === 'rec' && v.r.my) alertBox(T('This browser cannot record. Open the site in Chrome or Safari.', 'Bu brauzer ovoz yoza olmaydi. Saytni Chrome yoki Safari da oching.'));
+    else if (k === 'done' && v.r.mode === 'rec' && v.r.my) alertBox(T('This browser cannot record. Open the site in Chrome or Safari.', 'Bu brauzer ovoz yoza olmaydi. Saytni Chrome yoki Safarida oching.'));
     else if (k === 'start' || k === 'q' || k === 'done') { t.disabled = true; act(v, { a: k }).then(o => { if (!o && t.isConnected) t.disabled = false }) }
     else if (k === 'rate') { t.disabled = true; ev('voice_rate'); act(v, { a: 'rate', r: v.g }).then(o => { if (!o && t.isConnected) t.disabled = false }) }
     else if (k === 'report') report(v);
@@ -290,13 +290,13 @@
     let v = V && V.code === id ? V : null; if (!v) { stop(); v = start(id) } shell(`<div class="voq vomid">${skel(2)}</div>`);
     let r; try { r = await call('voice_get', { p_code: id, p_d: { p: 1 } }) } catch (e) {
       if (!live(v)) return; stop(); if (cv() !== 'voice') return;
-      return fail(noFn(e) ? T('Voice Speaking is being switched on. Come back a little later.', 'Ovozli Speaking ishga tushirilmoqda. Birozdan keyin kiring.') : /not found|not friends/.test(e.message) ? T('This talk was not found.', 'Bu suhbat topilmadi.') : /wrong pin/.test(e.message) ? errT(e) : T('Did not load. Check the internet.', 'Yuklanmadi. Internetni tekshiring.'), /not found|not friends|wrong pin/.test(e.message) || noFn(e) ? '' : `<button type="button" class="pri big" data-go="voice" data-id="${id}">${T('Try again', 'Qayta urinish')}</button>`);
+      return fail(noFn(e) ? T('Voice Speaking is being switched on. Come back a little later.', 'Ovozli Speaking ishga tushirilmoqda. Birozdan keyin kiring.') : /not found|not friends/.test(e.message) ? T('This talk was not found.', 'Bu suhbat topilmadi.') : /wrong pin/.test(e.message) ? errT(e) : T('Did not load. ', 'Yuklanmadi. ') + E(errT(e)), /not found|not friends|wrong pin/.test(e.message) || noFn(e) ? '' : `<button type="button" class="pri big" data-go="voice" data-id="${id}">${T('Try again', 'Qayta urinish')}</button>`);
     }
     if (!live(v) || cv() !== 'voice') return; v.r = r; take(v, r); if (v.auto) { v.auto = 0; await enter(v).catch(micErr) } if (live(v) && v.r.ph !== 'end') poll(v);
   };
 
   const css = document.createElement('style'); css.textContent = `
-.vo{position:fixed;inset:0;z-index:8000;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;color:#fff;background:radial-gradient(500px 340px at 50% 12%,#4a2a8f,transparent),#0b1930;padding:calc(16px + max(var(--tgtop,0px),env(safe-area-inset-top,0px))) max(18px,calc(50vw - 250px)) calc(16px + env(safe-area-inset-bottom,0px))}
+.vo{position:fixed;inset:0;z-index:8000;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;box-sizing:border-box;color:#fff;background:radial-gradient(500px 340px at 50% 12%,#4a2a8f,transparent),#0b1930;padding:calc(16px + max(var(--tgtop,0px),env(safe-area-inset-top,0px))) max(18px,calc(50vw - 250px)) calc(16px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
 body:has(.vo){overflow:hidden}body:has(.vo) .albox{z-index:9600!important}.vo>*{flex:none}
 .voh{display:flex;align-items:center;justify-content:space-between;font-size:17px;min-height:34px}.voc{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.13);font-size:13.5px;font-weight:700}.voc>i{width:9px;height:9px;border-radius:50%;background:#ffc861;flex:none}.voc.g>i{background:#3ddc97}.voc.r>i{background:#ff6b72}
 .vo2{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;margin-top:8px}.vop{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px}.vop small{min-height:19px;font-size:14px;font-weight:600;color:#a9bcd1}.vop.sp small{color:#7ef0bd}

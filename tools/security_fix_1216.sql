@@ -23,6 +23,18 @@
 --     to Storage ("sb:..." paths) are never touched.
 -- Checked and already closed by fix_1214b (nothing to do here): t_prem_key / t_reading_key / t_listening_key need
 -- the admin password with lockout (teacher tokens refused); submit_attempt max 4 MB inline, 6 attempts/hour/student.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.attempt_clean(text, jsonb)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 
 -- =====================================================================
 -- 1. internal helpers: no EXECUTE for the web roles

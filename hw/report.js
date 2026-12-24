@@ -46,7 +46,7 @@
 .rpsum{font-size:15px;line-height:1.55;margin:0}.rpbad{color:var(--red,#e5484d);font-weight:700}</style>`;
   const addCss = () => { if (!document.getElementById('rpCss')) document.head.insertAdjacentHTML('beforeend', css) };
   const chips = (cur, view, id) => `<div class="rpch">${Object.entries(PER()).map(([k, l]) => `<button class="sm${k === cur ? ' pri' : ''}" data-go="${view}" data-id="${esc(id + '|' + k)}">${l}</button>`).join('')}</div>`;
-  const fail = (e, back) => `<div class="card"><h1>📈 ${T('Reports', 'Hisobotlar')}</h1><p>${sqlMissing(e) ? T('Run tools/student_report.sql in Supabase first (one time).', 'Avval Supabase SQL editorida tools/student_report.sql ni bir marta ishga tushiring.') : esc(e.message)}</p>${back || ''}</div>`;
+  const fail = (e, back) => `<div class="card"><h1>📈 ${T('Reports', 'Hisobotlar')}</h1><p>${sqlMissing(e) ? T('Run tools/student_report.sql in Supabase first (one time).', 'Avval Supabase SQL editorida tools/student_report.sql ni bir marta ishga tushiring.') : esc(errMsg(e))}</p>${back || ''}</div>`;
 
   function dayBars(day, p) {
     const out = [], d = new Date(p.from); let max = 1;
@@ -137,8 +137,8 @@
           <td class="nw"><button class="sm" data-go="hwrs" data-id="${esc(m.id + '|' + pk)}">📈</button> <button class="sm" data-pdf="${esc(m.id)}" title="PDF">📄</button></td></tr>` }).join('')}</table></div>` : `<div class="card"><p class="note" style="margin:0">${T('No students in this group yet.', 'Bu guruhda hali oʻquvchi yoʻq.')}</p></div>`}` : ''}
       <p class="note">${T('Homework % = tasks handed in out of all tasks given in the period. Time is estimated from page visits (about every 5 minutes while the site is open); a pause of 30+ minutes counts as a new visit.', 'Vazifa % = shu davrda berilgan barcha vazifalardan topshirilganlari. Vaqt sahifa tashriflaridan taxminan hisoblanadi (sayt ochiq turganda ~5 daqiqada bir belgi); 30 daqiqadan uzun tanaffus yangi kirish hisoblanadi.')}</p>`;
     let qt; $('#rpQ').oninput = e => { clearTimeout(qt); qt = setTimeout(async () => { const q = e.target.value.trim(), h = $('#rpQR'); if (q.length < 2) { h.innerHTML = ''; return }
-      try { const L = await rpc('a_rep_find', { pw: pw(), q }); h.innerHTML = L.length ? `<div class="card" style="margin:6px 0">${L.map(x => `<a href="#" data-go="hwrs" data-id="${esc(x.id + '|' + pk)}" style="display:block;padding:6px 0"><b>${esc(x.name)}</b> <small class="note">${esc(x.phone || '')}${x.group ? ' · ' + esc(x.group) : ''} · ${ago(x.seen)}</small></a>`).join('')}</div>` : `<p class="note">${T('Nobody found.', 'Hech kim topilmadi.')}</p>` } catch (er) { h.innerHTML = `<p class="note">${esc(er.message)}</p>` } }, 350) };
-    app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { b.disabled = true; try { const R = await rpc('a_rep_student', { pw: pw(), p_sid: b.dataset.pdf, p_from: p.f, p_to: p.t }); printIt(studentDoc(R, p)) } catch (e) { alertBox(e.message) } b.disabled = false });
+      try { const L = await rpc('a_rep_find', { pw: pw(), q }); h.innerHTML = L.length ? `<div class="card" style="margin:6px 0">${L.map(x => `<a href="#" data-go="hwrs" data-id="${esc(x.id + '|' + pk)}" style="display:block;padding:6px 0"><b>${esc(x.name)}</b> <small class="note">${esc(x.phone || '')}${x.group ? ' · ' + esc(x.group) : ''} · ${ago(x.seen)}</small></a>`).join('')}</div>` : `<p class="note">${T('Nobody found.', 'Hech kim topilmadi.')}</p>` } catch (er) { h.innerHTML = `<p class="note">${esc(errMsg(er))}</p>` } }, 350) };
+    app.querySelectorAll('[data-pdf]').forEach(b => b.onclick = async () => { b.disabled = true; try { const R = await rpc('a_rep_student', { pw: pw(), p_sid: b.dataset.pdf, p_from: p.f, p_to: p.t }); printIt(studentDoc(R, p)) } catch (e) { alertBox(errMsg(e)) } b.disabled = false });
     if ($('#rpGPdf')) $('#rpGPdf').onclick = () => printIt(groupDoc(G, name, p, tot, act.length, GH));
   };
 

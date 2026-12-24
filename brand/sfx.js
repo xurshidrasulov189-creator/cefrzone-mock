@@ -48,8 +48,6 @@
     const r = document.querySelector('#app .rres, #app .lres, #app .wres'); if (r && r !== lastRes) { lastRes = r; play('done') }
     if (!r) lastRes = null;
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true, childList: true });
-  /* level-up badge from motion.js */
-  const lv = window.prepLevelUp; if (typeof lv === 'function') window.prepLevelUp = function () { play('level'); return lv.apply(this, arguments) };
 
   /* switch in the Men sheet, under the theme item */
   function addSwitch() {

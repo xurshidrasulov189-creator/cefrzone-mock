@@ -3,6 +3,18 @@
 -- That class has no lesson and no homework: the bot posts nothing and sends no reports for it, the site shows "Imtihon kuni".
 -- Syllabus rows n 100 / 101 hold the exams (d.exam, d.after = the lesson before). Lesson numbers 1-31 do not change.
 -- Groups already past lesson 14 do not get the Mid-course exam. Safe to run more than once.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 insert into public.hw_syllabus (level, n, d) values
   ('Pre-Intermediate', 100, '{"exam": "mid", "after": 14, "u": "Exam", "t": "Mid-course exam (Units 1-6)"}'::jsonb),
   ('Pre-Intermediate', 101, '{"exam": "end", "after": 31, "u": "Exam", "t": "End-course exam (Units 1-12)"}'::jsonb)

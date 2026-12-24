@@ -1,19 +1,19 @@
 /* CEFRprep motion layer (2026-12-13, Islamov: "more creative design, more animation, motion and effects").
    One file, no libraries. Everything here is decoration on top of the existing pages:
-   1. Landing hero: slowly floating colour shapes; numbers count up from 0 when they come into view.
+   1. Landing hero: slowly floating colour shapes (dark theme); numbers count up from 0 when they come into view.
    2. Answers: an option that turns right (.ok/.good) pops + small burst; wrong (.bad) shakes. Buttons squish on press (CSS).
-   3. Results (.rres): score ring fills and the number counts up; Prepi the mascot gives a tip. New level → full-screen badge.
-   4. Streak flame flickers when the streak is alive; the 3-step ring fills; a finished goal ring glows.
+   3. Results (.rres): score ring fills and the number counts up; Prepi the mascot gives a tip.
+   4. Endless motion (ribbon, results strip, certificate, phone screens) stands still while it is off screen or the tab is hidden.
    5. Every page: cards come in one after another (the page itself already fades in: #app.vin).
    6. Premium buttons shimmer; a locked card's lock wiggles.
    7. Prepi: small animated SVG mascot (original drawing) on the start card, results and empty rankings.
    8. Desktop: cards tilt a little in 3D under the mouse.
-   prefers-reduced-motion → none of the motion. Slow phones (Save-Data, ≤2 GB RAM or ≤2 cores) → no shapes, bursts or tilt. */
+   prefers-reduced-motion → none of the motion. Slow phones (Save-Data, 2G/3G, ≤2 GB RAM or ≤2 cores) → html.mlite: no shapes, bursts, tilt or endless motion. */
 (function () {
   if (window.SITE !== 'prep') return;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const C = navigator.connection || {};
-  const lite = !!(C.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2));
+  const lite = !!(C.saveData || /2g|3g/.test(C.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2));
   const $q = s => document.querySelector(s), $a = (s, r) => Array.from((r || document).querySelectorAll(s));
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const T2 = (e, u) => typeof T === 'function' ? T(e, u) : u;
@@ -94,20 +94,26 @@
     if (o.auto && !calm()) t = setInterval(() => { if (!document.contains(box)) return clearInterval(t); if (user || document.hidden) return; const r = box.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; to((on + 1) % K.length) }, o.auto);
   }
 
+  /* ---------- 4. endless motion rests while nobody sees it ---------- */
+  let ioP = null;
+  function rest() {
+    if (!('IntersectionObserver' in window)) return;
+    ioP = ioP || new IntersectionObserver(R => R.forEach(r => r.target.classList.toggle('mrest', !r.isIntersecting)));
+    $a('#amq,.prsec,#prSlot,#pcert,.pwml,#ascr,.ptm,.ptus,.ptc,.prembtn,.eyb').forEach(e => { if (!e._mrest) { e._mrest = 1; ioP.observe(e) } });
+  }
+  document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('mhid', document.hidden));
+
   /* ---------- per page (runs after every render of #app) ---------- */
   function page() {
     const app = document.getElementById('app'); if (!app) return;
+    rest(); setTimeout(rest, 1500); setTimeout(rest, 5000); /* the results strip and the week card arrive later */
     const test = document.body.classList.contains('rdx-on') || document.body.classList.contains('inexam') || !!$q('.rx');
     /* 1. landing hero */
     const ph = $q('section.ph');
-    if (ph && !ph.querySelector('.mblobs') && !calm() && !lite) ph.insertAdjacentHTML('afterbegin', '<div class="mblobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
+    if (ph && !ph.querySelector('.mblobs') && !calm() && !lite && document.documentElement.dataset.pt === 'dark') ph.insertAdjacentHTML('afterbegin', '<div class="mblobs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>');
     if (!calm()) watch($a('section.ph .stats b, #wmNums b, .rhero .facts b, .pdv:not(.lvl3)').filter(e => !e.dataset.mc), e => countUp(e));
     /* 5. cards one after another */
     if (!test && !calm()) $a('#app .card, #app .hubc, #app .xtool, #app .rtc').filter(e => !e.dataset.ms && !e.classList.contains('rvh')).slice(0, 14).forEach((e, i) => { e.dataset.ms = 1; e.style.setProperty('--mi', i); e.classList.add('mcin'); e.addEventListener('animationend', () => e.classList.remove('mcin'), { once: true }) });
-    /* 4. streak + rings */
-    const sv = $q('.pd-str .pdv'); if (sv && !/^\s*0/.test(sv.textContent)) sv.closest('.pd-str').classList.add('mlive');
-    $a('.pdring circle.on').forEach(c => { if (c.dataset.mr) return; c.dataset.mr = 1; const L = 2 * Math.PI * 26, off = +c.getAttribute('stroke-dashoffset') || 0, f = 1 - off / L; ring(c, f); if (f >= .999) c.closest('.pdst')?.classList.add('mdone') });
-    const st = $q('.pdst .pdsh'); if (st && !st.querySelector('.prepi')) { st.insertAdjacentHTML('beforeend', prepi('wave', 56)); st.classList.add('mhasp') }
     /* 3. results */
     $a('.rres').forEach(res => {
       if (res.dataset.mr) return; res.dataset.mr = 1;
@@ -135,15 +141,14 @@
       hero.insertAdjacentHTML('afterend', `<div class="amq" id="amq" aria-hidden="true"><div class="amqr">${row}${row}</div></div>`);
       const sig = $q('.lsig'), sec = sig && sig.closest('section');
       const SC = [['dash', T2('Your day on one screen', 'Kuningiz bitta ekranda')], ['week', T2('Free mock every week + ranking', 'Har hafta bepul mock + reyting')], ['today', T2('20 minutes a day, step by step', 'Kuniga 20 daqiqa, qadamma-qadam')], ['reading', T2(`${CN('reading') || 70} tests in every section`, `Har boʻlimda ${CN('reading') || 70} ta test`)]];
-      if (sec) sec.insertAdjacentHTML('afterend', `<section class="ls ascr" id="ascr"><div class="lsh"><h2>${T2('See the platform', 'Platformani koʻring')}</h2><p>${T2('Real screens of CEFRprep (sample data).', 'CEFRprep ning haqiqiy ekranlari (namuna maʼlumotlar).')}</p></div>
+      if (sec) sec.insertAdjacentHTML('afterend', `<section class="ls ascr" id="ascr"><div class="lsh"><h2>${T2('See the platform', 'Platformani koʻring')}</h2><p>${T2('Real screens of CEFRprep (sample data).', 'CEFRprepning haqiqiy ekranlari (namuna maʼlumotlar).')}</p></div>
         <div class="ascw"><div class="aphn">${SC.map(([k], i) => `<img src="brand/screens/${k}.webp?v=2" alt="" loading="lazy" class="${i ? '' : 'on'}">`).join('')}</div><ol class="ascl">${SC.map(([k, t], i) => `<li class="${i ? '' : 'on'}" data-i="${i}"><b>${t}</b><i><u></u></i></li>`).join('')}</ol></div></section>`);
       const box = $q('#ascr');
       if (box) { let i = 0, tm = 0; const I2 = $a('.aphn img', box), L = $a('.ascl li', box);
         const show = n => { i = n; I2.forEach((x, j) => x.className = j === n ? 'on' : j === (n + I2.length - 1) % I2.length ? 'out' : ''); L.forEach((x, j) => x.classList.toggle('on', j === n)) };
-        const run = () => { clearInterval(tm); if (!calm()) tm = setInterval(() => { if (!document.contains(box)) return clearInterval(tm); show((i + 1) % I2.length) }, 3200) };
+        const run = () => { clearInterval(tm); if (!calm()) tm = setInterval(() => { if (!document.contains(box)) return clearInterval(tm); if (document.hidden || box.classList.contains('mrest')) return; show((i + 1) % I2.length) }, 3200) };
         L.forEach(li => li.addEventListener('click', () => { show(+li.dataset.i); run() })); run() }
     }
-    /* 11. Premium page stack: removed 2026-12-14 (the Aurora Premium page has its own hero, calculator and path) */
     /* 7. empty ranking */
     const emp = $q('.wmv #wmB > .card:only-child .note');
     if (emp && !emp.parentNode.querySelector('.prepi')) emp.insertAdjacentHTML('beforebegin', prepi('wave', 56));
@@ -159,36 +164,11 @@
       L.forEach(m => {
         const e = m.target; if (m.type !== 'attributes' || !e.classList) return;
         const was = m.oldValue || '';
-        if ((e.classList.contains('ok') && !has(was, 'ok')) || (e.classList.contains('good') && !has(was, 'good'))) { if (e.closest('.pdg,.wmc,.pdsl,nav,header')) return; anim(e, 'mpop'); if (pops++ < 2) burst(e) }
+        if ((e.classList.contains('ok') && !has(was, 'ok')) || (e.classList.contains('good') && !has(was, 'good'))) { if (e.closest('.pdg,.wmc,nav,header')) return; anim(e, 'mpop'); if (pops++ < 2) burst(e) }
         else if (e.classList.contains('bad') && !has(was, 'bad')) anim(e, 'mshake');
       });
     }).observe(app, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
     new MutationObserver(() => { clearTimeout(page._t); page._t = setTimeout(page, 30) }).observe(app, { childList: true });
-  }
-
-  /* ---------- 3. new level: full-screen badge ---------- */
-  const ORD = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
-  function levelUp(lv, v) {
-    if (document.getElementById('mlvl') || (window.prepQuiet && prepQuiet())) return; /* the level test result page is the only celebration then */
-    const o = document.createElement('div'); o.id = 'mlvl'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', T2('New level', 'Yangi daraja'));
-    o.innerHTML = `<div class="mlb"><div class="mlrays" aria-hidden="true"></div>${prepi('happy', 92)}<div class="mlbadge"><small>${T2('Your level', 'Darajangiz')}</small><b>${lv}</b>${v != null ? `<span>${v}/75</span>` : ''}</div><h2>${T2('New level reached!', 'Yangi darajaga chiqdingiz!')}</h2><button class="pri big" type="button">${T2('Great', 'Zoʻr')} ${window.LI ? LI('arrow-right') : ''}</button></div>`;
-    document.body.appendChild(o);
-    const close = () => { o.classList.add('out'); setTimeout(() => o.remove(), 300) };
-    o.addEventListener('click', e => { if (e.target === o || e.target.closest('button')) close() });
-    requestAnimationFrame(() => o.classList.add('in'));
-    if (window.prepCelebrate && !calm()) { const b = document.createElement('div'); b.className = 'pconf'; b.setAttribute('aria-hidden', 'true'); const COL = ['#3ddc97', '#FFB547', '#2f6fd6', '#ff7a59', '#9b4fc4', '#fff']; for (let i = 0; i < (lite ? 30 : 90); i++) { const p = document.createElement('i'); p.style.cssText = `left:${Math.random() * 100}%;background:${COL[i % COL.length]};animation-delay:${Math.random() * .6}s;animation-duration:${2 + Math.random() * 1.5}s;--x:${(Math.random() - .5) * 200}px;--r:${(Math.random() * 720 - 360) | 0}deg;width:${6 + Math.random() * 7}px;height:${8 + Math.random() * 9}px`; b.appendChild(p) } document.body.appendChild(b); setTimeout(() => b.remove(), 4200) }
-    setTimeout(close, 9000);
-  }
-  window.prepLevelUp = levelUp;
-  function hookStore() {
-    if (typeof store === 'undefined' || store.__m) return; store.__m = 1;
-    const os = store.set;
-    store.set = function (k, v) {
-      let old = null; if (k === 'lvl') try { old = store.get('lvl', null) } catch (e) { }
-      const r = os.apply(store, arguments);
-      try { if (k === 'lvl' && v && v.lv) { const a = old && old.lv ? ORD.indexOf(String(old.lv)) : -1, b = ORD.indexOf(String(v.lv)); if (b > a && b >= 0) setTimeout(() => levelUp(v.lv, v.v), 900) } } catch (e) { }
-      return r;
-    };
   }
 
   /* ---------- 8. desktop tilt ---------- */
@@ -212,9 +192,9 @@
   /* ---------- 6. locked card: lock wiggles on press ---------- */
   document.addEventListener('pointerdown', e => { const l = e.target.closest && e.target.closest('.lk'); if (l) { const i = l.querySelector('.li-lock') || l; anim(i, 'mwig') } }, { passive: true });
 
-  function boot() { hookStore(); answers(); tilt(); page() }
+  function boot() { answers(); tilt(); page() }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
-  addEventListener('load', () => { hookStore(); page() });
+  addEventListener('load', page);
 
   const st = document.createElement('style');
   st.textContent = `
@@ -252,10 +232,6 @@ button:not(:disabled):active,.card[data-go]:active{scale:.965}
 @keyframes ppw{50%{transform:rotate(-24deg)}}@keyframes ppj{0%,100%{transform:translateY(0)}30%{transform:translateY(-9px) scale(1.03,.97)}55%{transform:translateY(0) scale(.98,1.02)}}
 .pdsh.mhasp{grid-template-columns:72px 1fr 56px}.pdsh .prepi{align-self:start}
 @media(max-width:420px){.pdsh.mhasp{grid-template-columns:72px 1fr}.pdsh .prepi{display:none}}
-/* 4. streak + goal */
-.pd-str.mlive .pdl svg{animation:mflame 1.6s ease-in-out infinite;transform-origin:50% 90%}
-@keyframes mflame{0%,100%{transform:scale(1) rotate(-2deg);filter:drop-shadow(0 0 0 rgba(245,158,11,0))}50%{transform:scale(1.16) rotate(3deg);filter:drop-shadow(0 0 6px rgba(245,158,11,.7))}}
-.pdst.mdone .pdring circle.on{filter:drop-shadow(0 0 6px rgba(61,220,151,.8));animation:mglow 2s ease-in-out infinite}@keyframes mglow{50%{filter:drop-shadow(0 0 12px rgba(61,220,151,.95))}}
 /* 5. cards in */
 .mcin{animation:mcin .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--mi,0) * 45ms)}
 @keyframes mcin{from{opacity:0;transform:translateY(14px) scale(.985)}}
@@ -268,22 +244,13 @@ button:not(:disabled):active,.card[data-go]:active{scale:.965}
 .mtilt{transition:transform .15s ease-out!important;will-change:transform;position:relative}
 .mtilt::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 55%);z-index:1}
 html[data-pt=dark] .mtilt::before{background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.08),transparent 55%)}
-/* level-up */
-#mlvl{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;background:rgba(8,20,36,.72);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
-#mlvl.in{opacity:1}#mlvl.out{opacity:0}
-.mlb{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 26px 24px;width:min(340px,88vw);border-radius:28px;background:linear-gradient(160deg,#0f2a4a,#123c5e);color:#fff;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:scale(.8);transition:transform .45s cubic-bezier(.3,1.5,.5,1);overflow:hidden}
-#mlvl.in .mlb{transform:none}.mlb h2{margin:4px 0 8px;font-size:22px;color:#fff}.mlb .pri{width:100%}
-.mlrays{position:absolute;left:50%;top:34%;width:520px;height:520px;margin:-260px 0 0 -260px;background:repeating-conic-gradient(rgba(61,220,151,.14) 0 10deg,transparent 10deg 20deg);animation:pspin 18s linear infinite;pointer-events:none}
-.mlb>*:not(.mlrays){position:relative}
-.mlbadge{display:flex;flex-direction:column;align-items:center;padding:10px 26px;border-radius:20px;background:linear-gradient(135deg,#FFB547,#ff9f1c);color:#3d2400;animation:mpop .6s .3s cubic-bezier(.3,1.6,.5,1) both}
-.mlbadge small{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}.mlbadge b{font-size:44px;line-height:1;font-weight:900}.mlbadge span{font-size:14px;font-weight:700}
 /* 9. carousels */
 .acar{display:flex!important;grid-template-columns:none!important;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px!important;scrollbar-width:none;padding:8px 8% 12px;scroll-padding-inline:8%;overscroll-behavior-x:contain;max-width:100%}
 .acar::-webkit-scrollbar{display:none}
 .acar>*{scroll-snap-align:center;flex:0 0 84%;min-width:0;transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s}
 .acar-half>*{flex-basis:46%}.acar-cover{padding-inline:22%;scroll-padding-inline:22%}.acar-cover>*{flex-basis:62%;transition:none;transform-style:preserve-3d}.acar-wide .lsa{transition:transform .1s linear}
 .acar-wide>*:not(.acon){opacity:.7}
-.acdots{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}.acdots i{width:7px;height:7px;border-radius:99px;background:var(--line);transition:width .3s,background .3s;cursor:pointer}.acdots i.on{width:22px;background:var(--acc)}
+.acdots{display:flex;justify-content:center;gap:6px;margin:2px 0 6px}.acdots i{width:7px;height:7px;border-radius:99px;background:var(--line);transition:background .3s;cursor:pointer}.acdots i.on{width:22px;background:var(--acc)}
 html[data-pt=dark] .acdots i{background:rgba(255,255,255,.2)}html[data-pt=dark] .acdots i.on{background:linear-gradient(90deg,#3ddc97,#7c5cff)}
 /* 10. ribbon + screens */
 .amq{overflow:hidden;padding:14px 0;border-block:1px solid var(--line);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
@@ -296,19 +263,14 @@ html[data-pt=dark] .amqr span{background:rgba(255,255,255,.06)}html[data-pt=dark
 .aphn img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:translateX(30%) scale(.96);transition:transform .8s cubic-bezier(.2,.8,.2,1),opacity .6s}
 .aphn img.on{opacity:1;transform:none}.aphn img.out{transform:translateX(-30%) scale(.96)}
 .ascl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.ascl li{cursor:pointer;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);opacity:.6;transition:opacity .3s,border-color .3s}
-.ascl li.on{opacity:1;border-color:color-mix(in srgb,var(--acc) 60%,transparent)}.ascl b{display:block;font-size:15.5px}.ascl i{display:block;height:3px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.ascl i u{display:block;height:100%;width:0;background:linear-gradient(90deg,#3ddc97,#7c5cff)}.ascl li.on u{animation:ascu 3.2s linear forwards}
-@keyframes ascu{to{width:100%}}
+.ascl li.on{opacity:1;border-color:color-mix(in srgb,var(--acc) 60%,transparent)}.ascl b{display:block;font-size:15.5px}.ascl i{display:block;height:3px;border-radius:9px;background:var(--line);margin-top:8px;overflow:hidden}.ascl i u{display:block;height:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#3ddc97,#7c5cff)}.ascl li.on u{animation:ascu 3.2s linear forwards}
+@keyframes ascu{to{transform:none}}
 @media(max-width:620px){.ascw{grid-template-columns:1fr;justify-items:center;gap:16px}.ascl{flex-direction:row;flex-wrap:wrap;justify-content:center}.ascl li{padding:8px 10px;flex:1 1 40%}.ascl b{font-size:13px}}
-/* 11. Premium stack */
-.astk{position:relative;height:200px;max-width:420px;margin:18px auto 8px}
-.astc{position:absolute;inset:0 0 auto 0;height:168px;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:20px 22px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03)),var(--card);border:1px solid var(--line);box-shadow:0 18px 40px -22px rgba(0,0,0,.6);transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .5s;cursor:pointer}
-html[data-pt=dark] .astc{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.03)),#12233d}
-.astc[data-d="0"]{transform:none}.astc[data-d="1"]{transform:translateY(12px) scale(.95)}.astc[data-d="2"]{transform:translateY(24px) scale(.9);opacity:.8}.astc[data-d="3"],.astc[data-d="4"]{transform:translateY(30px) scale(.86);opacity:0}
-.astc.fly{transform:translateY(-14px) scale(1.04)!important;opacity:0!important}
-.asti{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 20%,transparent);color:var(--c)}.asti svg{width:22px;height:22px}.astc b{font-size:18px}.astc small{color:var(--mut);font-size:14px}
-.astn{position:absolute;right:10px;bottom:0;z-index:20;width:40px;min-height:40px!important;padding:0!important;border-radius:99px!important}
 /* off switches */
 html.mlite .mblobs{display:none}
-@media(prefers-reduced-motion:reduce){.mblobs,.mburst{display:none}.amqr{animation:none!important;flex-wrap:wrap;width:auto}.amqr span:nth-child(n+9){display:none}.aphn img,.astc{transition:none!important}.acar>*{transition:none!important;transform:none!important;opacity:1!important}.mcin,.mpop,.mshake,.mwig,.ppbox,.mlbadge,.prepi *,.pd-str.mlive .pdl svg,.pdst.mdone .pdring circle.on,.prembtn::after,#pmPill::after,.mlrays{animation:none!important}button:active,.card[data-go]:active{scale:none}.mtilt{transform:none!important}}`;
+.mrest,.mrest::before,.mrest::after,.mrest *,.mrest *::before,.mrest *::after,html.mhid *,html.mhid *::before,html.mhid *::after{animation-play-state:paused!important}.mrest.mcin{animation-play-state:running!important}
+html.mlite :is(.amqr,.prmt,.ptmt,.pwml i,.eyb i,#pcert .pcf,.ascl u,.prepi *),html.mlite .prembtn::after,html.mlite #pmPill::after{animation:none!important}html.mlite .ascl li.on u{transform:none}
+html.mlite :is(.amq,.ptm){overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.mblobs,.mburst{display:none}.amqr{animation:none!important;flex-wrap:wrap;width:auto}.amqr span:nth-child(n+9){display:none}.aphn img{transition:none!important}.acar>*{transition:none!important;transform:none!important;opacity:1!important}.mcin,.mpop,.mshake,.mwig,.ppbox,.prepi *,.pwml i,.ascl u,.prembtn::after,#pmPill::after{animation:none!important}button:active,.card[data-go]:active{scale:none}.mtilt{transform:none!important}}`;
   document.head.appendChild(st);
 })();

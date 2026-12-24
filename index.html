@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="uz">
 <head>
-<meta name="cz-version" content="2026-12-07-study-plan">
 <meta charset="utf-8">
 <script>/* Old GitHub Pages link -> own domain (2026-12-20), and the move of accounts to it (2026-12-22).
    A browser keeps logins per domain, so a logged-in student would arrive on cefrprepxr.uz as a stranger. On the old address:
@@ -45,7 +44,7 @@ if(/\.github\.io$/.test(L.hostname)){
   }
 }})()</script>
 <link rel="canonical" href="https://cefrprepxr.uz/">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cefrprepxr.uz/#website","name":"CEFRprep","url":"https://cefrprepxr.uz/","inLanguage":"uz","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","publisher":{"@id":"https://cefrprepxr.uz/#org"}},{"@type":"EducationalOrganization","@id":"https://cefrprepxr.uz/#org","name":"CEFRprep","url":"https://cefrprepxr.uz/","logo":"https://cefrprepxr.uz/brand/apple-touch-icon.png","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","areaServed":"UZ"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://cefrprepxr.uz/#website","name":"CEFRprep","url":"https://cefrprepxr.uz/","inLanguage":"uz","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","publisher":{"@id":"https://cefrprepxr.uz/#org"}},{"@type":"EducationalOrganization","@id":"https://cefrprepxr.uz/#org","name":"CEFRprep","url":"https://cefrprepxr.uz/","logo":"https://cefrprepxr.uz/brand/apple-touch-icon.png","description":"CEFRprep: Multilevel (CEFR) imtihoniga onlayn tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.","areaServed":"UZ","sameAs":["https://t.me/cefrpre_p"]}]}</script>
 <script>/* Telegram mini app: ask for FULL SCREEN at the very first moment (2026-12-22). telegram-web-app.js arrives only after all the other
    scripts, so on mobile data the app stood as a half sheet with Telegram's white header. Here the same request goes straight to the
    Telegram app, no SDK needed; app.js then keeps body.tgfs in step with the real state. The insets below are first guesses
@@ -61,21 +60,22 @@ send('web_app_request_fullscreen');window.__tgfs=1;
 var r=document.documentElement.style,ios=pf==='ios',tall=Math.max(screen.height,screen.width)>=812;
 r.setProperty('--tg-safe-area-inset-top',(ios?(tall?56:20):32)+'px');r.setProperty('--tg-content-safe-area-inset-top','46px');if(ios&&tall)r.setProperty('--tg-safe-area-inset-bottom','34px');
 }catch(e){}})()</script>
-<script src="brand/counts.js?v=3"></script>
-<script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';if(SITE==='prep')document.write('<link rel="stylesheet" href="brand/prep.css?v=34">');
+<script>/* one route hook list: modules call onRoute(fn) (before every window.go) or onRoute(fn,true) (after it) instead of re-wrapping window.go */window.__rt={b:[],a:[]};window.onRoute=function(f,after){window.__rt[after?'a':'b'].push(f)};window.SITE=window.SITE||'prep';
 /* speed (2026-12-16): the theme is set here, before the first paint; brand/icons.js + brand/prep.js now load at the top of <body>
    (same order before every other script) so the page shell and the "Yuklanmoqda…" spinner can paint while scripts download */
 /* 2026-12-23 (Islamov): everyone, new or returning, opens in the light theme once (mls_thv marks that); after that the student's own choice is kept */
 document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getItem('mls_thv')){_l.removeItem('mls_theme');_l.setItem('mls_thv','1')}if(_l.getItem('mls_theme')==='dark')document.documentElement.dataset.pt='dark'}catch(e){}</script>
+<!-- a plain link (2026-12-24, was document.write after counts.js): the browser finds it at once, the first paint comes earlier -->
+<link rel="stylesheet" href="brand/prep.css?v=35">
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
-<meta property="og:type" content="website"><meta property="og:site_name" content="CEFRprep"><meta property="og:title" content="CEFRprep: Multilevel / CEFR tayyorlov">
+<meta property="og:type" content="website"><meta property="og:locale" content="uz_UZ"><meta property="og:site_name" content="CEFRprep"><meta property="og:title" content="CEFRprep: Multilevel / CEFR tayyorlov">
 <meta property="og:description" content="Reading, Listening, Writing va Speaking mashqlari bir joyda: haqiqiy imtihon formati, oʻzbekcha izohlar va shaxsiy reja.">
-<meta property="og:url" content="https://cefrprepxr.uz/"><meta property="og:image" content="https://cefrprepxr.uz/brand/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://cefrprepxr.uz/"><meta property="og:image" content="https://cefrprepxr.uz/brand/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov">
 <meta name="twitter:card" content="summary_large_image"><!--/prep-head-->
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multilevel (CEFR) test online — bepul daraja testi | CEFRprep</title>
+<title>Multilevel (CEFR) test online: bepul daraja testi | CEFRprep</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script>/* fonts never block the first paint (2026-12-16): one non-blocking request for both families (Plus Jakarta Sans = prep.css, Onest = charts / Speaking cards); system font until they arrive (display=swap) */
 (function(){var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Onest:wght@400;500;600;800&display=swap';document.head.appendChild(l)})()</script><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Onest:wght@400;500;600;800&display=swap"></noscript>
@@ -317,7 +317,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 .spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--blue);margin:8px auto 14px;animation:czSpin .9s linear infinite}@keyframes czSpin{to{transform:rotate(360deg)}}
 /* phones */
 @media(max-width:700px){
- button,.btn{min-height:48px}input,select,textarea{font-size:17px;min-height:48px}
+ button,.btn{min-height:48px}input,select,textarea{font-size:17px}input,select,textarea{min-height:48px}input[type=radio],input[type=checkbox],input[type=range]{min-height:0}
  header{padding:8px 12px;gap:8px}body.inexam header{flex-wrap:nowrap}body.inexam .brand{flex:0 1 auto;overflow:hidden}body.inexam .brand svg{height:22px}#btnExit,#hdrExam .pill{flex:none}#hdrExam{gap:8px!important;flex-wrap:nowrap}#hdrExam .pill{font-size:12px}#btnExit{padding:8px 12px}.hdrsub{display:none}.nav button{font-size:15px;padding:8px 9px}
  main{padding-left:12px;padding-right:12px}
  .exam{padding:14px 12px}.stp{margin-bottom:14px}
@@ -423,54 +423,58 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<a class="skipl" href="#app" onclick="var a=document.getElementById('app');a.tabIndex=-1;a.focus();a.scrollIntoView();return false">Asosiy qismga oʻtish</a><style>.skipl{position:fixed;left:8px;top:-80px;z-index:10000;background:var(--card,#fff);color:var(--ink,#0f2a4a);padding:12px 18px;border-radius:12px;font-weight:700;box-shadow:0 6px 24px rgba(0,0,0,.3)}.skipl:focus{top:8px}#app:focus{outline:none}</style>
 <script>if(window.__tgfs)document.body.classList.add('tgfs')</script>
-<header><button class="brand" data-go="home" aria-label="Home" id="brandBtn"></button><span class="sp"></span><button id="fsBtn" class="fsb hide" title="Full screen" aria-label="Full screen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-<div id="hdrExam" class="hide row" style="gap:14px;flex:1;justify-content:flex-end"><div class="steps" id="steps"></div><span id="hdrPart" class="pill"></span><button id="btnExit">Exit</button></div>
+<header><button class="brand" data-go="home" aria-label="CEFRprep: bosh sahifa" id="brandBtn"></button><span class="sp"></span><button id="fsBtn" class="fsb hide" title="Toʻliq ekran" aria-label="Toʻliq ekran"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<div id="hdrExam" class="hide row" style="gap:14px;flex:1;justify-content:flex-end"><div class="steps" id="steps"></div><span id="hdrPart" class="pill"></span><button id="btnExit">Chiqish</button></div>
 <nav id="hdrNav" class="row nav" style="gap:2px"></nav>
 </header>
 <main id="app"><div class="bootsk" role="status" aria-live="polite"><span class="bootsp"></span><span>Yuklanmoqda…</span></div><style>.bootsk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:60vh;color:#5b6b80;font:600 15px system-ui,sans-serif}.bootsp{width:34px;height:34px;border-radius:50%;border:3px solid rgba(61,220,151,.25);border-top-color:#3ddc97;animation:bootr .8s linear infinite}@keyframes bootr{to{transform:rotate(360deg)}}</style></main>
 <script>/* a new visitor (paid ads, 2026-12-23) sees the real first screen at once, not "Yuklanmoqda…": the same hero as landing() in brand/prep.js (keep the words
    the same), drawn before the scripts arrive. A tap on the button before they arrive is remembered (window.__early) and opened after app.js. */
 (function(){try{var L=localStorage,l=L.getItem('mls_lang');if(SITE!=='prep'||location.hash||/[?&](go|h|mv|admin|duel|cert|fr|reinst)\b/.test(location.search)||L.getItem('mls_student')||L.getItem('mls_prevme')||(l&&l!=='"uz"'))return;
-document.getElementById('app').innerHTML='<section class="ph"><div class="in"><div><span class="eyb"><i></i>Multilevel / CEFR tayyorgarlik</span><h1>Multilevelʼga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.</h1><p class="lead">Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.</p><div class="cta"><button class="pri big" id="earlyGo" type="button">Bepul boshlash · 1 daqiqa</button></div></div></div></section>';
+document.getElementById('app').innerHTML='<section class="ph"><div class="in"><div><span class="eyb"><i></i>Multilevel / CEFR tayyorgarlik</span><h1>Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.</h1><p class="lead">Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.</p><div class="cta"><button class="pri big" id="earlyGo" type="button">Bepul boshlash · 1 daqiqa</button></div></div></div></section>';
 document.getElementById('earlyGo').onclick=function(){window.__early='welcome';this.textContent='Ochilmoqda…'}}catch(e){}})()</script>
-<script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=50"></script>
+<script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script src="brand/lskill.js?v=3"></script><script src="brand/prep.js?v=51"></script>
 <script src="words/tap.js?v=5"></script>
 <script src="words/uzen.js?v=1"></script>
-<script src="reading/reading.js?v=45"></script>
-<script src="premium/premium.js?v=42"></script>
-<script src="writing/writing.js?v=22"></script>
-<script src="listening/listening.js?v=31"></script>
-<script src="hub/hub.js?v=26"></script>
-<script src="brand/extra.js?v=14"></script>
-<script src="brand/ux.js?v=23"></script>
-<script src="brand/admin.js?v=19"></script>
-<script src="brand/news.js?v=17"></script>
-<script src="brand/grow.js?v=16"></script>
-<script src="brand/funnel.js?v=14"></script>
-<script src="brand/sell.js?v=13"></script><script src="brand/boost.js?v=4"></script><script src="brand/week.js?v=8"></script><script src="brand/motion.js?v=7"></script><script src="brand/soffit.js?v=4"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=3"></script>
-<script src="brand/sync.js?v=5"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=8"></script><link rel="stylesheet" href="brand/rank.css?v=3"><script src="brand/rank.js?v=3"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=2"></script><script src="brand/guide.js?v=21"></script><script src="brand/hello.js?v=4"></script><script src="brand/season.js?v=2"></script><script src="brand/deep.js?v=1"></script>
+<script src="reading/reading.js?v=46"></script>
+<script src="premium/premium.js?v=43"></script>
+<script src="writing/writing.js?v=23"></script>
+<script src="listening/listening.js?v=32"></script>
+<script src="hub/hub.js?v=27"></script>
+<script src="brand/extra.js?v=15"></script>
+<script src="brand/ux.js?v=24"></script>
+<script src="brand/admin.js?v=20"></script>
+<script src="brand/news.js?v=18"></script>
+<script src="brand/grow.js?v=17"></script>
+<script src="brand/funnel.js?v=15"></script>
+<script src="brand/sell.js?v=14"></script><script src="brand/boost.js?v=5"></script><script src="brand/week.js?v=9"></script><script src="brand/motion.js?v=8"></script><script src="brand/soffit.js?v=5"></script><script src="brand/testui.js?v=8"></script><script src="brand/micro.js?v=2"></script><script src="brand/sfx.js?v=4"></script>
+<script src="brand/sync.js?v=6"></script>
+<link rel="stylesheet" href="brand/game.css?v=3"><script src="brand/game.js?v=9"></script><link rel="stylesheet" href="brand/rank.css?v=4"><script src="brand/rank.js?v=4"></script><script src="brand/live.js?v=7"></script><script src="brand/check.js?v=3"></script><script src="brand/proof.js?v=3"></script><script src="brand/guide.js?v=22"></script><script src="brand/hello.js?v=5"></script><script src="brand/season.js?v=3"></script><script src="brand/deep.js?v=2"></script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
-   a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
-(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=44'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
+   a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */
+(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=45'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
 window.loadHW=function(){try{localStorage.setItem('mls_hwck',String(Date.now()))}catch(e){}if(!P)P=S.reduce(function(p,s){return p.then(function(){return one(s)})},Promise.resolve()).catch(function(e){P=null;throw e});return P};
 V.forEach(function(v){var stub=function(a){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p class="note">'+(window.T?T('Loading…','Yuklanmoqda…'):'Yuklanmoqda…')+'</p></div>';
  return window.loadHW().then(function(){if(window.__curView&&__curView()!==v)return;if(RV[v]===stub)throw new Error('hw');return RV[v](a)}).catch(function(e){if(RV[v]!==stub){console.error(e);return}if(A&&(!window.__curView||__curView()===v))A.innerHTML='<div class="card"><p>'+(window.T?T('Could not load this page. Check the internet and try again.','Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'):'Sahifa yuklanmadi.')+'</p><button class="pri" onclick="go(\''+v+'\')">'+(window.T?T('Try again','Qayta urinish'):'Qayta urinish')+'</button></div>'})};RV[v]=stub});
-addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_student'))return;ck=+localStorage.getItem('mls_hwck')||0}catch(e){return}if(g===null||Date.now()-ck>3*864e5)setTimeout(function(){window.loadHW().catch(function(){})},1200)})})();</script>
+addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_student'))return;ck=+localStorage.getItem('mls_hwck')||0}catch(e){return}if(g===null||Date.now()-ck>3*864e5)setTimeout(function(){
+ /* first only ask whether this student is in a centre group (one small call): the 168 KB of homework code is for group members (2026-12-24) */
+ var m=null;try{m=JSON.parse(localStorage.getItem('mls_student'))}catch(e){}if(!m||!window.rpc||!window.cloudOn||!cloudOn())return;
+ rpc('hw_me',{p_sid:m.sid,p_pin:m.pin}).then(function(r){try{localStorage.setItem('mls_hwck',String(Date.now()));localStorage.setItem('mls_hwg',JSON.stringify(r&&r.group?String(r.group.name||''):''))}catch(e){}if(r&&r.group)window.loadHW().catch(function(){})}).catch(function(){})},1200)})})();</script>
 <script>/* Admin-only student reports (hw/report.js): loaded on the first open of hwrep / hwrs */
-(function(){var P=null;['hwrep','hwrs'].forEach(function(v){var stub=function(a){if(!P)P=new Promise(function(ok,no){var e=document.createElement('script');e.src='hw/report.js?v=4';e.onload=ok;e.onerror=function(){P=null;no(new Error('load'))};document.head.appendChild(e)});return P.then(function(){if(RV[v]!==stub)return RV[v](a)}).catch(function(){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p>Sahifa yuklanmadi. Internetni tekshiring.</p></div>'})};RV[v]=stub})})();</script>
+(function(){var P=null;['hwrep','hwrs'].forEach(function(v){var stub=function(a){if(!P)P=new Promise(function(ok,no){var e=document.createElement('script');e.src='hw/report.js?v=5';e.onload=ok;e.onerror=function(){P=null;no(new Error('load'))};document.head.appendChild(e)});return P.then(function(){if(RV[v]!==stub)return RV[v](a)}).catch(function(){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p>Sahifa yuklanmadi. Internetni tekshiring.</p></div>'})};RV[v]=stub})})();</script>
 <script>/* Lazy sections (2026-12-14): Duel, Articles and the word path (~46 KB gzip) are not needed for the first screen.
    Like the homework stubs above: small RV stubs load the file(s) on the first visit and then open the page.
    Duel also adds cards to the Reading/Listening hubs and the home page, so logged-in students get it after the page has loaded,
    and a duel invitation link (?duel=CODE or Telegram start parameter duel_CODE) loads it at once.
    2026-12-16 (speed): Grammar (grammar.js, ~10 KB gzip; the plan's grFind() lives in premium.js) and the QR code maker
    (qr.js, ~7 KB gzip; window.loadQR() before qrcode(): certificate page, shared level picture, Speaking feedback box) load the same way. */
-(function(){var M={duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=11'],wpath:['articles/articles.js?v=11','brand/wordpath.js?v=4'],grammar:['grammar/grammar.js?v=8'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=2'],chat:['brand/chat.js?v=2'],voice:['brand/voice.js?v=1']},
+(function(){var M={duel:['brand/duel.js?v=5'],articles:['articles/articles.js?v=12'],wpath:['articles/articles.js?v=12','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=9'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']},
 V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends',chat:'chat',voice:'voice'},S={},P={};
 function one(src){if(!S[src])S[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete S[src];s.remove();rej(new Error(src))};document.head.appendChild(s)});return S[src]}
 window.loadMod=function(k){if(!M[k])return Promise.resolve();if(!P[k])P[k]=M[k].reduce(function(p,s){return p.then(function(){return one(s)})},Promise.resolve()).then(function(){if(k==='duel')hubCard()},function(e){P[k]=null;throw e});return P[k]};
@@ -487,7 +491,7 @@ try{var fq=new URLSearchParams(location.search),fc=fq.get('fr');if(fc!==null){fq
 try{var vq=new URLSearchParams(location.search),vc=vq.get('voice');if(vc!==null){vq.delete('voice');history.replaceState(history.state,'',location.pathname+(vq.toString()?'?'+vq:'')+location.hash);if(/^[0-9a-f]{20}$/.test(vc))addEventListener('DOMContentLoaded',function(){setTimeout(function(){go('voice',vc)},0)})}}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=28" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script src="app.js?v=29" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
 <script>if(window.__early&&window.go)go(window.__early)</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>

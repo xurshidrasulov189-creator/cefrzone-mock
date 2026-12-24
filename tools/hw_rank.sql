@@ -1,6 +1,18 @@
 -- CEFRprep 2026-12-19 (Islamov): group homework ranking shown to every student on the Uyga vazifa page.
 -- Score = share of tasks done over the group's last 10 lessons. Only first name + initial of the other students.
 -- Safe to run more than once. The site hides the ranking card until this is run.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 create or replace function public.hw_rank(p_sid uuid, p_pin text) returns jsonb
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare s students; gid uuid;
