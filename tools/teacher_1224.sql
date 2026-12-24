@@ -21,6 +21,7 @@ end $$;
 -- ---------- 1. tables ----------
 alter table public.teachers add column if not exists phone text;
 alter table public.teachers add column if not exists student_id uuid references public.students(id) on delete set null;   -- their own student account (t_link)
+alter table public.teachers add column if not exists linked_at timestamptz;
 alter table public.teachers add column if not exists note text not null default '';
 alter table public.teachers add column if not exists kind text;                      -- trial / paid; null = never opened
 alter table public.teachers add column if not exists until timestamptz;
@@ -57,6 +58,10 @@ create table if not exists public.hw_levels (      -- syllabuses made by teacher
 create table if not exists public.hw_plans (       -- the 120-minute plan of a lesson (what to do in class)
   level text not null, n int not null, d jsonb not null, primary key (level, n)
 );
+create table if not exists public.tch_used (       -- who took a place, so that places are not passed around
+  teacher_id uuid not null references public.teachers(id) on delete cascade, student_id uuid not null references public.students(id) on delete cascade,
+  at timestamptz not null default now(), primary key (teacher_id, student_id)
+);
 alter table public.hw_groups add column if not exists teacher_id uuid references public.teachers(id) on delete set null;
 alter table public.hw_groups add column if not exists sub_off boolean not null default false;    -- paused because the subscription is over
 create index if not exists hw_groups_t on public.hw_groups (teacher_id) where teacher_id is not null;
@@ -64,7 +69,8 @@ alter table public.tch_cfg enable row level security;
 alter table public.tch_log enable row level security;
 alter table public.hw_levels enable row level security;
 alter table public.hw_plans enable row level security;
-revoke all on table public.tch_cfg, public.tch_log, public.hw_levels, public.hw_plans from public, anon, authenticated;
+alter table public.tch_used enable row level security;
+revoke all on table public.tch_cfg, public.tch_log, public.hw_levels, public.hw_plans, public.tch_used from public, anon, authenticated;
 
 -- ---------- 2. who is calling ----------
 create or replace function public.tch_on(t public.teachers) returns boolean
@@ -141,6 +147,10 @@ begin
   if exists (select 1 from hw_members m join hw_groups g on g.id = m.group_id where m.student_id = new.student_id and g.teacher_id = t.id) then return new; end if;
   perform pg_advisory_xact_lock(hashtext('tch:' || t.id::text));
   if (select count(*) from hw_members m join hw_groups g on g.id = m.group_id where g.teacher_id = t.id) >= t.seats then raise exception 'group full'; end if;
+  -- a place can be given to a new student, but not to many in turn: 30 days, twice the places (at least 10 more)
+  if not exists (select 1 from tch_used where teacher_id = t.id and student_id = new.student_id and at > now() - interval '30 days')
+     and (select count(*) from tch_used where teacher_id = t.id and at > now() - interval '30 days') >= greatest(t.seats * 2, t.seats + 10) then raise exception 'group full'; end if;
+  insert into tch_used (teacher_id, student_id) values (t.id, new.student_id) on conflict (teacher_id, student_id) do update set at = now();
   return new;
 end $$;
 drop trigger if exists tch_seats on public.hw_members;
@@ -236,6 +246,8 @@ begin
   elsif a = 'stop' then
     update teachers set until = now() where id = t.id and until > now();
     insert into tch_log (teacher_id, kind, until) values (t.id, 'stop', now());
+  elsif a = 'unlink' then
+    update teachers set student_id = null, linked_at = null where id = t.id;
   else raise exception 'bad action';
   end if;
   perform tch_sync();
@@ -287,10 +299,10 @@ begin
   -- one bad date or a look-alike code would break the bot and the panel for everybody
   if coalesce((p ->> 'start_date')::date, tz_date()) not between tz_date() - 730 and tz_date() + 400 or coalesce((p ->> 'next_n')::int, 1) not between 1 and 500
      or coalesce((p ->> 'dur')::int, 90) not between 15 and 600
-     or (p ? 'days' and (jsonb_typeof(p -> 'days') is distinct from 'array' or jsonb_array_length(p -> 'days') not between 1 and 7 or exists (select 1 from jsonb_array_elements_text(p -> 'days') x where x !~ '^[1-7]$'))) then raise exception 'bad input'; end if;
+     or (p ? 'days' and (jsonb_typeof(p -> 'days') is distinct from 'array' or jsonb_array_length(p -> 'days') not between 1 and 7 or exists (select 1 from jsonb_array_elements_text(p -> 'days') x where x is null or x !~ '^[1-7]$'))) then raise exception 'bad input'; end if;
   perform pg_advisory_xact_lock(hashtext('hw_code'));
   if exists (select 1 from hw_groups where code_norm(code) = code_norm(c) and id is distinct from (p ->> 'id')::uuid) then raise exception 'duplicate code'; end if;
-  if t is not null and length(code_norm(c)) < 8 and not exists (select 1 from hw_groups where id = (p ->> 'id')::uuid and code = c) then raise exception 'code too easy'; end if;
+  if t is not null and (length(code_norm(c)) < 8 or c !~ '[0-9]' or c !~ '[[:alpha:]]' or (select count(distinct x) from regexp_split_to_table(code_norm(c), '') x) < 5) and not exists (select 1 from hw_groups where id = (p ->> 'id')::uuid and code = c) then raise exception 'code too easy'; end if;
   if (p ->> 'id') is null then
     if t is not null and (select count(*) from hw_groups where teacher_id = t) >= 60 then raise exception 'too many groups'; end if;
     insert into hw_groups (name, level, code, days, t_start, dur, start_date, next_n, active, teacher_id)
@@ -509,7 +521,9 @@ declare t uuid := tch_id(pw, true); s students;
 begin
   if t is null then raise exception 'teachers only'; end if;
   s := st_check(p_sid, p_pin);
-  update teachers set student_id = s.id where id = t;
+  -- one account a month, so that Premium is not passed around; the admin can free it (a_tch_sub 'unlink')
+  if exists (select 1 from teachers where id = t and student_id is distinct from s.id and linked_at > now() - interval '30 days') then raise exception 'linked recently'; end if;
+  update teachers set student_id = s.id, linked_at = case when student_id = s.id then linked_at else now() end where id = t;
   return true;
 end $$;
 

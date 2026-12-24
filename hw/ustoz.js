@@ -116,6 +116,7 @@
       try { await rpc('a_tch_cfg', { pw: tpw(), p: { p1: v('p1'), p2: v('p2'), p3: v('p3'), trial_days: v('trial_days'), trial_seats: v('trial_seats'), prem: f.prem.checked } }); alertBox('✅ ' + T('Saved.', 'Saqlandi.')); re() } catch (x) { alertBox(errT(x)) } };
     app.querySelectorAll('[data-ua]').forEach(b => b.onclick = async () => {
       const [a, id] = b.dataset.ua.split('|'), t = T1(id), f = F(id);
+      if (a === 'unlink') { if (!sure(b)) return; b.disabled = true; try { await sub(id, { act: 'unlink' }); re() } catch (x) { alertBox(errT(x)); b.disabled = false } return }
       if (a === 'stop' || a === 'del') { if (!sure(b)) return; b.disabled = true; try { a === 'stop' ? await sub(id, { act: 'stop' }) : await rpc('a_teacher_delete', { pw: tpw(), p_id: id }); re() } catch (x) { alertBox(errT(x)); b.disabled = false } return }
       if (f.dataset.k === a) { f.innerHTML = ''; f.dataset.k = ''; return } f.dataset.k = a;
       const done = async (e, fn) => { e.preventDefault(); const g = e.target.querySelector('button.pri'), er = e.target.querySelector('[role=alert]'); g.disabled = true; er.textContent = ''; try { await fn(e.target.elements) } catch (x) { g.disabled = false; er.textContent = errT(x) } };
@@ -139,7 +140,7 @@
     return `<div class="card uzc"><div class="row" style="justify-content:space-between"><h3>${esc(t.name)}</h3>${st}</div>
       <p class="note" style="margin:4px 0">Login: <b>${esc(t.login)}</b>${t.phone ? ` · +${esc(t.phone)}` : ''} · ${T('students', 'oʻquvchi')}: <b>${+t.used} / ${+t.seats}</b>${t.price ? ` · ${sum(t.price)} soʻm` : ''}</p>${t.note ? `<p class="note" style="margin:4px 0">📝 ${esc(t.note)}</p>` : ''}
       ${(t.gl || []).length ? `<p class="note" style="margin:4px 0">${T('Groups', 'Guruhlar')}: ${t.gl.map(g => `${esc(g.name)} (${+g.n})`).join(', ')}</p>` : ''}
-      <div class="row" style="margin-top:8px">${t.on && t.kind === 'paid' ? '' : b('trial', `🎁 ${T(`${+C.trial_days}-day free trial`, `${+C.trial_days} kun bepul sinov`)}`)}${b('paid', '💳 ' + (t.on && t.kind === 'paid' ? T('Extend', 'Uzaytirish') : T('Payment', 'Toʻlov')), 'pri')}${t.on ? b('seats', '👥 ' + T('Places', 'Joylar')) : ''}${b('edit', '✏️ ' + T('Phone, note', 'Telefon, izoh'))}${b('pw', '🔑 ' + T('Login, password', 'Login, parol'))}${b('log', '🧾 ' + T('History', 'Tarix'))}${t.on ? b('stop', '⏸ ' + T('Stop', 'Toʻxtatish')) : b('del', '🗑 ' + T('Delete', 'Oʻchirish'))}</div><div data-uf="${t.id}"></div></div>`;
+      <div class="row" style="margin-top:8px">${t.on && t.kind === 'paid' ? '' : b('trial', `🎁 ${T(`${+C.trial_days}-day free trial`, `${+C.trial_days} kun bepul sinov`)}`)}${b('paid', '💳 ' + (t.on && t.kind === 'paid' ? T('Extend', 'Uzaytirish') : T('Payment', 'Toʻlov')), 'pri')}${t.on ? b('seats', '👥 ' + T('Places', 'Joylar')) : ''}${b('edit', '✏️ ' + T('Phone, note', 'Telefon, izoh'))}${t.linked ? b('unlink', '🔗 ' + T('Unlink their student account', 'Oʻquvchi akkauntini uzish')) : ''}${b('pw', '🔑 ' + T('Login, password', 'Login, parol'))}${b('log', '🧾 ' + T('History', 'Tarix'))}${t.on ? b('stop', '⏸ ' + T('Stop', 'Toʻxtatish')) : b('del', '🗑 ' + T('Delete', 'Oʻchirish'))}</div><div data-uf="${t.id}"></div></div>`;
   }
   function newForm(h, box) {
     if (h.innerHTML) { h.innerHTML = ''; return }
