@@ -949,7 +949,8 @@ async function stSecure(force) {
   if (!force && store.get('secLater', 0) > Date.now()) return;
   const o = document.createElement('div'); o.id = 'secO';
   o.style.cssText = 'position:fixed;inset:0;z-index:60;background:var(--scrim,rgba(8,19,34,.55));display:grid;place-items:center;padding:16px;overflow:auto';
-  o.innerHTML = `<form class="card" id="secF" style="max-width:460px;width:100%;margin:auto"><h2 id="secH" style="margin:0 0 6px">🔒 ${T('Protect your account', 'Akkauntingizni himoyalang')}</h2>
+  const need = force === 'need' ? `<p style="margin:0 0 8px"><b>${T('Before you disconnect Telegram, set another way to log in, or you will lose the account.', 'Telegramni uzishdan oldin boshqa kirish yoʻlini qoʻying, aks holda akkauntga kira olmay qolasiz.')}</b></p>` : '';
+  o.innerHTML = `<form class="card" id="secF" style="max-width:460px;width:100%;margin:auto"><h2 id="secH" style="margin:0 0 6px">🔒 ${T('Protect your account', 'Akkauntingizni himoyalang')}</h2>${need}
    <p class="note" style="margin-top:0">${a.pw ? T('Add your phone number: you will log in with it.', 'Telefon raqamingizni qoʻshing: u bilan kirasiz.') : T('Set a password once: next time you log in with your phone number and this password.', 'Bir marta parol oʻrnating: keyingi safar telefon raqam va shu parol bilan kirasiz.')}</p>
    <p style="margin:0 0 6px"><b>${esc(a.name || me.name || '')}</b></p>
    ${a.phone ? '' : `<label for="sc_ph">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="flex:none;font-size:16px;padding:10px 12px">+998</span><input id="sc_ph" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national"></div>`}

@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "grow_1225",
+   "date": "2026-12-25",
+   "icon": "trending-up",
+   "color": "#1b3a60",
+   "go": "reading",
+   "uz": {
+    "t": "Oldin va hozir: oʻsishingizni koʻring",
+    "x": "Reading yoki Listeningdan ikkinchi toʻliq mockni ishlasangiz, natijada birinchi mock bilan taqqoslash chiqadi: necha ball oʻzgardi va qaysi partda."
+   },
+   "en": {
+    "t": "Before and now: see your growth",
+    "x": "After your second full Reading or Listening mock, the result compares it with your first one: how many points changed and in which part."
+   }
+  },
+  {
    "id": "fixnow_1225",
    "date": "2026-12-25",
    "icon": "notebook-pen",

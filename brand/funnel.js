@@ -22,8 +22,11 @@
      (then bump funnel.js?v= in index.html).
      bot   = after the first practice: one page "connect the bot" instead of the intro video + channel (those come on the next day)
      split = the first practice in two halves: 3 gaps + score, then 3 more
-     mist  = after a result: a free exercise on these mistakes instead of the Premium offer */
-  window.PREP_FIX = { bot: 1, split: 1, mist: 1 };
+     mist  = after a result: a free exercise on these mistakes instead of the Premium offer
+     grow  = after a second full mock: "before and now" (brand/ux.js growCard)
+     plan  = Premium page: the button of the plan that fits the exam date, before the three plans (brand/boost.js pmExamBox)
+     tg    = Telegram log-in in the browser: the number is shown first, then Telegram opens (brand/boost.js) */
+  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
 
   /* ---------- 4. source tag names for the Statistika page ---------- */
