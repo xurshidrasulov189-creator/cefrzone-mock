@@ -144,4 +144,9 @@ revoke all on function public.teacher_ok(text), public.admin_login(text), public
 grant execute on function public.teacher_ok(text), public.admin_login(text), public.admin_logout(text), public.change_pw(text, text),
   public.prem_key(uuid, text, text), public.t_prem_key(text, text) to anon, authenticated;
 
+-- ---------- 3. centre groups buy Premium like everybody (Islamov 2026-12-24) ----------
+-- A group code no longer opens Premium. Premium that was paid for or given by days stays; homework stays open (hw_rl_key, hw_mine).
+alter table public.app_pay alter column group_free set default false;
+update public.app_pay set group_free = false where id = 1 and group_free is distinct from false;
+
 select 'ok: finish_1224' as result;

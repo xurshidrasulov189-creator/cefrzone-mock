@@ -75,10 +75,10 @@ document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getIt
    A late file's <style> goes to its old place in <head> (a comment mark), so the order of the CSS rules is the same as before.
    New module: add it to M and, if a page needs it, to V. */
 (function(){
-var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=6'],writing:['writing/writing.js?v=24','words/uzen.js?v=2'],listening:['listening/listening.js?v=33'],extra:['brand/extra.js?v=16'],
-sell:['brand/sell.js?v=15'],boost:['brand/boost.js?v=6'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
+var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=7'],writing:['writing/writing.js?v=24','words/uzen.js?v=3'],listening:['listening/listening.js?v=33'],extra:['brand/extra.js?v=16'],
+sell:['brand/sell.js?v=15'],boost:['brand/boost.js?v=7'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
 game:['brand/game.css?v=3','brand/game.js?v=10'],rank:['brand/rank.css?v=4','brand/rank.js?v=4'],live:['brand/live.js?v=8'],check:['brand/check.js?v=4'],proof:['brand/proof.js?v=3'],hello:['brand/hello.js?v=5'],season:['brand/season.js?v=3'],deep:['brand/deep.js?v=2'],
-duel:['brand/duel.js?v=6'],articles:['articles/articles.js?v=12'],wpath:['articles/articles.js?v=12','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=9'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']};
+duel:['brand/duel.js?v=6'],articles:['articles/articles.js?v=13'],wpath:['articles/articles.js?v=13','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=10'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']};
 var ST=['sell','boost','game','rank','live','check','hello'],GS=['lskill','proof'],AF=['testui','tap','soffit','micro','sfx','season'],RX=['testui','tap'];
 function me(){try{var m=JSON.parse(localStorage.getItem('mls_student'));return !!(m&&m.sid)}catch(e){return false}}
 var st=me(),I={},ok={},P={},S={},mark={},late=0;
@@ -506,11 +506,11 @@ document.getElementById('earlyGo').onclick=function(){window.__early='welcome';t
 <script src="brand/ux.js?v=25"></script>
 <script src="brand/admin.js?v=20"></script>
 <script src="brand/news.js?v=18"></script>
-<script src="brand/grow.js?v=18"></script>
+<script src="brand/grow.js?v=19"></script>
 <script src="brand/funnel.js?v=15"></script>
 <script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=9"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
-<script src="brand/sync.js?v=6"></script>
-<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=22"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
+<script src="brand/sync.js?v=7"></script>
+<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=23"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */

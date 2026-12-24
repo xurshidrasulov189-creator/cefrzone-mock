@@ -6,7 +6,7 @@
 Rules (see tools/RUN_ORDER.md):
   * PENDING  = newer / not-yet-confirmed files, in dependency order. Edit this list to add a new file.
   * OPTIONAL = files other engineers may add; skipped with a note when they are not in tools/.
-  * LAST     = the security fixes (finish_1224.sql is the very last). They ALWAYS come after everything else, so nothing earlier in the
+  * LAST     = the security fixes (scores_1224.sql is the very last). They ALWAYS come after everything else, so nothing earlier in the
                bundle can bring back a weak login / payment / admin-key function.
   * The "old file" guard block of each file (between the GUARD markers) is removed: inside the bundle
     the files must run, and the security fixes still win because they come last.
@@ -59,7 +59,8 @@ LAST = [
     ('chat_1224.sql', 'chat between friends, shared results, reports for the admin (new tables and functions only; uses friends_1224)'),
     ('voice_1224.sql', 'two friends practise Speaking by voice (new table and functions; adds a kind to chat_msgs; uses chat_1224)'),
     ('exam_fix_1224.sql', 'fixes of the 2026-12-24 examination (typed answers, fast admin pages, disk brake, receipts, recordings, limits)'),
-    ('finish_1224.sql', 'ALWAYS LAST: admin session token, keys of the paid articles and grammar lessons (re-creates teacher_ok, change_pw, prem_key, t_prem_key)'),
+    ('finish_1224.sql', 'admin session token, keys of the paid articles and grammar lessons, no free Premium for centre groups (re-creates teacher_ok, change_pw, prem_key, t_prem_key)'),
+    ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
 # homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again
 SUBST = {'hw_pi_script_writing.sql': (re.compile(r"(where level ilike 'pre%inter%' and n = \d+);"), r"\1 and not (d ? 'sct' and d ? 'wr');", 31)}
@@ -123,6 +124,7 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and exists (select 1 from pg_trigger where tgname = 'admin_pw_changed')
          and not has_table_privilege('anon', 'public.admin_sessions', 'select')
          and not has_function_privilege('anon', 'public.content_key(text)', 'execute') finish_ready,
+       (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;

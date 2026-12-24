@@ -98,7 +98,7 @@ const pmFbMore = () => { const P = window.planNow && planNow(), t = pmTiers(); r
 window.pmFbMore = pmFbMore;
 /* what comes free with every Max (2026-12-23, Islamov): one Writing text a week read by the teacher (usual price 50 000) and the 4 mock
    books (120 000). The numbers come from prem_cfg.max; null = the new SQL is not run yet, nothing of this is shown or promised */
-const PM_TCH = { name: 'Xurshid Rasulov', cefr: 71, ielts: '7.5', yrs: 4 };
+const PM_TCH = { name: 'Xurshid Rasulov', cefr: 71, ielts: '7.5', yrs: 3.5 };
 const pmMax = () => pmTiers() && PM.cfg.max && +PM.cfg.max.check ? PM.cfg.max : null;
 const pmMaxBk = () => { const m = pmMax(); return m && +m.books && !(PM.of && PM.of.books === 'own' && ME() && PM.of.sid === ME().sid) ? +m.books : 0 };
 const pmZero = n => `<span class="ptvp"><s aria-label="${T('usual price', 'asl narxi')} ${pmSom(n)}">${pmSom(n)}</s><b>${T('free', 'bepul')}</b></span>`;
@@ -106,7 +106,7 @@ function pmGift(d) {
   const m = pmMax(); if (!m) return ''; const w = Math.floor(d / 7), bk = pmMaxBk(), sum = w * m.check + bk;
   return `<div class="ptus"><span class="ptuk">${pmI('gift', '🎁')} ${T('Free, only in Max', 'Faqat Maxda, bepul')}</span>
    <div class="ptvr"><span class="ptvi">${pmI('pen-line', '✍️')}</span><b>${T('The teacher checks your Writing', 'Writingingizni ustoz tekshiradi')}<small>${T('one text a week, with personal feedback', 'haftasiga 1 ta, shaxsiy feedback')}</small></b>${pmZero(m.check)}</div>
-   <p class="ptuc"><b>${PM_TCH.name}</b> · CEFR ${PM_TCH.cefr} · IELTS ${PM_TCH.ielts} · ${T(`${PM_TCH.yrs} years`, `${PM_TCH.yrs} yil tajriba`)}</p>
+   <p class="ptuc"><b>${PM_TCH.name}</b> · CEFR ${PM_TCH.cefr} · IELTS ${PM_TCH.ielts} · ${T(`${PM_TCH.yrs} years`, `${String(PM_TCH.yrs).replace('.', ',')} yil tajriba`)}</p>
    ${bk ? `<div class="ptvr ptvl"><span class="ptvk">${pmBkImg('Writing')}</span><b>${T('4 mock books', '4 ta mock kitob')}<small>${T('120 new mocks, PDF in Telegram', '120 ta yangi mock, PDF')}</small></b>${pmZero(bk)}</div>` : ''}
    <div class="ptvt"><span>${T(`${w} checks${bk ? ' + 4 books' : ''}`, `${w} tekshiruv${bk ? ' + 4 kitob' : ''}`)}</span><s>${pmSom(sum)}</s><b>0 soʻm</b></div></div>`;
 }
