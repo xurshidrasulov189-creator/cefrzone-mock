@@ -99,7 +99,7 @@
       else if (c.up && st === 'failed') act(v, { a: 're', gen: c.gen }); else if (c.up && st === 'disconnected') c.t = setTimeout(() => { if (ok()) act(v, { a: 're', gen: c.gen }) }, 6000);
     };
     /* a small line between the phones: "something has changed, ask the server" */
-    const line = d => { c.d = d; d.onmessage = () => { if (ok()) poll(v) } };
+    const line = d => { c.d = d; d.onmessage = () => { if (ok() && !v.dq) v.dq = setTimeout(() => { v.dq = 0; poll(v) }, Math.max(0, 1000 - (Date.now() - v.sent))) } }; /* at most one question a second */
     if (r.a) line(p.createDataChannel('p')); else p.ondatachannel = e => line(e.channel);
     if (r.a) try { await p.setLocalDescription(await p.createOffer()); await gathered(p); if (ok()) act(v, { a: 'sdp', gen: c.gen, s: p.localDescription.sdp }) } catch (e) { if (ok()) act(v, { a: 'rec', gen: c.gen }) }
   }
@@ -133,27 +133,29 @@
   /* ---------- talking to the server ---------- */
   async function act(v, d) {
     if (!live(v)) return;
-    try { const r = await call('voice_do', { p_code: v.code, p_d: d }); if (!live(v)) return; if (r.pts) v.pts = r.pts; take(v, r); try { v.pc && v.pc.d && v.pc.d.readyState === 'open' && v.pc.d.send('1') } catch (e) { } return true }
-    catch (e) { if (!live(v)) return; if (/not friends|chat ban/.test(e.message)) { stop(); go('friends'); err(e); return } if (d.a !== 'sdp' && d.a !== 'live') { if (here(v)) err(e) } else { clearTimeout(v.t); v.t = setTimeout(() => act(v, d), 1500) } }
+    v.fl++; v.ver++; const ver = v.ver;
+    try { const r = await call('voice_do', { p_code: v.code, p_d: d }).finally(() => { v.fl-- }); if (!live(v)) return; if (ver < v.ok) return true; v.ok = ver; if (r.pts) v.pts = r.pts; take(v, r); try { v.pc && v.pc.d && v.pc.d.readyState === 'open' && v.pc.d.send('1') } catch (e) { } return true }
+    catch (e) { if (!live(v)) return; if (/not friends|chat ban/.test(e.message)) { stop(); go('friends'); err(e); return } if (d.a !== 'sdp' && d.a !== 'live') { if (here(v)) err(e) } else { clearTimeout(v.rt); v.rt = setTimeout(() => { if (v.r.gen === d.gen) act(v, d) }, 1500) } }
   }
+  const need = v => v.in && v.r.ph === 'play' && !v.r.my && v.clip !== v.r.turn && v.ct < 3;
   const pace = r => r.ph === 'conn' ? 1000 : r.ph === 'wait' ? 2500 : r.ph === 'rate' ? 5000 : r.mode === 'live' ? 3000 : 2000;
   async function poll(v) {
-    if (!live(v)) return; clearTimeout(v.t); if (v.busy) { v.again = 1; return } v.busy = true;
+    if (!live(v)) return; clearTimeout(v.t); if (v.busy) { v.again = 1; return } v.busy = true; v.sent = Date.now(); const ver = v.ver, r = v.r, p = {};
     try {
-      const r = v.r, p = {}; if (r.ph === 'conn' && v.pc && !v.pc.set) p.sdp = r.gen; if (r.ph === 'play' && !r.my && v.clip !== r.turn) p.clip = r.turn;
-      const x = await call('voice_get', { p_code: v.code, p_d: p }, p.clip != null ? 40000 : 10000); if (!live(v)) return; v.off = false; take(v, x);
-    } catch (e) { if (!live(v)) return; if (/not friends|not found/.test(e.message)) { stop(); if (cv() === 'voice') go('friends'); err(e); return } v.off = true; head(v) }
+      if (r.ph === 'conn' && v.pc && !v.pc.set) p.sdp = r.gen; if (need(v)) { p.clip = r.turn; v.ct++ }
+      const x = await call('voice_get', { p_code: v.code, p_d: p }, p.clip != null ? 40000 : 10000); if (!live(v)) return; v.off = false; if (v.ver !== ver || v.fl) v.at0 = Date.now(); /* asked before my own action: too old */ else take(v, x);
+    } catch (e) { if (!live(v)) return; if (/not friends|not found/.test(e.message)) { stop(); if (cv() === 'voice') go('friends'); err(e); return } v.off = true; head(v); if (p.clip != null) draw(v, 1) }
     finally { v.busy = false }
     if (!live(v) || v.r.ph === 'end') return; if (v.again) { v.again = 0; return poll(v) }
-    clearTimeout(v.t); v.t = setTimeout(() => poll(v), v.in && v.r.ph === 'play' && !v.r.my && v.clip !== v.r.turn ? 100 : pace(v.r)); /* the clip is ready: fetch it now */
+    clearTimeout(v.t); v.t = setTimeout(() => poll(v), need(v) ? v.ct ? 2000 : 100 : pace(v.r)); /* the clip is ready: fetch it now */
   }
   function take(v, r) {
-    const o = v.r; if (r.p) { v.p = r.p; v.me = r.me } v.r = r; v.at = Date.now();
-    if (r.clip) { if (v.src) URL.revokeObjectURL(v.src); const b = atob(r.clip), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); v.src = URL.createObjectURL(new Blob([u], { type: r.mime })); v.clip = r.turn; delete r.clip }
+    const o = v.r; if (r.p) { v.p = r.p; v.me = r.me } v.r = r; v.at = v.at0 = Date.now(); if (!o || o.ph !== r.ph || o.turn !== r.turn) v.ch = Date.now();
+    if (r.clip) { v.clip = r.turn; try { const b = atob(r.clip), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++)u[i] = b.charCodeAt(i); v.src = URL.createObjectURL(new Blob([u], { type: r.mime })) } catch (e) { v.ct = 3 } delete r.clip }
     if (v.in) {
       if (r.ph === 'wait' && r.oin && r.on && !v.re) { v.re = 1; setTimeout(() => { v.re = 0 }, 3000); act(v, { a: 'in' }) }
       if (r.ph === 'conn') { unrec(v); connect(v, r); if (r.sdp) answer(v, r) }
-      if (r.mode === 'rec') unpc(v);
+      if (r.mode === 'rec') { unpc(v); if (v.mt) { v.mt = false; hear(v) } } /* the button is off in this mode */
       if (r.mode === 'rec' && r.ph === 'talk' && r.my) rec(v, r); else if (v.rec && v.rec.turn !== r.turn || v.rec && r.ph === 'prep') unrec(v);
       if (v.rec && r.ph === 'talk' && r.left <= 0 && v.rec.m.state === 'recording') v.rec.m.stop();
       if (r.ph === 'talk' && o.ph === 'prep' || r.ph === 'prep' && o.ph !== 'prep') try { if (window.prepTap) prepTap('tap') } catch (e) { }
@@ -193,12 +195,12 @@
     const rm = r.mode === 'rec' ? T('No direct call on this internet, so answers are recorded and sent. ', 'Bu internetda toʻgʻridan-toʻgʻri ulanib boʻlmadi, shuning uchun javob yozib yuboriladi. ') : '';
     if (r.ph === 'prep') return card + (r.my ? `<button type="button" class="pri big" data-vo="start">${I('mic')}${T('I am ready, start', 'Tayyorman, boshlayman')}</button></div><p class="von">${rm}${T('When the time is up, your answer starts by itself.', 'Vaqt tugasa, javobingiz oʻzi boshlanadi.')}</p>` : `</div><p class="von">${rm}${T(`${n} is preparing. ${nx}`, `${n} tayyorlanyapti. ${nx}`)}</p>`);
     if (r.ph === 'talk') return card + (v.up === 'wait' ? `<p class="voup">${T('Sending your answer…', 'Javobingiz yuborilyapti…')}</p></div>` : v.up === 'bad' ? `<button type="button" class="pri big" data-vo="again">${I('triangle-alert')}${T('Not sent. Send again', 'Yuborilmadi. Qayta yuborish')}</button></div>` : r.my ? `<button type="button" class="pri big" data-vo="done">${I('circle-check')}${T('I have finished', 'Javobimni tugatdim')}</button></div>` : `</div><p class="von">${r.mode === 'rec' ? T(`${n} is recording the answer. You will hear it in a moment.`, `${n} javobini yozyapti. Birozdan keyin eshitasiz.`) : T(`Listen carefully: you will give a mark. ${nx}`, `Diqqat bilan tinglang, baho berasiz. ${nx}`)}</p>`);
-    return card + (r.my ? `</div><p class="von">${T(`${n} is listening to your answer. ${nx}`, `${n} javobingizni tinglayapti. ${nx}`)}</p>` : v.src ? `<audio id="voA" controls src="${v.src}"></audio><button type="button" class="pri big" data-vo="done">${I('circle-check')}${T('I have listened', 'Tinglab boʻldim')}</button></div>` : `<p class="voup">${T('Loading the answer…', 'Javob yuklanyapti…')}</p></div>`);
+    return card + (r.my ? `</div><p class="von">${T(`${n} is listening to your answer. ${nx}`, `${n} javobingizni tinglayapti. ${nx}`)}</p>` : v.ct > 2 && !v.src ? `<p class="voup">${T('The answer could not be loaded.', 'Javobni yuklab boʻlmadi.')}</p><button type="button" class="pri big" data-vo="done">${T('Go on', 'Davom etish')}</button></div>` : v.src ? `<audio id="voA" controls src="${v.src}"></audio><button type="button" class="pri big" data-vo="done">${I('circle-check')}${T('I have listened', 'Tinglab boʻldim')}</button></div>` : `<p class="voup">${T('Loading the answer…', 'Javob yuklanyapti…')}</p></div>`);
   }
   function marks(v) {
     const r = v.r, n = E(first(v.p.nm)), can = r.osec >= 15 && !r.mine && r.ph === 'rate';
     const give = `<div class="voq"><h2>${T(`How did ${n} speak?`, `${n} qanday gapirdi?`)}</h2><p>${T('1 is weak, 5 is excellent.', '1 sust, 5 aʼlo.')}</p>${CR().map((c, i) => `<div class="vog" role="group" aria-label="${c}"><span>${c}</span><div>${[1, 2, 3, 4, 5].map(k => `<button type="button" data-g="${i}:${k}" aria-pressed="${v.g[i] === k}">${k}</button>`).join('')}</div></div>`).join('')}<button type="button" class="pri big" data-vo="rate"${v.g.every(Boolean) ? '' : ' disabled'}>${T('Send the marks', 'Bahoni yuborish')}</button></div>`;
-    const got = r.his ? `<h2>${T(`Marks from ${n}`, `${n} bergan baho`)}</h2>${CR().map((c, i) => `<div class="vos"><span>${c}</span><i><b style="width:${+r.his[i] * 20}%"></b></i><em>${+r.his[i]}/5</em></div>`).join('')}`
+    const got = !r.sec && !r.osec ? `<h2>${T('There was no talk', 'Suhbat boʻlmadi')}</h2><p>${T('The invitation is over or was cancelled.', 'Taklif muddati oʻtgan yoki bekor qilingan.')}</p>` : r.his ? `<h2>${T(`Marks from ${n}`, `${n} bergan baho`)}</h2>${CR().map((c, i) => `<div class="vos"><span>${c}</span><i><b style="width:${+r.his[i] * 20}%"></b></i><em>${+r.his[i]}/5</em></div>`).join('')}`
       : r.sec < 15 ? `<h2>${T('The talk is over', 'Suhbat tugadi')}</h2><p>${T('You spoke less than 15 seconds, so there is no mark this time.', 'Siz 15 soniyadan kam gapirdingiz, shuning uchun bu safar baho yoʻq.')}</p>` : r.ph === 'rate' ? `<h2>${T('Thank you!', 'Rahmat!')}</h2><p>${T(`${n} has not given a mark yet. It appears here.`, `${n} hali baho bermadi. Baho shu yerda chiqadi.`)}</p>` : `<h2>${T('The talk is over', 'Suhbat tugadi')}</h2><p>${T(`${n} gave no mark.`, `${n} baho bermadi.`)}</p>`;
     return can ? give : `<div class="voq">${got}${r.sec ? `<p class="vosec">${T(`You spoke for ${ms(r.sec)}.`, `Siz ${ms(r.sec)} gapirdingiz.`)}${v.pts ? ' ' + T(`+${+v.pts} points.`, `+${+v.pts} ball.`) : ''}</p>` : ''}<button type="button" class="pri big" data-go="voice" data-id="h:${v.r.h}">${I('repeat')}${T('Once more', 'Yana bir marta')}</button><button type="button" class="big" data-go="chat" data-id="${v.r.h}">${I('message-circle')}${T('Go to the chat', 'Chatga oʻtish')}</button>${r.oin && r.in ? `<button type="button" class="big frred" data-vo="report">${I('flag')}${T('Report', 'Shikoyat qilish')}</button>` : ''}</div>`;
   }
@@ -211,9 +213,9 @@
   document.addEventListener('click', e => {
     const v = V; if (!v || cv() !== 'voice') return; const g = e.target.closest && e.target.closest('[data-g]');
     if (g) { const [i, k] = g.dataset.g.split(':'); v.g[+i] = +k; g.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === g)); const s = document.querySelector('[data-vo=rate]'); if (s) s.disabled = !v.g.every(Boolean); return }
-    const t = e.target.closest && e.target.closest('[data-vo]'); if (!t || t.disabled) return; const k = t.dataset.vo;
+    const t = e.target.closest && e.target.closest('[data-vo]'); if (!t || t.disabled) return; const k = t.dataset.vo; if ((k === 'start' || k === 'done') && Date.now() - v.ch < 1500) return; /* a double tap must not answer the next question too */
     if (k === 'in') { t.disabled = true; enter(v).catch(x => { t.disabled = false; micErr(x) }) }
-    else if (k === 'mic') { v.mt = !v.mt; v.mic.getAudioTracks().forEach(x => x.enabled = !v.mt); draw(v, 1) }
+    else if (k === 'mic') { v.mt = !v.mt; hear(v); draw(v, 1) }
     else if (k === 'sound') { v.mute = false; v.au.play().catch(() => { }); draw(v, 1) }
     else if (k === 'chat') go('chat', v.r.h);
     else if (k === 'tg') tg(v);
@@ -237,11 +239,12 @@
     const u = 'https://t.me/share/url?url=' + encodeURIComponent(location.origin + location.pathname.replace(/[^/]*$/, '') + '?voice=' + v.code + '&src=dost') + '&text=' + encodeURIComponent(T('Let’s practise Speaking together, I am waiting for you.', 'Kel, birga Speaking qilamiz, seni kutyapman.'));
     if (!(typeof tgOpen === 'function' && tgOpen(u))) window.open(u, '_blank', 'noopener');
   }
+  const hear = v => { if (v.mic) v.mic.getAudioTracks().forEach(t => { t.enabled = !v.mt }) };
   async function enter(v) {
-    const s = v.mic || await mic(); if (!live(v)) { s.getTracks().forEach(t => t.stop()); return }
-    v.mic = s; if (!v.m1) v.m1 = meter(s); v.au.play().catch(() => { }); lock(v); v.in = true;
+    if (v.ent) return; v.ent = true; let s; try { s = v.mic || await mic() } finally { v.ent = false } if (!live(v)) { s.getTracks().forEach(t => t.stop()); return }
+    v.mic = s; hear(v); if (!v.m1) v.m1 = meter(s); v.au.play().catch(() => { }); lock(v); v.in = true;
     s.getAudioTracks().forEach(t => t.onended = () => { if (live(v) && v.in && !['rate', 'end'].includes(v.r.ph)) { v.in = false; v.mic = null; unmeter(v.m1); v.m1 = null; draw(v) } });
-    draw(v); if (!await act(v, { a: 'in' }) && live(v)) { v.in = false; draw(v) }
+    draw(v); if (!await act(v, { a: 'in' }) && live(v)) { v.in = false; quiet(v); draw(v) }
   }
   const lock = v => { try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => { if (live(v) && !v.lk) v.lk = l; else l.release() }).catch(() => { }) } catch (e) { } };
   document.addEventListener('visibilitychange', () => { const v = V; if (document.hidden || !v) return; if (v.lk && v.lk.released) v.lk = null; if (v.in && !v.lk) lock(v); poll(v) });
@@ -250,19 +253,21 @@
   function quiet(v) {
     unpc(v); unrec(v); if (v.mic) { v.mic.getTracks().forEach(t => { t.onended = null; t.stop() }); v.mic = null } unmeter(v.m1); unmeter(v.m2); v.m1 = v.m2 = null; v.au.srcObject = null; if (v.lk) { try { v.lk.release() } catch (e) { } v.lk = null }
   }
-  function stop() { const v = V; if (!v) return; V = null; clearTimeout(v.t); clearInterval(tick); quiet(v); if (v.src) URL.revokeObjectURL(v.src); pill() }
+  function stop() { const v = V; if (!v) return; V = null; [v.t, v.rt, v.dq].forEach(clearTimeout); clearInterval(tick); quiet(v); if (v.src) URL.revokeObjectURL(v.src); pill() }
   function pill() { /* "back to Speaking" over the chat */
-    let e = $('voPill'); const v = V; if (!v || !v.in || cv() !== 'chat' || ['rate', 'end'].includes(v.r.ph)) { if (e) e.remove(); return }
+    let e = $('voPill'); const v = V; if (!v || !v.in || cv() !== 'chat' || v.r.ph === 'end' || v.r.ph === 'rate' && (v.r.mine || v.r.osec < 15)) { if (e) e.remove(); return }
     if (!e) { e = document.createElement('button'); e.id = 'voPill'; e.type = 'button'; document.body.appendChild(e); e.onclick = () => go('voice', V && V.code) }
-    e.innerHTML = I('mic') + (v.r.ph === 'prep' && v.r.my ? T('Your turn: back to Speaking', 'Navbat sizniki: Speakingga qaytish') : T('Back to Speaking', 'Speakingga qaytish'));
+    e.innerHTML = I(v.r.ph === 'rate' ? 'star' : 'mic') + (v.r.ph === 'rate' ? T('Give your friend a mark', 'Doʻstingizga baho bering') : v.r.ph === 'prep' && v.r.my ? T('Your turn: back to Speaking', 'Navbat sizniki: Speakingga qaytish') : T('Back to Speaking', 'Speakingga qaytish'));
   }
   if (window.onRoute) onRoute((c, i) => { const v = V; if (!v) return; if (c === 'voice' || c === 'chat' && v.in && String(i || '').startsWith(v.r.h)) return pill(); stop() }, true);
   window.addEventListener('pagehide', () => { const v = V; if (v) quiet(v) });
 
   function start(code) {
-    const v = V = { code, r: null, g: [0, 0, 0, 0], au: new Audio() }; v.au.autoplay = true; v.au.setAttribute('playsinline', ''); clearInterval(tick);
+    const v = V = { code, r: null, g: [0, 0, 0, 0], ct: 0, fl: 0, ver: 0, ok: 0, sent: 0, ch: 0, at0: Date.now(), au: new Audio() }; v.au.autoplay = true; v.au.setAttribute('playsinline', ''); clearInterval(tick);
     tick = setInterval(() => {
-      if (!live(v) || !v.r) return; if (v.rec && v.rec.m.state === 'recording' && left(v) <= 0) v.rec.m.stop(); if (!here(v)) return; const t = v.r.ph === 'talk';
+      if (!live(v) || !v.r) return;
+      if (v.in && Date.now() - v.at0 > 45e3 && !['rate', 'end'].includes(v.r.ph)) { v.in = false; quiet(v); draw(v); return } /* no word from the server: microphone off */
+      if (v.rec && v.rec.m.state === 'recording' && left(v) <= 0) v.rec.m.stop(); if (!here(v)) return; const t = v.r.ph === 'talk';
       bars('voM', v.m1, t && v.r.my && !v.mt); bars('voO', v.m2, t && !v.r.my); if (++v.i % 4 === 0) clock(v);
     }, 120); v.i = 0; return v;
   }
@@ -270,6 +275,7 @@
   const fail = (t, b) => shell(`<div class="voq vomid"><h2>${t}</h2>${b || ''}<button type="button" class="big" data-go="friends">${T('Friends', 'Doʻstlar')}</button></div>`);
   RV.voice = async function (id) {
     id = String(id || sessionStorage.getItem('mls_vo') || ''); const h = (/^h:([0-9a-f]{20})$/.exec(id) || [])[1];
+    if (h && V && V.in && V.r.h === h && !['rate', 'end'].includes(V.r.ph)) return go('voice', V.code); /* this talk is still going on */
     if (h) {
       stop(); const n = 'voAsk';
       shell(`<div class="voq vomid"><h2>${T('Speaking with a friend', 'Doʻst bilan Speaking')}</h2><ul class="voli"><li>${T('You both hear each other, like on the phone.', 'Telefondagidek bir-biringizni eshitasiz.')}</li><li>${T('One question each: 1 minute to prepare, up to 2 minutes to speak.', 'Har biringizga bittadan savol: 1 daqiqa tayyorgarlik, 2 daqiqagacha javob.')}</li><li>${T('Then you give marks to each other. About 7 minutes.', 'Keyin bir-biringizga baho berasiz. Taxminan 7 daqiqa.')}</li></ul><button type="button" class="pri big" id="${n}">${I('mic')}${T('Turn on the microphone and invite', 'Mikrofonni yoqib, taklif qilish')}</button><button type="button" class="big" data-go="chat" data-id="${h}">${T('Back', 'Orqaga')}</button></div>`);
@@ -298,7 +304,7 @@ html .vo .vop .rkn{flex-direction:column;gap:5px;max-width:100%}.vo .rkn b{color
 .vow{display:flex;align-items:center;gap:3px;height:30px}.vow b{width:4px;height:28px;border-radius:2px;background:#4c6182;transform:scaleY(.13);transition:transform .12s linear}.vow.on b{background:#3ddc97}
 .voq{background:#fff;color:#0f2a4a;border-radius:22px;padding:18px}.voq h2{margin:0 0 9px;font-size:19px;font-weight:800;line-height:1.35;color:#0f2a4a}.voq p{margin:0 0 6px;font-size:15px;line-height:1.5;color:#43556b}.voq ul{margin:0;padding-left:19px;font-size:15.5px;line-height:1.6;font-weight:500;color:#0f2a4a}
 .vor{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.vor span{padding:6px 11px;border-radius:99px;background:#efe9ff;color:#5a27d6;font-size:13.5px;font-weight:800}.vor b{color:#5a27d6;font-size:16px;font-variant-numeric:tabular-nums}.vor b.low{color:#c0303a}
-html .vo .big{width:100%;min-height:50px;margin:12px 0 0;justify-content:center;gap:8px}html .vo .voq .big:not(.pri){background:#f2f5fa;color:#0f2a4a;border-color:#dbe3ee}html .vo .voq .big.frred{color:#b4232c}
+html .vo .big{width:100%;min-height:50px;margin:12px 0 0;justify-content:center;gap:8px}html .vo .voq .big:not(.pri){background:#f2f5fa!important;color:#0f2a4a!important;border:1px solid #dbe3ee!important}html .vo .voq .big.frred:not(.pri){color:#b4232c!important}
 .von{margin:0;background:rgba(255,255,255,.09);border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.45;color:#d5e4f7}.voq .voup{margin:12px 0 0;font-weight:700;color:#5a27d6}.voq audio{display:block;width:100%;margin-top:12px}.vomid{margin:auto 0}.voli li{margin:4px 0}
 .vof{margin-top:auto;display:flex;justify-content:center;gap:16px;padding-top:8px}html .vob{width:72px;margin:0;padding:0;border:0;background:none!important;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff}.vob i{position:relative;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;font-size:24px}.vob small{font-size:12.5px;font-weight:600;color:#d5e4f7;white-space:nowrap}.vob.red i{background:#d93a41}.vob.off i{background:#fff;color:#c0303a}.vob:disabled{opacity:.4}
 .vob em{position:absolute;right:-2px;top:-3px;min-width:21px;height:21px;box-sizing:border-box;padding:0 5px;border-radius:99px;background:#3ddc97;color:#06321f;font:800 12.5px/21px inherit;font-style:normal;text-align:center}.vob em[hidden]{display:none}

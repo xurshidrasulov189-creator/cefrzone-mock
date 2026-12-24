@@ -6,7 +6,7 @@
 --   phases        wait (invited) → conn (the phones look for each other) → prep 60 s → talk 120 s → [play] → the same for the second student → rate → end
 --   mode live     the voice goes straight from phone to phone (WebRTC), nothing of it reaches the server
 --   mode rec      no direct way between the two networks (there is no paid relay server): the speaker's answer is recorded, sent as one clip and
---                 deleted as soon as the friend has listened (or by the night job)
+--                 deleted as soon as the friend has listened (or by the hourly job)
 --
 -- Rules: friends only (removing or blocking ends the talk at the next question), no voice for a student whose chat is closed, 20 invitations a day.
 -- 5 points for a student who spoke at least 30 seconds, for 3 talks a day. A complaint about a talk goes through chat_do (chat_1224.sql) for 30 days.
@@ -80,6 +80,7 @@ end $$;
 create or replace function public.voice_tick(r public.voice_rooms) returns public.voice_rooms
 language plpgsql volatile set search_path = public, extensions as $$
 begin
+  if r.phase in ('conn', 'prep', 'talk', 'play') and r.start_at < now() - interval '20 minutes' then return voice_stop(r); end if;   -- nobody can keep a microphone open for ever
   if r.phase = 'wait' then
     if r.at < now() - interval '15 minutes' then r := voice_stop(r); end if;
   elsif r.phase in ('conn', 'prep', 'talk', 'play') and least(r.seen_a, r.seen_b) < now() - interval '60 seconds' then r := voice_stop(r);
@@ -94,19 +95,33 @@ end $$;
 
 create or replace function public.voice_save(r public.voice_rooms) returns void
 language sql security definer set search_path = public, extensions as $$
+  -- the clip is written by voice_do alone; here it is only deleted, so that nothing rewrites megabytes
+  update voice_rooms set clip = null, mime = null where code = r.code and clip is not null and r.clip is null;
   update voice_rooms set phase = r.phase, mode = r.mode, turn = r.turn, gen = r.gen, tries = r.tries, until = r.until, q = r.q, qn = r.qn, in_a = r.in_a, in_b = r.in_b, seen_a = r.seen_a, seen_b = r.seen_b,
-    sdp_a = r.sdp_a, sdp_b = r.sdp_b, clip = r.clip, mime = r.mime, talk_at = r.talk_at, sec_a = r.sec_a, sec_b = r.sec_b, rate_a = r.rate_a, rate_b = r.rate_b, start_at = r.start_at where code = r.code
+    sdp_a = r.sdp_a, sdp_b = r.sdp_b, talk_at = r.talk_at, sec_a = r.sec_a, sec_b = r.sec_b, rate_a = r.rate_a, rate_b = r.rate_b, start_at = r.start_at where code = r.code
 $$;
 
 create or replace function public.voice_nightly() returns void
 language sql security definer set search_path = public, extensions as $$
-  update voice_rooms set clip = null, sdp_a = null, sdp_b = null, phase = 'end' where at < now() - interval '3 hours' and (phase <> 'end' or clip is not null or sdp_a is not null);
+  update voice_rooms set clip = null, sdp_a = null, sdp_b = null, phase = 'end' where at < now() - interval '1 hour' and (phase <> 'end' or clip is not null or sdp_a is not null);
   delete from voice_rooms where at < now() - interval '30 days';
 $$;
 do $$ begin
   perform cron.unschedule('cp-voice') from cron.job where jobname = 'cp-voice';
-  perform cron.schedule('cp-voice', '50 21 * * *', 'select public.voice_nightly()');   -- 02:50 Tashkent
+  perform cron.schedule('cp-voice', '50 * * * *', 'select public.voice_nightly()');   -- every hour
 end $$;
+
+-- a friendship ends (removed or blocked): the talk of these two ends at once and a clip on its way is deleted
+create or replace function public.voice_unfriend() returns trigger
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  if old.st = 'ok' and (tg_op = 'DELETE' or new.st <> 'ok') then
+    update voice_rooms set phase = 'end', until = null, clip = null, mime = null, sdp_a = null, sdp_b = null where a in (old.a, old.b) and b in (old.a, old.b) and phase <> 'end';
+  end if;
+  return null;
+end $$;
+drop trigger if exists voice_unfriend on public.friends;
+create trigger voice_unfriend after update of st or delete on public.friends for each row execute function public.voice_unfriend();
 
 -- the room as one of the two sees it
 create or replace function public.voice_view(r public.voice_rooms, p_me uuid, p_d jsonb) returns jsonb
@@ -160,10 +175,7 @@ begin
   if rate_add('vog:' || s.id, 3600, 1) > 4500 then raise exception 'too many'; end if;
   select * into r from voice_rooms where code = p_code and s.id in (a, b) for update;
   if r.code is null then raise exception 'not found'; end if;
-  if not friend_is(r.a, r.b) then
-    if r.phase <> 'end' then r := voice_stop(r); r.phase := 'end'; perform voice_save(r); end if;
-    raise exception 'not friends';
-  end if;
+  if not friend_is(r.a, r.b) then raise exception 'not friends'; end if;   -- the room was ended by the trigger voice_unfriend
   if p_d ? 'clip' and rate_add('voc:' || s.id, 86400, 1) > 60 then raise exception 'too many'; end if;
   if r.a = s.id then r.seen_a := now(); else r.seen_b := now(); end if;
   ph := r.phase;
@@ -183,6 +195,7 @@ begin
   s := st_check(p_sid, p_pin);
   k := p_d ->> 'a';
   if p_d is null or jsonb_typeof(p_d) <> 'object' or k is null or octet_length(p_d::text) > (case when k = 'clip' then 3000000 else 16000 end) then raise exception 'bad input'; end if;
+  if k not in ('in', 'sdp', 'live', 're', 'rec', 'start', 'q', 'clip', 'done', 'end', 'rate') then raise exception 'bad input'; end if;
   if rate_add('vod:' || s.id, 3600, 1) > 600 then raise exception 'too many'; end if;
   select * into r from voice_rooms where code = p_code and s.id in (a, b) for update;
   if r.code is null then raise exception 'not found'; end if;
@@ -195,7 +208,9 @@ begin
   if k = 'in' then
     if me then r.in_a := true; else r.in_b := true; end if;
     if r.phase = 'wait' and r.in_a and r.in_b and least(r.seen_a, r.seen_b) > now() - interval '60 seconds' then r.phase := 'conn'; r.start_at := now(); k := 'new';
-    elsif r.phase in ('conn', 'prep', 'talk', 'play') and r.mode = 'live' then k := 'new'; end if;   -- came back after a reload
+    elsif r.phase in ('conn', 'prep', 'talk', 'play') and r.mode = 'live' then   -- came back after a reload
+      r.tries := r.tries + 1; g := true; k := case when r.tries > 5 then 'rec' else 'new' end;
+    end if;
   elsif k = 're' and g and r.mode = 'live' and r.phase in ('conn', 'prep', 'talk') then
     r.tries := r.tries + 1; k := case when r.tries >= 3 then 'rec' else 'new' end;
   elsif k = 'sdp' and g and r.phase = 'conn' then
@@ -206,15 +221,18 @@ begin
   elsif k = 'start' and my and r.phase = 'prep' then r.phase := 'talk'; r.talk_at := now(); r.until := now() + interval '120 seconds';
   elsif k = 'clip' and my and r.phase = 'talk' and r.mode = 'rec' then
     if rate_add('vcl:' || s.id, 86400, 1) > 40 then raise exception 'too many'; end if;
-    if coalesce(p_d ->> 'mime', '') !~ '^audio/(webm|mp4|ogg|aac|mpeg)$' or coalesce(p_d ->> 's', '') !~ '^[A-Za-z0-9+/]{100,}={0,2}$' then raise exception 'bad input'; end if;
+    if coalesce(p_d ->> 'mime', '') !~ '^audio/(webm|mp4|ogg|aac|mpeg)$' or coalesce(p_d ->> 's', '') !~ '^[A-Za-z0-9+/]{100,}={0,2}$' or length(p_d ->> 's') % 4 <> 0 then raise exception 'bad input'; end if;
     if me then r.sec_a := least(120, extract(epoch from now() - r.talk_at))::int; else r.sec_b := least(120, extract(epoch from now() - r.talk_at))::int; end if;
-    r.clip := p_d ->> 's'; r.mime := p_d ->> 'mime'; r.phase := 'play'; r.until := now() + interval '5 minutes';
-  elsif k = 'done' and (r.phase = 'talk' and my or r.phase = 'play' and not my) then r := voice_next(r);
+    r.clip := 'x'; r.phase := 'play'; update voice_rooms set clip = p_d ->> 's', mime = p_d ->> 'mime' where code = r.code; r.until := now() + interval '5 minutes';
+  elsif k = 'done' and (r.phase = 'talk' and my and r.talk_at < now() - interval '1 second' or r.phase = 'play' and not my) then r := voice_next(r);
   elsif k = 'end' and r.phase <> 'rate' then r := voice_stop(r);
   elsif k = 'rate' and r.phase = 'rate' then
     if jsonb_typeof(p_d -> 'r') is distinct from 'array' or (p_d -> 'r')::text !~ '^\[[1-5], [1-5], [1-5], [1-5]\]$' then raise exception 'bad input'; end if;
     if (case when me then r.sec_b else r.sec_a end) < 15 then raise exception 'bad input'; end if;   -- the friend has not spoken
     if me then r.rate_a := coalesce(r.rate_a, p_d -> 'r'); else r.rate_b := coalesce(r.rate_b, p_d -> 'r'); end if;
+  end if;
+  if (k = 'new' or k = 'rec' and g and r.mode = 'live') and r.phase = 'talk' and r.talk_at < now() - interval '60 seconds' then   -- most of the answer is given: it counts, go on with the next one
+    r := voice_next(r); if r.phase = 'rate' then k := ''; end if;
   end if;
   if k = 'new' then r.phase := 'conn'; r.mode := 'live'; r.gen := r.gen + 1; r.sdp_a := null; r.sdp_b := null; r.clip := null; r.talk_at := null; r.until := now() + interval '25 seconds';
   elsif k = 'rec' and r.mode = 'live' and r.phase in ('conn', 'prep', 'talk') and g then r.mode := 'rec'; r.phase := 'prep'; r.talk_at := null; r.until := now() + interval '60 seconds'; r.sdp_a := null; r.sdp_b := null; end if;
@@ -229,7 +247,7 @@ end $$;
 
 -- ---------- permissions ----------
 revoke all on function public.voice_met(uuid), public.voice_next(public.voice_rooms), public.voice_stop(public.voice_rooms), public.voice_tick(public.voice_rooms), public.voice_save(public.voice_rooms),
-  public.voice_nightly(), public.voice_view(public.voice_rooms, uuid, jsonb) from public, anon, authenticated;
+  public.voice_nightly(), public.voice_unfriend(), public.voice_view(public.voice_rooms, uuid, jsonb) from public, anon, authenticated;
 revoke all on function public.voice_new(uuid, text, text), public.voice_get(uuid, text, text, jsonb), public.voice_do(uuid, text, text, jsonb) from public;
 grant execute on function public.voice_new(uuid, text, text), public.voice_get(uuid, text, text, jsonb), public.voice_do(uuid, text, text, jsonb) to anon, authenticated;
 

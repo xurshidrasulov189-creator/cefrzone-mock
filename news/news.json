@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "chat_1224",
+   "date": "2026-12-24",
+   "icon": "message-circle",
+   "color": "#16a06a",
+   "go": "friends",
+   "uz": {
+    "t": "Doʻstlar bilan chat",
+    "x": "Endi doʻstingiz bilan saytning oʻzida yozisha olasiz. Reading yoki Listening natijangizni yuborib, \"oʻtib koʻr\" deng yoki duelga chaqiring. Doʻstlar sahifasidagi xabar tugmasini bosing."
+   },
+   "en": {
+    "t": "Chat with friends",
+    "x": "Now you can write to your friends right on the site. Send your Reading or Listening result and ask them to beat it, or call them to a duel. Tap the message button on the Friends page."
+   },
+   "ru": {
+    "t": "Чат с друзьями",
+    "x": "Теперь с друзьями можно переписываться прямо на сайте. Отправьте свой результат Reading или Listening или вызовите на дуэль. Нажмите кнопку сообщения на странице друзей."
+   }
+  },
+  {
    "id": "dostlar_1224",
    "date": "2026-12-24",
    "icon": "users",
