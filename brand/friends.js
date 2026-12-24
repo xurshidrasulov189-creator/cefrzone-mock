@@ -81,7 +81,7 @@
     draw(); if (window.RANK.seenFriends && !sq) RANK.seenFriends(d.calls.length + d.ask.length + d.squads.length); return true;
   }
   function bind() {
-    const c = document.getElementById('frOn'); if (c) c.onchange = () => { const v = c.checked; c.disabled = true; call('friend_do', { p_d: { nocall: !v } }).then(() => { if (F) F.nocall = !v }).catch(e => { c.checked = !v; bad(e) }).finally(() => { c.disabled = false }) };
+    const c = document.getElementById('frOn'); if (c) c.onchange = () => { const v = c.checked; c.disabled = true; call('friend_do', { p_d: { nocall: !v } }).then(() => { if (F) F.nocall = !v }).catch(e => { c.checked = !v; if (here()) bad(e) }).finally(() => { c.disabled = false }) };
   }
 
   /* ---------- buttons ---------- */
@@ -121,7 +121,7 @@
     o.querySelector('#frT').onclick = () => { ev('fr_share'); tgShare(u, t) };
     o.querySelector('#frC').onclick = async () => { ev('fr_copy'); try { await navigator.clipboard.writeText(u); alertBox(T('Link copied.', 'Havola nusxalandi.')) } catch (e) { alertBox(u) } };
     o.querySelector('#frF').onsubmit = e => { e.preventDefault(); const c = o.querySelector('#frI').value.trim(); if (c) peek(c) };
-    o.querySelector('#frN').onclick = async e => { const b = e.target; b.disabled = true; try { const r = await call('friend_do', { p_d: { newcode: true } }); if (F) F.code = r.code; add(); alertBox(T('New link is ready.', 'Yangi havola tayyor.')) } catch (x) { b.disabled = false; bad(x) } };
+    o.querySelector('#frN').onclick = async e => { const b = e.target; b.disabled = true; try { const r = await call('friend_do', { p_d: { newcode: true } }); if (F) F.code = r.code; if (!here() || !o.isConnected) return; add(); alertBox(T('New link is ready.', 'Yangi havola tayyor.')) } catch (x) { b.disabled = false; if (here()) bad(x) } };
   }
   async function peek(c) { /* the code from a link or typed by hand: show who it is, then ask */
     let x; try { x = await call('friend_peek', { p_code: c }) } catch (e) { if (/no code/.test(e.message)) lsd('frc'); if (!noFn(e) && here()) bad(e); return }

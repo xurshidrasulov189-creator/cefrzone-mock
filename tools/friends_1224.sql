@@ -289,6 +289,7 @@ begin
   end if;
   if x = s.id then raise exception 'own code'; end if;
   perform pg_advisory_xact_lock(hashtext('fr' || least(s.id, x)::text)), pg_advisory_xact_lock(hashtext('fr' || greatest(s.id, x)::text));
+  if k = 'code' and exists (select 1 from friend_blocks where who = x and whom = s.id) then raise exception 'no code'; end if;   -- blocked while waiting for the lock
   select * into f from friends where a = s.id and b = x or a = x and b = s.id;
   if k in ('code', 'ask', 'yes') then
     if f.st = 'ok' then return jsonb_build_object('ok', true, 'fr', true); end if;
@@ -297,11 +298,11 @@ begin
       if exists (select 1 from friend_blocks where who = x and whom = s.id) then return jsonb_build_object('ok', true); end if;   -- not told
       if f.a is null and (select count(*) from friends where a = s.id and st = 'wait') >= 20 then raise exception 'too many asks'; end if;
     end if;
+    delete from friend_blocks where who = s.id and whom = x;
     if f.a = s.id and (k = 'ask' or f.st in ('no', 'del')) then   -- already asked, declined or removed: looks like a sent request
       update friends set st = 'no' where a = f.a and b = f.b and st = 'del';
       return jsonb_build_object('ok', true);
     end if;
-    delete from friend_blocks where who = s.id and whom = x;
     if k = 'ask' and f.st = 'del' then   -- I removed them; now I ask
       update friends set a = s.id, b = x, st = 'wait', at = now() where a = f.a and b = f.b;
       return jsonb_build_object('ok', true);
@@ -348,6 +349,7 @@ begin
   if x is null then raise exception 'not found'; end if;
   if p_tpl is not null then perform pg_advisory_xact_lock(hashtext('fcall' || x)); end if;   -- two callers at once cannot pass "3 a day"
   w := friend_why(s.id, x);
+  if w = 'not friends' then raise exception 'call: not friends'; end if;   -- nothing about a stranger
   select nullif(tg_chat, '') is not null and remind and tg_bad is null into bot from students where id = x;
   if p_tpl is null then
     return jsonb_build_object('why', w, 'bot', bot, 'nm', friend_first(x),
