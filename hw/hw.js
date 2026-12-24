@@ -106,8 +106,10 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
   /* exam days (Islamov 2026-12-20): syllabus rows with d.exam (Mid-course after 6C, End-course after 12C): no lesson, no homework */
   const isExam = l => !!(l && l.d && l.d.exam);
   const examCard = l => `<div class="card hwexam"><b style="font-size:18px">📝 ${l.d.exam === 'end' ? T('End-course exam', 'Kurs yakuniy imtihoni') : T('Mid-course exam', 'Kurs oʻrtasidagi imtihon')}</b><p style="margin:4px 0 0">${esc(l.d.t || '')}${l.at ? ' · ' + fmtWhen(l.at) : ''}. ${T('No lesson and no homework on this day.', 'Bu kuni dars ham, uyga vazifa ham yoʻq.')}</p></div>`;
-  const debtOf = L => { if (HW.pv || !L) return null; const t0 = new Date(L.at); return (HW.me?.lessons || []).filter(l => !isExam(l) && new Date(l.at) < t0).sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 3).reverse().find(l => !isDone(l)) || null };
+  const debtOf = L => { if (HW.pv || !L || L.w) return null; const t0 = new Date(L.at); return (HW.me?.lessons || []).filter(l => !isExam(l) && new Date(l.at) < t0).sort((x, y) => new Date(y.at) - new Date(x.at)).slice(0, 3).reverse().find(l => !l.w && !isDone(l)) || null };
   const debtCard = L => { const db = debtOf(L); return db ? `<div class="card hwdebt"><b>🔴 ${T('Homework debt', 'Qarz vazifa')}: ${T('lesson', '')} ${db.n}${T('', '-dars')}</b><p style="margin:4px 0 10px">${T(`Lesson ${db.n} homework is not finished. Finish it first, then this lesson's homework opens.`, `${db.n}-dars vazifalari tugallanmagan. Avval ularni bajaring, shundan keyin bu darsning vazifalari ochiladi.`)}</p><button class="pri" data-go="hwl" data-id="${db.id}">▶ ${T('Pay the debt', 'Qarzni bajarish')}</button></div>` : '' };
+  /* l.w = the teacher took this lesson's homework off the list (tools/hw_control_1224.sql): never debt, still open for practice */
+  const freeCard = l => l && l.w ? `<div class="card hwfree"><b>🆓 ${T('This homework is optional', 'Bu vazifa majburiy emas')}</b><p style="margin:4px 0 0">${T('Your teacher took it off the list. It is not a debt, but you can still do it for practice.', 'Ustozingiz bu dars vazifasini bekor qildi. U qarz hisoblanmaydi, xohlasangiz mashq uchun bajarishingiz mumkin.')}</p></div>` : '';
   const prevOf = (L, k) => { if (HW.pv) return null; if (debtOf(L)) return 'debt'; const t = tasksOf(L); return t.slice(0, Math.max(0, t.indexOf(k))).find(x => L.st[x] !== true) || null };
   const okUpTo = (L, k) => !prevOf(L, k);
   const SC_MIN = 220, SC_AIM = 250;
@@ -136,6 +138,12 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
 .hwch{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);font-weight:700}.hwch.ok{background:color-mix(in srgb,var(--a2) 26%,transparent)}
 .hwt{display:flex;gap:14px;align-items:center;padding:14px 16px;text-align:left;width:100%;margin-top:10px}
 .hwexam{margin:14px 0 0;border:2px solid var(--acc,#7c5cff)}
+.hwfree{margin:14px 0 0;border:2px solid var(--line)}
+.hwctl{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.hwctl h4{margin:18px 0 6px}.hwctl h4:first-child{margin-top:0}
+.hwct{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:8px}.hwct.off{opacity:.7}.hwct.off .hwctn{text-decoration:line-through}
+.hwct .row{gap:6px;flex-wrap:wrap;margin-top:8px}.hwct select,.hwctl .hwctr select{width:auto;max-width:100%;min-width:0;margin:0}
+.hwctr{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.hwctr>span:first-child{flex:1;min-width:150px}
+.hwctl button.sm{min-height:44px}@media(max-width:420px){.hwct button.sm{padding-left:9px;padding-right:9px;font-size:13px}}.hwctl label.row{font-weight:500;margin:0;cursor:pointer}.hwctl input[type=checkbox]{width:20px;min-height:0;height:20px;margin:0}
 .hwdebt{margin:14px 0 0;border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card))}
 .hwrank{margin-top:14px}.hwrk{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:10px}.hwrk.me{background:color-mix(in srgb,var(--a2) 16%,transparent);font-weight:700}
 .hwrk .p{width:28px;text-align:center;flex:none;font-weight:800}.hwrk .nm{flex:1 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hwrk .bar{flex:1 1 30%;height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.hwrk .bar i{display:block;height:100%;background:var(--a2);border-radius:99px}.hwrk b{width:44px;text-align:right;flex:none}
@@ -244,17 +252,17 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         try { await rpc('hw_join', { p_sid: me.sid, p_pin: me.pin, p_code: c }); RV.hw() } catch (er) { ($('#hwE') || {}).textContent = /wrong code/.test(er.message) ? T('Wrong code. Check it with your teacher.', 'Kod notoʻgʻri. Ustozingizdan tekshirib oling.') : errT(er); b.disabled = false } };
       return;
     }
-    const G = d.group, L0 = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), L = L0.filter(l => !isExam(l)), ex0 = L0[0] && isExam(L0[0]) ? L0[0] : null, open = L.filter(l => !isDone(l)).length;
+    const G = d.group, L0 = (d.lessons || []).slice().sort((x, y) => new Date(y.at) - new Date(x.at)), L = L0.filter(l => !isExam(l)), ex0 = L0[0] && isExam(L0[0]) ? L0[0] : null, open = L.filter(l => !l.w && !isDone(l)).length;
     const days = (G.days || []).map(x => DS()[x]).join(', '), cur = L[0], rest = L.slice(1);
     const A = cur ? await live(arts()) : [], V = cur ? await live(vocab()) : {}, C = cur ? await live(course()) : null; if (cur) await live(exIndex().catch(() => { }));
-    const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
-        <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : '🔴'}</span></button>` };
+    const card = l => { const ok = isDone(l), D = l.d || {}; return `<button class="card hwlc ${ok ? 'ok' : l.w ? 'fr' : 'no'}" data-go="hwl" data-id="${l.id}"><span class="n">${l.n}</span><span class="b"><b>${T('Lesson', 'Dars')} ${l.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</b><span class="note">${esc(D.t || '')}${l.w && !ok ? ' · ' + T('optional', 'majburiy emas') : l.due ? ' · ' + T('due', 'muddat') + ': ' + fmtWhen(l.due) : ''}</span>
+        <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : l.w ? '🆓' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(G.level)} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
-      ${ex0 ? examCard(ex0) : ''}${cur ? debtCard(cur) : ''}<div id="hwRank"></div>
+      ${ex0 ? examCard(ex0) : ''}${cur ? debtCard(cur) + freeCard(cur) : ''}<div id="hwRank"></div>
       ${cur && cur.d?.px ? `<div data-lid="${cur.id}">${taskList(cur, A, V)}</div>` : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p><div data-lid="${cur.id}">${taskList(cur, A, V)}</div>`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
-      ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
+      ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !cur.w && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !cur.w && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
 </div>`;
     bindLocks(); bindPdf(); rankCard(); // course road removed (Islamov 2026-12-20)
   };
@@ -378,11 +386,11 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const L = lesson(id); if (!L) return go('hw');
     if (isExam(L)) { app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>${examCard(L)}</div>`; return }
     const D = L.d || {}, A = await live(arts()), V = await live(vocab()); await live(exIndex().catch(() => { }));
-    if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${debtCard(L)}<div data-lid="${L.id}">${pxList(L)}</div></div>`; bindLocks(); bindPdf(); return }
+    if (D.px) { app.innerHTML = `<div class="hwpxv">${pxTop('hw')}${debtCard(L)}${freeCard(L)}<div data-lid="${L.id}">${pxList(L)}</div></div>`; bindLocks(); bindPdf(); return }
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hw">← ${T('Homework', 'Uyga vazifa')}</button>
       <h1 style="margin:12px 0 4px">${T('Lesson', 'Dars')} ${L.n}${D.u ? ' · Unit ' + esc(D.u) : ''}</h1><p class="note" style="margin:0;font-size:16px">${esc(D.t || '')}${D.g ? ' · ' + esc(D.g) : ''}</p>
       ${L.due ? `<p class="note">⏰ ${T('Due', 'Muddat')}: <b>${fmtWhen(L.due)}</b></p>` : ''}
-      ${debtCard(L)}<div data-lid="${L.id}">${taskList(L, A, V)}</div></div>`;
+      ${debtCard(L)}${freeCard(L)}<div data-lid="${L.id}">${taskList(L, A, V)}</div></div>`;
     bindLocks(); bindPdf();
   };
   RV.hwart = async function (id) {
@@ -1087,12 +1095,13 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         <p style="margin:6px 0">${T('Student code', 'Oʻquvchi kodi')}: <b style="font-size:18px;letter-spacing:.05em">${esc(g.code)}</b> · ${T('students', 'oʻquvchi')}: <b>${g.members}</b></p>
         <p style="margin:6px 0">Telegram: ${g.chat ? `✅ <b>${esc(g.chat_title || g.chat)}</b> <button class="sm" data-unl="${g.id}">${T('Unlink', 'Uzish')}</button>` : `⚠️ ${T('not linked · send in the group', 'ulanmagan · guruhga yozing')}: <code style="font-size:16px">/ulash ${esc(g.link)}</code>`}</p>
         <p class="note" style="margin:0">${g.next ? T('Next lesson', 'Keyingi dars') + ': ' + fmtWhen(g.next) : ''}</p></div>
-        <div class="row"><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-go="hwrep" data-id="${g.id}">📈 ${T('Report', 'Hisobot')}</button><button class="sm" data-go="hwadm" data-id="v|${esc(g.level)}">👁 ${T("Student's view", 'Oʻquvchi koʻzi bilan')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gvh="${g.id}"></div></div>`).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}`;
+        <div class="row"><button class="sm" data-gc="${g.id}">🗓 ${T('Lessons and debt', 'Darslar va qarz')}</button><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-go="hwrep" data-id="${g.id}">📈 ${T('Report', 'Hisobot')}</button><button class="sm" data-go="hwadm" data-id="v|${esc(g.level)}">👁 ${T("Student's view", 'Oʻquvchi koʻzi bilan')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gch="${g.id}"></div><div data-gvh="${g.id}"></div></div>`).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}`;
     $('#hgN').onclick = () => groupForm($('#hgF'), null);
     h.querySelectorAll('[data-ge]').forEach(b => b.onclick = () => { const f = $('#hgF'); groupForm(f, G.find(g => g.id === b.dataset.ge)); f.scrollIntoView({ behavior: 'smooth' }) });
     h.querySelectorAll('[data-gd]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } await rpc('hw_group_del', { pw: P(), p_id: b.dataset.gd }).catch(e => alertBox(e.message)); RV.hwadm('g') });
     h.querySelectorAll('[data-unl]').forEach(b => b.onclick = async () => { await rpc('hw_unlink', { pw: P(), p_id: b.dataset.unl }).catch(e => alertBox(e.message)); RV.hwadm('g') });
     h.querySelectorAll('[data-gp]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Sure?', 'Aniqmi?'); return } try { const n = await rpc('hw_post_now', { pw: P(), p_id: b.dataset.gp }); alertBox(T(`Lesson ${n} homework is given. The bot posts it within 5 minutes.`, `${n}-dars vazifasi berildi. Bot uni 5 daqiqa ichida guruhga yuboradi.`)); RV.hwadm('g') } catch (e) { alertBox(e.message) } });
+    h.querySelectorAll('[data-gc]').forEach(b => b.onclick = () => ctlView(h.querySelector(`[data-gch="${b.dataset.gc}"]`), b.dataset.gc));
     h.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => groupView(h.querySelector(`[data-gvh="${b.dataset.gv}"]`), b.dataset.gv));
   }
   function groupForm(f, g) {
@@ -1124,10 +1133,64 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     let r; try { r = await rpc('hw_group_view', { pw: P(), p_id: id }) } catch (e) { h.innerHTML = esc(e.message); return }
     const L = r.lessons || [], M = r.members || [];
     if (!M.length) { h.innerHTML = `<p class="note">${T('No students yet.', 'Hali oʻquvchi yoʻq.')}</p>`; return }
-    const cell = st => { if (!st) return '—'; const ks = TK.filter(k => k in st), ok = ks.every(k => st[k] === true); return `<span title="${ks.map(k => (st[k] ? '✓ ' : '✗ ') + TN()[k]).join('\n')}">${ok ? '🟢' : '🔴'}${'wb' in st && st.wbt > 1 ? `<small> ${st.wbn}/${st.wbt}</small>` : ''}</span>` };
+    const cell = (st, fr) => { if (!st) return '—'; if (fr) return `<span title="${T('Not required', 'Majburiy emas')}">🆓</span>`; const ks = TK.filter(k => k in st), ok = ks.every(k => st[k] === true); return `<span title="${ks.map(k => (st[k] ? '✓ ' : '✗ ') + TN()[k]).join('\n')}">${ok ? '🟢' : '🔴'}${'wb' in st && st.wbt > 1 ? `<small> ${st.wbn}/${st.wbt}</small>` : ''}</span>` };
     h.innerHTML = `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>${T('Student', 'Oʻquvchi')}</th>${L.map(l => `<th>${+l.n >= 100 ? '📝 ' + T('Exam', 'Imtihon') : l.n + '-' + T('l.', 'dars')}<br><small class="note">${new Date(l.at).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' })}</small></th>`).join('')}<th></th></tr>
-      ${M.map(m => `<tr><td><a href="#" data-go="hwst" data-id="${m.sid}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>${L.map(l => `<td>${cell(m.st[l.id])}</td>`).join('')}<td class="nw"><button class="sm" data-go="hwrs" data-id="${m.sid}" title="${T('History and report', 'Tarix va hisobot')}">📈</button> <button class="sm" data-md="${m.sid}">✕</button></td></tr>`).join('')}</table></div>`;
+      ${M.map(m => `<tr><td><a href="#" data-go="hwst" data-id="${m.sid}"><b>${esc(m.name)}</b></a>${m.phone ? `<br><small class="note">${esc(m.phone)}</small>` : ''}</td>${L.map(l => `<td>${cell(m.st[l.id], l.free)}</td>`).join('')}<td class="nw"><button class="sm" data-go="hwrs" data-id="${m.sid}" title="${T('History and report', 'Tarix va hisobot')}">📈</button> <button class="sm" data-md="${m.sid}">✕</button></td></tr>`).join('')}</table></div>`;
     h.querySelectorAll('[data-md]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Remove?', 'Chiqarilsinmi?'); return } await rpc('hw_member_del', { pw: P(), p_sid: b.dataset.md }).catch(e => alertBox(e.message)); h.innerHTML = ''; groupView(h, id) });
+  }
+  /* lessons of a group by hand (Islamov 2026-12-24): forgive a debt, give another lesson, cancel, days off, a student's first lesson. Server: tools/hw_control_1224.sql */
+  async function ctlView(h, id) {
+    if (h.innerHTML) { h.innerHTML = ''; return }
+    h.innerHTML = '<p class="note">…</p>';
+    let r; try { r = await rpc('hw_ctl', { pw: P(), p_id: id }) } catch (e) { h.innerHTML = `<p class="note">${sqlMissing(e) ? T('Run hw_control_1224.sql in Supabase first.', 'Avval Supabase da 6_dars_boshqaruvi.sql ni ishga tushiring.') : esc(errT(e))}</p>`; return }
+    ctlDraw(h, id, r);
+  }
+  function ctlDraw(h, id, r) {
+    const syl = r.syl || [], S = n => syl.find(x => +x.n === +n) || {}, L = r.lessons || [], act = L.filter(l => !l.off), les = syl.filter(x => !x.ex);
+    const day = d => new Date(d).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Tashkent' }), iso = d => new Date(d).toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' });
+    const nm = n => S(n).ex ? '📝 ' + T('Exam', 'Imtihon') : `${+n}-${T('lesson', 'dars')}${S(n).u ? ' · ' + esc(S(n).u) : ''}`;
+    const opts = (sel, skip) => les.filter(x => +x.n !== +skip).map(x => `<option value="${+x.n}" ${+x.n === +sel ? 'selected' : ''}>${nm(x.n)}${x.t ? ' · ' + esc(String(x.t).slice(0, 40)) : ''}</option>`).join('');
+    const card = l => { const ex = S(l.n).ex; return `<div class="hwct${l.off ? ' off' : ''}" data-l="${l.id}"><b class="hwctn">${nm(l.n)}</b> <span class="note">${day(l.at)}${l.off ? ' · ' + T('cancelled', 'bekor qilingan') : ex ? '' : ` · ${T('done', 'bajardi')}: ${+l.done}/${+l.all}`}</span>${l.free && !l.off ? ` <span class="pill">🆓 ${T('no debt', 'qarz emas')}</span>` : ''}
+      <div class="row">${l.off ? `<button class="sm" data-a="restore">↩ ${T('Bring back', 'Qaytarish')}</button>` : `${ex ? '' : l.free ? `<button class="sm" data-a="unfree">↩ ${T('Make it required again', 'Yana majburiy qilish')}</button>` : `<button class="sm" data-a="free">🆓 ${T('Remove the debt', 'Qarzni olib tashlash')}</button>`}<button class="sm" data-f="swap">🔁 ${T('Give another lesson', 'Boshqa dars berish')}</button><button class="sm" data-f="cancel">🚫 ${T('Cancel', 'Bekor qilish')}</button>`}</div><div class="hwctf"></div></div>` };
+    h.innerHTML = `<div class="hwctl"><h4>${T('Next class', 'Keyingi dars')}</h4>
+      <div class="hwctr"><span>${r.next ? `<b>${fmtWhen(r.next)}</b>` : T('No class in the next weeks', 'Yaqin haftalarda dars yoʻq')}</span>${r.next ? `<button class="sm" data-skip="${iso(r.next)}">🚫 ${T('No class on this day', 'Bu kuni dars boʻlmaydi')}</button>` : ''}</div>
+      <div class="hwctr"><span>${T('Homework given after it', 'Undan keyin beriladigan vazifa')}</span><select data-next aria-label="${T('Next lesson', 'Keyingi dars')}">${S(r.next_n).n && !S(r.next_n).ex ? '' : `<option value="" selected>${T('course finished', 'kurs tugagan')}</option>`}${opts(r.next_n)}</select></div>
+      ${(r.skip || []).length ? `<div class="hwctr"><span>${T('Days without a class', 'Dars yoʻq kunlar')}</span>${r.skip.map(d => `<button class="sm" data-unskip="${esc(d)}">${day(d)} ✕</button>`).join('')}</div>` : ''}
+      <h4>${T('Given lessons', 'Berilgan darslar')}</h4>${L.length ? L.slice(0, 6).map(card).join('') + (L.length > 6 ? `<details style="margin-top:8px"><summary>${T('Earlier lessons', 'Oldingi darslar')} (${L.length - 6})</summary>${L.slice(6).map(card).join('')}</details>` : '') : `<p class="note">${T('No lessons yet.', 'Hali dars yoʻq.')}</p>`}
+      <h4>${T("Each student's first lesson", 'Oʻquvchi qaysi darsdan boshlaydi')}</h4><p class="note" style="margin:0">${T('A new student gets homework from the day they joined. Earlier lessons are not a debt. You can change it here.', 'Yangi oʻquvchi guruhga qoʻshilgan kunidan boshlab vazifa oladi, oldingi darslar unga qarz boʻlmaydi. Kerak boʻlsa, shu yerda oʻzgartiring.')}</p>
+      ${(r.members || []).map(m => { const days = [...new Map(act.map(l => [iso(l.at), l])).entries()]; return `<div class="hwctr"><span><b>${esc(m.name)}</b> <small class="note">${T('joined', 'qoʻshilgan')}: ${day(m.joined)}</small></span><select data-from="${m.sid}" aria-label="${esc(m.name)}"><option value="">${T('From the day they joined', 'Qoʻshilgan kunidan')}</option>${m.from && !days.some(([d]) => d === m.from) ? `<option value="${esc(m.from)}" selected>${day(m.from)}</option>` : ''}${days.map(([d, l]) => `<option value="${d}" ${d === m.from ? 'selected' : ''}>${nm(l.n)} (${day(l.at)})</option>`).join('')}</select></div>` }).join('') || `<p class="note">${T('No students yet.', 'Hali oʻquvchi yoʻq.')}</p>`}</div>`;
+    const run = async (fn, a, ok) => { h.querySelectorAll('button,select').forEach(b => b.disabled = true);
+      try { const x = await rpc(fn, Object.assign({ pw: P() }, a)); alertBox('✅ ' + ok); const g = (AD?.groups || []).find(y => y.id === id); if (g) g.next_n = x.next_n; ctlDraw(h, id, x) }
+      catch (e) { alertBox(/already given/.test(e.message) ? T('This lesson is already on the list with another date.', 'Bu dars roʻyxatda boshqa sana bilan bor.') : errT(e)); h.innerHTML = ''; ctlView(h, id) } };
+    const set = (p, ok) => run('hw_group_set', { p_id: id, p }, ok), lact = (l, a, p, ok) => run('hw_lesson_act', { p_lesson: +l, p_act: a, p: p || {} }, ok);
+    const saved = T('Saved.', 'Saqlandi.');
+    h.querySelectorAll('[data-skip]').forEach(b => b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Sure?', 'Aniqmi?'); return } set({ skip: b.dataset.skip }, T('No homework and no reminders on this day.', 'Bu kuni vazifa ham, eslatma ham boʻlmaydi.')) });
+    h.querySelectorAll('[data-unskip]').forEach(b => b.onclick = () => set({ unskip: b.dataset.unskip }, saved));
+    h.querySelector('[data-next]').onchange = e => { if (e.target.value) set({ next_n: +e.target.value }, saved) };
+    h.querySelectorAll('[data-from]').forEach(s => s.onchange = () => set({ sid: s.dataset.from, from: s.value || null }, saved));
+    h.querySelectorAll('[data-l]').forEach(c => {
+      const l = L.find(x => String(x.id) === c.dataset.l), f = c.querySelector('.hwctf'), ex = S(l.n).ex, last = act[0] && act[0].id === l.id;
+      c.querySelectorAll('[data-a]').forEach(b => b.onclick = () => lact(l.id, b.dataset.a, null, b.dataset.a === 'free' ? T('The debt is removed for the whole group.', 'Qarz butun guruhdan olib tashlandi.') : saved));
+      c.querySelectorAll('[data-f]').forEach(b => b.onclick = () => {
+        if (f.dataset.k === b.dataset.f) { f.innerHTML = ''; f.dataset.k = ''; return }
+        f.dataset.k = b.dataset.f;
+        if (b.dataset.f === 'cancel') {
+          const again = ex || (last && +r.next_n === +l.n + 1);
+          f.innerHTML = `<p style="margin:10px 0 0">${T('Students will no longer see this lesson. What they have done is kept.', 'Oʻquvchilarga bu dars koʻrinmaydi. Bajarganlari saqlanib qoladi.')}</p>${again ? `<label class="row"><input type="checkbox" checked> ${T('Give it at the next class', 'Uni keyingi darsda berish')}</label>` : ''}<div class="row"><button class="pri sm">${T('Cancel this lesson', 'Darsni bekor qilish')}</button></div>`;
+          f.querySelector('button').onclick = () => lact(l.id, 'cancel', { again: !!f.querySelector('input')?.checked }, T('The lesson is cancelled.', 'Dars bekor qilindi.'));
+          return;
+        }
+        const first = les.find(x => +x.n > +l.n) || les.find(x => +x.n !== +l.n); if (!first) return;
+        f.innerHTML = `<div class="hwctr"><span>${T('Lesson to give', 'Beriladigan dars')}</span><select data-n>${opts(first.n, l.n)}</select></div><p class="note" data-w style="margin:6px 0 0"></p>
+          <div class="hwctr"><span>${T('Next class after it', 'Undan keyingi dars')}</span><select data-x></select></div>
+          <label class="row"><input type="checkbox" ${last ? 'checked' : ''}> ${T('The bot posts it to the group', 'Bot guruhga yuborsin')}</label><div class="row"><button class="pri sm">${T('Give this lesson', 'Shu darsni berish')}</button></div>`;
+        const n = f.querySelector('[data-n]'), x = f.querySelector('[data-x]');
+        const upd = () => { const nx = last ? (les.find(y => +y.n > +n.value) || {}).n : r.next_n; x.innerHTML = `${S(nx).n ? '' : `<option value="" selected>${T('as it is', 'oʻzgarmasin')}</option>`}${opts(nx)}`;
+          const g = act.find(y => +y.n === +n.value); f.querySelector('[data-w]').textContent = g ? T(`Lesson ${g.n} was given on ${day(g.at)}. It moves to ${day(l.at)}, finished tasks are kept.`, `${g.n}-dars ${day(g.at)} kuni berilgan. U ${day(l.at)} sanasiga koʻchadi, bajarilganlari saqlanadi.`) : '' };
+        n.onchange = upd; upd();
+        f.querySelector('button').onclick = () => lact(l.id, 'swap', { n: +n.value, next: x.value ? +x.value : null, post: f.querySelector('input').checked }, T('The lesson is changed.', 'Dars almashtirildi.'));
+      });
+    });
   }
   /* one student's work */
   RV.hwst = async function (sid) {
