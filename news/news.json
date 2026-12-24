@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "sanalar_1224",
+   "date": "2026-12-24",
+   "icon": "calendar-days",
+   "color": "#1b6fd6",
+   "go": "sanalar",
+   "uz": {
+    "t": "2027 imtihon sanalari",
+    "x": "Yanvar, fevral va aprel imtihonlari, roʻyxat va toʻlov muddatlari bitta sahifada. Imtihoningizni tanlang, muddat yopilishidan oldin bot eslatadi."
+   },
+   "en": {
+    "t": "2027 exam dates",
+    "x": "January, February and April exams with registration and payment deadlines on one page. Choose yours and the bot reminds you before registration closes."
+   }
+  },
+  {
    "id": "voice_1224",
    "date": "2026-12-24",
    "icon": "mic",
