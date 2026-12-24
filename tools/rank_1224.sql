@@ -55,6 +55,25 @@ alter table public.rank_meta enable row level security;
 revoke all on public.rank_titles, public.rank_prefs, public.rank_weeks, public.rank_seasons, public.rank_meta from public, anon, authenticated;
 create index if not exists activity_created on public.activity (created_at);
 
+-- 'carry' = old points folded by cp_cleanup into one row dated 2000-01-01. Only that job may write it: the page could log
+-- its own 'carry' rows and have the old points added to every one of them.
+delete from public.activity where kind = 'carry' and created_at <> '2000-01-01 00:00+00';
+create or replace function public.student_log(p_sid uuid, p_pin text, p_kind text, p_ref text, p_points int) returns int
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students; pts int := greatest(0, least(coalesce(p_points, 0), 30)); today int;
+begin
+  s := st_check(p_sid, p_pin);
+  if p_kind is null or length(p_kind) > 20 or lower(btrim(p_kind)) = 'carry' or length(coalesce(p_ref, '')) > 120 then raise exception 'bad input'; end if;
+  perform pg_advisory_xact_lock(hashtext('pts' || s.id));   -- many calls at once cannot pass the daily cap
+  -- the same task counts once per 10 minutes; homework items count once
+  if exists (select 1 from activity where student_id = s.id and kind = p_kind and ref is not distinct from p_ref
+             and (p_kind = 'hwitem' or created_at > now() - interval '10 minutes')) then return 0; end if;
+  select coalesce(sum(points), 0) into today from activity where student_id = s.id and created_at > now() - interval '1 day';
+  if today >= 300 then pts := 0; end if;   -- daily cap so the leaderboard stays fair
+  insert into activity (student_id, kind, ref, points) values (s.id, p_kind, p_ref, pts);
+  return pts;
+end $$;
+
 -- ---------- small helpers ----------
 create or replace function public.rank_day0(p date) returns timestamptz
 language sql immutable as $$ select p::timestamp at time zone 'Asia/Tashkent' $$;
@@ -72,7 +91,9 @@ $$;
 create or replace function public.rank_xp(p_sid uuid) returns int
 language plpgsql stable security definer set search_path = public, extensions as $$
 begin
-  return coalesce((select least(greatest((v ->> 'xp')::numeric, 0), 400000)::int from student_state where student_id = p_sid and k = 'gx'), 0);
+  -- XP is written by the phone: never more than the server's own points make possible
+  return coalesce((select least(greatest((v ->> 'xp')::numeric, 0), 1500 + 10 * (select coalesce(sum(points), 0) from activity where student_id = p_sid), 400000)::int
+    from student_state where student_id = p_sid and k = 'gx'), 0);
 exception when others then return 0; end $$;
 
 create or replace function public.rank_tier(p text) returns int
@@ -103,7 +124,8 @@ language sql stable security definer set search_path = public, extensions as $$
     from (select (select title from rank_prefs where student_id = p_sid) as title) p
 $$;
 
--- ---------- what a student has done (only facts the server knows; saved words are the one thing kept by the phone) ----------
+-- ---------- what a student has done ----------
+-- (scores of finished parts are counted on the phone, as in the whole site; titles and leagues give nothing of value, so that is enough)
 -- c = progress, n = goal, ok = earned now
 create or replace function public.rank_facts(p_sid uuid) returns table (id text, c int, n int, a int, ok boolean)
 language plpgsql stable security definer set search_path = public, extensions as $$
@@ -129,11 +151,11 @@ begin
     select count(*) into wrd from student_state st, jsonb_each(case when jsonb_typeof(st.v) = 'object' then st.v else '{}' end) e
      where st.student_id = p_sid and st.k = 'srs' and jsonb_typeof(e.value) = 'array' and (e.value ->> 0) ~ '^[3-9]$';
   exception when others then wrd := 0; end;
-  -- longest run of study days (frozen days count, as on the site) and the longest break before a comeback
-  with d as (select distinct (created_at at time zone 'Asia/Tashkent')::date x from activity where student_id = p_sid and kind <> 'carry'
-             union select day from streak_freeze where student_id = p_sid),
-    g as (select x, x - (row_number() over (order by x))::int gr from d)
-  select coalesce(max(k), 0) into run from (select count(*) k from g group by gr) z;
+  -- longest run of study days (a frozen day keeps the run alive but is not counted) and the longest break before a comeback
+  with r as (select distinct (created_at at time zone 'Asia/Tashkent')::date x from activity where student_id = p_sid and kind <> 'carry'),
+    d as (select x, 1 isreal from r union all select day, 0 from streak_freeze where student_id = p_sid and day not in (select x from r)),
+    g as (select d.isreal, x - (row_number() over (order by x))::int gr from d)
+  select coalesce(max(k), 0) into run from (select sum(g.isreal) k from g group by gr) z;
   with d as (select distinct (created_at at time zone 'Asia/Tashkent')::date x from activity where student_id = p_sid and kind <> 'carry')
   select coalesce(max(gp), 0) into gap from (select x - lag(x) over (order by x) - 1 gp from d) z;
   select count(distinct dd) filter (where h between 4 and 6), count(distinct dd) filter (where h >= 23 or h < 3) into ea, ow from (
@@ -141,7 +163,7 @@ begin
       from (select created_at at time zone 'Asia/Tashkent' t from activity where student_id = p_sid and kind <> 'carry') q) z;
   select count(*) filter (where place = 1), count(*) filter (where place in (2, 3)) into kg, pd from rank_weeks where student_id = p_sid;
   if to_regclass('public.duels') is not null then
-    select count(*) into du from (select duel_view(d, p_sid) ->> 'win' w from duels d where (d.a = p_sid or d.b = p_sid) and d.b is not null
+    select count(*) into du from (select duel_view(d, p_sid) ->> 'win' w from duels d where (d.a = p_sid or d.b = p_sid) and d.a_at is not null and d.b_at is not null
       order by d.created_at desc limit 200) z where w = 'win';
   end if;
   select count(*) into sn from (select 1 from reading_attempts where student_id = p_sid and total >= 5 and correct = total
@@ -194,7 +216,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 begin
   insert into rank_titles (student_id, title) select p_sid, f.id from rank_facts(p_sid) f where f.ok on conflict do nothing;
   insert into rank_prefs (student_id, strong) values (p_sid, rank_strong(p_sid))
-    on conflict (student_id) do update set strong = excluded.strong, at = now();
+    on conflict (student_id) do update set strong = excluded.strong, at = now() where rank_prefs.strong is distinct from excluded.strong;
 end $$;
 
 -- closes the finished week and month once (cron, or the first student after midnight)
@@ -230,15 +252,16 @@ begin
   end if;
 end $$;
 
-create or replace function public.rank_night() returns int
-language plpgsql security definer set search_path = public, extensions as $$
-declare r record; n int := 0;
+-- a procedure: it saves after every 50 students, so nobody waits for the whole night job
+create or replace procedure public.rank_night() language plpgsql as $$
+declare ids uuid[]; i int;
 begin
-  perform rank_roll();
-  for r in select distinct student_id from activity where created_at > now() - interval '2 days' loop
-    begin perform rank_eval(r.student_id); n := n + 1; exception when others then null; end;
+  perform public.rank_roll(); commit;
+  select coalesce(array_agg(distinct student_id), '{}') into ids from public.activity where created_at > now() - interval '2 days';
+  for i in 1 .. cardinality(ids) loop
+    begin perform public.rank_eval(ids[i]); exception when others then null; end;
+    if i % 50 = 0 then commit; end if;
   end loop;
-  return n;
 end $$;
 
 -- the centre group (homework) or the old teacher group; the website's own "Onlayn (sayt)" group is not a group
@@ -265,7 +288,7 @@ begin
   if p_scope = 'group' and ids is null then ids := array[s.id]; end if;
   with p as (
     select a.student_id sid, sum(a.points)::int pts, max(a.created_at) filter (where a.points > 0) t from activity a
-     where (p_scope = 'all' or a.created_at >= t0) and (p_scope <> 'group' or a.student_id = any(ids))
+     where (p_scope = 'all' or a.created_at >= t0 and a.kind <> 'carry') and (p_scope <> 'group' or a.student_id = any(ids))
      group by 1 having sum(a.points) > 0),
   o as (select sid, pts, row_number() over (order by pts desc, t, sid)::int n, lag(pts) over (order by pts desc, t, sid) up from p),
   m as (select n, pts, up from o where sid = s.id),
@@ -290,7 +313,7 @@ begin
   select coalesce(sum(points), 0) into sp from activity where student_id = s.id and created_at >= rank_day0(sn) and kind <> 'carry';
   select pts, n into wp, wn from (
     select student_id, sum(points)::int pts, row_number() over (order by sum(points) desc, max(created_at) filter (where points > 0), student_id)::int n
-      from activity where created_at >= week_start() group by 1 having sum(points) > 0) x where student_id = s.id;
+      from activity where created_at >= week_start() and kind <> 'carry' group by 1 having sum(points) > 0) x where student_id = s.id;
   fl := rank_floor(s.id, sn);
   select jsonb_build_object('nm', duel_name(s.id), 'x', rank_xp(s.id), 't', rank_worn(s.id), 'pick', f.title, 'hide', f.hide, 's', f.strong,
     'wn', wn, 'wp', coalesce(wp, 0), 'total', (select coalesce(sum(points), 0) from activity where student_id = s.id),
@@ -325,13 +348,13 @@ begin
   return jsonb_build_object('t', rank_worn(s.id), 'hide', (select hide from rank_prefs where student_id = s.id));
 end $$;
 
+revoke all on procedure public.rank_night() from public, anon, authenticated;
 revoke all on function public.rank_day0(date), public.rank_lg(int), public.rank_floor(uuid, date), public.rank_xp(uuid), public.rank_tier(text),
-  public.rank_holds(uuid, text), public.rank_worn(uuid), public.rank_facts(uuid), public.rank_strong(uuid), public.rank_eval(uuid), public.rank_roll(),
-  public.rank_night(), public.rank_group(uuid) from public, anon, authenticated;
+  public.rank_holds(uuid, text), public.rank_worn(uuid), public.rank_facts(uuid), public.rank_strong(uuid), public.rank_eval(uuid), public.rank_roll(), public.rank_group(uuid) from public, anon, authenticated;
 revoke all on function public.rank_board(uuid, text, text), public.rank_me(uuid, text), public.rank_set(uuid, text, jsonb) from public;
 grant execute on function public.rank_board(uuid, text, text), public.rank_me(uuid, text), public.rank_set(uuid, text, jsonb) to anon, authenticated;
 
-select cron.schedule('cp-rank', '10 19 * * *', 'select public.rank_night()');
+select cron.schedule('cp-rank', '10 19 * * *', 'call public.rank_night()');
 
 -- first fill: everybody who has studied gets the titles already deserved (only while the table is empty; a bad row never stops the file)
 do $$ declare r record; begin

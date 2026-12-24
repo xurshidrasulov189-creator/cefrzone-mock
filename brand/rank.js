@@ -115,7 +115,7 @@
     }
     if (cv() !== 'leaders' || my !== seq) return true;
     if (sc === 'group' && !B.group) { scope = 'week'; return rankView('week') }
-    cache[k] = B; A.innerHTML = board(B, sc); getMe(6e4).then(() => news(true)); return true;
+    cache[k] = B; A.innerHTML = board(B, sc); getMe(6e4).then(() => { if (cv() === 'leaders') news(true) }); return true;
   };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-rks]'); if (b) { e.preventDefault(); rankView(b.dataset.rks) }
@@ -125,9 +125,9 @@
   const MON = () => T('January,February,March,April,May,June,July,August,September,October,November,December', 'Yanvar,Fevral,Mart,Aprel,May,Iyun,Iyul,Avgust,Sentabr,Oktabr,Noyabr,Dekabr').split(',');
   const mon = m => MON()[+String(m).slice(5, 7) - 1] || '';
   async function leagueView() {
-    const A = document.getElementById('app'); A.innerHTML = skel(3);
+    const A = document.getElementById('app'), my = ++seq; A.innerHTML = skel(3);
     const [d] = await Promise.all([getMe(6e4), art().catch(() => { })]);
-    if (cv() !== 'leaders') return true;
+    if (cv() !== 'leaders' || my !== seq) return true;
     if (!d) { if (off) return false; A.innerHTML = `<div class="rkw"><h1>${T('Leagues', 'Ligalar')}</h1><div class="card rkemp"><p>${T('Did not load. Check the internet.', 'Yuklanmadi. Internetni tekshiring.')}</p><button class="pri" data-go="leaders" data-id="league">${T('Try again', 'Qayta urinish')}</button></div></div>`; return true }
     const s = d.season, l = Math.max(0, Math.min(5, +s.l || 0)), nx = LG[l + 1], P = +s.p || 0, em = (n, z) => window.RANKART ? RANKART.league(n, z) : I('shield');
     const base = P >= LG[l][1] ? LG[l][1] : 0;
@@ -182,7 +182,7 @@
     if (!me() || !on() || off) return; all = false;
     if (load()) { await art().catch(() => { }); paint() }
     const d = await Promise.all([getMe(0), art().catch(() => { })]).then(x => x[0]);
-    if (d) { paint(); news(true) }
+    if (d && cv() === 'account') { paint(); news(true) }
   };
 
   /* ---------- sheets ---------- */
@@ -234,12 +234,13 @@
 
   /* ---------- "Yangi titul" window ---------- */
   let shown = false;
+  const busyNow = () => !!(window.prepInTest && prepInTest() || window.prepQuiet && prepQuiet() || window.popFirstDay && popFirstDay()); /* a test, sign-up steps, the first day */
   async function news(asked) { /* asked = the student opened the ranking / profile; on home it is an automatic pop-up (popGate) */
-    if (shown || !D || !(D.new || []).length || window.prepInTest && prepInTest() || $q('.rkov')) return;
+    if (shown || !D || !(D.new || []).length || busyNow() || $q('.rkov')) return;
     const N = D.new.filter(x => TT[x]); if (!N.length) return;
     if (!asked && window.popGate && !popGate('game')) return;
     const v = cv(); shown = true; await art().catch(() => { });
-    if (cv() !== v || !me()) { shown = false; return }
+    if (cv() !== v || !me() || busyNow()) { shown = false; return }
     const id = N[0], X = TT[id], held = D.titles[id] && D.titles[id].w, more = N.slice(1);
     const rays = Array.from({ length: 14 }, (_, i) => { const p = a => `${(195 + 420 * Math.cos(a)).toFixed(0)} ${(235 + 420 * Math.sin(a)).toFixed(0)}`, a = i * Math.PI / 7; return `<path d="M195 235L${p(a)}L${p(a + .2)}Z"/>` }).join('');
     const o = open(`<svg class="rkray" viewBox="0 0 390 470" aria-hidden="true">${rays}</svg><p class="rkey">${T('NEW TITLE', 'YANGI TITUL')}</p><div class="rkbig">${window.RANKART ? RANKART.st(id, 180) : ''}</div><div class="rkpn">${nm(D.nm, id)}</div>${LANG() === 'uz' ? `<p class="rkmn">${E(X[3])}</p>` : ''}<p class="rkho">${T(X[4], X[5])}</p>

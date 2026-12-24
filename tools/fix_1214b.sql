@@ -684,7 +684,7 @@ begin
     agg as (select student_id, sum(points)::int p from del group by student_id),
     upd as (
       update activity a set points = a.points + agg.p from agg
-       where a.kind = 'carry' and a.student_id = agg.student_id returning a.student_id),
+       where a.kind = 'carry' and a.created_at = '2000-01-01 00:00+00' and a.student_id = agg.student_id returning a.student_id),
     ins as (
       insert into activity (student_id, kind, ref, points, created_at)
       select agg.student_id, 'carry', null, agg.p, '2000-01-01 00:00+00' from agg

@@ -50,9 +50,10 @@ html .card.rkl{margin:0;padding:4px;border-radius:0 0 var(--r-lg) var(--r-lg)}
 .rkemp{text-align:center;margin-top:16px!important}.rkemp svg.li{width:34px;height:34px;color:var(--vio)}
 html .card.rknx{display:flex;align-items:center;gap:12px;margin:12px 0 0;padding:14px 16px;border:0;background:#efe9ff;color:#5a27d6}.rknx b{flex:1;font-size:15px;line-height:1.35}.rknx button{flex:none;margin:0;min-height:44px}
 html[data-pt=dark] .card.rknx{background:rgba(124,92,255,.2)!important;color:#dccbff}
+html .card.rknx button{min-height:44px}
 html .card.rkgo{display:flex;width:100%;align-items:center;gap:12px;margin:10px 0 0;padding:13px 16px;text-align:left;color:var(--ink);justify-content:flex-start}
 .rkgo span{flex:1;min-width:0}.rkgo b,.rkgo small{display:block}.rkgo small{color:var(--mut);font-size:13px;font-weight:600;line-height:1.35;white-space:normal}.rkgo>svg.li:first-child{width:24px;height:24px;color:var(--vio)}
-.rkhow{margin-top:14px}.rkhow li{margin:4px 0}
+.rkhow{margin-top:14px}.rkhow summary{min-height:44px;padding:10px 0;box-sizing:border-box}.rkft .lnk{min-height:44px}body:has(.rkov) .albox{z-index:9600!important}.rkhow li{margin:4px 0}
 
 /* leagues + profile */
 html .rkbk{margin:0 0 10px;min-height:44px}
@@ -97,7 +98,7 @@ html .rkhd input{appearance:none;-webkit-appearance:none;flex:none;width:50px;he
 
 /* sheets and the "new title" window */
 .rkov{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-end;justify-content:center;background:rgba(8,19,34,.62);overflow:auto}
-.rkbx{position:relative;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow:auto;padding:22px 18px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:var(--card);color:var(--ink);text-align:center;box-sizing:border-box}
+.rkbx{position:relative;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;overflow:auto;padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));border-radius:26px 26px 0 0;background:var(--card);color:var(--ink);text-align:center;box-sizing:border-box}
 html[data-pt=dark] .rkov.sh .rkbx{background:#0f1f36}
 .rkbx h2{margin:0}.rkbx .note{margin:6px 0 12px}.rkbx .big{width:100%;margin:10px 0 0;justify-content:center}
 .rkbig{display:grid;place-items:center;margin:4px 0 8px}.rkmn{font-size:17px;font-weight:700;margin:8px 0 2px}.rkho{font-size:15.5px;line-height:1.45;margin:4px 0 14px;color:var(--mut)}
@@ -105,7 +106,7 @@ html[data-pt=dark] .rkov.sh .rkbx{background:#0f1f36}
 .rkop i{flex:none;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #9fb0c4}.rkop.on{border-color:var(--acc)!important;background:var(--mint-s)!important}.rkop.on i{border:6px solid #16a06a;background:#fff}
 @media(min-width:700px){.rkov{align-items:center}.rkbx{border-radius:26px}}
 .rkov.win{align-items:center;background:radial-gradient(circle at 50% 38%,rgba(47,111,214,.95),rgba(8,19,34,.97) 62%)}
-.win .rkbx{background:none;color:#fff;border-radius:0;max-width:420px;padding:70px 24px 30px;overflow:visible;max-height:none;margin:auto}
+.win .rkbx{background:none;color:#fff;border-radius:0;max-width:420px;padding:calc(70px + var(--tgtop,0px)) 24px 30px;overflow:visible;max-height:none;margin:auto}
 .win .rkbx>*{position:relative}.win .rkbx>.rkray{position:absolute;left:0;top:0;width:100%;fill:#fff;opacity:.07;pointer-events:none}
 .rkey{margin:0;letter-spacing:.12em;font-size:14px;font-weight:800;color:#a7ecff}.win .rkn b{color:#fff}.win .rkho,.win .rkmo{color:#d5e4f7;font-size:16px}.win .rkmo{margin:0 0 14px;font-size:14.5px;line-height:1.45}.win .rkmn{font-size:18px}
 .win .rkt1{color:#dfe8f4}.win .rkt2{color:#7ef3c0}
