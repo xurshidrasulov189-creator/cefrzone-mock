@@ -52,6 +52,7 @@ LAST = [
     ('sales_1223.sql', '7-hour offer, receipts ring again, Telegram log-in on the website, one-week sales report (re-creates pay_job)'),
     ('tiers_1223.sql', 'every plan opens only its own features (re-creates pay_apply, a_premium_paid, writing_check, fb_practice_check, prem_cfg, the keys)'),
     ('rank_1224.sql', 'ranking page, 24 titles, monthly leagues (new tables and functions only; uses duels, homework, activity)'),
+    ('friends_1224.sql', 'friends, sarcastic calls through the bot, squads of 4 (new tables and functions only; uses rank_1224)'),
 ]
 
 HEALTH = r"""
@@ -87,6 +88,9 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        and to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null tiers_ready,
        to_regprocedure('public.rank_board(uuid, text, text)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-rank')
          and not has_function_privilege('anon', 'public.rank_eval(uuid)', 'execute') rank_ready,
+       to_regprocedure('public.friend_list(uuid, text)') is not null and to_regprocedure('public.squad_get(uuid, text)') is not null
+         and (select count(*) = 1 from cron.job where jobname = 'cp-fcall') and not has_function_privilege('anon', 'public.friend_call_take(uuid)', 'execute')
+         and not has_function_privilege('anon', 'public.friend_ids(uuid)', 'execute') friends_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;

@@ -8,7 +8,7 @@
 --   rank_seasons  league at the end of every finished month
 --   rank_meta     which week / month is already closed
 --
---   rank_board(sid, pin, scope)  week | all | group: top 20 + the student's neighbours. First name + initial only, no ids.
+--   rank_board(sid, pin, scope)  week | all | group | friends: top 20 + the student's neighbours. First name + initial only, no ids.
 --   rank_me(sid, pin)            own level, places, league, 24 titles with progress, new titles
 --   rank_set(sid, pin, data)     choose a title, hide online, mark "new title" windows as seen
 --   cron cp-rank (00:10 Tashkent) closes the week / month and checks active students
@@ -130,7 +130,7 @@ $$;
 create or replace function public.rank_facts(p_sid uuid) returns table (id text, c int, n int, a int, ok boolean)
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare tot int; tests int; r_k int; r_a int; l_k int; l_a int; wr int; sp int; wrd int := 0; run int; ea int; ow int; kg int; pd int; du int := 0;
-  gap int; sn int; ph int; hw int := 0; have text[];
+  gap int; sn int; ph int; hw int := 0; fr int := 0; have text[];
 begin
   select coalesce(array_agg(title), '{}') into have from rank_titles where student_id = p_sid;
   select coalesce(sum(points), 0) into tot from activity where student_id = p_sid;
@@ -182,6 +182,9 @@ begin
          and (select max(x.at) from hw_done x where x.student_id = p_sid and x.lesson_id = l.id) <= coalesce(hw_next(g, l.at), now());
     exception when others then hw := 0; end;
   end if;
+  if to_regclass('public.friends') is not null then
+    select count(*) into fr from friends x where x.st = 'ok' and (x.a = p_sid or x.b = p_sid);
+  end if;
   return query
   with f(id, c, n, a, ok) as (values
     ('rookie', tests, 1, null::int, tests >= 1),
@@ -193,7 +196,7 @@ begin
     ('early', ea, 10, null, ea >= 10), ('owl', ow, 10, null, ow >= 10),
     ('king', kg, 1, null, kg >= 1), ('podium', pd, 1, null, pd >= 1), ('duel', du, 10, null, du >= 10),
     ('tomorrow', gap, 7, null, gap >= 7), ('sniper', sn, 1, null, sn >= 1), ('phoenix', ph, 30, null, ph >= 30),
-    ('machine', hw, 20, null, hw >= 20), ('squad', 0, 5, null, false)),   -- squad: opens with friends (stage 2)
+    ('machine', hw, 20, null, hw >= 20), ('squad', fr, 5, null, fr >= 5)),   -- 5 friends (friends_1224.sql)
   k as (select count(*)::int c from f where f.id in ('sherlock', 'ear', 'wordsmith', 'orator') and (f.ok or f.id = any(have)))
   select f.id, f.c, f.n, f.a, f.ok or f.id = any(have) from f
   union all select 'kings', k.c, 4, null, k.c = 4 or 'kings' = any(have) from k;
@@ -282,18 +285,24 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare s students; grp text; ids uuid[]; r jsonb; t0 timestamptz := week_start();
 begin
   s := st_check(p_sid, p_pin);
-  if p_scope is null or p_scope not in ('week', 'all', 'group') then raise exception 'bad input'; end if;
+  if p_scope is null or p_scope not in ('week', 'all', 'group', 'friends') then raise exception 'bad input'; end if;
   perform rank_roll();
   select nm, sids into grp, ids from rank_group(s.id);
   if p_scope = 'group' and ids is null then ids := array[s.id]; end if;
+  if p_scope = 'friends' then   -- friends_1224.sql
+    ids := array[s.id];
+    if to_regclass('public.friends') is not null then
+      select ids || coalesce(array_agg(case when x.a = s.id then x.b else x.a end), '{}') into ids from friends x where x.st = 'ok' and (x.a = s.id or x.b = s.id);
+    end if;
+  end if;
   with p as (
     select a.student_id sid, sum(a.points)::int pts, max(a.created_at) filter (where a.points > 0) t from activity a
-     where (p_scope = 'all' or a.created_at >= t0 and a.kind <> 'carry') and (p_scope <> 'group' or a.student_id = any(ids))
+     where (p_scope = 'all' or a.created_at >= t0 and a.kind <> 'carry') and (p_scope not in ('group', 'friends') or a.student_id = any(ids))
      group by 1 having sum(a.points) > 0),
   o as (select sid, pts, row_number() over (order by pts desc, t, sid)::int n, lag(pts) over (order by pts desc, t, sid) up from p),
   m as (select n, pts, up from o where sid = s.id),
   v as (select o.* from o where n <= 20 or n between (select n from m) - 2 and (select n from m) + 1)
-  select jsonb_build_object('scope', p_scope, 'group', grp, 'n', (select count(*) from o),
+  select jsonb_build_object('scope', p_scope, 'group', grp, 'fr', to_regclass('public.friends') is not null, 'n', (select count(*) from o),
     'left', greatest(0, extract(epoch from t0 + interval '7 days' - now()))::int,
     'online', (select count(*) from students x left join rank_prefs f on f.student_id = x.id where x.last_seen > now() - interval '5 minutes' and not coalesce(f.hide, false)),
     'me', (select jsonb_build_object('n', n, 'p', pts, 'up', up) from m),
@@ -305,7 +314,7 @@ end $$;
 
 create or replace function public.rank_me(p_sid uuid, p_pin text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare s students; sn date := date_trunc('month', now() at time zone 'Asia/Tashkent')::date; sp int; wp int; wn int; fl int; r jsonb;
+declare s students; fn int; sn date := date_trunc('month', now() at time zone 'Asia/Tashkent')::date; sp int; wp int; wn int; fl int; r jsonb;
 begin
   s := st_check(p_sid, p_pin);
   perform rank_roll();
@@ -315,7 +324,8 @@ begin
     select student_id, sum(points)::int pts, row_number() over (order by sum(points) desc, max(created_at) filter (where points > 0), student_id)::int n
       from activity where created_at >= week_start() and kind <> 'carry' group by 1 having sum(points) > 0) x where student_id = s.id;
   fl := rank_floor(s.id, sn);
-  select jsonb_build_object('nm', duel_name(s.id), 'x', rank_xp(s.id), 't', rank_worn(s.id), 'pick', f.title, 'hide', f.hide, 's', f.strong,
+  if to_regprocedure('public.friend_new(uuid)') is not null then fn := friend_new(s.id); end if;   -- null = friends are not open yet
+  select jsonb_build_object('nm', duel_name(s.id), 'fn', fn, 'x', rank_xp(s.id), 't', rank_worn(s.id), 'pick', f.title, 'hide', f.hide, 's', f.strong,
     'wn', wn, 'wp', coalesce(wp, 0), 'total', (select coalesce(sum(points), 0) from activity where student_id = s.id),
     'tests', (select count(*) from reading_attempts where student_id = s.id) + (select count(*) from listening_attempts where student_id = s.id)
            + (select count(*) from writing_attempts where student_id = s.id),

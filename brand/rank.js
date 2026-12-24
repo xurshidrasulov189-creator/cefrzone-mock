@@ -45,13 +45,13 @@
     sniper: ['Sniper', 3, 'target', 'Snayper', 'Get 100% in a part or test', 'Part yoki testda 100% natija oldingiz'],
     phoenix: ['Phoenix', 3, 'flame', 'Feniks', 'Do a test again and score 30% higher', 'Testni qayta ishlab, natijani 30% ga oshirdingiz'],
     machine: ['Homework Machine', 4, 'list-checks', 'Vazifa mashinasi', 'Hand in 20 group homework sets on time', 'Guruhdagi 20 ta uyga vazifani oʻz vaqtida topshirdingiz'],
-    squad: ['Squad Leader', 2, '', 'Doʻstlar sardori', 'Invite 5 friends', '5 ta doʻst chaqiring'],
+    squad: ['Squad Leader', 2, '', 'Doʻstlar sardori', 'Have 5 friends', '5 ta doʻst orttiring'],
   };
-  const SECRET = { tomorrow: 1, sniper: 1, phoenix: 1, machine: 1 }, SOON = { squad: 1 };
+  const SECRET = { tomorrow: 1, sniper: 1, phoenix: 1, machine: 1 }, soon = id => id === 'squad' && !(D && D.fn != null); /* friends_1224.sql is not run yet */
   const AVC = ['#2f6fd6', '#0f857d', '#c2571a', '#9b4fc4', '#13855a', '#d1437a', '#5b6b80'], RC = ['#cfd8e4', '#c3cedb', '#4fc592', '#4d8ff0', '#8b5cff', '#e0ac1c'];
   const ini = n => E(String(n || '').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase());
   const ci = n => [...String(n || '')].reduce((a, x) => a + x.charCodeAt(0), 0) % 7;
-  window.RANK = { AVC, ini, ci };
+  window.RANK = { AVC, ini, ci };   /* more is added below for brand/friends.js */
   const tit = id => { const t = TT[id]; return t ? `<span class="rkt rkt${t[1]}">${t[2] ? I(t[2]) : ''}${E(t[0])}</span>` : '' };
   const nm = (n, id) => `<span class="rkn"><b>${E(n)}</b>${tit(id)}</span>`;
   const av = (x, z) => { const tr = TT[x.t] ? TT[x.t][1] : 0; return `<span class="rka" style="width:${z}px;height:${z}px;background:${AVC[ci(x.nm)]};--r:${RC[tr]};font-size:${Math.round(z * .34)}px">${ini(x.nm)}${x.on ? `<i class="rko" title="${T('Online', 'Onlayn')}"></i>` : ''}<em>Lv ${lvOf(x)}</em></span>` };
@@ -83,12 +83,13 @@
   function when(s) { const d = Math.floor(s / 86400), h = Math.max(1, Math.floor(s / 3600)); return d ? T(`${d} day${d > 1 ? 's' : ''} until the week ends`, `Hafta tugashiga ${d} kun qoldi`) : T(`${h} h until the week ends`, `Hafta tugashiga ${h} soat qoldi`) }
   function nudge(B, sc) {
     const m = B.me; let t, go = 'today', b = T('Practise', 'Ishlash');
-    if (!m) t = sc === 'all' ? T('Finish one part and enter the ranking', 'Bitta part ishlang va reytingga kiring') : T('No points yet this week. Finish one part and enter the ranking', 'Bu hafta hali ballingiz yoʻq. Bitta part ishlang va reytingga kiring');
+    if (sc === 'friends' && B.n < 2) { t = T('Nobody to compete with yet. Add a friend', 'Hali bellashadigan odam yoʻq. Doʻst qoʻshing'); go = 'friends'; b = T('Add', 'Qoʻshish') }
+    else if (!m) t = sc === 'all' ? T('Finish one part and enter the ranking', 'Bitta part ishlang va reytingga kiring') : T('No points yet this week. Finish one part and enter the ranking', 'Bu hafta hali ballingiz yoʻq. Bitta part ishlang va reytingga kiring');
     else if (m.n === 1) t = T('You are first! Keep going so nobody passes you', 'Siz birinchisiz! Oʻrningizni bermang');
     else t = T(`${nf(m.up - m.p + 1)} more points and you are #${nf(m.n - 1)}`, `Yana ${nf(m.up - m.p + 1)} ball, va siz ${nf(m.n - 1)}-oʻrindasiz`);
     return `<div class="card rknx"><b>${t}</b><button class="pri sm" data-go="${go}">${b}</button></div>`;
   }
-  const seg = (sc, B) => `<div class="rkseg" role="tablist">${[['week', T('Week', 'Hafta')], ['all', T('All time', 'Umumiy')]].concat(B && B.group ? [['group', T('My group', 'Guruhim')]] : []).map(x => `<button type="button" role="tab" aria-selected="${x[0] === sc}" class="${x[0] === sc ? 'on' : ''}" data-rks="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  const seg = (sc, B) => `<div class="rkseg${B && B.fr && B.group ? ' s4' : ''}" role="tablist">${[['week', T('Week', 'Hafta')], ['all', T('All time', 'Umumiy')]].concat(B && B.fr ? [['friends', T('Friends', 'Doʻstlar')]] : [], B && B.group ? [['group', T('My group', 'Guruhim')]] : []).map(x => `<button type="button" role="tab" aria-selected="${x[0] === sc}" class="${x[0] === sc ? 'on' : ''}" data-rks="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   function board(B, sc) {
     const L = B.list || [], top = L.filter(x => x.n <= 3), rest = L.filter(x => x.n > 3); let last = 3, h = '';
     for (const x of rest) { if (x.n > last + 1) h += '<div class="rkgap" aria-hidden="true">···</div>'; h += row(x); last = x.n }
@@ -96,6 +97,7 @@
       ${seg(sc, B)}${sc === 'group' && B.group ? `<p class="note rkgn">${I('users')} ${E(B.group)} · ${T('this week', 'shu hafta')}</p>` : ''}
       ${top.length ? `<div class="rkpod">${step(top[1], 2)}${step(top[0], 1)}${step(top[2], 3)}</div>` : `<div class="card rkemp">${I('trophy')}<p>${T('Nobody has points yet this week. The first place is free!', 'Bu hafta hali hech kimda ball yoʻq. Birinchi oʻrin boʻsh turibdi!')}</p></div>`}
       ${h ? `<div class="card rkl">${h}</div>` : ''}${nudge(B, sc)}
+      ${B.fr ? `<button type="button" class="card rkgo" data-go="friends">${I('users')}<span><b>${T('Friends and squad', 'Doʻstlar va squad')}</b><small>${T('Call the lazy one, open the chest together', 'Dangasasini chaqiring, sandiqni birga oching')}</small></span>${I('chevron-right')}</button>` : ''}
       <button type="button" class="card rkgo" data-go="leaders" data-id="league">${I('shield')}<span><b>${T('Leagues', 'Ligalar')}</b><small>${T('From Bronze to Ace, a new season every month', 'Bronze dan Ace gacha, har oy yangi mavsum')}</small></span>${I('chevron-right')}</button>
       <button type="button" class="card rkgo" data-go="account">${I('award')}<span><b>${T('My titles', 'Titullarim')}</b><small>${T('24 titles: choose the one next to your name', '24 ta titul: ismingiz yonidagisini tanlang')}</small></span>${I('chevron-right')}</button>
       <details class="rkhow"><summary>${T('How points work', 'Ballar qanday beriladi')}</summary><ul class="note"><li>${T('Reading and Listening: 1 point for every right answer', 'Reading va Listening: har bir toʻgʻri javob 1 ball')}</li><li>${T('Writing: 10 points for a task, 30 for a full test', 'Writing: bitta topshiriq 10 ball, toʻliq test 30 ball')}</li><li>${T('Speaking exercise: 5–10 points', 'Speaking mashqi: 5–10 ball')}</li><li>${T('The same test counts once a day, and there is a daily limit', 'Bir test kuniga bir marta hisoblanadi, kunlik chegara ham bor')}</li><li>${T('Points and places are never sold', 'Ball ham, oʻrin ham sotilmaydi')}</li></ul></details></div>`;
@@ -104,7 +106,7 @@
   window.rankView = async function (id) {
     if (!me() || !on() || off) return false;
     if (id === 'league') return leagueView();
-    if (['week', 'all', 'group'].includes(id)) scope = id;
+    if (['week', 'all', 'group', 'friends'].includes(id)) scope = id;
     const sc = scope, k = me().sid + sc, my = ++seq, c = cache[k], A = document.getElementById('app');
     A.innerHTML = c ? board(c, sc) : `<div class="rkw"><div class="rkh"><div><h1>${T('Ranking', 'Reyting')}</h1></div></div>${seg(sc, cache[me().sid + 'week'])}${skel(4)}</div>`;
     let B; try { B = await call('rank_board', { p_scope: sc }) } catch (e) {
@@ -114,7 +116,7 @@
       return true;
     }
     if (cv() !== 'leaders' || my !== seq) return true;
-    if (sc === 'group' && !B.group) { scope = 'week'; return rankView('week') }
+    if (sc === 'group' && !B.group || sc === 'friends' && !B.fr) { scope = 'week'; return rankView('week') }
     cache[k] = B; A.innerHTML = board(B, sc); getMe(6e4).then(() => { if (cv() === 'leaders') news(true) }); return true;
   };
   document.addEventListener('click', e => {
@@ -144,12 +146,12 @@
   const prog = t => t.a != null && t.c >= t.n ? T(`average ${t.a}%`, `oʻrtacha ${t.a}%`) : `${nf(Math.min(t.c, t.n))} / ${nf(t.n)}`;
   const pc = t => t.a != null && t.c >= t.n ? t.a / 80 * 100 : t.c / t.n * 100;
   function order(d) {
-    const X = d.titles, r = id => { const t = X[id] || { c: 0, n: 1 }; return id === d.t ? 1e6 : t.ok ? 1e5 + TT[id][1] * 10 : SOON[id] ? -2 : SECRET[id] ? -1 : Math.min(99, pc(t)) };
+    const X = d.titles, r = id => { const t = X[id] || { c: 0, n: 1 }; return id === d.t ? 1e6 : t.ok ? 1e5 + TT[id][1] * 10 : soon(id) ? -2 : SECRET[id] ? -1 : Math.min(99, pc(t)) };
     return Object.keys(TT).sort((a, b) => r(b) - r(a));
   }
   function tile(id, d) {
     const t = d.titles[id] || { c: 0, n: 1 }, st = z => window.RANKART ? RANKART.st(id, z) : `<span class="rkst">${I('award')}</span>`;
-    if (!t.ok && (SECRET[id] || SOON[id])) return `<div class="rktl off q"><span class="rkq">?</span><b>${SOON[id] ? T('Coming soon', 'Tez kunda') : T('Secret title', 'Maxfiy titul')}</b><small>${SOON[id] ? T('With friends', 'Doʻstlar bilan') : T('Find it yourself', 'Topib koʻring')}</small></div>`;
+    if (!t.ok && (SECRET[id] || soon(id))) return `<div class="rktl off q"><span class="rkq">?</span><b>${soon(id) ? T('Coming soon', 'Tez kunda') : T('Secret title', 'Maxfiy titul')}</b><small>${soon(id) ? T('With friends', 'Doʻstlar bilan') : T('Find it yourself', 'Topib koʻring')}</small></div>`;
     return `<button type="button" class="rktl${t.ok ? '' : ' off'}${id === d.t ? ' sel' : ''}" data-rkt="${id}">${st(54)}<b>${E(TT[id][0])}</b>${id === d.t ? `<small class="g">${T('Worn now', 'Tanlangan')}</small>` : t.ok ? `<small class="g">${T('Earned', 'Olindi')}</small>` : `<small>${prog(t)}</small>${bar(pc(t))}`}</button>`;
   }
   let all = false;
@@ -190,11 +192,11 @@
   function shut() { const o = $q('.rkov'); if (!o) return; o.remove(); document.removeEventListener('keydown', key); if (back && back.isConnected) back.focus(); back = null }
   function key(e) {
     if (e.key === 'Escape') return shut(); if (e.key !== 'Tab') return;
-    const F = [...document.querySelectorAll('.rkov button')]; if (!F.length) return; const i = F.indexOf(document.activeElement);
+    const F = [...document.querySelectorAll('.rkov button,.rkov input')]; if (!F.length) return; const i = F.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); F[F.length - 1].focus() } else if (!e.shiftKey && (i < 0 || i === F.length - 1)) { e.preventDefault(); F[0].focus() }
   }
   function open(html, cls, label) {
-    const f = document.activeElement; shut(); back = f;
+    const a = document.activeElement, f = a && a.closest && a.closest('.rkov') ? back : a; shut(); back = f; /* a second sheet gives the focus back to the page */
     const o = document.createElement('div'); o.className = 'rkov ' + (cls || ''); o.innerHTML = `<div class="rkbx" role="dialog" aria-modal="true" aria-label="${E(label)}">${html}</div>`;
     document.body.appendChild(o); o.onclick = e => { if (e.target === o || e.target.closest('[data-rkx]')) shut() }; document.addEventListener('keydown', key);
     const b = o.querySelector('.pri,button'); if (b) b.focus({ preventScroll: true }); return o;
@@ -252,10 +254,17 @@
     o.querySelector('#rkS').onclick = () => share(id);
   }
 
+  /* for brand/friends.js (loaded later) */
+  Object.assign(window.RANK, { av, nm, tit, open, shut, E, nf, lv: lvOf, seenFriends: n => { if (D && D.fn != null) { D.fn = n; try { sessionStorage.setItem(KEY, JSON.stringify(D)) } catch (e) { } } } });
+
   /* ---------- home ---------- */
   function hero() {
     if (cv() !== 'home' || !me() || !D) return;
-    const h = $q('.pdh h1'); if (h) { let e = $q('#rkHero'); if (!e) { e = document.createElement('button'); e.id = 'rkHero'; e.type = 'button'; e.dataset.go = 'account'; h.insertAdjacentElement('afterend', e) } e.innerHTML = `<span>Level ${LV(Math.max(+D.x || 0, myXp()))}</span>${tit(D.t)}` }
+    const h = $q('.pdh h1'); if (h) { let e = $q('#rkHero'); if (!e) { e = document.createElement('button'); e.id = 'rkHero'; e.type = 'button'; e.dataset.go = 'account'; h.insertAdjacentElement('afterend', e) } e.innerHTML = `<span>Level ${LV(Math.max(+D.x || 0, myXp()))}</span>${tit(D.t)}`;
+      /* a friend's request, call or squad invitation, or the friend link the student came with */
+      let f = $q('#frHint'), c = null; try { c = localStorage.getItem('mls_frc') } catch (x) { }
+      if (D.fn > 0 || c && D.fn != null) { if (!f) { f = document.createElement('button'); f.id = 'frHint'; f.type = 'button'; f.dataset.go = 'friends'; e.insertAdjacentElement('afterend', f) } f.innerHTML = I('users') + (D.fn > 0 ? T(`Friends: ${nf(D.fn)} new`, `Doʻstlar: ${nf(D.fn)} ta yangilik`) : T('A friend is waiting for you', 'Doʻstingiz sizni kutyapti')) } else if (f) f.remove();
+    }
     const s = $q('.pd4s'); if (s) {
       let b = $q('#rkTile'); if (!b) { b = document.createElement('button'); b.id = 'rkTile'; b.type = 'button'; b.className = 'pdm pdm-rk'; b.dataset.go = 'leaders'; s.appendChild(b) }
       const n = +D.wn; b.innerHTML = `<span class="pdi">${I('medal')}</span><span class="pdmb"><b class="pdmv">${n ? T('#' + nf(n), `${nf(n)}<small>-oʻrin</small>`) : '—'}</b><small><span class="pdl">${T('Ranking', 'Reyting')}</span><span class="pdd">${n ? nf(D.wp) + ' ' + T('points', 'ball') : T('finish one part', 'bitta part ishlang')}</span></small></span>`;
