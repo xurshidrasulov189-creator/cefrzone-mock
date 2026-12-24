@@ -205,7 +205,7 @@
       banner(prepFirstBanner(E)); /* first practice after sign-up (brand/funnel.js) */
     } else if (L.wrong || L.fixed || L.empty) {
       const em = L.empty ? T(`${L.empty} left empty (not added to the book)`, `${L.empty} ta savol boʻsh qoldi (daftarga qoʻshilmadi)`) : '';
-      banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato «Xato daftari»ga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}${!L.wrong && !L.fixed ? em : ''}</b><small>${L.wrong && em ? em + '. ' : ''}${L.wrong || L.fixed ? T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.') : T('Next time try every question: a guess is better than an empty box.', 'Keyingi safar har bir savolga javob bering: taxmin boʻsh joydan yaxshiroq.')}</small></span>${fixOn(E) && L.wrong ? `<button class="pri" id="uFix">${T('Fix them now', 'Hozir tuzatish')} · ${fixTime(L.ids)} ${I('arrow-right')}</button>` : `<button data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button>`}</div>`);
+      banner(`<div class="ubr"><span class="ubi">${I('notebook-pen')}</span><span><b>${L.wrong ? T(`${L.wrong} mistakes went to your mistake book`, `${L.wrong} ta xato «Xato daftari»ga tushdi`) : ''}${L.wrong && L.fixed ? ' · ' : ''}${L.fixed ? T(`${L.fixed} fixed`, `${L.fixed} tasi tuzatildi`) : ''}${!L.wrong && !L.fixed ? em : ''}</b><small>${L.wrong && em ? em + '. ' : ''}${L.wrong || L.fixed ? T('They come back in a few days until you get them right.', 'Ular toʻgʻri javob bermaguningizcha bir necha kundan keyin qaytib keladi.') : T('Next time try every question: a guess is better than an empty box.', 'Keyingi safar har bir savolga javob bering: taxmin boʻsh joydan yaxshiroq.')}</small></span>${fixOn(s, E) && L.ids && L.ids.length ? `<button class="pri" id="uFix">${T('Fix them now', 'Hozir tuzatish')} · ${fixTime(L.ids)} ${I('arrow-right')}</button>` : `<button data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button>`}</div>`);
       const fx = document.querySelector('#uFix'); if (fx) { if (L.fixSeen !== key) { L.fixSeen = key; if (window.prepEv) prepEv('mist_seen') } fx.onclick = () => { if (window.prepEv) prepEv('mist_go'); go('mistakes', 'now') } }
       easier(s, E);
     }
@@ -219,10 +219,10 @@
   }
   /* the free exercise on the mistakes of this result (2026-12-25, instead of the Premium offer; switch: PREP_FIX.mist in brand/funnel.js):
      up to 5 questions of the part with most mistakes, answered again without the text, then a new free test of the same part */
-  const fixOn = E => !!(window.PREP_FIX && PREP_FIX.mist) && E.back !== 'hw' && !E.duel;
+  const fixOn = (s, E) => !!(window.PREP_FIX && PREP_FIX.mist) && !E.duel && !window.__hwRl && !(typeof rdGuided === 'function' && rdGuided(E, s === 'r' ? 'rtest' : 'ltest')); /* homework runs stay in the homework */
   const fixTime = ids => { const n = Math.min(5, (ids || []).length); return T(`${n} ${n > 1 ? 'questions' : 'question'}`, `${n} ta savol`) };
   function fixPick(s, E, wrong) {
-    const by = {}; wrong.forEach(q => { const p = s === 'r' ? rdPartOf(q) : lsPartOf(E.t, q).n; (by[p] = by[p] || []).push(q) });
+    const by = {}, B = MB(); wrong.forEach(q => { const it = B.items[s + ':' + E.t.id + ':' + q]; if (!it || it.mode === 'reveal' || (s === 'l' && it.p === 3)) return; /* a map or "Speaker 1" makes no sense without the picture / the sound */ const p = s === 'r' ? rdPartOf(q) : lsPartOf(E.t, q).n; (by[p] = by[p] || []).push(q) });
     const p = Object.keys(by).sort((a, b) => by[b].length - by[a].length)[0];
     return { p: +p || 0, ids: p ? by[p].slice(0, 5).map(q => s + ':' + E.t.id + ':' + q) : [] };
   }
@@ -231,7 +231,7 @@
   async function nextOpen(s, p) {
     try { if (s === 'l') await loadMod('listening'); await (s === 'r' ? rdState() : lsState()) } catch (e) { return -1 }
     const B = G(s === 'r' ? 'rdbest' : 'lsbest', {}), N = (s === 'r' ? RD.n : LS.n) || 0;
-    for (let n = 1; n <= N; n++) if (!(s === 'r' ? rdLocked(n) : lsLocked(n)) && !B[`${n}:part:${p}`]) return n;
+    for (let n = 1; n <= N; n++) if (!(s === 'r' ? rdLocked(n) : lsLocked(n)) && !B[`${n}:part:${p}`] && !B[`${n}:mock:0`]) return n;
     return N ? 0 : -1;
   }
   async function fixNow() {
@@ -247,7 +247,8 @@
       app.innerHTML = `<div class="uw"><div class="card uempty"><span class="ubi">${I(g === n ? 'party-popper' : 'notebook-pen')}</span><h2 style="margin:0 0 6px">${T(`${g} of ${n} fixed`, `${n} tadan ${g} tasini tuzatdingiz`)}</h2>
         <p class="note" style="margin:0 0 14px">${T('They come back tomorrow, so that you remember them.', 'Esda qolishi uchun ular ertaga yana qaytadi.')}</p>
         <div class="row" style="justify-content:center">${nx > 0 ? `<button class="pri big" id="uFixNx">${T(`New: ${pt}, Test ${nx}`, `Yangisi: ${pt}, Test ${nx}`)} · ~${MIN[s][L.p]} ${T('min', 'daq')} ${I('arrow-right')}</button>` : ''}<button class="big${nx > 0 ? '' : ' pri'}" data-go="home">${T('Home', 'Bosh sahifa')}</button></div>
-        ${nx === 0 && !pr ? `<p class="note" id="uFixPm" style="margin:14px 0 0">${T(`You have done every free ${pt}.`, `Bepul ${pt} mashqlarining hammasini ishladingiz.`)} <a href="#" data-go="premium">${T('The rest is in Premium.', 'Davomi Premiumda.')}</a></p>` : ''}</div></div>`;
+        ${nx === 0 && !pr ? `<p class="note" id="uFixPm" style="margin:14px 0 0">${T(`You have done every free ${pt}.`, `Bepul ${pt} mashqlarining hammasini ishladingiz.`)} <a href="#" class="uqpm" data-go="premium">${T('The rest is in Premium.', 'Davomi Premiumda.')}</a></p>` : ''}</div></div>`;
+      window.scrollTo(0, 0);
       if (nx === 0 && !pr && window.prepEv) prepEv('mist_end');
       const b = q$('#uFixNx'); if (b) b.onclick = () => { if (window.prepEv) prepEv('mist_next'); go(s === 'r' ? 'rtest' : 'ltest', `${nx}|part|${L.p}`) };
     });
@@ -297,7 +298,7 @@
 .uopt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}.uopt.no .ck{background:var(--red);border-color:var(--red);color:#fff}
 html[data-pt=dark] .uqk .uopt.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 20%,var(--card))!important}html[data-pt=dark] .uqk .uopt.no{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 18%,var(--card))!important}
 .uqf{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:16px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ok) 13%,var(--card))}.uqf.no{background:color-mix(in srgb,var(--red) 10%,var(--card))}
-.uqn{text-align:center;margin-top:16px}.uqr{text-align:center;padding:26px 20px}.uqr .sub{margin-bottom:0}
+.uqpm{display:inline-block;padding:12px 4px;color:var(--amb-d,#8a5200);font-weight:700}html[data-pt=dark] .uqpm{color:var(--amb)}.uqn{text-align:center;margin-top:16px}.uqr{text-align:center;padding:26px 20px}.uqr .sub{margin-bottom:0}
 .uqi{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--mint-s);color:var(--mint-d)}.uqi svg{width:30px;height:30px}
 .uqs{margin:10px 0 2px;font-size:26px;font-weight:700;color:var(--mut)}.uqs b{font-size:54px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .uobd{padding:16px}.uobd label{display:block;font-weight:700;margin-bottom:8px}.uobd input{width:100%;font-size:18px;min-height:52px}.uobd .note{margin:10px 0 0}
@@ -610,6 +611,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     app.innerHTML = `<div class="uw"><div class="row" style="justify-content:space-between"><button data-go="mistakes">← ${T('Mistake book', 'Xato daftari')}</button><span class="note">${META(x)}</span></div>
       <div class="card uq" style="margin-top:12px">${head}<div class="uqx">${esc(x.x || T('Question ', 'Savol ') + x.q)}</div>${body}<div id="uqFb"></div></div>
       <p class="note">${T('Last time you wrote', 'Oldingi safar javobingiz')}: <s>${esc(x.y)}</s></p></div>`;
+    if (!k) window.scrollTo(0, 0);
     const done = ok => {
       const B = MB(), it = B.items[id];
       if (it) { if (ok) { if (it.box >= BOX.length - 1) { delete B.items[id]; B.done = (B.done || 0) + 1 } else { it.box++; it.due = DAY() + BOX[it.box] } } else { it.box = 0; it.due = DAY() + 1; it.miss = (it.miss || 0) + 1 } S('mbook', B) }

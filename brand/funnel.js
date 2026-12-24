@@ -59,6 +59,7 @@
           /* quiet onboarding (2026-12-16): no automatic pop-ups between sign-up and the first result (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
           if (!nx || nx === 'home') S('afterLogin', 'first');
+          for (const k of ['botul', 'obvN', 'obv2']) try { localStorage.removeItem('mls_' + k) } catch (e) { } /* another student signed up on this phone before */
           S('obv', Date.now());
         }
       } catch (e) { }
@@ -111,14 +112,15 @@
   const oHome = window.prepHome;
   if (typeof oHome === 'function') window.prepHome = function () {
     const o2 = G('obv2', null);
-    if (o2 && ME() && DAY() > o2.d) { try { localStorage.removeItem('mls_obv2'); localStorage.removeItem('mls_obvN') } catch (e) { } S('obv', o2.at) }
+    if (o2 && ME() && DAY() > o2.d) { try { localStorage.removeItem('mls_obv2'); } catch (e) { } S('obvN', 9); S('obv', o2.at) }
     const at = G('obv', 0);
     if (at && ME()) {
-      /* the bot page: again at the next visit to the home page if it was left without a choice (reload, menu), at most 3 times */
+      /* the bot page: again at the next visit to the home page if it was left without a choice (reload, menu), at most 2 times;
+         mls_obvN 9 = the next day has come: the intro video and the channel page */
       const k = G('obvN', 0);
-      if (FX('bot') && !G('botul', null) && k < 3 && Date.now() - at < 3 * 864e5) { S('obvN', k + 1); return go('botul') }
+      if (FX('bot') && !G('botul', null) && k < 2 && Date.now() - at < 3 * 864e5) { S('obvN', k + 1); return go('botul') }
       try { localStorage.removeItem('mls_obv') } catch (e) { }
-      if (FX('bot') && k) { S('obv2', { at, d: DAY() }); return oHome.apply(this, arguments) } /* the intro video and the channel page wait until the next day */
+      if (FX('bot') && k && k < 9) { S('obv2', { at, d: DAY() }); return oHome.apply(this, arguments) } /* the intro video and the channel page wait until the next day */
       const ch = !G('chan', null), vi = !G('intro', null);
       if (Date.now() - at < 3 * 864e5 && (ch || vi)) {
         if (ch) S('chanNext', 'home');
@@ -138,7 +140,9 @@
     if (!ME()) return go('home');
     const mini = !!(window.prepTgMini && prepTgMini()), here = () => cv() === 'botul' && !done;
     let done = false, busyB = false, away = false;
-    const end = s => { if (done) return; done = true; off(); S('botul', { s, at: Date.now() }); ev('bot_' + s); if (cv() === 'botul') go('home') };
+    const end = s => { if (done) return; done = true; off(); S('botul', { s, at: Date.now() }); ev('bot_' + s); if (cv() !== 'botul') return;
+      try { const h = history.state; if (h && h.cpv === 'botul') history.replaceState({ cpv: 'home', id: null }, '', location.pathname + location.search) } catch (e) { } /* the Back button must not return here */
+      go('home') };
     const onVis = () => { if (document.visibilityState === 'visible' && away && here()) setTimeout(check, 700) };
     const off = () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); window.removeEventListener('pageshow', onVis) };
     document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis); window.addEventListener('pageshow', onVis);
@@ -154,7 +158,7 @@
       <h1 style="margin:12px 0 6px;font-size:clamp(23px,5.8vw,29px)">${T('Tomorrow the bot reminds you', 'Ertaga bot oʻzi eslatadi')}</h1>
       <p class="sub" style="margin:0 0 14px">${n ? T(`You have ${n} mistakes to fix. `, `Tuzatadigan ${n} ta xatongiz bor. `) : ''}${T('One short task in the morning and one in the evening: your weak part, old mistakes and words.', 'Ertalab va kechqurun bittadan qisqa vazifa keladi: zaif partingiz, eski xatolaringiz va soʻzlaringiz.')}</p>
       ${mini ? `<button type="button" class="pri big ugo" id="btGo">${I('send')}${T('Connect the bot', 'Botni ulash')}</button>` : `<a class="btn pri big ugo" id="btGo" href="${esc(url)}" target="_blank" rel="noopener">${I('send')}${T('Connect the bot', 'Botni ulash')}</a>`}
-      <p class="note" id="btMsg" role="status" style="margin:12px 0 0">${mini ? T(`Your Telegram is connected to the account “${esc(ME().name || '')}”, and the account opens here without a password.`, `Telegramingiz «${esc(ME().name || '')}» akkauntiga ulanadi va akkaunt shu yerda parolsiz ochiladi.`) : T('Tap "Start" in Telegram, then come back here.', 'Telegramda «Start»ni bosing, keyin shu yerga qayting.')}</p>
+      <p class="note" id="btMsg" role="status" style="margin:12px 0 0">${mini ? T(`Your Telegram is connected to the account “${esc(ME().name || '')}”, and the account opens here without a password.`, `Telegramingiz «${esc(ME().name || '')}» akkauntiga ulanadi va akkaunt shu yerda parolsiz ochiladi.`) : T(`Tap "Start" in your own Telegram, then come back here. It is connected to the account “${esc(ME().name || '')}” and can open it without a password.`, `Oʻz Telegramingizda «Start»ni bosing, keyin shu yerga qayting. U «${esc(ME().name || '')}» akkauntiga ulanadi va akkauntni parolsiz ocha oladi.`)}</p>
       <p class="note" style="margin:10px 0 0"><a href="#" id="btLater" class="fnlt">${T('Later', 'Keyinroq')}</a></p></div></div>`;
     const msg = x => { const m = q$('#btMsg'); if (m) { m.textContent = x; m.classList.add('fnbm') } };
     async function check() {
@@ -169,7 +173,7 @@
       if (busyB) return; busyB = true; const r = await prepTgLink(); busyB = false; if (!here()) return;
       if (r === 'ok') { store.set('tgok', ME().sid); return end('ok') }
       msg(r === 'no' ? T('Messages are not allowed, so the bot cannot write. You can try again.', 'Xabarga ruxsat berilmadi, shuning uchun bot yoza olmaydi. Yana urinib koʻrishingiz mumkin.')
-        : r === 'other' ? T('This Telegram or account is already connected elsewhere. You can check it on the Account page.', 'Bu Telegram yoki akkaunt boshqasiga ulangan. Akkaunt sahifasida tekshirishingiz mumkin.')
+        : r === 'other' ? T('Could not connect. This Telegram may already be connected to another account: check the Account page.', 'Ulanmadi. Bu Telegram boshqa akkauntga ulangan boʻlishi mumkin: Akkaunt sahifasida tekshiring.')
           : T('Could not connect. Check your internet and try again.', 'Ulanmadi. Internetni tekshirib, yana urinib koʻring.'));
     };
     q$('#btLater').onclick = e => { e.preventDefault(); if (window.prepTgAsked) prepTgAsked(); end('later') };
@@ -271,7 +275,7 @@
     if (!slow) v.play().catch(() => { }); /* muted autoplay; if even that is blocked the poster + sound button stay */
   };
   const chSt = document.createElement('style');
-  chSt.textContent = `.fnmb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fnmb button{min-height:44px}.fnmb .pri svg{color:inherit;width:18px;height:18px;margin:0}.rgoff{display:inline-block;width:92px;margin:0 3px;border-bottom:2px dashed var(--line);vertical-align:baseline}.fnlt{display:inline-block;min-height:44px;padding:10px 14px}.fnch .note.fnbm{color:var(--ink);font-weight:600}a.btn.ugo{display:flex;justify-content:center;align-items:center;gap:8px;box-sizing:border-box;text-decoration:none}.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:44px;padding:10px 14px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
+  chSt.textContent = `.fnmb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fnmb button{min-height:44px}.fnmb .pri svg{color:inherit;width:18px;height:18px;margin:0}.rgoff{display:inline-block;width:92px;margin:0 3px;border-bottom:2px dashed var(--mut);vertical-align:baseline}.rx .rx-nav button.rx-fin.rxlt,html[data-pt=dark] .rx .rx-nav button.rx-fin.rxlt{background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:none!important}.fnlt{display:inline-block;min-height:44px;padding:10px 14px}.fnch .note.fnbm{color:var(--ink);font-weight:600}a.btn.ugo{display:flex;justify-content:center;align-items:center;gap:8px;box-sizing:border-box;text-decoration:none}.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:44px;padding:10px 14px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
   document.head.appendChild(chSt);
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */
