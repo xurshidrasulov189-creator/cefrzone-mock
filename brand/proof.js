@@ -1,6 +1,6 @@
 /* CEFRprep social proof on the landing + reviews (2026-12-20, Islamov: "add these to the home landing page as well",
    layout idea from the IELTS-prep landing he sent; our own brand, text and data).
-   1. Hero certificate: a SAMPLE Multilevel certificate (brand/cert-sample.webp: "YOUR SURNAME / YOUR NAME", every
+   1. Hero certificate: a SAMPLE Multilevel certificate (brand/cert-sample.webp, a small grey "Namuna" is part of the picture itself, never serve it without one: "YOUR SURNAME / YOUR NAME", every
       score 75, level C1, no real student's data) floats in 3D and follows the mouse. While the student scrolls down it
       breaks into particles that fly into the big "CEFRprep" wordmark (#pwm, built in prep.js landing()). Phones get the
       same with fewer particles; reduced motion / lite mode = a plain cross-fade.
@@ -299,7 +299,6 @@ section.ph .hart.pcw{aspect-ratio:auto;max-width:440px;perspective:1400px}
 @keyframes prmq{to{transform:translateX(calc(-50% - 9px))}}
 .prall{text-align:center;margin-top:14px}.prgrid{margin-top:4px}.prgrid .prr{width:min(280px,calc(50% - 9px))}@media(max-width:620px){.prgrid{gap:10px!important}.prgrid .prr{width:calc(50% - 5px);padding:5px;border-radius:16px}.prgrid .prrc{display:none}.prgrid .prrn{font-size:14px}.prgrid .prro{padding:6px 8px;gap:5px}.prgrid .prro span{display:none}.prgrid .prro b{font-size:15px}}
 .prsec{content-visibility:auto;contain-intrinsic-size:auto 560px}
-.pcns{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);padding:4px 18px;border-radius:10px;border:3px solid rgba(208,48,47,.75);color:rgba(208,48,47,.85);background:rgba(255,255,255,.7);font-weight:800;font-size:clamp(22px,3vw,34px);letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
 .prrow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .prr{margin:0;width:280px;flex:0 0 auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:var(--sh);cursor:pointer}
 .prri{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:#0d1b2e}.prri img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
