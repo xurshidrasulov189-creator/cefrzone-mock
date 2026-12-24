@@ -10,7 +10,7 @@
     if (R) return Promise.resolve();
     if (!loading) loading = Promise.all([
       fetch('words/uz_en.json?v=1').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() }),
-      fetch('words/uz.json?v=3').then(r => r.ok ? r.json() : { d: {} }).catch(() => ({ d: {} }))
+      fetch('words/uz.json?v=4').then(r => r.ok ? r.json() : { d: {} }).catch(() => ({ d: {} }))
     ]).then(([a, b]) => { R = a; G = b.d || {} }).catch(e => { loading = null; throw e });
     return loading;
   }

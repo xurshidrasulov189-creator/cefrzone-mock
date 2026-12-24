@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "rlquality_1224",
+   "date": "2026-12-24",
+   "icon": "book",
+   "color": "#1b3a60",
+   "go": "reading",
+   "uz": {
+    "t": "Reading va Listening testlari yanada kuchli",
+    "x": "Reading 31–70 matnlari uzunroq boʻldi, 11–70-testlarda har bir savolga «nega boshqa variant emas» izohi bor. Reading va Listening 4–70 da variantlar tenglashtirildi: endi javobni uzunligidan topib boʻlmaydi."
+   },
+   "en": {
+    "t": "Stronger Reading and Listening tests",
+    "x": "Reading 31–70 now has longer texts, and tests 11–70 explain why the other option is wrong. In Reading and Listening 4–70 the options are balanced, so you can no longer guess the answer by its length."
+   },
+   "ru": {
+    "t": "Тесты Reading и Listening стали сильнее",
+    "x": "В Reading 31–70 тексты стали длиннее, а в тестах 11–70 объясняется, почему другой вариант неверен. В Reading и Listening 4–70 варианты выровнены: угадать ответ по длине больше нельзя."
+   }
+  },
+  {
    "id": "sanalar_1224",
    "date": "2026-12-24",
    "icon": "calendar-days",
