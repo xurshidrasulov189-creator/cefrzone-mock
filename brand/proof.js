@@ -1,7 +1,7 @@
 /* CEFRprep social proof on the landing + reviews (2026-12-20, Islamov: "add these to the home landing page as well",
    layout idea from the IELTS-prep landing he sent; our own brand, text and data).
-   1. Hero certificate: a SAMPLE Multilevel certificate (brand/cert-sample.webp, a small grey "Namuna" is part of the picture itself, never serve it without one: "YOUR SURNAME / YOUR NAME", every
-      score 75, level C1, no real student's data) floats in 3D and follows the mouse. While the student scrolls down it
+   1. Hero certificate: a real C1 certificate (brand/cert-hero.webp = results/r57.webp; name, numbers,
+      photo and QR are blurred inside the file; no label over it, Islamov 2026-12-24; never put a blank form here) floats in 3D and follows the mouse. While the student scrolls down it
       breaks into particles that fly into the big "CEFRprep" wordmark (#pwm, built in prep.js landing()). Phones get the
       same with fewer particles; reduced motion / lite mode = a plain cross-fade.
    2. Hero pill under the buttons: thumbnails of real results + the best one, and the star rating (only when real data).
