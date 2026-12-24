@@ -471,7 +471,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
   }
   function tabs(view) {
     let bar = document.getElementById('tabbar');
-    const on = !(window.isT && isT());
+    const on = !(window.panelOn ? panelOn() : window.isT && isT());
     document.body.classList.toggle('tabon', on);
     closeSheet();
     if (!on) { if (bar) bar.remove(); return }

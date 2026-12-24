@@ -1,5 +1,5 @@
 /* CEFRprep admin: student history + monthly PDF reports (2026-12-15, Islamov).
-   ADMIN ONLY (app.js sends non-admins to 'teacher'; every RPC checks the admin password).
+   The admin, and a teacher for their own groups (isU, tools/teacher_1224.sql); every RPC checks who is calling.
    Islamov 2026-12-15 (2nd ask): HOMEWORK ONLY - no general R/L/W/S platform usage. Shows: % of homework tasks done,
    visits, total time, most / least done task types, lesson-by-lesson table.
    RV.hwrep('<group id>|<period>')   one centre group table + group PDF
@@ -8,7 +8,7 @@
    Data: tools/student_report.sql (a_rep_group, a_rep_student, a_rep_find). Time on the platform is estimated from the
    visits pings (page change + every ~5 min while the tab is open). Loaded on first open by the stub in index.html. */
 (function () {
-  const pw = () => tpw();
+  const pw = () => gPw();
   const sqlMissing = e => /could not find|schema cache|does not exist/i.test(e?.message || '');
   const MON = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
   const tz = d => new Date(d.toLocaleString('en-US', { timeZone: 'Asia/Tashkent' }));
@@ -82,7 +82,7 @@
 
   /* ================= one student ================= */
   RV.hwrs = async function (arg) {
-    if (!isT()) return go('teacher');
+    if (!isT() && !isU()) return go('teacher');
     addCss();
     const [sid, pk = 'm30'] = String(arg || '').split('|'), p = period(pk);
     app.innerHTML = skel(4);
@@ -107,7 +107,7 @@
 
   /* ================= one centre group ================= */
   RV.hwrep = async function (arg) {
-    if (!isT()) return go('teacher');
+    if (!isT() && !isU()) return go('teacher');
     addCss();
     let [gid, pk = 'm30'] = String(arg || '').split('|');
     if (!gid || gid === '-') gid = store.get('rpG', '') || '';
@@ -121,7 +121,7 @@
     const GH = { tk: all, tt: Object.values(all).reduce((a, v) => a + v[0], 0), td: Object.values(all).reduce((a, v) => a + v[1], 0) };
     const name = G.group ? G.group.name : '';
     app.innerHTML = `<div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h1 style="margin:0">📈 ${T('Homework reports', 'Uyga vazifa hisoboti')}</h1><button class="sm" data-go="hwadm" data-id="g">📚 ${T('Groups', 'Guruhlar')}</button></div>
-      <p class="note" style="margin:4px 0 8px">${T('Only you (admin) see this.', 'Buni faqat siz (admin) koʻrasiz.')}</p>
+      <p class="note" style="margin:4px 0 8px">${isU() ? T('Only you see this: your own groups.', 'Buni faqat siz koʻrasiz: oʻz guruhlaringiz.') : T('Only you (admin) see this.', 'Buni faqat siz (admin) koʻrasiz.')}</p>
       ${(G.groups || []).length ? `<div class="rpch">${G.groups.map(g => `<button class="sm${g.id === gid ? ' pri' : ''}" data-go="hwrep" data-id="${esc(g.id + '|' + pk)}">${esc(g.name)}</button>`).join('')}</div>` : `<div class="card"><p style="margin:0">${T('No groups yet.', 'Hali guruh yoʻq.')}</p></div>`}
       <div class="row" style="gap:6px;margin:4px 0"><input id="rpQ" placeholder="🔎 ${T('Student: name or phone', 'Oʻquvchi: ism yoki telefon')}" style="flex:1;margin:0;min-width:180px"></div><div id="rpQR"></div>
       ${chips(pk, 'hwrep', gid)}
@@ -155,7 +155,7 @@ h2{font-size:14px;margin:16px 0 6px;color:#0f2a4a}.sum{background:#f1f7f4;border
 .hb{display:grid;grid-template-columns:150px 1fr 110px;gap:4px 8px;align-items:center}.hb .t{background:#edf1f6;height:9px;border-radius:9px;overflow:hidden}.hb .b{height:100%;border-radius:9px}.nw{white-space:nowrap}.note{color:#5b6b82}
 table{width:100%;border-collapse:collapse;font-size:11.5px}th{text-align:left;color:#5b6b82;font-weight:600;border-bottom:1.5px solid #cfd8e3;padding:4px 6px}td{border-bottom:1px solid #e6ebf1;padding:4px 6px;vertical-align:top}
 tr.z td{color:#9aa5b5}.bad{color:#d93b3b;font-weight:700}.ft{margin-top:18px;font-size:10px;color:#5b6b82;border-top:1px solid #e6ebf1;padding-top:6px}.nb{page-break-inside:avoid}</style>`;
-  const head = (title, sub) => `<div class="hd"><div><div class="br">CEFR<span>prep</span></div><h1>${title}</h1><div class="mut">${sub}</div></div><div class="mut" style="text-align:right">${T('Made', 'Tayyorlandi')}: ${new Date().toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}<br>${T('For the admin only', 'Faqat admin uchun')}</div></div>`;
+  const head = (title, sub) => `<div class="hd"><div><div class="br">CEFR<span>prep</span></div><h1>${title}</h1><div class="mut">${sub}</div></div><div class="mut" style="text-align:right">${T('Made', 'Tayyorlandi')}: ${new Date().toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' })}<br>${T('For the teacher only', 'Faqat ustoz uchun')}</div></div>`;
   function studentDoc(R, p) {
     const A = R.act || {}, H = (R.work || {}).hw, P = R.prev || {}, tot = +A.mins || 0, [mo, le] = mostLeast(H);
     const out = [], d = new Date(p.from); let max = 1;

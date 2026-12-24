@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """The one SQL file the owner runs: tools/pending_all.sql + the secret keys (articles, grammar, test answers).
 Usage: python3 tools/build_owner.py SECURE_DIR OUT.sql     (OUT is never inside the repo; run tools/build_pending.py first)
-SECURE_DIR holds keys.json {"articles","grammar"} and the answers file (keys_*_answers.sql)."""
+SECURE_DIR holds keys.json {"articles","grammar"}, the answers file (keys_*_answers.sql) and practice_plans.sql
+(24 lesson plans for teachers, table hw_plans; made by practice-syllabus/v2/plans.py)."""
 import glob, hashlib, json, os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -10,6 +11,7 @@ if out.startswith(os.path.dirname(HERE) + os.sep):
     sys.exit('ERROR: the output holds secret keys and must stay outside the repo')
 sql = open(os.path.join(HERE, 'pending_all.sql'), encoding='utf-8').read()
 K = json.load(open(os.path.join(sec, 'keys.json')))
+plans = open(os.path.join(sec, 'practice_plans.sql'), encoding='utf-8').read()
 answers = open(glob.glob(os.path.join(sec, 'keys_*_answers.sql'))[0], encoding='utf-8').read()
 md5 = lambda k: hashlib.md5(K[k].encode()).hexdigest()
 LINE = '-- ' + '=' * 69 + '\n'
@@ -18,8 +20,12 @@ keys = f"""{LINE}-- SECRET keys: paid articles and grammar lessons, answers of t
 on conflict (what) do update set k = excluded.k;
 {answers.rstrip()}
 
+{LINE}-- lesson plans of the Practice syllabus
+{LINE}{plans.rstrip()}
+
 """
-health = f"""       (select count(*) = 2 from prem_keys where (what = 'articles' and md5(k) = '{md5('articles')}') or (what = 'grammar' and md5(k) = '{md5('grammar')}')) content_keys,
+health = f"""       (select count(*) = 24 from hw_plans where level = 'Practice') plans_ready,
+       (select count(*) = 2 from prem_keys where (what = 'articles' and md5(k) = '{md5('articles')}') or (what = 'grammar' and md5(k) = '{md5('grammar')}')) content_keys,
        (select count(*) = 140 from (select distinct kind, test_no from test_answers) x)
          and to_regprocedure('public.duel_done(uuid,text,text,int,int)') is null and to_regprocedure('public.duel_done(uuid,text,text,int,int,jsonb)') is not null
          and pg_get_functiondef('public.reading_save(uuid,text,int,text,int,int,int,int,jsonb)'::regprocedure) ~ 'test_grade'

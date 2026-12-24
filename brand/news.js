@@ -13,7 +13,7 @@
   const get = (k, d) => { try { const v = localStorage.getItem('mls_' + k); return v ? JSON.parse(v) : d } catch (e) { return d } };
   const set = (k, v) => { try { localStorage.setItem('mls_' + k, JSON.stringify(v)) } catch (e) { } };
   const L = o => { const l = window.LANG ? LANG() : 'uz'; return (o && (o[l] || o.uz || o.en)) || { t: '', x: '' } };
-  const student = () => { try { return !!(window.ME && ME()) && !(window.isT && isT()) } catch (e) { return false } };
+  const student = () => { try { return !!(window.ME && ME()) && !(window.panelOn ? panelOn() : window.isT && isT()) } catch (e) { return false } };
   const prem = () => !!(window.pmIsPrem && pmIsPrem());
   const DAY = () => Math.floor((Date.now() + 5 * 36e5) / 864e5);
 

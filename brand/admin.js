@@ -34,7 +34,7 @@
   /* ---------- visits: on open, on every new page, and every 5 min while the tab is visible ---------- */
   let lastV = '', lastAt = 0, sentV = {}, SRC = null;
   function track(force) {
-    if (!ok() || (typeof isT === 'function' && isT())) return;
+    if (!ok() || (typeof isT === 'function' && isT()) || (window.isU && isU())) return;
     const v = curV() || 'home', now = Date.now();
     if (!force && v === lastV && now - lastAt < 290e3) return;
     if (!force && v !== lastV && sentV[v] && now - sentV[v] < 600e3 && now - lastAt < 290e3) { lastV = v; return }
@@ -93,9 +93,10 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   RV.stats = stub;
 
   /* ---------- admin header: icons, Payments badge, one scrolling row ---------- */
-  const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings' };
+  const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings', ustadm: 'users', ustoz: 'user' };
   const AD_NAME = window.__adName = 'Xurshidbek'; /* the panel greets the head admin by this name (Islamov, 2026-12-22) */
-  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs'];
+  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm'];
+  const UON = () => !!(window.uOn && uOn()); /* a teacher with a subscription is in their panel: the same look, own name, no search */
   const STABS = () => [['home', 'house', T('Overview', 'Umumiy')], ['people', 'users', T('Students', 'Oʻquvchilar')], ['money', 'crown', T('Money', 'Pul')], ['content', 'layers', T('Content', 'Kontent')], ['mkt', 'megaphone', 'Marketing'], ['tech', 'gauge', T('Technical', 'Texnik')]];
   const num = k => { try { return +sessionStorage.getItem(k) || 0 } catch (e) { return 0 } };
   const put = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h };
@@ -107,7 +108,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
     if (!on) { if (b.classList.contains('admx')) { b.classList.remove('admx'); if (window.prepApplyTheme) prepApplyTheme() } return }
     if (b.classList.contains('admx')) return;
     if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=2'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
-    skP.then(ok2 => { if (!ok2 || b.classList.contains('admx') || !isT() || !isAdm() || !ADV.includes(curV())) return; b.classList.add('admx'); if (window.prepApplyTheme) prepApplyTheme(); decorateNav() });
+    skP.then(ok2 => { if (!ok2 || b.classList.contains('admx') || !(UON() || isT() && isAdm() && ADV.includes(curV()))) return; b.classList.add('admx'); if (window.prepApplyTheme) prepApplyTheme(); decorateNav() });
   }
   function badge(b, n) { let bd = b.querySelector('.nb'); if (n && !bd) b.insertAdjacentHTML('beforeend', `<span class="nb">${n}</span>`); else if (bd) { if (!n) bd.remove(); else if (bd.textContent !== String(n)) bd.textContent = n } }
   /* sidebar extras: search, Statistika parts, group titles, who is logged in. Runs after every navUpdate(); only changes what differs. */
@@ -123,8 +124,10 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
       h.insertAdjacentHTML('beforeend', '<div class="axme"><i></i><span><b></b><small></small></span><u></u></div>');
     }
     const q = f.querySelector('input'), ph = T('Find a student', 'Oʻquvchini topish'); if (q.placeholder !== ph) { q.placeholder = ph; q.setAttribute('aria-label', ph) }
-    const nm = AD_NAME;
-    const me = h.querySelector('.axme'); put(me.querySelector('i'), esc(nm.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())); put(me.querySelector('b'), esc(nm)); put(me.querySelector('small'), T('Head admin', 'Bosh admin'));
+    let un = ''; if (UON()) try { un = localStorage.getItem('mls_utn') || T('Teacher', 'Ustoz') } catch (e) { un = T('Teacher', 'Ustoz') }
+    f.hidden = !!un; f.style.display = un ? 'none' : '';
+    const nm = un || AD_NAME;
+    const me = h.querySelector('.axme'); put(me.querySelector('i'), esc(nm.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())); put(me.querySelector('b'), esc(nm)); put(me.querySelector('small'), un ? T('Teacher', 'Ustoz') : T('Head admin', 'Bosh admin'));
     const st = n.querySelector('button[data-go="stats"]:not(.axt)'); if (!st) return;
     if (!n.querySelector('.axt')) {
       const grp = t => `<div class="axg">${t}</div>`;
@@ -144,9 +147,9 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hdrNav [data-adtab]'); if (b) store.set('adTab', b.dataset.adtab) }, true);
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k' && document.body.classList.contains('admx')) { const i = document.querySelector('header .axs input'); if (i && i.offsetParent) { e.preventDefault(); i.focus(); i.select() } } });
   function decorateNav() {
-    const on = typeof isT === 'function' && isT() && PREP();
+    const u = UON(), on = (u || typeof isT === 'function' && isT()) && PREP();
     document.body.classList.toggle('adm', !!on);
-    skin(!!on && isAdm() && ADV.includes(curV()) && !document.body.classList.contains('inexam'));
+    skin(!!on && (u || isAdm() && ADV.includes(curV())) && !document.body.classList.contains('inexam'));
     const n = document.getElementById('hdrNav'); if (!on || !n || !window.LI) return;
     if (document.body.classList.contains('admx')) sidebar(n);
     n.querySelectorAll(':scope>button[data-go]').forEach(b => { const k = b.dataset.go; if (NAVI[k] && !b.querySelector('.li')) b.insertAdjacentHTML('afterbegin', LI(NAVI[k])) });

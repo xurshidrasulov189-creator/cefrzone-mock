@@ -52,7 +52,8 @@ built-in browser when it is connected.
 | Admin panel (`brand/admin.js`, statistics, payments, inbox) | live | backend-developer + database-engineer |
 | Payments (manual receipt → admin ✅ in Telegram; Payme/Click later) | live (manual) | backend-developer + security-engineer |
 | Analytics (`visits`, `?src=` tags, `admin_funnel`) | live | growth-marketing-lead |
-| Teacher panel, AI tutor, Podcasts, RU UI, parent report | **removed 2026-12-11**; do not rebuild unless Islamov asks again | — |
+| Teacher panel (`hw/ustoz.js`, admin "Ustozlar", `tools/teacher_1224.sql`): teachers with a subscription, own groups only | live after the SQL is run | backend-developer + security-engineer |
+| AI tutor, Podcasts, RU UI, parent report | **removed 2026-12-11**; do not rebuild unless Islamov asks again | — |
 | Centre groups homework (`hw/`, group bot) | live | curriculum-designer |
 
 ## 3. The team (`.claude/agents/`)
