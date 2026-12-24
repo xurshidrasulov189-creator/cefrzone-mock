@@ -13,8 +13,18 @@
   const I = (n, c) => window.LI ? LI(n, c) : '';
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const G = (k, d) => store.get(k, d), S = (k, v) => store.set(k, v);
+  const DAY = () => Math.floor((Date.now() + 5 * 36e5) / 864e5); // Tashkent day number
   const SITE_URL = () => location.origin + location.pathname.replace(/[^/]*$/, '');
   const prem = () => { try { return !!(typeof pmIsPrem === 'function' && pmIsPrem()) } catch (e) { return false } };
+
+  /* ---------- 0. switches (2026-12-25) ----------
+     Three changes for the places where students were lost. 0 = that one is off and the old behaviour is back
+     (then bump funnel.js?v= in index.html).
+     bot   = after the first practice: one page "connect the bot" instead of the intro video + channel (those come on the next day)
+     split = the first practice in two halves: 3 gaps + score, then 3 more
+     mist  = after a result: a free exercise on these mistakes instead of the Premium offer */
+  window.PREP_FIX = { bot: 1, split: 1, mist: 1 };
+  const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
 
   /* ---------- 4. source tag names for the Statistika page ---------- */
   window.SRC_TAGS = () => ({
@@ -49,6 +59,7 @@
           /* quiet onboarding (2026-12-16): no automatic pop-ups between sign-up and the first result (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
           if (!nx || nx === 'home') S('afterLogin', 'first');
+          for (const k of ['botul', 'obvN', 'obv2']) try { localStorage.removeItem('mls_' + k) } catch (e) { } /* another student signed up on this phone before */
           S('obv', Date.now());
         }
       } catch (e) { }
@@ -66,7 +77,26 @@
   window.firstExercise = () => go('first'); /* for links from the bot */
   /* reading.js asks: is this test the first practice? (it was opened through #first and has no result yet) */
   window.prepFirstOn = (n, mode, part) => !!(n === 1 && mode === 'part' && part === 1 && G('first1', 0) && !(G('rdbest', {}) || {})[F1]);
-  window.prepFirstHint = () => `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash»ni bosing, ballingiz chiqadi.')}</small></span></div>`;
+  window.prepFirstHint = E => E && E.half === 2 ? midCard(E) : E && E.half === 1 ? `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 3 gaps, about 2 minutes', 'Birinchi mashqingiz: 3 ta boʻshliq, taxminan 2 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Check".', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Tekshirish»ni bosing.')}</small></span></div>` : `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash»ni bosing, ballingiz chiqadi.')}</small></span></div>`;
+  /* two halves (PREP_FIX.split): reading.js keeps E.half (1 = the first 3 gaps, 2 = these are checked, 3 more are open).
+     The attempt is still sent once, as the whole part of 6 questions. Leaving after the first half keeps the answers on the
+     device: the home page and the bot's "first practice" link open the second half. */
+  window.prepFirstHalf = (cur, qs) => {
+    if (!FX('split')) return 0;
+    if (cur && cur.half === 2) return 2;
+    return cur && qs.slice(3).some(q => String(cur.ans[q] || '').trim()) ? 0 : 1; /* started before this change: all 6 at once */
+  };
+  window.prepFirstMid = () => ev('mid_seen');
+  function midCard(E) {
+    const n = [1, 2, 3].filter(q => rdOk(E.t, q, E.ans[q])).length;
+    return `<div class="fnf1 fnmid" role="status">${I(n ? 'circle-check' : 'flag')}<span><b>${T(`${n} of 3 right`, `3 tadan ${n} tasi toʻgʻri`)}${n === 3 ? T(', great!', ', zoʻr!') : ''}</b><small>${n === 3 ? '' : T('Tap the lamp next to an answer to see why. ', 'Javob yonidagi chiroqchani bossangiz, sababi chiqadi. ')}${T('Three more gaps are left, about 2 minutes. Shall we go on?', 'Yana 3 ta boʻshliq qoldi, taxminan 2 daqiqa. Davom etamizmi?')}</small>
+      <span class="fnmb"><button type="button" class="pri" id="fnMidGo">${T('Yes, 3 more', 'Ha, yana 3 tasi')} ${I('arrow-right')}</button><button type="button" id="fnMidNo">${T('Later', 'Keyinroq')}</button></span></span></div>`;
+  }
+  window.prepFirstMidBind = x => {
+    const a = x.querySelector('#fnMidGo'), b = x.querySelector('#fnMidNo'); if (!a) return;
+    a.onclick = () => { ev('mid_go'); rdFocus(4) };
+    b.onclick = () => { ev('mid_later'); rdClose(); go('home') };
+  };
   /* the line on top of the first result (brand/ux.js afterResult): one main button, to the home page (video and channel on the way) */
   window.prepFirstBanner = E => {
     if (G('first1', 0)) { try { localStorage.removeItem('mls_first1') } catch (e) { } ev('first_done') }
@@ -81,9 +111,16 @@
      leaving it). mls_obv = time of the sign-up; dropped after 3 days. */
   const oHome = window.prepHome;
   if (typeof oHome === 'function') window.prepHome = function () {
+    const o2 = G('obv2', null);
+    if (o2 && ME() && DAY() > o2.d) { try { localStorage.removeItem('mls_obv2'); } catch (e) { } S('obvN', 9); S('obv', o2.at) }
     const at = G('obv', 0);
     if (at && ME()) {
+      /* the bot page: again at the next visit to the home page if it was left without a choice (reload, menu), at most 2 times;
+         mls_obvN 9 = the next day has come: the intro video and the channel page */
+      const k = G('obvN', 0);
+      if (FX('bot') && !G('botul', null) && k < 2 && Date.now() - at < 3 * 864e5) { S('obvN', k + 1); return go('botul') }
       try { localStorage.removeItem('mls_obv') } catch (e) { }
+      if (FX('bot') && k && k < 9) { S('obv2', { at, d: DAY() }); return oHome.apply(this, arguments) } /* the intro video and the channel page wait until the next day */
       const ch = !G('chan', null), vi = !G('intro', null);
       if (Date.now() - at < 3 * 864e5 && (ch || vi)) {
         if (ch) S('chanNext', 'home');
@@ -92,6 +129,54 @@
       }
     }
     return oHome.apply(this, arguments);
+  };
+
+  /* ---------- 4b. after the first practice: connect the bot (#botul, once, PREP_FIX.bot) ----------
+     Browser: t.me/<bot>?start=s_<code> (rpc student_tg, asked before the tap: phones block a window opened after a wait);
+     on return we ask student_tg again. Mini app: Telegram's own "allow messages" window (brand/deep.js prepTgLink).
+     Already connected, or the server does not answer: straight to the home page, the student is never held here. */
+  const tgAsk = () => { const m = ME(); return m && m.sid && m.pin ? Promise.race([rpc('student_tg', { p_sid: m.sid, p_pin: m.pin }), new Promise(r => setTimeout(() => r(null), 7000))]).catch(() => null) : Promise.resolve(null) };
+  RV.botul = async function () {
+    if (!ME()) return go('home');
+    const mini = !!(window.prepTgMini && prepTgMini()), here = () => cv() === 'botul' && !done;
+    let done = false, busyB = false, away = false;
+    const end = s => { if (done) return; done = true; off(); S('botul', { s, at: Date.now() }); ev('bot_' + s); if (cv() !== 'botul') return;
+      try { const h = history.state; if (h && h.cpv === 'botul') history.replaceState({ cpv: 'home', id: null }, '', location.pathname + location.search) } catch (e) { } /* the Back button must not return here */
+      go('home') };
+    const onVis = () => { if (document.visibilityState === 'visible' && away && here()) setTimeout(check, 700) };
+    const off = () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); window.removeEventListener('pageshow', onVis) };
+    document.addEventListener('visibilitychange', onVis); window.addEventListener('focus', onVis); window.addEventListener('pageshow', onVis);
+    if (window.onRoute) window.onRoute(v => { if (v !== 'botul') off() });
+    app.innerHTML = skel(2);
+    const t = await tgAsk(); if (!here()) return;
+    if (!t || !t.bot || (!t.linked && !t.code)) return end('skip');
+    if (t.linked && (!mini || prepTgWrites())) { store.set('tgok', ME().sid); return end('had') }
+    const url = 'https://t.me/' + encodeURIComponent(t.bot) + '?start=s_' + encodeURIComponent(t.code || ''), n = window.uxTodayWrong ? uxTodayWrong() : 0;
+    ev('bot_seen');
+    app.innerHTML = `<div class="uob fnch"><div class="card" style="padding:22px 20px;text-align:center">
+      <span class="fnchi">${I('send')}</span>
+      <h1 style="margin:12px 0 6px;font-size:clamp(23px,5.8vw,29px)">${T('Tomorrow the bot reminds you', 'Ertaga bot oʻzi eslatadi')}</h1>
+      <p class="sub" style="margin:0 0 14px">${n ? T(`You have ${n} mistakes to fix. `, `Tuzatadigan ${n} ta xatongiz bor. `) : ''}${T('One short task in the morning and one in the evening: your weak part, old mistakes and words.', 'Ertalab va kechqurun bittadan qisqa vazifa keladi: zaif partingiz, eski xatolaringiz va soʻzlaringiz.')}</p>
+      ${mini ? `<button type="button" class="pri big ugo" id="btGo">${I('send')}${T('Connect the bot', 'Botni ulash')}</button>` : `<a class="btn pri big ugo" id="btGo" href="${esc(url)}" target="_blank" rel="noopener">${I('send')}${T('Connect the bot', 'Botni ulash')}</a>`}
+      <p class="note" id="btMsg" role="status" style="margin:12px 0 0">${mini ? T(`Your Telegram is connected to the account “${esc(ME().name || '')}”, and the account opens here without a password.`, `Telegramingiz «${esc(ME().name || '')}» akkauntiga ulanadi va akkaunt shu yerda parolsiz ochiladi.`) : T(`Tap "Start" in your own Telegram, then come back here. It is connected to the account “${esc(ME().name || '')}” and can open it without a password.`, `Oʻz Telegramingizda «Start»ni bosing, keyin shu yerga qayting. U «${esc(ME().name || '')}» akkauntiga ulanadi va akkauntni parolsiz ocha oladi.`)}</p>
+      <p class="note" style="margin:10px 0 0"><a href="#" id="btLater" class="fnlt">${T('Later', 'Keyinroq')}</a></p></div></div>`;
+    const msg = x => { const m = q$('#btMsg'); if (m) { m.textContent = x; m.classList.add('fnbm') } };
+    async function check() {
+      if (!here() || busyB) return; busyB = true;
+      const r = await tgAsk(); busyB = false; if (!here()) return;
+      if (r && r.linked) { store.set('tgok', ME().sid); return end('ok') }
+      msg(T('Not connected yet. Tap the button again and press "Start" in Telegram.', 'Hali ulanmadi. Tugmani yana bosing va Telegramda «Start»ni bosing.'));
+    }
+    q$('#btGo').onclick = async () => {
+      ev('bot_tap');
+      if (!mini) { away = true; return } /* the link opens Telegram; onVis checks on return */
+      if (busyB) return; busyB = true; const r = await prepTgLink(); busyB = false; if (!here()) return;
+      if (r === 'ok') { store.set('tgok', ME().sid); return end('ok') }
+      msg(r === 'no' ? T('Messages are not allowed, so the bot cannot write. You can try again.', 'Xabarga ruxsat berilmadi, shuning uchun bot yoza olmaydi. Yana urinib koʻrishingiz mumkin.')
+        : r === 'other' ? T('Could not connect. This Telegram may already be connected to another account: check the Account page.', 'Ulanmadi. Bu Telegram boshqa akkauntga ulangan boʻlishi mumkin: Akkaunt sahifasida tekshiring.')
+          : T('Could not connect. Check your internet and try again.', 'Ulanmadi. Internetni tekshirib, yana urinib koʻring.'));
+    };
+    q$('#btLater').onclick = e => { e.preventDefault(); if (window.prepTgAsked) prepTgAsked(); end('later') };
   };
 
   /* ---------- 5. after sign-up: join the Telegram channel (one page, not a pop-up) ----------
@@ -190,7 +275,7 @@
     if (!slow) v.play().catch(() => { }); /* muted autoplay; if even that is blocked the poster + sound button stay */
   };
   const chSt = document.createElement('style');
-  chSt.textContent = `.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:44px;padding:10px 14px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
+  chSt.textContent = `.fnmb{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.fnmb button{min-height:44px}.fnmb .pri svg{color:inherit;width:18px;height:18px;margin:0}.rgoff{display:inline-block;width:92px;margin:0 3px;border-bottom:2px dashed var(--mut);vertical-align:baseline}.rx .rx-nav button.rx-fin.rxlt,html[data-pt=dark] .rx .rx-nav button.rx-fin.rxlt{background:var(--card)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:none!important}.fnlt{display:inline-block;min-height:44px;padding:10px 14px}.fnch .note.fnbm{color:var(--ink);font-weight:600}a.btn.ugo{display:flex;justify-content:center;align-items:center;gap:8px;box-sizing:border-box;text-decoration:none}.fnf1{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--card));line-height:1.4}.fnf1 svg{flex:none;width:22px;height:22px;margin-top:1px;color:var(--mint-d,#0b7a4f)}.fnf1 b{display:block;font-size:16px}.fnf1 small{display:block;margin-top:2px;font-size:14px;color:var(--mut)}.fnin{max-width:420px;margin:0 auto}.fninv{position:relative;border-radius:22px;overflow:hidden;background:#0b1626;aspect-ratio:9/16;width:min(100%,calc((100vh - 222px - var(--tgtop,0px) - var(--tg-safe-area-inset-bottom,0px))*.5625));margin:0 auto}.fninv video{width:100%;height:100%;object-fit:cover;display:block}.fninsnd{position:absolute;right:12px;top:12px;z-index:2;opacity:1!important;display:flex;gap:8px;align-items:center;min-height:44px;padding:10px 16px;border-radius:99px;border:0;background:rgba(255,255,255,.94)!important;color:#0f2a4a!important;font-weight:800;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.3)}.fninsnd svg{width:20px;height:20px}.fninn{position:absolute;z-index:2;left:50%;top:11%;transform:translateX(-50%);max-width:90%;padding:8px 16px;border-radius:99px;background:#3ddc97;color:#0f2a4a;font-weight:800;font-size:clamp(16px,4.6vw,20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 6px 18px rgba(0,0,0,.3);animation:fninp .5s ease}@keyframes fninp{from{opacity:0;transform:translate(-50%,-8px)}}.fninend{position:absolute;inset:auto 0 0 0;padding:22px 18px 20px;display:grid;gap:8px;text-align:center;color:#fff;background:linear-gradient(transparent,rgba(8,18,32,.92) 30%)}.fninend b{font-size:22px}.fninend span{font-size:16px;line-height:1.4}.fninend .pri{margin-top:6px;width:100%}.fninsk{text-align:center;margin:12px 0 0}.fninsk a{display:inline-block;min-height:44px;padding:10px 14px}[hidden].fninsnd,.fninn[hidden],.fninend[hidden]{display:none}@media(prefers-reduced-motion:reduce){.fninn{animation:none}}.fnch .fnchi{width:64px;height:64px;border-radius:20px;display:inline-grid;place-items:center;background:#2aabee;color:#fff;font-size:30px}.fnch .fnchi svg{width:32px;height:32px}`;
   document.head.appendChild(chSt);
 
   /* ---------- 2. level page: welcome card for new students + share the result ---------- */

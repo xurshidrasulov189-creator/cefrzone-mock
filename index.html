@@ -76,8 +76,8 @@ document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getIt
    New module: add it to M and, if a page needs it, to V. */
 (function(){
 var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=7'],writing:['writing/writing.js?v=25','words/uzen.js?v=3'],listening:['listening/listening.js?v=35'],extra:['brand/extra.js?v=16'],
-sell:['brand/sell.js?v=15'],boost:['brand/boost.js?v=8'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
-game:['brand/game.css?v=3','brand/game.js?v=10'],rank:['brand/rank.css?v=4','brand/rank.js?v=4'],live:['brand/live.js?v=8'],check:['brand/check.js?v=4'],proof:['brand/proof.js?v=5'],hello:['brand/hello.js?v=5'],season:['brand/season.js?v=3'],deep:['brand/deep.js?v=2'],
+sell:['brand/sell.js?v=16'],boost:['brand/boost.js?v=8'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
+game:['brand/game.css?v=3','brand/game.js?v=10'],rank:['brand/rank.css?v=4','brand/rank.js?v=4'],live:['brand/live.js?v=8'],check:['brand/check.js?v=4'],proof:['brand/proof.js?v=5'],hello:['brand/hello.js?v=5'],season:['brand/season.js?v=3'],deep:['brand/deep.js?v=3'],
 duel:['brand/duel.js?v=7'],articles:['articles/articles.js?v=14'],wpath:['articles/articles.js?v=14','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=11'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2'],wsample:['writing/sample.js?v=1'],last10:['brand/last10.js?v=1']};
 var ST=['sell','boost','game','rank','live','check','hello'],GS=['lskill','proof'],AF=['testui','tap','soffit','micro','sfx','season'],RX=['testui','tap'];
 function me(){try{var m=JSON.parse(localStorage.getItem('mls_student'));return !!(m&&m.sid)}catch(e){return false}}
@@ -130,7 +130,7 @@ window.lzAfter=function(){
  },2500)})};
 })()</script>
 <!-- a plain link (2026-12-24, was document.write after counts.js): the browser finds it at once, the first paint comes earlier -->
-<link rel="stylesheet" href="brand/prep.css?v=36">
+<link rel="stylesheet" href="brand/prep.css?v=37">
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -499,22 +499,22 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 (function(){try{var L=localStorage,l=L.getItem('mls_lang');if(SITE!=='prep'||location.hash||/[?&](go|h|mv|admin|duel|cert|fr|reinst)\b/.test(location.search)||L.getItem('mls_student')||L.getItem('mls_prevme')||(l&&l!=='"uz"'))return;
 document.getElementById('app').innerHTML='<section class="ph"><div class="in"><div><span class="eyb"><i></i>Multilevel / CEFR tayyorgarlik</span><h1>Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.</h1><p class="lead">Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.</p><div class="cta"><button class="pri big" id="earlyGo" type="button">Bepul boshlash · 1 daqiqa</button></div></div></div></section>';
 document.getElementById('earlyGo').onclick=function(){window.__early='welcome';this.textContent='Ochilmoqda…'}}catch(e){}})()</script>
-<script>lzPre()</script><script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script>LZ('lskill')</script><script src="brand/prep.js?v=56"></script>
+<script>lzPre()</script><script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script>LZ('lskill')</script><script src="brand/prep.js?v=57"></script>
 <script>LZ('tap')</script>
-<script src="reading/reading.js?v=50"></script>
+<script src="reading/reading.js?v=51"></script>
 <script src="premium/premium.js?v=44"></script>
 <script>LZ('writing')</script>
 <script>LZ('listening')</script>
 <script src="hub/hub.js?v=29"></script>
 <script>LZ('extra')</script>
-<script src="brand/ux.js?v=25"></script>
-<script src="brand/admin.js?v=21"></script>
+<script src="brand/ux.js?v=26"></script>
+<script src="brand/admin.js?v=22"></script>
 <script src="brand/news.js?v=19"></script>
 <script src="brand/grow.js?v=20"></script>
-<script src="brand/funnel.js?v=16"></script>
+<script src="brand/funnel.js?v=17"></script>
 <script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=10"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
 <script src="brand/sync.js?v=7"></script>
-<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=25"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
+<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=26"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */

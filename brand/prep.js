@@ -96,7 +96,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
      mls_obflow {at} is set at sign-up (brand/funnel.js) and removed when the student opens any page outside that path
      (the plan page included) or after 2 days. Also quiet for everyone: while the level test runs (its pages only) and for
      10 minutes after it ends, so the result screen is the only "celebration". */
-  const OBV = /^(account|level|first|[rl](test|res|part))$/;
+  const OBV = /^(account|level|first|botul|[rl](test|res|part))$/;
   const cvq = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const jg = k => { try { return JSON.parse(lg(k) || 'null') } catch (e) { return null } };
   window.prepQuiet = function () {
@@ -331,7 +331,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const r = resumeTest();
     if (r && !(R && LVK[r.key[0]] && LVK[r.key[0]].includes(r.key.slice(1)))) return { k: 'resume', ic: r.ic, go: r.go, id: r.id, t: T('Your unfinished test', 'Tugallanmagan testingiz'), s: esc(r.t) + ' · ' + T('your answers are kept', 'javoblaringiz saqlangan'), b: T('Continue the test', 'Testni davom ettirish') };
     /* a student with no practice yet starts with the 5-minute part, not the 20-minute level test (2026-12-22: 42% never reached a first test) */
-    if (!didOwnTest() && !U.lv && !(sget('rdbest', {}) || {})['1:part:1']) return { k: 'first', ic: 'book-open', go: 'first', t: T('Your first practice', 'Birinchi mashqingiz'), s: T('6 gaps · about 5 min · you see your score at once', '6 ta boʻshliq · taxminan 5 daq · ball darhol chiqadi'), b: T('Start', 'Boshlash') };
+    if (!didOwnTest() && !U.lv && !(sget('rdbest', {}) || {})['1:part:1']) return { k: 'first', ic: 'book-open', go: 'first', t: T('Your first practice', 'Birinchi mashqingiz'), s: window.PREP_FIX && PREP_FIX.split ? T('3 gaps · about 2 min · you see your score at once', '3 ta boʻshliq · taxminan 2 daq · ball darhol chiqadi') : T('6 gaps · about 5 min · you see your score at once', '6 ta boʻshliq · taxminan 5 daq · ball darhol chiqadi'), b: T('Start', 'Boshlash') };
     if (!U.lv) return { k: 'level', ic: 'flag', go: 'level', t: T('Take the level test', 'Daraja testini ishlang'), s: T('20 min · 3 short parts · estimated 0–75 score and your level map', '20 daq · 3 ta qisqa part · taxminiy 0–75 ball va daraja xaritangiz'), b: T('Start the level test', 'Daraja testini boshlash') };
     if (!didOwnTest()) return { k: 'first', ic: 'book-open', go: 'rtest', id: '1|part|1', t: T('Your first Reading part', 'Birinchi Reading partingiz'), s: T('Test 1 · Part 1 · free · about 6 min', 'Test 1 · Part 1 · bepul · taxminan 6 daq'), b: T('Start Part 1', 'Part 1 ni boshlash') };
     /* 2-week level checkpoint (brand/check.js): only with a level AND an own test, never inside a test; "Keyinroq" = 2 days */
@@ -430,7 +430,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
   /* ---------- mobile bottom menu: Bosh · Multilevel ▴ · Mashq ▴ · Men ▴ (profile, plan, Premium) ---------- */
   const pmOn = () => { try { return !!(window.pmIsPrem && window.pmIsPrem()) } catch (e) { return false } };
   const TABG = { ml: 'ml', live: 'live', ex: 'ex', tools: 'ex', plan: 'me', leaders: 'me', premium: 'me', me: 'me' };
-  const TABV = { rprem: 'premium', wpath: 'ex', lstrat: 'ml', weekly: 'ml', certs: 'me', kanal: 'home', intro: 'home', first: 'home' }; /* views without a group of their own */
+  const TABV = { rprem: 'premium', wpath: 'ex', lstrat: 'ml', weekly: 'ml', certs: 'me', kanal: 'home', intro: 'home', first: 'home', botul: 'home' }; /* views without a group of their own */
   const tabOf = v => { if (TABV[v]) return TABV[v] === 'premium' && pmOn() ? 'me' : TABV[v]; const g = v === 'teacher' ? '' : ['home', 'check', 'welcome'].includes(v) ? 'home' : TABG[window.prepGroupOf ? prepGroupOf(v) : ''] || 'home'; return g === 'live' && !pmOn() ? 'ml' : g };
   const SHT = () => ({ ml: 'Multilevel', live: T('Live', 'Jonli'), ex: T('Practice', 'Mashq'), me: T('Me', 'Men') });
   function sheetItems(k) {

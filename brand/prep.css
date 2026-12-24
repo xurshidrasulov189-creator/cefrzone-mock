@@ -669,6 +669,7 @@ html:not([data-pt=dark]) .card:is(.rres,.wres),html.mlite:not([data-pt=dark]) .c
 html[data-pt=dark] .rx .rx-nav button.a:not(.rx-fin){background-color:color-mix(in srgb,var(--acc) 26%,var(--card))!important;border-color:var(--acc)!important}
 html[data-pt=dark] .rx .lbar button#lsPP{background-color:var(--acc)!important;border-color:var(--acc)!important;color:var(--acc-ink)}
 html[data-pt=dark] button.rexb{color:var(--ink)}
+html[data-pt=dark] .rx .rx-nav button.ok{background-color:#12805a!important;border-color:#3ddc97!important;color:#fff}html[data-pt=dark] .rx .rx-nav button.bad{background-color:#b3323a!important;border-color:#ff8d8d!important;color:#fff}
 /* 2026-12-23: low-contrast labels. Light: "Part N" on the part cards (mint, amber on white). Dark: white text on the light blue B2 chip. */
 html:not([data-pt=dark]) .rpc .n{color:color-mix(in srgb,var(--c) 45%,var(--ink))}
 html[data-pt=dark] .chip[style*="--c:var(--b2)"]{color:var(--acc-ink)}

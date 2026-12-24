@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "fixnow_1225",
+   "date": "2026-12-25",
+   "icon": "notebook-pen",
+   "color": "#0b7a4f",
+   "go": "mistakes",
+   "uz": {
+    "t": "Xatolaringizni darhol tuzating",
+    "x": "Reading yoki Listening natijasida «Hozir tuzatish» tugmasi chiqadi: shu testdagi xatolaringizni yana bir marta ishlaysiz, keyin shu partdan yangi bepul mashq ochiladi."
+   },
+   "en": {
+    "t": "Fix your mistakes at once",
+    "x": "A Reading or Listening result now has a “Fix them now” button: answer the questions you got wrong once more, then a new free test of the same part opens."
+   }
+  },
+  {
    "id": "last10_1225",
    "date": "2026-12-25",
    "icon": "calendar-days",

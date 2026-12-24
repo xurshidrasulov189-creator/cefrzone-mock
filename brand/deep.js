@@ -67,6 +67,23 @@
       `Bu Telegram «${m.name || ''}» akkauntiga ulansinmi? Bot har kuni qisqa vazifa yuboradi va akkaunt shu yerda parolsiz ochiladi.`), ok => { if (ok) allow() });
   }
 
+  /* the "connect the bot" page after the first result (brand/funnel.js RV.botul): the student's tap there is the yes.
+     → 'ok' | 'no' (did not allow messages) | 'other' (this Telegram or account is connected elsewhere) | 'err' */
+  window.prepTgMini = () => { const W = window.Telegram && Telegram.WebApp; return !!(W && W.initData && window.gwFnPost && W.isVersionAtLeast && W.isVersionAtLeast('6.9')) };
+  window.prepTgWrites = () => { try { return !!Telegram.WebApp.initDataUnsafe.user.allows_write_to_pm } catch (e) { return false } };
+  window.prepTgAsked = () => ls('botask', String(Date.now()));
+  window.prepTgLink = async function () {
+    const W = Telegram.WebApp, m = me(), u = (W.initDataUnsafe || {}).user || {}; if (!m) return 'err';
+    window.prepTgAsked();
+    const ok = prepTgWrites() || await new Promise(r => { try { W.requestWriteAccess(r) } catch (e) { r(false) } });
+    if (!ok) return 'no';
+    try {
+      const r = await gwFnPost({ tglink: { init: W.initData, sid: m.sid, pin: m.pin } });
+      if (r && r.ok) { ls('botlink', JSON.stringify({ k: m.sid + '|' + (u.id || ''), at: Date.now() })); return 'ok' }
+      return r && r.ok === false ? 'other' : 'err';
+    } catch (e) { return 'err' }
+  };
+
   window.addEventListener('load', () => {
     if (code) start();
     if (!inMini()) return;
