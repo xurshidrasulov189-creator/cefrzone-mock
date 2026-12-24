@@ -35,6 +35,7 @@ PENDING = [
     ('hw_pre_1215.sql', 'homework: no dictation, unit vocab test in every Pre-Intermediate lesson (data, idempotent)'),
     ('hw_pi_script_writing.sql', 'Pre-Intermediate script dictation + letter writing (data, idempotent)'),
     ('student_report.sql', 'admin student reports (read-only functions)'),
+    ('hw_control_1224.sql', 'homework: forgive / swap / cancel a lesson, days off, new students start from the day they join (re-creates hw_me, hw_task, hw_px_key, rep_work, hw_due, hw_rank)'),
 ]
 OPTIONAL = [
     ('kpi_1216.sql', 'KPI functions (2026-12-16)'),
