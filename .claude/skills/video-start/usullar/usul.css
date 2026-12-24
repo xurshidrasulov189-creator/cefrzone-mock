@@ -18,7 +18,7 @@
 .u-chat .hd{display:flex;align-items:center;gap:24px;background:#fff;padding:26px 34px;flex:none;color:#111}.u-chat .hd .av{width:92px;height:92px;border-radius:50%;background:#5aa9e6;color:#fff;display:flex;align-items:center;justify-content:center;font:700 44px/1 Rub;overflow:hidden}.u-chat .hd .av img{width:100%}
 .u-chat .hd b{display:block;font:700 44px/1.1 Rub}.u-chat .hd span{font:500 32px/1.2 Rub;color:#6b8596}
 .u-chat .bd{position:relative;flex:1;overflow:hidden}.u-chat .in{position:absolute;left:0;right:0;top:0;padding:30px}
-.u-msg{max-width:78%;width:max-content;border-radius:34px;padding:20px 30px 22px;font:500 46px/1.25 Rub;color:#0d1b26;margin-bottom:20px;transform-origin:0 100%}.u-msg small{float:right;font:500 28px/1 Rub;color:#7c97a6;margin:22px 0 0 22px}
+.u-msg{display:flow-root;max-width:78%;width:max-content;border-radius:34px;padding:20px 30px 22px;font:500 46px/1.25 Rub;color:#0d1b26;margin-bottom:20px;transform-origin:0 100%}.u-msg small{float:right;font:500 28px/1 Rub;color:#7c97a6;margin:22px 0 0 22px}
 .u-msg.o{background:#fff;border-bottom-left-radius:8px}.u-msg.m{background:#d9fdc4;margin-left:auto;border-bottom-right-radius:8px;transform-origin:100% 100%}.u-msg.m small{color:#4fae4e}.u-msg img{display:block;width:100%;border-radius:22px;margin-bottom:10px}
 .u-dots{display:inline-flex;gap:12px;padding:10px 0}.u-dots i{width:18px;height:18px;border-radius:50%;background:#8fa5b2}
 /* 21 */
