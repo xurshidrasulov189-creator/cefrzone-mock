@@ -171,9 +171,9 @@
   const T2 = (en, uz) => (typeof window.T === 'function' ? window.T(en, uz) : uz);
   const I = n => (window.LI ? LI(n) : '');
   const GATED = new Set(['rpart', 'rtest', 'rres', 'lpart', 'ltest', 'lres', 'wtask', 'wtest', 'wres', 'whist', 'wtpl', 'wdrill', 'wbuild',
-    'topic', 'vocab', 'pmock', 'coach', 'leaders', 'friends', 'squad', 'chat', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
+    'topic', 'vocab', 'pmock', 'coach', 'leaders', 'friends', 'squad', 'chat', 'voice', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
     'shadow', 'duel', 'weekly', 'articles', 'article', 'grammar', 'gram', 'hw', 'hwb', 'hwl', 'hwp', 'hws', 'hwsc', 'hwwr', 'hwsh', 'hwv', 'hwart', 'hwpx', 'hwfilm', 'hwrd', 'hwls', 'hwgr', 'certs', 'yutuqlar', 'lstrat', 'chk', 'wpath', 'kanal', 'intro', 'first']);
-  const NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', learn: 'Speaking', coach: 'Speaking coach', friends: T2('Friends', 'Doʻstlar'), squad: 'Squad', chat: 'Chat', pmock: 'Speaking mock', duel: T2('Duel', 'Duel'),
+  const NAME = { reading: 'Reading', listening: 'Listening', writing: 'Writing', learn: 'Speaking', coach: 'Speaking coach', friends: T2('Friends', 'Doʻstlar'), squad: 'Squad', chat: 'Chat', voice: T2('Speaking together', 'Birga Speaking'), pmock: 'Speaking mock', duel: T2('Duel', 'Duel'),
     weekly: T2('Mock of the week', 'Hafta mocki'), level: T2('Level test', 'Daraja testi'), articles: T2('Articles', 'Maqolalar'), grammar: T2('Grammar', 'Grammatika'),
     words: T2('My words', 'Lugʻatim'), today: T2('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), plan: T2('My plan', 'Mening rejam'), demo: 'Speaking demo', hw: T2('Homework', 'Uyga vazifa') };
   const fam = v => /^r(part|test|res)$/.test(v) ? 'reading' : /^l(part|test|res)$/.test(v) ? 'listening' : /^w(task|test|res|hist|tpl|drill|build)$/.test(v) ? 'writing' : /^(topic|vocab)$/.test(v) ? 'learn' : /^(gram)$/.test(v) ? 'grammar' : /^(article)$/.test(v) ? 'articles' : /^hw/.test(v) ? 'hw' : /^(map|score|calc|predict)$/.test(v) ? 'darajam' : v;
