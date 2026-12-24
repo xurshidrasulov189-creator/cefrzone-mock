@@ -317,7 +317,7 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 .spin{width:54px;height:54px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--blue);margin:8px auto 14px;animation:czSpin .9s linear infinite}@keyframes czSpin{to{transform:rotate(360deg)}}
 /* phones */
 @media(max-width:700px){
- button,.btn{min-height:48px}input,select,textarea{font-size:17px}input:not([type=radio]):not([type=checkbox]):not([type=range]),select,textarea{min-height:48px}
+ button,.btn{min-height:48px}input,select,textarea{font-size:17px}input,select,textarea{min-height:48px}input[type=radio],input[type=checkbox],input[type=range]{min-height:0}
  header{padding:8px 12px;gap:8px}body.inexam header{flex-wrap:nowrap}body.inexam .brand{flex:0 1 auto;overflow:hidden}body.inexam .brand svg{height:22px}#btnExit,#hdrExam .pill{flex:none}#hdrExam{gap:8px!important;flex-wrap:nowrap}#hdrExam .pill{font-size:12px}#btnExit{padding:8px 12px}.hdrsub{display:none}.nav button{font-size:15px;padding:8px 9px}
  main{padding-left:12px;padding-right:12px}
  .exam{padding:14px 12px}.stp{margin-bottom:14px}

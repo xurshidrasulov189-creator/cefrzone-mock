@@ -268,7 +268,7 @@ html[data-pt=dark] .amqr span{background:rgba(255,255,255,.06)}html[data-pt=dark
 @media(max-width:620px){.ascw{grid-template-columns:1fr;justify-items:center;gap:16px}.ascl{flex-direction:row;flex-wrap:wrap;justify-content:center}.ascl li{padding:8px 10px;flex:1 1 40%}.ascl b{font-size:13px}}
 /* off switches */
 html.mlite .mblobs{display:none}
-.mrest,.mrest::before,.mrest::after,.mrest *,.mrest *::before,.mrest *::after,html.mhid *,html.mhid *::before,html.mhid *::after{animation-play-state:paused!important}
+.mrest,.mrest::before,.mrest::after,.mrest *,.mrest *::before,.mrest *::after,html.mhid *,html.mhid *::before,html.mhid *::after{animation-play-state:paused!important}.mrest.mcin{animation-play-state:running!important}
 html.mlite :is(.amqr,.prmt,.ptmt,.pwml i,.eyb i,#pcert .pcf,.ascl u,.prepi *),html.mlite .prembtn::after,html.mlite #pmPill::after{animation:none!important}html.mlite .ascl li.on u{transform:none}
 html.mlite :is(.amq,.ptm){overflow-x:auto}
 @media(prefers-reduced-motion:reduce){.mblobs,.mburst{display:none}.amqr{animation:none!important;flex-wrap:wrap;width:auto}.amqr span:nth-child(n+9){display:none}.aphn img{transition:none!important}.acar>*{transition:none!important;transform:none!important;opacity:1!important}.mcin,.mpop,.mshake,.mwig,.ppbox,.prepi *,.pwml i,.ascl u,.prembtn::after,#pmPill::after{animation:none!important}button:active,.card[data-go]:active{scale:none}.mtilt{transform:none!important}}`;

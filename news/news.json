@@ -9,11 +9,11 @@
    "go": "reading",
    "uz": {
     "t": "Javoblaringiz endi yoʻqolmaydi",
-    "x": "Yarim qolgan bir nechta test birga saqlanadi va bosh sahifadan davom etadi. Internet uzilsa ham natija keyin yuboriladi. Reading 1–10 izohlari toʻliq oʻzbekcha boʻldi, grammatika mashqlari esa qisqa va toʻliq shaklni ham qabul qiladi."
+    "x": "Yarim qolgan bir nechta test birga saqlanadi, oxirgisi bosh sahifada chiqadi. Internet uzilsa ham natija keyin yuboriladi. Reading 1–10 izohlari toʻliq oʻzbekcha boʻldi, grammatika mashqlari esa qisqa va toʻliq shaklni ham qabul qiladi."
    },
    "en": {
     "t": "Your answers are safe now",
-    "x": "Several unfinished tests are kept at the same time and continue from the home page. If the internet drops, your result is sent later. Reading 1–10 explanations are fully in Uzbek, and grammar exercises accept both short and full forms."
+    "x": "Several unfinished tests are kept at the same time; the latest one shows on the home page. If the internet drops, your result is sent later. Reading 1–10 explanations are fully in Uzbek, and grammar exercises accept both short and full forms."
    }
   },
   {
@@ -1632,7 +1632,7 @@
    "go": "listening",
    "uz": {
     "t": "Listening: 🖍 belgilash",
-    "x": "Endi Listening testida ham muhim soʻzlarni Reading’dagidek rangli belgilab qoʻyish mumkin."
+    "x": "Endi Listening testida ham muhim soʻzlarni Readingdagidek rangli belgilab qoʻyish mumkin."
    },
    "en": {
     "t": "Listening: 🖍 highlighter",

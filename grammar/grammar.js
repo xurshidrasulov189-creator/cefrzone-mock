@@ -24,14 +24,15 @@ function grSave(id, k, v) { const d = grDone(); d[id] = Object.assign({}, d[id],
 const grFull = x => !!x && x.ex >= 70 && x.sp && x.wr;
 const grNorm = s => String(s || '').toLowerCase().replace(/[’‘`ʼ]/g, "'").replace(/[—–]/g, '-').replace(/[.,!?;:"]/g, ' ').replace(/\s+/g, ' ').trim();
 /* the same answer in the full and in the short form: I'll = I will, can't = cannot, 'd = would / had, he's = he is / he has */
-function grForms(s) {
+function grForms(s, own) { /* own = the student's text: only there an unclear 's / 'd may stand for both words; in the key it would let "She is gone home" pass */
   s = grNorm(s).replace(/\u2026/g, ' ').replace(/\b(can't|cannot)\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/\bshan't\b/g, 'shall not').replace(/\blet's\b/g, 'let us')
     .replace(/n't\b/g, ' not').replace(/'ll\b/g, ' will').replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have');
   let L = [s]; const two = (rx, a, b) => { L = L.reduce((o, x) => rx.test(x) ? o.concat(x.replace(rx, '$1' + a), x.replace(rx, '$1' + b)) : o.concat(x), []) };
+  if (!own) return L.map(x => x.replace(/\s+/g, ' ').trim());
   two(/(^|[a-z])'d\b/g, ' would', ' had'); two(/\b(he|she|it|that|there|here|what|who|where|how)'s\b/g, ' is', ' has');
-  return L.map(x => x.replace(/\s+/g, ' ').trim());
+  return [s].concat(L).map(x => x.replace(/\s+/g, ' ').trim());
 }
-const grOk = (val, ans) => { const V = grForms(val).filter(Boolean); return !!V.length && String(ans).split('|').some(a => a && grForms(a).some(x => V.includes(x))) };
+const grOk = (val, ans) => { const V = grForms(val, true).filter(Boolean); return !!V.length && String(ans).split('|').some(a => a && grForms(a).some(x => V.includes(x))) };
 const grMix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t } return a };
 const grHi = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b class="grh">$1</b>');
 function grSay(txt, b) {

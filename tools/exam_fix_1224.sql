@@ -820,10 +820,10 @@ declare v_no boolean := false;
 begin
   if coalesce(new.img, '') = '' or coalesce(new.status, 'new') <> 'new' then return new; end if;
   -- per internet address: 20 receipt pictures a day (mobile networks share addresses, so not lower)
-  if rate_add('pay:ip:' || md5(coalesce(att_ip(), '?')), 86400, 1) > 20 then raise exception 'too many'; end if;
+  if rate_add('pay:ip:' || md5(coalesce(att_ip(), '?')), 86400, 1) > 20 then v_no := true; end if;
   -- never refuse a real payment: when the database is nearly full or the daily pool (40 MB) is used up, only the picture is left out
   if pg_database_size(current_database()) > 470 * 1048576 then v_no := true;
-  elsif rate_add('pay_img_day', 86400, octet_length(new.img)) > 40000000 then v_no := true; end if;
+  elsif not v_no and rate_add('pay_img_day', 86400, octet_length(new.img)) > 40000000 then v_no := true; end if;
   if v_no then
     new.img := '';
     perform tg_send('💳 Yangi toʻlov soʻrovi keldi, lekin chek rasmi saqlanmadi (bazada joy kam). Oʻquvchi: '
@@ -1168,15 +1168,16 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare gr groups; s students; g jsonb; w text; q text := code_seq('gr:' || att_ip());
   nm text := nm_clean(p_name); k text := lower(nm_clean(p_name));
 begin
-  if att_ip() is not null and adm_ctr(q, 40, false) then raise exception 'busy'; end if;   -- 40 wrong codes in 15 minutes from one address
   select * into gr from groups where code = upper(trim(coalesce(p_code, ''))) or length(code_norm(p_code)) >= 3 and code_norm(code) = code_norm(p_code)
     order by (code = upper(trim(coalesce(p_code, '')))) desc limit 1;
   if gr.id is null then
+    if att_ip() is not null and adm_ctr(q, 40, false) then raise exception 'busy'; end if;   -- 40 wrong codes in 15 minutes; never checked for an existing member: the counters are shared
     if att_ip() is not null then perform adm_ctr(q, 40, true); end if;
     raise exception 'wrong group code';
   end if;
   select * into s from students where group_id = gr.id and name_key = k;
   if s.id is null then
+    if att_ip() is not null and adm_ctr(q, 40, false) then raise exception 'busy'; end if;
     if length(nm) < 5 or length(nm) > 80 or nm !~ '\S+ \S+' then raise exception 'bad name'; end if;
     w := pw_weak(p_pw, null); if w is not null then raise exception '%', w; end if;
     if rate_add('join:' || gr.id::text, 3600, 1) > 60 then raise exception 'busy'; end if;

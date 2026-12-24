@@ -202,7 +202,7 @@ function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(
 .pmpl.on{border-color:var(--plum);background:#fbf6ff;box-shadow:0 0 0 3px rgba(52,0,64,.08)}.pmpl .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--plum);flex:none;display:grid;place-items:center}.pmpl.on .rd:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum)}
 .pmpl .pn{flex:1}.pnw{white-space:nowrap}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}
 .pmbdg{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.pmbdg .pmdisc,.pmbdg .pmbest{margin-left:0;white-space:nowrap;line-height:1.35}
-.pmpl .pn{min-width:0}@media(max-width:560px){.pmpl{position:relative}html .pmplans{gap:14px;margin-top:14px}.pmbdg{position:absolute;top:-11px;right:12px;margin:0}}
+.pmpl .pn{min-width:0}@media(max-width:480px){.pmpl small .pnw{white-space:normal}}@media(max-width:560px){.pmpl{position:relative}html .pmplans{gap:14px;margin-top:14px}.pmbdg{position:absolute;top:-11px;right:12px;margin:0}}
 
 .pmx{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;line-height:1.3;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
 .pmx th{position:sticky;top:0;background:#fbf6ff;font-size:12.5px;padding:8px 4px;text-align:center;border-bottom:2px solid var(--line);z-index:1}.pmx th small{display:block;font-weight:600;color:var(--mut);font-size:12px}.pmx th.pp{color:var(--plum)}
@@ -469,7 +469,7 @@ RV.premium = async function () {
 function pmCtx(view, el) {
   const id = el?.dataset?.id || '', B = window.__pmBankN || 0;
   const C = {
-    speaking: ['mic', '🎙', T('More Speaking topics', 'Koʻproq Speaking mavzusi'), T(`Premium opens all${B ? ' ' + B : ''} topics with B2/C1 sample answers, vocabulary and feedback on your answers.`, `Premium bilan${B ? ' ' + B + ' ta' : ''} mavzuning hammasi ochiladi: B2/C1 namuna javoblar, lugʻat va javoblaringizga feedback.`)],
+    speaking: ['mic', '🎙', T('More Speaking topics', 'Koʻproq Speaking mavzusi'), T(`Standard opens 20 topics, Pro and Max all${B ? ' ' + B : ''}: B2/C1 sample answers, vocabulary and feedback on your answers.`, `Standard tarifida 20 ta, Pro va Maxda${B ? ' ' + B + ' ta mavzuning hammasi' : ' hamma mavzu'} ochiladi: B2/C1 namuna javoblar, lugʻat va javoblaringizga feedback.`)],
     phrases: ['message-circle', '💬', T('100 idioms, 100 linkers, 81 phrases by part, 60 phrasal verbs', '100 idioma, 100 bogʻlovchi, 81 ta qismlar boʻyicha ibora, 60 frazali feʼl'), T('With examples, word cards and quizzes. They lift your Speaking and Writing score.', 'Misollar, soʻz kartalari va testlar bilan. Speaking va Writing ballingizni oshiradi.')],
     feedback: ['message-square-quote', '📝', T('Feedback on every answer', 'Har javobingizga feedback'), T('Send your answer and get a score, your mistakes and a better version. Every day.', 'Javobingizni yuborasiz: ball, xatolar va yaxshilangan variantni olasiz. Har kuni.')],
     reading: ['book-open', '📖', T('More Reading tests', 'Koʻproq Reading testi'), T('Every test with explanations for each answer and a PDF.', 'Har bir test, har bir javobga izoh va PDF bilan.')],
