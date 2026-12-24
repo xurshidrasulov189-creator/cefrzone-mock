@@ -155,7 +155,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   function wrapSecure() {
     const o = window.stSecure; if (typeof o !== 'function' || o.__gw) return;
     const f = async function (force) {
-      const m = me(); if (m && m.tg) return;
+      const m = me(); if (m && m.tg && force !== 'need') return; /* 'need': before disconnecting Telegram (app.js) */
       if (m && !force) { try { const a = await rpc('student_acc', { p_sid: m.sid, p_pin: m.pin }); if (a && a.tg && !(a.pw && a.phone)) { setMe(Object.assign({}, m, { tg: true })); return } } catch (e) { } }
       return o.apply(this, arguments);
     };

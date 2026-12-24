@@ -56,6 +56,7 @@
     const reg = left == null ? (soon ? T(`Registration for the ${name(soon)} exam closes on ${dm(soon.reg)}, payment until ${dm(soon.pay)}.`, `${name(soon)} imtihoniga roʻyxat ${dm(soon.reg)}da yopiladi, toʻlov ${dm(soon.pay)}gacha.`) : '') : left >= 0 ? T(`Registration for ${name(s)} closes on ${dm(s.reg)}, payment until ${dm(s.pay)}.`, `${name(s)} imtihoniga roʻyxat ${dm(s.reg)}da yopiladi, toʻlov ${dm(s.pay)}gacha.`) : T(`Registration for ${name(s)} is closed.`, `${name(s)} imtihoniga roʻyxat yopilgan.`);
     return `<div class="card bxe" id="bxE"><h3>${I('calendar-days', '📅')}<span>${p && r.n ? T(`Best for you: ${pmName(p)}`, `Sizga shu mos: ${pmName(p)}`) : T('When is your exam?', 'Imtihoningiz qachon?')}</span></h3>
       <p>${why || T('Tap your session: we show the plan that is enough for you.', 'Sessiyangizni bosing: sizga qaysi tarif yetishini koʻrsatamiz.')}</p>${examChips(r && r.exam)}
+      ${p && r.n && window.PREP_FIX && PREP_FIX.plan ? `<button type="button" class="pri big prembtn pmbuy" id="bxPl" data-pm="${r.d}">${T(`Get ${pmName(p)}`, `${pmName(p)} tarifini olish`)}</button><small>${T('The other two plans are below.', 'Qolgan ikki tarif pastda.')}</small>` : ''}
       ${L.length || reg ? `<small>${reg ? reg + ' ' : ''}${T('Check the dates on my.gov.uz.', 'Sanalarni my.gov.uz da tekshiring.')}</small>` : ''}</div>`;
   };
   window.pmExamBind = redraw => document.querySelectorAll('#bxE [data-ses]').forEach(b => b.onclick = () => { ev('pm_exam'); saveExam(b.dataset.ses); store.set('pmPlanD', 0); redraw() });
@@ -155,18 +156,20 @@
   const isReady = () => ready || (ready = on() ? rpc('web_login_ready', {}).then(r => r === true, () => { ready = null; return false }) : Promise.resolve(false));
   function draw(box, err) {
     const x = get();
-    box.innerHTML = x ? `<div class="bxl2"><p>${T('Choose this number in the bot:', 'Botda shu raqamni tanlang:')}</p><b class="bxn">${+x.num}</b><button type="button" class="big" id="bxTo">${I('send', '📨')} ${T('Open Telegram', 'Telegramni ochish')}</button><small>${T('Press Start, choose the number, then come back here. The site opens by itself.', '«Start»ni bosing, raqamni tanlang va shu yerga qayting. Sayt oʻzi ochiladi.')}</small><button type="button" class="bxl" id="bxNo">${T('Cancel', 'Bekor qilish')}</button></div>`
+    box.innerHTML = x ? `<div class="bxl2"><p>${T('Remember this number, you choose it in the bot:', 'Shu raqamni eslab qoling, botda uni tanlaysiz:')}</p><b class="bxn">${+x.num}</b><a class="btn big pri" id="bxTo" href="https://t.me/${encodeURIComponent(x.bot)}?start=w_${encodeURIComponent(x.code)}" target="_blank" rel="noopener">${I('send', '📨')} ${T('Open Telegram', 'Telegramni ochish')}</a><small>${T('Press Start, choose the number, then come back here. The site opens by itself.', '«Start»ni bosing, raqamni tanlang va shu yerga qayting. Sayt oʻzi ochiladi.')}</small><button type="button" class="bxl" id="bxNo">${T('Cancel', 'Bekor qilish')}</button></div>`
       : `<button type="button" class="big" id="bxTg">${I('send', '📨')} ${T('Continue with Telegram', 'Telegram bilan kirish')}</button><small>${T('For new and old accounts. No password needed.', 'Yangi va eski akkaunt uchun. Parol kerak emas.')}</small>`;
     box.insertAdjacentHTML('beforeend', `<p class="note" role="alert" style="color:var(--red);margin:0;text-align:center">${err || ''}</p>`);
-    const link = x && 'https://t.me/' + x.bot + '?start=w_' + x.code;
     const a = box.querySelector('#bxTg'); if (a) a.onclick = async () => {
-      a.disabled = true; let win = null; try { win = window.open('', '_blank') } catch (e) { } /* opened inside the tap: phones block a window opened after a wait */
+      a.disabled = true; let win = null;
+      /* 2026-12-25 (PREP_FIX.tg): no empty window any more. It covered the number the student has to choose in the bot, and the browser
+         inside Instagram does not open it. Now: the number first, then a plain link to Telegram. */
+      if (!(window.PREP_FIX && PREP_FIX.tg)) try { win = window.open('', '_blank') } catch (e) { }
       try {
         const r = await rpc('web_login_new', {}); put({ code: r.code, secret: r.secret, num: r.num, bot: r.bot, exp: Date.now() + (r.sec || 600) * 1000 - 5000 }); ev('tgweb_start');
         const u = 'https://t.me/' + r.bot + '?start=w_' + r.code; draw(box); poll(box); if (win) win.location = u;
       } catch (e) { if (win) try { win.close() } catch (y) { } draw(box, e.net ? T('No internet connection.', 'Internet aloqasi yoʻq.') : T('Telegram log-in is busy now. Use your phone number.', 'Telegram orqali kirish hozir band. Telefon raqam bilan kiring.')) }
     };
-    const t = box.querySelector('#bxTo'); if (t) t.onclick = () => window.open(link, '_blank', 'noopener');
+    const t = box.querySelector('#bxTo'); if (t) t.onclick = () => ev('tgweb_open'); /* a plain link */
     const n = box.querySelector('#bxNo'); if (n) n.onclick = () => { put(null); clearTimeout(tm); draw(box) };
   }
   function poll(box) {

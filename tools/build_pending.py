@@ -60,6 +60,7 @@ LAST = [
     ('voice_1224.sql', 'two friends practise Speaking by voice (new table and functions; adds a kind to chat_msgs; uses chat_1224)'),
     ('exam_fix_1224.sql', 'fixes of the 2026-12-24 examination (typed answers, fast admin pages, disk brake, receipts, recordings, limits)'),
     ('finish_1224.sql', 'admin session token, keys of the paid articles and grammar lessons, no free Premium for centre groups (re-creates teacher_ok, change_pw, prem_key, t_prem_key)'),
+    ('dropoff_1225.sql', 'disconnecting Telegram also ends its log-in, admin_drop for Statistika (re-creates student_tg_off)'),
     ('teacher_1224.sql', 'teacher panel: subscriptions, own groups only, own syllabus (swaps the caller check of the homework admin functions; re-creates auth_tid, rd_premium, plan_tier, hw_adm, hw_group_save, hw_student, hw_syl_get, hw_syl_save)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
@@ -131,6 +132,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.tch_id(text, boolean)', 'execute') and not has_function_privilege('anon', 'public.hw_file_ok(text, text)', 'execute')
          and not has_table_privilege('anon', 'public.hw_plans', 'select')
          and to_regprocedure('public.t_link(text, uuid, text)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 't:%' teacher_ready,
+       (select prosrc ~ 'tg_uid = null' and prosrc ~ 'need password' from pg_proc where proname = 'student_tg_off')
+         and to_regprocedure('public.admin_drop(text, int)') is not null drop_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'

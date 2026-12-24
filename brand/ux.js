@@ -210,6 +210,22 @@
       easier(s, E);
     }
   }
+  /* the second and later full mocks of a skill: the first one and this one, side by side (2026-12-25; switch PREP_FIX.grow).
+     Only different tests are compared: the same test again is easier. No promise and no offer. */
+  function growCard(s, E) {
+    if (!(window.PREP_FIX && PREP_FIX.grow) || E.mode !== 'mock' || E.duel || document.querySelector('#uGrow')) return;
+    const at = document.querySelector('.ubn'), M = attempts().filter(a => a.s === s && a.m === 'mock' && a.P && a.at <= E.when).sort((a, b) => a.at - b.at), now = M[M.length - 1];
+    if (!now || now.at !== E.when || M.slice(0, -1).some(a => +a.t === +now.t)) return;
+    const old = M[0]; if (old === now) return;
+    const sc = a => to75(Object.values(a.P).reduce((x, p) => x + p[0], 0), 35), a = sc(old), b = sc(now), d = b - a;
+    const D = PARTS[s].filter(p => old.P[p] && now.P[p]).map(p => [p, now.P[p][0] - old.P[p][0]]).sort((x, y) => d > 0 ? y[1] - x[1] : x[1] - y[1]), top = D[0];
+    const n = M.length, bar = (l, v, c) => `<div class="ugr"><span>${l}</span><i><b class="${c}" style="width:${Math.max(4, Math.round(v / 75 * 100))}%"></b></i><strong>${v}</strong></div>`;
+    const h = `<div class="card ugrow" id="uGrow"><h3>${I('trending-up')} ${T(`Before and now: ${SKN[s]}`, `Oldin va hozir: ${SKN[s]}`)}</h3>${bar(T('1st mock', '1-mock'), a, '')}${bar(T(`Mock ${n}`, `${n}-mock`), b, 'on')}
+      <p>${d > 0 ? `<b>+${d} ${T('points', 'ball')}.</b> ${top && top[1] > 0 ? T(`You grew most in Part ${top[0]}: ${top[1]} more right answers.`, `Eng koʻp Part ${top[0]} da oʻsdingiz: ${top[1]} ta koʻproq toʻgʻri javob.`) : ''}`
+        : d === 0 ? T('The same score as in your first mock.', 'Ball birinchi mockdagi bilan bir xil.') + (top && top[1] < 0 ? ' ' + T(`Look at Part ${top[0]} again.`, `Part ${top[0]} ni qayta koʻring.`) : '')
+          : T(`${-d} points lower than the first mock. One mock is not a conclusion yet.`, `Birinchi mockdan ${-d} ball past. Bitta mock hali xulosa emas.`) + (top && top[1] < 0 ? ' ' + T(`Most was lost in Part ${top[0]}.`, `Eng koʻp yoʻqotish Part ${top[0]} da.`) : '')}</p><small>${T('An estimate on the 0–75 scale.', '0–75 shkalasida taxminiy.')}</small></div>`;
+    const res = document.querySelector('.rres') || at; if (!res) return; res.insertAdjacentHTML('afterend', h); if (window.prepEv) prepEv('grow_seen');
+  }
   /* between the parts of the level test: only "1/3 tayyor · Davom etish"; the full result of the part opens on request */
   function midLevel() {
     const b = document.querySelector('.ubn'), w = b && b.parentNode; if (!w) return;
@@ -262,7 +278,7 @@
     B.insertAdjacentHTML('afterend', `<div class="ubr" id="uEasy"><span class="ubi">${I('zap')}</span><span><b>${T('This one was hard, that is normal', 'Bu qiyinroq chiqdi, bu normal holat')}</b><small>${t}, ~${p1 ? MIN[s][1] : 4} ${T('min', 'daqiqa')}</small></span><button class="pri">${T('Start', 'Boshlash')} ${I('arrow-right')}</button></div>`);
     document.querySelector('#uEasy button').onclick = () => { if (window.prepEv) try { prepEv('easy_go') } catch (e) { } p1 ? practisePart(s, 1) : go('mistakes') };
   }
-  function wrapResult(name, s) { const o = window[name]; if (typeof o !== 'function' || o.__ux) return; const f = function () { const r = o.apply(this, arguments); try { afterResult(s) } catch (e) { console.warn('ux', e) } if (window.sellResult) try { sellResult(s) } catch (e) { console.warn('ux', e) } return r }; f.__ux = 1; window[name] = f }
+  function wrapResult(name, s) { const o = window[name]; if (typeof o !== 'function' || o.__ux) return; const f = function () { const r = o.apply(this, arguments); try { afterResult(s); growCard(s, s === 'r' ? RD.E : LS.E) } catch (e) { console.warn('ux', e) } if (window.sellResult) try { sellResult(s) } catch (e) { console.warn('ux', e) } return r }; f.__ux = 1; window[name] = f }
 
   /* ---------- today ---------- */
   function todayState() { const d = DAY(); let x = G('today', null); if (!x || x.d !== d) x = { d, s: [0, 0, 0] }; return x }
@@ -298,7 +314,7 @@
 .uopt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--card))}.uopt.no .ck{background:var(--red);border-color:var(--red);color:#fff}
 html[data-pt=dark] .uqk .uopt.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 20%,var(--card))!important}html[data-pt=dark] .uqk .uopt.no{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 18%,var(--card))!important}
 .uqf{margin-top:14px;padding:12px 14px;border-radius:14px;font-size:16px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--ok) 13%,var(--card))}.uqf.no{background:color-mix(in srgb,var(--red) 10%,var(--card))}
-.uqpm{display:inline-block;padding:12px 4px;color:var(--amb-d,#8a5200);font-weight:700}html[data-pt=dark] .uqpm{color:var(--amb)}.uqn{text-align:center;margin-top:16px}.uqr{text-align:center;padding:26px 20px}.uqr .sub{margin-bottom:0}
+.ugrow{margin-top:14px;padding:16px 18px}.ugrow h3{margin:0 0 12px;font-size:18px;display:flex;gap:8px;align-items:center}.ugr{display:grid;grid-template-columns:64px 1fr 32px;gap:10px;align-items:center;margin:8px 0;font-size:15px}.ugr i{height:12px;border-radius:99px;background:color-mix(in srgb,var(--mut) 18%,transparent);overflow:hidden}.ugr i b{display:block;height:100%;border-radius:99px;background:var(--mut)}.ugr i b.on{background:var(--acc)}.ugr strong{text-align:right;font-size:18px}.ugrow p{margin:12px 0 4px;line-height:1.45}.ugrow small{color:var(--mut);font-size:14px}.uqpm{display:inline-block;padding:12px 4px;color:var(--amb-d,#8a5200);font-weight:700}html[data-pt=dark] .uqpm{color:var(--amb)}.uqn{text-align:center;margin-top:16px}.uqr{text-align:center;padding:26px 20px}.uqr .sub{margin-bottom:0}
 .uqi{display:inline-grid;place-items:center;width:60px;height:60px;border-radius:18px;background:var(--mint-s);color:var(--mint-d)}.uqi svg{width:30px;height:30px}
 .uqs{margin:10px 0 2px;font-size:26px;font-weight:700;color:var(--mut)}.uqs b{font-size:54px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .uobd{padding:16px}.uobd label{display:block;font-weight:700;margin-bottom:8px}.uobd input{width:100%;font-size:18px;min-height:52px}.uobd .note{margin:10px 0 0}

@@ -337,10 +337,10 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   let CACHE = null; /* {days, at, S, F, I, A, errI, errA} */
   async function load(days, force) {
     if (!force && CACHE && CACHE.days === days && Date.now() - CACHE.at < 120e3) return CACHE;
-    const pw = tpw(), [s, f, i, a] = await Promise.allSettled([rpc('admin_stats', { pw, p_days: days }), rpc('admin_funnel', { pw, p_days: days }), rpc('admin_insights', { pw, p_days: days }), rpc('admin_grow', { pw, p_days: days })]);
+    const pw = tpw(), [s, f, i, a, dr] = await Promise.allSettled([rpc('admin_stats', { pw, p_days: days }), rpc('admin_funnel', { pw, p_days: days }), rpc('admin_insights', { pw, p_days: days }), rpc('admin_grow', { pw, p_days: days }), rpc('admin_drop', { pw, p_days: days })]);
     if (s.status !== 'fulfilled') throw s.reason;
     const S = s.value || {}; if (f.status === 'fulfilled' && f.value && f.value.signed != null) S.funnel = f.value;
-    CACHE = { days, at: Date.now(), S, I: i.status === 'fulfilled' ? i.value : null, A: a.status === 'fulfilled' ? a.value : null, errI: i.status === 'rejected' ? i.reason.message : '', errA: a.status === 'rejected' ? a.reason.message : '' };
+    CACHE = { days, at: Date.now(), S, D: dr.status === 'fulfilled' ? dr.value : null, I: i.status === 'fulfilled' ? i.value : null, A: a.status === 'fulfilled' ? a.value : null, errI: i.status === 'rejected' ? i.reason.message : '', errA: a.status === 'rejected' ? a.reason.message : '' };
     try { sessionStorage.setItem('mls_admpend', String(S.pending || 0)) } catch (e) { }
     if (window.__adNav) window.__adNav();
     return CACHE;
@@ -442,6 +442,13 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
 
   /* payment funnel, in order (2026-12-14): built only from event counts admin_grow already returns (visits.view =
      pm_view, pm_plan_*, rprem, pm_receipt, pm_sent) + paid payments from admin_stats. Distinct devices where the RPC gives them. */
+  /* where new devices stop (tools/dropoff_1225.sql admin_drop); without that SQL the card is not shown */
+  function dropCard(C) {
+    const R = C.D && C.D.rows; if (!R || !Object.keys(R).length) return '';
+    const N = [['none', T('Never signed up', 'Akkaunt ochmadi')], ['new', T('New account', 'Yangi akkaunt')], ['old', T('Old student, new device', 'Eski oʻquvchi, yangi qurilma')]].filter(x => R[x[0]]);
+    const L = [['dev', T('Devices', 'Qurilma')], ['gone', T('Left at once', 'Darrov ketdi')], ['welcome', T('Tapped "Start"', 'Boshlashni bosdi')], ['qk', T('1-minute exercise done', '1 daqiqalik mashqni tugatdi')], ['onb', T('4 questions done', '4 savolni tugatdi')], ['account', T('Opened the sign-up page', 'Roʻyxat sahifasini ochdi')], ['tg', T('Telegram log-in started', 'Telegram bilan kirishni boshladi')], ['tgok', T('Telegram log-in done', 'Telegram bilan kirdi')], ['first', T('First practice done', 'Birinchi mashqni tugatdi')], ['pm', T('Premium page', 'Premium sahifasi')], ['pay', T('Payment page', 'Toʻlov sahifasi')]];
+    return `<div class="card sec"><h3>${I('layers')}${T('Where new devices stop', 'Yangi qurilmalar qayerda toʻxtaydi')} · ${per(C.days)}</h3><div style="overflow-x:auto"><table class="tbl"><tr><th></th>${N.map(n => `<th>${n[1]}</th>`).join('')}</tr>${L.map(l => `<tr><td>${l[1]}</td>${N.map(n => { const v = +R[n[0]][l[0]] || 0, d = +R[n[0]].dev || 0; return `<td><b>${fmt(v)}</b>${l[0] !== 'dev' && d ? ` <small>${pct(v, d)}%</small>` : ''}</td>` }).join('')}</tr>`).join('')}</table></div><p class="note2" style="margin:8px 0 0">${T('Only devices seen for the first time in this period.', 'Faqat shu davrda birinchi marta kirgan qurilmalar.')}</p></div>`;
+  }
   function payFunnel(C) {
     const { S, A } = C, P = per(C.days), L = (A && A.sections) || null;
     if (!L) return `<div class="card sec"><h3>${I('layers')}${T('Payment funnel', 'Toʻlov voronkasi')} · ${P}</h3><p class="note2" style="margin:0">${T('Needs admin_grow (grow_features.sql).', 'admin_grow kerak (grow_features.sql).')}</p></div>`;
@@ -469,7 +476,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   }
   function paneMoney(C) {
     const { S, I: Iq } = C, P = per(C.days);
-    if (!Iq) return `<div class="pane"><div class="kp k4"><div class="k"><div class="l">${T('Revenue', 'Daromad')} · ${P}</div><div class="v sm">${som(S.revenue)}</div></div></div>${payFunnel(C)}<div class="sec">${sqlNote('admin_insights.sql', T('money details', 'pul tahlilini'))}</div></div>`;
+    if (!Iq) return `<div class="pane"><div class="kp k4"><div class="k"><div class="l">${T('Revenue', 'Daromad')} · ${P}</div><div class="v sm">${som(S.revenue)}</div></div></div>${payFunnel(C)}${dropCard(C)}<div class="sec">${sqlNote('admin_insights.sql', T('money details', 'pul tahlilini'))}</div></div>`;
     const mix = (Iq.plan_mix || []);
     return `<div class="pane">
      <div class="kp k4">
@@ -483,7 +490,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
       <div class="card"><h3>${I('crown')}${T('Which plans sell', 'Qaysi tarif sotilyapti')} · ${P}</h3>${mix.length ? hbars(mix.map(m => [m.days >= 80 ? T('3 months', '3 oy') : m.days >= 25 ? T('1 month', '1 oy') : m.days + ' ' + T('days', 'kun'), m.n, short(m.sum)]), 'var(--amb,#ffb547)') : none(T('No payments in this period.', 'Bu davrda toʻlov yoʻq.'))}
        <p class="note2" style="margin:14px 0 0">${T('Waiting for ✅', '✅ kutayotgan cheklar')}: <b>${fmt(S.pending)}</b> · <a href="#" data-go="rpay">${T('open Payments', 'Toʻlovlarni ochish')} →</a></p></div>
      </div>
-     ${payFunnel(C)}
+     ${payFunnel(C)}${dropCard(C)}
      <div class="card sec"><h3>${I('megaphone')}${T('Which source brings paying students', 'Qaysi manba toʻlovchi olib keladi')}</h3>${(Iq.src_conv || []).length ? `<div class="cow"><table><tr><th>${T('Source', 'Manba')}</th><th class="n">${T('visitors', 'tashrif')}</th><th class="n">${T('signed up', 'roʻyxat')}</th><th class="n">${T('paid (all time)', 'toʻlagan (jami)')}</th></tr>${Iq.src_conv.map(s => `<tr><td>${esc(SRCN()[s.s] || s.s)}</td><td class="n">${fmt(s.v)}</td><td class="n">${fmt(s.st)}</td><td class="n"><b>${fmt(s.p)}</b></td></tr>`).join('')}</table></div>` : none()}</div>
      <p class="note2" style="margin-top:12px">${T('People to write to (Premium ending, win-back, quiet Premium) are in Overview → Today’s jobs, with ready messages.', 'Yozish kerak boʻlgan odamlar (Premium tugayotgan, qaytarish, ishlamayotgan Premium) — Umumiy → Bugungi ishlar’da, tayyor matn bilan.')}</p>
     </div>`;
