@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "reyting_1224",
+   "date": "2026-12-24",
+   "icon": "trophy",
+   "color": "#8b5cf6",
+   "go": "leaders",
+   "uz": {
+    "t": "Yangi reyting, 24 titul va ligalar",
+    "x": "Hafta, umumiy va guruh boʻyicha oʻrningizni koʻring. Mashq qiling, titul oling va uni profilingizda tanlang: u reytingda ismingiz yonida turadi. Har oy yangi liga mavsumi boshlanadi."
+   },
+   "en": {
+    "t": "New ranking, 24 titles and leagues",
+    "x": "See your place for the week, all time and in your group. Practise, earn a title and pick it in your profile: it shows next to your name in the ranking. A new league season starts every month."
+   }
+  },
+  {
    "id": "tariflar_1223",
    "date": "2026-12-23",
    "icon": "crown",
