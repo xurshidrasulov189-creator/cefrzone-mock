@@ -70,7 +70,7 @@
   window.firstExercise = () => go('first'); /* for links from the bot */
   /* reading.js asks: is this test the first practice? (it was opened through #first and has no result yet) */
   window.prepFirstOn = (n, mode, part) => !!(n === 1 && mode === 'part' && part === 1 && G('first1', 0) && !(G('rdbest', {}) || {})[F1]);
-  window.prepFirstHint = () => `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash» ni bosing, ballingiz chiqadi.')}</small></span></div>`;
+  window.prepFirstHint = () => `<div class="fnf1">${I('sparkles')}<span><b>${T('Your first practice: 6 gaps, about 5 minutes', 'Birinchi mashqingiz: 6 ta boʻshliq, taxminan 5 daqiqa')}</b><small>${T('Write one word from the text in each gap. The answer is usually in the sentence before it. Then tap "Finish" to see your score.', 'Har bir boʻshliqqa matndan bitta soʻz yozing. Javob odatda undan oldingi gapda. Keyin «Yakunlash»ni bosing, ballingiz chiqadi.')}</small></span></div>`;
   /* the line on top of the first result (brand/ux.js afterResult): one main button, to the home page (video and channel on the way) */
   window.prepFirstBanner = E => {
     if (G('first1', 0)) { try { localStorage.removeItem('mls_first1') } catch (e) { } ev('first_done') }
@@ -129,7 +129,7 @@
         <span class="fnchi">${I('send')}</span>
         <h1 style="margin:12px 0 6px;font-size:clamp(24px,6vw,30px)">${miss ? T('We could not see you in the channel yet', 'Hali kanalda koʻrinmayapsiz') : T('Last step: join our Telegram channel', 'Oxirgi qadam: Telegram kanalimizga qoʻshiling')}</h1>
         <p class="sub" style="margin:0 0 6px">${first ? esc(first) + ', ' : ''}${T('every day: useful words, exam tips, short tests and news about the platform.', 'kanalda har kuni foydali soʻzlar, imtihon maslahatlari, qisqa testlar va platforma yangiliklari.')}</p>
-        <p class="note" style="margin:0 0 16px">${T('Tap "Join", then come back here: we continue automatically.', '«Qoʻshilish» ni bosing, keyin shu yerga qayting: davom etish oʻzi boshlanadi.')}</p>
+        <p class="note" style="margin:0 0 16px">${T('Tap "Join", then come back here: we continue automatically.', '«Qoʻshilish»ni bosing, keyin shu yerga qayting: davom etish oʻzi boshlanadi.')}</p>
         <button type="button" class="pri big ugo" id="chJoin">${I('send')}${T('Join @' + CH, '@' + CH + ' ga qoʻshilish')}</button>
         <button class="big ugo" id="chDone" style="margin-top:10px${away || miss ? '' : ';display:none'}">${I('check')}${T('I joined, continue', 'Qoʻshildim, davom etish')}</button>
         <p class="note" style="margin:14px 0 0"><a href="#" id="chLater">${T('Later', 'Keyinroq')}</a></p></div></div>`;
@@ -217,7 +217,7 @@
     if (lv && !on && !app.querySelector('#fnShare')) {
       /* below the main "Rejamni koʻrish" button, as a secondary (outline) action: the result screen has ONE main button */
       const c = document.createElement('div'); c.className = 'card fnsh';
-      c.innerHTML = `<div><b>${T('Share your result', 'Natijangizni ulashing')}</b><p class="note" style="margin:4px 0 0">${T('A picture with your level and score: send it to friends or post it in your story.', 'Darajangiz va balingiz yozilgan rasm: doʻstlaringizga yuboring yoki storyga qoʻying.')}</p></div>
+      c.innerHTML = `<div><b>${T('Share your result', 'Natijangizni ulashing')}</b><p class="note" style="margin:4px 0 0">${T('A picture with your level and score: send it to friends or post it in your story.', 'Darajangiz va ballingiz yozilgan rasm: doʻstlaringizga yuboring yoki storyga qoʻying.')}</p></div>
         <button id="fnShare">${I('image')}${T('Make the picture', 'Rasmni olish')}</button>`;
       const d = w.querySelector('.ulvd') || w.querySelector('#lvPlan'), card = w.querySelector('.card'); w.insertBefore(c, d ? d.nextSibling : card ? card.nextSibling : null);
       c.querySelector('#fnShare').onclick = () => shareLevel(lv);
@@ -320,9 +320,9 @@
   }
   function body(s, f) {
     const more = f.more > 0 ? f.more : '';
-    if (s === 'w') return T(`You have used your ${f.free} free Writing checks. With Premium every text gets marks, mistakes in Uzbek and a better version${more ? `, and all ${more + 3} Writing tests open` : ''}.`, `${f.free} ta bepul Writing tekshiruvingizni ishlatdingiz. Premium bilan har bir yozuvga ball, oʻzbekcha xatolar va yaxshilangan variant${more ? `, hamda barcha ${more + 3} ta Writing testi ochiladi` : ''}.`);
-    if (s === 's') return T(`You have practised every part of the ${f.free} free Speaking topics. Premium opens ${more || 'all the other'} topics, feedback on your answers and full Speaking mocks.`, `${f.free} ta bepul Speaking mavzusining hamma partini ishladingiz. Premium bilan yana ${more || 'barcha'} ta mavzu, javoblaringizga feedback va toʻliq Speaking mocklar ochiladi.`);
-    return T(`You have finished all ${f.free} free ${SK[s]} tests. Premium opens ${more ? more + ' more' : 'all'} ${SK[s]} tests with Uzbek explanations for every mistake.`, `${f.free} ta bepul ${SK[s]} testining hammasini ishladingiz. Premium bilan yana ${more ? more + ' ta' : 'barcha'} ${SK[s]} testi, har bir xatoga oʻzbekcha izoh bilan ochiladi.`);
+    if (s === 'w') return T(`You have used your ${f.free} free Writing checks. With Premium you get marks, mistakes in Uzbek and a better version every day, and more Writing tests open.`, `${f.free} ta bepul Writing tekshiruvingizni ishlatdingiz. Premium bilan har kuni ball, oʻzbekcha xatolar va yaxshilangan variant olasiz, koʻproq Writing testi ochiladi.`);
+    if (s === 's') return T(`You have practised every part of the ${f.free} free Speaking topics. Premium opens more topics, feedback on your answers and full Speaking mocks.`, `${f.free} ta bepul Speaking mavzusining hamma partini ishladingiz. Premium bilan koʻproq mavzu, javoblaringizga feedback va toʻliq Speaking mocklar ochiladi.`);
+    return T(`You have finished all ${f.free} free ${SK[s]} tests. Premium opens more ${SK[s]} tests with Uzbek explanations for every mistake.`, `${f.free} ta bepul ${SK[s]} testining hammasini ishladingiz. Premium bilan koʻproq ${SK[s]} testi, har bir xatoga oʻzbekcha izoh bilan ochiladi.`);
   }
   function offer(s, f) {
     if (document.querySelector('.fnpm')) return;

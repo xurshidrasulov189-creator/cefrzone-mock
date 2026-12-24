@@ -75,7 +75,7 @@ body.rdx-on #szSnow,body.inexam #szSnow,body.rdx-on .szgar,body.inexam .szgar,bo
     let anchor = app.querySelector('.pdh, .ph'); if (!anchor) return;
     if (anchor.classList.contains('pdh') && anchor.nextElementSibling) anchor = anchor.nextElementSibling;
     const T = window.T || ((e, u) => u);
-    anchor.insertAdjacentHTML('afterend', `<div class="szcd" role="note"><span class="szt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M2 12h20"/></svg></span><div><b>${T('New Year 2027 is coming', 'Yangi yil 2027 ga oz qoldi')}</b><small>${T('Meet it one level higher: 20 minutes a day.', 'Uni bir daraja yuqori kutib oling: kuniga 20 daqiqa.')}</small></div><div class="szn"></div></div>`);
+    anchor.insertAdjacentHTML('afterend', `<div class="szcd" role="note"><span class="szt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffd27a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M2 12h20"/></svg></span><div><b>${T('New Year 2027 is coming', '2027-yilga oz qoldi')}</b><small>${T('Meet it one level higher: 20 minutes a day.', 'Uni bir daraja yuqori kutib oling: kuniga 20 daqiqa.')}</small></div><div class="szn"></div></div>`);
     tick();
   }
   function tick() {

@@ -157,7 +157,7 @@
     /* sections go before "How it works" */
     const how = $q('.lhow'), anchor = how && how.closest('section');
     let html = '';
-    if (R.length) html += `<section class="ls prsec" id="prRes"><div class="lsh"><h2>${T('Our students’ results', 'Oʻquvchilarimiz natijalari')}</h2><p>${T('Real Multilevel certificates of students who prepared on CEFRprep.', 'CEFRprep da tayyorlangan oʻquvchilarning haqiqiy Multilevel natijalari.')}</p></div>
+    if (R.length) html += `<section class="ls prsec" id="prRes"><div class="lsh"><h2>${T('Our students’ results', 'Oʻquvchilarimiz natijalari')}</h2><p>${T('Real Multilevel certificates of students who prepared on CEFRprep.', 'CEFRprepda tayyorlangan oʻquvchilarning haqiqiy Multilevel natijalari.')}</p></div>
       ${R.length >= 4 ? marquee('prmr', R.map(resCard).join(''), R.length) : `<div class="prrow">${R.map(resCard).join('')}</div>`}</section>`;
     if (okV) {
       const L = V.list, a = L.filter((_, i) => i % 2 === 0), b = L.filter((_, i) => i % 2 === 1);
@@ -226,7 +226,7 @@
       try {
         await within(rpc('review_save', { p_sid: m.sid, p_pin: m.pin, p_stars: sel, p_body: form.querySelector('textarea').value, p_ctx: ctx }), 8000);
         ls('rvw', { done: Date.now(), stars: sel });
-        c.innerHTML = `<div class="prah"><span class="prai ok">${I('check')}</span><div><b>${T('Thank you!', 'Rahmat!')}</b><small>${T('Your rating was sent.', 'Bahoyingiz yuborildi.')}</small></div></div>`;
+        c.innerHTML = `<div class="prah"><span class="prai ok">${I('check')}</span><div><b>${T('Thank you!', 'Rahmat!')}</b><small>${T('Your rating was sent.', 'Bahongiz yuborildi.')}</small></div></div>`;
         setTimeout(() => { c.classList.add('out'); setTimeout(() => c.remove(), 400) }, 2600);
       } catch (er) { a.disabled = false; msg.textContent = T('Could not send now. Try again later.', 'Hozir yuborib boʻlmadi. Keyinroq urinib koʻring.') }
     };
@@ -246,7 +246,7 @@
     if (!el) return;
     const head = `<h3>${I('message-circle')}${T('Student reviews', 'Oʻquvchilar fikri')}</h3><p class="note2" style="margin:-4px 0 10px">${T('Only reviews you mark ✓ (with text) are shown on the home page. The stars count every rating.', 'Bosh sahifada faqat siz ✓ belgilagan (matnli) fikrlar chiqadi. Yulduzlar hamma bahodan hisoblanadi.')}</p>`;
     el.innerHTML = head + `<p class="note2">${T('Loading…', 'Yuklanmoqda…')}</p>`;
-    let L; try { L = await within(rpc('admin_reviews', { pw: tpw() }), 8000) } catch (e) { el.innerHTML = head + `<p class="note2">${T('Not available yet: run tools/reviews.sql in Supabase.', 'Hali yoqilmagan: Supabase da tools/reviews.sql ni ishga tushiring.')}</p>`; return }
+    let L; try { L = await within(rpc('admin_reviews', { pw: tpw() }), 8000) } catch (e) { el.innerHTML = head + `<p class="note2">${T('Not available yet: run tools/reviews.sql in Supabase.', 'Hali yoqilmagan: Supabaseda tools/reviews.sql ni ishga tushiring.')}</p>`; return }
     const row = x => `<div class="pradm ${x.status}" data-id="${x.id}"><div><b>${E(x.name)}</b> ${stars(x.stars)} ${x.prem ? '<span class="prvp">Premium</span>' : ''}<small class="note2"> · ${E(String(x.at || '').slice(0, 10))}${x.ctx ? ' · ' + E(x.ctx) : ''} · ${x.status === 'ok' ? T('shown', 'koʻrsatilyapti') : x.status === 'hide' ? T('hidden', 'yashirilgan') : T('new', 'yangi')}</small>${x.body ? `<p>${E(x.body)}</p>` : `<p class="note2">${T('(stars only)', '(faqat yulduz)')}</p>`}</div>
       <div class="pradb"><button type="button" class="sm" data-st="ok" aria-label="${T('Show', 'Koʻrsatish')}">✓</button><button type="button" class="sm ghost2" data-st="hide" aria-label="${T('Hide', 'Yashirish')}">${I('x')}</button></div></div>`;
     const draw = () => { el.innerHTML = head + (L.length ? `<div class="pradl">${L.map(row).join('')}</div>` : `<p class="note2">${T('No reviews yet.', 'Hali fikr yoʻq.')}</p>`) };

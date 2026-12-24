@@ -99,7 +99,7 @@
     const E = s === 'r' ? (typeof RD !== 'undefined' && RD.E) : (typeof LS !== 'undefined' && LS.E);
     if (!E || !E.rev || !E.when || E.mode !== 'part' || !document.getElementById('app') || document.querySelector('#app .chkbn')) return;
     const key = s + E.t.id + ':' + E.when, R = G('route', null);
-    const res = () => banner(`<span class="ubi">${I('party-popper')}</span><span><b>${T('Level check finished!', 'Daraja tekshiruvi tugadi!')}</b><small>${T('See your new estimate', 'Yangi taxminiy balingizni koʻring')}</small></span><button class="pri" data-go="chk" data-id="res">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button>`);
+    const res = () => banner(`<span class="ubi">${I('party-popper')}</span><span><b>${T('Level check finished!', 'Daraja tekshiruvi tugadi!')}</b><small>${T('See your new estimate', 'Yangi taxminiy ballingizni koʻring')}</small></span><button class="pri" data-go="chk" data-id="res">${T('See my result', 'Natijani koʻrish')} ${I('arrow-right')}</button>`);
     if (doneKey === key) return res();
     if (!R || R.k !== 'chk' || !R.steps || !R.i) return;
     const st = R.steps[R.i - 1]; if (!st || st.s !== s || +st.t !== +E.t.id || +st.p !== +E.part || R.res.length !== R.i) return;
@@ -155,13 +155,13 @@
     const H = hist(), from = x.from, pct = Math.round(x.s75 / 75 * 100), next = x.at + D14;
     const fromLv = from == null ? '' : lvOf(from);
     return `<div class="uw">${intro()}
-      <div class="card" style="padding:20px"><span class="xtag">${I('trending-up')} ${T('Your new estimate', 'Yangi taxminiy balingiz')}</span>
+      <div class="card" style="padding:20px"><span class="xtag">${I('trending-up')} ${T('Your new estimate', 'Yangi taxminiy ballingiz')}</span>
         <div class="chkbig">${from != null ? `<span class="chkold">${from}</span><span class="chkar">${I('arrow-right')}</span>` : ''}<span class="xbig">${x.s75}<small> / 75</small></span></div>
         <div class="row" style="gap:8px;align-items:center;margin-top:8px">${from != null && fromLv !== x.lv ? chip(fromLv) + I('arrow-right') : ''}${chip(x.lv)}${delta(from, x.s75)}<span class="note">(${T('estimate', 'taxminiy')}) · ${x.c}/${x.n} ${T('correct', 'toʻgʻri')}</span></div>
         <div class="xbar"><i style="width:${pct}%"></i><em style="left:${38 / 75 * 100}%"></em><em style="left:${51 / 75 * 100}%"></em><em style="left:${65 / 75 * 100}%"></em><span style="left:${38 / 75 * 100}%">B1</span><span style="left:${51 / 75 * 100}%">B2</span><span style="left:${65 / 75 * 100}%">C1</span></div>
         ${(x.u || []).length ? `<ol class="usteps">${x.u.map((u, k) => { const m = /^([rl])(\d+):(\d+)$/.exec(u) || [], r = (x.p || [])[k] || [0, 0]; return m[1] ? `<li class="ok"><span class="n">${I('check')}</span><span><b>${SKN[m[1]]} · Part ${m[3]} · ${esc(PN(m[1], +m[3]))}</b><small>Test ${m[2]} · ${r[0]}/${r[1]} ${T('correct', 'toʻgʻri')}</small></span></li>` : '' }).join('')}</ol>` : ''}
         <p class="note" style="margin:12px 0 0">${T(`An estimate from ${x.n} questions, not an official result. Full mocks give a more exact score.`, `${x.n} ta savoldan olingan taxmin, rasmiy natija emas. Toʻliq mocklar aniqroq ball beradi.`)}</p></div>
-      ${points().length >= 2 ? `<div class="card chkcard" style="margin-top:14px"><span class="xtag">${I('gauge')} ${T('How your score moves', 'Balingiz qanday oʻzgarmoqda')}</span>${spark(points())}<p class="note" style="margin:6px 0 0">${T('First dot: level test, then every check.', 'Birinchi nuqta: daraja testi, keyin har bir tekshiruv.')}</p></div>` : ''}
+      ${points().length >= 2 ? `<div class="card chkcard" style="margin-top:14px"><span class="xtag">${I('gauge')} ${T('How your score moves', 'Ballingiz qanday oʻzgarmoqda')}</span>${spark(points())}<p class="note" style="margin:6px 0 0">${T('First dot: level test, then every check.', 'Birinchi nuqta: daraja testi, keyin har bir tekshiruv.')}</p></div>` : ''}
       <div id="chkPlan"></div>
       <div class="row" style="margin-top:16px"><button class="pri big" data-go="today">${I('zap')}${T('Start today\'s 20 minutes', 'Bugungi 20 daqiqani boshlash')}</button><button class="big" data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button></div>
       <p class="note" style="margin-top:14px">${I('calendar-days')} ${T(`Next check: ${fmtD(next)}.`, `Keyingi tekshiruv: ${fmtD(next)}.`)} ${H.length > 1 ? T(`Checks so far: ${H.length}.`, `Hozirgacha tekshiruvlar: ${H.length}.`) : ''}</p></div>`;
@@ -193,7 +193,7 @@
     const due = Date.now() >= nextAt(), sc = nowScore();
     const steps = R ? R.steps : null;
     app.innerHTML = `<div class="uw">${intro()}<div class="card" style="padding:18px">
-        <p style="margin:0 0 14px;font-size:16px">${T(`Two short parts from tests you have not used for a check. At the end you see your old and new estimate (now ${sc}/75).`, `Tekshiruvda ishlatilmagan testlardan 2 ta qisqa part. Oxirida eski va yangi taxminiy balingizni koʻrasiz (hozir ${sc}/75).`)}</p>
+        <p style="margin:0 0 14px;font-size:16px">${T(`Two short parts from tests you have not used for a check. At the end you see your old and new estimate (now ${sc}/75).`, `Tekshiruvda ishlatilmagan testlardan 2 ta qisqa part. Oxirida eski va yangi taxminiy ballingizni koʻrasiz (hozir ${sc}/75).`)}</p>
         ${steps ? stepsHTML(steps, R) : `<ol class="usteps"><li class="cur"><span class="n">1</span><span><b>Reading · ${T('1 part', '1 ta part')}</b><small>${T('6–8 questions', '6–8 savol')} · ~6–10 ${T('min', 'daq')}</small></span></li><li><span class="n">2</span><span><b>Listening · ${T('1 part', '1 ta part')}</b><small>${T('4–6 questions · headphones', '4–6 savol · quloqchin')} · ~5–7 ${T('min', 'daq')}</small></span></li></ol>`}
         <button class="pri big ugo" id="chkGo">${I('circle-play')}${R ? T('Continue', 'Davom etish') + ` (${R.i + 1}/${R.steps.length})` : T('Start the check', 'Tekshiruvni boshlash')}</button>
         ${R ? `<p class="note" style="text-align:center;margin:12px 0 0"><a href="#" id="chkRe">${T('Start again with new parts', 'Yangi partlar bilan qayta boshlash')}</a></p>` : !due ? `<p class="note" style="text-align:center;margin:12px 0 0">${T(`The next check is due on ${fmtD(nextAt())}; you can take it earlier.`, `Keyingi tekshiruv ${fmtD(nextAt())} da; xohlasangiz oldinroq ham ishlashingiz mumkin.`)}</p>` : `<p class="note" style="text-align:center;margin:12px 0 0"><a href="#" id="chkLater">${T('Later (in 2 days)', 'Keyinroq (2 kundan keyin)')}</a></p>`}</div>

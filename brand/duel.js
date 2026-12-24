@@ -142,7 +142,7 @@
           <div class="dlshare"><button class="pri big" id="dlTg">${I('send')}${T('Send in Telegram', 'Telegramda yuborish')}</button><button class="big" id="dlCp">${I('link')}${T('Copy the link', 'Havolani nusxalash')}</button></div>
           <p class="dlpulse"><i></i><i></i><i></i>${T('Waiting for your friend…', 'Doʻstingiz kutilmoqda…')}</p>
           <button class="sm ghost2" id="dlCancel">${I('x')}${T('Cancel the duel', 'Duelni bekor qilish')}</button></div>`, false);
-        const text = T(`${s.me.name} challenges you to a ${kindName(s.kind)} duel on CEFRprep! Code: ${s.code}`, `${s.me.name} sizni CEFRprep'da ${kindName(s.kind)} duelga chaqirdi! Kod: ${s.code}`);
+        const text = T(`${s.me.name} challenges you to a ${kindName(s.kind)} duel on CEFRprep! Code: ${s.code}`, `${s.me.name} sizni CEFRprepda ${kindName(s.kind)} duelga chaqirdi! Kod: ${s.code}`);
         $q('#dlTg').onclick = () => { ev('share_tg'); const u = 'https://t.me/share/url?url=' + encodeURIComponent(L) + '&text=' + encodeURIComponent(text); if (!(typeof tgOpen === 'function' && tgOpen(u))) window.open(u, '_blank', 'noopener') };
         $q('#dlCp').onclick = async () => { ev('share_copy'); try { if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent) && !inTg()) { await navigator.share({ title: 'CEFRprep duel', text, url: L }); return } await navigator.clipboard.writeText(text + '\n' + L); alertBox(T('Link copied. Paste it to your friend.', 'Havola nusxalandi. Uni doʻstingizga yuboring.')) } catch (e) { if (e && e.name === 'AbortError') return; prompt2(L) } };
         $q('#dlCancel').onclick = async () => { if (!await ask(T('Cancel this duel?', 'Bu duel bekor qilinsinmi?'), T('Cancel it', 'Bekor qilish'), T('Keep waiting', 'Kutishda davom etish'))) return; try { await call('duel_leave', { p_code: s.code }) } catch (e) { } D.code = null; go('duel') };
@@ -164,7 +164,7 @@
       }
       app.innerHTML = shell(`<div class="card dlc dlcount">${vs(s)}${what(s)}<div class="dlnum" id="dlNum" aria-live="assertive">3</div><p class="note">${s.kind === 'l' ? T('Put on headphones: the audio starts by itself.', 'Quloqchin taqing: audio oʻzi boshlanadi.') : T('Get ready: the text opens by itself.', 'Tayyorlaning: matn oʻzi ochiladi.')}</p></div>`, false);
       if (!D.loaded || D.loaded.code !== s.code) preload(s);
-      const tick = () => { const left = Math.ceil((startMs(s) - Date.now()) / 1000), n = $q('#dlNum'); if (!n) return clearInterval(D.cdT); if (left <= 0) { clearInterval(D.cdT); n.textContent = T('Go!', 'Boshla!'); setTimeout(() => cv() === 'duel' && launch(s), 350); return } const v = String(Math.min(left, 9)); if (n.textContent !== v) { n.textContent = v; n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); try { window.sfx && sfx('tick') } catch (e) { } } };
+      const tick = () => { const left = Math.ceil((startMs(s) - Date.now()) / 1000), n = $q('#dlNum'); if (!n) return clearInterval(D.cdT); if (left <= 0) { clearInterval(D.cdT); n.textContent = T('Go!', 'Boshlang!'); setTimeout(() => cv() === 'duel' && launch(s), 350); return } const v = String(Math.min(left, 9)); if (n.textContent !== v) { n.textContent = v; n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); try { window.sfx && sfx('tick') } catch (e) { } } };
       tick(); D.cdT = setInterval(tick, 200);
       return;
     }

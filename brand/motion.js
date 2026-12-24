@@ -135,7 +135,7 @@
       hero.insertAdjacentHTML('afterend', `<div class="amq" id="amq" aria-hidden="true"><div class="amqr">${row}${row}</div></div>`);
       const sig = $q('.lsig'), sec = sig && sig.closest('section');
       const SC = [['dash', T2('Your day on one screen', 'Kuningiz bitta ekranda')], ['week', T2('Free mock every week + ranking', 'Har hafta bepul mock + reyting')], ['today', T2('20 minutes a day, step by step', 'Kuniga 20 daqiqa, qadamma-qadam')], ['reading', T2(`${CN('reading') || 70} tests in every section`, `Har boʻlimda ${CN('reading') || 70} ta test`)]];
-      if (sec) sec.insertAdjacentHTML('afterend', `<section class="ls ascr" id="ascr"><div class="lsh"><h2>${T2('See the platform', 'Platformani koʻring')}</h2><p>${T2('Real screens of CEFRprep (sample data).', 'CEFRprep ning haqiqiy ekranlari (namuna maʼlumotlar).')}</p></div>
+      if (sec) sec.insertAdjacentHTML('afterend', `<section class="ls ascr" id="ascr"><div class="lsh"><h2>${T2('See the platform', 'Platformani koʻring')}</h2><p>${T2('Real screens of CEFRprep (sample data).', 'CEFRprepning haqiqiy ekranlari (namuna maʼlumotlar).')}</p></div>
         <div class="ascw"><div class="aphn">${SC.map(([k], i) => `<img src="brand/screens/${k}.webp?v=2" alt="" loading="lazy" class="${i ? '' : 'on'}">`).join('')}</div><ol class="ascl">${SC.map(([k, t], i) => `<li class="${i ? '' : 'on'}" data-i="${i}"><b>${t}</b><i><u></u></i></li>`).join('')}</ol></div></section>`);
       const box = $q('#ascr');
       if (box) { let i = 0, tm = 0; const I2 = $a('.aphn img', box), L = $a('.ascl li', box);

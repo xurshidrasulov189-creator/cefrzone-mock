@@ -157,7 +157,7 @@
     e.preventDefault(); e.stopPropagation();
     if (pick === d.li) return clearPick();
     clearPick(); pick = d.li; pick.classList.add('axpick'); document.body.classList.add('axpicking');
-    hint(T2(`Now tap a question to put "${letterOf(pick)}" there`, `Endi «${letterOf(pick)}» ni qoʻyish uchun savol raqamini bosing`));
+    hint(T2(`Now tap a question to put "${letterOf(pick)}" there`, `Endi «${letterOf(pick)}»ni qoʻyish uchun savol raqamini bosing`));
   }, true);
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.rx .rlist li > b') && document.querySelector('.rx select.rsel:not(:disabled)')) { e.stopImmediatePropagation(); e.preventDefault() } }, true);
   const stopSel = e => { if (pick && e.target.closest && e.target.closest('.rx select.rsel')) { e.preventDefault(); if (e.type === 'click' || e.type === 'touchstart') setSel(e.target.closest('select'), letterOf(pick)) } };

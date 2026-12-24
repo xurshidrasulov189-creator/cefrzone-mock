@@ -33,18 +33,18 @@
     orator: ['Orator', 3, 'mic', 'Notiq', '20 different Speaking exercises', '20 ta turli Speaking mashqi'],
     hoarder: ['Word Hoarder', 4, 'gem', 'Soʻz xazinachisi', 'Learn 1,000 words in My words (3 right answers each)', 'Lugʻatimda 1 000 ta soʻzni yodlang (har birini 3 marta biling)'],
     kings: ['Four Kings', 5, 'crown', 'Toʻrt qirol', 'Win the titles of all 4 sections', '4 ta boʻlim titulini oling'],
-    iron: ['Iron Will', 2, '', 'Temir intizom', 'Study 7 days in a row', '7 kun uzluksiz oʻqing'],
-    unstop: ['Unstoppable', 4, 'zap', 'Toʻxtatib boʻlmas', 'Study 30 days in a row', '30 kun uzluksiz oʻqing'],
-    invinc: ['Invincible', 5, 'shield', 'Yengilmas', 'Study 100 days in a row', '100 kun uzluksiz oʻqing'],
+    iron: ['Iron Will', 2, '', 'Temir intizom', 'Study 7 days in a row', '7 kun ketma-ket oʻqing'],
+    unstop: ['Unstoppable', 4, 'zap', 'Toʻxtatib boʻlmas', 'Study 30 days in a row', '30 kun ketma-ket oʻqing'],
+    invinc: ['Invincible', 5, 'shield', 'Yengilmas', 'Study 100 days in a row', '100 kun ketma-ket oʻqing'],
     early: ['Early Bird', 2, '', 'Tong burguti', 'Practise before 7:00 on 10 days', '10 kun soat 7:00 gacha mashq qiling'],
     owl: ['Night Owl', 2, '', 'Tungi boyqush', 'Practise after 23:00 on 10 days', '10 kun soat 23:00 dan keyin mashq qiling'],
     king: ['King of the Week', 5, 'trophy', 'Hafta qiroli', 'Finish the week in 1st place. You wear it for one week', 'Haftani 1-oʻrinda tugating. Titul bir hafta sizda turadi'],
     podium: ['Podium', 4, 'medal', 'Shohsupa', 'Finish the week in 2nd or 3rd place. You wear it for one week', 'Haftani 2 yoki 3-oʻrinda tugating. Titul bir hafta sizda turadi'],
     duel: ['Duel Slayer', 3, 'swords', 'Duel qotili', 'Win 10 duels', '10 ta duelda gʻalaba qozoning'],
-    tomorrow: ['I’ll Start Tomorrow', 2, '', 'Ertaga boshlayman', 'Disappear for 7 days, then come back', '7 kun yoʻqolib, qaytib keldingiz'],
-    sniper: ['Sniper', 3, 'target', 'Snayper', 'Get 100% in a part or test', 'Part yoki testda 100% natija oldingiz'],
-    phoenix: ['Phoenix', 3, 'flame', 'Feniks', 'Do a test again and score 30% higher', 'Testni qayta ishlab, natijani 30% ga oshirdingiz'],
-    machine: ['Homework Machine', 4, 'list-checks', 'Vazifa mashinasi', 'Hand in 20 group homework sets on time', 'Guruhdagi 20 ta uyga vazifani oʻz vaqtida topshirdingiz'],
+    tomorrow: ['I’ll Start Tomorrow', 2, '', 'Ertaga boshlayman', 'Disappear for 7 days, then come back', '7 kun yoʻqolib, keyin qaytib keling'],
+    sniper: ['Sniper', 3, 'target', 'Snayper', 'Get 100% in a part or test', 'Part yoki testda 100% natija oling'],
+    phoenix: ['Phoenix', 3, 'flame', 'Feniks', 'Do a test again and score 30% higher', 'Testni qayta ishlab, natijani 30% ga oshiring'],
+    machine: ['Homework Machine', 4, 'list-checks', 'Vazifa mashinasi', 'Hand in 20 group homework sets on time', 'Guruhdagi 20 ta uyga vazifani oʻz vaqtida topshiring'],
     squad: ['Squad Leader', 2, '', 'Doʻstlar sardori', 'Have 5 friends', '5 ta doʻst orttiring'],
   };
   const SECRET = { tomorrow: 1, sniper: 1, phoenix: 1, machine: 1 }, soon = id => id === 'squad' && !(D && D.fn != null); /* friends_1224.sql is not run yet */
@@ -163,7 +163,7 @@
         <div class="rkplv"><span><b>Level ${n}</b><small>${T(`${nf(b - x)} XP to ${n + 1}`, `${n + 1} gacha ${nf(b - x)} XP`)}</small></span>${bar((x - a) / (b - a) * 100)}</div>
         <div class="rkcs"><button type="button" class="rkc" data-go="leaders" data-id="league">${window.RANKART ? RANKART.league(l, 19) : I('shield')}${LG[l][0]}</button><button type="button" class="rkc" data-go="leaders">${d.wn ? place(d.wn) : T('Ranking', 'Reyting')}</button>${d.s ? `<span class="rkc">${sec(d.s)}</span>` : ''}</div>
         <div class="rk2"><button type="button" class="sm" id="rkPick">${I('repeat')}${T('Change title', 'Titul tanlash')}</button><button type="button" class="sm" id="rkShare">${I('send')}${T('Share', 'Ulashish')}</button></div></div>
-      <div class="rk3">${[[streak, T('days in a row', 'kun uzluksiz')], [nf(d.total), T('points in total', 'jami ball')], [nf(d.tests), T('tests', 'ta test')]].map(y => `<div class="rktl"><b>${y[0]}</b><small>${y[1]}</small></div>`).join('')}</div>
+      <div class="rk3">${[[streak, T('days in a row', 'kun ketma-ket')], [nf(d.total), T('points in total', 'jami ball')], [nf(d.tests), T('tests', 'ta test')]].map(y => `<div class="rktl"><b>${y[0]}</b><small>${y[1]}</small></div>`).join('')}</div>
       ${(d.old || []).length ? `<div class="card rkold">${d.old.slice(0, 6).map(o => `<div>${window.RANKART ? RANKART.league(Math.max(0, Math.min(5, +o.l || 0)), 38) : ''}<small>${mon(o.m)}</small></div>`).join('')}</div>` : ''}
       <h2 class="rkh2">${T('My titles', 'Titullarim')} <small>${T(`${got} of 24`, `24 tadan ${got} tasi`)}</small></h2>
       <div class="rk3" id="rkTs">${(all ? O : O.slice(0, 9)).map(id => tile(id, d)).join('')}</div>
@@ -225,8 +225,8 @@
   }
   function share(id) {
     const u = location.origin + location.pathname.replace(/[^/]*$/, '') + '?src=share', X = TT[id], lv = LV(Math.max(+D.x || 0, myXp()));
-    const t = X ? T(`I am "${X[0]}" on CEFRprep: Level ${lv}, ${LG[+D.season.l || 0][0]} league. Can you beat me?`, `CEFRprep’da mening titulim “${X[0]}”: Level ${lv}, ${LG[+D.season.l || 0][0]} liga. Meni quvib oʻta olasizmi?`)
-      : T(`I am Level ${lv} on CEFRprep. Can you beat me?`, `CEFRprep’da Level ${lv} ga chiqdim. Meni quvib oʻta olasizmi?`);
+    const t = X ? T(`I am "${X[0]}" on CEFRprep: Level ${lv}, ${LG[+D.season.l || 0][0]} league. Can you beat me?`, `CEFRprepda mening titulim «${X[0]}»: Level ${lv}, ${LG[+D.season.l || 0][0]} liga. Meni quvib oʻta olasizmi?`)
+      : T(`I am Level ${lv} on CEFRprep. Can you beat me?`, `CEFRprepda Level ${lv} ga chiqdim. Meni quvib oʻta olasizmi?`);
     if (window.prepEv) prepEv('rk_share');
     const w = window.Telegram && Telegram.WebApp, tl = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t);
     try { if (w && w.initData && w.openTelegramLink) return w.openTelegramLink(tl) } catch (e) { }

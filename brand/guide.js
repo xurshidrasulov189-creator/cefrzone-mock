@@ -27,9 +27,9 @@
       'Speaking: pick a topic, answer the question out loud, then read the sample answer and phrases. For a full exam-like run there is the Speaking mock.', '#app .pri'],
     words: ['library', '#16a06a', 'Lugʻatim: testlarda uchragan soʻzlar shu yerga yigʻiladi. Har kuni bir necha soʻzni kartalar bilan takrorlang.',
       'My words: words from your tests collect here. Review a few every day with the cards.', '#app .pri'],
-    mistakes: ['repeat', '#e5484d', 'Xato daftari: notoʻgʻri javob bergan savollaringiz shu yerda. Ular bir necha kundan keyin qayta soʻraladi, toʻgʻri javob bersangiz roʻyxatdan chiqadi.',
-      'Mistake book: questions you got wrong are kept here. They come back after a few days; answer right and they leave the list.', '#app .pri'],
-    score: ['gauge', '#2f6fd6', 'Darajam: taxminiy balingiz (0–75), daraja xaritasi va kalkulyator bitta sahifada (tepadagi tugmalar). Eng koʻp ball yoʻqotayotgan partni birinchi tuzating.',
+    mistakes: ['repeat', '#e5484d', 'Xato daftari: notoʻgʻri javob bergan savollaringiz shu yerda. Ular bir necha kundan keyin qayta soʻraladi, uch marta ketma-ket toʻgʻri javob bersangiz, roʻyxatdan chiqadi.',
+      'Mistake book: questions you got wrong are kept here. They come back after a few days; answer right three times in a row and they leave the list.', '#app .pri'],
+    score: ['gauge', '#2f6fd6', 'Darajam: taxminiy ballingiz (0–75), daraja xaritasi va kalkulyator bitta sahifada (tepadagi tugmalar). Eng koʻp ball yoʻqotayotgan partni birinchi tuzating.',
       'My level: your estimated score (0–75), level map and calculator on one page (buttons at the top). Fix the part that loses you the most points first.', '#app .sctabs, #app .pri'],
     today: ['zap', '#e0a100', 'Bugungi 20 daqiqa: 3 ta qisqa qadam ketma-ket. Har kuni shu yerga kiring, nimani ishlashni sayt oʻzi tanlaydi.',
       'Today\'s 20 minutes: 3 short steps in a row. Come here every day; the site picks what to do.', '#app .pri'],
@@ -72,7 +72,7 @@
     const anchor = h1.closest('.rhero, .xhd, .dlhero') || h1.closest('.row') || h1;
     const c = document.createElement('div'); c.id = 'gdHint'; c.className = 'gdh' + (mini ? ' mini' : ''); c.style.setProperty('--gc', col); c.setAttribute('role', 'note');
     c.innerHTML = `<span class="gdi">${I(ic)}</span><div class="gdt"><button type="button" class="gdhd" aria-expanded="${!mini}"><b>${T2('What to do here', 'Bu sahifada nima qilasiz')}</b>${I('chevron-right')}</button><div class="gdbody"><p>${T2(en, uz)}</p>
-      <div class="gdb"><button type="button" class="sm gdok">${I('check')}${T2('Got it', 'Tushunarli')}</button>${sel ? `<button type="button" class="sm gdshow">${I('hand')}${T2('Show me', 'Koʻrsat')}</button>` : ''}<a href="#" data-go="help" class="gdhelp">${T2('Help', 'Yordam')}</a></div></div></div>
+      <div class="gdb"><button type="button" class="sm gdok">${I('check')}${T2('Got it', 'Tushunarli')}</button>${sel ? `<button type="button" class="sm gdshow">${I('hand')}${T2('Show me', 'Koʻrsating')}</button>` : ''}<a href="#" data-go="help" class="gdhelp">${T2('Help', 'Yordam')}</a></div></div></div>
       <button type="button" class="gdx" aria-label="${T2('Close', 'Yopish')}">✕</button>`;
     if (!mini) { D['s_' + v] = 1; S(D) }
     c.querySelector('.gdhd').onclick = () => { const o = c.classList.toggle('mini'); c.querySelector('.gdhd').setAttribute('aria-expanded', String(!o)) };
@@ -101,9 +101,9 @@
       [T2('Do I need to sign up?', 'Roʻyxatdan oʻtish shartmi?'), T2('Yes, and it is free: 1 minute with your phone number or one tap with Telegram. Then every result, mistake and word is saved on every device.', 'Ha, va u bepul: telefon raqam bilan 1 daqiqa yoki Telegram orqali bitta tugma. Keyin har bir natija, xato va soʻz istalgan qurilmada saqlanadi.')],
 
       [T2('How do I leave a test?', 'Testdan qanday chiqaman?'), T2('Tap ✕ at the top. Your answers are kept for at least an hour, so you can come back and continue.', 'Yuqoridagi ✕ ni bosing. Javoblaringiz kamida 1 soat saqlanadi, qaytib kelib davom ettirishingiz mumkin.')],
-      [T2('What is free?', 'Nimalar bepul?'), T2('The level test, the first tests of every part, the weekly mock and a few Writing checks. Premium opens everything.', 'Daraja testi, har bir boʻlimning birinchi testlari, hafta mocki va bir nechta Writing tekshiruvi. Premium hammasini ochadi.')],
-      [T2('I forgot my password', 'Parolni unutdim'), T2('On the log-in page tap "Forgot your password? Make a new one": the code comes to your Telegram.', 'Kirish sahifasida «Parolni unutdingizmi? Yangilash» ni bosing: kod Telegramingizga keladi.')]];
-    app.innerHTML = `<div class="xw gdpage"><div class="xhd"><span class="xhi">${I('circle-help')}</span><div><h1>${T2('Help: how to use CEFRprep', 'Yordam: CEFRprep’dan qanday foydalanish')}</h1><p class="note">${T2('Three steps, where everything is, and short answers.', 'Uchta qadam, nima qayerda va qisqa javoblar.')}</p></div></div>
+      [T2('What is free?', 'Nimalar bepul?'), T2('The level test, the first tests of every part, the weekly mock and a few Writing checks. Premium opens more tests, mocks and daily feedback; Max opens everything.', 'Daraja testi, har bir boʻlimning birinchi testlari, hafta mocki va bir nechta Writing tekshiruvi. Premium koʻproq test, mock va har kunlik feedback beradi; hammasi Max tarifida ochiladi.')],
+      [T2('I forgot my password', 'Parolni unutdim'), T2('On the log-in page tap "Forgot your password? Make a new one": the code comes to your Telegram.', 'Kirish sahifasida «Parolni unutdingizmi? Yangilash»ni bosing: kod Telegramingizga keladi.')]];
+    app.innerHTML = `<div class="xw gdpage"><div class="xhd"><span class="xhi">${I('circle-help')}</span><div><h1>${T2('Help: how to use CEFRprep', 'Yordam: CEFRprepdan qanday foydalanish')}</h1><p class="note">${T2('Three steps, where everything is, and short answers.', 'Uchta qadam, nima qayerda va qisqa javoblar.')}</p></div></div>
       <h2>${I('list-checks')} ${T2('If you are new: 3 steps', 'Yangi boʻlsangiz: 3 qadam')}</h2>
       <ol class="gdsteps">${steps.map(([ic, b, s, go], k) => `<li><button type="button" data-go="${go}"><span class="n">${k + 1}</span><span class="gdsi">${I(ic)}</span><span><b>${b}</b><small>${s}</small></span>${I('arrow-right')}</button></li>`).join('')}</ol>
       <h2>${I('map')} ${T2('Where is everything', 'Nima qayerda')}</h2>
@@ -203,7 +203,7 @@
     const c = document.createElement('div'); c.id = 'gtCard'; c.className = 'gtc';
     c.innerHTML = `<span class="gti">${I('gift')}</span><div><b>${T2(`Sign up free to open ${n}`, `${n} uchun bepul roʻyxatdan oʻting`)}</b>
       <p>${T2('Takes 1 minute, no card needed. Your results, mistakes and words are saved, and you go straight back to what you tapped.', '1 daqiqa, karta kerak emas. Natijalaringiz, xatolaringiz va soʻzlaringiz saqlanadi, keyin bosgan joyingizga darhol qaytasiz.')}</p>
-      <small>${I('check')}${T2('All tests start free', 'Barcha boʻlimlar bepul boshlanadi')} · ${I('check')}${T2('Uzbek explanations', 'Oʻzbekcha izohlar')} · ${I('check')}${T2('Telegram reminders', 'Telegram eslatmalar')}</small></div>`;
+      <small>${I('check')}${T2('Every section starts free', 'Barcha boʻlimlar bepul boshlanadi')} · ${I('check')}${T2('Uzbek explanations', 'Oʻzbekcha izohlar')} · ${I('check')}${T2('Telegram reminders', 'Telegram eslatmalar')}</small></div>`;
     app.prepend(c);
   }
   const watch = () => { const a = document.getElementById('app'); if (!a) return setTimeout(watch, 300); new MutationObserver(() => card()).observe(a, { childList: true }); card() };

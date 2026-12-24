@@ -63,7 +63,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('nomic');
     return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
   }
-  const micErr = e => alertBox(e && e.message === 'nomic' ? T('This browser cannot use the microphone. Open the site in Chrome or Safari.', 'Bu brauzer mikrofonni ishlata olmaydi. Saytni Chrome yoki Safari da oching.')
+  const micErr = e => alertBox(e && e.message === 'nomic' ? T('This browser cannot use the microphone. Open the site in Chrome or Safari.', 'Bu brauzer mikrofonni ishlata olmaydi. Saytni Chrome yoki Safarida oching.')
     : e && e.name === 'NotFoundError' ? T('No microphone was found.', 'Mikrofon topilmadi.') : e && e.name === 'NotReadableError' ? T('Another app is using the microphone. Close it and try again.', 'Mikrofonni boshqa ilova ishlatyapti. Uni yopib, qayta urinib koʻring.')
       : T('The microphone is not allowed. Allow it in the settings of the browser or Telegram and try again.', 'Mikrofonga ruxsat yoʻq. Brauzer yoki Telegram sozlamalarida ruxsat bering va qayta urinib koʻring.'));
   const err = e => {
@@ -221,7 +221,7 @@
     else if (k === 'tg') tg(v);
     else if (k === 'again') sendClip(v, v.rec);
     else if (k === 'done' && v.rec && v.r.my) { if (v.rec.m.state === 'recording') { t.disabled = true; v.rec.m.stop() } }
-    else if (k === 'done' && v.r.mode === 'rec' && v.r.my) alertBox(T('This browser cannot record. Open the site in Chrome or Safari.', 'Bu brauzer ovoz yoza olmaydi. Saytni Chrome yoki Safari da oching.'));
+    else if (k === 'done' && v.r.mode === 'rec' && v.r.my) alertBox(T('This browser cannot record. Open the site in Chrome or Safari.', 'Bu brauzer ovoz yoza olmaydi. Saytni Chrome yoki Safarida oching.'));
     else if (k === 'start' || k === 'q' || k === 'done') { t.disabled = true; act(v, { a: k }).then(o => { if (!o && t.isConnected) t.disabled = false }) }
     else if (k === 'rate') { t.disabled = true; ev('voice_rate'); act(v, { a: 'rate', r: v.g }).then(o => { if (!o && t.isConnected) t.disabled = false }) }
     else if (k === 'report') report(v);

@@ -104,7 +104,7 @@ html .lcalc .lk-res{background:#0f2a4a;color:#fff;border:0}html[data-pt=dark] .l
     const c = C(), I = window.LI || (() => '');
     const tests = (c.reading || 0) + (c.listening || 0) + (c.writing || 0) + (c.speakingMocks || 0);
     const nums = [[tests, T('tests in 4 skills', 'ta test, 4 koʻnikmada')], [c.articles, T('graded articles', 'ta maqola')], [c.grammar, T('grammar lessons', 'ta grammatika darsi')], [c.phrases, T('Speaking phrases', 'ta Speaking iborasi')]].filter(x => x[0]);
-    const f3 = T('Tests 1–3 free', 'Testlar 1–3 bepul');
+    const f3 = T('Tests 1–3 free', '1–3-testlar bepul');
     return `<section class="ls lsk" id="lsk"><div class="lsh"><h2>${T('All four parts, just like the real exam', 'Toʻrt boʻlimning hammasi, xuddi haqiqiy imtihondagidek')}</h2><p>${T('Timer, highlighting, word count and recording work the same way as on exam day.', 'Taymer, matnni belgilash, soʻzlar soni va yozib olish imtihon kunidagidek ishlaydi.')}</p></div>
      <div class="lsk-num">${nums.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
      <div class="lsk-ex"><ul>

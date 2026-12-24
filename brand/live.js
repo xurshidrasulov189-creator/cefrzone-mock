@@ -83,7 +83,7 @@
     const p = petState(), s = STG[p.st], nx = STG[p.st + 1], pct = Math.min(100, Math.round(p.food / 30 * 100));
     let svg = window.prepPrepi ? prepPrepi(p.mood === 'sleep' || p.mood === 'sad' ? 'sad' : p.mood, 112) : '';
     const at = svg.lastIndexOf('</g></svg>'); if (at > 0) svg = svg.slice(0, at) + extras(p.st) + svg.slice(at); // inside the body group, so it moves with Prepi
-    const grow = nx ? T2(`${nx[0] - p.g.xp} XP to “${nx[1]}”`, `“${nx[2]}” gacha ${nx[0] - p.g.xp} XP`) : T2('Fully grown!', 'Toʻliq oʻsdi!');
+    const grow = nx ? T2(`${nx[0] - p.g.xp} XP to “${nx[1]}”`, `«${nx[2]}»gacha ${nx[0] - p.g.xp} XP`) : T2('Fully grown!', 'Toʻliq oʻsdi!');
     return `<div class="card gmpet m-${p.mood}" id="gmPet">
       <button type="button" class="gmpa" aria-label="Prepi" style="--ps:${s[3]}" data-nosnd>${svg}</button>
       <div class="gmpb"><div class="gmph"><b>Prepi</b><span class="gmps">${E(T2(s[1], s[2]))}</span></div>

@@ -197,7 +197,7 @@ body.inexam .nwbell{display:none!important}
   /* ---------- the News page ---------- */
   window.RV = window.RV || {};
   RV.news = async function () {
-    app.innerHTML = `<div class="nwpage"><h1>${I('megaphone')} ${T('News', 'Yangiliklar')}</h1><p class="note">${T('Every new feature on CEFRprep appears here.', 'CEFRprep’dagi har bir yangi imkoniyat shu yerda chiqadi.')}</p><div id="nwBody"><p class="note">…</p></div></div>`;
+    app.innerHTML = `<div class="nwpage"><h1>${I('megaphone')} ${T('News', 'Yangiliklar')}</h1><p class="note">${T('Every new feature on CEFRprep appears here.', 'CEFRprepdagi har bir yangi imkoniyat shu yerda chiqadi.')}</p><div id="nwBody"><p class="note">…</p></div></div>`;
     await load(); if (cv() !== 'news') return;
     const S = new Set(seen()), u = student() ? untried().slice(0, 6) : [];
     $q('#nwBody').innerHTML = (u.length ? `<h2>${I('lightbulb')} ${T('You have not tried these yet', 'Siz hali sinab koʻrmagansiz')}</h2><div class="xtl nwtry">${u.map(featCard).join('')}</div>` : '')

@@ -50,10 +50,10 @@ def page(path, title, desc, body, faq=None, kind='Article', src=None):
     open(p, 'w').write(doc)
     return url
 
-CTA = lambda up='../', q='?src=qollanma': f'<p><a class="cta" href="{up}{q}#level">Bepul daraja testini boshlash</a><a class="cta s" href="{up}{q}">CEFRprep ni ochish</a></p>'
+CTA = lambda up='../', q='?src=qollanma': f'<p><a class="cta" href="{up}{q}#level">Bepul daraja testini boshlash</a><a class="cta s" href="{up}{q}">CEFRprepni ochish</a></p>'
 
 # ---------- score table (same approximate bands as the app: brand/extra.js conv75) ----------
-PTS = [(0, 0), (10, 38), (18, 51), (28, 65), (35, 75)]
+PTS = [(0, 0), (6, 20), (13, 38), (20, 51), (29, 65), (35, 75)]
 def conv(c):
     for (x0, y0), (x1, y1) in zip(PTS, PTS[1:]):
         if c <= x1: return round(y0 + (c - x0) / (x1 - x0) * (y1 - y0))
@@ -70,28 +70,28 @@ pages.append(('qollanma/multilevel-ball-jadvali.html', 'Multilevel ball jadvali:
 <table><tr><th>Ball (0–75)</th><th>Daraja</th></tr><tr><td>65–75</td><td class="lvl">C1</td></tr><tr><td>51–64</td><td class="lvl">B2</td></tr><tr><td>38–50</td><td class="lvl">B1</td></tr><tr><td>0–37</td><td class="lvl">B1 dan past</td></tr></table>
 <p>Sertifikatda har bir koʻnikma alohida koʻrsatiladi. Umumiy natija toʻrt koʻnikma ballari asosida chiqariladi, shuning uchun bitta zaif koʻnikma umumiy darajani pastga tortadi.</p>
 <h2>Reading va Listening: toʻgʻri javoblar soni → ball</h2>
-<p>Reading va Listening da 35 tadan savol bor. Rasmiy jadval eʼlon qilinmaydi (ball Rasch modeli bilan hisoblanadi), shuning uchun quyidagi jadval <b>taxminiy</b>: koʻp ishlatiladigan chegaralar 10 ta toʻgʻri ≈ 38 (B1), 18 ≈ 51 (B2), 28 ≈ 65 (C1), 35 = 75.</p>
+<p>Reading va Listeningda 35 tadan savol bor. Rasmiy jadval eʼlon qilinmaydi (ball Rasch modeli bilan hisoblanadi), shuning uchun quyidagi jadval <b>taxminiy</b>: koʻp ishlatiladigan chegaralar 13 ta toʻgʻri ≈ 38 (B1), 20 ≈ 51 (B2), 29 ≈ 65 (C1), 35 = 75.</p>
 <table><tr><th>Toʻgʻri javoblar (35 tadan)</th><th>Taxminiy ball</th><th>Daraja</th></tr>{rows}</table>
-<div class="card"><b>Oʻz balingizni hisoblang.</b> CEFRprep dagi «Mening balim» sahifasida kalkulyator bor: toʻgʻri javoblar sonini yozasiz va 0–75 balni koʻrasiz. 20 daqiqalik daraja testi esa har bir part sizga necha ball yoʻqotayotganini koʻrsatadi.
+<div class="card"><b>Oʻz balingizni hisoblang.</b> CEFRprepdagi «Darajam» sahifasida kalkulyator bor: toʻgʻri javoblar sonini yozasiz va 0–75 ballni koʻrasiz. 20 daqiqalik daraja testi esa har bir part sizga necha ball yoʻqotayotganini koʻrsatadi.
 {CTA()}</div>""",
-  [('B2 uchun Reading da nechta toʻgʻri javob kerak?', 'Taxminan 18 ta (35 tadan). Bu 51 ballga toʻgʻri keladi. Aniq chegara har imtihonda biroz farq qilishi mumkin.'),
-   ('C1 uchun necha ball kerak?', '65 va undan yuqori ball C1 hisoblanadi. Reading yoki Listening da bu taxminan 28 ta toʻgʻri javob.'),
+  [('B2 uchun Readingda nechta toʻgʻri javob kerak?', 'Taxminan 20 ta (35 tadan). Bu 51 ballga toʻgʻri keladi. Aniq chegara har imtihonda biroz farq qilishi mumkin.'),
+   ('C1 uchun necha ball kerak?', '65 va undan yuqori ball C1 hisoblanadi. Reading yoki Listeningda bu taxminan 29 ta toʻgʻri javob.'),
    ('Jadval rasmiymi?', 'Yoʻq. Rasmiy hisoblash jadvali eʼlon qilinmaydi, bu jadval koʻp ishlatiladigan taxminiy chegaralar asosida tuzilgan.')]))
 
 pages.append(('qollanma/reading-part-1-maslahatlar.html', 'Multilevel Reading Part 1: boʻshliqni toʻldirish boʻyicha maslahatlar',
   'Multilevel Reading tuzilishi (5 part, 35 savol, 60 daqiqa) va Part 1 gap filling uchun amaliy maslahatlar: soʻzni matndan qanday topish, grammatika belgilari, keng tarqalgan xatolar.',
   f"""<h1>Reading Part 1: boʻshliqni toʻldirish boʻyicha maslahatlar</h1>
-<p class="lead">Part 1 Reading ning eng oson qismi, lekin koʻp oʻquvchi shu yerda arzon ball yoʻqotadi. Quyida bu partni qanday ishlash kerakligi.</p>
+<p class="lead">Part 1 Readingning eng oson qismi, lekin koʻp oʻquvchi shu yerda arzon ball yoʻqotadi. Quyida bu partni qanday ishlash kerakligi.</p>
 <h2>Reading tuzilishi</h2>
 <table><tr><th>Part</th><th>Savollar</th><th>Topshiriq</th><th>Daraja</th></tr>
 <tr><td>1</td><td>1–6</td><td>Boʻshliqni toʻldirish: matndan bitta soʻz</td><td>A2–B1</td></tr>
 <tr><td>2</td><td>7–14</td><td>Moslashtirish: odamlar va eʼlonlar</td><td>B1</td></tr>
 <tr><td>3</td><td>15–20</td><td>Har bir paragrafga sarlavha tanlash</td><td>B2</td></tr>
-<tr><td>4</td><td>21–29</td><td>Test + True / False / Not given</td><td>B2–C1</td></tr>
+<tr><td>4</td><td>21–29</td><td>Test + True / False / No information</td><td>B2–C1</td></tr>
 <tr><td>5</td><td>30–35</td><td>Xulosani toʻldirish + test</td><td>C1</td></tr></table>
 <p>Jami 35 savol, taxminan 60 daqiqa. Part 1 ga 6–8 daqiqadan koʻp vaqt sarflamang.</p>
 <h2>Part 1 da nima soʻraladi</h2>
-<p>Qisqa matnda 6 ta boʻshliq bor. Har biriga <b>bitta soʻz</b> yoziladi. Kerakli soʻz matnning boshqa joyida uchraydi: odatda boʻshliqdan oldingi yoki keyingi gaplarda shu mavzu haqida gap boradi.</p>
+<p>Qisqa matnda 6 ta boʻshliq bor. Har biriga <b>bitta soʻz</b> yoziladi. Kerakli soʻz matnning boshqa joyida uchraydi: odatda boʻshliqdan oldingi gapda.</p>
 <h2>7 ta maslahat</h2>
 <ol>
 <li><b>Avval butun matnni bir marta oʻqing.</b> Mavzuni tushunmasdan boʻshliqqa soʻz qoʻymang.</li>
@@ -104,7 +104,7 @@ pages.append(('qollanma/reading-part-1-maslahatlar.html', 'Multilevel Reading Pa
 </ol>
 <h2>Koʻp uchraydigan xatolar</h2>
 <ul><li>Matnda boʻlmagan, «oʻzidan» soʻz yozish.</li><li>Soʻzni toʻgʻri topib, shaklini oʻzgartirmaslik (<i>study</i> oʻrniga <i>studies</i> kerak edi).</li><li>Part 1 da vaqtni yoʻqotib, Part 4–5 ga vaqt qolmasligi.</li></ul>
-<div class="card"><b>Mashq qiling.</b> CEFRprep da {C['reading']} ta Reading testi bor; har bir xato oʻzbekcha izoh bilan «Xato daftari» ga tushadi va 1, 3, 7 kundan keyin qayta soʻraladi. Birinchi 3 ta test bepul.
+<div class="card"><b>Mashq qiling.</b> CEFRprepda {C['reading']} ta Reading testi bor; har bir xato oʻzbekcha izoh bilan «Xato daftari»ga tushadi va 1, 3, 7 kundan keyin qayta soʻraladi. Birinchi 3 ta test bepul.
 {CTA()}</div>""",
   [('Part 1 da nechta savol bor?', '6 ta savol (1–6). Har biriga matndan bitta soʻz yoziladi.'),
    ('Javobni katta harf bilan yozish kerakmi?', 'Odatda harf kattaligi ahamiyatsiz, lekin imlo toʻgʻri boʻlishi shart.'),
@@ -113,7 +113,7 @@ pages.append(('qollanma/reading-part-1-maslahatlar.html', 'Multilevel Reading Pa
 pages.append(('qollanma/listening-maslahatlar.html', 'Multilevel Listening: 6 part va har biri uchun maslahatlar',
   'Multilevel Listening tuzilishi: 6 part, 35 savol. Qisqa javoblar, eslatma toʻldirish, soʻzlovchilarni moslash, xarita, suhbatlar va maʼruza uchun amaliy maslahatlar.',
   f"""<h1>Multilevel Listening: 6 part va maslahatlar</h1>
-<p class="lead">Listening da 35 ta savol bor. Har bir partning oʻz usuli bor: qayerga eʼtibor berishni bilsangiz, audio tezroq «ochiladi».</p>
+<p class="lead">Listeningda 35 ta savol bor. Har bir partning oʻz usuli bor: qayerga eʼtibor berishni bilsangiz, audio tezroq «ochiladi».</p>
 <table><tr><th>Part</th><th>Topshiriq</th><th>Daraja</th><th>Asosiy maslahat</th></tr>
 <tr><td>1</td><td>Qisqa javoblar: eng mos javobni tanlang</td><td>A2–B1</td><td>Gap ohangiga va kim gapirayotganiga quloq soling.</td></tr>
 <tr><td>2</td><td>Eslatmani toʻldirish: soʻz yoki son</td><td>B1</td><td>Raqamlar, sanalar va imloni oldindan kuting.</td></tr>
@@ -123,10 +123,10 @@ pages.append(('qollanma/listening-maslahatlar.html', 'Multilevel Listening: 6 pa
 <tr><td>6</td><td>Maʼruza: gapni toʻldirish</td><td>C1</td><td>Boʻshliqdan oldingi soʻzni eshitganingizda diqqatni oshiring; bitta soʻz yozing.</td></tr></table>
 <h2>Umumiy maslahatlar</h2>
 <ol><li>Audio boshlanishidan oldin savollarni oʻqing va kalit soʻzlarni belgilang.</li><li>Bitta savolda qolib ketmang: oʻtkazib yuborsangiz, keyingisiga oʻting.</li><li>Imlo va koʻplik shakli ham baholanadi.</li><li>Har kuni 15–20 daqiqa quloqchin bilan tinglang: podkast, yangiliklar, maʼruzalar.</li></ol>
-<div class="card"><b>Mashq qiling.</b> CEFRprep da {C['listening']} ta Listening testi, transkript va har bir javobga oʻzbekcha izoh bor. Har bir soʻzni bosib tarjimasini koʻrish mumkin.
+<div class="card"><b>Mashq qiling.</b> CEFRprepda {C['listening']} ta Listening testi, transkript va har bir javobga oʻzbekcha izoh bor. Har bir soʻzni bosib tarjimasini koʻrish mumkin.
 {CTA()}</div>""",
-  [('Listening da nechta savol bor?', '35 ta savol, 6 ta partda.'),
-   ('Listening ga qanday tayyorlanish kerak?', 'Har kuni 15–20 daqiqa haqiqiy formatdagi testlarni ishlang va xatolaringizni transkript bilan tekshiring.')]))
+  [('Listeningda nechta savol bor?', '35 ta savol, 6 ta partda.'),
+   ('Listeningga qanday tayyorlanish kerak?', 'Har kuni 15–20 daqiqa haqiqiy formatdagi testlarni ishlang va xatolaringizni transkript bilan tekshiring.')]))
 
 pages.append(('qollanma/writing-format.html', 'Multilevel Writing: Task 1.1, 1.2 va Part 2 formati va soʻzlar soni',
   'Multilevel Writing formati: norasmiy email (~50 soʻz), rasmiy email (120–150 soʻz) va esse (180–200 soʻz). Vaqt taqsimoti, tuzilish va baholash boʻyicha maslahatlar.',
@@ -141,9 +141,9 @@ pages.append(('qollanma/writing-format.html', 'Multilevel Writing: Task 1.1, 1.2
 <h3>Task 1.2 (rasmiy)</h3><p><i>Dear Sir or Madam</i>, maqsad, 2–3 asosiy nuqta, aniq iltimos yoki taklif, <i>Yours faithfully</i>. Qisqartmalar (<i>don't, can't</i>) ishlatmang.</p>
 <h3>Part 2 (esse)</h3><p>Kirish (fikringiz), 2 ta asosiy paragraf (sabab + misol), xulosa. Bogʻlovchilar: <i>Moreover, However, For instance, In conclusion</i>.</p>
 <h2>Koʻp uchraydigan xatolar</h2><ul><li>Soʻzlar sonidan juda kam yoki juda koʻp yozish.</li><li>Rasmiy emailda norasmiy uslub.</li><li>Savolning barcha qismlariga javob bermaslik.</li></ul>
-<div class="card"><b>Yozganingizni tekshirtiring.</b> CEFRprep da {C['writing']} ta Writing testi, shablonlar va mashqlar bor; yozganingizga xatolar va kuchliroq iboralar bilan feedback olasiz (bepul tarifda 3 ta tekshiruv).
+<div class="card"><b>Yozganingizni tekshirtiring.</b> CEFRprepda {C['writing']} ta Writing testi, shablonlar va mashqlar bor; yozganingizga xatolar va kuchliroq iboralar bilan feedback olasiz (bepul tarifda 3 ta tekshiruv).
 {CTA()}</div>""",
-  [('Writing ga qancha vaqt beriladi?', 'Jami taxminan 60 daqiqa: Task 1.1 ga 10, Task 1.2 ga 20, Part 2 ga 30 daqiqa ajratish tavsiya etiladi.'),
+  [('Writingga qancha vaqt beriladi?', 'Jami taxminan 60 daqiqa: Task 1.1 ga 10, Task 1.2 ga 20, Part 2 ga 30 daqiqa ajratish tavsiya etiladi.'),
    ('Soʻzlar soni oshib ketsa nima boʻladi?', 'Biroz oshishi muammo emas, lekin juda uzun matn vaqtni yeydi va xato ehtimolini oshiradi.')]))
 
 pages.append(('qollanma/speaking-format.html', 'Multilevel Speaking: Part 1.1, 1.2, 2 va 3 formati',
@@ -157,7 +157,7 @@ pages.append(('qollanma/speaking-format.html', 'Multilevel Speaking: Part 1.1, 1
 <tr><td>3</td><td>Mavzu boʻyicha «tarafdor va qarshi» fikrlar, 2 daqiqa</td><td>C1</td></tr></table>
 <h2>Maslahatlar</h2>
 <ol><li><b>Toʻliq javob bering:</b> javob + sabab + misol. Bir soʻzli javob ball bermaydi.</li><li><b>Vaqtni toʻldiring:</b> Part 2 va 3 da 2 daqiqa gapirishga tayyorlaning.</li><li><b>Bogʻlovchilar:</b> <i>On the one hand, On the other hand, That's why, To sum up</i>.</li><li><b>Toʻxtab qolmang:</b> soʻz topilmasa, boshqacha tushuntiring.</li><li><b>Oʻzingizni yozib eshiting:</b> talaffuz va takroriy xatolar shunda koʻrinadi.</li></ol>
-<div class="card"><b>Haqiqiy formatda mashq qiling.</b> CEFRprep da {C['speakingMocks']} ta Speaking mock va {C['speakingTopics']} ta mashq mavzusi bor: namuna javoblar, iboralar va javobingizga feedback.
+<div class="card"><b>Haqiqiy formatda mashq qiling.</b> CEFRprepda {C['speakingMocks']} ta Speaking mock va {C['speakingTopics']} ta mashq mavzusi bor: namuna javoblar, iboralar va javobingizga feedback.
 {CTA()}</div>""",
   [('Speaking qancha davom etadi?', 'Taxminan 15 daqiqa, 4 qismda (Part 1.1, 1.2, 2 va 3).'),
    ('Part 3 da nima qilish kerak?', 'Berilgan mavzu boʻyicha tarafdor va qarshi fikrlarni keltirib, oʻz pozitsiyangizni asoslaysiz.')]))
@@ -181,14 +181,14 @@ sp_list = ''.join(f'<li><a href="#{E(t["id"])}">{E(t["uz"])}</a></li>' for t in 
 pages.append(('qollanma/multilevel-speaking-savollari.html', f'Multilevel Speaking savollari: {len(BK)} ta mavzu boʻyicha savollar',
   f'Multilevel Speaking uchun {len(BK)} ta mavzu: oila, texnologiya, taʼlim, sayohat va boshqalar. Har bir mavzu boʻyicha Part 1.1 va Part 2 savollari hamda Part 3 bahs mavzusi.',
   f"""<h1>Multilevel Speaking savollari: {len(BK)} ta mavzu</h1>
-<p class="lead">Speaking da savollar odatda kundalik mavzulardan chiqadi. Quyida CEFRprep dagi {len(BK)} ta mashq mavzusi va ularning savollari. Har bir savolga ovoz chiqarib 30–40 soniya javob berib koʻring.</p>
+<p class="lead">Speakingda savollar odatda kundalik mavzulardan chiqadi. Quyida CEFRprepdagi {len(BK)} ta mashq mavzusi va ularning savollari. Har bir savolga ovoz chiqarib 30–40 soniya javob berib koʻring.</p>
 <div class="card"><b>Qanday mashq qilish kerak.</b> Part 1.1 ga qisqa javob (javob + sabab + misol), Part 2 ga 2 daqiqalik nutq, Part 3 da «tarafdor» va «qarshi» fikrlar. Formatni <a href="speaking-format.html">Speaking formati</a> sahifasida oʻqing.</div>
 <h2>Mavzular</h2><ol class="cols">{sp_list}</ol>
 <h2>Savollar</h2>
 {''.join(sp_topic(i + 1, t) for i, t in enumerate(BK))}
-<div class="card"><b>Javobingizga feedback oling.</b> CEFRprep da har bir mavzu boʻyicha namuna javoblar (B2 va C1), iboralar va {C['speakingMocks']} ta Speaking mock bor. Javobingizni yozib, xatolar va kuchliroq iboralar boʻyicha feedback olasiz.
+<div class="card"><b>Javobingizga feedback oling.</b> CEFRprepda har bir mavzu boʻyicha namuna javoblar (B2 va C1), iboralar va {C['speakingMocks']} ta Speaking mock bor. Javobingizni yozib, xatolar va kuchliroq iboralar boʻyicha feedback olasiz.
 <p><a class="cta" href="../{SEO}#pmock">Speaking mockni boshlash</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
-  [('Multilevel Speaking da qaysi mavzular chiqadi?', 'Odatda kundalik hayot mavzulari: oila, ish va oʻqish, texnologiya, sogʻliq, sayohat, shahar hayoti, atrof-muhit va boshqalar. Bu sahifadagi mavzular shularni qamrab oladi.'),
+  [('Multilevel Speakingda qaysi mavzular chiqadi?', 'Odatda kundalik hayot mavzulari: oila, ish va oʻqish, texnologiya, sogʻliq, sayohat, shahar hayoti, atrof-muhit va boshqalar. Bu sahifadagi mavzular shularni qamrab oladi.'),
    ('Savollarga javoblarni yodlash kerakmi?', 'Yoʻq. Yodlangan javob tabiiy eshitilmaydi. Har bir mavzu boʻyicha iboralarni oʻrganib, oʻz fikringizni oʻz soʻzlaringiz bilan aytishni mashq qiling.'),
    ('Part 1.1 ga qancha gapirish kerak?', 'Har bir savolga taxminan 30 soniya: javob, sabab va qisqa misol.')], 'Article', 'seo'))
 
@@ -204,10 +204,10 @@ pages.append(('qollanma/reading-test-1-bepul.html', 'Multilevel Reading test 1: 
 <tr><td>1</td><td>1–6</td><td>Boʻshliqqa matndan bitta soʻz yozish</td><td>«{E(rt[1].get('title', '').title())}»</td></tr>
 <tr><td>2</td><td>7–14</td><td>8 kishini 10 ta onlayn kursga moslashtirish (2 tasi ortiqcha)</td><td>Kurslar eʼlonlari</td></tr>
 <tr><td>3</td><td>15–20</td><td>6 paragrafga sarlavha tanlash (8 ta sarlavha)</td><td>«{E(rt[3].get('title', ''))}»</td></tr>
-<tr><td>4</td><td>21–29</td><td>Test va True / False / Not given</td><td>«{E(rt[4].get('title', ''))}»</td></tr>
+<tr><td>4</td><td>21–29</td><td>Test va True / False / No information</td><td>«{E(rt[4].get('title', ''))}»</td></tr>
 <tr><td>5</td><td>30–35</td><td>Xulosani toʻldirish va test</td><td>«{E(rt[5].get('title', ''))}»</td></tr></table>
 <h2>Testdan keyin nima boʻladi</h2>
-<ul><li>Har bir javob tekshiriladi va 0–75 ballik taxminiy natija chiqadi.</li><li>Xato javoblarga oʻzbekcha izoh beriladi: toʻgʻri javob matnning qaysi joyida turgani.</li><li>Matndagi qiyin soʻzlar oʻzbekcha tarjimasi bilan beriladi.</li><li>Xatolar «Xato daftari» ga tushadi va keyinroq qayta soʻraladi.</li></ul>
+<ul><li>Har bir javob tekshiriladi va 0–75 ballik taxminiy natija chiqadi.</li><li>Xato javoblarga oʻzbekcha izoh beriladi: toʻgʻri javob matnning qaysi joyida turgani.</li><li>Matndagi qiyin soʻzlar oʻzbekcha tarjimasi bilan beriladi.</li><li>Xatolar «Xato daftari»ga tushadi va keyinroq qayta soʻraladi.</li></ul>
 <p>Part 1 boʻyicha maslahatlar: <a href="reading-part-1-maslahatlar.html">Reading Part 1 maslahatlar</a>. Ball hisoblash: <a href="multilevel-ball-jadvali.html">ball jadvali</a>.</p>
 <div class="card"><b>Testni boshlang.</b> Roʻyxatdan oʻtib, Reading boʻlimida Test 1 ni oching. Hammasi boʻlib {C['reading']} ta Reading testi bor.
 <p><a class="cta" href="../{SEO}#reading">Reading test 1 ni boshlash</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
@@ -232,13 +232,13 @@ pages.append(('qollanma/listening-test-1-bepul.html', 'Multilevel Listening test
 <div class="card"><b>Quloqchinni taqing va boshlang.</b> Roʻyxatdan oʻtib, Listening boʻlimida Test 1 ni oching. Hammasi boʻlib {C['listening']} ta Listening testi bor.
 <p><a class="cta" href="../{SEO}#listening">Listening test 1 ni boshlash</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
   [('Listening test 1 bepulmi?', 'Ha. Listening boʻlimidagi dastlabki 3 ta test roʻyxatdan oʻtgan har bir foydalanuvchi uchun bepul.'),
-   ('Audio necha marta eshittiriladi?', 'Part 1 dagi gaplar ikki marta eshittiriladi; boshqa partlarda topshiriq koʻrsatmasiga qarang. Imtihondagidek ishlash uchun audioni toʻxtatmasdan tinglang.')], 'Article', 'seo'))
+   ('Audio necha marta eshittiriladi?', 'Har bir yozuv ikki marta eshittiriladi. Imtihondagidek ishlash uchun audioni toʻxtatmasdan tinglang.')], 'Article', 'seo'))
 
 # (c) weekly free mock (brand/week.js + tools/weekly_mock.sql)
 pages.append(('qollanma/multilevel-mock-bepul.html', 'Multilevel mock bepul: har hafta yangi Reading va Listening mock',
-  'Har dushanba CEFRprep da bitta toʻliq Reading va bitta toʻliq Listening mock 7 kunga hammaga bepul ochiladi. Ishlang, ballingizni biling va haftalik reytingda oʻrningizni koʻring.',
+  'Har dushanba CEFRprepda bitta toʻliq Reading va bitta toʻliq Listening mock 7 kunga hammaga bepul ochiladi. Ishlang, ballingizni biling va haftalik reytingda oʻrningizni koʻring.',
   f"""<h1>Multilevel mock bepul: Hafta mocki</h1>
-<p class="lead">Har dushanba (Toshkent vaqti bilan) CEFRprep da bitta toʻliq Reading va bitta toʻliq Listening mock 7 kunga roʻyxatdan oʻtgan hamma uchun bepul ochiladi.</p>
+<p class="lead">Har dushanba (Toshkent vaqti bilan) CEFRprepda bitta toʻliq Reading va bitta toʻliq Listening mock 7 kunga roʻyxatdan oʻtgan hamma uchun bepul ochiladi.</p>
 <h2>Qanday ishlaydi</h2>
 <ol><li><b>Dushanba:</b> yangi haftaning Reading va Listening mocki ochiladi. Bu Premium testlardan biri boʻladi.</li>
 <li><b>7 kun:</b> mockni istalgan vaqtda ishlaysiz. Reading: 5 part, 35 savol, taxminan 60 daqiqa. Listening: 6 part, 35 savol.</li>
@@ -252,7 +252,7 @@ pages.append(('qollanma/multilevel-mock-bepul.html', 'Multilevel mock bepul: har
 <p><a class="cta" href="../{SEO}#weekly">Hafta mockini ochish</a><a class="cta s" href="../{SEO}#level">Bepul daraja testi</a></p></div>""",
   [('Hafta mocki uchun toʻlov kerakmi?', 'Yoʻq. Hafta mocki roʻyxatdan oʻtgan har bir foydalanuvchi uchun bepul. Boshqa testlarning bepul qismi: har boʻlimning dastlabki 3 ta testi.'),
    ('Mock qachon almashadi?', 'Har dushanba, Toshkent vaqti bilan. Oldingi haftaning mocki shu bilan yopiladi.'),
-   ('Speaking va Writing mock ham bormi?', 'Hafta mocki Reading va Listening dan iborat. Speaking va Writing ni platformaning tegishli boʻlimlarida mashq qilasiz.')], 'Article', 'seo'))
+   ('Speaking va Writing mock ham bormi?', 'Hafta mocki Reading va Listeningdan iborat. Speaking va Writingni platformaning tegishli boʻlimlarida mashq qilasiz.')], 'Article', 'seo'))
 
 toc = ''.join(f'<a href="{os.path.basename(p)}">{E(t)}<span>{E(d)}</span></a>' for p, t, d, *_ in pages)
 pages.insert(0, ('qollanma/index.html', 'Multilevel (CEFR) imtihoniga tayyorgarlik qoʻllanmasi',
@@ -260,7 +260,7 @@ pages.insert(0, ('qollanma/index.html', 'Multilevel (CEFR) imtihoniga tayyorgarl
   f"""<h1>Multilevel (CEFR) imtihoniga tayyorgarlik qoʻllanmasi</h1>
 <p class="lead">Imtihon formati, ball jadvali va har bir koʻnikma boʻyicha amaliy maslahatlar. Bepul, oʻzbek tilida.</p>
 <div class="card toc">{toc}</div>
-<div class="card"><b>CEFRprep da:</b> {C['reading']} ta Reading, {C['listening']} ta Listening, {C['writing']} ta Writing testi, {C['speakingMocks']} ta Speaking mock, {C['grammar']} ta grammatika darsi va {C['articles']} ta maqola.
+<div class="card"><b>CEFRprepda:</b> {C['reading']} ta Reading, {C['listening']} ta Listening, {C['writing']} ta Writing testi, {C['speakingMocks']} ta Speaking mock, {C['grammar']} ta grammatika darsi va {C['articles']} ta maqola.
 {CTA()}</div>""", None, 'CollectionPage'))
 
 # ---------- legal pages ----------
@@ -285,14 +285,14 @@ pages.append(('maxfiylik.html', 'Maxfiylik siyosati', 'CEFRprep qanday maʼlumot
 <li><b>Ovoz yozuvlari:</b> Speaking mashqlari va mocklaridagi javoblaringiz yozuvi.</li>
 <li><b>Writing matnlari:</b> tekshiruvga yuborgan matnlaringiz.</li>
 <li><b>Telegram:</b> botni ulasangiz, Telegram chat ID (xabar yuborish uchun); parolni tiklashda Telegram orqali yuborgan telefon raqamingiz (faqat akkaunt raqami bilan solishtirish uchun).</li>
-<li><b>Toʻlov:</b> toʻlov cheki rasmi va summa (Premium ni tasdiqlash uchun). Karta maʼlumotlari Platformada saqlanmaydi.</li>
+<li><b>Toʻlov:</b> toʻlov cheki rasmi va summa (Premiumni tasdiqlash uchun). Karta maʼlumotlari Platformada saqlanmaydi.</li>
 <li><b>Texnik:</b> qurilma uchun tasodifiy identifikator, ochilgan sahifalar va xatolar statistikasi (Platformani yaxshilash uchun).</li></ul>
 <h2>2. Nima uchun ishlatiladi</h2><ul><li>Akkauntga kirish va progressni turli qurilmalarda saqlash.</li><li>Natijalar, feedback va oʻquv rejani koʻrsatish.</li><li>Telegram orqali feedback, eslatma va parolni tiklash kodini yuborish.</li><li>Premium toʻlovini tasdiqlash.</li></ul>
-<h2>3. Kimga beriladi</h2><p>Maʼlumotlar sotilmaydi va reklama uchun berilmaydi. Platforma ishlashi uchun quyidagi xizmatlardan foydalaniladi: Supabase (maʼlumotlar bazasi va fayllar), GitHub Pages (sayt), Telegram (bot xabarlari), Google Gemini API (Writing va Speaking javoblarini avtomatik tahlil qilish: matn va ovoz yozuvi faqat feedback tayyorlash uchun yuboriladi).</p>
+<h2>3. Kimga beriladi</h2><p>Maʼlumotlar sotilmaydi va reklama uchun berilmaydi. Platforma ishlashi uchun quyidagi xizmatlardan foydalaniladi: Supabase (maʼlumotlar bazasi va fayllar), oʻz serverimiz (sayt), Telegram (bot xabarlari), Google Gemini API (Writing va Speaking javoblarini avtomatik tahlil qilish: matn va ovoz yozuvi faqat feedback tayyorlash uchun yuboriladi).</p>
 <h2>4. Qancha saqlanadi</h2><ul><li>Ovoz yozuvlari: 30 kungacha, keyin avtomatik oʻchiriladi (ballar va izohlar qoladi).</li><li>Akkaunt va natijalar: akkaunt mavjud ekan. Akkauntni oʻchirishni soʻrasangiz, 30 kun ichida oʻchiriladi.</li><li>Toʻlov cheklari: tasdiqlangandan keyin buxgalteriya uchun zarur muddat.</li></ul>
 <h2>5. Himoya</h2><p>Maʼlumotlar bazasiga toʻgʻridan-toʻgʻri kirish yopiq; har bir soʻrov akkaunt kaliti bilan tekshiriladi. Parollar bcrypt bilan shifrlanadi. Parolni tiklash faqat Telegram orqali tasdiqlangan kod bilan amalga oshiriladi.</p>
 <h2>6. Huquqlaringiz</h2><p>Oʻz maʼlumotlaringizni koʻrish, tuzatish yoki oʻchirishni soʻrash huquqiga egasiz. Buning uchun Telegramda <a href="https://t.me/xurshidvdv">@xurshidvdv</a> ga yozing yoki <a href="tel:+998908367977">+998 90 836 79 77</a> raqamiga qoʻngʻiroq qiling.</p>
-<h2>7. Bolalar</h2><p>16 yoshgacha boʻlgan foydalanuvchilar Premium ni ota-onasi yoki vasiysi roziligi bilan oladi.</p>
+<h2>7. Bolalar</h2><p>16 yoshgacha boʻlgan foydalanuvchilar Premiumni ota-onasi yoki vasiysi roziligi bilan oladi.</p>
 <h2>8. Oʻzgarishlar</h2><p>Siyosat oʻzgarsa, yangi tahrir shu sahifada eʼlon qilinadi.</p>""", None, 'WebPage'))
 
 urls = [page(*p) for p in pages]
