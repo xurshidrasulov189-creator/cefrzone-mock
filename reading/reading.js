@@ -412,7 +412,10 @@ RV.rpart = async function (p) {
 
 /* ---------- exam / review ---------- */
 function rdGapHTML(text, E) {
-  return esc(text).replace(/\{\{(\d+)\}\}/g, (_, q) => { const v = E.ans[q] || ''; const cl = E.rev ? (rdOk(E.t, q, v) ? 'ok' : 'bad') : ''; return `<span class="qn">${q}</span><input class="rg ${cl}" data-q="${q}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" ${E.rev ? 'readonly' : ''} aria-label="${T('Gap', 'Boʻshliq')} ${q}">${E.rev && !rdOk(E.t, q, v) ? `<b style="color:var(--ok)">${esc(rdAns(E.t, q))}</b>` : ''}${E.rev ? `<button class="rexb" data-rx="${q}">💡</button>` : ''}` });
+  return esc(text).replace(/\{\{(\d+)\}\}/g, (_, q) => {
+    if (E.half === 1 && !E.rev && q > 3) return `<span class="qn">${q}</span><span class="rgoff" aria-label="${T('opens in the next step', 'keyingi qadamda ochiladi')}"></span>`; /* first practice, first half */
+    if (E.half === 2 && !E.rev && q <= 3) return rdGapHTML(`{{${q}}}`, Object.assign({}, E, { half: 0, rev: true })); /* already checked */
+    const v = E.ans[q] || ''; const cl = E.rev ? (rdOk(E.t, q, v) ? 'ok' : 'bad') : ''; return `<span class="qn">${q}</span><input class="rg ${cl}" data-q="${q}" value="${esc(v)}" autocomplete="off" autocapitalize="off" spellcheck="false" ${E.rev ? 'readonly' : ''} aria-label="${T('Gap', 'Boʻshliq')} ${q}">${E.rev && !rdOk(E.t, q, v) ? `<b style="color:var(--ok)">${esc(rdAns(E.t, q))}</b>` : ''}${E.rev ? `<button class="rexb" data-rx="${q}">💡</button>` : ''}` });
 }
 function rdOptHTML(E, q, opts, tf) {
   const v = E.ans[q] || '', A = E.t.ans[q]?.a[0];
@@ -441,20 +444,24 @@ function rdPartHTML(E, P) {
 }
 function rdQsOf(E) { return E.mode === 'mock' ? Array.from({ length: 35 }, (_, i) => i + 1) : rdQsList(E.part) }
 const rdQsList = p => rdQs(p);
+/* the questions of this step: the first practice has two halves (E.half, brand/funnel.js), everything else = all */
+const rdQsNow = E => E.half === 1 && !E.rev ? rdQsOf(E).slice(0, 3) : rdQsOf(E);
+function rdMid(E) { E.half = 2; E.hl = {}; const x = document.querySelector('.rx'); if (x) x.querySelectorAll('mark.rhl').forEach(m => m.replaceWith(...m.childNodes)); cpCurSet('rdcur', E.key, { ans: E.ans, start: E.start, el: Math.round((Date.now() - E.start) / 1000), half: 2 }); rdRender(); document.querySelector('.rx #rxA')?.scrollTo(0, 0); prepFirstMid() }
 function rdRender() {
-  const E = RD.E, t = E.t, P = t.parts[E.cur - 1], h = rdPartHTML(E, P), qs = rdQsOf(E);
+  const E = RD.E, t = E.t, P = t.parts[E.cur - 1], h = rdPartHTML(E, P), qs = rdQsNow(E);
   const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = rdQs(p.n), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}"><span class="pl">Part ${p.n}</span><span class="ps">P${p.n}</span> <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}<span class="pnm">: ${esc(rdPN(E.part))}</span></span>`;
   const fs = rdFs(); 
-  const navBtn = q => { const cl = E.rev ? (rdOk(t, q, E.ans[q]) ? 'ok' : 'bad') : E.ans[q] ? 'a' : ''; return `<button class="${cl}" data-rq="${q}">${q}</button>` };
+  const navBtn = q => { const cl = E.rev || (E.half === 2 && q <= 3) ? (rdOk(t, q, E.ans[q]) ? 'ok' : 'bad') : E.ans[q] ? 'a' : ''; return `<button class="${cl}" data-rq="${q}">${q}</button>` };
   const x = document.querySelector('.rx') || (() => { const d = document.createElement('div'); d.className = 'rx'; document.body.appendChild(d); return d })();
   document.body.classList.add('rdx-on'); x.style.setProperty('--rfs', fs);
   if (!E.rev) rdHlSave(E);
   x.innerHTML = `<div class="rx-top"><b role="heading" aria-level="1">Reading Test ${t.id}</b>${tabs}<span class="sp"></span><span class="rx-fs" title="${T('Text size', 'Matn oʻlchami')}"><button data-fs="-1" aria-label="${T('Smaller text', 'Matnni kichraytirish')}" ${fs <= RD_FS[0] ? 'disabled' : ''}>A−</button><button data-fs="1" aria-label="${T('Bigger text', 'Matnni kattalashtirish')}" ${fs >= RD_FS[RD_FS.length - 1] ? 'disabled' : ''}>A+</button></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose" aria-label="${T('Close', 'Yopish')}">✕</button>` : `<span class="tm" id="rxTm">--:--</span><button id="rxClose" title="${T('Leave', 'Chiqish')}" aria-label="${T('Leave', 'Chiqish')}">✕</button>`}</div>
    ${h.one ? '' : `<div class="rx-mt"><button data-mt="p" class="${E.mv !== 'q' ? 'on' : ''}">📄 ${T('Text', 'Matn')}</button><button data-mt="q" class="${E.mv === 'q' ? 'on' : ''}">❓ ${T('Questions', 'Savollar')}</button></div>`}
-   <div class="rx-body ${h.one ? 'one' : ''}" data-v="${E.mv || 'p'}"><div class="rx-pane" id="rxA">${E.first && !E.rev && window.prepFirstHint ? prepFirstHint() : ''}${h.a}</div>${h.one ? '' : `<div class="rx-pane" id="rxB">${h.b}</div>`}</div>
-   <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(q => navBtn(q).replace('<button ', `<button data-pp="${rdPartOf(q)}" `)).join('')}${!E.rev && E.mode === 'mock' && E.cur < 5 ? `<span class="sp" style="flex:1"></span><button class="pri" data-rp="${E.cur + 1}">Part ${E.cur + 1} →</button>` : ''}${E.rev ? '' : `<button class="rx-fin" id="rxSub">✅ <span class="finL">${T('Finish test', 'Testni yakunlash')}</span><span class="finS">${T('Finish', 'Yakunlash')}</span></button>`}</div><button id="rxHl" type="button">🖍 ${T('Highlight', 'Belgilash')}</button>`;
+   <div class="rx-body ${h.one ? 'one' : ''}" data-v="${E.mv || 'p'}"><div class="rx-pane" id="rxA">${E.first && !E.rev && window.prepFirstHint ? prepFirstHint(E) : ''}${h.a}</div>${h.one ? '' : `<div class="rx-pane" id="rxB">${h.b}</div>`}</div>
+   <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(q => navBtn(q).replace('<button ', `<button data-pp="${rdPartOf(q)}" `)).join('')}${!E.rev && E.mode === 'mock' && E.cur < 5 ? `<span class="sp" style="flex:1"></span><button class="pri" data-rp="${E.cur + 1}">Part ${E.cur + 1} →</button>` : ''}${E.rev ? '' : `<button class="rx-fin" id="rxSub">✅ ${E.half === 1 ? T('Check', 'Tekshirish') : `<span class="finL">${T('Finish test', 'Testni yakunlash')}</span><span class="finS">${T('Finish', 'Yakunlash')}</span>`}</button>`}</div><button id="rxHl" type="button">🖍 ${T('Highlight', 'Belgilash')}</button>`;
   if (!E.rev) rdHlRestore(x, E);
-  const save = () => { if (!E.rev && !E.duel) cpCurSet('rdcur', E.key, { ans: E.ans, start: E.start, el: Math.round((Date.now() - E.start) / 1000) }) };
+  const save = () => { if (!E.rev && !E.duel) cpCurSet('rdcur', E.key, { ans: E.ans, start: E.start, el: Math.round((Date.now() - E.start) / 1000), half: E.half || undefined }) };
+  if (E.half === 2 && !E.rev && window.prepFirstMidBind) prepFirstMidBind(x);
   x.querySelectorAll('input.rg').forEach(i => i.oninput = () => { E.ans[i.dataset.q] = i.value.trim(); save(); rdNavMark() });
   x.querySelectorAll('input[type=radio]').forEach(i => i.onchange = () => { E.ans[i.dataset.q] = i.value; save(); rdNavMark() });
   x.querySelectorAll('select.rsel').forEach(i => i.onchange = () => { E.ans[i.dataset.q] = i.value; save(); rdNavMark() });
@@ -463,7 +470,7 @@ function rdRender() {
   x.querySelectorAll('[data-rq]').forEach(b => b.onclick = () => { const q = +b.dataset.rq, p = rdPartOf(q); if (E.rev) { if (p !== E.cur) { E.cur = p; rdRender() } rdExplain(q); return } if (p !== E.cur) { E.cur = p; rdRender() } rdFocus(q) });
   x.querySelectorAll('[data-rx]').forEach(b => b.onclick = e => { e.preventDefault(); rdExplain(+b.dataset.rx) });
   const c = x.querySelector('#rxClose'); if (c) c.onclick = async () => { if (!E.rev && Object.keys(E.ans).length && !await rdAsk(T('Leave the test? Your answers are kept on this device and you can continue later.', 'Testdan chiqasizmi? Javoblaringiz shu qurilmada saqlanadi, keyin davom ettirishingiz mumkin.'), T('Leave', 'Chiqish'), T('Stay', 'Qolish'))) return; rdClose(); go(E.back || 'reading', E.backId) };
-  const s = x.querySelector('#rxSub'); if (s) s.onclick = async () => { const left = qs.filter(q => !E.ans[q]).length; if (await rdAsk(left ? T(`${left} questions have no answer. Finish anyway?`, `${left} ta savolga javob berilmagan. Baribir yakunlaysizmi?`) : T('Finish the test and see your result?', 'Testni yakunlab, natijani koʻrasizmi?'), T('Finish', 'Yakunlash'), T('Back to the test', 'Testga qaytish'))) rdSubmit() };
+  const s = x.querySelector('#rxSub'); if (s) s.onclick = async () => { const left = qs.filter(q => !E.ans[q]).length; if (E.half === 1) { if (!left || await rdAsk(T(`${left} gaps are empty. Check anyway?`, `${left} ta boʻshliq boʻsh. Baribir tekshiramizmi?`), T('Check', 'Tekshirish'), T('Back to the test', 'Testga qaytish'))) rdMid(E); return } if (await rdAsk(left ? T(`${left} questions have no answer. Finish anyway?`, `${left} ta savolga javob berilmagan. Baribir yakunlaysizmi?`) : T('Finish the test and see your result?', 'Testni yakunlab, natijani koʻrasizmi?'), T('Finish', 'Yakunlash'), T('Back to the test', 'Testga qaytish'))) rdSubmit() };
   const r = x.querySelector('#rxRes'); if (r) r.onclick = () => { rdClose(); rdResult() };
   x.querySelectorAll('[data-fs]').forEach(b => b.onclick = () => { const i = RD_FS.indexOf(rdFs()), n = RD_FS[Math.max(0, Math.min(RD_FS.length - 1, i + +b.dataset.fs))]; store.set('rdfs', n); x.style.setProperty('--rfs', n); x.querySelectorAll('[data-fs]').forEach(y => y.disabled = y.dataset.fs < 0 ? n <= RD_FS[0] : n >= RD_FS[RD_FS.length - 1]) });
   rdHlBind(x, E);
@@ -534,7 +541,7 @@ function rdHlBind(x, E) {
     const par = m.parentNode; while (m.firstChild) par.insertBefore(m.firstChild, m); par.removeChild(m); par.normalize(); rdHlSave(E);
   }));
 }
-function rdNavMark() { const E = RD.E, x = document.querySelector('.rx'); if (!x || E.rev) return; const qs = rdQsOf(E); x.querySelectorAll('[data-rq]').forEach(b => b.classList.toggle('a', !!E.ans[b.dataset.rq])); const l = x.querySelector('.rx-nav .lbl'); if (l) l.textContent = T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length; x.querySelectorAll('.rx-tabs [data-rp]').forEach(b => { const p = +b.dataset.rp, q = rdQs(p); b.querySelector('small').textContent = q.filter(z => E.ans[z]).length + '/' + q.length }) }
+function rdNavMark() { const E = RD.E, x = document.querySelector('.rx'); if (!x || E.rev) return; const qs = rdQsNow(E); x.querySelectorAll('[data-rq]').forEach(b => b.classList.toggle('a', !!E.ans[b.dataset.rq])); const l = x.querySelector('.rx-nav .lbl'); if (l) l.textContent = T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length; x.querySelectorAll('.rx-tabs [data-rp]').forEach(b => { const p = +b.dataset.rp, q = rdQs(p); b.querySelector('small').textContent = q.filter(z => E.ans[z]).length + '/' + q.length }) }
 function rdFocus(q) {
   const x = document.querySelector('.rx'), el = x.querySelector(`[data-q="${q}"]`), box = x.querySelector('#rq' + q) || el;
   const pane = el?.closest('.rx-pane'); if (pane && x.querySelector('.rx-body').dataset.v) { const v = pane.id === 'rxA' ? 'p' : 'q'; RD.E.mv = v; x.querySelector('.rx-body').dataset.v = v; x.querySelectorAll('[data-mt]').forEach(y => y.classList.toggle('on', y.dataset.mt === v)) }
@@ -614,11 +621,11 @@ RV.rtest = async function (id) {
   if (over && Object.values(cur.ans).some(Boolean)) return rdOver(id, cur, Object.assign({ t, mode, part, key, cur: 1, rev: false }, back));
   if (mode === 'mock' && !resume && !mockFree('r', n) && !(await live(planUse('mock', 'r' + n)))) return planStop('mock', 'reading');
   RD.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? (mode === 'mock' ? cur.start : Date.now() - cpCurEl(cur) * 1000) : Date.now(), rev: false, back: back.back, backId: back.backId }; /* a part counts only the time spent in it */
-  if (window.prepFirstOn && prepFirstOn(n, mode, part)) Object.assign(RD.E, { first: 1, back: 'home', backId: undefined }); /* the first practice after sign-up (brand/funnel.js) */
+  if (window.prepFirstOn && prepFirstOn(n, mode, part)) Object.assign(RD.E, { first: 1, back: 'home', backId: undefined, half: window.prepFirstHalf ? prepFirstHalf(resume && cur, rdQs(1)) : 0 }); /* the first practice after sign-up (brand/funnel.js) */
   app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p class="note">${T('The test is open.', 'Test ochiq.')}</p><button class="pri" id="rdBack">${T('Back to the test', 'Testga qaytish')}</button></div>`;
   $('#rdBack').onclick = () => rdRender();
   rdRender();
-  if (resume) alertBox(T('Your earlier answers were restored.', 'Avvalgi javoblaringiz tiklandi.'));
+  if (resume && RD.E.half !== 2) alertBox(T('Your earlier answers were restored.', 'Avvalgi javoblaringiz tiklandi.'));
 };
 
 /* the hour of a mock ended while it was closed: the answers are never dropped */

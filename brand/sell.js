@@ -56,6 +56,7 @@
   /* result pages: inline under the mistakes, never a pop-up; not on the first practice, homework, duel or level test */
   let mineFor = 0;
   window.sellResult = function (s) {
+    if (window.PREP_FIX && PREP_FIX.mist) return; /* 2026-12-25: a free exercise on the mistakes stands here instead (brand/ux.js fixNow) */
     const E = s === 'r' ? RD.E : LS.E; if (!E || !E.rev || E.first || !/^(reading|rpart|listening|lpart)$/.test(E.back) || (typeof rdGuided === 'function' && rdGuided(E, s === 'r' ? 'rtest' : 'ltest'))) return;
     if ((store.get('patt', []) || []).length < 2) return;
     if (mineFor !== E.when) { if (store.get('mineDay', 0) === DAY()) return }
