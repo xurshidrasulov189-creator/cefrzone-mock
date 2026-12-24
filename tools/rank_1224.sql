@@ -325,7 +325,7 @@ begin
       from activity where created_at >= week_start() and kind <> 'carry' group by 1 having sum(points) > 0) x where student_id = s.id;
   fl := rank_floor(s.id, sn);
   if to_regprocedure('public.friend_new(uuid)') is not null then fn := friend_new(s.id); end if;   -- null = friends are not open yet
-  select jsonb_build_object('nm', duel_name(s.id), 'fn', fn, 'x', rank_xp(s.id), 't', rank_worn(s.id), 'pick', f.title, 'hide', f.hide, 's', f.strong,
+  select jsonb_build_object('nm', duel_name(s.id), 'fn', fn, 'ch', to_regclass('public.chat_msgs') is not null, 'x', rank_xp(s.id), 't', rank_worn(s.id), 'pick', f.title, 'hide', f.hide, 's', f.strong,
     'wn', wn, 'wp', coalesce(wp, 0), 'total', (select coalesce(sum(points), 0) from activity where student_id = s.id),
     'tests', (select count(*) from reading_attempts where student_id = s.id) + (select count(*) from listening_attempts where student_id = s.id)
            + (select count(*) from writing_attempts where student_id = s.id),

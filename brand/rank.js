@@ -255,7 +255,7 @@
   }
 
   /* for brand/friends.js (loaded later) */
-  Object.assign(window.RANK, { av, nm, tit, open, shut, E, nf, lv: lvOf, seenFriends: n => { if (D && D.fn != null) { D.fn = n; try { sessionStorage.setItem(KEY, JSON.stringify(D)) } catch (e) { } } } });
+  Object.assign(window.RANK, { av, nm, tit, open, shut, E, nf, lv: lvOf, chat: () => { const d = me() && load(); return !!(d && d.ch) }, seenFriends: n => { if (D && D.fn != null) { D.fn = n; try { sessionStorage.setItem(KEY, JSON.stringify(D)) } catch (e) { } } } });
 
   /* ---------- home ---------- */
   function hero() {

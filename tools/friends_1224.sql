@@ -235,14 +235,18 @@ begin
         where i.student_id = s.id and friend_is(i.by_id, s.id)), '[]'::jsonb));
 end $$;
 
--- new requests, calls and squad invitations (the number on the home page)
+-- new requests, calls, squad invitations and unread chats (the number on the home page)
 create or replace function public.friend_new(p_sid uuid) returns int
-language sql stable security definer set search_path = public, extensions as $$
-  select ((select count(*) from friends where b = p_sid and st = 'wait')
-        + (select count(*) from squad_inv i where i.student_id = p_sid and friend_is(i.by_id, p_sid))
-        + (select count(*) from friend_calls c where c.b = p_sid and not c.closed and c.at > now() - interval '24 hours' and friend_is(c.a, c.b)
-             and not exists (select 1 from activity v where v.student_id = p_sid and v.created_at > c.at and v.kind <> 'carry')))::int
-$$;
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare n int;
+begin
+  select (select count(*) from friends where b = p_sid and st = 'wait')
+       + (select count(*) from squad_inv i where i.student_id = p_sid and friend_is(i.by_id, p_sid))
+       + (select count(*) from friend_calls c where c.b = p_sid and not c.closed and c.at > now() - interval '24 hours' and friend_is(c.a, c.b)
+            and not exists (select 1 from activity v where v.student_id = p_sid and v.created_at > c.at and v.kind <> 'carry')) into n;
+  if to_regprocedure('public.chat_new(uuid)') is not null then n := n + chat_new(p_sid); end if;   -- chat_1224.sql
+  return n;
+end $$;
 
 -- who is behind an invitation code
 create or replace function public.friend_peek(p_sid uuid, p_pin text, p_code text) returns jsonb

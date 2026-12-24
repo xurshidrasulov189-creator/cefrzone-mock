@@ -1,6 +1,6 @@
 /* CEFRprep friends, sarcastic calls and squads (2026-12-24, stage 2 of the ranking plan; Islamov approved the pictures).
    Loaded on the first visit of view 'friends' / 'squad' (lazy map in index.html). Data: tools/friends_1224.sql
-   (friend_list, friend_peek, friend_do, friend_call, squad_get, squad_do). Avatars, titles and sheets come from brand/rank.js (window.RANK).
+   (friend_list, friend_peek, friend_do, friend_call, squad_get, squad_do); unread chats: chat_list (tools/chat_1224.sql, brand/chat.js). Avatars, titles and sheets come from brand/rank.js (window.RANK).
    - Friends: personal link ?fr=CODE (the owner shared it → friends at once), group mates by request. Other students are only a handle (h).
    - Call: ready texts from the server, once a day per friend, only when the friend has not practised today; the bot sends them.
    - Squad: up to 4 friends, 5 exercises each in a week open the chest (+100 XP). No prizes for inviting. */
@@ -41,17 +41,24 @@
   const err = v => `<div class="rkw"><h1>${v === 'squad' ? 'Squad' : T('Friends', 'Doʻstlar')}</h1><div class="card rkemp"><p>${T('Did not load. Check the internet.', 'Yuklanmadi. Internetni tekshiring.')}</p><button class="pri" data-go="${v}">${T('Try again', 'Qayta urinish')}</button></div></div>`;
   const gap = g => g == null ? T('Has not started yet', 'Hali boshlamagan') : g === 0 ? T('Practised today', 'Bugun mashq qildi') : g === 1 ? T('Last practised yesterday', 'Kecha mashq qilgan') : T(`No practice for ${nf(g)} days`, `${nf(g)} kundan beri mashq yoʻq`);
 
-  let F = null, Q = null, seq = 0; /* F = friend_list, Q = squad_get */
-  const mine = () => { const s = me() && me().sid; if (F && F.sid !== s) F = null; if (Q && Q.sid !== s) Q = null };
+  let F = null, Q = null, C = null, seq = 0; /* C = chat_list {handle: last message}, null = the chat is not switched on yet */ /* F = friend_list, Q = squad_get */
+  const mine = () => { const s = me() && me().sid; if (F && F.sid !== s) F = C = null; if (Q && Q.sid !== s) Q = null };
 
   /* ---------- friends page ---------- */
-  function side(x) { /* the button on the right of a row */
+  const un = x => { const c = C && C[x.h]; return c && !c.mute ? c.n : 0 };
+  function side(x) { /* the buttons on the right of a row */
+    if (C) {
+      const n = un(x), ch = x.on || x.gap === 0 || n, cl = x.gap !== 0 && !x.why;
+      return (cl ? `<button type="button" class="sm frb v${ch ? ' frx' : ''}" data-fcall="${x.h}" data-nm="${E(x.nm)}" aria-label="${E(T('Call ', 'Chaqirish: ') + x.nm)}">${I('megaphone')}${ch ? '' : T('Call', 'Chaqirish')}</button>` : x.why === 'called' && !ch ? `<span class="rkc frt">${T('Called', 'Chaqirildi')}</span>` : '')
+        + (ch || !cl && x.why !== 'called' ? `<button type="button" class="sm frx frch1" data-go="chat" data-id="${x.h}" aria-label="${E(T('Write to ', 'Yozish: ') + x.nm)}">${I('message-circle')}${n ? `<em>${n > 9 ? '9+' : n}</em>` : ''}</button>` : '');
+    }
     if (x.gap === 0) return `<button type="button" class="sm frb" data-go="duel" aria-label="${E(T('Duel with ', 'Duel: ') + x.nm)}">${I('swords')}Duel</button>`;
     if (x.why === 'called') return `<span class="rkc frt">${T('Called', 'Chaqirildi')}</span>`;
     if (x.why) return '';
     return `<button type="button" class="sm frb v" data-fcall="${x.h}" data-nm="${E(x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>`;
   }
-  const note = x => x.came ? `<small class="g">${T('Came after your call', 'Chaqiruvingizdan keyin keldi')}</small>`
+  const lastMsg = c => c.k === 'r' ? T('sent a result', 'natijasini yubordi') : c.k === 'd' ? T('invites you to a duel', 'duelga chaqiryapti') : E(c.x);
+  const note = x => un(x) && !C[x.h].me ? `<small class="frun">${lastMsg(C[x.h])}</small>` : x.came ? `<small class="g">${T('Came after your call', 'Chaqiruvingizdan keyin keldi')}</small>`
     : `<small${x.gap === 0 ? ' class="g"' : ''}>${x.nw ? T('New friend', 'Yangi doʻst') + ' · ' : ''}${gap(x.gap)}${x.why === 'off' ? ' · ' + T('calls are off', 'chaqiruv oʻchiq') : x.why === 'night' ? ' · ' + T('call from 8:00', '8:00 dan chaqirasiz') : x.why === 'many' ? ' · ' + T('called enough today', 'bugun yetarli chaqirilgan') : ''}</small>`;
   const row = (x, r, s) => `<div class="rkr"><button type="button" class="frp" data-fmenu="${x.h}">${av(x, 40)}<span class="rkm">${nm(x.nm, x.t)}${s === undefined ? note(x) : s}</span></button>${r}</div>`;
   const plain = (x, s, r) => `<div class="rkr">${av(x, 40)}<span class="rkm">${nm(x.nm, x.t)}<small>${s}</small></span>${r}</div>`;
@@ -69,16 +76,17 @@
       <button type="button" class="card rkgo" data-go="squad">${I('shield')}<span><b>Squad</b><small>${T('4 friends, one weekly goal, one chest', '4 doʻst, bitta haftalik maqsad, bitta sandiq')}</small></span>${I('chevron-right')}</button>
       ${d.mates.length ? `<h2 class="rkh2">${T('From your group', 'Guruhingizdan')}</h2><div class="card rkl frl">${d.mates.map(x => plain(x, T('Group mate', 'Guruhdosh'), `<button type="button" class="sm frb" data-f="ask" data-h="${x.h}">${T('Add', 'Qoʻshish')}</button>`)).join('')}</div>` : ''}
       ${d.sent.length ? `<h2 class="rkh2">${T('Waiting for an answer', 'Javob kutilyapti')}</h2><div class="card rkl frl">${d.sent.map(x => plain(x, T('Request sent', 'Soʻrov yuborilgan'), '')).join('')}</div>` : ''}
+      ${C && (C.gone || []).length ? `<h2 class="rkh2">${T('Not friends any more', 'Endi doʻst emas')}</h2><div class="card rkl frl">${C.gone.map(x => `<div class="rkr"><span class="rkm"><span class="rkn"><b>${E(x.nm)}</b></span><small>${T('Wrote to you in the last 30 days', 'Oxirgi 30 kunda sizga yozgan')}</small></span><button type="button" class="sm frb" data-frep="${x.h}" data-nm="${E(x.nm)}">${I('flag')}${T('Report', 'Shikoyat')}</button></div>`).join('')}</div>` : ''}
       <label class="card rkhd"><span><b>${T('Friends may call me', 'Doʻstlarim meni chaqira olsin')}</b><small>${d.tg ? T('Calls come to your Telegram, 3 a day at most', 'Chaqiruv Telegramga keladi, kuniga koʻpi bilan 3 ta') : T('Connect Telegram in your profile, and calls will come there', 'Profilda Telegramni ulang, chaqiruvlar oʻsha yerga keladi')}</small></span><input type="checkbox" id="frOn"${d.nocall ? '' : ' checked'}></label></div>`;
   }
   const here = () => cv() === 'friends' || cv() === 'squad'; /* a late answer never touches another page or a running test */
   async function load(v) { /* draws the page: the last answer at once, then the fresh one */
     if (!here() || cv() !== v) return false; mine(); const my = ++seq, sq = v === 'squad', old = sq ? Q : F, draw = () => { A().innerHTML = sq ? squad(Q) : page(F); bind() };
     if (old) draw(); else A().innerHTML = `<div class="rkw"><h1>${sq ? 'Squad' : T('Friends', 'Doʻstlar')}</h1>${skel(4)}</div>`;
-    let d; try { d = await call(sq ? 'squad_get' : 'friend_list') } catch (e) { if (cv() === v && my === seq) { if (noFn(e)) A().innerHTML = soon(); else if (!old) A().innerHTML = err(v) } return false }
+    let d, c = sq ? null : call('chat_list').catch(e => noFn(e) ? null : C); try { d = await call(sq ? 'squad_get' : 'friend_list'); c = await c } catch (e) { if (cv() === v && my === seq) { if (noFn(e)) A().innerHTML = soon(); else if (!old) A().innerHTML = err(v) } return false }
     if (cv() !== v || my !== seq) return false;
-    d.sid = me().sid; if (sq) Q = d; else F = d;
-    draw(); if (window.RANK.seenFriends && !sq) RANK.seenFriends(d.calls.length + d.ask.length + d.squads.length); return true;
+    d.sid = me().sid; if (sq) Q = d; else { F = d; C = c }
+    draw(); if (window.RANK.seenFriends && !sq) RANK.seenFriends(d.calls.length + d.ask.length + d.squads.length + d.list.filter(un).length); return true;
   }
   function bind() {
     const c = document.getElementById('frOn'); if (c) c.onchange = () => { const v = c.checked; c.disabled = true; call('friend_do', { p_d: { nocall: !v } }).then(() => { if (F) F.nocall = !v }).catch(e => { c.checked = !v; if (here()) bad(e) }).finally(() => { c.disabled = false }) };
@@ -93,27 +101,28 @@
   }
   const SQ = { join: 1, dec: 1, inv: 1, kick: 1 };
   document.addEventListener('click', e => {
-    const t = e.target.closest && e.target.closest('[data-f],[data-fadd],[data-fcall],[data-fmenu],[data-sq]'); if (!t || !me()) return; e.preventDefault();
+    const t = e.target.closest && e.target.closest('[data-f],[data-fadd],[data-fcall],[data-fmenu],[data-sq],[data-frep]'); if (!t || !me()) return; e.preventDefault();
     const D = t.dataset;
     if (D.f) {
       const k = D.f, d = { [k]: D.h };
       if (k === 'join') return act('squad_do', d, t, () => { ev('sq_join'); go('squad') });
       return act(SQ[k] ? 'squad_do' : 'friend_do', d, t, () => { if (k === 'ask') alertBox(T('Request sent.', 'Soʻrov yuborildi.')); if (k === 'inv') alertBox(T('Invited. Your friend sees it on the Friends page.', 'Taklif ketdi. Doʻstingiz uni Doʻstlar sahifasida koʻradi.')); if (k === 'yes') ev('fr_yes') });
     }
+    if (D.frep) return loadMod('chat').then(() => { if (here()) chatReport(D.frep, D.nm) }).catch(bad);
     if ('fadd' in D) return add(); if (D.fcall) return callSheet(D.fcall, D.nm); if (D.fmenu) return menu(D.fmenu); if (D.sq) return sqAct(D.sq, t);
   });
   const sure = (h, p, b, fn) => { const o = open(`<h2>${h}</h2><p class="note">${p}</p><button type="button" class="big frred" id="frY">${b}</button><button type="button" class="big" data-rkx>${T('Back', 'Orqaga')}</button>`, 'sh', h); o.querySelector('#frY').onclick = e => fn(e.target) };
   function menu(h) {
     const x = F && F.list.find(y => y.h === h); if (!x) return; const n = E(first(x.nm));
     const o = open(`<div class="frtop">${av(x, 64)}</div><div class="rkpn">${nm(x.nm, x.t)}</div><p class="note">Level ${lv(x)} · ${T(`${nf(x.wk)} exercises this week`, `bu hafta ${nf(x.wk)} ta mashq`)}</p>
-      <button type="button" class="big" data-go="duel">${I('swords')}Duel</button><button type="button" class="big" id="frD">${T('Remove from friends', 'Doʻstlardan oʻchirish')}</button><button type="button" class="big frred" id="frB">${I('lock')}${T('Block', 'Bloklash')}</button><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', x.nm);
+      ${C ? `<button type="button" class="pri big" data-go="chat" data-id="${h}">${I('message-circle')}${T('Write', 'Yozish')}</button>` : ''}${x.gap !== 0 && !x.why ? `<button type="button" class="big" data-fcall="${h}" data-nm="${E(x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>` : ''}<button type="button" class="big" data-go="duel">${I('swords')}Duel</button><button type="button" class="big" id="frD">${T('Remove from friends', 'Doʻstlardan oʻchirish')}</button><button type="button" class="big frred" id="frB">${I('lock')}${T('Block', 'Bloklash')}</button><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', x.nm);
     o.querySelector('#frD').onclick = () => sure(T(`Remove ${n}?`, `${n} doʻstlardan oʻchirilsinmi?`), T('They cannot come back by your link. Only you can add them again.', 'U havolangiz bilan qaytib kira olmaydi. Faqat siz yana qoʻsha olasiz.'), T('Remove', 'Oʻchirish'), b => act('friend_do', { del: h }, b));
     o.querySelector('#frB').onclick = () => sure(T(`Block ${n}?`, `${n} bloklansinmi?`), T('They cannot add or call you or be in your squad, and are not told about it.', 'U sizni qoʻsha olmaydi, chaqira olmaydi, squadda ham birga boʻlmaysiz. Unga bu haqda aytilmaydi.'), T('Block', 'Bloklash'), b => act('friend_do', { block: h }, b));
   }
   const tgShare = (u, t) => { const s = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t); if (!(typeof tgOpen === 'function' && tgOpen(s))) window.open(s, '_blank', 'noopener') };
   function add() {
     if (!F) return; const u = link(F.code), t = T('Let’s prepare together on CEFRprep. Let’s see who gets lazy first 😏', 'CEFRprep’da birga tayyorlanamiz. Koʻramiz, kim birinchi dangasalik qilarkan 😏');
-    const o = open(`<h2>${T('Add a friend', 'Doʻst qoʻshish')}</h2><p class="note">${T('Whoever opens your link becomes your friend. Send it only to people you know.', 'Havolani ochgan odam doʻstingiz boʻladi. Faqat tanishlaringizga yuboring.')}</p>
+    const o = open(`<h2>${T('Add a friend', 'Doʻst qoʻshish')}</h2><p class="note">${T('Whoever opens your link becomes your friend and can write to you. Send it only to people you know.', 'Havolani ochgan odam doʻstingiz boʻladi va sizga yoza oladi. Faqat tanishlaringizga yuboring.')}</p>
       <button type="button" class="pri big" id="frT">${I('send')}${T('Send in Telegram', 'Telegramda yuborish')}</button><button type="button" class="big" id="frC">${I('link')}${T('Copy the link', 'Havolani nusxalash')}</button>
       <p class="frcode">${T('Your code', 'Kodingiz')}: <b>${E(F.code)}</b></p>
       <form id="frF" class="frform"><input id="frI" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${T('Friend’s code', 'Doʻstingiz kodi')}" aria-label="${T('Friend’s code', 'Doʻstingiz kodi')}"><button type="submit">${T('Find', 'Topish')}</button></form>
@@ -186,6 +195,10 @@
     const x = Q && Q.list.find(y => y.h === v); if (k === 'kick' && x) sure(T(`Remove ${E(first(x.nm))} from the squad?`, `${E(first(x.nm))} squaddan chiqarilsinmi?`), T('You stay friends.', 'Doʻstligingiz saqlanadi.'), T('Remove', 'Chiqarish'), z => act('squad_do', { kick: v }, z));
   }
 
-  RV.friends = async () => { const ok = await load('friends'), c = lsg('frc'); if (ok && c) peek(c); else if (ok && F && !F.list.length && !F.ask.length) ev('fr_empty') };
+  function share() { /* "Doʻstga yuborish" under a result: choose who gets it, the chat then asks which result */
+    if (!F.list.length || !C) return add(); const L = F.list.slice().sort((a, b) => (C[b.h] ? 1 : 0) - (C[a.h] ? 1 : 0) || (b.on ? 1 : 0) - (a.on ? 1 : 0) || a.nm.localeCompare(b.nm));
+    open(`<h2>${T('Who gets your result?', 'Natijani kimga yuborasiz?')}</h2><div class="frsh">${L.map(x => `<button type="button" class="frp" data-go="chat" data-id="${x.h}|res">${av(x, 38)}<span class="rkm">${nm(x.nm, x.t)}</span>${I('chevron-right')}</button>`).join('')}</div><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', T('Send a result', 'Natija ulashish'));
+  }
+  RV.friends = async id => { const ok = await load('friends'), c = lsg('frc'); if (ok && id === 'share' && cv() === 'friends') { try { history.replaceState(Object.assign({}, history.state, { id: null }), '') } catch (e) { } share() } else if (ok && c) peek(c); else if (ok && F && !F.list.length && !F.ask.length) ev('fr_empty') };
   RV.squad = () => load('squad');
 })();

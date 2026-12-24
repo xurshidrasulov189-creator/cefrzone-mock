@@ -437,20 +437,20 @@ document.getElementById('earlyGo').onclick=function(){window.__early='welcome';t
 <script src="brand/icons.js?v=6"></script><script src="brand/lskill.js?v=2"></script><script src="brand/prep.js?v=50"></script>
 <script src="words/tap.js?v=5"></script>
 <script src="words/uzen.js?v=1"></script>
-<script src="reading/reading.js?v=44"></script>
+<script src="reading/reading.js?v=45"></script>
 <script src="premium/premium.js?v=42"></script>
 <script src="writing/writing.js?v=22"></script>
-<script src="listening/listening.js?v=30"></script>
-<script src="hub/hub.js?v=24"></script>
+<script src="listening/listening.js?v=31"></script>
+<script src="hub/hub.js?v=25"></script>
 <script src="brand/extra.js?v=14"></script>
 <script src="brand/ux.js?v=23"></script>
-<script src="brand/admin.js?v=18"></script>
+<script src="brand/admin.js?v=19"></script>
 <script src="brand/news.js?v=17"></script>
 <script src="brand/grow.js?v=16"></script>
 <script src="brand/funnel.js?v=14"></script>
 <script src="brand/sell.js?v=13"></script><script src="brand/boost.js?v=4"></script><script src="brand/week.js?v=8"></script><script src="brand/motion.js?v=7"></script><script src="brand/soffit.js?v=4"></script><script src="brand/testui.js?v=7"></script><script src="brand/micro.js?v=1"></script><script src="brand/sfx.js?v=3"></script>
 <script src="brand/sync.js?v=5"></script>
-<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=8"></script><link rel="stylesheet" href="brand/rank.css?v=2"><script src="brand/rank.js?v=2"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=2"></script><script src="brand/guide.js?v=19"></script><script src="brand/hello.js?v=4"></script><script src="brand/season.js?v=2"></script><script src="brand/deep.js?v=1"></script>
+<link rel="stylesheet" href="brand/game.css?v=2"><script src="brand/game.js?v=8"></script><link rel="stylesheet" href="brand/rank.css?v=3"><script src="brand/rank.js?v=3"></script><script src="brand/live.js?v=6"></script><link rel="stylesheet" href="brand/orbit.css?v=1"><script src="brand/orbit.js?v=3"></script><script src="brand/check.js?v=2"></script><script src="brand/proof.js?v=2"></script><script src="brand/guide.js?v=20"></script><script src="brand/hello.js?v=4"></script><script src="brand/season.js?v=2"></script><script src="brand/deep.js?v=1"></script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days gets it after page load (hw.js then refreshes mls_hwg). */
@@ -470,8 +470,8 @@ addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_st
    and a duel invitation link (?duel=CODE or Telegram start parameter duel_CODE) loads it at once.
    2026-12-16 (speed): Grammar (grammar.js, ~10 KB gzip; the plan's grFind() lives in premium.js) and the QR code maker
    (qr.js, ~7 KB gzip; window.loadQR() before qrcode(): certificate page, shared level picture, Speaking feedback box) load the same way. */
-(function(){var M={duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=11'],wpath:['articles/articles.js?v=11','brand/wordpath.js?v=4'],grammar:['grammar/grammar.js?v=8'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=1']},
-V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends'},S={},P={};
+(function(){var M={duel:['brand/duel.js?v=4'],articles:['articles/articles.js?v=11'],wpath:['articles/articles.js?v=11','brand/wordpath.js?v=4'],grammar:['grammar/grammar.js?v=8'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=2'],chat:['brand/chat.js?v=1']},
+V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends',chat:'chat'},S={},P={};
 function one(src){if(!S[src])S[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete S[src];s.remove();rej(new Error(src))};document.head.appendChild(s)});return S[src]}
 window.loadMod=function(k){if(!M[k])return Promise.resolve();if(!P[k])P[k]=M[k].reduce(function(p,s){return p.then(function(){return one(s)})},Promise.resolve()).then(function(){if(k==='duel')hubCard()},function(e){P[k]=null;throw e});return P[k]};
 /* a hub opened before duel.js arrived: add its "Duel with a friend" card where reading.js / listening.js put it */
@@ -485,7 +485,7 @@ var inv=false;try{inv=/[?&]duel=/.test(location.search)||/tgWebAppStartParam=due
 try{var fq=new URLSearchParams(location.search),fc=fq.get('fr');if(fc!==null){fq.delete('fr');history.replaceState(history.state,'',location.pathname+(fq.toString()?'?'+fq:'')+location.hash);if(/^[A-Za-z0-9]{8}$/.test(fc)){localStorage.setItem('mls_frc',fc.toUpperCase());addEventListener('DOMContentLoaded',function(){setTimeout(function(){go('friends')},0)})}}}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=26" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script src="app.js?v=27" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
 <script>if(window.__early&&window.go)go(window.__early)</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>

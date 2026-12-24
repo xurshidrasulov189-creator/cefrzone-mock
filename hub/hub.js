@@ -173,7 +173,7 @@
     writing: 'tests', wtask: 'tests', wtest: 'tests', wres: 'tests', whist: 'tests', wtpl: 'tests', wdrill: 'tests', wbuild: 'tests',
     podcasts: 'tests', pod: 'tests', articles: 'tests', article: 'tests', grammar: 'learn', gram: 'learn',
     learn: 'learn', topic: 'learn', vocab: 'learn', practice: 'learn', leaders: 'learn', plan: 'learn', cards: 'learn', pmock: 'learn', goal: 'learn', month: 'learn',
-    premium: 'premium', account: 'account', friends: 'account', squad: 'account',
+    premium: 'premium', account: 'account', friends: 'account', squad: 'account', chat: 'account',
   };
   function hubTabs(view) {
     let bar = document.getElementById('tabbar');
@@ -208,7 +208,7 @@
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
     grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', coach: 'ml', duel: 'ex',
     demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
-    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', friends: 'me', squad: 'me', premium: 'premium', account: 'me',
+    hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', friends: 'me', squad: 'me', chat: 'me', premium: 'premium', account: 'me',
   };
   window.prepGroupOf = v => PG[v] || '';
   function prepNav(view, it, dd) {
