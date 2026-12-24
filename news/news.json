@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "dostlar_1224",
+   "date": "2026-12-24",
+   "icon": "users",
+   "color": "#8b5cf6",
+   "go": "friends",
+   "uz": {
+    "t": "Doʻstlar, chaqiruv va squad",
+    "x": "Doʻstingizni havola yoki kod bilan qoʻshing. Dangasalik qilsa, Telegramiga kinoyali chaqiruv yuboring. 4 kishilik squad tuzing: har biringiz haftada 5 ta mashq qilsangiz, sandiq ochiladi va hammaga 100 XP beriladi."
+   },
+   "en": {
+    "t": "Friends, calls and squads",
+    "x": "Add a friend with a link or a code. If they get lazy, send a sarcastic call to their Telegram. Make a squad of 4: when each of you does 5 exercises in a week, the chest opens and everyone gets 100 XP."
+   }
+  },
+  {
    "id": "reyting_1224",
    "date": "2026-12-24",
    "icon": "trophy",
