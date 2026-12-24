@@ -20,16 +20,17 @@ const WR_FREE_T = 3, wrOpen = n => wrPrem() ? !premOver(n) : +n <= WR_FREE_T;
 const wrLockBtn = () => `<button class="prembtn" data-go="rprem">🔒 Premium</button>`;
 const wrLeft = () => wrPrem() ? Infinity : (WR.me ? WR.me.left : wrFreeN());
 function wrStop() { clearInterval(WR.timer); WR.timer = 0; document.body.classList.remove('rdx-on') }
-function wrClose() { wrStop(); document.querySelector('.wx')?.remove(); document.querySelector('.wmod')?.remove(); document.querySelector('.wask')?.remove() }
+function wrClose() { wrStop(); document.querySelector('.wx')?.remove(); document.querySelector('.wmod #wmX')?.click(); document.querySelector('.wask #waN')?.click(); document.querySelector('.wsend')?.remove() }
 
 /* ---------- data ---------- */
 async function wrState(force) {
   await rdState(force).catch(() => { });
   const me = ME();
-  if (!me || !cloudOn()) { WR.me = null; return }
+  if (!me || !cloudOn()) { WR.me = null; WR.err = false; return }
+  if (!force && WR.offAt && Date.now() - WR.offAt < 6e4) return; /* no answer a moment ago: do not wait again on every page */
   if (force || !WR.me || WR.me._sid !== me.sid) {
-    try { WR.me = Object.assign(await rpc('writing_me', { p_sid: me.sid, p_pin: me.pin }) || {}, { _sid: me.sid }) }
-    catch (e) { WR.me = null }
+    try { WR.me = Object.assign(await rpc('writing_me', { p_sid: me.sid, p_pin: me.pin }) || {}, { _sid: me.sid }); WR.err = false; WR.offAt = 0 }
+    catch (e) { WR.me = null; WR.err = true; WR.offAt = e.net ? Date.now() : 0 }
   }
 }
 /* tests 1-3 are open; 4+ come encrypted and open for Premium students and teachers (tools/protect.py) */
@@ -40,10 +41,10 @@ async function wrLoad() {
   if (WR.tests && (WR.full === 1 || WR.full === lv || !want)) return WR.tests;
   if (WR.loading) return WR.loading;
   WR.loading = (async () => {
-    if (!WR.tests) { const r = await getFile('writing/tests_pub.json?v=7'); WR.tests = (await r.json()).tests }
+    if (!WR.tests) { const r = await getFile('writing/tests_pub.json?v=8'); WR.tests = (await r.json()).tests }
     if (want) {
       try {
-        const x = lv === 'a' ? await cpUnlock('writing_a', 'writing/tests_a.enc?v=1') : lv === 'b' ? await cpUnlock('writing_b', 'writing/tests_b.enc?v=1') : await cpUnlock('writing', 'writing/tests.enc?v=3');
+        const x = lv === 'a' ? await cpUnlock('writing_a', 'writing/tests_a.enc?v=2') : lv === 'b' ? await cpUnlock('writing_b', 'writing/tests_b.enc?v=2') : await cpUnlock('writing', 'writing/tests.enc?v=4');
         if (x && x !== 'legacy' && x.tests) { const m = new Map(x.tests.map(t => [t.id, t])); WR.tests = WR.tests.map(t => m.get(t.id) || t); WR.full = lv }
       } catch (e) { }
     }
@@ -60,7 +61,7 @@ const wrTest = n => WR.tests.find(t => t.id === +n);
 function wrDone(n, m, k) {
   const L = store.get('wrdone', {}); let b = L[n + ':' + m + ':' + (k || '')] || null;
   for (const d of WR.me?.done || []) if (d.t === n && d.m === m && (m === 'mock' || d.k === k)) { b = b || { at: d.at }; if (d.s != null && (b.s == null || d.s > b.s)) b.s = d.s; if (d.lv) b.lv = d.lv }
-  return b;
+  return b && Object.assign({}, b, { s: b.s == null ? null : +b.s || 0 });
 }
 function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n + ':' + m + ':' + (k || ''); const o = L[key] || {}; L[key] = { at: Date.now(), s: s != null ? Math.max(s, o.s ?? 0) : (o.s ?? null), lv: lv || o.lv }; store.set('wrdone', L) }
 
@@ -68,30 +69,30 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 (function () {
   const css = `
 .wparts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:820px){.wparts{grid-template-columns:1fr}}
-.wtc .pp{display:flex;gap:6px;flex-wrap:wrap}.wtc .pp button{min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px}
+.wtc .pp{display:flex;gap:6px;flex-wrap:wrap}.wtc .pp button{min-height:44px;min-width:44px;padding:4px 10px;font-size:14px;border-radius:10px}
 .wtc .pp button.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
 .wtools{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px}
 .wtool{display:flex!important;flex-direction:row!important;gap:14px;align-items:center!important;justify-content:flex-start!important;text-align:left;padding:18px;border-radius:18px}.wtool .i{font-size:34px;flex:none;position:static}.wtool>span:last-child{display:block;flex:1;min-width:0}.wtool b{font-size:18px;display:block;margin-bottom:2px}
 .wfb{margin-top:14px}
 .wmsg{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:14px;padding:14px 18px;margin:0 0 16px;font-size:16px;line-height:1.6}
 .wmsg p{margin:0 0 8px}.wmsg .fr{font-weight:700}
-.wtask{background:var(--soft);border-radius:14px;padding:12px 16px;margin:0 0 14px}.wtask .h{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--plum);margin-bottom:4px;flex-wrap:wrap}
+.wtask{background:var(--soft);border-radius:14px;padding:12px 16px;margin:0 0 14px}.wtask .h{display:flex;justify-content:space-between;gap:8px;font-weight:800;color:var(--plum);margin-bottom:4px;flex-wrap:wrap}html[data-pt=dark] :is(.wtask .h,.wid b,.wtrO button b){color:var(--ink)}
 .wtask.on{outline:3px solid var(--acc)}
 .wed{display:flex;flex-direction:column;gap:8px;height:100%}
-.wed textarea{flex:1;min-height:46vh;resize:vertical;font:17px/1.65 Onest,system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
+.wed textarea{flex:1;min-height:46vh;resize:vertical;font:17px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--bg)}
 .wed textarea:focus{border-color:var(--blue);outline:none}
 .wwc{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px}
-.wwc b{font-size:16px}.wwc .lo{color:#b86e00}.wwc .ok{color:var(--ok)}.wwc .hi{color:var(--red)}
-.wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips button{min-height:30px;padding:3px 10px;font-size:13px;border-radius:99px;font-weight:600}
+.wwc b{font-size:16px}.wwc .lo{color:#8a5300}html[data-pt=dark] .wwc .lo{color:#f5b04c}.wwc .ok{color:var(--ok)}.wwc .hi{color:var(--red)}
+.wchips{display:flex;flex-wrap:wrap;gap:6px}.wchips button{min-height:40px;padding:3px 10px;font-size:13px;border-radius:99px;font-weight:600}
 .wchips .g{width:100%;font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:6px}
 .whelp{border:1px dashed var(--line);border-radius:14px;padding:10px 12px;max-height:38vh;overflow:auto;background:var(--card);flex:none}
 @media(max-width:820px){.whelp{max-height:52vh}}
-.wht{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.wht button{min-height:32px;padding:2px 12px;font-size:13px;border-radius:99px}.wht button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
-.wid{margin:0 0 8px}.wid b{display:block;color:var(--plum);font-size:14px}.wid b small{color:var(--mut);font-weight:600}.wid ul{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.wid li small{display:block;color:var(--mut)}.wid li button{min-height:0;padding:0 6px;font-size:12px;border-radius:99px;margin-left:4px}
+.wht{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.wht button{min-height:40px;padding:2px 12px;font-size:13px;border-radius:99px}.wht button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.wid{margin:0 0 8px}.wid b{display:block;color:var(--plum);font-size:14px}.wid b small{color:var(--mut);font-weight:600}.wid ul{margin:2px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.wid li small{display:block;color:var(--mut)}.wid li button{min-height:32px;min-width:40px;padding:0 6px;font-size:14px;border-radius:99px;margin-left:4px}
 .wpos{background:color-mix(in srgb,var(--acc) 35%,var(--card));border-radius:10px;padding:6px 10px;font-size:14px;margin-bottom:8px}
 .wslot{font-size:14px;margin:0 0 6px}.wslot i{color:var(--mut)}
-.wuzb{min-height:32px;padding:2px 12px;font-size:13px;margin:0 0 10px}.wuz{background:#f1e6f7;color:#2a0033;border-left:4px solid var(--plum);border-radius:10px;padding:8px 12px;margin:-6px 0 14px;font-size:15px;line-height:1.5}.wuz .l{font-size:12px;font-weight:800;color:var(--plum);text-transform:uppercase;letter-spacing:.04em}
-.wsend{position:fixed;inset:0;z-index:45;background:rgba(20,0,30,.55);display:grid;place-items:center;padding:16px}
+.wuzb{min-height:40px;padding:2px 12px;font-size:13px;margin:0 0 10px}.wuz{background:var(--soft);color:var(--ink);border-left:4px solid var(--plum);border-radius:10px;padding:8px 12px;margin:-6px 0 14px;font-size:15px;line-height:1.5}.wuz .l{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.wsend{position:fixed;inset:0;z-index:45;background:var(--scrim,rgba(8,19,34,.55));display:grid;place-items:center;padding:16px}
 .wsend .card{max-width:460px;text-align:center}
 .wres{background:linear-gradient(135deg,var(--plum),var(--blue));color:#fff;border:0}.wres .note{color:#e3d2ec}.wres .big3{font-size:46px;font-weight:800;line-height:1}
 .wmk{display:grid;grid-template-columns:150px 1fr 44px;gap:10px;align-items:center;font-size:14px;margin:4px 0}.wmk i{height:9px;border-radius:9px;background:var(--line);overflow:hidden}.wmk i b{display:block;height:100%;background:var(--c,var(--blue))}
@@ -99,8 +100,8 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 .wfb .box small{display:block;font-weight:800;color:var(--mut);margin-bottom:4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 .wfb .txt{white-space:pre-wrap;font-size:16px;line-height:1.65}
 .wfb table{width:100%;border-collapse:collapse}.wfb td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:15px}
-.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.wtabs button{min-height:36px;padding:4px 12px;font-size:14px;border-radius:99px}.wtabs button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
-.wtpl{white-space:pre-wrap;background:#fbf8e1;border:1px solid #efe7a8;border-radius:14px;padding:14px 16px;font:15px/1.65 Onest,system-ui,sans-serif;color:#2e0836}
+.wtabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.wtabs button{min-height:44px;padding:4px 12px;font-size:14px;border-radius:99px}.wtabs button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.wtpl{white-space:pre-wrap;background:#fbf8e1;border:1px solid #efe7a8;border-radius:14px;padding:14px 16px;font:15px/1.65 'Plus Jakarta Sans',system-ui,sans-serif;color:#2e0836}
 .wtpl .s{background:var(--acc);border-radius:6px;padding:0 4px;font-weight:700}
 .wtbl{width:100%;border-collapse:collapse;margin:8px 0}.wtbl td,.wtbl th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top;font-size:15px}.wtbl th{font-size:13px;color:var(--mut)}
 .wgold{border:2px solid var(--acc);background:#fdffe0;border-radius:14px;padding:12px 14px;margin:12px 0}html[data-pt=dark] .wgold{background:rgba(61,220,151,.08);color:var(--ink)}
@@ -111,7 +112,7 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 .wcl select{width:auto;min-width:160px;max-width:100%;padding:4px 8px;border:2px solid var(--blue);border-radius:9px;font-weight:600;margin:2px}
 .wcl select.ok{border-color:var(--ok)}.wcl select.bad{border-color:var(--red)}
 .wbl{display:grid;gap:10px}.wbl label{font-weight:700;font-size:14px;margin:0}.wbl .hint{font-size:13px;color:var(--mut);font-weight:500}
-.wbl textarea{min-height:64px;font:16px/1.5 Onest,system-ui,sans-serif}
+.wbl textarea{min-height:64px;font:16px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
 .wtr{border:2px solid var(--plum);border-radius:14px;padding:10px 12px;background:var(--card);flex:none}
 .wtr .top{display:flex;gap:6px;align-items:center}.wtr input{flex:1;min-width:0;min-height:40px;font-size:16px;padding:6px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg)}.wtr input:focus{border-color:var(--blue);outline:none}
 .wtr .hint{font-size:12.5px;color:var(--mut);margin:6px 0 0}
@@ -123,6 +124,9 @@ function wrMarkDone(n, m, k, s, lv) { const L = store.get('wrdone', {}), key = n
 .wtrN{font-size:13px;margin-top:4px}.wtrN a{margin-right:8px}
 #wxTrB.on{background:var(--plum);color:#fff;border-color:var(--plum)}
 .wx .rx-body{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+.wx .rx-top button{min-height:40px}.wx #wxClose{min-width:44px}.wx #wxTrB,.wx #wxHelp{min-height:40px}
+@media(max-width:480px){.wx .rx-top .wkn{display:none}.wx .rx-top #wxClose{order:4}.wtbl td,.wtbl th{padding:7px 4px;font-size:13px;overflow-wrap:anywhere}}
+@media(max-width:400px){.wx .rx-top>.pill{padding:3px 8px;font-size:13px}.wx .rx-top #wxSub{padding:4px 8px;font-size:13px}.wx .rx-top #wxClose{min-width:40px}}
 @media(max-width:820px){.wx .rx-body{grid-template-columns:minmax(0,1fr)}.wed textarea{min-height:52vh}}
 `;
   const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
@@ -135,7 +139,7 @@ function wrStatusHTML() {
   if (!me) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span style="flex:1;min-width:220px">👋 ${T(`You can check ${F} texts for free. Sign up with your phone number to get feedback and save your work.`, `${F} ta yozuvingiz bepul tekshiriladi. Feedback olish va natijalarni saqlash uchun telefon raqamingiz bilan roʻyxatdan oʻting.`)}</span><button class="pri" data-go="account">${T('Sign up / Log in', 'Roʻyxatdan oʻtish / Kirish')}</button></div>`;
   if (wrPrem()) return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px">${wrPill()}<span style="flex:1;min-width:220px">${premLim() ? T(`${planNm()}: tests 1–${premLim()}, templates and exercises are open.`, `${planNm()}: 1–${premLim()}-testlar, shablonlar va mashqlar ochiq.`) + (planCap('fb') != null ? ' ' + T(`Feedback: ${planCap('fb')} a day, ${planLeft('fb')} left today.`, `Feedback: kuniga ${planCap('fb')} ta, bugun ${planLeft('fb')} ta qoldi.`) : '') : T('All tests, feedback on every text, templates and exercises are open.', 'Barcha testlar, har bir yozuvga feedback, shablonlar va mashqlar ochiq.')}${RD.me?.until ? ' ' + T('Until', 'Gacha') + ': <b>' + new Date(RD.me.until).toLocaleDateString('ru-RU') + '</b>' : ''}</span><span class="note">👤 ${esc(me.name)}</span></div>`;
   const L = WR.me ? WR.me.left : F;
-  return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${L > 0 ? T(`<b>${L} of ${F}</b> free checks left. Premium gives feedback on every text.`, `<b>${F} tadan ${L} ta</b> bepul tekshiruv qoldi. Premium bilan har bir yozuvga feedback olasiz.`) : T('Your free checks are used up. Premium gives feedback every day.', 'Bepul tekshiruvlar tugadi. Premium bilan har kuni feedback olasiz.')}</span><button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button></div>`;
+  return `<div class="card" style="flex:1;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 18px"><span class="pill">${T('Free plan', 'Bepul tarif')}</span><span style="flex:1;min-width:220px">${L > 0 ? T(`<b>${L} of ${F}</b> free checks left. Premium gives feedback every day: 1, 3 or 10, by plan.`, `<b>${F} tadan ${L} ta</b> bepul tekshiruv qoldi. Premium bilan har kuni feedback olasiz: tarifga qarab 1, 3 yoki 10 tagacha.`) : T('Your free checks are used up. Premium gives feedback every day.', 'Bepul tekshiruvlar tugadi. Premium bilan har kuni feedback olasiz.')}</span>${WR.me && L >= F ? `<button class="pri" data-go="wtest" data-id="1|task|t11">${T('Start the first text', 'Birinchi yozuvni boshlash')}</button>` : `<button class="pri prembtn" data-go="rprem">⭐ ${T('Get Premium', 'Premium olish')}</button>`}</div>`;
 }
 function wrLockHTML(title, text, back) {
   return `<div class="card" style="max-width:620px;margin:4vh auto 0;text-align:center"><div style="font-size:46px">⭐</div><h1 style="font-size:28px">${title}</h1><p class="note" style="font-size:16px">${text}</p>
@@ -150,18 +154,18 @@ const wrTaskText = (t, k) => k === 't2' ? t.t2 : t[k];
 /* ---------- hub ---------- */
 RV.writing = async function () {
   wrClose(); app.innerHTML = skel(2) + skel(3);
-  try { await live(Promise.all([wrState(), wrLoad()])) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the tests', 'Testlarni yuklab boʻlmadi')}: ${esc(e.message)}</p></div>`; return }
+  try { await live(Promise.all([wrState(), wrLoad()])) } catch (e) { app.innerHTML = `<div class="card"><p>${T('Could not load the tests', 'Testlarni yuklab boʻlmadi')}: ${esc(errMsg(e))}</p><button class="pri" data-go="writing">${T('Try again', 'Qayta urinish')}</button></div>`; return }
   const N = WR.tests.length, me = ME();
   const tdone = k => WR.tests.filter(t => wrDone(t.id, 'task', k)).length;
   const mocks = WR.tests.filter(t => wrDone(t.id, 'mock')).length;
-  const card = t => { const b = wrDone(t.id, 'mock'); if (!wrOpen(t.id)) return `<div class="card rtc wtc"><div class="hd"><b>🔒 Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>${wrLockBtn()}</div>`; const ms = mockShut('w', t.id); return `<div class="card rtc wtc"><div class="hd"><b>Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>
+  const card = t => { const b = wrDone(t.id, 'mock'); if (!wrOpen(t.id)) return `<div class="card rtc wtc"><div class="hd"><b>🔒 Writing Test ${t.id}</b><span class="note" style="font-size:13px">${esc(t.title)}</span></div>${wrLockBtn()}</div>`; const ms = mockShut('w', t.id); return `<div class="card rtc wtc"><div class="hd"><b>Writing Test ${t.id}</b>${!wrPrem() && t.id <= WR_FREE_T ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : ''}<span class="note" style="font-size:13px">${esc(t.title)}</span></div>
     <button class="${ms ? '' : 'pri'}" data-go="${ms ? 'premium' : 'wtest'}" ${ms ? 'data-pk="mock" ' : ''}data-id="${t.id}|mock">${ms ? '🔒' : '📝'} ${T('Full mock · 60 min', 'Toʻliq mock · 60 daq')}${b ? ` · ${b.s != null ? T('estimated score', 'taxminiy ball') + ' ' + b.s + '/75' : '✓'}` : ''}</button>
     <div class="pp">${WR_KS.map(k => { const d = wrDone(t.id, 'task', k); return `<button class="${d ? 'ok' : ''}" data-go="wtest" data-id="${t.id}|task|${k}">${WR_K[k].n.replace('Task ', '')}${d ? ' ✓' : ''}</button>` }).join('')}</div></div>` };
   app.innerHTML = `<section class="rhero"><div class="in"><h1>Multilevel <span>Writing</span></h1>
    <p>${T('New exam format: Task 1.1 (informal email), Task 1.2 (formal email) and Part 2 (essay), 60 minutes. After each text you get feedback with your mistakes, marks and a better version.', 'Yangi imtihon formati: Task 1.1 (norasmiy email), Task 1.2 (rasmiy email) va Part 2 (esse), 60 daqiqa. Har bir yozuvingizdan keyin xatolar, ballar va yaxshilangan variant bilan feedback olasiz.')}</p>
    <div class="facts"><div><b>${N}</b>${T('full tests', 'toʻliq test')}</div><div><b>${N * 3}</b>${T('tasks', 'topshiriq')}</div><div><b>${wrPrem() ? (planCap('fb') != null ? planLeft('fb') : '∞') : (WR.me ? WR.me.left : wrFreeN())}</b>${wrPrem() ? T('feedback left today', 'bugungi feedback') : T('free checks left', 'bepul tekshiruv')}</div><div><b>${mocks}</b>${T('mocks done', 'ishlangan mock')}</div></div></div></section>
   <div class="rstat">${wrStatusHTML()}</div>
-  <nav class="wjump" aria-label="${T('Sections', 'Boʻlimlar')}">${[['wj1', '🧩', T('One task', 'Bitta topshiriq')], ['wj2', '📚', T('Templates', 'Shablonlar')], ['wj3', '📝', T('Full mocks', 'Toʻliq mocklar')]].map(([id, ic, l]) => `<button type="button" onclick="document.getElementById('${id}').scrollIntoView({behavior:'smooth',block:'start'})">${ic} ${l}</button>`).join('')}</nav>
+  <nav class="wjump" aria-label="${T('Sections', 'Boʻlimlar')}">${[['wj1', '🧩', T('One task', 'Bitta topshiriq')], ['wj2', '📚', T('Templates', 'Shablonlar')], ['wj3', '📝', T('Full mocks', 'Toʻliq mocklar')]].map(([id, ic, l]) => `<button type="button" onclick="document.getElementById('${id}').scrollIntoView({behavior:window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})">${ic} ${l}</button>`).join('')}</nav>
   <h2 id="wj1">🧩 ${T('Practise one task', 'Topshiriqlar boʻyicha mashq')}</h2>
   <div class="wparts">${WR_KS.map(k => `<button class="card rpc" style="--c:${WR_K[k].c}" data-go="wtask" data-id="${k}"><span class="n">${WR_K[k].n} · ${WR_K[k].goal} ${T('words', 'soʻz')}</span><b>${WR_K[k].ic} ${esc(LANG() !== 'uz' ? WR_K[k].en : WR_K[k].uz)}</b><span class="note">${esc(T(...WR_K[k].d))} · ~${WR_K[k].mins} ${T('min', 'daq')}</span><span class="note">${tdone(k)}/${N} ${T('done', 'ishlandi')}</span><span class="tp"><i style="width:${tdone(k) / N * 100}%"></i></span></button>`).join('')}</div>
   <h2 id="wj2">📚 ${T('Templates and practice', 'Shablonlar va mashqlar')}</h2>
@@ -200,21 +204,25 @@ RV.wtest = async function (id) {
   const t = wrTest(n); if (!t) return go('writing');
   if (premOver(n) && !planNow()) { app.innerHTML = wrLockHTML(T('Opens with Pro and Max', 'Pro va Max tariflarida ochiladi'), T(`Your Standard plan opens Writing tests 1–${premLim()}. Take Pro or Max and all of them open at once.`, `Standard tarifingizda Writing 1–${premLim()}-testlar ochiq. Pro yoki Max olsangiz, hammasi darhol ochiladi.`)); return }
   if (premOver(n)) { app.innerHTML = wrLockHTML(T('Opens with a bigger plan', 'Kattaroq tarifda ochiladi'), T(`Your ${planNm()} plan opens Writing tests 1–${premLim()}.${premLim() < 50 ? ' Pro opens 50 tests, Max all of them.' : ' Max opens all of them.'}`, `${planNm()} tarifingizda Writing 1–${premLim()}-testlar ochiq.${premLim() < 50 ? ' Pro 50 ta testni, Max hammasini ochadi.' : ' Max hammasini ochadi.'}`)); return }
+  if (!wrOpen(n) && RD.dead) return rdDeadCard('writing');
   if (!wrOpen(n)) { app.innerHTML = wrLockHTML(T('This test is for Premium students', 'Bu test Premium oʻquvchilar uchun'), T(`Writing Tests 1–${WR_FREE_T} are free. Premium opens more tests (20, 50 or all ${WR.tests.length}, by plan), daily feedback, all templates and exercises.`, `Writing 1–${WR_FREE_T}-testlar bepul. Premium bilan koʻproq test (tarifga qarab 20, 50 yoki hammasi), har kuni feedback, barcha shablon va mashqlar ochiladi.`)); return }
   if (t.locked) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><p>${T('Could not open this test. Check your internet and try again.', 'Testni ochib boʻlmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button data-go="writing">← Writing</button></div>`; return }
-  if (ME() && !wrPrem() && WR.me && WR.me.left <= 0) { app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T(`Free students can check ${wrFreeN()} Writing texts. Premium gives feedback on every text, all templates and exercises.`, `Bepul tarifda ${wrFreeN()} ta Writing yozuvi tekshiriladi. Premium bilan har bir yozuvga feedback, barcha shablon va mashqlar ochiladi.`)); return }
-  const key = n + ':' + mode + ':' + (k || ''), cur = store.get('wrcur', null), resume = cur && cur.key === key && (mode !== 'mock' || Date.now() - cur.start < 3600e3 + 600e3);
+  if (ME() && !wrPrem() && WR.me && WR.me.left <= 0) { app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T(`Free students can check ${wrFreeN()} Writing texts. Premium gives feedback every day (1, 3 or 10, by plan), all templates and exercises.`, `Bepul tarifda ${wrFreeN()} ta Writing yozuvi tekshiriladi. Premium bilan har kuni feedback (tarifga qarab 1, 3 yoki 10 tagacha), barcha shablon va mashqlar ochiladi.`)); return }
+  const key = n + ':' + mode + ':' + (k || ''), cur = cpCurGet('wrcur', key), has = !!cur && Object.values(cur.ans).some(v => String(v || '').trim());
+  /* the text is never thrown away: a mock whose hour is over opens with the text and 10 minutes to send it; only an empty one starts again */
+  const late = has && mode === 'mock' && Date.now() - cur.start >= 3600e3, resume = !!cur && (has || mode !== 'mock' || Date.now() - cur.start < 3600e3);
   /* a text that met the daily feedback limit waits here, also a mock whose hour is over: it opens with 10 minutes left to send it */
   const held = !resume && store.get('wrheld', {})[wrHk(key)];
   if (mode === 'mock' && !resume && !held && !mockFree('w', n) && !(await live(planUse('mock', 'w' + n)))) return planStop('mock', 'writing');
   const pre = store.get('wrpre', null); let ans = resume ? cur.ans : held ? held.ans : {};
   if (pre && pre.key === key) { ans = Object.assign({}, ans, pre.ans); try { localStorage.removeItem('mls_wrpre') } catch (e) { } }
-  WR.E = { t, mode, k, key, cur: k || 't11', mv: 'p', ans, start: resume ? cur.start : held && mode === 'mock' ? Date.now() - 3000e3 : Date.now(), help: false, back: mode === 'task' ? 'wtask' : 'writing', backId: k || undefined };
+  WR.E = { t, mode, k, key, cur: k || 't11', mv: 'p', ans, start: resume && !late ? (mode === 'mock' ? cur.start : Date.now() - cpCurEl(cur) * 1000) : (late || held) && mode === 'mock' ? Date.now() - 3000e3 : Date.now(), help: false, back: mode === 'task' ? 'wtask' : 'writing', backId: k || undefined };
   app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p class="note">${T('The test is open.', 'Test ochiq.')}</p><button class="pri" id="wrBack">${T('Back to the test', 'Testga qaytish')}</button></div>`;
   $('#wrBack').onclick = () => wrRender();
   wrRender();
-  if (planCap('fb') != null && !planLeft('fb')) alertBox(T(`You have used today's feedback (${planCap('fb')} a day in ${planNm()}). You can write now: the text is kept and you send it tomorrow.`, `Bugungi feedback ishlatildi (${planNm()} tarifida kuniga ${planCap('fb')} ta). Hozir yozishingiz mumkin: matn saqlanadi, ertaga yuborasiz.`));
-  else if ((resume && Object.values(cur.ans || {}).some(Boolean)) || held) alertBox(T('Your text was restored.', 'Yozganlaringiz tiklandi.'));
+  if (late) alertBox(T('The time was over, but your text is kept. You have 10 minutes to finish and send it.', 'Vaqt tugagan, lekin matningiz saqlangan. Tugatib yuborish uchun 10 daqiqa bor.'));
+  else if (planCap('fb') != null && !planLeft('fb')) alertBox(T(`You have used today's feedback (${planCap('fb')} a day in ${planNm()}). You can write now: the text is kept and you send it tomorrow.`, `Bugungi feedback ishlatildi (${planNm()} tarifida kuniga ${planCap('fb')} ta). Hozir yozishingiz mumkin: matn saqlanadi, ertaga yuborasiz.`));
+  else if (has || held) alertBox(T('Your text was restored.', 'Yozganlaringiz tiklandi.'));
 };
 function wrPromptHTML(E) {
   const t = E.t, k = E.cur, one = E.mode === 'task', U = E.uz && t.uz;
@@ -284,22 +292,23 @@ function wrTrBind(x, ta, ins) {
   if (q.value) run();
   if (!matchMedia('(max-width:820px)').matches || !E.trSel) setTimeout(() => q.focus(), 0);
 }
+const wrKeep = E => cpCurSet('wrcur', E.key, { ans: E.ans, start: E.start, el: Math.round((Date.now() - E.start) / 1000) });
 function wrRender() {
   const E = WR.E, t = E.t, k = E.cur;
   const x = document.querySelector('.wx') || (() => { const d = document.createElement('div'); d.className = 'rx wx'; document.body.appendChild(d); return d })();
   document.body.classList.add('rdx-on');
-  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${WR_KS.map(kk => `<button data-wk="${kk}" class="${kk === k ? 'on' : ''}">${WR_K[kk].n.replace('Task ', '')} <small>${wrWC(E.ans[kk])}</small></button>`).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">${esc(wrKN(k))}</span>`;
-  x.innerHTML = `<div class="rx-top"><b>Writing Test ${t.id}</b>${tabs}<span class="sp"></span><span class="tm" id="wxTm">--:--</span><button class="pri" id="wxSub">${E.mode === 'mock' ? T('Finish', 'Yakunlash') : T('Check', 'Tekshirish')}</button><button id="wxClose" title="${T('Leave', 'Chiqish')}">✕</button></div>
+  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${WR_KS.map(kk => `<button data-wk="${kk}" class="${kk === k ? 'on' : ''}">${WR_K[kk].n.replace('Task ', '')} <small>${wrWC(E.ans[kk])}</small></button>`).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">${WR_K[k].n}<span class="wkn"> · ${esc(LANG() !== 'uz' ? WR_K[k].en : WR_K[k].uz)}</span></span>`;
+  x.innerHTML = `<div class="rx-top"><b role="heading" aria-level="1">Writing Test ${t.id}</b>${tabs}<span class="sp"></span><span class="tm" id="wxTm">--:--</span><button class="pri" id="wxSub">${E.mode === 'mock' ? T('Finish', 'Yakunlash') : T('Check', 'Tekshirish')}</button><button id="wxClose" title="${T('Leave', 'Chiqish')}" aria-label="${T('Leave', 'Chiqish')}">✕</button></div>
    <div class="rx-mt"><button data-mt="p" class="${E.mv === 'p' ? 'on' : ''}">📄 ${T('Task', 'Topshiriq')}</button><button data-mt="q" class="${E.mv !== 'p' ? 'on' : ''}">✍️ ${T('My text', 'Matnim')}</button></div>
    <div class="rx-body" data-v="${E.mv === 'p' ? 'p' : 'q'}"><div class="rx-pane" id="wxA">${wrPromptHTML(E)}</div><div class="rx-pane"><div class="wed">
-    <div class="row" style="justify-content:space-between"><b>${esc(wrKN(k))}</b><span class="row" style="gap:6px"><button id="wxTrB" class="${E.tr ? 'on' : ''}" style="min-height:34px;padding:2px 12px;font-size:14px" title="${T('Type an Uzbek word, get the English word', 'Oʻzbekcha soʻzni yozing, inglizchasini oling')}">🇺🇿 ${T('Find a word', 'Soʻz topish')}</button><button id="wxHelp" style="min-height:34px;padding:2px 12px;font-size:14px">${E.help ? '✕ ' + T('Hide help', 'Yordamni yopish') : '💡 ' + T('Ideas · template · phrases', 'Gʻoyalar · shablon · iboralar')}</button></span></div>
+    <div class="row" style="justify-content:space-between"><b>${esc(wrKN(k))}</b><span class="row" style="gap:6px"><button id="wxTrB" class="${E.tr ? 'on' : ''}" style="padding:2px 12px;font-size:14px" title="${T('Type an Uzbek word, get the English word', 'Oʻzbekcha soʻzni yozing, inglizchasini oling')}">🇺🇿 ${T('Find a word', 'Soʻz topish')}</button><button id="wxHelp" style="padding:2px 12px;font-size:14px">${E.help ? '✕ ' + T('Hide help', 'Yordamni yopish') : '💡 ' + T('Ideas · template · phrases', 'Gʻoyalar · shablon · iboralar')}</button></span></div>
     ${E.tr ? wrTrHTML(E) : ''}
     ${E.help ? wrHelpHTML(E) : ''}
     <textarea id="wxT" spellcheck="false" autocapitalize="sentences" placeholder="${T('Write here…', 'Shu yerga yozing…')}" aria-label="${esc(wrKN(k))}">${esc(E.ans[k] || '')}</textarea>
     <div class="wwc" id="wxWC"></div></div></div></div>
    ${E.mode === 'mock' ? `<div class="rx-nav"><span class="lbl">${WR_KS.map(kk => `${WR_K[kk].n}: <b>${wrWC(E.ans[kk])}</b>`).join(' · ')}</span><span class="sp" style="flex:1"></span>${k !== 't2' ? `<button class="pri" data-wk="${WR_KS[WR_KS.indexOf(k) + 1]}">${WR_K[WR_KS[WR_KS.indexOf(k) + 1]].n} →</button>` : ''}</div>` : ''}`;
   const ta = x.querySelector('#wxT');
-  const save = () => { store.set('wrcur', { key: E.key, ans: E.ans, start: E.start }); if (ME() && ((planCap('fb') != null && !planLeft('fb')) || store.get('wrheld', {})[wrHk(E.key)])) wrHold(E) };
+  const save = () => { wrKeep(E); if (ME() && ((planCap('fb') != null && !planLeft('fb')) || store.get('wrheld', {})[wrHk(E.key)])) wrHold(E) };
   const wc = () => { const n = wrWC(ta.value), K = WR_K[k], cl = n < K.min ? 'lo' : n > K.max + 15 ? 'hi' : 'ok'; x.querySelector('#wxWC').innerHTML = `<span>${T('Words', 'Soʻzlar')}: <b class="${cl}">${n}</b> / ${K.goal}</span><span class="note">${cl === 'lo' ? T('Too short yet', 'Hali qisqa') : cl === 'hi' ? T('Too long: you lose time', 'Juda uzun: vaqt yoʻqotasiz') : '✅ ' + T('Good length', 'Hajm yaxshi')}</span>`; const tb = x.querySelector(`.rx-tabs [data-wk="${k}"] small`); if (tb) tb.textContent = n; const lb = x.querySelector('.rx-nav .lbl'); if (lb) lb.innerHTML = WR_KS.map(kk => `${WR_K[kk].n}: <b>${wrWC(kk === k ? ta.value : E.ans[kk])}</b>`).join(' · ') };
   ta.oninput = () => { E.ans[k] = ta.value; save(); wc() };
   wc();
@@ -325,22 +334,22 @@ function wrTick() {
   f(); WR.timer = setInterval(f, 1000);
 }
 function wrTplModal(k) {
-  const tp = WR.tpl.tasks[k]; document.querySelector('.wmod')?.remove();
+  const tp = WR.tpl.tasks[k]; document.querySelector('.wmod #wmX')?.click();
   const m = document.createElement('div'); m.className = 'rmod wmod';
-  m.innerHTML = `<div class="card" role="dialog" aria-modal="true"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📋 ${esc(wrKN(k))}</h3><button id="wmX" aria-label="${T('Close', 'Yopish')}">✕</button></div><div class="wtpl" style="margin-top:10px">${wrSlots(tp.skeleton)}</div><p class="note">${esc(tp.intro)}</p></div>`;
-  document.body.appendChild(m); const c = () => m.remove(); m.onclick = e => { if (e.target === m) c() }; m.querySelector('#wmX').onclick = c;
+  m.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">📋 ${esc(wrKN(k))}</h3><button id="wmX" aria-label="${T('Close', 'Yopish')}">✕</button></div><div class="wtpl" style="margin-top:10px">${wrSlots(tp.skeleton)}</div><p class="note">${esc(tp.intro)}</p></div>`;
+  document.body.appendChild(m); const c = cpModal(m, wrKN(k), () => m.remove()); m.onclick = e => { if (e.target === m) c() }; m.querySelector('#wmX').onclick = c;
 }
 /* in-page Yes/No (window.confirm is blocked or does nothing in some Telegram Mini App clients, so "Send" did nothing there) */
 function wrAsk(msg, yes, no) {
   return new Promise(res => {
-    document.querySelector('.wask')?.remove();
+    document.querySelector('.wask #waN')?.click();
     const m = document.createElement('div'); m.className = 'rmod wask'; m.style.zIndex = 60;
-    m.innerHTML = `<div class="card" role="dialog" aria-modal="true" style="max-width:440px"><p style="white-space:pre-line;font-size:17px;margin:0 0 14px">${esc(msg)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button id="waN">${no || T('Cancel', 'Bekor qilish')}</button><button class="pri" id="waY">${yes || T('Yes', 'Ha')}</button></div></div>`;
+    m.innerHTML = `<div class="card" style="max-width:440px"><p style="white-space:pre-line;font-size:17px;margin:0 0 14px">${esc(msg)}</p><div class="row" style="justify-content:flex-end;gap:8px"><button id="waN">${no || T('Cancel', 'Bekor qilish')}</button><button class="pri" id="waY">${yes || T('Yes', 'Ha')}</button></div></div>`;
     document.body.appendChild(m);
-    const done = v => { m.remove(); res(v) };
+    let ans = false; const shut = cpModal(m, msg, () => { m.remove(); res(ans) }), done = v => { ans = v; shut() };
     m.onclick = e => { if (e.target === m) done(false) };
     m.querySelector('#waN').onclick = () => done(false); m.querySelector('#waY').onclick = () => done(true);
-    m.querySelector('#waY').focus();
+    m.querySelector('#waY').focus({ preventScroll: true });
   });
 }
 const wrSlots = s => esc(s).replace(/\[([^\]]+)\]/g, '<span class="s">[$1]</span>');
@@ -358,29 +367,30 @@ async function wrSubmitAsk() {
 async function wrSubmit() {
   const E = WR.E; if (!E || WR.sending) return;
   const me = ME();
-  if (!me) { store.set('wrcur', { key: E.key, ans: E.ans, start: E.start }); store.set('afterLogin', 'writing'); wrClose(); alertBox(T('Log in to get feedback. Your text is kept.', 'Feedback olish uchun kiring. Matningiz saqlangan.')); return go('account') }
+  if (!me) { wrKeep(E); store.set('afterLogin', 'writing'); wrClose(); alertBox(T('Log in to get feedback. Your text is kept.', 'Feedback olish uchun kiring. Matningiz saqlangan.')); return go('account') }
   if (!cloudOn()) return alertBox(T('Online store is not connected.', 'Onlayn baza ulanmagan.'));
   const ks = E.mode === 'mock' ? WR_KS : [E.k], A = {};
   ks.forEach(k => { if (String(E.ans[k] || '').trim()) A[k] = String(E.ans[k]).trim() });
-  if (!Object.keys(A).some(k => wrWC(A[k]) >= 10)) { store.set('wrcur', { key: E.key, ans: E.ans, start: E.start }); return alertBox(T('There is nothing to check yet: write at least a few sentences.', 'Hali tekshiradigan matn yoʻq: kamida bir nechta gap yozing.')) }
+  if (!Object.keys(A).some(k => wrWC(A[k]) >= 10)) { wrKeep(E); return alertBox(T('There is nothing to check yet: write at least a few sentences.', 'Hali tekshiradigan matn yoʻq: kamida bir nechta gap yozing.')) }
   clearInterval(WR.timer); WR.sending = true;
-  store.set('wrcur', { key: E.key, ans: E.ans, start: E.start });
-  const ov = document.createElement('div'); ov.className = 'wsend'; ov.innerHTML = `<div class="card"><div class="spin" style="margin:6px auto 12px"></div><h3 style="margin:0 0 6px">${T('Checking your writing…', 'Yozuvingiz tekshirilmoqda…')}</h3><p class="note" style="margin:0">${E.mode === 'mock' ? T('This takes up to 1–2 minutes. Do not close the page.', 'Bu 1–2 daqiqagacha oladi. Sahifani yopmang.') : T('This takes 20–60 seconds. Do not close the page.', 'Bu 20–60 soniya oladi. Sahifani yopmang.')} <b id="wsT">0:00</b></p></div>`; document.body.appendChild(ov);
-  const t0 = Date.now(), tk = setInterval(() => { const el = document.getElementById('wsT'); if (el) el.textContent = wrFmt((Date.now() - t0) / 1000) }, 1000);
+  wrKeep(E);
+  const ov = document.createElement('div'); ov.className = 'wsend'; ov.setAttribute('role', 'status'); ov.innerHTML = `<div class="card"><div class="spin" style="margin:6px auto 12px"></div><h3 style="margin:0 0 6px">${T('Checking your writing…', 'Yozuvingiz tekshirilmoqda…')}</h3><p class="note" style="margin:0">${E.mode === 'mock' ? T('This takes up to 1–2 minutes. Do not close the page.', 'Bu 1–2 daqiqagacha oladi. Sahifani yopmang.') : T('This takes 20–60 seconds. Do not close the page.', 'Bu 20–60 soniya oladi. Sahifani yopmang.')} <b id="wsT">0:00</b></p></div>`; document.body.appendChild(ov);
+  const t0 = Date.now(), tk = setInterval(() => { const el = document.getElementById('wsT'); if (!document.querySelector('.wx')) ov.remove(); /* left with Back: the next page is not covered */ else if (el) el.textContent = wrFmt((Date.now() - t0) / 1000) }, 1000);
   let r, d = {};
   try {
     const t = E.t, tasks = {}; Object.keys(A).forEach(k => tasks[k] = wrTaskText(t, k) || '');
     const ctx = Object.keys(A).some(k => k !== 't2') ? [t.intro, t.msg?.to, ...(t.msg?.body || []), t.msg?.end, t.msg?.from].filter(Boolean).join('\n') : '';
     const c = CLOUD(), ac = new AbortController(), to = setTimeout(() => ac.abort(), 170000);
     try {
-      r = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify({ writing: { sid: me.sid, pin: me.pin, test: t.id, mode: E.mode, task: E.k, answers: A, tasks, ctx, secs: Math.round((Date.now() - E.start) / 1000) } }) });
+      r = await fetch(c.url.replace(/\/+$/, '') + '/functions/v1/student-bot', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', apikey: c.key }, body: JSON.stringify({ writing: { sid: me.sid, pin: me.pin, test: t.id, mode: E.mode, task: E.k, answers: A, tasks, ctx, secs: Math.max(0, Math.min(7200, Math.round((Date.now() - E.start) / 1000))) } }) });
       d = await r.json().catch(() => ({}));
     } catch (e) { d = { error: e.name === 'AbortError' ? 'slow' : (navigator.onLine === false ? 'net' : 'busy') } }
     finally { clearTimeout(to) }
   } catch (e) { console.error('wrSubmit', e); d = { error: 'app' } }
   finally { clearInterval(tk); ov.remove(); WR.sending = false }
-  if (WR.E !== E) return;
+  const here = WR.E === E && !!document.querySelector('.wx'); /* false: the student left this test while it was checked, so nothing is drawn over the new page */
   if (!r || !r.ok || !d.fb) {
+    if (!here) { if (d.error === 'limit') wrHold(E); return alertBox(T(`Writing Test ${E.t.id}: the feedback did not come. Your text is kept, open the test and send it again.`, `Writing Test ${E.t.id}: feedback kelmadi. Matningiz saqlangan, testni ochib qayta yuboring.`)) }
     if (d.error === 'premium') { WR.me = null; wrClose(); app.innerHTML = wrLockHTML(T('Your free checks are used up', 'Bepul tekshiruvlar tugadi'), T('Your text is kept on this device. Get Premium to send it for feedback.', 'Matningiz shu qurilmada saqlandi. Feedback olish uchun Premium oling.')); return }
     if (!d.error && r) d.error = r.status === 546 || r.status === 504 ? 'slow' : '';
     const m = {
@@ -393,15 +403,15 @@ async function wrSubmit() {
       slow: T('Checking took too long. Your text is kept. Look in "My writing" in a minute; if the feedback is not there, send again.', 'Tekshirish juda uzoq davom etdi. Matningiz saqlandi. Bir daqiqadan keyin «Mening yozganlarim»ga qarang; feedback boʻlmasa, qayta yuboring.'),
     }[d.error] || T('Feedback is busy right now. Your text is kept: try again in a minute.', 'Hozir band. Matningiz saqlandi: bir daqiqadan keyin qayta urinib koʻring.');
     if (d.error === 'limit') { wrHold(E); rdState(true).catch(() => { }); /* the real count */ if (E.mode === 'mock') { clearInterval(WR.timer); wrClose(); go('writing'); alertBox(m); return } }
-    alertBox(m); if (d.error === 'login' && window.authLost) authLost(ME()?.pin); E.auto = false; wrTick(); return;
+    alertBox(m); if (d.error === 'login' && window.authLost) authLost(ME()?.pin); E.auto = E.mode === 'mock' && Date.now() - E.start >= 3600e3; /* time is over: the student sends it again by hand, not in a loop */ wrTick(); return;
   }
   const t = E.t;
-  try { localStorage.removeItem('mls_wrcur'); const H = store.get('wrheld', {}); if (H[wrHk(E.key)]) { delete H[wrHk(E.key)]; store.set('wrheld', H) } } catch (e) { }
+  try { cpCurDel('wrcur', E.key); const H = store.get('wrheld', {}); if (H[wrHk(E.key)]) { delete H[wrHk(E.key)]; store.set('wrheld', H) } } catch (e) { }
   if (planNow()) planNow().fb = (+planNow().fb || 0) + 1;
   wrMarkDone(t.id, E.mode, E.k, d.score, d.fb.level || d.fb.tasks?.[E.k]?.level);
-  WR.me = null; wrClose();
-  WR.R = { id: d.id, t: t.id, m: E.mode, k: E.k, answers: A, fb: d.fb, s: d.score, secs: Math.round((Date.now() - E.start) / 1000), at: new Date().toISOString(), left: d.left, premium: d.premium, back: E.back, backId: E.backId };
-  go('wres');
+  WR.me = null; if (here) wrClose();
+  WR.R = { id: d.id, t: t.id, m: E.mode, k: E.k, answers: A, fb: d.fb, s: d.score, secs: Math.max(0, Math.min(7200, Math.round((Date.now() - E.start) / 1000))), at: new Date().toISOString(), left: d.left, premium: d.premium, back: E.back, backId: E.backId };
+  if (here) go('wres'); else alertBox(T(`Feedback on Writing Test ${t.id} is ready: open Writing → My writing.`, `Writing Test ${t.id} uchun feedback tayyor: Writing → «Mening yozganlarim»ni oching.`));
 }
 
 /* ---------- result ---------- */
@@ -464,10 +474,13 @@ RV.whist = async function () {
   wrClose(); app.innerHTML = skel(3);
   const me = ME(); if (!me) { store.set('afterLogin', 'whist'); return go('account') }
   await live(Promise.all([wrState(true), wrLoad().catch(() => { })]));
+  if (window.__curView && __curView() !== 'whist') return;
+  if (WR.err && RD.dead) return rdDeadCard('writing', 'whist');
+  if (WR.err) { app.innerHTML = `<div class="card" role="alert" style="max-width:560px;margin:4vh auto;text-align:center"><h2 style="margin-top:0">${T('Your texts did not load', 'Yozganlaringiz yuklanmadi')}</h2><p>${T('They are safe on the server. Check the internet and try again.', 'Ular serverda saqlangan. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center"><button class="pri" data-go="whist">${T('Try again', 'Qayta urinish')}</button><button data-go="writing">← Writing</button></div></div>`; return }
   const L = WR.me?.done || [];
-  app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button><h1 style="margin:14px 0 4px">🗂 ${T('My writing', 'Mening yozganlarim')}</h1><p class="note" style="margin:0 0 14px">${T('Every text you sent, with its feedback.', 'Yuborgan har bir matningiz va uning feedbacki.')}</p>
+  app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button><h1 style="margin:14px 0 4px">🗂 ${T('My writing', 'Mening yozganlarim')}</h1><p class="note" style="margin:0 0 14px">${T('Every text you sent, with its feedback.', 'Yuborgan har bir matningiz va unga berilgan feedback.')}</p>
    <div class="card">${L.length ? `<table class="tbl stack"><tr><th>Test</th><th>${T('Result', 'Natija')}</th><th>${T('Date', 'Sana')}</th><th></th></tr>${L.map(r => { const t = wrTest(r.t); return `<tr><td><b>Test ${r.t}</b>${t ? ` · ${esc(t.title)}` : ''}<div class="note" style="font-size:13px">${r.m === 'mock' ? T('Full mock', 'Toʻliq mock') : esc(wrKN(r.k))}</div></td><td>${r.m === 'mock' && r.s != null ? `<span class="note" style="font-size:13px">${T('estimated score', 'taxminiy ball')}</span> <b>${r.s}</b>/75` : ''} ${r.lv ? `<span class="chip" title="${T('Estimated level', 'Taxminiy daraja')}" style="--c:var(--blue)">${esc(r.lv)}</span>` : ''}</td><td style="white-space:nowrap">${new Date(r.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</td><td><button class="pri" data-wo="${r.id}">${T('Open', 'Ochish')}</button></td></tr>` }).join('')}</table>` : `<p class="note" style="margin:0">${T('Nothing yet. Write your first text!', 'Hozircha hech narsa yoʻq. Birinchi matningizni yozing!')}</p><button class="pri" data-go="writing" style="margin-top:10px">📝 ${T('Start', 'Boshlash')}</button>`}</div></div>`;
-  app.querySelectorAll('[data-wo]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await rpc('writing_one', { p_sid: me.sid, p_pin: me.pin, p_id: +b.dataset.wo }); if (!r) throw new Error('not found'); WR.R = Object.assign(r, { back: 'whist' }); go('wres') } catch (e) { alertBox(e.message); b.disabled = false } });
+  app.querySelectorAll('[data-wo]').forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await rpc('writing_one', { p_sid: me.sid, p_pin: me.pin, p_id: +b.dataset.wo }); if (!r) throw new Error('not found'); WR.R = Object.assign(r, { back: 'whist' }); go('wres') } catch (e) { alertBox(errMsg(e)); b.disabled = false } });
   anim();
 };
 
@@ -503,7 +516,7 @@ RV.wdrill = async function (id) {
   const d = D.find(x => x.id === id);
   if (!d) {
     app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="writing">← Writing</button><h1 style="margin:14px 0 4px">🎯 ${T('Template exercises', 'Shablon mashqlari')}</h1><p class="note" style="margin:0;font-size:16px">${T('Short exercises that teach you to use the templates fast and correctly.', 'Shablonlardan tez va toʻgʻri foydalanishni oʻrgatadigan qisqa mashqlar.')}</p>
-     <div class="wtools" style="margin-top:16px">${D.map(x => `<button class="card wtool" data-go="wdrill" data-id="${x.id}"><span class="i">${x.ic}</span><span><b>${esc(x.t)}${!prem && !x.free ? ' 🔒' : ''}</b><span class="note">${esc(x.d)}${best[x.id] != null ? ` · ✅ ${best[x.id]}%` : ''}</span></span></button>`).join('')}
+     <div class="wtools" style="margin-top:16px">${D.map(x => `<button class="card wtool" data-go="wdrill" data-id="${x.id}"><span class="i">${x.ic}</span><span><b>${esc(x.t)}${!prem && !x.free ? ' 🔒' : ''}</b><span class="note">${esc(x.d)}${best[x.id] != null ? ` · ✅ ${+best[x.id] || 0}%` : ''}</span></span></button>`).join('')}
      <button class="card wtool" data-go="wbuild"><span class="i">🏗</span><span><b>${T('Build your answer with a template', 'Shablon bilan javob qurish')}${!prem ? ' 🔒' : ''}</b><span class="note">${T('Fill each part of the template with your own ideas, then send it for feedback.', 'Shablonning har bir qismini oʻz fikringiz bilan toʻldiring va feedback uchun yuboring.')}</span></span></button></div></div>`;
     anim(); return;
   }
@@ -556,7 +569,7 @@ RV.wbuild = async function (id) {
 /* ---------- teacher: Writing results ---------- */
 RV.wteach = async function () {
   wrClose(); app.innerHTML = skel(4);
-  let L; try { [L] = await Promise.all([rpc('t_writing', { pw: tpw() }), wrLoad().catch(() => { })]) } catch (e) { app.innerHTML = `<div class="card"><p class="note">${/function|schema/i.test(e.message) ? T('Run writing_setup.sql in Supabase first.', 'Avval Supabaseda writing_setup.sql ni ishga tushiring.') : esc(e.message)}</p></div>`; return }
+  let L; try { [L] = await Promise.all([rpc('t_writing', { pw: tpw() }), wrLoad().catch(() => { })]) } catch (e) { app.innerHTML = `<div class="card"><p class="note">${/function|schema/i.test(e.message) ? T('Run writing_setup.sql in Supabase first.', 'Avval Supabaseda writing_setup.sql ni ishga tushiring.') : esc(errMsg(e))}</p></div>`; return }
   const mocks = L.filter(r => r.m === 'mock' && r.s != null), avg = mocks.length ? Math.round(mocks.reduce((a, r) => a + r.s, 0) / mocks.length) : '–';
   app.innerHTML = `<h1>✍️ Writing ${T('results', 'natijalari')}</h1>
   <div class="stats"><div class="card stat" style="--c:var(--blue)"><div class="big2">${L.length}</div><div class="note">${T('texts (120 days)', 'matn (120 kun)')}</div></div><div class="card stat" style="--c:var(--a2)"><div class="big2">${new Set(L.map(r => r.sid)).size}</div><div class="note">${T('students', 'oʻquvchi')}</div></div><div class="card stat" style="--c:var(--c1)"><div class="big2">${avg}</div><div class="note">${T('average estimated mock score /75', 'oʻrtacha taxminiy mock balli /75')}</div></div></div>
@@ -565,6 +578,6 @@ RV.wteach = async function () {
   const filt = () => { const q = $('#wq').value.toLowerCase().trim(), m = $('#wm').value; app.querySelectorAll('#wt tr[data-n]').forEach(tr => tr.classList.toggle('hide', !!(q && !tr.dataset.n.includes(q)) || !!(m && tr.dataset.m !== m))) };
   $('#wq').oninput = filt; $('#wm').onchange = filt;
   app.querySelectorAll('[data-wr]').forEach(b => b.onclick = async () => {
-    b.disabled = true; try { const r = await rpc('t_writing_one', { pw: tpw(), p_id: +b.dataset.wr }); const box = $('#wone'); box.innerHTML = `<div style="max-width:980px;margin:20px auto 0">${wrResultHTML(r, r.name)}</div>`; wrBindResult(r); box.scrollIntoView({ behavior: 'smooth' }) } catch (e) { alertBox(e.message) } b.disabled = false;
+    b.disabled = true; try { const r = await rpc('t_writing_one', { pw: tpw(), p_id: +b.dataset.wr }); const box = $('#wone'); box.innerHTML = `<div style="max-width:980px;margin:20px auto 0">${wrResultHTML(r, r.name)}</div>`; wrBindResult(r); box.scrollIntoView({ behavior: cpSmooth() }) } catch (e) { alertBox(errMsg(e)) } b.disabled = false;
   });
 };

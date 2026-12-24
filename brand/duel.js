@@ -20,6 +20,7 @@
   const missing = e => /could not find|schema cache|does not exist/i.test(e && e.message || '');
   function ev(name) {
     try {
+      if (window.prepTrack) return prepTrack('d_' + name);
       if (!on()) return; const d = localStorage.getItem('mls_dev'); if (!d) return; const me = ME();
       rpc('track', { p_dev: d, p_view: ('d_' + name).slice(0, 30), p_src: localStorage.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: me && me.sid || null }).catch(() => { });
     } catch (e) { }
@@ -68,6 +69,7 @@
     let c = code; if (!c) try { c = sessionStorage.getItem('mls_duel') || ''; sessionStorage.removeItem('mls_duel') } catch (e) { }
     if (!c) return home();
     D.code = c; D.leftSeen = 0;
+    const un = () => D.unsent === c ? T('Your result is kept on this device and will be sent by itself when the connection is back.', 'Natijangiz shu qurilmada saqlandi, aloqa tiklanishi bilan oʻzi yuboriladi.') : '';
     app.innerHTML = shell(`<div class="card dlc">${typeof skel === 'function' ? skel(2) : ''}</div>`);
     try { took(await call('duel_join', { p_code: c })) }
     catch (e) {
@@ -79,7 +81,7 @@
         : /expired/.test(m) ? T('This invitation is more than a day old. Ask your friend for a new one.', 'Bu taklif bir kundan eski. Doʻstingizdan yangisini soʻrang.')
         : /wrong pin/i.test(m) ? T('Please log in again.', 'Iltimos, qaytadan kiring.')
         : T('Could not open the duel. Check your internet.', 'Duelni ochib boʻlmadi. Internetni tekshiring.');
-      app.innerHTML = shell(`<div class="card dlc dlin">${window.prepPrepi ? prepPrepi('sad', 64) : ''}<p>${msg}</p><button class="pri" data-go="duel">${I('swords')}${T('Start a new duel', 'Yangi duel boshlash')}</button></div>`);
+      app.innerHTML = shell(`<div class="card dlc dlin">${window.prepPrepi ? prepPrepi('sad', 64) : ''}<p>${msg}</p>${un() ? `<p class="note" role="status">${un()}</p>` : ''}${e.net || m === 'timeout' ? `<button class="pri" data-go="duel" data-id="${esc(c)}">${T('Try again', 'Qayta urinish')}</button>` : ''}<button ${e.net || m === 'timeout' ? '' : 'class="pri" '}data-go="duel">${I('swords')}${T('Start a new duel', 'Yangi duel boshlash')}</button></div>`);
       return;
     }
     if (cv() !== 'duel') return;
@@ -228,10 +230,16 @@
       const e = E(); const dc = e && !e.rev ? e.duel : null;
       if (!dc) return o.apply(this, arguments);
       clearInterval(D.limT); document.body.classList.add('dlsend');
+      const v0 = cv(), me = ME();
       try { await o.apply(this, arguments) } finally { }
-      try { took(await call('duel_done', { p_code: dc, p_c: e.score, p_n: e.tot })) } catch (x) { }
+      /* the result is never lost: without a connection it waits in the outbox (app.js rpcKeep) and goes out by itself */
+      D.unsent = dc;
+      const sent = rpcKeep('duel_done', { p_sid: me.sid, p_pin: me.pin, p_code: dc, p_c: e.score, p_n: e.tot }, dc);
+      sent.then(s => { if (D.unsent === dc) D.unsent = null; if (s && s.code === dc && D.code === dc) { took(s); if (cv() === 'duel' && !testOpen() && s.code === dc) render() } }, () => { });
+      try { await within(sent, 9000) } catch (x) { }
       document.body.classList.remove('dlsend');
       document.querySelectorAll('.ptoast').forEach(x => x.remove());
+      if (cv() !== v0) return; /* the student has already gone to another page */
       D.code = dc; go('duel', dc);
     };
     f.__dl = 1; window[name] = f;
@@ -254,6 +262,7 @@
     const incoming = s.next && opDone;
     app.innerHTML = shell(`<div class="card dlc dlres ${cls}">${window.prepPrepi ? prepPrepi(mood, 70) : ''}<h2>${head}</h2>${why ? `<p class="note">${why}</p>` : ''}${what(s)}
       <div class="dlrow">${col(s.me, true)}<span class="dlx">VS</span>${s.op ? col(s.op) : ''}</div>
+      ${D.unsent === s.code && s.me.c == null ? `<p class="note" role="status">${T('Your result is kept on this device and will be sent by itself when the connection is back.', 'Natijangiz shu qurilmada saqlandi, aloqa tiklanishi bilan oʻzi yuboriladi.')}</p>` : ''}
       ${!opDone ? `<p class="dlpulse"><i></i><i></i><i></i>${T('The result appears here by itself.', 'Natija shu yerda oʻzi chiqadi.')}</p>` : ''}
       <div class="dlshare">${opDone ? `<button class="pri big" id="dlAgain">${I('repeat')}${incoming ? T('Accept the rematch', 'Revanshni qabul qilish') : T('Rematch', 'Revansh')}</button>` : ''}${mine ? `<button class="big" id="dlMist">${I('search')}${T('See my mistakes', 'Xatolarimni koʻrish')}</button>` : ''}</div>
       ${incoming ? `<p class="note dlinc">${I('swords')}${T(`${esc(s.op.name.split(' ')[0])} offers a rematch.`, `${esc(s.op.name.split(' ')[0])} revansh taklif qilmoqda.`)}</p>` : ''}
@@ -302,6 +311,8 @@
 .dlhero{position:relative;overflow:hidden;display:flex;gap:14px;align-items:center;margin:0 0 16px;padding:20px 20px;border-radius:var(--r-lg,20px);background:radial-gradient(120% 140% at 100% 0,rgba(61,220,151,.28),transparent 55%),radial-gradient(90% 120% at 0 100%,rgba(255,181,71,.22),transparent 60%),#0f2a4a;color:#fff}
 .dlhero h1{margin:0;color:#fff;font-size:clamp(24px,5vw,32px);letter-spacing:-.025em}.dlhero p{margin:6px 0 0;color:#d6e3f2;font-size:15px;line-height:1.5}
 .dlhi{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:rgba(61,220,151,.18);color:#3ddc97}.dlhi svg{width:28px;height:28px}
+html:not([data-pt=dark]) .dlhero{background:radial-gradient(420px 220px at 100% 0%,rgba(61,220,151,.22),transparent 62%),radial-gradient(360px 220px at 0% 100%,rgba(255,181,71,.16),transparent 62%),linear-gradient(180deg,#fff,#f7faff);color:var(--ink);border:1px solid var(--line)}
+html:not([data-pt=dark]) .dlhero h1{color:var(--ink)}html:not([data-pt=dark]) .dlhero p{color:#43536a}html:not([data-pt=dark]) .dlhero .dlhi{color:#0b7a4f}
 .dlc{margin:0 0 14px;padding:18px}.dlc h2{margin:0 0 10px;font-size:17px;display:flex;align-items:center;gap:8px}.dlc h2 svg{width:20px;height:20px;color:var(--acc)}
 .dlnew h2:not(:first-child){margin-top:18px}
 .dlseg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dlseg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;font-weight:800;font-size:16px}
@@ -310,7 +321,7 @@ html[data-pt=dark] .dlseg button[aria-selected=true]{background:#3ddc97;color:#0
 .dlparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 .dlch{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-height:56px;padding:8px 12px;border-radius:12px;text-align:left}
 .dlch small{font-size:12.5px;color:var(--mut);line-height:1.25}.dlch b{font-size:15px}.dlch[data-p="0"]{flex-direction:row;align-items:center;gap:8px;font-weight:800}.dlch svg{width:18px;height:18px}
-.dlch.on{border:2px solid var(--acc,#3ddc97);background:color-mix(in srgb,var(--acc,#3ddc97) 14%,var(--card))}
+.dlch.on{border:2px solid var(--acc,#3ddc97);background:color-mix(in srgb,var(--acc,#3ddc97) 14%,var(--card))}html[data-pt=dark] .dlch.on{background:color-mix(in srgb,var(--acc,#3ddc97) 20%,var(--card))!important;border-color:var(--acc,#3ddc97)!important}
 .dlgo{width:100%;margin-top:18px;justify-content:center}.dlsm{margin:10px 0 0;font-size:13.5px}
 .dljf{display:flex;gap:8px}.dljf input{flex:1;min-width:0;min-height:48px;font:800 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.25em;text-transform:uppercase;text-align:center}
 .dlhow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.dlhow>div{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding:14px 10px;border-radius:16px;background:var(--soft);font-size:13.5px;line-height:1.35}

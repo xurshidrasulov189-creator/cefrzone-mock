@@ -12,7 +12,7 @@
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const me = () => { try { return ME() } catch (e) { return null } };
   const within = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
-  const call = (fn, p) => { const m = me(); return within(rpc(fn, Object.assign({ p_sid: m.sid, p_pin: m.pin }, p || {})), 10000) };
+  const call = (fn, p) => { const m = me(); return within(rpc(fn, Object.assign({ p_sid: m.sid, p_pin: m.pin }, p || {})), 10000).then(r => { if (/^chat_(get|results|send)$/.test(fn) && (!r || typeof r !== 'object')) throw new Error('server'); if (fn === 'chat_get' && !Array.isArray(r.list)) r.list = []; return r }) };
   const noFn = e => /could not find|schema cache|PGRST202|does not exist/i.test(String(e && e.message || e));
   const ev = n => { try { if (window.prepEv) prepEv(n) } catch (e) { } };
   const first = n => String(n || '').split(' ')[0];
@@ -26,7 +26,7 @@
       [/too many/, T('Too fast. Wait a minute.', 'Juda tez yozyapsiz. Bir daqiqa kuting.')],
       [/empty/, T('There is no message from this friend to complain about.', 'Bu doʻstingizdan shikoyat qilinadigan xabar yoʻq.')],
       [/not found/, T('This result was not found. Open the list again.', 'Bu natija topilmadi. Roʻyxatni qayta oching.')]];
-    const w = W.find(x => x[0].test(m)); alertBox(w ? w[1] : T('It did not work. Check the internet.', 'Bajarilmadi. Internetni tekshiring.'));
+    const w = W.find(x => x[0].test(m)); alertBox(w ? w[1] : T('It did not work. ', 'Bajarilmadi. ') + errT(e));
   };
 
   /* S = the open chat: h handle, p person, L messages, last = newest id the server LISTED (never the id of my own send), tmp = being sent */
@@ -172,10 +172,10 @@
     A.innerHTML = `<div class="cht"><header class="chh"><button type="button" class="chib" data-go="friends" aria-label="${T('Back', 'Orqaga')}">←</button></header><div class="chb">${skel(3)}</div></div>`;
     let r; try { r = await call('chat_get', { p_h: h, p_d: {} }) } catch (e) {
       if (S !== s || cv() !== 'chat') return; if (/not friends/.test(e.message)) return gone(s);
-      S = null; A.innerHTML = `<div class="rkw"><button type="button" class="rkbk" data-go="friends">← ${T('Friends', 'Doʻstlar')}</button><div class="card rkemp">${I('message-circle')}<p>${noFn(e) ? T('The chat is being switched on. Come back a little later.', 'Chat ishga tushirilmoqda. Birozdan keyin kiring.') : /wrong pin/.test(e.message) ? errT(e) : T('Did not load. Check the internet.', 'Yuklanmadi. Internetni tekshiring.')}</p><button type="button" class="pri" data-go="${noFn(e) ? 'friends' : 'chat'}"${noFn(e) ? '' : ` data-id="${h}"`}>${noFn(e) ? T('Friends', 'Doʻstlar') : T('Try again', 'Qayta urinish')}</button></div></div>`; return;
+      S = null; A.innerHTML = `<div class="rkw"><button type="button" class="rkbk" data-go="friends">← ${T('Friends', 'Doʻstlar')}</button><div class="card rkemp">${I('message-circle')}<p>${noFn(e) ? T('The chat is being switched on. Come back a little later.', 'Chat ishga tushirilmoqda. Birozdan keyin kiring.') : /wrong pin/.test(e.message) ? errT(e) : T('Did not load. ', 'Yuklanmadi. ') + E(errT(e))}</p><button type="button" class="pri" data-go="${noFn(e) ? 'friends' : 'chat'}"${noFn(e) ? '' : ` data-id="${h}"`}>${noFn(e) ? T('Friends', 'Doʻstlar') : T('Try again', 'Qayta urinish')}</button></div></div>`; return;
     }
     if (S !== s || cv() !== 'chat') return;
-    Object.assign(s, { p: r.p, L: r.list, seen: r.seen, ty: r.ty, on: r.on, mute: r.mute, vo: r.vo, ban: r.ban, more: r.list.length === 50, last: r.list.reduce((m, x) => Math.max(m, x.id), 0) });
+    Object.assign(s, { p: r.p || {}, L: r.list, seen: r.seen, ty: r.ty, on: r.on, mute: r.mute, vo: r.vo, ban: r.ban, more: r.list.length === 50, last: r.list.reduce((m, x) => Math.max(m, x.id), 0) });
     add(s, r.list); page(); plan(s); if (act === 'res' && !s.ban) results(s);
   };
 
@@ -183,6 +183,7 @@
   window.chatAdmin = async function (el) {
     if (!el) return; const H = `<h3>${I('flag')}${T('Chat complaints', 'Chat shikoyatlari')}</h3>`; let L;
     try { L = await within(rpc('a_chat_reports', { pw: tpw() }), 9000) } catch (e) { el.innerHTML = H + `<p class="note2">${noFn(e) ? T('Not available yet: run tools/pending_all.sql in Supabase.', 'Hali yoqilmagan: Supabaseda tools/pending_all.sql ni ishga tushiring.') : T('Did not load.', 'Yuklanmadi.')}</p>`; return }
+    L = (Array.isArray(L) ? L : []).filter(Boolean); L.forEach(r => { r.id = +r.id || 0; if (!Array.isArray(r.msgs)) r.msgs = [] });
     const dt = x => String(x || '').slice(0, 16).replace('T', ' '), m1 = m => m.k === 't' ? E(m.x) : m.k === 'r' ? T('(a result)', '(natija)') : m.k === 's' ? '(Speaking)' : '(duel)';
     const row = r => `<div class="chad" data-id="${r.id}"><div><b>${E(r.b)}</b> ${r.phone ? `<span class="note2">+${E(r.phone)}</span>` : ''} ${r.st === 'new' ? `<span class="chip" style="--c:#c0303a;color:#fff">${T('new', 'yangi')}</span>` : ''}</div><small class="note2">${E(r.why)} · ${T('from', 'kimdan')}: ${E(r.a)} · ${dt(r.at)} · ${T(`complaints about this student: ${r.n}`, `ustidan jami shikoyat: ${r.n}`)}${r.ban ? ' · ' + T('chat is closed', 'chati yopiq') : ''}</small>
       <details><summary>${T('Messages', 'Xabarlar')} (${r.msgs.length})</summary><div class="chlog">${r.msgs.length ? '' : `<p>${T('A voice talk is not recorded, there is nothing to show.', 'Ovozli suhbat yozib olinmaydi, koʻrsatadigan narsa yoʻq.')}</p>`}${r.msgs.map(m => `<p class="${m.b ? 'b' : ''}"><b>${E(first(m.b ? r.b : r.a))}:</b> ${m1(m)}</p>`).join('')}</div></details>
@@ -208,8 +209,8 @@ html .chmore{align-self:center;min-height:44px;margin:0 0 6px;font-size:14px}
 .cht1{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;color:#fff;background:linear-gradient(120deg,#2f6fd6,#1c4fae)}.chc.l .cht1{background:linear-gradient(120deg,#0f857d,#0a5f66)}.chc.d .cht1{background:linear-gradient(120deg,#2a1b66,#5a27d6)}.cht1 small{display:block;font-size:13.5px;font-weight:600;color:#e6f0ff}.cht1 b{font-size:29px;font-weight:800;line-height:1.15}.cht1 svg.li{width:38px;height:38px;opacity:.85}
 .cht2{padding:11px 14px 12px;font-size:14.5px;line-height:1.35}html .cht2 .pri{width:100%;margin:9px 0 0;min-height:44px;justify-content:center}
 .chemp{margin:auto;text-align:center;max-width:300px;color:var(--mut);font-size:14.5px;line-height:1.45}.chemp svg.li{width:44px;height:44px}.chemp b{display:block;margin:8px 0 4px;color:var(--ink);font-size:17px}.chemp p{margin:0}
-.chf{padding:10px max(14px,calc(50vw - 380px)) calc(12px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}.chban{font-size:14.5px;font-weight:600;text-align:center}
-.chq{display:flex;gap:8px;margin-bottom:9px;overflow-x:auto}html .chq button{flex:none;margin:0;min-height:44px;padding:6px 14px;border-radius:99px;font-size:14px;gap:7px}.cht.kb .chq{display:none}
+.chf{padding:10px max(14px,calc(50vw - 380px)) calc(12px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));background:var(--card);border-top:1px solid var(--line)}.chban{font-size:14.5px;font-weight:600;text-align:center}
+.chq{display:flex;gap:8px;margin-bottom:9px;overflow-x:auto}html .chq button{flex:none;margin:0;min-height:44px;padding:6px 14px;border-radius:99px;font-size:14px;gap:7px}.cht.kb .chq,body.kbopen .chq,body.kbopen .chh .rkt{display:none}
 #chF{display:flex;gap:8px;align-items:flex-end}html #chI{flex:1;min-width:0;min-height:48px;max-height:120px;margin:0;padding:12px 14px;border-radius:15px;font-size:16px;line-height:1.4;resize:none;box-sizing:border-box}html #chF .pri{flex:none;width:52px;min-height:48px;margin:0;padding:0;justify-content:center;font-size:21px}
 .chrl{display:grid;gap:8px;max-height:46vh;overflow:auto;margin-top:12px}html .chrl button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;margin:0;text-align:left;white-space:normal}.chrl span{flex:1;font-weight:600}.chrl b{flex:none}
 .chad{padding:12px 0;border-top:1px solid var(--line)}.chad .row{gap:8px;margin-top:8px;flex-wrap:wrap}.chlog{max-height:320px;overflow:auto;padding:4px 10px;border-radius:12px;background:var(--soft)}.chlog p{margin:6px 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.chlog .b b{color:#b4232c}`;

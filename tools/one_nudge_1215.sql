@@ -14,6 +14,18 @@
 -- 2. tg_find(uid): like tg_login but it NEVER creates an account. The site calls it silently when the Telegram mini app
 --    opens with nobody logged in: a linked student is logged in with no password; anyone else sees the normal sign-up.
 -- Nothing here is callable from the web: both functions are for the bot (service role) only.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 
 -- ---------- 1. one reminder a day ----------
 create table if not exists public.nudge_day (

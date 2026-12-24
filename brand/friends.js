@@ -12,7 +12,8 @@
   const me = () => { try { return ME() } catch (e) { return null } };
   const A = () => document.getElementById('app');
   const within = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
-  const call = (fn, p) => { const m = me(); return within(rpc(fn, Object.assign({ p_sid: m.sid, p_pin: m.pin }, p || {})), 10000) };
+  const call = (fn, p) => { const m = me(); return within(rpc(fn, Object.assign({ p_sid: m.sid, p_pin: m.pin }, p || {})), 10000).then(r => { if (NEED[fn] && (!r || typeof r !== 'object' || NEED[fn] !== 1 && !Array.isArray(r[NEED[fn]]))) throw new Error('server'); return r }) };
+  const NEED = { friend_list: 'list', squad_get: 1, friend_peek: 1, friend_call: 1, squad_do: 1, friend_do: 1 }; /* an empty answer = the server failed: say so instead of a page that never ends */
   const noFn = e => /could not find|schema cache|PGRST202|does not exist/i.test(String(e && e.message || e));
   const ev = n => { try { if (window.prepEv) prepEv(n) } catch (e) { } };
   const first = n => String(n || '').split(' ')[0];
@@ -35,10 +36,10 @@
       [/too many/, T('Too many tries. Wait a little.', 'Juda koʻp urinish. Birozdan keyin qaytaring.')],
       [/closed/, T('The chest is still closed.', 'Sandiq hali yopiq.')],
       [/not found|no squad/, T('This has changed. The page is refreshed.', 'Bu yerda oʻzgarish boʻlgan. Sahifa yangilandi.')]];
-    const w = W.find(x => x[0].test(m)); alertBox(w ? w[1] : T('It did not work. Check the internet.', 'Bajarilmadi. Internetni tekshiring.'));
+    const w = W.find(x => x[0].test(m)); alertBox(w ? w[1] : T('It did not work. ', 'Bajarilmadi. ') + errT(e));
   };
   const soon = () => `<div class="rkw"><h1>${T('Friends', 'Doʻstlar')}</h1><div class="card rkemp">${I('users')}<p>${T('Friends are being switched on. Come back a little later.', 'Doʻstlar boʻlimi ishga tushirilmoqda. Birozdan keyin kiring.')}</p></div></div>`;
-  const err = v => `<div class="rkw"><h1>${v === 'squad' ? 'Squad' : T('Friends', 'Doʻstlar')}</h1><div class="card rkemp"><p>${T('Did not load. Check the internet.', 'Yuklanmadi. Internetni tekshiring.')}</p><button class="pri" data-go="${v}">${T('Try again', 'Qayta urinish')}</button></div></div>`;
+  const err = (v, e) => `<div class="rkw"><h1>${v === 'squad' ? 'Squad' : T('Friends', 'Doʻstlar')}</h1><div class="card rkemp"><p>${T('Did not load.', 'Yuklanmadi.')} ${E(errT(e))}</p><button class="pri" data-go="${/wrong pin/.test(e && e.message) ? 'account' : v}">${T('Try again', 'Qayta urinish')}</button></div></div>`;
   const gap = g => g == null ? T('Has not started yet', 'Hali boshlamagan') : g === 0 ? T('Practised today', 'Bugun mashq qildi') : g === 1 ? T('Last practised yesterday', 'Kecha mashq qilgan') : T(`No practice for ${nf(g)} days`, `${nf(g)} kundan beri mashq yoʻq`);
 
   let F = null, Q = null, C = null, seq = 0; /* C = chat_list {handle: last message}, null = the chat is not switched on yet */ /* F = friend_list, Q = squad_get */
@@ -55,7 +56,7 @@
     if (x.gap === 0) return `<button type="button" class="sm frb" data-go="duel" aria-label="${E(T('Duel with ', 'Duel: ') + x.nm)}">${I('swords')}Duel</button>`;
     if (x.why === 'called') return `<span class="rkc frt">${T('Called', 'Chaqirildi')}</span>`;
     if (x.why) return '';
-    return `<button type="button" class="sm frb v" data-fcall="${x.h}" data-nm="${E(x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>`;
+    return `<button type="button" class="sm frb v" data-fcall="${x.h}" data-nm="${E(x.nm)}" aria-label="${E(T('Call ', 'Chaqirish: ') + x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>`;
   }
   const lastMsg = c => c.k === 'r' ? T('sent a result', 'natijasini yubordi') : c.k === 'd' ? T('invites you to a duel', 'duelga chaqiryapti') : E(c.x);
   const note = x => un(x) && !C[x.h].me ? `<small class="frun">${lastMsg(C[x.h])}</small>` : x.came ? `<small class="g">${T('Came after your call', 'Chaqiruvingizdan keyin keldi')}</small>`
@@ -64,7 +65,9 @@
   const plain = (x, s, r) => `<div class="rkr">${av(x, 40)}<span class="rkm">${nm(x.nm, x.t)}<small>${s}</small></span>${r}</div>`;
   const yn = (k, h, l) => `<button type="button" class="pri sm" data-f="${k[0]}" data-h="${h}">${l}</button><button type="button" class="sm frx" data-f="${k[1]}" data-h="${h}" aria-label="${T('Decline', 'Rad etish')}">${I('x')}</button>`;
   const inv = x => `<div class="card frc">${plain(x, T(`Invites you to the squad “${E(x.sq)}”`, `«${E(x.sq)}» squadiga chaqiryapti`), yn(['join', 'dec'], x.q, T('Join', 'Kirish')))}</div>`;
+  const arr = (d, L) => L.forEach(k => { if (!Array.isArray(d[k])) d[k] = [] });
   function page(d) {
+    arr(d, ['list', 'calls', 'ask', 'squads', 'mates', 'sent']);
     const L = d.list.slice().sort((a, b) => b.wk - a.wk || a.nm.localeCompare(b.nm)), on = L.filter(x => x.on), did = L.filter(x => !x.on && x.gap === 0), zz = L.filter(x => !x.on && x.gap !== 0).sort((a, b) => (a.gap == null ? 1e4 : a.gap) - (b.gap == null ? 1e4 : b.gap));
     const sec = (t, X) => X.length ? `<h2 class="rkh2">${t}</h2><div class="card rkl frl">${X.map(x => row(x, side(x))).join('')}</div>` : '';
     return `<div class="rkw"><button type="button" class="rkbk" data-go="leaders">← ${T('Ranking', 'Reyting')}</button>
@@ -83,10 +86,10 @@
   async function load(v) { /* draws the page: the last answer at once, then the fresh one */
     if (!here() || cv() !== v) return false; mine(); const my = ++seq, sq = v === 'squad', old = sq ? Q : F, draw = () => { A().innerHTML = sq ? squad(Q) : page(F); bind() };
     if (old) draw(); else A().innerHTML = `<div class="rkw"><h1>${sq ? 'Squad' : T('Friends', 'Doʻstlar')}</h1>${skel(4)}</div>`;
-    let d, c = sq ? null : call('chat_list').catch(e => noFn(e) ? null : C); try { d = await call(sq ? 'squad_get' : 'friend_list'); c = await c } catch (e) { if (cv() === v && my === seq) { if (noFn(e)) A().innerHTML = soon(); else if (!old) A().innerHTML = err(v) } return false }
+    let d, c = sq ? null : call('chat_list').catch(e => noFn(e) ? null : C); try { d = await call(sq ? 'squad_get' : 'friend_list'); c = await c } catch (e) { if (cv() === v && my === seq) { if (noFn(e)) A().innerHTML = soon(); else if (!old) A().innerHTML = err(v, e) } return false }
     if (cv() !== v || my !== seq) return false;
     d.sid = me().sid; if (sq) Q = d; else { F = d; C = c }
-    draw(); if (window.RANK.seenFriends && !sq) RANK.seenFriends(d.calls.length + d.ask.length + d.squads.length + d.list.filter(un).length); return true;
+    draw(); if (sq) return true; if (window.RANK.seenFriends && !sq) RANK.seenFriends(d.calls.length + d.ask.length + d.squads.length + d.list.filter(un).length); return true;
   }
   function bind() {
     const c = document.getElementById('frOn'); if (c) c.onchange = () => { const v = c.checked; c.disabled = true; call('friend_do', { p_d: { nocall: !v } }).then(() => { if (F) F.nocall = !v }).catch(e => { c.checked = !v; if (here()) bad(e) }).finally(() => { c.disabled = false }) };
@@ -169,12 +172,13 @@
   const NAMES = ['Vocab Wolves', 'Grammar Sharks', 'Reading Rockets', 'Night Owls', 'Speaking Lions', 'Word Hunters', 'Exam Eagles', 'Future C1', 'Brain Storm', 'Silent Readers', 'Fast Falcons', 'Golden Pens']; /* = squad_do() in the SQL */
   const GOAL = 5, left = s => { const d = Math.floor(s / 86400), h = Math.max(1, Math.floor(s / 3600)); return d ? T(`${d} day${d > 1 ? 's' : ''} left`, `${d} kun qoldi`) : T(`${h} h left`, `${h} soat qoldi`) };
   function squad(d) {
+    arr(d, ['list', 'inv', 'free']); d.wk = d.wk || {};
     const top = `<button type="button" class="rkbk" data-go="friends">← ${T('Friends', 'Doʻstlar')}</button>`;
     if (!d.squad) return `<div class="rkw">${top}<h1>Squad</h1><p class="note">${T(`Up to 4 friends. If each of you does ${GOAL} exercises in a week, the chest opens for everybody.`, `4 kishigacha doʻstlar jamoasi. Hafta ichida har biringiz ${GOAL} ta mashq qilsangiz, sandiq hammaga ochiladi.`)}</p>${d.inv.map(inv).join('')}
       <h2 class="rkh2">${T('Choose a name and start', 'Nom tanlang va boshlang')}</h2><div class="frnames">${NAMES.map(n => `<button type="button" data-sq="new:${n}">${n}</button>`).join('')}</div></div>`;
     const L = d.list, k = L.length, goal = Math.max(k, 2) * GOAL, n = L.reduce((s, x) => s + Math.min(GOAL, x.n), 0), zero = L.filter(x => !x.me && x.n === 0), op = d.wk.open;
     const r = x => {
-      const lf = GOAL - Math.min(GOAL, x.n), b = !lf ? `<span class="rkc frt ok">${T('Done', 'Bajardi')}</span>` : !x.me && !x.why ? `<button type="button" class="sm frb v" data-fcall="${x.h}" data-nm="${E(x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>` : `<span class="rkc frt">${T(`${lf} left`, `${lf} ta qoldi`)}</span>`;
+      const lf = GOAL - Math.min(GOAL, x.n), b = !lf ? `<span class="rkc frt ok">${T('Done', 'Bajardi')}</span>` : !x.me && !x.why ? `<button type="button" class="sm frb v" data-fcall="${x.h}" data-nm="${E(x.nm)}" aria-label="${E(T('Call ', 'Chaqirish: ') + x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>` : `<span class="rkc frt">${T(`${lf} left`, `${lf} ta qoldi`)}</span>`;
       return `<div class="rkr${x.me ? ' me' : ''}">${av(x, 40)}<span class="rkm">${nm(x.nm, x.t)}<span class="frg" role="img" aria-label="${Math.min(GOAL, x.n)} / ${GOAL}">${[0, 1, 2, 3, 4].map(i => `<i${i < x.n ? ' class="on"' : ''}></i>`).join('')}</span></span>${b}${d.own && !x.me ? `<button type="button" class="sm frx" data-sq="kick:${x.h}" aria-label="${E(T('Remove ', 'Chiqarish: ') + x.nm)}">${I('x')}</button>` : ''}</div>`;
     };
     return `<div class="rkw">${top}<div class="rkh"><h1>Squad</h1><span class="rkc">${T(`${k} of 4`, `${k} / 4 kishi`)}</span></div>

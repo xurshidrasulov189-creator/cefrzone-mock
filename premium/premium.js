@@ -113,8 +113,8 @@ function pmGift(d) {
 /* the list inside a plan card */
 function pmTierList(p, N, li) {
   const n = pmTierN(p), c = pmTier(n), sm = +((window.COUNTS || {}).speakingMocks) || 70;
-  if (n === 3) return li(1, T('Every test and mock open', 'Hamma test va mocklar')) + li(1, T(`${N.gr} grammar lessons, 10 special`, `${N.gr} ta grammatika, 10 tasi maxsus`)) + li(1, T(`All ${N.ar} articles`, `${N.ar} ta maqola`)) + li(1, T('Up to 10 feedbacks a day', 'Kuniga 10 ta feedback')) + li(1, T('Personal plan', 'Shaxsiy reja'));
-  return li(1, c.mock != null ? T(`${c.mock} full mocks`, `${c.mock} ta toʻliq mock`) : T(`${c.test} full mocks`, `${c.test} ta toʻliq mock`)) + li(1, T(`${Math.min(sm, c.smock)} Speaking mocks`, `${Math.min(sm, c.smock)} ta Speaking mock`)) + li(1, T(`Feedback: ${c.fb} a day`, `Kuniga ${c.fb} ta feedback`)) + li(1, T(`${c.art} articles, you choose`, `${c.art} ta maqola`)) + li(1, T(`${c.gr} grammar lessons`, `${c.gr} ta grammatika`)) + li(1, T('Personal plan', 'Shaxsiy reja'));
+  if (n === 3) return li(1, T('Every test and mock open', 'Hamma test va mocklar')) + li(1, T(`${N.gr} grammar lessons, 10 special`, `${N.gr} ta grammatika darsi, 10 tasi maxsus`)) + li(1, T(`All ${N.ar} articles`, `${N.ar} ta maqola`)) + li(1, T('Up to 10 feedbacks a day', 'Kuniga 10 ta feedback')) + li(1, T('Personal plan', 'Shaxsiy reja'));
+  return li(1, c.mock != null ? T(`${c.mock} full mocks`, `${c.mock} ta toʻliq mock`) : T(`${c.test} full mocks`, `${c.test} ta toʻliq mock`)) + li(1, T(`${Math.min(sm, c.smock)} Speaking mocks`, `${Math.min(sm, c.smock)} ta Speaking mock`)) + li(1, T(`Feedback: ${c.fb} a day`, `Kuniga ${c.fb} ta feedback`)) + li(1, T(`${c.art} articles, you choose`, `${c.art} ta maqola`)) + li(1, T(`${c.gr} grammar lessons`, `${c.gr} ta grammatika darsi`)) + li(1, T('Personal plan', 'Shaxsiy reja'));
 }
 function pmCounts() {
   const C = window.COUNTS || {}, n = (f, k, d) => { try { return +f() || +C[k] || d } catch (e) { return +C[k] || d } };
@@ -134,7 +134,7 @@ function pmCards(prem) {
      <div class="pthd"><h2><span class="ptic">${lim ? pmI('zap', '⚡') : d < 90 ? pmI('calendar-days', '📅') : pmI('crown', '👑')}</span><span>${nm}<small>${pmLen(p)}</small></span></h2><div class="ptpr">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}<b>${pmSom(p.price)}</b><small>${save > 0 ? T(`${pmSom(save)} less than paying monthly`, `oyma-oy toʻlashdan ${pmSom(save)} arzon`) : T(`one payment for ${d} days`, `${d} kun uchun bitta toʻlov`)}</small></div></div>
      ${d >= 90 ? pmGift(d) : ''}
      <div class="pt4">${T4.map((t, i) => { const m = tr ? cap || 999 : lim ? PM_LIM : 999, x = Math.min(m, t[2]); return `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${x < t[2] ? `${x}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${tr && i === 3 ? T('topics', 'mavzu') : t[4]}</em></span></div>` }).join('')}</div>
-     <ul>${tr ? pmTierList(p, N, li) + (pmMax() ? (d < 90 ? li(0, T('No teacher check or books', 'Ustoz tekshiruvi, kitob yoʻq')) : '') : bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : '') : `${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Prodagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}`}</ul>
+     <ul>${tr ? pmTierList(p, N, li) + (pmMax() ? (d < 90 ? li(0, T('No teacher check or books', 'Ustoz tekshiruvi va kitoblar yoʻq')) : '') : bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : '') : `${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Prodagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}`}</ul>
      ${(of || gs) && !pmMax() ? `<div class="ptbk"><div class="ptbt"><span>${T('Bonus, free', 'Bonus, bepul')}</span><b>${T('4 full mock books', '4 ta toʻliq mock kitob')}</b><small>${T('120 mocks that are not on the platform', 'Platformada yoʻq 120 ta mock')}</small></div><div class="ptbi">${PM_BK.map(n => pmBkImg(n)).join('')}</div></div>` : ''}
      ${of ? (o.state === 'on' ? `<div class="ptt" role="timer" aria-live="off"><span>${T('Offer ends in', 'Taklif tugashiga')}</span>${pmClock()}<small>${pmMax() ? T(`After that: ${pmSom(p.was)}`, `Keyin ${pmSom(p.was)}`) : T(`After that: ${pmSom(p.was)}, without the books`, `Keyin ${pmSom(p.was)}, kitoblarsiz`)}</small></div>` : `<div class="ptt"><span>${T('Your offer is kept: send the corrected receipt within 48 hours.', 'Taklifingiz saqlangan: tuzatilgan chekni 48 soat ichida yuboring.')}</span></div>`) : ''}
      ${gs ? `<div class="ptt"><span>${ME() ? T(`From the moment you open the payment page, for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b>${pmMax() ? '' : ' with the books'}.`, `Toʻlov sahifasini ochganingizdan boshlab ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>${pmMax() ? '' : ', kitoblari bilan'}.`) : T(`Sign up free: for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b>${pmMax() ? '' : ' with the books'}.`, `Bepul roʻyxatdan oʻting: ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>${pmMax() ? '' : ', kitoblari bilan'}.`)}</span></div>` : ''}
@@ -144,11 +144,14 @@ function pmCards(prem) {
 /* phone: the row of names and the sliding cards follow each other; opens on the highlighted plan */
 function pmCardsBind() {
   const sg = document.querySelector('.ptsg'), r = document.querySelector('.ptr'); if (!sg || !r) return;
-  const B = [...sg.children], C = [...r.children], mark = i => B.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i) });
+  const B = [...sg.children], C = [...r.children], mark = i => B.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i) }) || fit(i);
+  /* phone: the row is as tall as the card on screen (the shorter plans had an empty hole under them) */
+  const fit = i => { const c = C[i]; if (!c) return; if (r.scrollWidth <= r.clientWidth + 4) { r.style.height = r.style.overflowY = ''; return } const s = getComputedStyle(r); r.style.overflowY = 'hidden'; r.style.height = c.offsetHeight + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + 'px' };
   const to = (i, sm) => r.scrollTo({ left: C[i].offsetLeft - C[0].offsetLeft, behavior: sm ? 'smooth' : 'auto' });
   B.forEach((b, i) => b.onclick = () => { mark(i); to(i, !matchMedia('(prefers-reduced-motion:reduce)').matches) });
   r.onscroll = () => { const w = C[1] ? C[1].offsetLeft - C[0].offsetLeft : 1; if (r.scrollWidth > r.clientWidth + 4) mark(Math.max(0, Math.min(C.length - 1, Math.round(r.scrollLeft / w)))) };
-  to(Math.max(0, C.findIndex(c => c.classList.contains('hot'))));
+  const h0 = Math.max(0, C.findIndex(c => c.classList.contains('hot'))), refit = () => { if (r.isConnected) fit(Math.max(0, B.findIndex(b => b.classList.contains('on')))) };
+  to(h0); fit(h0); setTimeout(refit, 1200); if (pmCardsBind.fit) removeEventListener('resize', pmCardsBind.fit); addEventListener('resize', pmCardsBind.fit = refit);
 }
 /* the student's own books: paid (get them) or waiting for the admin */
 function pmMyBooks() {
@@ -167,7 +170,7 @@ const pmPer = p => pmD(p) === 30 ? pmSom(p.price) + ' / ' + T('month', 'oy') : p
 const pmLen = p => { const d = pmD(p); return d % 30 ? T(d + ' days', d + ' kun') : pmMon(d / 30) };
 function pmSel() { const P = pmPlans(), d = +store.get('pmPlanD', 0) || +store.get('pmPlan', 0) * 30; const r = !d && window.pmRec ? pmRec() : null; return P.find(p => pmD(p) === (r ? r.d : d)) || P.find(p => pmD(p) === 90) || P[P.length - 1] }
 function pmPlansHTML(sel) { const P = pmPlans(), best = P.reduce((a, p) => pmDisc(p, P) > pmDisc(a, P) ? p : a, P[0]);
-  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn">${pmName(p)} · ${pmLen(p)}${d ? `<span class="pmbdg">${p.was ? '' : `<span class="pmdisc">−${d}%</span>`}${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`) + (d ? ` · ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small>${pmMax() && pmD(p) >= 90 ? `<small class="ptpk">${pmI('gift', '🎁')} ${T(`+ weekly teacher check${pmMaxBk() ? ' and 4 mock books' : ''}, free`, `+ har hafta ustoz tekshiruvi${pmMaxBk() ? ' va 4 ta mock kitob' : ''} bepul`)}</small>` : p.was ? `<small class="ptpk">${pmI('gift', '🎁')} ${T('+ 4 mock books, free', '+ 4 ta mock kitob bepul')}</small>` : ''}</span><span class="pp">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}${pmSom(p.price)}</span></button>` }).join('')}</div>${pmOffer()?.state === 'on' ? `<p class="ptln">${T('Offer ends in', 'Chegirma tugashiga')} ${pmClock()}</p>` : pmGrace() ? `<div class="ptln ptgr"><span>${T(`The offer has ended, the price is ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)} now. Did you already transfer ${pmSom(PM.of.price)} in time? It counts, with the books, if the receipt arrives within an hour.`, `Taklif vaqti tugadi, endi narx ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)}. ${pmSom(PM.of.price)}ni vaqtida oʻtkazib boʻlganmisiz? Chekni bir soat ichida yuborsangiz, kitoblari bilan hisobga olinadi.`)}</span><button type="button" id="pmGr">${T(`I have already paid ${pmSom(PM.of.price)}`, `Ha, ${pmSom(PM.of.price)} oʻtkazganman`)}</button></div>` : ''}` }
+  return `<div class="pmplans">${P.map(p => { const d = pmDisc(p, P); return `<button type="button" class="pmpl ${pmD(p) === pmD(sel) ? 'on' : ''}" data-pm="${pmD(p)}"><span class="rd"></span><span class="pn"><span class="pnw">${pmName(p)} · ${pmLen(p)}</span>${d ? `<span class="pmbdg">${p.was ? '' : `<span class="pmdisc">−${d}%</span>`}${p === best ? `<span class="pmbest">${T('best value', 'eng foydali')}</span>` : ''}</span>` : ''}<small>${pmD(p) > 30 ? `<span class="pnw">${T(`${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)} a month`, `oyiga ${pmSom(Math.round(p.price / (pmD(p) / 30) / 1000) * 1000)}`)}</span>` + (d ? ` <span class="pnw">· ${T('you save', 'tejaysiz')} ${pmSom(Math.round(P.find(x => pmD(x) === 30).price * pmD(p) / 30 - p.price))}</span>` : '') : pmD(p) < 30 ? T('Try Premium at a low price', 'Premiumni arzon narxda sinab koʻring') : pmD(p) + ' ' + T('days', 'kun')}</small>${pmMax() && pmD(p) >= 90 ? `<small class="ptpk">${pmI('gift', '🎁')} ${T(`+ weekly teacher check${pmMaxBk() ? ' and 4 mock books' : ''}, free`, `+ har hafta ustoz tekshiruvi${pmMaxBk() ? ' va 4 ta mock kitob' : ''} bepul`)}</small>` : p.was ? `<small class="ptpk">${pmI('gift', '🎁')} ${T('+ 4 mock books, free', '+ 4 ta mock kitob bepul')}</small>` : ''}</span><span class="pp">${p.was ? `<s>${pmSom(p.was)}</s>` : ''}${pmSom(p.price)}</span></button>` }).join('')}</div>${pmOffer()?.state === 'on' ? `<p class="ptln">${T('Offer ends in', 'Chegirma tugashiga')} ${pmClock()}</p>` : pmGrace() ? `<div class="ptln ptgr"><span>${T(`The offer has ended, the price is ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)} now. Did you already transfer ${pmSom(PM.of.price)} in time? It counts, with the books, if the receipt arrives within an hour.`, `Taklif vaqti tugadi, endi narx ${pmSom(pmPlansRaw().find(p => pmD(p) === +PM.of.d)?.price)}. ${pmSom(PM.of.price)}ni vaqtida oʻtkazib boʻlganmisiz? Chekni bir soat ichida yuborsangiz, kitoblari bilan hisobga olinadi.`)}</span><button type="button" id="pmGr">${T(`I have already paid ${pmSom(PM.of.price)}`, `Ha, ${pmSom(PM.of.price)} oʻtkazganman`)}</button></div>` : ''}` }
 /* the hour after the window: the price is normal again, but money already sent at the offer price still counts (server: pay_request_d) */
 const pmGrace = () => { const o = PM.of, me = ME(); return !!(o && me && o.sid === me.sid && ['on', 'grace'].includes(o.state) && Date.now() >= o.end && Date.now() < o.end + 36e5) };
 /* the plan chooser on the payment page: draws itself again when the offer ends, a chosen screenshot stays */
@@ -179,74 +182,51 @@ function pmPayPlans(box, upd) {
   draw(); pmTick(draw);
 }
 /* payment funnel events in the visits table (same rpc 'track' as brand/funnel.js and sell.js); never throws, no UI */
-function pmEv(name) {
-  try {
-    if (typeof cloudOn !== 'function' || !cloudOn()) return;
-    const d = localStorage.getItem('mls_dev'); if (!d) return;
-    const me = typeof ME === 'function' ? ME() : null;
-    rpc('track', { p_dev: d, p_view: String(name).slice(0, 30), p_src: localStorage.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: me && me.sid || null }).catch(() => { });
-  } catch (e) { }
-}
+function pmEv(name) { if (window.prepTrack) prepTrack(name) }
 const pmEvLen = d => d % 30 ? d + 'd' : d / 30 + 'm';
 function pmBindPlans(root, onPick) { root.querySelectorAll('[data-pm]').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); root.querySelectorAll('[data-pm]').forEach(x => x.classList.toggle('on', x === b)); onPick && onPick(pmSel()) }) }
 
 (function () {
   const s = document.createElement('style');
   s.textContent = `
-.prembtn{background:linear-gradient(135deg,#ffe94d,#f6c400)!important;color:#340040!important;border-color:#e8b800!important;font-weight:800!important}
-.pmlock{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:var(--plum);color:#fff;border-radius:99px;padding:3px 9px}
+.pmlock{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px}
 .tcard{position:relative}.tcard.lk{opacity:1}.tcard.lk .ti{filter:grayscale(.6)}
-.pmt{border-radius:22px;padding:22px;border:2px solid var(--line);background:#fff}.pmt.pp{border-color:var(--plum);background:linear-gradient(180deg,#fbf6ff,#fff);box-shadow:0 14px 40px -18px rgba(52,0,64,.45)}
-.pmt h2{margin:0;display:flex;align-items:center;gap:10px}.pmt .pr{font-size:26px;font-weight:800;margin:6px 0 2px}.pmt .pr small{font-size:15px;font-weight:600;color:var(--mut)}
-.pmt table{width:100%;border-collapse:collapse;margin-top:12px}.pmt td{padding:9px 4px;border-top:1px solid var(--line);font-size:15px;vertical-align:top}.pmt td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
-.pmt td.no{color:#b3a6ba}.pmt td.ok{color:#0b7a4f}.pmt tr.off td:first-child{color:#9b8fa3}
+
 .pmq{max-width:760px;margin:0 auto}.pmq .qb{margin-top:14px}.pmq h3{margin:0 0 4px;font-size:19px}.pmq .note{margin:0 0 10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:99px;padding:9px 16px;font-weight:700;min-height:0}.chips button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
-.pmday{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmtk{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
+.pmtk{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff}
 .pmtk.ok{background:#f0fbf5;border-color:#bfe8d2}.pmtk.ok .tt{text-decoration:line-through;color:#6c8f7c}
 .pmtk .cb{width:30px;height:30px;min-height:0;padding:0;border-radius:9px;font-size:16px;flex:none}.pmtk .tt{flex:1;font-size:16px}.pmtk .tm{font-size:13px;color:var(--mut);white-space:nowrap}
-.pmbar{height:10px;border-radius:99px;background:#efe6f3;overflow:hidden}.pmbar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),#8a3aa0);border-radius:99px}
-.pmmonth{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}.pmmonth .card{margin:0;padding:14px}.pmmonth .card.cur{border:2px solid var(--plum)}.pmmonth .card.past{opacity:.7}
-.pmmonth ul{margin:6px 0 0;padding-left:18px;font-size:14px}.pmmonth li.ok{color:#0b7a4f;text-decoration:line-through}
-.pmjump{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--amb,#FFB547);background:var(--amb-s,#fff6e6);color:var(--ink);font-weight:600;min-height:44px;text-align:left}.pmjump b{font-size:17px}.pmjump .pjt{flex:1 1 200px}.pmjump .pjt b,.pmjump .pjt i{white-space:nowrap;font-style:normal}.pmjump .pjg{margin-left:auto;color:var(--amb-d,#b37400);font-weight:800}
+
 .pmplans{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmpl{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff;min-height:0;font-weight:600}
 .pmpl.on{border-color:var(--plum);background:#fbf6ff;box-shadow:0 0 0 3px rgba(52,0,64,.08)}.pmpl .rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--plum);flex:none;display:grid;place-items:center}.pmpl.on .rd:after{content:'';width:9px;height:9px;border-radius:50%;background:var(--plum)}
-.pmpl .pn{flex:1}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}
+.pmpl .pn{flex:1}.pnw{white-space:nowrap}.pmpl .pn small{display:block;color:var(--mut);font-weight:500;font-size:13px}.pmpl .pp{font-size:18px;font-weight:800;white-space:nowrap}.pmdisc{background:#e8fff1;color:#0b7a4f;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}.pmbest{background:var(--acc);color:var(--acc-ink);border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}
 .pmbdg{display:inline-flex;flex-wrap:nowrap;align-items:center;gap:6px;margin-left:6px;white-space:nowrap;vertical-align:middle}.pmbdg .pmdisc,.pmbdg .pmbest{margin-left:0;white-space:nowrap;line-height:1.35}
 .pmpl .pn{min-width:0}@media(max-width:560px){.pmpl{position:relative}html .pmplans{gap:14px;margin-top:14px}.pmbdg{position:absolute;top:-11px;right:12px;margin:0}}
-.pmfin{display:flex;gap:12px;align-items:center;background:#effcf5;border:2px solid #9be0bb;border-radius:16px;padding:12px 16px;margin-top:12px;font-size:28px}.pmfin b{display:block;font-size:19px;color:#0b7a4f}.pmfin span{font-size:15px;color:#3d6b52}
-.pmm h1{font-size:24px;margin:0 0 2px}.pmm>.note{margin:0 0 4px;font-size:14px}.pmm>.card{margin-top:10px!important;padding:12px!important}
-.pmm .pmt{padding:14px;border-radius:18px;margin-top:12px}.pmm .pmt .pr{font-size:22px;margin:0}.pmm .pmplans{gap:6px;margin-top:8px}.pmm .pmpl{padding:8px 10px}.pmm .pmpl .pp{font-size:16px}.pmm .pmpl .pn small{font-size:12px}
+
 .pmx{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;line-height:1.3;background:#fff;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
-.pmx th{position:sticky;top:0;background:#fbf6ff;font-size:12.5px;padding:8px 4px;text-align:center;border-bottom:2px solid var(--line);z-index:1}.pmx th small{display:block;font-weight:600;color:var(--mut);font-size:11px}.pmx th.pp{color:var(--plum)}
+.pmx th{position:sticky;top:0;background:#fbf6ff;font-size:12.5px;padding:8px 4px;text-align:center;border-bottom:2px solid var(--line);z-index:1}.pmx th small{display:block;font-weight:600;color:var(--mut);font-size:12px}.pmx th.pp{color:var(--plum)}
 .pmx td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}.pmx td:nth-child(n+2){text-align:center;font-weight:700;font-size:12px;width:24%}.pmx td:nth-child(3){background:#fbf6ff}
 .pmx td.ok{color:#0b7a4f}.pmx td.no{color:#b3a6ba}
-.pmhero{display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:linear-gradient(135deg,#340040,#5d1a70);color:#fff;border-radius:22px;padding:18px 22px;margin-top:14px}.pmhero b{font-size:19px}.pmhero .note{color:#e9d8f0;margin:2px 0 0}
+
 .pmw{max-width:1040px;margin:0 auto}.pmhd h1{margin:0 0 2px}.pmhd .note{margin:0;font-size:17px}
 .pmok{margin-top:14px!important;text-align:center;border:2px solid var(--acc)!important}
-@media(prefers-reduced-motion:reduce){.ppl li,.ppl:after,.psbeam,.pspan,.pcbar i{transition:none!important}}
+
 /* ---- AURORA Premium (2026-12-14): navy hero with moving amber/violet/mint light, glass cards, motion ---- */
-.pmaur{position:relative;overflow:hidden;isolation:isolate;display:flex;gap:22px;align-items:center;padding:28px 28px 24px;border-radius:28px;color:#fff;background:linear-gradient(150deg,#173f6b 0%,#0f2a4a 55%,#081a2e 100%);box-shadow:0 30px 60px -34px rgba(8,26,46,.9),0 0 0 1px rgba(255,255,255,.08) inset}
-html[data-pt=dark] .pmaur{background:linear-gradient(150deg,rgba(23,63,107,.75),rgba(8,26,46,.6));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-.pao{position:absolute;z-index:-1;border-radius:50%;filter:blur(40px);opacity:.75;pointer-events:none;animation:paoM 14s ease-in-out infinite alternate}
-.pao.a{width:340px;height:260px;right:-60px;top:-90px;background:rgba(255,181,71,.55)}.pao.b{width:320px;height:260px;left:-90px;bottom:-120px;background:rgba(124,92,255,.55);animation-delay:-5s}.pao.c{width:240px;height:200px;left:45%;top:-110px;background:rgba(61,220,151,.4);animation-delay:-9s}
+
 @keyframes paoM{0%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-30px,20px,0) scale(1.15)}100%{transform:translate3d(25px,-10px,0) scale(.95)}}
-.pastar{position:relative;flex:none;display:grid;place-items:center;width:92px;height:92px;border-radius:28px;font-size:42px;color:var(--amb-ink,#3d2400);background:var(--amb-g);box-shadow:0 0 0 6px rgba(255,181,71,.18),0 18px 40px -12px rgba(255,164,46,.8);animation:paStar 3.6s ease-in-out infinite}
-.pastar i{position:absolute;inset:-10px;border-radius:34px;background:conic-gradient(from 0deg,transparent,rgba(255,213,140,.9),transparent 30%,transparent 50%,rgba(169,155,255,.8),transparent 80%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;padding:2px;animation:paSpin 6s linear infinite}
+
 @keyframes paStar{50%{transform:translateY(-5px) rotate(-4deg)}}@keyframes paSpin{to{transform:rotate(360deg)}}
-.patx{flex:1;min-width:0}.pakick{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#a9c1dc}
-.pmaur h1{margin:0 0 2px!important;font-size:44px;line-height:1.05;letter-spacing:-.03em;color:#fff}.pmaur h1 span{background:linear-gradient(90deg,#FFB547,#ffd98a 45%,#ffb0c8);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pmaur .note{color:#d5e3f3!important}.pmaur .sexam{color:#d5e3f3}.pmaur .sexam b{color:#fff}.pmaur .sexam .li{color:#FFB547}
-.pmaur .pmjump{background:rgba(255,255,255,.1)!important;border-color:rgba(255,181,71,.6)!important;color:#fff!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.pmaur .pmjump .pjg{color:#FFB547!important}
-.pmw .prembtn.big{position:relative;overflow:hidden}.pmw .prembtn.big:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-20deg);animation:paShine 3.2s ease-in-out infinite}
-@keyframes paShine{0%,55%{left:-40%}100%{left:130%}}
-.pmbx{border-width:2px!important;border-color:rgba(255,181,71,.7)!important;box-shadow:0 0 0 6px rgba(255,181,71,.1),0 30px 60px -30px rgba(255,164,46,.55)!important}
+
+.pmw .prembtn.big{position:relative;overflow:hidden}.pmw .prembtn.big:after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:translateX(-140%) skewX(-20deg);animation:paShine 4.2s ease-in-out infinite}
+@keyframes paShine{0%,55%{transform:translateX(-140%) skewX(-20deg)}100%{transform:translateX(440%) skewX(-20deg)}}
+
 .pmpl{background:var(--card,#fff)!important;color:var(--ink)}.pmpl.on{border-color:var(--amb)!important;background:var(--amb-s)!important;box-shadow:0 0 0 3px rgba(255,181,71,.2)!important}.pmpl .rd{border-color:var(--amb-d)!important}.pmpl.on .rd:after{background:var(--amb-d)!important}
 .pmx{background:var(--card,#fff)}html[data-pt=dark] .pmx th{background:var(--card2)}html[data-pt=dark] .pmx td:nth-child(3){background:rgba(255,181,71,.08)}
-@media(max-width:760px){.pmaur{flex-direction:column;align-items:flex-start;gap:14px;padding:20px 18px;border-radius:24px}.pastar{width:64px;height:64px;border-radius:20px;font-size:30px}.pmaur h1{font-size:34px}.pachips span{font-size:12px;padding:5px 9px}}
-@media(prefers-reduced-motion:reduce){.pao,.pastar,.pastar i,.pachips span,.pmw .prembtn.big:after{animation:none!important}}
-html.mlite .pao{display:none}
-.pmc{max-width:980px}.pmc .pmaur{padding:18px 22px;gap:16px}.pmc .pastar{width:60px;height:60px;border-radius:18px;font-size:28px}.pmc .pastar i{border-radius:24px;inset:-7px}.pmc .pmaur h1{font-size:34px}.pmc .pmaur .note{margin:0;font-size:15px}
+
+@media(prefers-reduced-motion:reduce){.pmw .prembtn.big:after{animation:none!important}}
+
+.pmc{max-width:980px}
 /* the Premium page wears the white admin-panel look (2026-12-22, Islamov): light grey page, white cards, hairlines, soft shadows, icon tiles; amber stays the Premium accent */
 html:not([data-pt=dark]) :is(.pmw,.rpay){--card:#fff;--card2:#fafafb;--ink:#1d1d1f;--mut:#66666c;--line:rgba(29,29,31,.1);--soft:#f0f0f3;--pw1:#0071e3;--pw2:#1b7f35;--pwsh:0 1px 2px rgba(29,29,31,.04),0 14px 30px -22px rgba(29,29,31,.22);color:var(--ink)}
 html[data-pt=dark] :is(.pmw,.rpay){--card:#1a1b1f;--card2:#1e1f24;--ink:#f2f2f4;--mut:#a3a3ab;--line:rgba(255,255,255,.12);--soft:#26272d;--pw1:#4b9ff7;--pw2:#56d27a;--pwsh:none;color:var(--ink)}
@@ -263,25 +243,25 @@ html :is(.pmw,.rpay) .card{background:var(--card);border:1px solid var(--line);b
 .ptbk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px;border-radius:16px;background:linear-gradient(135deg,#173f6b,#0f2a4a);color:#fff}
 .ptbt span{display:block;color:#FFB547;font-size:13px;font-weight:800}.ptbt b{display:block;font-size:19px;line-height:1.2;margin:2px 0 4px}.ptbt small{display:block;font-size:13px;color:#d5e3f3;line-height:1.35}
 .ptbi{display:flex;padding-left:22px}.ptbi img{width:58px;height:auto;margin-left:-22px;border-radius:4px;box-shadow:0 6px 14px -4px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.18)}
-.ptt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:15px;line-height:1.4}.ptt small{flex-basis:100%;color:var(--mut);font-size:13px}.ptclk{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;color:var(--amb-d,#a35f00);white-space:nowrap}.ptclk i{font-style:normal;display:inline-block;min-width:1.9em;text-align:center;padding:5px 6px;margin:0 3px;border-radius:9px;background:var(--amb-s,#fff4df);line-height:1.1}
+.ptt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;font-size:15px;line-height:1.4}.ptt small{flex-basis:100%;color:var(--mut);font-size:13px}.ptclk{font-variant-numeric:tabular-nums;font-size:22px;font-weight:800;color:var(--amb-d);white-space:nowrap}.ptclk i{font-style:normal;display:inline-block;min-width:1.9em;text-align:center;padding:5px 6px;margin:0 3px;border-radius:9px;background:var(--amb-s,#fff4df);line-height:1.1}
 .ptln{margin:12px 2px 0;font-size:15px}.ptln .ptclk{font-size:19px}.ptgr{display:grid;gap:10px;line-height:1.45}.ptgr button{min-height:46px;justify-content:center}
-body.tgfs .pmshc{padding-bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px))!important}html .pmshi{display:grid;place-items:center}html .pmshx{width:44px;height:44px;min-height:44px}.pmpl .ptpk{color:var(--amb-d,#a35f00)!important;font-weight:700!important;margin-top:2px}.pmpl .ptpk svg{width:14px;height:14px;vertical-align:-2px}.pmpl .pp s{display:block;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
+body.tgfs .pmshc{padding-bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px))!important}html .pmshi{display:grid;place-items:center}html .pmshx{width:44px;height:44px;min-height:44px}.pmpl .ptpk{color:var(--amb-d)!important;font-weight:700!important;margin-top:2px}.pmpl .ptpk svg{width:14px;height:14px;vertical-align:-2px}.pmpl .pp s{display:block;font-size:13px;font-weight:600;color:var(--mut);text-align:right}
 .ptmy{display:flex;align-items:center;gap:14px;margin-top:14px!important;padding:14px 16px;border:1.5px solid var(--amb)}.ptmy>div{flex:1;min-width:0}.ptmy b,.ptmy small{display:block}.ptmy button{flex:none}
 .ptbs{margin-top:26px}.ptbs h2{margin:0;font-size:22px}.ptbs>.note{margin:4px 0 6px;font-size:15px}
 .ptm{overflow:hidden;padding:12px 0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .ptmt{display:flex;width:max-content;animation:ptmq 44s linear infinite}.ptms{display:flex;gap:16px;padding-right:16px}.ptm:hover .ptmt,.ptm:focus .ptmt{animation-play-state:paused}@keyframes ptmq{to{transform:translateX(-50%)}}
 .ptm figure{margin:0;width:190px;flex:none}.ptm img{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 10px 24px -12px rgba(8,26,46,.6),0 0 0 1px var(--line);background:#fff}.ptm figcaption{margin-top:8px;font-size:13.5px;color:var(--mut)}.ptm figcaption b{color:var(--ink);margin-right:6px}
 /* four numbers of a plan */
-.ptc{--pa:var(--pw1)}.ptc[data-d="30"]{--pa:var(--pw2)}.ptc.hot{--pa:var(--amb-d,#a35f00)}
+.ptc{--pa:var(--pw1)}.ptc[data-d="30"]{--pa:var(--pw2)}.ptc.hot{--pa:var(--amb-d)}
 .pt4{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pt4>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 8px;padding:9px 10px;border-radius:14px;background:color-mix(in srgb,var(--pa) 7%,var(--card));border:1px solid color-mix(in srgb,var(--pa) 18%,var(--card));animation:ptin .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*70ms + .15s)}
 .pt4 i{font-style:normal;display:grid;place-items:center;width:28px;height:28px;color:var(--pa)}.pt4 i svg{width:20px;height:20px}
-.pt4 b{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:transparent;background:linear-gradient(105deg,var(--ink) 42%,color-mix(in srgb,var(--pa) 70%,#fff) 50%,var(--ink) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:ptgl 5.5s ease-in-out infinite;animation-delay:calc(var(--i)*.18s + 1s)}
+.pt4 b{font-size:25px;line-height:1.1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:transparent;background:linear-gradient(105deg,var(--ink) 42%,color-mix(in srgb,var(--pa) 70%,#fff) 50%,var(--ink) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:ptgl 5.5s ease-in-out 1;animation-delay:calc(var(--i)*.18s + 1s)}
 .pt4 b small{font-size:14px;font-weight:700;letter-spacing:0;opacity:.62}.pt4 span{grid-column:1/-1;font-size:13px;line-height:1.3;color:var(--ink);font-weight:600}.pt4 em{font-style:normal;font-weight:500;color:var(--mut)}
 @keyframes ptgl{0%,45%{background-position:100% 0}80%,100%{background-position:0 0}}@keyframes ptin{from{opacity:0;transform:translateY(10px) scale(.96)}}
 /* the teacher block of Max: gold, a sheen runs over it, a light runs round it */
-.ptus{position:relative;overflow:hidden;isolation:isolate;display:grid;gap:7px;padding:13px;border-radius:16px;color:#3d2400;background:linear-gradient(135deg,#ffe3a6 0%,#ffc45e 45%,#ffab33 100%);box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 16px 34px -16px rgba(255,150,20,.85);animation:ptusg 3.4s ease-in-out infinite}
-.ptus::before{content:'';position:absolute;z-index:-1;top:-20%;bottom:-20%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-18deg);animation:ptuss 3.4s ease-in-out infinite}
-@keyframes ptuss{0%,25%{transform:translateX(-160%) skewX(-18deg)}75%,100%{transform:translateX(330%) skewX(-18deg)}}@keyframes ptusg{50%{box-shadow:0 0 0 1px rgba(255,255,255,.8) inset,0 0 0 6px rgba(255,181,71,.22),0 20px 40px -14px rgba(255,150,20,1)}}
+.ptus{position:relative;overflow:hidden;isolation:isolate;display:grid;gap:7px;padding:13px;border-radius:16px;color:#3d2400;background:linear-gradient(135deg,#ffe3a6 0%,#ffc45e 45%,#ffab33 100%);box-shadow:0 0 0 1px rgba(255,255,255,.55) inset,0 16px 34px -16px rgba(255,150,20,.85)}
+.ptus::before{content:'';position:absolute;z-index:-1;top:-20%;bottom:-20%;left:0;width:42%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-18deg);animation:ptuss 3.4s ease-in-out 2}
+@keyframes ptuss{0%,25%{transform:translateX(-160%) skewX(-18deg)}75%,100%{transform:translateX(330%) skewX(-18deg)}}
 .ptuk{justify-self:start;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:#fff;background:#3d2400;border-radius:99px;padding:4px 11px}.ptuk svg{width:15px;height:15px;color:#ffc45e}
 .ptuc{margin:0;font-size:13px;font-weight:600;line-height:1.35}.ptvr small{display:block;font-size:13px;line-height:1.3;font-weight:500;margin-top:2px}.ptvk{width:34px;text-align:center}.ptvk img{display:block;width:34px;height:auto;border-radius:4px;box-shadow:0 5px 10px -4px rgba(0,0,0,.6)}
 .ptc:has(~.ptc .ptus){align-self:start}.ptvr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;align-items:center}.ptvr>b{font-size:16px;line-height:1.2}.ptvi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#3d2400;color:#ffc45e;font-size:18px}.ptvi svg{width:18px;height:18px}.ptvl{border-top:2px dashed rgba(61,36,0,.28);padding-top:9px;margin-top:2px}
@@ -295,8 +275,8 @@ body.tgfs .pmshc{padding-bottom:calc(20px + var(--tg-safe-area-inset-bottom,0px)
 .tchp{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;margin:0}.pmtk1 h3{margin:14px 0 4px;font-size:17px}.pmtk1>button{margin-top:10px;justify-self:start}.tcr{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.tcr:first-child{border:0}.tcr button{flex:none}.tcf{margin-top:14px;display:grid;gap:4px}.tcf button{justify-self:start;margin-top:6px}
 .tchn{position:fixed;left:50%;top:76px;transform:translateX(-50%);z-index:30;width:min(560px,94vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:2px solid var(--amb)}
 .pmlf{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.pmlf span{font-size:14px;background:var(--soft);border-radius:10px;padding:6px 11px}.pmlf b{font-variant-numeric:tabular-nums}
-.pmtk1{margin-top:14px!important;border:2px solid var(--amb)!important;display:grid;gap:4px}.pmtk1 h2{margin:6px 0 0;font-size:21px}.pmtk1>.note{margin:0}.pmtk1 form{display:grid;gap:4px;margin-top:6px}.pmtk1 form button{margin-top:10px;justify-content:center}.pmtkd{display:flex;gap:10px;margin-top:10px;line-height:1.45;overflow-wrap:anywhere}.pmtkd svg{flex:none;width:22px;height:22px;color:var(--mint-d,#0b7a4f)}
-.pmx4 td:nth-child(n+2){width:16%}.pmx4 td:nth-child(3){background:none!important}.pmx4 td:nth-child(5){background:var(--amb-s,#fff4df)}@media(max-width:560px){.pmdet:has(.pmx4){padding:4px 8px 10px}.pmx4 td{padding:7px 3px;font-size:12px;overflow-wrap:anywhere}.pmx4 td:nth-child(n+2){font-size:11.5px}.pmx4 th{font-size:11.5px;padding:8px 1px}}
+.pmtk1{margin-top:14px!important;border:2px solid var(--amb)!important;display:grid;gap:4px}.pmtk1 h2{margin:6px 0 0;font-size:21px}.pmtk1>.note{margin:0}.pmtk1 form{display:grid;gap:4px;margin-top:6px}.pmtk1 form button{margin-top:10px;justify-content:center}
+.pmx4 td:nth-child(n+2){width:16%}.pmx4 td:nth-child(3){background:none!important}.pmx4 td:nth-child(5){background:var(--amb-s,#fff4df)}@media(max-width:560px){.pmdet:has(.pmx4){padding:4px 8px 10px}.pmx4 td{padding:7px 3px;font-size:12px;overflow-wrap:anywhere}.pmx4 td:nth-child(n+2){font-size:12px}.pmx4 th{font-size:12px;padding:8px 1px}}
 @media(prefers-reduced-motion:reduce){.ptus,.ptus::before,.ptvp s::after,.ptvt s::after{animation:none}}html.mlite :is(.ptus,.ptus::before,.ptvp s::after,.ptvt s::after){animation:none}
 /* Max: a light runs round the edge, the books float */
 @property --pta{syntax:'<angle>';inherits:false;initial-value:0deg}
@@ -311,17 +291,17 @@ body .ptr{display:flex;gap:14px;margin:0 -12px;padding:14px 12px 26px;scroll-pad
 @media(max-width:560px){.ptm figure{width:150px}.ptmy{flex-wrap:wrap}.ptmy button{width:100%}.ptbi img{width:50px}}
 html.mlite :is(.ptc.hot::before,.pt4 b,.ptbi img,.ptc.hot .ptic){animation:none}@media(prefers-reduced-motion:reduce){.pt4>div,.pt4 b,.ptc.hot::before,.ptbi img,.ptc.hot .ptic{animation:none}.ptmt{animation:none}.ptm{overflow-x:auto}.ptms[aria-hidden]{display:none}}
 .pmc .pmdet{margin-top:12px}.pmc .sfaq{margin-top:12px!important}
-.pmc .pcin{grid-template-columns:74px 1fr;gap:6px 8px}.pmc .pcin label{font-size:12px;line-height:1.2}.pmc .pcs button{min-height:38px;font-size:13px}.pmc .pcg span{padding:5px 2px}.pmc .pcg b{font-size:16px}.pmc .pcg i{font-size:14px}.pmc .pcout{padding:10px}.pmc .pcbig{font-size:26px}}
+}
 .pmdet{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:var(--card,#fff);padding:4px 14px 14px}
 .pmdet summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:800;font-size:16px;padding:12px 2px 8px}.pmdet summary::-webkit-details-marker{display:none}
-.pmdet .ar{transition:transform .2s;color:var(--mut)}.pmdet[open] .ar{transform:rotate(180deg)}
+.pmdet .ar{transition:transform .2s;color:var(--mut)}.pmdet .ar svg{width:18px;height:18px;display:block}.pmdet[open] .ar{transform:rotate(90deg)}
 .pmsh{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center}
-.pmshbg{position:absolute;inset:0;background:rgba(8,19,34,.55);opacity:0;transition:opacity .2s}.pmsh.on .pmshbg{opacity:1}
+.pmshbg{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .2s}.pmsh.on .pmshbg{opacity:1}
 .pmshc{position:relative;width:min(460px,100%);background:var(--card,#fff);color:var(--ink);border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom));text-align:center;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -20px 50px -20px rgba(0,0,0,.4)}
 .pmsh.on .pmshc{transform:none}
 @media(min-width:761px){.pmsh{align-items:center}.pmshc{border-radius:24px;transform:translateY(30px);opacity:0;transition:transform .25s,opacity .2s}.pmsh.on .pmshc{opacity:1}}
 .pmshc .pmshi{margin:0 auto;width:60px;height:60px;border-radius:18px;font-size:30px}.pmshc h2{margin:8px 0 6px;font-size:22px}.pmshc p{margin:0 0 16px;color:var(--mut);font-size:16px;line-height:1.45}.pmshc .prembtn{width:100%}
-.pmshc .pmshme{display:flex;gap:8px;align-items:flex-start;text-align:left;margin:-4px 0 16px;padding:10px 12px;border-radius:12px;background:var(--amb-s,#fff4df);color:var(--ink);font-size:14.5px}.pmshme svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--amb-d,#a35f00)}
+.pmshc .pmshme{display:flex;gap:8px;align-items:flex-start;text-align:left;margin:-4px 0 16px;padding:10px 12px;border-radius:12px;background:var(--amb-s,#fff4df);color:var(--ink);font-size:14.5px}.pmshme svg{flex:none;width:18px;height:18px;margin-top:2px;color:var(--amb-d)}
 .pmshtag{display:inline-block;margin-top:10px;font-size:12px;font-weight:800;border-radius:99px;padding:3px 10px;background:var(--acc);color:var(--acc-ink)}
 .pmshall{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--blue-d,var(--plum))!important;font-weight:700;margin-top:8px;min-height:0;padding:8px}
 .pmshx{position:absolute;top:10px;right:10px;width:36px;height:36px;min-height:0;padding:0;border-radius:50%}
@@ -333,8 +313,8 @@ html.mlite :is(.ptc.hot::before,.pt4 b,.ptbi img,.ptc.hot .ptic){animation:none}
 })();
 
 /* ---------- small lock card used by gated places ---------- */
-function pmLockHTML(title, text) {
-  return `<div class="card pmlk"><div style="font-size:46px">⭐</div><span class="pmshtag">⭐ Premium</span><h1 style="font-size:28px">${title}</h1><p class="note" style="font-size:16px">${text}</p>
+function pmLockHTML(title, text, h) { /* h = 'h1' when the lock is the whole page */
+  return `<div class="card pmlk"><div style="font-size:46px">${pmI('star', '⭐')}</div><span class="pmshtag">${pmI('star', '⭐')} Premium</span><${h || 'h2'} style="font-size:28px">${title}</${h || 'h2'}><p class="note" style="font-size:16px">${text}</p>
   <div class="row" style="justify-content:center"><button class="pri big prembtn" data-go="premium" data-pmall>⭐ ${T('See the plans', 'Tariflarni koʻrish')}</button></div>
   <div class="row" style="justify-content:center;margin-top:6px"><button class="pmshall" data-go="learn">← ${T('Practice', 'Mashqlar')}</button></div></div>`;
 }
@@ -449,24 +429,32 @@ RV.premium = async function () {
   app.innerHTML = skel(3);
   const prem = await pmState(true), M = RD.me || {};
   if (curViewIs() !== 'premium') return;
+  if (RD.dead && ME() && !M.premium && window.rdDeadCard) return rdDeadCard('home', 'premium'); /* refused log-in key: never sell Premium to a student who may already have it */
   let tried = true; try { tried = !window.uxInfo || uxInfo().tried } catch (e) { }
   await pmOfferLoad(tried);
   if (curViewIs() !== 'premium') return;
   const rows = pmRows();
   pmEv('pm_view');
   const cell = v => v === '–' ? '<td class="no">✕</td>' : v === '✅' ? '<td class="ok">✓</td>' : `<td class="ok">${v}</td>`;
-  const wait = M.pay?.status === 'new' ? `<div class="card pmok"><b>✅ ${T('Your payment was received!', 'Toʻlovingiz qabul qilindi!')}</b><p class="note" style="margin:6px 0 0">${T('The admin checks your receipt and Premium opens within 2 minutes.', 'Admin chekingizni koʻrib chiqadi va Premium 2 daqiqa ichida ochiladi.')}</p></div>` : '';
+  const wait = M.pay?.status === 'new' ? `<div class="card pmok"><b>${pmI('circle-check', '✅')} ${T('Your receipt was sent!', 'Chekingiz yuborildi!')}</b><p class="note" style="margin:6px 0 0">${T('The admin checks your receipt and Premium opens within 2 minutes.', 'Admin chekingizni koʻrib chiqadi va Premium 2 daqiqa ichida ochiladi.')}</p></div>` : '';
   const cta = prem
-    ? wait + `<div class="card pmok"><b style="font-size:18px">⭐ ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmMine()}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>${pmTchCard()}`
+    ? wait + `<div class="card pmok"><b style="font-size:18px">${pmI('star', '⭐')} ${T('You have Premium', 'Sizda Premium bor')}</b>${M.until ? ` · ${T('until', 'gacha')} <b>${new Date(M.until).toLocaleDateString('ru-RU')}</b>` : ''}${pmMine()}<div class="row" style="justify-content:center;margin-top:10px"><button class="pri" data-go="plan">📅 ${T('My plan', 'Mening rejam')}</button><button data-go="pmock">🎙 ${T('Full Speaking mock', 'Toʻliq Speaking mock')}</button></div></div>${pmTchCard()}`
     : wait;
   /* 2026-12-22 (Islamov): three separate plan blocks right under the title; the "how much practice" calculator is gone;
      the books strip at the bottom only while this student can get (or has) the books */
+  /* the receipt is being checked: the status only, no plans and no selling (2026-12-24) */
+  if (!prem && wait) {
+    app.innerHTML = `<div class="pmw pmc" data-wait="1"><div class="pmhd pthero"><div><h1>Premium</h1></div></div>${wait}<div class="row" style="justify-content:center;gap:8px;margin-top:14px"><button type="button" class="pri big" data-go="home">${T('Continue practising', 'Mashqni davom ettirish')}</button><button type="button" class="big" id="pmAg">${T('Send another receipt', 'Boshqa chek yuborish')}</button></div>${window.payAsk ? payAsk() : ''}</div>`;
+    $('#pmAg').onclick = pmPayAgain; return;
+  }
+  /* a parent who opened the student's link (brand/boost.js) */
+  const ota = /[?&]src=ota\b/.test(location.search) && !ME() ? `<div class="lota">${pmI('graduation-cap', '')}<span><b>${T('Your child asked for a plan on CEFRprep', 'Farzandingiz CEFRprepda tarif soʻradi')}</b><small>${T('Below: what each plan opens and its price. You pay to a card once, nothing is charged by itself. Questions: @xurshidvdv.', 'Quyida har bir tarif nimani ochishi va narxi. Toʻlov kartaga bir marta qilinadi, pul oʻzi yechilmaydi. Savollar uchun: @xurshidvdv.')}</small></span></div>` : '';
   const strip = pmOffer() || pmGuestOffer() || pmWaitOffer() || PM.of?.books || pmMaxBk() ? pmBooksStrip() : '';
-  app.innerHTML = `<div class="pmw pmc"><div class="pmhd pthero">
-  <div><h1>${prem ? 'Premium' : T('Choose your Premium', 'Premium tarifini tanlang')}</h1><p class="note">${T('Three plans: choose how long and how many tests you need.', 'Uchta tarif: necha kun va nechta test kerakligiga qarab tanlang.')}</p></div></div>${cta}${pmMyBooks()}
+  app.innerHTML = `<div class="pmw pmc">${ota}<div class="pmhd pthero">
+  <div><h1>${prem ? 'Premium' : T('Choose your Premium', 'Premium tarifini tanlang')}</h1><p class="note">${prem ? T('Extend your plan: the new days are added to the end.', 'Muddatni uzaytiring: yangi kunlar oxiriga qoʻshiladi.') : T('Tap your exam date and we show the plan that lasts until it.', 'Imtihon sanangizni bosing, sizga yetadigan tarifni koʻrsatamiz.')}</p></div></div>${cta}${pmMyBooks()}
   <div id="pmEx">${!prem && window.pmExamBox ? pmExamBox() : ''}</div><div id="pmPl">${pmCards(prem)}</div>
   ${window.parBtn && !prem ? `<div id="pmUn">${parBtn()}${payAsk()}</div>` : ''}
-  <details class="pmdet"><summary><span>${T('Free vs Premium: full table', 'Bepul va Premium: toʻliq jadval')}</span><span class="ar">▾</span></summary>
+  <details class="pmdet"><summary><span>${T('Free vs Premium: full table', 'Bepul va Premium: toʻliq jadval')}</span><span class="ar">${pmI('chevron-right', '▾')}</span></summary>
    ${pmTiers() ? pmTable() : `<p class="note" style="margin:10px 0 0">${T(`Premium here means Pro and Max. In Standard ${PM_LIM} tests (Speaking: ${PM_LIM} topics) of every section open, the rest is the same.`, `Jadvaldagi Premium: Pro va Max. Standard tarifida har boʻlimdan ${PM_LIM} ta test (Speakingda ${PM_LIM} ta mavzu) ochiladi, qolgani bir xil.`)}</p><table class="pmx"><thead><tr><th></th><th>🆓 ${T('Free', 'Bepul')}<small>0 soʻm</small></th><th class="pp">⭐ Premium</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td>${cell(r[1])}${cell(r[2])}</tr>`).join('')}</tbody></table>`}</details>${strip}</div>`;
   const bind = () => { pmCardsBind(); app.querySelectorAll('.pmbuy').forEach(b => b.onclick = () => { store.set('pmPlanD', +b.dataset.pm); pmEv('pm_plan_' + pmEvLen(+b.dataset.pm)); pmBuyGo() }) };
   bind(); pmMyBooksBind();
@@ -519,19 +507,20 @@ function pmSheet(c, k) {
   pmEv('pm_lock_' + String(k || 'all').slice(0, 20)); /* which lock was tapped (Statistika: payment funnel) */
   const lp = pmPlanCtx(k); if (lp) c = lp;
   let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* one line from the student's own results (brand/sell.js) */
-  const w = document.createElement('div'); w.className = 'pmsh'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'pmShT');
-  w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">✕</button>
-   <span class="pmshi">${pmI(c[0], c[1])}</span><span class="pmshtag">⭐ Premium</span><h2 id="pmShT">${c[2]}</h2><p>${c[3]}</p>${mi ? `<p class="pmshme">${pmI('target', '🎯')}<span><b>${mi.head}</b>${mi.days != null ? ' ' + T(`${mi.days} days to your exam.`, `Imtihongacha ${mi.days} kun.`) : ''}</span></p>` : ''}
-   <button type="button" class="pri big prembtn" id="pmShBuy">⭐ ${T('See the plans', 'Tariflarni koʻrish')}</button></div>`;
+  const w = document.createElement('div'); w.className = 'pmsh'; 
+  w.innerHTML = `<div class="pmshbg" data-x></div><div class="pmshc"><button type="button" class="pmshx" data-x aria-label="${T('Close', 'Yopish')}">${pmI('x', '✕')}</button>
+   <span class="pmshi">${pmI(c[0], c[1])}</span><span class="pmshtag">${pmI('star', '⭐')} Premium</span><h2 id="pmShT">${c[2]}</h2><p>${c[3]}</p>${mi ? `<p class="pmshme">${pmI('target', '🎯')}<span><b>${mi.head}</b>${mi.days != null ? ' ' + T(`${mi.days} days to your exam.`, `Imtihongacha ${mi.days} kun.`) : ''}</span></p>` : ''}
+   <button type="button" class="pri big prembtn" id="pmShBuy">${pmI('star', '⭐')} ${T('See the plans', 'Tariflarni koʻrish')}</button></div>`;
   document.body.appendChild(w);
   const prevFocus = document.activeElement;
   w.querySelectorAll('[data-x]').forEach(x => x.onclick = () => pmSheetClose());
   $('#pmShBuy').onclick = () => { pmEv('pm_lock_buy'); pmSheetClose(); go('premium') };
+  if (window.prepBox) w._bx = prepBox(w.querySelector('.pmshc'), c[2], () => { });
   w._k = e => { if (e.key === 'Escape') pmSheetClose() }; document.addEventListener('keydown', w._k);
   const v0 = window.__curView ? __curView() : ''; w._iv = setInterval(() => { if (!w.isConnected || (window.__curView && __curView() !== v0)) pmSheetClose() }, 300);
   w._pf = prevFocus; requestAnimationFrame(() => { w.classList.add('on'); $('#pmShBuy')?.focus({ preventScroll: true }) });
 }
-function pmSheetClose() { const w = document.querySelector('.pmsh'); if (!w) return; document.removeEventListener('keydown', w._k); clearInterval(w._iv); w.remove(); try { w._pf && w._pf.focus({ preventScroll: true }) } catch (e) { } }
+function pmSheetClose() { const w = document.querySelector('.pmsh'); if (!w) return; document.removeEventListener('keydown', w._k); clearInterval(w._iv); if (w._bx) w._bx(); w.remove(); try { w._pf && w._pf.focus({ preventScroll: true }) } catch (e) { } }
 window.pmSheet = pmSheet;
 (function () {
   if (window.SITE !== 'prep') return;
@@ -591,7 +580,7 @@ function pmPayBind(F, onDone) {
       if (/wrong pin/i.test(x.message)) { setMe(null); store.set('afterLogin', 'rprem'); go('account'); return alertBox(T('Your login has ended. Log in again and send the receipt.', 'Akkauntga kirish muddati tugagan. Qayta kiring va chekni yuboring.')) }
       /* the answer was lost on the way but the receipt may have arrived: check before asking to send it again */
       if (x.net) { const was = RD.me?.pay?.id; RD.off = 0; await rdState(true); if (!RD.off && RD.me?.pay?.status === 'new' && RD.me.pay.id !== was) { pmEv('pm_sent'); store.set('pmExt', 0); return onDone() } }
-      b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /bad image/i.test(x.message) ? T('This picture cannot be sent. Take a screenshot of the receipt and choose it.', 'Bu rasm yuborilmadi. Chekni skrinshot qilib, oʻshani tanlang.') : /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : x.message }
+      b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish'); er.textContent = /bad image/i.test(x.message) ? T('This picture cannot be sent. Take a screenshot of the receipt and choose it.', 'Bu rasm yuborilmadi. Chekni skrinshot qilib, oʻshani tanlang.') : /too many/i.test(x.message) ? T('Too many receipts today. Wait for the admin.', 'Bugun juda koʻp chek yuborildi. Admin javobini kuting.') : errT(x) }
   };
 }
 /* the waiting page → "send another receipt": the form opens again for this one receipt */
@@ -604,20 +593,28 @@ function pmPayHelp(step1, F) {
   const L = F.parentElement.querySelector(':scope > p.note:last-child'); if (L && /^3\./.test(L.textContent.trim())) L.remove();
   parBind(() => pmSel());
 }
+/* copy a text, also in old WebViews without navigator.clipboard */
+function pmCopy(s, done) {
+  const old = () => { const i = document.createElement('textarea'); i.value = s; i.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(i); i.select(); try { if (document.execCommand('copy')) done() } catch (e) { } i.remove() };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(s).then(done, old); else old();
+}
+/* the copy button on the first payment page (reading.js #cpC): count it too */
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#cpC')) pmEv('pm_card_copy') });
 /* Premium students can extend: their own payment form (the Reading page only shows "You have Premium") */
 function pmExtendView() {
   if (window.payWait && RD.me?.pay?.status === 'new' && store.get('payAgain', 0) !== RD.me.pay.id) return payWait(pmPayAgain);
   const c = RD.cfg || {}, M = RD.me || {}, sel = pmSel();
-  app.innerHTML = `<div class="rpay"><button data-go="premium">← Premium</button><h1 style="margin:14px 0 4px">⭐ ${T('Extend Premium', 'Premium muddatini uzaytirish')}</h1><p class="note" style="font-size:16px;margin:0">${M.until ? T('Active until ', 'Hozir amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>. ' : ''}${T('The new days are added to the end.', 'Yangi kunlar oxiriga qoʻshiladi.')}</p>
-  ${M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc);background:var(--mint-s,#fdffe0)"><b>⏳ ${T('Your payment is being checked.', 'Toʻlovingiz tekshirilmoqda.')}</b></div>` : ''}
+  app.innerHTML = `<div class="rpay"><button data-go="premium">← Premium</button><h1 style="margin:14px 0 4px">${pmI('star', '⭐')} ${T('Extend Premium', 'Premium muddatini uzaytirish')}</h1><p class="note" style="font-size:16px;margin:0">${M.until ? T('Active until ', 'Hozir amal qiladi: ') + '<b>' + new Date(M.until).toLocaleDateString('ru-RU') + '</b>. ' : ''}${T('The new days are added to the end.', 'Yangi kunlar oxiriga qoʻshiladi.')}</p>
+  ${M.pay?.status === 'new' ? `<div class="card" style="margin-top:16px;border:2px solid var(--acc);background:var(--mint-s,#fdffe0)"><b>${pmI('hourglass', '⏳')} ${T('Your receipt is being checked.', 'Chekingiz tekshirilmoqda.')}</b></div>` : ''}
   <div class="card" style="margin-top:16px" id="pmXp"><h3 style="margin-top:0">${T('Choose a plan', 'Tarifni tanlang')}</h3><div></div></div>
   <div class="card" style="margin-top:16px"><h3>1. ${T('Pay', 'Toʻlang')} <span class="pill rfree" id="pmXpr" style="font-size:16px">${pmSom(sel.price)}</span></h3><p class="note" style="margin-top:0">${T('Transfer the amount to this card with Click, Payme or any bank app.', 'Summani Click, Payme yoki istalgan bank ilovasi orqali shu kartaga oʻtkazing.')}</p>
-   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div></div>` : rdNoCard()}${c.note ? `<p class="note" style="margin:10px 0 0">${esc(c.note)}</p>` : ''}</div>
+   ${c.card ? `<div class="rcard"><div>${esc(c.card)}<small>${esc(c.holder || '')}</small></div><button type="button" id="cpX" style="background:var(--acc);color:var(--acc-ink);border-color:var(--acc)">${T('Copy', 'Nusxa olish')}</button></div>` : rdNoCard()}${c.note ? `<p class="note" style="margin:10px 0 0">${esc(c.note)}</p>` : ''}</div>
   <form class="card" id="payF" style="margin-top:14px"><h3>2. ${T('Send the receipt', 'Chekni yuboring')}</h3>
-   <label class="btn" style="margin:0;width:100%">📎 ${T('Choose a screenshot', 'Skrinshotni tanlash')}<input type="file" id="payI" accept="image/*" class="hide"></label><img id="payP" class="rprev hide" alt="">
+   <label class="btn" style="margin:0;width:100%">📎 ${T('Choose a screenshot', 'Skrinshotni tanlash')}<input type="file" id="payI" accept="image/*" class="hide"></label><img id="payP" class="rprev hide" alt="${T('Receipt picture', 'Chek rasmi')}">
    <label for="payA">${T('Amount paid', 'Toʻlangan summa')}</label><input id="payA" inputmode="numeric" value="${sel.price}">
    <p class="note" id="payE" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit">${T('Send to the admin', 'Adminga yuborish')}</button></form></div>`;
   pmPayHelp($('#pmXp').nextElementSibling, $('#payF'));
+  const cp = $('#cpX'); if (cp) cp.onclick = () => pmCopy(String(c.card).replace(/\s/g, ''), () => { cp.textContent = T('Copied', 'Nusxalandi'); pmEv('pm_card_copy') });
   pmPayPlans($('#pmXp').lastElementChild, p => { $('#pmXpr').textContent = pmSom(p.price); $('#payA').value = p.price });
   pmPayBind($('#payF'), async () => { await rdState(true); pmExtendView() });
 }
@@ -688,7 +685,7 @@ function pmKnown() {
 RV.goal = async function () {
   const me = ME(); if (!me) { store.set('afterLogin', 'goal'); return go('account') }
   app.innerHTML = skel(3);
-  if (!(await live(pmState()))) { app.innerHTML = pmLockHTML(T('Personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Answer a few questions and get a day-by-day plan for a month, with reminders in Telegram every day. This is a Premium feature.', 'Bir nechta savolga javob bering va bir oylik kunma-kun reja oling, har kuni Telegramda eslatib turiladi. Bu Premium imkoniyati.')); return }
+  if (!(await live(pmState()))) { app.innerHTML = pmLockHTML(T('Personal 1-month plan', 'Shaxsiy 1 oylik reja'), T('Answer a few questions and get a day-by-day plan for a month, with reminders in Telegram every day. This is a Premium feature.', 'Bir nechta savolga javob bering va bir oylik kunma-kun reja oling, har kuni Telegramda eslatib turiladi. Bu Premium imkoniyati.'), 'h1'); return }
   const g = await live(pmGoal(true)), A = Object.assign({ min: '30', days: '6', hour: '19', weak: [] }, g ? {} : pmKnown(), g?.answers || {});
   if (g?.hour != null) A.hour = String(g.hour);
   const today = pmToday();
@@ -912,7 +909,7 @@ function pmBindTicks(root, g, redraw) {
   root.querySelectorAll('[data-tk]').forEach(b => b.onclick = async () => {
     const k = b.dataset.tk, on = !g.done?.[k], [d, i] = k.split(':').map(Number);
     g.done = Object.assign({}, g.done); if (on) g.done[k] = true; else delete g.done[k]; redraw();
-    try { g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: d, p_i: i, p_on: on }) } catch (e) { alertBox(e.message) }
+    try { g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: d, p_i: i, p_on: on }) } catch (e) { alertBox(errT(e)) }
     if (on) { const day = g.plan.days[d - 1]; if (day && day.tasks.every((_, j) => g.done[d + ':' + j])) alertBox('🎉 ' + T("Today's plan is done. Great work!", 'Bugungi reja bajarildi. Barakalla!')) }
   });
   root.querySelectorAll('[data-pgo2]').forEach(b => b.onclick = () => { try { sessionStorage.setItem('grFrom', b.dataset.pgo2 === 'gram' ? 'plan' : '') } catch (e) { } go(b.dataset.pgo2, b.dataset.pid || undefined) });
@@ -958,11 +955,11 @@ async function pmPlanBlock() {
       <div class="rjtg">${rem}</div></div>`;
       pmBindTicks(el, g, draw);
       const fb = el.querySelector('.pmdone'); if (fb) fb.onclick = async () => { fb.disabled = true; const me = ME(), n = pmDayNo(g), x = g.plan.days[n - 1], todo = x.tasks.map((_, j) => j).filter(j => !g.done?.[n + ':' + j]);
-        try { for (const j of todo) g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: n, p_i: j, p_on: true }); draw(); alertBox('🎉 ' + T(`Day ${n} completed. Well done!`, `${n}-kun bajarildi. Barakalla!`)) } catch (e) { fb.disabled = false; alertBox(e.message) } };
+        try { for (const j of todo) g.done = await rpc('goal_tick', { p_sid: me.sid, p_pin: me.pin, p_day: n, p_i: j, p_on: true }); draw(); alertBox('🎉 ' + T(`Day ${n} completed. Well done!`, `${n}-kun bajarildi. Barakalla!`)) } catch (e) { fb.disabled = false; alertBox(errT(e)) } };
       const tgb = $('#pmTg'); if (tgb) tgb.onclick = e => { if (tgOpen(link)) e.preventDefault() };
       const ck = $('#pmChk'); if (ck) ck.onclick = async () => { await pmGoal(true); Object.assign(g, PM.goal || {}); if (!g.linked) alertBox(T('Not connected yet. Press Start in the bot, then try again.', 'Hali ulanmagan. Botda «Start»ni bosing va qayta urining.')); draw() };
-      const me = ME(), hr = $('#pmHr'); if (hr) hr.onchange = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: null, p_hour: +hr.value })); alertBox(T('Saved.', 'Saqlandi.')) } catch (e) { alertBox(e.message) } };
-      const rm = $('#pmRm'); if (rm) rm.onclick = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: !g.remind, p_hour: null })); draw() } catch (e) { alertBox(e.message) } };
+      const me = ME(), hr = $('#pmHr'); if (hr) hr.onchange = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: null, p_hour: +hr.value })); alertBox(T('Saved.', 'Saqlandi.')) } catch (e) { alertBox(errT(e)) } };
+      const rm = $('#pmRm'); if (rm) rm.onclick = async () => { try { Object.assign(g, await rpc('goal_set', { p_sid: me.sid, p_pin: me.pin, p_remind: !g.remind, p_hour: null })); draw() } catch (e) { alertBox(errT(e)) } };
     };
     draw();
     if (store.get('pmNew', 0)) { try { localStorage.removeItem('mls_pmNew') } catch (e) { } const c = document.createElement('div'); c.className = 'rjnote'; c.innerHTML = '<b>🎉 ' + T('Your plan is ready!', 'Rejangiz tayyor!') + '</b> ' + T('Connect Telegram below so the bot reminds you every day.', 'Bot har kuni eslatib turishi uchun pastda Telegramni ulang.'); el.prepend(c) }

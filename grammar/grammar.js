@@ -19,11 +19,20 @@ const grPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
 /* Standard: 10 lessons of the student's choice, Pro: 20 (A2–B2); the B2–C1 lessons (g21–g30) are the special lessons of Max (tools/tiers_1223.sql) */
 const grMax = id => planCap('gr') != null && id > 'g20';
 const grLocked = id => !GR_FREE.includes(id) && (!grPrem() || grMax(id) || planShut('gr', id)) && !(window.hwGrOpen && hwGrOpen(id));
-const grDone = () => store.get('grDone', {});
+const grDone = () => { const D = store.get('grDone', {}), o = {}; for (const k of Object.keys(D || {})) { const d = D[k] || {}; o[k] = Object.assign({}, d, d.ex != null ? { ex: +d.ex || 0 } : {}) } return o }; /* only numbers: this list also comes from the synced account state */
 function grSave(id, k, v) { const d = grDone(); d[id] = Object.assign({}, d[id], { [k]: v }); store.set('grDone', d); if (window.hwGrDone && window.hwGrOpen && hwGrOpen(id) && grFull(d[id])) hwGrDone(id, d[id].ex) }
 const grFull = x => !!x && x.ex >= 70 && x.sp && x.wr;
 const grNorm = s => String(s || '').toLowerCase().replace(/[’‘`ʼ]/g, "'").replace(/[—–]/g, '-').replace(/[.,!?;:"]/g, ' ').replace(/\s+/g, ' ').trim();
-const grOk = (val, ans) => { const v = grNorm(val); return !!v && String(ans).split('|').some(a => grNorm(a) === v) };
+/* the same answer in the full and in the short form: I'll = I will, can't = cannot, 'd = would / had, he's = he is / he has */
+function grForms(s) {
+  s = grNorm(s).replace(/\u2026/g, ' ').replace(/\b(can't|cannot)\b/g, 'can not').replace(/\bwon't\b/g, 'will not').replace(/\bshan't\b/g, 'shall not').replace(/\blet's\b/g, 'let us')
+    .replace(/n't\b/g, ' not').replace(/'ll\b/g, ' will').replace(/'m\b/g, ' am').replace(/'re\b/g, ' are').replace(/'ve\b/g, ' have');
+  let L = [s]; const two = (rx, a, b) => { L = L.reduce((o, x) => rx.test(x) ? o.concat(x.replace(rx, '$1' + a), x.replace(rx, '$1' + b)) : o.concat(x), []) };
+  two(/(^|[a-z])'d\b/g, ' would', ' had'); two(/\b(he|she|it|that|there|here|what|who|where|how)'s\b/g, ' is', ' has');
+  return L.map(x => x.replace(/\s+/g, ' ').trim());
+}
+const grOk = (val, ans) => { const V = grForms(val).filter(Boolean); return !!V.length && String(ans).split('|').some(a => a && grForms(a).some(x => V.includes(x))) };
+const grMix = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t } return a };
 const grHi = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b class="grh">$1</b>');
 function grSay(txt, b) {
   try { speechSynthesis.cancel(); if (b && b.classList.contains('on')) { b.classList.remove('on'); return }
@@ -35,32 +44,32 @@ function grStop() { try { speechSynthesis.cancel() } catch (e) { } if (GR.rec) {
 
 (function () {
   const css = `
-.grhero{background:linear-gradient(160deg,color-mix(in srgb,#2f6fd6 50%,var(--plum)) 0%,var(--plum) 62%,#1c0022 100%)}
+.grhero{background:linear-gradient(160deg,color-mix(in srgb,#2f6fd6 50%,var(--plum)) 0%,var(--plum) 62%,#081a30 100%)}
 .grlv{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
-.grlv button{flex:1;min-width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:16px;text-align:left;border:2px solid var(--line)}
+.grlv button{flex:1;min-width:150px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 16px;border-radius:16px;text-align:left;border:2px solid var(--line)}html[data-pt=dark] .grlv button.on{background:color-mix(in srgb,var(--c) 26%,var(--card))!important;border-color:var(--c)!important}.grlv button.on .note{color:var(--ink)}
 .grlv button b{font-size:22px}.grlv button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
 .grgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:8px}
-.grc{display:flex;flex-direction:column;gap:6px;text-align:left;padding:14px 16px;position:relative}
+.grc{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:14px 16px;position:relative}
 .grc .ic{font-size:30px;line-height:1}.grc b{font-size:16.5px;line-height:1.3;padding-right:34px}.grc .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto}
 .grc .no{position:absolute;top:12px;right:14px;font-weight:800;color:var(--mut);font-size:13px}
-.grc.dn{border-color:color-mix(in srgb,var(--a2) 60%,transparent)}.grc.lk{opacity:.78}
+.grc.dn{border-color:color-mix(in srgb,var(--a2) 60%,transparent)}
 .grw{max-width:860px;margin:0 auto}
 .grsteps{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 6px;padding:8px 0}
-.grsteps button{padding:7px 13px;border-radius:99px;font-size:14px}.grsteps button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
-.grsteps button.ok:not(.on){border-color:var(--a2);color:var(--a2)}
+.grsteps button{min-height:40px;padding:7px 13px;border-radius:99px;font-size:14px}.grsteps button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.grsteps button.ok:not(.on){border-color:var(--a2);color:var(--ok)}
 .grsec{margin:14px 0}.grsec h3{margin:0 0 6px}.grsec p{margin:0 0 10px;line-height:1.6}
 .grf{font-family:ui-monospace,Menlo,Consolas,monospace;background:color-mix(in srgb,var(--acc) 30%,var(--card));border-left:4px solid var(--plum);padding:8px 12px;border-radius:10px;margin:8px 0;font-size:15px;white-space:pre-wrap}
 .grex{list-style:none;padding:0;margin:6px 0}.grex li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
 .grex li .en{font-weight:600}.grex li .uz{display:block;color:var(--mut);font-size:14px;font-weight:400}
-.grsay{padding:2px 9px;font-size:14px;min-height:0;flex:none}.grsay.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.grsay{padding:2px 9px;font-size:14px;min-height:40px;min-width:40px;flex:none}.grsay.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
 .grmis{width:100%;border-collapse:collapse}.grmis td{padding:9px 6px;border-bottom:1px dashed var(--line);vertical-align:top}
-.grmis .w{color:#c0264b;text-decoration:line-through;text-decoration-thickness:1px}.grmis .r{color:#0b7a4f;font-weight:700}.grmis .n{color:var(--mut);font-size:14px}
+.grmis .w{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}.grmis .r{color:var(--ok);font-weight:700}.grmis .n{color:var(--mut);font-size:14px}
 .grq{padding:10px 0;border-bottom:1px dashed var(--line)}.grq>p{margin:0 0 6px;font-weight:600}
-.grq label.op{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:10px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink);font-weight:400}
+.grq label.op{display:flex;gap:8px;align-items:flex-start;padding:8px;min-height:40px;border-radius:10px;cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink);font-weight:400}
 .grq label.op:hover{background:var(--soft)}.grq label.op input{margin-top:5px;width:auto;flex:none;min-height:0}
 .grq input.gi{max-width:420px}.grq.ok,.grq.bad{border-left:4px solid var(--a2);padding-left:10px}.grq.bad{border-left-color:#e11d48}
 .grq label.ok{background:color-mix(in srgb,var(--a2) 28%,transparent)!important;font-weight:700}.grq label.bad{background:color-mix(in srgb,#e11d48 20%,transparent)!important}
-.grq .ans{display:block;font-size:14px;color:#0b7a4f;font-weight:700;margin-top:4px}.grq .why{display:block;font-size:14px;color:var(--mut);margin-top:2px}
+.grq .ans{display:block;font-size:14px;color:var(--ok);font-weight:700;margin-top:4px}.grq .why{display:block;font-size:14px;color:var(--mut);margin-top:2px}
 .grsc{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;padding:12px 16px}
 .grh{background:color-mix(in srgb,var(--acc) 60%,transparent);border-radius:4px;padding:0 2px}
 .grmodel{margin-top:8px;padding:12px 14px;border-radius:14px;background:var(--soft);line-height:1.7}
@@ -75,7 +84,7 @@ function grStop() { try { speechSynthesis.cancel() } catch (e) { } if (GR.rec) {
 })();
 
 async function grLoad() {
-  if (!GR.L) { const r = await getFile('grammar/lessons.json?v=1'); GR.L = await r.json() }
+  if (!GR.L) { const r = await getFile('grammar/lessons.json?v=2'); GR.L = await r.json() }
   return GR.L;
 }
 
@@ -126,9 +135,9 @@ RV.gram = async function (arg) {
     rule: () => `<div class="card">${x.sec.map(s => `<div class="grsec"><h3>${esc(s.h)}</h3><p>${esc(s.p)}</p>${s.f ? `<div class="grf">${esc(s.f)}</div>` : ''}<ul class="grex">${(s.e || []).map(e => `<li><button class="grsay" data-say="${esc(e[0])}" title="${T('Listen', 'Tinglash')}">🔊</button><span><span class="en">${esc(e[0])}</span><span class="uz">${esc(e[1])}</span></span></li>`).join('')}</ul></div>`).join('')}</div>`,
     mis: () => `<div class="card"><h3 style="margin-top:0">⚠️ ${T('Typical mistakes of Uzbek learners', 'Oʻzbek oʻquvchilari koʻp qiladigan xatolar')}</h3><table class="grmis">${x.mis.map(m => `<tr><td><span class="w">✗ ${esc(m[0])}</span><br><span class="r">✓ ${esc(m[1])}</span><br><span class="n">${esc(m[2])}</span></td></tr>`).join('')}</table></div>`,
     ex: () => `<div class="card" id="grEx">
-      <h3 style="margin-top:0">A. ${T('Choose the correct answer', 'Toʻgʻri javobni tanlang')}</h3>${x.mc.map((q, j) => `<div class="grq" data-q="mc${j}"><p>${j + 1}. ${esc(q[0])}</p>${q[1].split('|').map((o, k) => `<label class="op"><input type="radio" name="mc${j}" value="${k}"><span>${esc(o)}</span></label>`).join('')}</div>`).join('')}
-      <h3>B. ${T('Fill in the gap', 'Boʻsh joyni toʻldiring')}</h3><p class="note">${T('Write only the missing word(s). If there are two gaps, write both words in order.', 'Faqat tushib qolgan soʻz(lar)ni yozing. Ikkita boʻsh joy boʻlsa, ikkala soʻzni tartib bilan yozing.')}</p>${x.gap.map((q, j) => `<div class="grq" data-q="gap${j}"><p>${j + 1}. ${esc(q[0])}</p><input class="gi" autocomplete="off" autocapitalize="off" spellcheck="false" name="gap${j}"></div>`).join('')}
-      <h3>C. ${T('Correct the mistake', 'Xatoni tuzating')}</h3><p class="note">${T('Rewrite the whole sentence correctly.', 'Butun gapni toʻgʻri qilib qayta yozing.')}</p>${x.err.map((q, j) => `<div class="grq" data-q="err${j}"><p>${j + 1}. <span class="w" style="color:#c0264b">${esc(q[0])}</span></p><input class="gi" style="max-width:none" autocomplete="off" spellcheck="false" name="err${j}" placeholder="${T('Correct sentence', 'Toʻgʻri gap')}"></div>`).join('')}
+      <h3 style="margin-top:0">A. ${T('Choose the correct answer', 'Toʻgʻri javobni tanlang')}</h3>${x.mc.map((q, j) => `<div class="grq" data-q="mc${j}"><p>${j + 1}. ${esc(q[0])}</p>${grMix(q[1].split('|').map((o, k) => `<label class="op"><input type="radio" name="mc${j}" value="${k}"><span>${esc(o)}</span></label>`)).join('')}</div>`).join('')}
+      <h3>B. ${T('Fill in the gap', 'Boʻsh joyni toʻldiring')}</h3><p class="note">${T('Write only the missing word(s). If there are two gaps, write both words in order.', 'Faqat tushib qolgan soʻz(lar)ni yozing. Ikkita boʻsh joy boʻlsa, ikkala soʻzni tartib bilan yozing.')}</p>${x.gap.map((q, j) => `<div class="grq" data-q="gap${j}"><p>${j + 1}. ${esc(q[0])}</p><input class="gi" autocomplete="off" autocapitalize="off" spellcheck="false" name="gap${j}" aria-label="B${j + 1}"></div>`).join('')}
+      <h3>C. ${T('Correct the mistake', 'Xatoni tuzating')}</h3><p class="note">${T('Rewrite the whole sentence correctly.', 'Butun gapni toʻgʻri qilib qayta yozing.')}</p>${x.err.map((q, j) => `<div class="grq" data-q="err${j}"><p>${j + 1}. <span class="w" style="color:var(--red)">${esc(q[0])}</span></p><input class="gi" style="max-width:none" autocomplete="off" spellcheck="false" name="err${j}" aria-label="C${j + 1}" placeholder="${T('Correct sentence', 'Toʻgʻri gap')}"></div>`).join('')}
       <div class="card grsc" style="box-shadow:none"><button class="pri big" id="grChk">✔ ${T('Check answers', 'Tekshirish')}</button><button id="grRst">↺ ${T('Try again', 'Qayta ishlash')}</button><b id="grScore"></b></div></div>`,
     sp: () => `<div class="card"><h3 style="margin-top:0">🎙 ${T('Use it in Speaking', 'Speakingda qoʻllang')}</h3><p class="note">${T('Answer out loud and record yourself. Use the grammar of this lesson at least 3 times. Then listen, compare with the sample answer and repeat.', 'Javobni ovoz chiqarib ayting va yozib oling. Shu darsdagi grammatikani kamida 3 marta ishlating. Keyin tinglang, namuna bilan solishtiring va yana bir marta ayting.')}</p>
       ${x.sp.map((s, j) => `<div class="grsec" style="border-top:1px dashed var(--line);padding-top:12px"><span class="pill">${esc(s.p)}</span><p style="font-size:18px;font-weight:700;margin:8px 0">${esc(s.q)} <button class="grsay" data-say="${esc(s.q)}">🔊</button></p>
@@ -146,7 +155,7 @@ RV.gram = async function (arg) {
   const draw = () => {
     grStop(); GR.step[id] = step;
     app.innerHTML = `<div class="grw">${head()}${body[step]()}${nextBtn()}</div>`;
-    app.querySelectorAll('[data-grs]').forEach(b => b.onclick = () => { step = b.dataset.grs; draw(); const s = app.querySelector('.grsteps'); if (s && b.closest('.grnext')) s.scrollIntoView({ behavior: 'smooth' }) });
+    app.querySelectorAll('[data-grs]').forEach(b => b.onclick = () => { step = b.dataset.grs; draw(); const s = app.querySelector('.grsteps'); if (s && b.closest('.grnext')) s.scrollIntoView({ behavior: cpSmooth() }) });
     app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => grSay(b.dataset.say, b));
     if (step === 'ex') bindEx(); if (step === 'sp') bindSp(); if (step === 'wr') bindWr();
   };
@@ -154,14 +163,14 @@ RV.gram = async function (arg) {
     const box = $('#grEx');
     $('#grChk').onclick = () => {
       let ok = 0, n = 0;
-      x.mc.forEach((q, j) => { n++; const el = box.querySelector(`[data-q="mc${j}"]`), v = box.querySelector(`input[name="mc${j}"]:checked`), good = v && +v.value === q[2]; if (good) ok++;
-        el.className = 'grq ' + (good ? 'ok' : 'bad'); el.querySelectorAll('label').forEach((l, k) => l.classList.toggle('ok', k === q[2])); if (v && !good) v.closest('label').classList.add('bad');
+      x.mc.forEach((q, j) => { n++; const el = box.querySelector(`[data-q="mc${j}"]`), v = box.querySelector(`input[name="mc${j}"]:checked`), good = !!v && +v.value === q[2]; if (good) ok++;
+        el.className = 'grq ' + (good ? 'ok' : 'bad'); el.querySelectorAll('label').forEach(l => { const k = +l.querySelector('input').value; l.classList.toggle('ok', k === q[2]); l.classList.remove('bad') }); if (v && !good) v.closest('label').classList.add('bad');
         el.querySelector('.why')?.remove(); el.insertAdjacentHTML('beforeend', `<span class="why">${esc(q[3] || '')}</span>`) });
-      ['gap', 'err'].forEach(t => x[t].forEach((q, j) => { n++; const el = box.querySelector(`[data-q="${t}${j}"]`), inp = el.querySelector('input'), ans = t === 'gap' ? q[1] : q[1], why = t === 'gap' ? q[2] : q[2], good = grOk(inp.value, ans); if (good) ok++;
+      ['gap', 'err'].forEach(t => x[t].forEach((q, j) => { n++; const el = box.querySelector(`[data-q="${t}${j}"]`), inp = el.querySelector('input'), ans = q[1], why = q[2], good = grOk(inp.value, ans) && !(t === 'err' && inp.value.trim().toLowerCase() === q[0].trim().toLowerCase()); /* the sentence with the mistake, copied as it is, is not an answer */ if (good) ok++;
         el.className = 'grq ' + (good ? 'ok' : 'bad'); el.querySelectorAll('.ans,.why').forEach(e => e.remove());
         el.insertAdjacentHTML('beforeend', `${good ? '' : `<span class="ans">✓ ${esc(ans.split('|')[0])}</span>`}<span class="why">${esc(why || '')}</span>`) }));
       const pc = Math.round(ok / n * 100), prev = grDone()[id]?.ex; if (prev == null || pc > prev) grSave(id, 'ex', pc); if (window.exPts) exPts('grammar', id, Math.min(20, ok));
-      $('#grScore').innerHTML = `${ok}/${n} · ${pc}% ${pc >= 70 ? '— ' + T('great, go on to Speaking!', 'aʼlo, Speakingga oʻting!') : '— ' + T('read the rule again and retry (70% needed).', 'qoidani qayta oʻqing va yana urinib koʻring (70% kerak).')}`;
+      $('#grScore').innerHTML = `${ok}/${n} · ${pc}% ${pc >= 70 ? '· ' + T('great, go on to Speaking!', 'aʼlo, Speakingga oʻting!') : '· ' + T('read the rule again and retry (70% needed).', 'qoidani qayta oʻqing va yana urinib koʻring (70% kerak).')}`;
       const s = app.querySelector('.grsteps'); if (s) s.outerHTML = steps();
       app.querySelectorAll('.grsteps [data-grs]').forEach(b => b.onclick = () => { step = b.dataset.grs; draw() });
     };
@@ -193,8 +202,8 @@ RV.gram = async function (arg) {
     $('#grWChk').onclick = () => {
       const c = meter(), good = c.words >= w.min && c.hits >= w.need;
       const marked = esc(tx.value).replace(new RegExp(w.rx, 'gim'), m => `<b class="grh">${m}</b>`);
-      $('#grWOut').innerHTML = `<div class="grmodel" style="margin-top:10px"><b>${good ? '✅ ' + T('Well done! The task is complete.', 'Barakalla! Topshiriq bajarildi.') : '✍️ ' + (c.words < w.min ? T(`Write ${w.min - c.words} more words.`, `Yana ${w.min - c.words} ta soʻz yozing.`) + ' ' : '') + (c.hits < w.need ? T(`Use this lesson's grammar ${w.need - c.hits} more time(s) — look at the sample answer.`, `Shu darsdagi grammatikani yana ${w.need - c.hits} marta ishlating — namuna javobga qarang.`) : '')}</b>
-        <p class="note" style="margin:6px 0">${T('Highlighted: the structures the counter found. The counter checks that you used the structure, not every detail of grammar.', 'Belgilanganlari — hisoblagich topgan tuzilmalar. Hisoblagich tuzilmani ishlatganingizni tekshiradi, har bir grammatik detalni emas.')}</p><div style="white-space:pre-wrap">${marked}</div></div>`;
+      $('#grWOut').innerHTML = `<div class="grmodel" style="margin-top:10px"><b>${good ? '✅ ' + T('Well done! The task is complete.', 'Barakalla! Topshiriq bajarildi.') : '✍️ ' + (c.words < w.min ? T(`Write ${w.min - c.words} more words.`, `Yana ${w.min - c.words} ta soʻz yozing.`) + ' ' : '') + (c.hits < w.need ? T(`Use this lesson's grammar ${w.need - c.hits} more time(s): look at the sample answer.`, `Shu darsdagi grammatikani yana ${w.need - c.hits} marta ishlating, namuna javobga qarang.`) : '')}</b>
+        <p class="note" style="margin:6px 0">${T('Highlighted: the structures the counter found. The counter checks that you used the structure, not every detail of grammar.', 'Belgilanganlari: hisoblagich topgan tuzilmalar. Hisoblagich tuzilmani ishlatganingizni tekshiradi, har bir grammatik detalni emas.')}</p><div style="white-space:pre-wrap">${marked}</div></div>`;
       if (good) { grSave(id, 'wr', 1); const d = grDone()[id]; if (grFull(d)) alertBox('🎉 ' + T('Lesson complete!', 'Dars toʻliq tugatildi!')) }
     };
   }

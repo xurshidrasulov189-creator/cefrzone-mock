@@ -15,23 +15,25 @@
   const within = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
   function ev(name) {
     try {
+      if (window.prepTrack) return prepTrack('w_' + name);
       if (!on()) return; const d = localStorage.getItem('mls_dev'); if (!d) return; const me = ME();
       rpc('track', { p_dev: d, p_view: ('w_' + name).slice(0, 30), p_src: localStorage.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: me && me.sid || null }).catch(() => { });
     } catch (e) { }
   }
 
   /* ---------- 1. this week's tests ---------- */
-  let pend = null;
+  let pend = null, badAt = 0; /* badAt: the server did not answer (not "there is no mock"): asked again after a minute or by "Try again" */
   window.WEEK = null;
   try { const c = JSON.parse(sessionStorage.getItem('mls_week') || 'null'); if (c && c.ends && Date.parse(c.ends) > Date.now()) window.WEEK = c } catch (e) { }
-  window.weekLoad = function () {
+  window.weekLoad = function (force) {
     if (window.WEEK && (!WEEK.ends || Date.parse(WEEK.ends) > Date.now())) return Promise.resolve(WEEK);
     if (!on()) return Promise.resolve(window.WEEK = {});
+    if (!force && badAt && Date.now() - badAt < 6e4) return Promise.resolve({});
     return pend || (pend = within(rpc('week_mock', {}), 5000).then(w => {
-      window.WEEK = w && w.ends ? w : {};
+      badAt = 0; window.WEEK = w && w.ends ? w : {};
       if (WEEK.ends) try { sessionStorage.setItem('mls_week', JSON.stringify(WEEK)) } catch (e) { }
       return WEEK;
-    }).catch(() => (window.WEEK = {})).finally(() => { pend = null }));
+    }).catch(() => { badAt = Date.now(); return {} }).finally(() => { pend = null }));
   };
   const has = () => !!(window.WEEK && (WEEK.r || WEEK.l) && WEEK.ends && Date.parse(WEEK.ends) > Date.now());
   function left() {
@@ -121,15 +123,17 @@
   window.RV = window.RV || {};
   RV.weekly = async function (arg) {
     const k = arg === 'l' ? 'l' : 'r';
-    app.innerHTML = `<div class="xw wmv"><div class="xhd"><span class="xhi">${I('trophy')}</span><div><h1>${T('Mock of the week · ranking', 'Hafta mocki · reyting')}</h1><p class="note" id="wmSub"></p></div></div>
+    app.innerHTML = `<div class="xw wmv"><div class="xhd"><span class="xhi">${I('trophy')}</span><div><h1>${T('Mock of the week: ranking', 'Hafta mocki reytingi')}</h1><p class="note" id="wmSub"></p></div></div>
       <div class="wmtab" role="tablist"><button role="tab" aria-selected="${k === 'r'}" data-go="weekly" data-id="r">${I('book-open')}Reading</button><button role="tab" aria-selected="${k === 'l'}" data-go="weekly" data-id="l">${I('headphones')}Listening</button></div>
       <div id="wmB">${typeof skel === 'function' ? skel(3) : ''}</div></div>`;
-    await weekLoad();
-    const box = $q('#wmB'), sub = $q('#wmSub');
+    await weekLoad(true);
+    const box = $q('#wmB'), sub = $q('#wmSub'); if (!box || cv() !== 'weekly') return;
+    const bad = t => { box.innerHTML = `<div class="card" role="alert"><h2 style="margin:0 0 6px;font-size:18px">${t}</h2><p class="note" style="margin:0 0 12px">${T('Check your internet and try again.', 'Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="weekly" data-id="${k}">${T('Try again', 'Qayta urinish')}</button></div>` };
+    if (!has() && badAt) return bad(T('The weekly mock did not load', 'Hafta mocki yuklanmadi'));
     if (!has()) { box.innerHTML = `<div class="card"><p class="note">${T('The weekly mock is not available right now. Try again later.', 'Hafta mocki hozircha mavjud emas. Keyinroq urinib koʻring.')}</p></div>`; return }
     sub.innerHTML = `${T('Best full-mock score this week', 'Shu haftadagi eng yaxshi toʻliq mock natijasi')} · ${left()}`;
     const me = ME(); let b;
-    try { b = await within(rpc('week_board', me ? { p_kind: k, p_sid: me.sid, p_pin: me.pin } : { p_kind: k }), 8000) } catch (e) { box.innerHTML = `<div class="card"><p class="note">${T('Could not load the ranking. Check your internet.', 'Reytingni yuklab boʻlmadi. Internetni tekshiring.')}</p></div>`; return }
+    try { b = await within(rpc('week_board', me ? { p_kind: k, p_sid: me.sid, p_pin: me.pin } : { p_kind: k }), 8000); if (!b || typeof b !== 'object') throw new Error('empty') } catch (e) { if (cv() === 'weekly' && document.contains(box)) bad(T('The ranking did not load', 'Reyting yuklanmadi')); return }
     if (cv() !== 'weekly') return;
     const n = k === 'r' ? WEEK.r : WEEK.l, view = k === 'r' ? 'rtest' : 'ltest';
     const go1 = `<button class="pri" data-go="${me ? view : 'account'}" data-id="${me ? n + '|mock' : ''}">${I(k === 'r' ? 'book-open' : 'headphones')}${b.me ? T('Try again', 'Yana ishlash') : T('Do the mock', 'Mockni ishlash')} · Test ${n}</button>`;

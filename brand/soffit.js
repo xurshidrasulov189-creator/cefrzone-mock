@@ -123,21 +123,24 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Positio
     const m = { x: 0, y: 0, ax: 0, ay: 0, tx: 0, ty: 0 };
     const aim = e => { const r = hero.getBoundingClientRect(); if (!r.height) return; m.tx = ((e.clientX - r.left) / r.width - .5) * (r.width / r.height); m.ty = .5 - (e.clientY - r.top) / r.height };
     addEventListener('pointermove', aim, { passive: true }); addEventListener('pointerdown', aim, { passive: true });
-    let vis = true; const io = new IntersectionObserver(es => { vis = es[0].isIntersecting }); io.observe(canvas);
+    let vis = true; const io = new IntersectionObserver(es => { vis = es[0].isIntersecting; wake() }); io.observe(canvas);
     let prev = performance.now(), clock = 7, raf = 0, dead = false;
     u1('iTime', clock); u2('iMouse', 0, 0); gl.drawArrays(gl.TRIANGLES, 0, 3);
     const still = calm();
+    /* off screen or a hidden tab: the loop stops completely and starts again when it is needed */
+    const wake = () => { if (!dead && !still && !raf && vis && !document.hidden) { prev = performance.now(); raf = requestAnimationFrame(frame) } };
+    document.addEventListener('visibilitychange', wake);
     function frame(now) {
-      if (dead) return; raf = requestAnimationFrame(frame);
+      raf = 0; if (dead || !vis || document.hidden) return; raf = requestAnimationFrame(frame);
       if (PHONE && now - prev < 30) return; // phones: ~30 fps is enough for a slow gradient and halves the GPU work
-      const raw = now - prev; prev = now; if (!vis || document.hidden) return;
+      const raw = now - prev; prev = now;
       const ms = raw > 50 ? 50 : raw < 4.167 ? 4.167 : raw, s = ms > 36.7 ? 2.2 : ms * .06; clock += ms * .001;
       m.ax += (m.tx - m.ax) * .105 * s; m.ay += (m.ty - m.ay) * .105 * s; m.x += (m.ax - m.x) * .043 * s; m.y += (m.ay - m.y) * .043 * s;
       u1('iTime', clock); u2('iMouse', m.x, m.y); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    if (!still) raf = requestAnimationFrame(frame);
+    wake();
     requestAnimationFrame(() => canvas.classList.add('on'));
-    return { hero, canvas, stop() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); removeEventListener('pointermove', aim); removeEventListener('pointerdown', aim); const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext() } };
+    return { hero, canvas, stop() { dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); document.removeEventListener('visibilitychange', wake); removeEventListener('pointermove', aim); removeEventListener('pointerdown', aim); const x = gl.getExtension('WEBGL_lose_context'); x && x.loseContext() } };
   }
 
   function check() {

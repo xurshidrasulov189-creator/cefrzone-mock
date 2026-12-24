@@ -5,11 +5,12 @@
       breaks into particles that fly into the big "CEFRprep" wordmark (#pwm, built in prep.js landing()). Phones get the
       same with fewer particles; reduced motion / lite mode = a plain cross-fade.
    2. Hero pill under the buttons: thumbnails of real results + the best one, and the star rating (only when real data).
-   3. "Oʻquvchilarimiz natijalari": real results from results/results.json (Islamov sends the pictures; empty = hidden).
+   3. Real certificates from results/results.json (Islamov sends the pictures; empty = hidden): the 12 best move in a strip, the button
+      "Hammasini koʻrish" opens all of them. The dates are older than the site, so the text never says CEFRprep prepared them (2026-12-24).
    4. "Oʻquvchilar fikri": real reviews (tools/reviews.sql reviews_public). Only admin-approved reviews with text are
       shown; the average and count use ALL ratings. Hidden until at least 3 approved reviews exist.
    5. Asking: on a Reading / Listening / Writing result screen (from the 2nd finished test on) a small inline card asks
-      for stars + an optional comment. Not a pop-up: it sits under the result, never during a test, never in the
+      for stars + an optional comment, only after a good result (60%+). Not a pop-up: it sits at the end of the page, never during a test, never in the
       quiet onboarding. "Keyinroq" hides it for 7 days and 3 more tests; once sent it never asks again.
    6. Admin: window.prfAdmin(el) fills the "Oʻquvchilar fikri" card on the Marketing tab (approve / hide).
    If reviews.sql is not run yet every RPC fails quietly and nothing new is shown. */
@@ -31,9 +32,8 @@
 
   /* ---------- data (fetched once per page load) ---------- */
   let RES = null, REV = null;
-  const day = () => Math.floor((Date.now() + 5 * 36e5) / 864e5);
   function results() {
-    if (!RES) RES = fetch('results/results.json?d=' + day()).then(r => r.ok ? r.json() : { items: [] }).then(j => (j.items || []).filter(x => x && x.name && x.img)).catch(() => []);
+    if (!RES) RES = fetch('results/results.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : { items: [] }).then(j => (j.items || []).filter(x => x && x.name && x.img)).catch(() => []);
     return RES;
   }
   function reviews() {
@@ -59,7 +59,7 @@
     const prog = () => { /* 0 while the whole certificate is on screen (phones: it sits low in the hero), 1 when the wordmark is ~42% from the top */
       const r = wm.getBoundingClientRect(), a = art.getBoundingClientRect(), y1 = r.top + scrollY - innerHeight * .42, y0 = Math.max(0, Math.min(y1 - 200, a.bottom + scrollY - innerHeight * .92));
       return y1 - y0 <= 1 ? 1 : Math.max(0, Math.min(1, (scrollY - y0) / (y1 - y0))) };
-    if (calm()) {
+    if (calm() || innerWidth < 720) { /* phones: a plain cross-fade, the particles took the whole frame budget */
       const f = () => { if (st.dead) return; const p = prog(); pcf.style.opacity = String(1 - Math.min(1, p * 1.6)); wm.style.opacity = String(Math.max(.15, Math.min(1, (p - .3) / .7))) };
       addEventListener('scroll', f, { passive: true }); f(); return;
     }
@@ -67,7 +67,7 @@
     const ctx = cvs.getContext('2d'); let W = 0, H = 0, dpr = 1;
     const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cvs.width = W * dpr; cvs.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) };
     size();
-    const N = innerWidth < 720 ? 1300 : 2600;
+    const N = 2600;
     let P = null;
     const build = () => {
       /* source: certificate pixels (darker = ink, chosen more often), target: wordmark glyph pixels */
@@ -130,9 +130,10 @@
   const lvlOf = s => s >= 65 ? 'C1' : s >= 51 ? 'B2' : s >= 38 ? 'B1' : 'A2';
   const ini = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0] || '').join('').toUpperCase();
   const AV = ['#cfe6ff', '#d6f5e6', '#ffe6c7', '#eadcff', '#ffd9de', '#d9f2f7'];
+  const thumb = s => String(s).replace(/^results\/(?=[^/]+$)/, 'results/thumb/'); /* 96 px copies, 1–2 KB each */
   function resCard(x, i) {
     const p = x.parts || {}, chips = ['L', 'R', 'W', 'S'].filter(k => p[k] != null).map(k => `<span><em>${k}</em>${Array.isArray(p[k]) ? `${E(p[k][0])} › <b>${E(p[k][1])}</b>` : `<b>${E(p[k])}</b>`}</span>`).join('');
-    return `<figure class="prr" data-i="${i}"><div class="prri"><img src="${E(x.img)}" alt="${E(x.name)} · ${T('result', 'natija')}" loading="lazy" decoding="async"><b class="prrn">${E(x.name)}</b>
+    return `<figure class="prr" data-i="${i}"><div class="prri"><img src="${E(x.img)}" alt="${E(x.name)} · ${T('result', 'natija')}" width="280" height="373" loading="lazy" decoding="async"><b class="prrn">${E(x.name)}</b>
       ${chips ? `<div class="prrc">${chips}</div>` : ''}<div class="prro">${I('award')}<span>${T('OVERALL', 'UMUMIY')}</span><b>${x.from_score != null ? `<small>${E(x.from_score)} ›</small> ` : ''}${E(x.score != null ? x.score : '')}${x.level || x.score != null ? ` · ${E(x.level || lvlOf(+x.score))}` : ''}</b></div></div>
       ${x.text ? `<figcaption><p>“${E(x.text)}”</p><button type="button" class="prmore" data-i="${i}">${T('Read more', 'Batafsil')} ›</button></figcaption>` : ''}</figure>`;
   }
@@ -150,15 +151,16 @@
     const cta = $q('#prSlot') || $q('section.ph .lsub'), slot = cta && cta.id === 'prSlot';
     if (slot && !(R.length || (V && n >= 5))) cta.remove(); else if (cta && (R.length || (V && n >= 5))) {
       const best = R.slice().sort((a, b) => (+b.score || 0) - (+a.score || 0))[0];
-      cta.insertAdjacentHTML(slot ? 'beforeend' : 'afterend', `<a class="prpill" id="prPill" href="#${R.length ? 'prRes' : 'prRev'}">${best ? `<span class="prth">${R.slice(0, 3).map(x => `<img src="${E(x.img)}" alt="" loading="lazy">`).join('')}</span><span class="prpt"><b>${T('Our students reached', 'Oʻquvchilarimiz natijasi')} ${E(best.level || lvlOf(+best.score))}${best.score != null ? ' · ' + E(best.score) : ''}</b><small>${R.length} ${T('results', 'ta natija')}</small></span>` : ''}
+      cta.insertAdjacentHTML(slot ? 'beforeend' : 'afterend', `<a class="prpill" id="prPill" href="#${R.length ? 'prRes' : 'prRev'}">${best ? `<span class="prth">${R.slice(0, 3).map(x => `<img src="${E(thumb(x.img))}" width="30" height="42" alt="">`).join('')}</span><span class="prpt"><b>${T('Our students’ results: up to', 'Oʻquvchilarimiz natijasi:')} ${E(best.level || lvlOf(+best.score))}${best.score != null ? ' · ' + E(best.score) : ''}</b><small>${R.length} ${T('certificates', 'ta sertifikat')}</small></span>` : ''}
         ${V && n >= 5 ? `<span class="prpr">${stars(+V.avg)}<small><b>${E(V.avg)}</b> · ${n} ${T('ratings', 'ta baho')}</small></span>` : ''}</a>`);
       $q('#prPill').onclick = e => { e.preventDefault(); const t = document.getElementById(R.length ? 'prRes' : 'prRev'); if (t) t.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }) };
     }
     /* sections go before "How it works" */
     const how = $q('.lhow'), anchor = how && how.closest('section');
     let html = '';
-    if (R.length) html += `<section class="ls prsec" id="prRes"><div class="lsh"><h2>${T('Our students’ results', 'Oʻquvchilarimiz natijalari')}</h2><p>${T('Real Multilevel certificates of students who prepared on CEFRprep.', 'CEFRprepda tayyorlangan oʻquvchilarning haqiqiy Multilevel natijalari.')}</p></div>
-      ${R.length >= 4 ? marquee('prmr', R.map(resCard).join(''), R.length) : `<div class="prrow">${R.map(resCard).join('')}</div>`}</section>`;
+    const top = R.slice().sort((a, b) => (+b.score || 0) - (+a.score || 0)).slice(0, 12);
+    if (R.length) html += `<section class="ls prsec" id="prRes"><div class="lsh"><h2>${T('Our students’ results', 'Oʻquvchilarimiz natijalari')}</h2><p>${T('Real Multilevel certificates of our students. Everyone’s result is different.', 'Oʻquvchilarimizning haqiqiy Multilevel sertifikatlari. Har kimning natijasi har xil boʻladi.')}</p></div>
+      ${R.length >= 4 ? marquee('prmr', top.map(x => resCard(x, R.indexOf(x))).join(''), top.length) : `<div class="prrow">${R.map(resCard).join('')}</div>`}${R.length > top.length ? `<div class="prall"><button type="button" class="big" id="prAllB" aria-expanded="false">${T(`See all ${R.length}`, `Hammasini koʻrish (${R.length} ta)`)}</button></div>` : ''}</section>`;
     if (okV) {
       const L = V.list, a = L.filter((_, i) => i % 2 === 0), b = L.filter((_, i) => i % 2 === 1);
       html += `<section class="ls prsec" id="prRev"><div class="lsh"><h2>${T('What students say', 'Oʻquvchilar fikri')}</h2>${n >= 5 ? `<p class="prsum">${stars(+V.avg)} <b>${E(V.avg)}</b> · ${n} ${T('ratings', 'ta baho')}</p>` : ''}</div>
@@ -168,14 +170,16 @@
     if (anchor) anchor.insertAdjacentHTML('beforebegin', html); else $q('section.ph').insertAdjacentHTML('afterend', html);
     rise(document.querySelectorAll('.prsec .lsh, .prsec .prm, .prsec .prrow'));
     const rs = $q('#prRes');
-    if (rs) rs.addEventListener('click', e => { const f = e.target.closest('.prr'); if (f) openRes(R[+f.dataset.i]) });
+    if (rs) rs.addEventListener('click', e => {
+      if (e.target.closest('#prAllB')) { const s = rs.querySelector('.prm'); if (s) s.outerHTML = `<div class="prrow prgrid">${R.map(resCard).join('')}</div>`; e.target.closest('.prall').remove(); return }
+      const f = e.target.closest('.prr'); if (f) openRes(R[+f.dataset.i]) });
   }
   function openRes(x) {
-    if (!x) return; const d = document.createElement('div'); d.className = 'prdlg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    if (!x) return; const d = document.createElement('div'); d.className = 'prdlg';
     d.innerHTML = `<div class="prdb"></div><div class="prdp"><button type="button" class="prdx" aria-label="${T('Close', 'Yopish')}">${I('x')}</button><img src="${E(x.img)}" alt="${E(x.name)}"><b>${E(x.name)}</b>${x.score != null ? `<span class="prds">${T('Overall', 'Umumiy ball')}: ${x.from_score != null ? E(x.from_score) + ' › ' : ''}${E(x.score)} · ${E(x.level || lvlOf(+x.score))}</span>` : ''}${x.text ? `<p>“${E(x.text)}”</p>` : ''}</div>`;
-    const close = () => { d.remove(); removeEventListener('keydown', esc) }, esc = e => { if (e.key === 'Escape') close() };
-    d.querySelector('.prdb').onclick = close; d.querySelector('.prdx').onclick = close; addEventListener('keydown', esc);
-    document.body.appendChild(d); d.querySelector('.prdx').focus();
+    document.body.appendChild(d);
+    const close = prepBox(d.querySelector('.prdp'), T('Certificate: ', 'Sertifikat: ') + x.name, () => d.remove());
+    d.querySelector('.prdb').onclick = close; d.querySelector('.prdx').onclick = close; d.querySelector('.prdx').focus();
   }
   /* soft fade-up when a block scrolls into view, and count-up for the live numbers under the wordmark */
   function rise(els) {
@@ -215,7 +219,7 @@
       <p class="note">${I('shield-check')} ${T('With your permission it may be shown on the home page with your first name and the first letter of your surname.', 'Fikringiz bosh sahifada ismingiz va familiyangizning birinchi harfi bilan koʻrsatilishi mumkin.')}</p>
       <div class="row"><button type="button" class="pri" data-a="send">${I('send')} ${T('Send', 'Yuborish')}</button></div></div>
       <div class="prfoot"><button type="button" class="ghost sm" data-a="later">${T('Later', 'Keyinroq')}</button><span class="prmsg note" aria-live="polite"></span></div>`;
-    host.insertAdjacentElement('afterend', c);
+    host.parentElement.appendChild(c); /* the end of the result page: nothing moves while the student reads the score and the mistakes */
     let sel = 0; const pick = c.querySelector('.prpick'), form = c.querySelector('.prform'), msg = c.querySelector('.prmsg');
     pick.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; sel = +b.dataset.s; pick.querySelectorAll('[data-s]').forEach(x => { const o = +x.dataset.s <= sel; x.classList.toggle('on', o); x.setAttribute('aria-checked', String(+x.dataset.s === sel)) }); form.hidden = false; const ta = form.querySelector('textarea'); if (matchMedia('(hover:hover)').matches) ta.focus() };
     c.onclick = async e => {
@@ -236,7 +240,8 @@
     const r = $q('#app .rres, #app .wres'); if (!r || r === lastRes) return; lastRes = r;
     const v = cv();
     ls('rvwn', +lg('rvwn', 0) + 1);
-    if (askOk()) setTimeout(() => { if (document.contains(r) && !(window.prepInTest && prepInTest())) askCard(r, r.classList.contains('wres') ? 'writing' : (v[0] === 'l' ? 'listening' : 'reading')) }, 900);
+    const m = /(\d+)\s*\/\s*(\d+)/.exec((r.querySelector('.big3') || r).textContent || ''), good = !m || !+m[2] || +m[1] / +m[2] >= .6;
+    if (good && askOk()) setTimeout(() => { if (document.contains(r) && !(window.prepInTest && prepInTest())) askCard(r, r.classList.contains('wres') ? 'writing' : (v[0] === 'l' ? 'listening' : 'reading')) }, 900);
   }
   const app = document.getElementById('app');
   if (app) new MutationObserver(onPage).observe(app, { childList: true });
@@ -244,9 +249,9 @@
   /* ---------- 6. admin: approve / hide ---------- */
   window.prfAdmin = async function (el) {
     if (!el) return;
-    const head = `<h3>${I('message-circle')}${T('Student reviews', 'Oʻquvchilar fikri')}</h3><p class="note2" style="margin:-4px 0 10px">${T('Only reviews you mark ✓ (with text) are shown on the home page. The stars count every rating.', 'Bosh sahifada faqat siz ✓ belgilagan (matnli) fikrlar chiqadi. Yulduzlar hamma bahodan hisoblanadi.')}</p>`;
+    const head = `<h3>${I('message-circle')}${T('Student reviews', 'Oʻquvchilar fikri')}</h3><p class="note2" style="margin:-4px 0 10px">${T('Only reviews you mark ✓ (with text) are shown on the home page. The average leaves out the hidden ones.', 'Bosh sahifada faqat siz ✓ belgilagan (matnli) fikrlar chiqadi. Oʻrtacha bahoga yashirilganlari kirmaydi.')}</p>`;
     el.innerHTML = head + `<p class="note2">${T('Loading…', 'Yuklanmoqda…')}</p>`;
-    let L; try { L = await within(rpc('admin_reviews', { pw: tpw() }), 8000) } catch (e) { el.innerHTML = head + `<p class="note2">${T('Not available yet: run tools/reviews.sql in Supabase.', 'Hali yoqilmagan: Supabaseda tools/reviews.sql ni ishga tushiring.')}</p>`; return }
+    let L; try { L = await within(rpc('admin_reviews', { pw: tpw() }), 8000); L = Array.isArray(L) ? L : [] } catch (e) { el.innerHTML = head + `<p class="note2">${T('Not available yet: run tools/reviews.sql in Supabase.', 'Hali yoqilmagan: Supabaseda tools/reviews.sql ni ishga tushiring.')}</p>`; return }
     const row = x => `<div class="pradm ${x.status}" data-id="${x.id}"><div><b>${E(x.name)}</b> ${stars(x.stars)} ${x.prem ? '<span class="prvp">Premium</span>' : ''}<small class="note2"> · ${E(String(x.at || '').slice(0, 10))}${x.ctx ? ' · ' + E(x.ctx) : ''} · ${x.status === 'ok' ? T('shown', 'koʻrsatilyapti') : x.status === 'hide' ? T('hidden', 'yashirilgan') : T('new', 'yangi')}</small>${x.body ? `<p>${E(x.body)}</p>` : `<p class="note2">${T('(stars only)', '(faqat yulduz)')}</p>`}</div>
       <div class="pradb"><button type="button" class="sm" data-st="ok" aria-label="${T('Show', 'Koʻrsatish')}">✓</button><button type="button" class="sm ghost2" data-st="hide" aria-label="${T('Hide', 'Yashirish')}">${I('x')}</button></div></div>`;
     const draw = () => { el.innerHTML = head + (L.length ? `<div class="pradl">${L.map(row).join('')}</div>` : `<p class="note2">${T('No reviews yet.', 'Hali fikr yoʻq.')}</p>`) };
@@ -292,13 +297,16 @@ section.ph .hart.pcw{aspect-ratio:auto;max-width:440px;perspective:1400px}
 .prm{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);padding:10px 0}
 .prmt{display:flex;gap:18px;width:max-content;animation:prmq calc(var(--n) * 7s) linear infinite}.prm.rev .prmt{animation-direction:reverse}.prm:hover .prmt,.prm:focus-within .prmt{animation-play-state:paused}
 @keyframes prmq{to{transform:translateX(calc(-50% - 9px))}}
+.prall{text-align:center;margin-top:14px}.prgrid{margin-top:4px}.prgrid .prr{width:min(280px,calc(50% - 9px))}@media(max-width:620px){.prgrid{gap:10px!important}.prgrid .prr{width:calc(50% - 5px);padding:5px;border-radius:16px}.prgrid .prrc{display:none}.prgrid .prrn{font-size:14px}.prgrid .prro{padding:6px 8px;gap:5px}.prgrid .prro span{display:none}.prgrid .prro b{font-size:15px}}
+.prsec{content-visibility:auto;contain-intrinsic-size:auto 560px}
+.pcns{position:absolute;z-index:2;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-24deg);padding:4px 18px;border-radius:10px;border:3px solid rgba(208,48,47,.75);color:rgba(208,48,47,.85);background:rgba(255,255,255,.7);font-weight:800;font-size:clamp(22px,3vw,34px);letter-spacing:.08em;text-transform:uppercase;pointer-events:none}
 .prrow{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
 .prr{margin:0;width:280px;flex:0 0 auto;background:var(--card,#fff);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:var(--sh);cursor:pointer}
 .prri{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/4;background:#0d1b2e}.prri img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
-.prri::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,38,.75),transparent 22%,transparent 55%,rgba(8,20,38,.85));z-index:1}
+.prri::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,38,.75),transparent 22%,transparent 40%,rgba(8,20,38,.85));z-index:1}
 .prrn{position:absolute;z-index:2;top:12px;left:14px;right:14px;color:#fff;font-size:17px;text-shadow:0 2px 8px rgba(0,0,0,.4)}
-.prrc{position:absolute;z-index:2;left:10px;right:10px;bottom:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.prrc span{display:flex;gap:6px;align-items:center;padding:5px 9px;border-radius:9px;background:rgba(255,255,255,.14);backdrop-filter:blur(6px);color:#fff;font-size:13px}.prrc em{font-style:normal;color:#9fe9c6;font-weight:800}
-.prro{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(245,183,0,.28),rgba(245,183,0,.12));border:1px solid rgba(245,183,0,.6);color:#ffd66b}
+.prrc{position:absolute;z-index:2;left:10px;right:10px;bottom:56px;display:grid;grid-template-columns:1fr 1fr;gap:6px}.prrc span{display:flex;gap:6px;align-items:center;padding:5px 9px;border-radius:9px;background:rgba(8,20,38,.78);color:#fff;font-size:13px}.prrc em{font-style:normal;color:#9fe9c6;font-weight:800}
+.prro{position:absolute;z-index:2;left:10px;right:10px;bottom:10px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(8,20,38,.78);border:1px solid rgba(245,183,0,.6);color:#ffd66b}
 .prro svg{width:18px;height:18px}.prro span{font-weight:800;letter-spacing:.12em;font-size:13px}.prro b{margin-left:auto;color:#fff;font-size:18px}.prro b small{font-size:14px;color:#ffd66b;font-weight:700}
 .prr figcaption{padding:10px 8px 4px}.prr figcaption p{margin:0;font-size:14.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .prmore{background:none;border:0;box-shadow:none;padding:4px 0 0;min-height:0;color:var(--blue,#2f6fd6);font-weight:700;font-size:14px;float:right}
@@ -306,13 +314,14 @@ section.ph .hart.pcw{aspect-ratio:auto;max-width:440px;perspective:1400px}
 .prvh{display:flex;justify-content:space-between;align-items:flex-start}.prq{width:44px;height:34px;fill:#bfe3d4;opacity:.9}
 .prv p{margin:12px 0 14px;font-size:15.5px;line-height:1.5;flex:1;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden;min-height:4.5em}
 .prvf{display:flex;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--line)}.prva{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:13.5px;color:#14324f}
-.prvp{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(245,183,0,.16);color:var(--amb,#b97f00)}
-.prdlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}.prdb{position:absolute;inset:0;background:rgba(6,14,28,.7)}
+.prvp{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(245,183,0,.16);color:var(--amb-d)}
+.prdlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px}.prdb{position:absolute;inset:0;background:var(--scrim)}
 .prdp{position:relative;max-width:520px;width:100%;max-height:92vh;overflow:auto;background:var(--card,#fff);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.prdp img{width:100%;border-radius:12px}.prdp p{margin:0;line-height:1.5}.prds{color:var(--mut);font-weight:700}.prdx{position:absolute;top:10px;right:10px;min-width:40px;min-height:40px;border-radius:50%;z-index:1}
+.prdp img{width:100%;border-radius:12px}.prdp p{margin:0;line-height:1.5}.prds{color:var(--mut);font-weight:700}.prdx{position:absolute;top:10px;right:10px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;z-index:1}.prdx svg{width:20px;height:20px}
 .prask{margin-top:14px;border:1px solid rgba(245,183,0,.35)!important;transition:opacity .4s,transform .4s}.prask.out{opacity:0;transform:translateY(6px)}
 .prah{display:flex;gap:12px;align-items:center}.prah b{display:block;font-size:16.5px}.prah small{color:var(--mut);font-size:14px}
-.prai{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:rgba(245,183,0,.15);color:#c98a00}.prai.ok{background:rgba(61,220,151,.18);color:#12a36b}
+.prai{flex:0 0 auto;width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:rgba(245,183,0,.15);color:var(--amb-d)}.prai.ok{background:var(--mint-s);color:var(--mint-d)}
+.prask .ghost{color:var(--mut)!important;background:transparent!important;border-color:var(--line)!important}
 .prpick{display:flex;gap:6px;margin:12px 0 4px}.prpick button{min-width:46px;min-height:46px;padding:0;border-radius:12px;background:none!important;border:0!important;box-shadow:none!important}.prpick svg{width:34px;height:34px;fill:none;stroke:#c3ccd8;stroke-width:1.6;transition:transform .15s}
 .prpick button.on svg{fill:#f5b700;stroke:#f5b700}.prpick button:active svg{transform:scale(.88)}
 .prform textarea{width:100%;margin-top:8px;border-radius:12px;padding:10px 12px;font-size:15px;resize:vertical}.prform .note{display:flex;gap:6px;align-items:flex-start;font-size:13px;margin:8px 0}.prform .note svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px}
@@ -320,7 +329,7 @@ section.ph .hart.pcw{aspect-ratio:auto;max-width:440px;perspective:1400px}
 .pradl{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto}.pradm{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
 .pradm.new{border-color:rgba(245,183,0,.6);background:rgba(245,183,0,.06)}.pradm.hide{opacity:.55}.pradm p{margin:6px 0 0;font-size:14px;line-height:1.45}.pradb{display:flex;gap:6px}
 html[data-pt=dark] .prv,html[data-pt=dark] .prr{background:rgba(255,255,255,.05)}html[data-pt=dark] .prva{color:#0d1b2e}
-@media(prefers-reduced-motion:reduce){#pcert .pcf,#pcert .pcf::after,.prmt{animation:none!important}.prm{overflow-x:auto}}
-html.mlite #pcert .pcf,html.mlite #pcert .pcf::after{animation:none}`;
+@media(prefers-reduced-motion:reduce){#pcert .pcf,#pcert .pcf::after,.prmt,.prpill,.pwml i{animation:none!important}.prm{overflow-x:auto}}
+html.mlite #pcert .pcf,html.mlite #pcert .pcf::after{animation:none}html.mlite .prm{overflow-x:auto}`;
   const st = document.createElement('style'); st.id = 'prfCss'; st.textContent = css; document.head.appendChild(st);
 })();

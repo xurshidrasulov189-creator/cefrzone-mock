@@ -6,9 +6,10 @@
 
 /* ===== 1. tokens ===== */
 html:root{color-scheme:light;
- --bg:#f4f7fb;--card:#fff;--ink:#0f2a4a;--mut:#5b6b80;--line:#e1e8f0;--blue:#0f2a4a;--blue-d:#1b5fa8;--soft:#eef3f9;--acc:#3ddc97;--acc-ink:#062a1b;--plum:#0f2a4a;--ok:#12a36b;--red:#e5484d;
+ --bg:#f4f7fb;--card:#fff;--ink:#0f2a4a;--mut:#5b6b80;--line:#e1e8f0;--blue:#0f2a4a;--blue-d:#1b5fa8;--soft:#eef3f9;--acc:#3ddc97;--acc-ink:#062a1b;--plum:#0f2a4a;--ok:#0b7a4f;--red:#d0302f;
  --a2:#14a39a;--b1:#2f6fd6;--b2:#0f2a4a;--c1:#3ddc97;
- --mint-d:#16a06a;--mint-s:#e2f8ee;--warn:#d97706;--gold:#f5b700;--card2:#f8fafd;--hero:#0f2a4a;
+ --scrim:rgba(8,19,34,.55); /* one dark layer behind every dialog and sheet */
+ --mint-d:#0b7a4f;--mint-s:#e2f8ee;--warn:#d97706;--gold:#f5b700;--card2:#f8fafd;--hero:#0f2a4a;
  --r-sm:10px;--r:12px;--r-md:16px;--r-lg:20px;
  --sh-1:0 1px 2px rgba(15,42,74,.05),0 4px 14px -6px rgba(15,42,74,.12);
  --sh:0 1px 2px rgba(15,42,74,.05),0 12px 30px -16px rgba(15,42,74,.25);
@@ -17,7 +18,7 @@ html:root{color-scheme:light;
 html[data-pt=dark]:root{color-scheme:dark;
  --bg:#0b1625;--card:#111f33;--ink:#e6eef8;--mut:#93a4ba;--line:#22344d;--blue:#3b82d6;--blue-d:#7db4ff;--soft:#172a43;--acc-ink:#04140d;--plum:#1b3a60;--ok:#34c98a;--red:#ff6b70;
  --b2:#7db4ff;--mint-d:#3ddc97;--mint-s:#12352b;--card2:#0e1b2d;--hero:#081322;
- --sh-1:0 1px 2px rgba(0,0,0,.3),0 4px 14px -6px rgba(0,0,0,.4);--sh:0 1px 2px rgba(0,0,0,.3),0 12px 30px -16px rgba(0,0,0,.6);--sh-3:0 2px 4px rgba(0,0,0,.3),0 22px 44px -20px rgba(0,0,0,.7)}
+ --scrim:rgba(2,8,18,.66);--sh-1:0 1px 2px rgba(0,0,0,.3),0 4px 14px -6px rgba(0,0,0,.4);--sh:0 1px 2px rgba(0,0,0,.3),0 12px 30px -16px rgba(0,0,0,.6);--sh-3:0 2px 4px rgba(0,0,0,.3),0 22px 44px -20px rgba(0,0,0,.7)}
 html.pt-swap *,html.pt-swap *::before,html.pt-swap *::after{transition:background-color .35s,border-color .35s,color .35s!important}
 
 /* ===== 2. base type and components ===== */
@@ -39,7 +40,7 @@ html button.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 html button.big{min-height:52px;font-size:16.5px;border-radius:14px}
 html button.sm,html .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;border-radius:var(--r-sm)}
 html button svg.li,html .btn svg.li{width:18px;height:18px;flex:none}
-html button:focus-visible,html input:focus-visible,html textarea:focus-visible,html select:focus-visible,html .brand:focus-visible,html summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 70%,transparent);outline-offset:2px}
+html button:focus-visible,html input:focus-visible,html textarea:focus-visible,html select:focus-visible,html .brand:focus-visible,html summary:focus-visible{outline:3px solid var(--mint-d);outline-offset:2px}
 html input,html textarea,html select{border-radius:var(--r);background:var(--card2);border:1px solid var(--line);color:var(--ink);transition:border-color .15s,box-shadow .15s}
 html input:focus,html textarea:focus,html select:focus{border-color:var(--mint-d);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent);outline:none}
 html .pill{background:var(--soft);color:var(--ink);font-weight:650}
@@ -74,7 +75,7 @@ html .sk{border-radius:var(--r-sm);background:linear-gradient(90deg,var(--soft) 
 /* ===== 3. brand mark ===== */
 html .brand .pw{display:flex;align-items:center;gap:9px}html .brand .pw b{font-size:20px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}html .pw b i{font-style:normal;color:var(--mint-d)}
 html footer .pw b{font-size:17px}
-html .pwt{display:flex;flex-direction:column;line-height:1.05;text-align:left}html .pwt small{display:block;font-size:10.5px;font-weight:600;color:var(--mut);letter-spacing:.01em;margin-top:2px;white-space:nowrap}
+html .pwt{display:flex;flex-direction:column;line-height:1.05;text-align:left}html .pwt small{display:block;font-size:12px;font-weight:600;color:var(--mut);letter-spacing:.01em;margin-top:2px;white-space:nowrap}
 html .pw{display:inline-flex;align-items:center;gap:9px}html .pw b{font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 
 /* ===== 4. hub cards, nav, premium banner ===== */
@@ -82,9 +83,10 @@ html .hubc{border-radius:var(--r-lg);box-shadow:var(--sh-1);transition:transform
 html .hubc:hover{box-shadow:var(--sh-3)}
 html .hubp{color:#fff;background:radial-gradient(circle at 92% -30%,rgba(61,220,151,.35) 0 22%,transparent 22.5%),linear-gradient(120deg,#0f2a4a 0%,#173f6b 60%,#1b5fa8 100%);box-shadow:0 14px 30px -16px rgba(15,42,74,.8);border-radius:var(--r-lg)}
 html .hubp .pi{background:var(--acc);color:#0f2a4a}html .hubp .pg{background:var(--acc);color:var(--acc-ink)}
-html .hubt{display:none!important}
-html .ddm{box-shadow:var(--sh-3);border-color:var(--line);background:var(--card)}
+
+html .ddm{overflow:hidden;box-shadow:var(--sh-3);border-color:var(--line);background:var(--card)}
 html .av{background:#0f2a4a;color:var(--acc)}
+html .ddi>span:last-child{flex:1;min-width:0}html .ddi small{white-space:normal} /* 320 px: a long line made every page 330 px wide */
 html .ddm .ddall{background:#0f2a4a;color:var(--acc)}
 html .nav .lang span.on{background:#0f2a4a;color:var(--acc)}
 html .dd .pbtn.on{border-color:var(--ink)}
@@ -113,11 +115,11 @@ section.ph .art .ln{stroke-dashoffset:0;animation:pdash 1.2s .5s both}
 .pdh{padding-bottom:clamp(70px,8vw,110px)}.pdh h1{font-size:clamp(30px,4.4vw,52px)}.pdh .in{align-items:end}.pdh .cta{justify-content:flex-end}.pdh p.lead{margin-bottom:0}
 @media(max-width:860px){.pdh .cta{justify-content:flex-start}}
 /* section heroes share one look */
-.rhero,html .pchero,html .hero{background:radial-gradient(700px 360px at 90% 0%,rgba(61,220,151,.18),transparent 60%),linear-gradient(160deg,#173f6b 0%,#0f2a4a 60%,#081a2e 100%)}
+.rhero,html .hero{background:radial-gradient(700px 360px at 90% 0%,rgba(61,220,151,.18),transparent 60%),linear-gradient(160deg,#173f6b 0%,#0f2a4a 60%,#081a2e 100%)}
 html .lhero{background:radial-gradient(700px 360px at 90% 0%,rgba(61,220,151,.14),transparent 60%),linear-gradient(160deg,color-mix(in srgb,#0e7490 70%,#0f2a4a) 0%,#0f2a4a 62%,#081a2e 100%)}
 html .arhero{background:radial-gradient(700px 360px at 90% 0%,rgba(61,220,151,.14),transparent 60%),linear-gradient(160deg,color-mix(in srgb,#b45309 50%,#0f2a4a) 0%,#0f2a4a 62%,#081a2e 100%)}
 html .grhero{background:radial-gradient(700px 360px at 90% 0%,rgba(61,220,151,.14),transparent 60%),linear-gradient(160deg,color-mix(in srgb,#2f6fd6 55%,#0f2a4a) 0%,#0f2a4a 62%,#081a2e 100%)}
-html .pmhero{background:linear-gradient(135deg,#0f2a4a,#1b5fa8);color:#fff;border-radius:var(--r-lg)}
+
 html .hero p,html .fci .f2 i{color:#cfe0f2}html .hero .uz{color:#a9bcd1}html .hero .facts div{color:#a9bcd1}
 
 /* ===== 6. dashboard ===== */
@@ -125,20 +127,13 @@ html .hero p,html .fci .f2 i{color:#cfe0f2}html .hero .uz{color:#a9bcd1}html .he
 .pdt{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:20px;box-shadow:var(--sh)!important;min-height:200px}
 .pdt>button:last-child,.pdt>.row:last-child{margin-top:auto}
 .pdl{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}.pdl svg{width:18px;height:18px;color:var(--mint-d)}
-.pdv{font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:8px 0 4px;color:var(--ink)}.pdv small{font-size:16px;font-weight:700;color:var(--mut);letter-spacing:0}
-.pdv small svg{width:16px;height:16px;vertical-align:-2px}
+
 .pdt .note{margin:2px 0 10px;font-size:14px}
-.pdb{display:block;font-size:17px;line-height:1.3;color:var(--ink)}
-.pdtask{display:flex;gap:12px;align-items:flex-start;margin:10px 0 8px}.pdtask small{display:block;margin-top:3px;font-size:13.5px}
+
 .pdi{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--c)}.pdi svg{width:22px;height:22px}
-.pbar2{width:100%;height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 4px}.pbar2 i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#1b5fa8,#3ddc97);transition:width .8s var(--ease)}
-.pd-today{border-top:4px solid var(--acc)!important}
-.pd-str .pdv{color:var(--warn)}.pd-str .pdl svg{color:var(--warn)}
-.wkd,.wkl{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;width:100%}.wkd i{height:10px;border-radius:99px;background:var(--soft)}.wkd i.on{background:linear-gradient(90deg,#f59e0b,#f97316)}.wkd i.td{outline:2px solid color-mix(in srgb,var(--warn) 50%,transparent);outline-offset:2px}
-.wkl{margin-top:6px}.wkl span{font-size:11px;color:var(--mut);text-align:center;font-weight:600}
-.lvl3{color:var(--blue-d)}
-@media(max-width:1100px){.pdg{grid-template-columns:1fr 1fr}.pd-today,.pdt:last-child{grid-column:1/-1}}
-@media(max-width:560px){.pdg{gap:10px}.pdt{padding:16px;min-height:0}.pdv{font-size:32px}}
+
+@media(max-width:1100px){.pdg{grid-template-columns:1fr 1fr}.pdt:last-child{grid-column:1/-1}}
+@media(max-width:560px){.pdg{gap:10px}.pdt{padding:16px;min-height:0}}
 
 /* ===== 7. landing ===== */
 .ls{margin-top:clamp(40px,6vw,80px)}
@@ -183,7 +178,7 @@ html .hero p,html .fci .f2 i{color:#cfe0f2}html .hero .uz{color:#a9bcd1}html .he
  html body.tabon:not(.inexam){--albot:78px} /* alertBox sits above the tab bar */
  html body.tabon.kbopen .tabbar.ptab{display:none} /* phone keyboard is up (app.js): the tab bar would cover the page */
  html body.tabon .tabbar.ptab{left:10px;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 16px 40px -14px rgba(15,42,74,.45);background:color-mix(in srgb,var(--card) 92%,transparent)}
- html .tabbar.ptab button{min-height:54px;border-radius:16px;gap:2px;font-size:11.5px}
+ html .tabbar.ptab button{min-height:54px;border-radius:16px;gap:2px;font-size:12px}
  html .tabbar.ptab .ic{width:48px;height:30px;transition:background .25s var(--ease),transform .25s var(--ease)}
  html .tabbar.ptab button.on .ic{background:#0f2a4a;color:var(--acc);transform:translateY(-1px)}
  html[data-pt=dark] .tabbar.ptab button.on .ic{background:var(--acc);color:#0f2a4a}
@@ -196,7 +191,7 @@ html .hero p,html .fci .f2 i{color:#cfe0f2}html .hero .uz{color:#a9bcd1}html .he
 }
 #psheet{position:fixed;inset:0;z-index:19}
 #psheet[hidden]{display:none}
-#psheet .shb{position:absolute;inset:0;background:rgba(8,19,34,.45);opacity:0;transition:opacity .25s;backdrop-filter:blur(2px)}
+#psheet .shb{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .25s;backdrop-filter:blur(2px)}
 #psheet .shp{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-radius:24px 24px 0 0;padding:10px 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));transform:translateY(100%);transition:transform .3s var(--ease);box-shadow:0 -20px 50px -20px rgba(0,0,0,.4);max-height:80vh;overflow:auto}
 #psheet.open .shb{opacity:1}#psheet.open .shp{transform:none}
 #psheet .shg{display:block;width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 10px}
@@ -212,9 +207,8 @@ html .tcard{border-radius:var(--r-lg);box-shadow:var(--sh-1)}html .tcard:hover,h
 html .tcard .ti{font-size:24px;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--blue-d)}
 html .tcard.lk .ti{filter:none;opacity:.7}
 html .pmlock{background:#0f2a4a;color:var(--acc)}
-html .prembtn{background:linear-gradient(135deg,#5cf0b0,#2fcb87)!important;color:#062a1b!important;border-color:#2fcb87!important}
 html .wtpl{background:color-mix(in srgb,var(--blue-d) 8%,var(--card));border-color:color-mix(in srgb,var(--blue-d) 25%,var(--line));color:var(--ink)}
-html .pcc .th{background-color:#0f2a4a}
+
 html .planb{background:linear-gradient(120deg,#0f2a4a,#1b5fa8)}html .planb span{color:#cfe0f2}
 html .pbar i{background:linear-gradient(90deg,#1b5fa8,#3ddc97)}
 html .tsw{background:var(--soft)}
@@ -222,20 +216,17 @@ html .smp{background:var(--card2);border-color:var(--line);border-radius:var(--r
 html .fci .f2{background:#0f2a4a}
 html .qopts button.ok{background:color-mix(in srgb,var(--ok) 14%,var(--card));color:var(--ok)}html .qopts button.bad{background:color-mix(in srgb,var(--red) 12%,var(--card));color:var(--red)}
 html .rw.speak{background:color-mix(in srgb,var(--red) 10%,var(--card))}
-html .gcode{background:#0f2a4a;color:var(--acc)}
+
 html .lb .pts{background:var(--soft)}
 /* premium page and plan (written with CEFR ZONE plum tints) */
-html .pmt{background:var(--card);border-color:var(--line);border-radius:var(--r-lg)}
-html .pmt.pp{border-color:var(--acc);background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 8%,var(--card)),var(--card));box-shadow:var(--sh-3)}
-html .pmt td{border-top-color:var(--line)}html .pmt td.no{color:var(--mut);opacity:.7}html .pmt td.ok{color:var(--ok)}
+
 html .chips button.on{background:#0f2a4a;color:#fff;border-color:#0f2a4a}
 html .pmtk{background:var(--card);border-color:var(--line)}html .pmtk.ok{background:color-mix(in srgb,var(--ok) 8%,var(--card));border-color:color-mix(in srgb,var(--ok) 35%,var(--line))}
-html .pmbar{background:var(--soft)}html .pmbar i{background:linear-gradient(90deg,#1b5fa8,#3ddc97)}
-html .pmmonth .card.cur{border-color:var(--acc)}
+
 html .pmpl{background:var(--card);border-color:var(--line)}html .pmpl.on{border-color:var(--mint-d);background:color-mix(in srgb,var(--acc) 8%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
 html .pmpl .rd{border-color:var(--mint-d)}html .pmpl.on .rd:after{background:var(--mint-d)}
 html .pmdisc{background:var(--mint-s);color:var(--mint-d)}
-html .pmfin{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}html .pmfin b{color:var(--ok)}html .pmfin span{color:var(--mut)}
+
 html .pmx{background:var(--card);border-color:var(--line)}html .pmx th{background:var(--card2)}html .pmx th.pp{color:var(--mint-d)}html .pmx td{border-top-color:var(--line)}html .pmx td:nth-child(3){background:color-mix(in srgb,var(--acc) 6%,var(--card))}html .pmx td.ok{color:var(--ok)}html .pmx td.no{color:var(--mut)}
 html .ielts{background:var(--soft);color:var(--blue-d)}
 html .st-a{background:var(--soft);color:var(--blue-d)}
@@ -267,16 +258,15 @@ html section.ph .lsub{color:#a9bcd1;font-size:14.5px;margin:14px 0 0;display:fle
 .lsa{border-radius:16px;background:var(--card2);border:1px solid var(--line);padding:14px;margin-bottom:6px;min-height:150px;font-size:13px}
 .lsa-map>div{display:grid;grid-template-columns:24px 1fr 36px;gap:8px;align-items:center;margin:4px 0}.lsa-map span{font-weight:800;color:var(--mut)}.lsa-map i{height:9px;border-radius:99px;background:color-mix(in srgb,var(--mut) 16%,transparent);overflow:hidden}.lsa-map i b{display:block;height:100%;border-radius:99px}.lsa-map em{font-style:normal;font-weight:700;text-align:right}
 .lsa small{display:flex;gap:6px;align-items:center;margin-top:8px;color:#c0392b;font-weight:700}html[data-pt=dark] .lsa small{color:#ff8d8d}
-.lsa-book .tg{display:inline-block;padding:2px 9px;border-radius:99px;background:#2f6fd6;color:#fff;font-weight:800;font-size:11.5px}.lsa-book p{margin:10px 0;font-weight:700;font-size:15px;color:var(--ink)}.lsa-book div{display:flex;gap:8px;align-items:center;font-size:16px}.lsa-book s{color:var(--red)}.lsa-book div b{color:var(--ok)}.lsa-book small{color:var(--mut)}
+.lsa-book .tg{display:inline-block;padding:2px 9px;border-radius:99px;background:#2f6fd6;color:#fff;font-weight:800;font-size:12px}.lsa-book p{margin:10px 0;font-weight:700;font-size:15px;color:var(--ink)}.lsa-book div{display:flex;gap:8px;align-items:center;font-size:16px}.lsa-book s{color:var(--red)}.lsa-book div b{color:var(--ok)}.lsa-book small{color:var(--mut)}
 .lsa-day div{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin:0 0 6px;font-weight:600;color:var(--ink)}.lsa-day i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-style:normal;font-weight:800;font-size:12px}.lsa-day .ok i{background:var(--acc);color:var(--acc-ink)}.lsa-day i svg{width:14px;height:14px}
 .lchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}.lchips span{display:inline-flex;gap:6px;align-items:center;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600}.lchips svg{width:15px;height:15px;color:var(--mint-d)}
 @media(max-width:860px){.lsig{grid-template-columns:1fr}.lsa{min-height:0}}
-.pdonb{display:flex;gap:14px;align-items:center;width:100%;text-align:left;padding:14px 18px;margin:16px 0 0;font-weight:500}.pdonb>span:nth-child(2){flex:1}.pdonb b{display:block;font-size:16px}.pdonb small{display:block}
-.pdonb .pdi{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c)}
+
 #pdToday{margin-top:16px}
 .pmpill{display:none}
 @media(max-width:860px){body.tabon .pmpill{display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:4px 10px;border-radius:99px;border:1px solid #e8d36a;background:#fff8d6;color:#6b5500;font-size:13px;font-weight:800;flex:none}html[data-pt=dark] body.tabon .pmpill{background:#3a3210;border-color:#6b5a14;color:#ffe27a}.pmpill svg{width:15px;height:15px}}
-.shi .xb,.spmock .xb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
+.shi .xb,.spmock .xb{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;font-size:12px;font-weight:800;background:#ffe94d;color:#3a2a00;vertical-align:2px}
 html .pdg{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:1100px){html .pdg{grid-template-columns:1fr 1fr}html .pdg .pdt:last-child{grid-column:auto}}
 @media(max-width:440px){body.tabon .pmpill{padding:4px 8px}body.tabon .pmpill span{display:none}}
@@ -286,11 +276,13 @@ html .pdg{grid-template-columns:repeat(4,minmax(0,1fr))}
 html .card:is(.rres,.wres){background:linear-gradient(135deg,#0f2a4a,#1b5fa8);border:0;color:#fff}html .card:is(.rres,.wres) .note{color:#d6e4f5}
 
 /* ===== 2026-12-11 design pass: warm amber accent, hero proof, lighter shortcut rows ===== */
-html:root{--amb:#FFB547;--amb-d:#a35f00;--amb-s:#fff4df;--amb-ink:#3d2400;--amb-g:linear-gradient(135deg,#ffc76a,#ffa42e)}
+html:root{--amb:#FFB547;--amb-d:#8a5200;--amb-s:#fff4df;--amb-ink:#3d2400;--amb-g:linear-gradient(135deg,#ffc76a,#ffa42e)}
 html[data-pt=dark]:root{--amb-d:#ffc76e;--amb-s:#3a2a12}
 /* Premium = amber everywhere */
-html .prembtn{background:var(--amb-g)!important;color:var(--amb-ink)!important;border-color:#f59e1b!important;box-shadow:0 8px 22px -10px rgba(245,158,27,.7)}
+html .prembtn{background:var(--amb-g)!important;color:var(--amb-ink)!important;border-color:#f59e1b!important;font-weight:800!important;box-shadow:0 8px 22px -10px rgba(245,158,27,.7)}
 html .prembtn:hover{filter:brightness(1.04)}
+/* icons inside a coloured button or label take the text colour (a gold star on amber and a green tick on green were invisible) */
+html :is(button.pri,.btn.pri,.prembtn,.pmshtag,.rx-fin,.rprem,.pmlock,.chip) .lic{color:inherit!important}
 html .pmlock{background:var(--amb-s);color:var(--amb-d)}
 html .pill.rprem,html .rprem{background:var(--amb-s)!important;color:var(--amb-d)!important}
 html .pmshtag{background:var(--amb)!important;color:var(--amb-ink)!important}
@@ -298,7 +290,7 @@ html .shi .xb,html .xtool .xb,html .spmock .xb{background:var(--amb);color:var(-
 @media(max-width:860px){html body.tabon .pmpill{background:var(--amb-s);border-color:#ffd59a;color:var(--amb-d)}}
 html #hdrNav .npm svg{color:#f59e1b}html #hdrNav .npm.on svg{color:#f59e1b}
 html .tabbar.ptab button.pm .ic{color:#f59e1b}html .tabbar.ptab button.pm.on .ic{background:var(--amb);color:var(--amb-ink)}
-html .pmt th.pp,html .pmx th.pp{color:var(--amb-d)}
+html .pmx th.pp{color:var(--amb-d)}
 html .planb .pill{background:var(--amb)!important;color:var(--amb-ink)!important}
 /* key numbers on dark section heroes */
 html .rhero .facts b{color:var(--amb)}
@@ -321,22 +313,11 @@ html section.ph .stats button:hover{background:rgba(255,255,255,.11);border-colo
 html section.ph .stats button svg{width:18px;height:18px;color:var(--amb);margin-bottom:4px}
 html section.ph .stats button b{display:block;font-size:26px;color:var(--amb);font-weight:800;letter-spacing:-.02em}
 html section.ph .art.hart{aspect-ratio:auto;display:flex;align-items:center;justify-content:center}
-.hphone{width:min(360px,100%);padding:14px;border-radius:38px;background:#0a1a2e;border:1px solid rgba(255,255,255,.14);box-shadow:0 40px 80px -30px rgba(0,0,0,.7),inset 0 0 0 6px #13263f;transform:rotate(2deg);animation:pfloat 7s ease-in-out infinite}
-.hmap{background:#fff;color:#0f2a4a;border-radius:26px;padding:18px 16px 14px;font-size:13px;text-align:left}
-.hmap .hmh{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:14px}.hmap .hmh span{display:flex;align-items:center;gap:6px}.hmap .hmh svg{width:16px;height:16px;color:#16a06a}
-.hmap .hmh em{font-style:normal;font-size:11px;font-weight:700;color:#5b6b80;background:#eef3f9;padding:2px 8px;border-radius:99px}
-.hmap .hms{display:flex;align-items:center;justify-content:space-between;margin:12px 0;padding:12px 14px;border-radius:16px;background:#0f2a4a;color:#fff}
-.hmap .hms small{display:block;color:#a9bcd1;font-size:11.5px}.hmap .hms b{font-size:30px;font-weight:800;color:#FFB547;letter-spacing:-.02em}.hmap .hms b i{font-style:normal;font-size:15px;color:#a9bcd1;font-weight:600}
-.hmap .hms .lv{font-weight:800;font-size:18px;background:#3ddc97;color:#062a1b;border-radius:12px;padding:6px 12px}
-.hmap .hmc{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hmap .hmc>div>small{display:block;font-weight:700;color:#5b6b80;margin-bottom:4px;font-size:11.5px}
-.hmap .hmc>div>div{display:flex;align-items:center;gap:6px;margin:3px 0}.hmap .hmc span{width:20px;font-size:10.5px;font-weight:700;color:#5b6b80}
-.hmap .hmc i{flex:1;height:7px;border-radius:99px;background:#eef3f9;overflow:hidden}.hmap .hmc i b{display:block;height:100%;width:var(--w);border-radius:99px;animation:hmb .9s var(--ease) both}
+
 @keyframes hmb{from{width:0}}
-.hmap .hmw{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:14px;background:#fff0f0;border:1px solid #ffd0d1}.hmap .hmw svg{flex:none;width:20px;height:20px;color:#e5484d}.hmap .hmw b{display:block;font-size:13px}.hmap .hmw span{color:#5b6b80;font-size:12px}
-.hmap .hmf{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:12px;font-weight:700;color:#16a06a}.hmap .hmf svg{width:14px;height:14px}
-.hproof-m{display:none}
-@media(max-width:860px){.hproof-m{display:block;margin:22px 0 0}.hproof-m .hmap{border-radius:20px;box-shadow:0 20px 40px -24px rgba(0,0,0,.6)}html section.ph .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}html section.ph .stats button{padding:10px 8px;font-size:11px}html section.ph .stats button b{font-size:20px}html section.ph .stats button svg{width:15px;height:15px}html section.ph .cta .big{width:100%;justify-content:center}}
-@media(prefers-reduced-motion:reduce){.hphone,.hmap .hmc i b{animation:none}}
+
+@media(max-width:860px){html section.ph .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:16px}html section.ph .stats button{padding:10px 4px;font-size:12px}html section.ph .stats button b{font-size:20px}html section.ph .stats button svg{width:15px;height:15px}html section.ph .cta .big{width:100%;justify-content:center}}
+
 @media(max-width:860px){html section.ph .art.hart{display:none}}
 html .nav button{white-space:nowrap}
 
@@ -348,22 +329,13 @@ html body.tabon .tabbar.ptab{grid-template-columns:repeat(var(--tabn,4),1fr)}
 html .spmock .xb{font-size:12px}
 html[data-pt=dark] .rpc .n{color:color-mix(in srgb,var(--c) 45%,#ffffff)} /* part labels: navy/blue part colours are unreadable on dark cards */
 /* 2026-12-13 design pass: new-student start card, calmer phone header */
-html .pdg.pdg1{grid-template-columns:1fr}
-.pdst{min-height:0;padding:22px}
+
 .pdsh{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:center;position:relative;width:100%}
-.pdring{width:72px;height:72px;transform:rotate(-90deg)}.pdring circle{fill:none;stroke:var(--soft);stroke-width:7}.pdring circle.on{stroke:var(--mint,#3ddc97);stroke-linecap:round;transition:stroke-dashoffset .8s ease}
-.pdrn{position:absolute;left:0;top:50%;width:72px;transform:translateY(-50%);text-align:center;font-size:18px;font-weight:800;color:var(--ink)}
+
 .pdsh .note{margin:4px 0 0}
-.pdsl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%}
-.pdsl button{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 14px;border-radius:14px;text-align:left;background:var(--soft);border:1.5px solid transparent}
-.pdsl button>span:nth-child(2){flex:1;display:flex;flex-direction:column;min-width:0}.pdsl b{font-size:15px}.pdsl small{font-size:13px;color:var(--mut);line-height:1.35}
-.pdsl button>svg{flex:none;width:18px;height:18px;color:var(--mut)}
-.pdsn{flex:none;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--card,#fff);color:var(--ink)}.pdsn svg{width:19px;height:19px}
-.pdsl button.nx{border-color:var(--mint,#3ddc97);background:color-mix(in srgb,var(--mint,#3ddc97) 12%,var(--card,#fff))}.pdsl button.nx .pdsn{background:var(--mint,#3ddc97);color:#06301f}
-.pdsl button.ok{opacity:.75}.pdsl button.ok .pdsn{background:var(--mint,#3ddc97);color:#06301f}.pdsl em{font-style:normal;font-size:12px;font-weight:700;color:var(--mint-d,#0b8a5a)}
-@media(max-width:820px){.pdsl{grid-template-columns:1fr}}
-@media(max-width:560px){body.tabon header .thb{display:none}.pdst{padding:18px}}
-@media(max-width:480px){.pdt .note{font-size:13px;line-height:1.45}.pdl{font-size:11.5px;letter-spacing:.04em}}
+
+@media(max-width:560px){body.tabon header .thb{display:none}}
+@media(max-width:480px){.pdt .note{font-size:13px;line-height:1.45}.pdl{font-size:12px;letter-spacing:.04em}}
 
 /* ===================================================================
    AURORA (2026-12-13, Islamov chose variant A): night navy with soft mint / violet / blue light,
@@ -380,7 +352,7 @@ html[data-pt=dark] body::before{background:
 html[data-pt=dark] .card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)),var(--glass);border-color:var(--glass-b);box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 18px 40px -24px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 html.mlite[data-pt=dark] .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#10223b}
 html[data-pt=dark] header{background:rgba(8,20,38,.62)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-bottom-color:rgba(255,255,255,.08)!important}
-html[data-pt=dark] body.tabon .tabbar.ptab{background:rgba(10,24,44,.72)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-color:rgba(255,255,255,.1)!important;box-shadow:0 18px 40px -14px rgba(0,0,0,.8)!important}
+html[data-pt=dark] body.tabon .tabbar.ptab{background:color-mix(in srgb,var(--card) 94%,transparent)!important;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border-color:rgba(255,255,255,.1)!important;box-shadow:0 18px 40px -14px rgba(0,0,0,.8)!important}
 html[data-pt=dark] #psheet .shp{background:rgba(12,26,46,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 /* heroes melt into the aurora instead of a flat navy band */
 html[data-pt=dark] section.ph,html[data-pt=dark] .pdh,html[data-pt=dark] .rhero{background:radial-gradient(700px 360px at 88% 0%,rgba(61,220,151,.16),transparent 62%),radial-gradient(600px 360px at 0% 100%,rgba(124,92,255,.18),transparent 62%),transparent!important}
@@ -389,32 +361,14 @@ html[data-pt=dark] section.ph h1 span,html[data-pt=dark] .pdh h1 span,html[data-
 html[data-pt=dark] button.pri,html[data-pt=dark] .btn.pri{box-shadow:0 10px 28px -10px rgba(61,220,151,.75)}
 html[data-pt=dark] button:not(.pri):not(.prembtn):not(.thb):not(.nwgo):not([role=tab]):not(.gdhd),html[data-pt=dark] .btn:not(.pri){background-color:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)}
 /* Today's path + the 3-step card: violet glow on the current step */
-html[data-pt=dark] .pdsl button.nx,html[data-pt=dark] .apath li.cur{border-color:rgba(124,92,255,.6);background:rgba(124,92,255,.12);box-shadow:0 0 0 1px rgba(124,92,255,.25),0 10px 30px -12px rgba(124,92,255,.7)}
-html[data-pt=dark] .pdsl button.nx .pdsn{background:linear-gradient(135deg,#7c5cff,#2f6fd6);color:#fff}
-html[data-pt=dark] .pdring circle.on{stroke:url(#auroraG)}
+
 /* progress bars get the mint → violet sweep */
-html[data-pt=dark] .tp i,html[data-pt=dark] .albar i{background:linear-gradient(90deg,#3ddc97,#7c5cff)!important}
+html[data-pt=dark] .tp i{background:linear-gradient(90deg,#3ddc97,#7c5cff)!important}
 
 /* ---- Bugungi yoʻl (dashboard path) ---- */
-.apath{padding:18px 18px 10px;grid-column:1/-1}
-.aph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.aph h2{margin:0;font-size:20px}.aph span{font-size:13px;color:var(--mut);font-weight:700}
-.apath ol{list-style:none;margin:0;padding:0;position:relative}
-.apath ol::before{content:"";position:absolute;left:22px;top:24px;bottom:24px;width:2px;background:linear-gradient(var(--acc),var(--line) 55%)}
-.apath li{position:relative;display:flex;align-items:center;gap:14px;padding:8px 10px;margin:4px -10px;border:1px solid transparent;border-radius:18px}
-.apath .ad{flex:none;width:44px;height:44px;border-radius:15px;display:grid;place-items:center;background:var(--soft);border:1px solid var(--line);color:var(--mut);z-index:1}.apath .ad svg{width:20px;height:20px}
-.apath li.ok .ad{background:var(--acc);border-color:var(--acc);color:#062a1b}
-.apath li.cur .ad{background:linear-gradient(135deg,#7c5cff,#2f6fd6);border:0;color:#fff;box-shadow:0 0 0 5px rgba(124,92,255,.22)}
-.apath li.gift .ad{background:var(--amb-s,#fff4df);border-color:rgba(255,181,71,.45);color:var(--amb-d,#a35f00)}
-html[data-pt=dark] .apath li.gift .ad{background:rgba(255,181,71,.14);color:#FFB547}
-.apath .at{flex:1;min-width:0;display:flex;flex-direction:column}.apath .at b{font-size:15px}.apath .at small{font-size:12.5px;color:var(--mut)}
-.apath li.ok .at b{color:var(--mut);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--acc) 70%,transparent)}
-.apath li.lock .at{opacity:.62}
-.apath .ab{flex:none}
-.apath li:not(.cur) .ab{display:none}
-@media(max-width:560px){.apath li.cur{flex-wrap:wrap}.apath li.cur .ab{margin-left:58px}}
+
 /* level progress line inside "Darajam" */
-.albar{height:7px;border-radius:99px;background:var(--soft);overflow:hidden;width:100%;margin:2px 0 6px}.albar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
-.alnx{font-size:12.5px;color:var(--mut);margin:0 0 8px}.alnx b{color:var(--ink)}
+
 /* streak chip in the dashboard greeting */
 .achips{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.achips span{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:99px;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff}
 .achips svg{width:16px;height:16px}.achips .fl{color:#FFB547}.achips .lv{color:#7ef3c0}
@@ -435,7 +389,7 @@ html:not([data-pt=dark]) body::before{background:
 html:not([data-pt=dark]) .card{background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.55) 70%,rgba(240,236,255,.6)),var(--glass);border-color:var(--glass-b);box-shadow:0 1px 0 rgba(255,255,255,.95) inset,0 0 0 1px rgba(109,76,255,.07),0 22px 44px -26px rgba(76,60,190,.38);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}
 html.mlite:not([data-pt=dark]) .card{-webkit-backdrop-filter:none;backdrop-filter:none;background:#fff}
 html:not([data-pt=dark]) header{background:rgba(255,255,255,.7)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-bottom-color:rgba(15,42,74,.08)!important}
-html:not([data-pt=dark]) body.tabon .tabbar.ptab{background:rgba(255,255,255,.78)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-color:rgba(255,255,255,.95)!important;box-shadow:0 0 0 1px rgba(15,42,74,.06),0 18px 40px -14px rgba(15,42,74,.35)!important}
+html:not([data-pt=dark]) body.tabon .tabbar.ptab{background:rgba(255,255,255,.92)!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);border-color:rgba(255,255,255,.95)!important;box-shadow:0 0 0 1px rgba(15,42,74,.06),0 18px 40px -14px rgba(15,42,74,.35)!important}
 html:not([data-pt=dark]) #psheet .shp{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 /* heroes stay deep navy (white text) but get the aurora light instead of a flat band */
 html:not([data-pt=dark]) .pdh,html:not([data-pt=dark]) .rhero{background:radial-gradient(700px 380px at 90% 0%,rgba(61,220,151,.30),transparent 62%),radial-gradient(620px 380px at 0% 100%,rgba(124,92,255,.34),transparent 62%),radial-gradient(500px 300px at 50% 120%,rgba(47,111,214,.35),transparent 70%),#0b1f3a!important}
@@ -448,16 +402,18 @@ html:not([data-pt=dark]) button.pri,html:not([data-pt=dark]) .btn.pri{box-shadow
    It used to win over them: a chosen exercise option became white text on white (Islamov 2026-12-15). */
 html:not([data-pt=dark]) :where(main .card button:not(.pri):not(.prembtn):not(.ghost):not(.nwgo):not([role=tab]),main .card .btn:not(.pri):not(.ghost)){background-color:rgba(255,255,255,.7);border-color:rgba(15,42,74,.12)}
 /* Today's path + 3-step card: violet current step */
-html:not([data-pt=dark]) .pdsl button.nx,html:not([data-pt=dark]) .apath li.cur{border-color:rgba(109,76,255,.45);background:rgba(109,76,255,.07);box-shadow:0 0 0 1px rgba(109,76,255,.15),0 12px 30px -16px rgba(109,76,255,.6)}
-html:not([data-pt=dark]) .pdsl button.nx .pdsn{background:linear-gradient(135deg,#7c5cff,#2f6fd6);color:#fff}
-html:not([data-pt=dark]) .pdring circle.on{stroke:url(#auroraG)}
-html:not([data-pt=dark]) .tp i,html:not([data-pt=dark]) .albar i{background:linear-gradient(90deg,#3ddc97,#7c5cff)!important}
+
+html:not([data-pt=dark]) .tp i{background:linear-gradient(90deg,#3ddc97,#7c5cff)!important}
 html:not([data-pt=dark]) .amqr span{background:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 
 /* moving aurora: the light layer drifts slowly behind everything (transform only, GPU) */
 html body::before{content:"";position:fixed;inset:-30%;z-index:-1;pointer-events:none;will-change:transform;animation:aurmove 18s ease-in-out infinite alternate}
 @keyframes aurmove{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}33%{transform:translate3d(9%,-6%,0) rotate(10deg) scale(1.1)}66%{transform:translate3d(-7%,5%,0) rotate(-8deg) scale(1.04)}100%{transform:translate3d(5%,8%,0) rotate(6deg) scale(1.12)}}
 @media(prefers-reduced-motion:reduce){html body::before{animation:none}}
+/* the moving light stands still in a running test and on weak phones (2026-12-24: it repainted the whole screen under every question) */
+html body.rdx-on::before,html body.inexam::before,html.mlite body::before{animation:none!important;will-change:auto}
+/* the footer does not flash at the top while a page is still loading */
+html main#app{min-height:100vh;min-height:100dvh}
 
 /* new students (body.psimple): fewer choices on the home page; Mashq opens after the level test or 3 study days */
 body.psimple #app #nwTry,body.psimple #app #cat-ex,body.psimple #app #xTools{display:none}
@@ -465,7 +421,6 @@ html .tabbar.ptab button.tpm .ic{color:#b97800}html[data-pt=dark] .tabbar.ptab b
 html .tabbar.ptab button.tpm.on .ic{color:#FFB547}
 html .tabbar.ptab button.pnew .ic{animation:pnew 1s ease-in-out 4}@keyframes pnew{50%{box-shadow:0 0 0 7px rgba(61,220,151,.35);transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){html .tabbar.ptab button.pnew .ic{animation:none;box-shadow:0 0 0 4px rgba(61,220,151,.35)}}
-html[data-pt=dark] .ptoday{background:#2b2410;border-color:#5a4a1a;color:#f7e7b0}
 
 /* ---------- compact home dashboard (2026-12-13): hero + one "Keyingi qadam" card, quests, small tiles, link row ---------- */
 .pdh.pdhc{padding-top:clamp(20px,4vw,48px);padding-bottom:clamp(64px,7vw,96px)}
@@ -475,42 +430,26 @@ html[data-pt=dark] .ptoday{background:#2b2410;border-color:#5a4a1a;color:#f7e7b0
 .achips button{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:5px 11px;border-radius:99px;font:inherit;font-size:13.5px;font-weight:800;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:none;cursor:pointer}
 .achips button.lv{color:#7ef3c0}.achips button.ex{color:#FFD18A}.achips button.ex.exs{color:#c8d6e6;border-style:dashed}
 .achips button:active{scale:.96}
-.pdg.pdgc{grid-template-columns:1fr;gap:14px}
-.pdg.pdgc>#gmCard{grid-column:auto;margin:0}
-@media(min-width:900px){.pdg.pdgc{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}}
+
 .pdnx{display:flex;flex-direction:column;gap:12px;padding:18px;margin:0;box-shadow:var(--sh)!important;border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
 .pdnxr{display:flex;align-items:center;gap:14px}
 .pdnxr b{display:block;font-size:19px;line-height:1.25;color:var(--ink)}.pdnxr small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:var(--mut)}
 .pdnxi{flex:none;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:var(--mint-s);color:var(--mint-d)}.pdnxi svg{width:24px;height:24px}
 html[data-pt=dark] .pdnxi{background:rgba(61,220,151,.14);color:#7ef3c0}
-.pdnxs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pdnxs li>span,.pdnxs li>button{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:36px;padding:4px 6px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--mut);font:inherit;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center;box-shadow:none}
-.pdnxs li>button{cursor:pointer;color:var(--ink)}
-.pdnxs svg{width:15px;height:15px;flex:none}
-.pdnxs li.ok>span{color:var(--mint-d);border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent)}
-.pdnxs li.cur>span{color:var(--ink);border-color:color-mix(in srgb,var(--acc) 60%,transparent)}
-html[data-pt=dark] .pdnxs li.ok>span{color:#7ef3c0}
-.pdnxa{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.pdnxa .pri{flex:1 1 100%;justify-content:center}
-.pdnxa .sm{flex:none}
-.pdms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+
 .pdm{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;margin:0;text-align:left;min-height:44px;font:inherit;color:var(--ink);cursor:pointer}
-.pdm .pdl{font-size:11.5px;letter-spacing:.04em}.pdm .pdl svg{width:15px;height:15px}
+.pdm .pdl{font-size:12px;letter-spacing:.04em}.pdm .pdl svg{width:15px;height:15px}
 .pdmv{font-size:24px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ink)}.pdmv small{font-size:13px;font-weight:700;color:var(--mut);letter-spacing:0}
 .pdm>small{font-size:12.5px;line-height:1.35;color:var(--mut);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;width:100%}
 .pdm-str .pdmv{color:var(--warn)}.pdm-str .pdl svg{color:var(--warn)}
-.pdm .wkd{display:grid;margin-top:5px;gap:4px}.pdm .wkd i{height:7px}
+
 .pdm:active{scale:.97}
-@media(max-width:760px){.pdms{grid-template-columns:1fr 1fr;gap:10px}}
-.pdlk{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;margin-top:16px}
-.pdlk button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:68px;min-width:0;padding:8px 2px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:700;box-shadow:var(--sh-1);cursor:pointer}
-.pdlk button>span:last-of-type{font-size:12.5px;line-height:1.2;text-align:center}
-.pdlk button small{font-size:11px;font-weight:700;color:var(--mut)}
+
 .pdlki{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--soft);color:var(--mint-d)}.pdlki svg{width:19px;height:19px}
 html[data-pt=dark] .pdlki{color:#7ef3c0}
-.pdlk button:active{scale:.96}
+
 #app>.gmlive{max-width:1100px;margin:14px auto 0;padding:16px!important}
-#app>.pd-today:not([hidden]){margin-top:14px}
+
 #gwExam.gwexo{position:relative;z-index:2;margin:calc(-1*clamp(48px,6vw,80px)) 0 calc(clamp(48px,6vw,80px) + 14px);min-height:0}
 /* Prepi as one row inside the daily quests card */
 .gmdc .gmqh{margin-top:12px}.gmdc .gmqh .gmtd{margin-left:auto}
@@ -525,7 +464,7 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
 .gmdc .gmpetm .gmfeed{flex:none;white-space:nowrap;min-height:40px}.gmdc .gmpetm .gmfeed svg{display:none}
 .gmdc .gmpetm .gmph em{white-space:nowrap}
 @media(max-width:400px){.gmdc .gmpetm .gmpa{width:48px;height:50px}.gmdc .gmpetm .gmpa .prepi{width:48px;height:48px}.pdnxr b{font-size:17px}}
-@media(prefers-reduced-motion:reduce){.pdm:active,.pdlk button:active,.achips button:active{scale:none}}
+@media(prefers-reduced-motion:reduce){.pdm:active,.achips button:active{scale:none}}
 /* Darajam page: jump tabs (score · map · calculator) */
 .sctabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}.sctabs button{display:inline-flex;align-items:center;gap:6px;min-height:44px}.sctabs svg{width:16px;height:16px}
 #scTop,#scMap,#scCalc,#scPred{scroll-margin-top:80px}
@@ -538,29 +477,22 @@ html[data-pt=dark] .pdlki{color:#7ef3c0}
  #gmCard.gmdc .gmqh{margin-top:12px}
 }
 /* 2026-12-14 ux-ui-lead review fixes */
-@media(max-width:420px){.pdlk{grid-template-columns:repeat(3,1fr)}}
+
 .pdm-str>small{overflow:visible;white-space:normal}
-.pdnxa{margin-top:auto}
-.achips button,.gmbl,.pdnxs li>span,.pdnxs li>button{min-height:44px}
+
+.achips button,.gmbl{min-height:44px}
 html .sctabs button.sm{min-height:44px}
 /* 2026-12-15 simplified home "Bugun": one main card, at most 3 tiles, homework row, section groups */
 .pdnx>.pri{width:100%;justify-content:center}
-.pdms.pdm3{display:flex;gap:10px;margin:0}
-.pdm3>*{flex:1 1 0;min-width:0}
-.pdm3>[hidden]{display:none!important}
-.pdm3 .pdm{justify-content:flex-start}
-.pdm3 .pdm>small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+
 .pdm-due{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))}.pdm-due>small{color:var(--mint-d);font-weight:700}
 html[data-pt=dark] .pdm-due>small{color:#7ef3c0}
 .pdm-wk .pdl svg{color:var(--mint-d)}html[data-pt=dark] .pdm-wk .pdl svg{color:#7ef3c0}
-@media(min-width:900px){html .pdg.pdgc{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:stretch}.pdnx>.pri{margin-top:auto}}
-@media(max-width:400px){.pdm3 .pdm{padding:10px 10px}.pdm3 .pdmv{font-size:21px}.pdm3 .pdm .pdl{font-size:10.5px}}
+@media(min-width:900px){.pdnx>.pri{margin-top:auto}}
+
 .pdsec{margin:22px 0 0}
 .pdsh{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:16px;font-weight:800;letter-spacing:-.01em;color:var(--ink)}.pdsh:first-child{margin-top:0}.pdsh svg{width:18px;height:18px;color:var(--mut)}
-.pdsec .pdlk{margin-top:0;grid-template-columns:repeat(auto-fit,minmax(64px,1fr))}
-.pdsec .pdlk .pdlki{color:var(--c,var(--mint-d));background:color-mix(in srgb,var(--c,#3ddc97) 13%,transparent)}
-html[data-pt=dark] .pdsec .pdlk .pdlki{color:color-mix(in srgb,var(--c,#3ddc97) 55%,#fff)}
-@media(max-width:420px){.pdsec .pdlk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
 #pdLinks>#pdAppL{display:inline-flex;flex-direction:row;align-items:center;gap:8px;min-height:44px;margin-top:12px;padding:6px 14px 6px 6px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;box-shadow:none;cursor:pointer}
 #pdLinks>#pdAppL .pdlki{width:32px;height:32px}
 
@@ -569,14 +501,7 @@ body.inexam #pmPill{display:none!important}
 #app>.hwban{margin:14px 0 0}
 /* 2026-12-14 evening fix sprint (builder B, UX) */
 /* home: the four stat tiles are one compact strip (one card, four cells) */
-html .card.pdms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:14px;padding:4px;overflow:hidden}
-html .card.pdms .pdm{border:0;border-radius:var(--r);background:none;box-shadow:none;padding:10px 12px;min-height:64px}
-html .card.pdms .pdm+.pdm{border-left:1px solid var(--line);border-radius:0}
-html[data-pt=dark] .card.pdms .pdm{background:none!important}
-.card.pdms .pdmv{font-size:21px}
-.pdme{display:inline-flex;align-items:center;gap:4px;margin:3px 0 1px;font-size:13.5px;font-weight:800;color:var(--mint-d);line-height:1.25}.pdme svg{width:14px;height:14px;flex:none}
-html[data-pt=dark] .pdme{color:#7ef3c0}
-@media(max-width:560px){html .card.pdms{grid-template-columns:1fr 1fr}html .card.pdms .pdm:nth-child(3){border-left:0}html .card.pdms .pdm:nth-child(n+3){border-top:1px solid var(--line)}html .card.pdms .pdm{min-height:58px;padding:8px 10px}.pdms .pdmv{font-size:19px}}
+
 /* tap targets ≥ 44 px */
 @media(max-width:860px){html body.tabon .pmpill{min-height:44px;min-width:44px;justify-content:center}}
 .uchips button,.uobh button{min-height:44px}
@@ -638,14 +563,16 @@ html[data-pt=dark] .pd4k>button{background:linear-gradient(180deg,rgba(255,255,2
 .pd4ki{position:relative;z-index:1;width:60px;height:60px;border-radius:var(--r-md);display:grid;place-items:center;color:#fff;background:var(--c);box-shadow:0 12px 24px -12px var(--c);margin-bottom:auto}html .pd4ki svg.li{width:30px;height:30px}
 .pd4k b{font-size:21px;line-height:1.2;margin-top:18px;color:var(--ink)}
 .pd4k small{font-size:13.5px;line-height:1.35;color:var(--mut);font-weight:500}
-.pd4go{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;font-weight:800;color:color-mix(in srgb,var(--c) 75%,var(--ink))}html .pd4go svg.li{width:16px;height:16px}
+.pd4go{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;font-weight:800;color:color-mix(in srgb,var(--c) 60%,var(--ink))}html .pd4go svg.li{width:16px;height:16px}
 html[data-pt=dark] .pd4go{color:color-mix(in srgb,var(--c) 55%,#fff)}
 @media(hover:hover){html .pd4k>button:hover{border-color:color-mix(in srgb,var(--c) 40%,var(--line))!important}}
 .pd4k>button:active{scale:.98}
 .pdsec .pd4k+.pdsh{margin-top:22px}
 @media(max-width:860px){html .pdh.pd4h .in{grid-template-columns:1fr;gap:14px}html .pd4h #pdNext{max-width:none}}
 @media(max-width:600px){.pd4s>.pdm{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;padding:12px}
- .pd4s .pdi{width:34px;height:34px;border-radius:var(--r-sm)}html .pd4s .pdi svg.li{width:18px;height:18px}.pd4s .pdmv{font-size:18px}.pd4s .pdmb>small{font-size:12px}.pd4s .pdd{display:none}}
+ .pd4s .pdi{width:34px;height:34px;border-radius:var(--r-sm)}html .pd4s .pdi svg.li{width:18px;height:18px}.pd4s .pdmv{font-size:18px}.pd4s .pdmb>small{font-size:12px}.pd4s .pdd{display:none}
+ /* the level is an estimate: the word stays visible on phones too */
+ .pd4s .pdm-lv .pdd{display:block}html .pd4s .pdm-lv .pdd::before{content:""}}
 @media(max-width:860px){.pd4k{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pd4k>button{min-height:170px;padding:16px}.pd4ki{width:50px;height:50px;border-radius:var(--r)}html .pd4ki svg.li{width:25px;height:25px}.pd4k b{font-size:18px;margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.pd4s>.pdm:active,.pd4k>button:active{scale:none}}
 
@@ -720,7 +647,7 @@ html .rjsp #pch .note{margin:0}
 html .card.rjml{padding:0;overflow:hidden}
 .rjmd{border-top:1px solid var(--line)}.rjmd:first-child{border-top:0}
 .rjmd summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;min-height:56px}.rjmd summary::-webkit-details-marker{display:none}
-.rjmn{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1.1}.rjmn b{font-size:18px;font-weight:800;color:var(--ink)}.rjmn small{font-size:11.5px;color:var(--mut)}
+.rjmn{flex:none;width:44px;display:flex;flex-direction:column;align-items:center;line-height:1.1}.rjmn b{font-size:18px;font-weight:800;color:var(--ink)}.rjmn small{font-size:12px;color:var(--mut)}
 .rjmf{flex:1;min-width:0;font-weight:600;font-size:15px;color:var(--ink)}
 .rjst{flex:none;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--mut)}
 .rjst.ok{background:var(--mint-s);color:var(--mint-d)}.rjst.cur{background:var(--acc);color:var(--acc-ink)}
@@ -733,12 +660,9 @@ html .card.rjml{padding:0;overflow:hidden}
 /* Premium page calm-down (2026-12-21, same ask): the hero glow turned olive-brown on phones (amber + violet blobs
    mixed over navy), the title had a pink tail, "Sizda Premium bor" had a mint frame and the price box a mint tint.
    Premium = amber only: navy hero with one soft amber light, amber title, neutral boxes with an amber edge. */
-html .pmaur .pao{display:none}
-html .pmw .pmhd.pmaur{background:radial-gradient(90% 120% at 100% 0,rgba(255,181,71,.22),transparent 60%),linear-gradient(150deg,#173f6b,#0f2a4a 60%,#0b2240)!important}
-html[data-pt=dark] .pmw .pmhd.pmaur{background:radial-gradient(90% 120% at 100% 0,rgba(255,181,71,.18),transparent 60%),linear-gradient(150deg,#173f6b,#0f2a4a 60%,#0a1d36)!important}
-html .pmaur h1 span{background:linear-gradient(90deg,#FFB547,#ffd98a);-webkit-background-clip:text;background-clip:text;color:transparent}
+
 html .card.pmok{border:1px solid color-mix(in srgb,var(--amb) 55%,var(--line))!important;background:color-mix(in srgb,var(--amb) 7%,var(--card))}
-html .pmt.pp.pmbx{background:var(--card)}
+
 /* 2026-12-22: the Aurora defaults hid three things. Light: the result card kept white text on a white card.
    Dark: answered question numbers looked like unanswered ones, the Listening play icon and "Izoh" were dark on dark. */
 html:not([data-pt=dark]) .card:is(.rres,.wres),html.mlite:not([data-pt=dark]) .card:is(.rres,.wres){background:linear-gradient(135deg,#0f2a4a,#1b5fa8);border:0;color:#fff}
@@ -770,11 +694,19 @@ html:not([data-pt=dark]) .prpill{background:#fff;border-color:var(--line);color:
 html:not([data-pt=dark]) .prpill:hover{background:#fff}html:not([data-pt=dark]) :is(.prpt small,.prpr small){color:var(--mut)}html:not([data-pt=dark]) .prpr small b{color:var(--ink)}html:not([data-pt=dark]) .prpt+.prpr{border-left-color:var(--line)}
 html:not([data-pt=dark]) #pcert img{box-shadow:0 34px 60px -30px rgba(15,42,74,.45),0 14px 30px -18px rgba(40,90,200,.3)}
 /* the students' results line in the hero keeps its place while it loads, so the numbers under it do not jump */
-.prslot{min-height:82px}@media(max-width:520px){.prslot{min-height:128px}}
+.prslot{min-height:72px}
 html:not([data-pt=dark]) .pd4h #pdNext{color:var(--ink);background:#fff!important;border-color:color-mix(in srgb,var(--acc) 45%,var(--line))!important;box-shadow:0 18px 40px -26px rgba(15,42,74,.45)!important}
 html:not([data-pt=dark]) .pd4h .pdnxi{color:var(--mint-d)}html:not([data-pt=dark]) .pd4h .pdnxr b{color:var(--ink)}html:not([data-pt=dark]) .pd4h .pdnxr small{color:var(--mut)}
 html:not([data-pt=dark]) .pd4h .achips button{background:#fff7e8;border-color:#ffd998;color:#8a5200}
 /* the icon in a section title was invisible: the gradient-text rule above also caught its wrapper (both themes) */
 html:root .rhero h1>.lic{background:none!important;color:var(--mint-d)}html[data-pt=dark]:root .rhero h1>.lic{color:#7ef3c0}
-/* an empty chip showed as a small grey pill until the exam chip arrived */
-.achips span[hidden]{display:none}
+/* an empty chip showed as a small grey pill until the exam chip arrived; the row keeps its height, so the main button under it stays in place */
+.achips span[hidden]{display:none}html .pdh.pdhc .achips{min-height:44px}
+html #rkHero:empty,html #frHint:empty{visibility:hidden}
+@media(max-width:340px){html .pwt small{display:none}html .tabbar.ptab button{font-size:11px;letter-spacing:-.02em}}
+.lsub span{white-space:nowrap}
+html:not([data-pt=dark]) :is(.dlhero,.gmhero){background:radial-gradient(520px 300px at 100% 0%,rgba(61,220,151,.22),transparent 62%),radial-gradient(420px 300px at 0% 100%,rgba(124,92,255,.14),transparent 62%),linear-gradient(180deg,#fff,#f7faff);color:var(--ink);border:1px solid var(--line)}
+html:not([data-pt=dark]) .dlhero h1{color:var(--ink)}html:not([data-pt=dark]) .dlhero p{color:#43536a}
+/* prices on the landing: one line per plan */
+.lpl{display:grid;gap:8px;margin:6px 0 16px}.lpl div{padding:8px 12px;border-radius:var(--r);background:var(--card2);border:1px solid var(--line)}.lpl b{display:block;font-size:15px}.lpl small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--mut)}
+.lota{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:var(--r-md);background:var(--mint-s);color:var(--ink)}.lota>svg{flex:none;width:24px;height:24px;color:var(--mint-d)}.lota span{flex:1 1 220px;min-width:0}.lota b{display:block;font-size:16px}.lota small{display:block;margin-top:2px;font-size:14px;line-height:1.4}.lota button{min-height:44px}

@@ -18,15 +18,16 @@ const lsFree = () => (RD.cfg?.free ?? 3);
 const lsLocked = n => ((n > lsFree() && !RD.me?.premium) || premOver(n)) && n !== window.WEEK?.l && !(window.hwRlOpen && hwRlOpen('l', n)); // WEEK: this week's free mock (brand/week.js)
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const lsAfter = 180; /* seconds to check answers after the last recording in a mock */
-function lsStop() { try { window.speechSynthesis?.cancel() } catch (e) { } clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
+function lsStop() { try { window.speechSynthesis?.cancel() } catch (e) { } clearTimeout(LS.wT); LS.req = null; document.querySelector('.laerr')?.remove(); clearInterval(LS.timer); LS.timer = 0; LS.stopAt = 0; if (LS.au) { LS.au.pause(); LS.au.onended = LS.au.ontimeupdate = null } document.body.classList.remove('rdx-on') }
 
 /* ---------- data ---------- */
 async function lsState(force) {
   await rdState(force).catch(() => { });
   const me = ME();
   if (!me || !cloudOn()) { LS.me = null; return }
+  if (!force && LS.offAt && Date.now() - LS.offAt < 6e4) return; /* no answer a moment ago: do not wait again on every page */
   if (force || !LS.me || LS.me._sid !== me.sid) {
-    try { LS.me = Object.assign(await rpc('listening_me', { p_sid: me.sid, p_pin: me.pin }) || {}, { _sid: me.sid }) } catch (e) { LS.me = null }
+    try { LS.me = Object.assign(await rpc('listening_me', { p_sid: me.sid, p_pin: me.pin }) || {}, { _sid: me.sid }); LS.offAt = 0 } catch (e) { LS.me = null; LS.offAt = e.net ? Date.now() : 0 }
   }
 }
 async function lsLoad(n) {
@@ -49,7 +50,7 @@ const lsKey = (n, m, p) => n + ':' + m + ':' + (m === 'part' ? p : 0);
 function lsBest(n, m, p) {
   const L = store.get('lsbest', {}), k = lsKey(n, m, p); let b = L[k] || null;
   for (const d of LS.me?.done || []) if (d.t === n && d.m === m && (m !== 'part' || d.p === p) && (!b || d.c > b.c)) b = { c: d.c, n: d.n };
-  return b;
+  return b && { c: +b.c || 0, n: +b.n || 0 };
 }
 function lsSaveLocal(n, m, p, c, tot) { const L = store.get('lsbest', {}), k = lsKey(n, m, p); if (!L[k] || L[k].c < c) L[k] = { c, n: tot, at: Date.now() }; store.set('lsbest', L) }
 const lsQs = P => { const r = []; for (let i = P.q[0]; i <= P.q[1]; i++) r.push(i); return r };
@@ -57,7 +58,24 @@ const lsPartOf = (t, q) => t.parts.find(P => q >= P.q[0] && q <= P.q[1]);
 
 /* ---------- answers ---------- */
 const lsNorm = s => String(s || '').toLowerCase().replace(/[‘’`]/g, "'").replace(/^(a|an|the) /, '').replace(/[".,;:!?()£$]/g, '').replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
-function lsOk(t, q, v) { const A = t.ans[q]; if (!A || v == null || v === '') return false; const nv = lsNorm(v); return A.a.some(a => lsNorm(a) === nv) }
+function lsOk(t, q, v) { const A = t.ans[q]; if (!A || v == null || v === '') return false; const nv = lsNorm(v); return A.a.some(a => lsNorm(a) === nv) || lsClockOk(t, q, v) }
+/* clock times: "7", "7:00", "7.00", "7 am", "seven o'clock" are the same answer when the gap is a time.
+   It is a time when the key or the words around the gap say so, or it is one of the gaps checked by hand on 2026-12-24 (test: question). */
+const LS_CLK = { 13: 9, 16: 12, 17: 10, 19: 14, 20: 10, 23: 10, 26: 10, 27: 10, 31: 9, 33: 14, 54: 10, 56: 10, 62: 12, 63: 13 };
+const LS_HR = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+function lsClock(s) { /* → { h, m, ap: 'a' | 'p' | '', c: written like a clock } or null */
+  const x = /^(?:at )?(\d{1,2}|[a-z]+)(?:\s*[:.]\s*(\d{2}))?\s*(a\.?\s?m\.?|p\.?\s?m\.?|o['’‘`ʼ]?\s?clock)?\.?$/.exec(String(s || '').toLowerCase().trim()); if (!x) return null;
+  const h = /^\d/.test(x[1]) ? +x[1] : LS_HR.indexOf(x[1]) + 1, m = +(x[2] || 0); if (h < 1 || h > 24 || m > 59) return null;
+  return { h, m, ap: /^[ap]\.?\s?m/.test(x[3] || '') ? x[3][0] : '', c: !!(x[2] || x[3]) };
+}
+function lsClockOk(t, q, v) {
+  const mine = lsClock(v); if (!mine) return false;
+  const K = t.ans[q].a.map(lsClock).filter(Boolean); if (!K.length) return false;
+  const P = lsPartOf(t, +q), L = ((P && P.lines) || []).map(l => l.t || '').find(l => l.includes('{{' + q + '}}')) || '', near = L.split('{{' + q + '}}')[1] || '';
+  const ap = (/^\s*([ap])\.?\s?m\b/i.exec(near) || [])[1] || (K.find(k => k.ap) || {}).ap || '';
+  if (!(LS_CLK[t.id] === +q || K.some(k => k.c) || ap || /^\s*o['’]?\s?clock/i.test(near))) return false;
+  return !(ap && mine.ap && ap.toLowerCase() !== mine.ap) && K.some(k => k.h === mine.h && k.m === mine.m);
+}
 const lsAns = (t, q) => (t.ans[q]?.a || []).slice(0, 3).join(' / ');
 function lsOptText(t, q, k) { const P = lsPartOf(t, q); if (!P || !k) return ''; const qq = (P.qs || []).concat(...(P.groups || []).map(g => g.qs)).find(x => x.n === +q); const o = (qq?.opts || P.opts || []).find(o => o.k === k); return o ? k + ' — ' + o.text : k }
 const lsShow = (t, q, v) => /^[A-J]$/.test(v || '') ? lsOptText(t, q, v) : v;
@@ -210,7 +228,7 @@ function lsMapSVG(M, title) {
     }
     /* labels */
     if (s.k) {
-      labels += `<circle cx="${cx}" cy="${cy}" r="3.6" fill="#340040" stroke="#fff" stroke-width=".7"/><text x="${cx}" y="${cy + 1.55}" text-anchor="middle" font-size="4.3" font-weight="800" fill="#eaf205">${s.k}</text>`;
+      labels += `<circle cx="${cx}" cy="${cy}" r="3.6" fill="#0f2a4a" stroke="#fff" stroke-width=".7"/><text x="${cx}" y="${cy + 1.55}" text-anchor="middle" font-size="4.3" font-weight="800" fill="#eaf205">${s.k}</text>`;
     } else if (s.t) {
       const ic = (LS_ICON.find(([re]) => re.test(s.t)) || [, ''])[1], fs = s.fs || 2.7, onRoad = c === 'road' && !IN;
       const onSt = onRoad || (c === 'road' && /road|street|avenue|lane/i.test(s.t)), v = s.v || (isR(c) && h > w * 1.6), tx = `<text x="${cx}" y="${cy + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="${onSt ? 700 : 650}" fill="${onSt ? '#fff' : c === 'water' ? '#1f5f8a' : '#3b2245'}" ${onSt ? 'paint-order="stroke" stroke="#9ea3ad" stroke-width="1.6"' : halo}${v ? ` transform="rotate(-90 ${cx} ${cy})"` : ''}${c === 'water' ? ' font-style="italic"' : ''}>${esc(s.t)}</text>`;
@@ -233,10 +251,10 @@ function lsMapSVG(M, title) {
   /* frame, title, legend, compass, scale */
   const win = IN ? `<rect x=".8" y=".8" width="${W - 1.6}" height="${H - 1.6}" fill="none" stroke="#3b2a45" stroke-width="1.6"/><rect x=".8" y=".8" width="${W - 1.6}" height="${H - 1.6}" fill="none" stroke="#cfe7f7" stroke-width=".5" stroke-dasharray="5 4"/>` : '';
   const frame = `<rect width="${W}" height="${H}" rx="1.5" fill="none" stroke="#4a2a57" stroke-width=".7"/>`;
-  const head = title ? `<g transform="translate(0 ${-TOP})"><rect width="${W}" height="${TOP - 1.2}" rx="1.5" fill="#340040"/><text x="3" y="${TOP - 3.7}" font-size="3.3" font-weight="800" fill="#fff">${esc(title)}</text><text x="${W - 3}" y="${TOP - 3.7}" text-anchor="end" font-size="2.4" font-weight="700" fill="#eaf205">${IN ? 'FLOOR PLAN' : 'MAP'}</text></g>` : '';
+  const head = title ? `<g transform="translate(0 ${-TOP})"><rect width="${W}" height="${TOP - 1.2}" rx="1.5" fill="#0f2a4a"/><text x="3" y="${TOP - 3.7}" font-size="3.3" font-weight="800" fill="#fff">${esc(title)}</text><text x="${W - 3}" y="${TOP - 3.7}" text-anchor="end" font-size="2.4" font-weight="700" fill="#eaf205">${IN ? 'FLOOR PLAN' : 'MAP'}</text></g>` : '';
   const LG = [['bldg', 'Building', `<rect x="0" y="-1.6" width="4.4" height="3.2" rx=".4" fill="${(th.roofs || ['#c98b6b'])[0]}" stroke="#4a3a40" stroke-width=".35"/>`], ['road', 'Road', '<rect x="0" y="-1.2" width="4.4" height="2.4" fill="#9ea3ad"/><path d="M0 0H4.4" stroke="#fff" stroke-width=".3" stroke-dasharray="1 .7"/>'], ['path', 'Footpath', '<rect x="0" y="-1" width="4.4" height="2" fill="#ecd9b3" stroke="#c9ad7c" stroke-width=".25" stroke-dasharray=".8 .6"/>'], ['corr', 'Corridor', '<rect x="0" y="-1.2" width="4.4" height="2.4" fill="#efe6d6" stroke="#cbbca3" stroke-width=".25"/>'], ['door', 'Door', '<path d="M0 0H1.4M3 0H4.4" stroke="#3b2a45" stroke-width=".7"/><path d="M1.4 0H3" stroke="#a7865a" stroke-width=".3" stroke-dasharray=".5 .4"/>'], ['water', 'Water', '<rect x="0" y="-1.4" width="4.4" height="2.8" rx="1" fill="#9fcbe8" stroke="#6fa9d1" stroke-width=".3"/>'], ['green', 'Grass', '<rect x="0" y="-1.4" width="4.4" height="2.8" rx="1" fill="#c3dea6" stroke="#93bd73" stroke-width=".3"/>'], ['encl', 'Enclosure', '<rect x="0" y="-1.4" width="4.4" height="2.8" rx="1" fill="#b9d99a" stroke="#4f7a3a" stroke-width=".35" stroke-dasharray="1 .5"/>'], ['rail', 'Railway', '<path d="M0 0H4.4" stroke="#6b6470" stroke-width="1.6" stroke-dasharray=".35 1"/><path d="M0 0H4.4" stroke="#4a4450" stroke-width=".4"/>'], ['hedge', 'Hedge', '<path d="M.4 0H4" stroke="#5e8f4a" stroke-width="1.4" stroke-linecap="round"/>'], ['wall', 'Wall / fence', '<path d="M0 0H4.4" stroke="#7d6a5a" stroke-width=".6" stroke-dasharray="1.2 .5"/>'], ['vines', 'Vines', '<path d="M.4 0H4" stroke="#6f9a4e" stroke-width=".9" stroke-linecap="round"/>'], ['tree', 'Trees', th.pine ? '<path d="M2.2 -1.8L3.6 1.4H.8Z" fill="#3f7a4e"/>' : '<circle cx="2.2" r="1.5" fill="#6fa35a"/>'], ['ent', 'Entrance', '<path d="M2.2 -1.7 L3.6 .5 L2.7 .5 L2.7 1.7 L1.7 1.7 L1.7 .5 L.8 .5 Z" fill="#d6336c"/>']].filter(l => used.has(l[0]));
   let lx = 2; const leg = LG.map(([, n, sw]) => { const o = `<g transform="translate(${lx} 0)">${sw}<text x="5.6" y=".9" font-size="2.4" font-weight="600" fill="#3b2245">${n}</text></g>`; lx += 7 + n.length * 1.35; return o }).join('');
-  const comp = M.n ? `<g transform="translate(${W - 5} 0)"><circle r="3.9" fill="#fff" stroke="#4a2a57" stroke-width=".35"/><path d="M0 -3.4L.9 0L0 3.4L-.9 0Z" fill="#c9bfd1"/><path d="M0 -3.4L.9 0H-.9Z" fill="#d6336c"/><path d="M-3.4 0L0 -.7L3.4 0L0 .7Z" fill="#c9bfd1" opacity=".7"/><text y="-4.5" text-anchor="middle" font-size="2.3" font-weight="800" fill="#340040">N</text></g>` : '';
+  const comp = M.n ? `<g transform="translate(${W - 5} 0)"><circle r="3.9" fill="#fff" stroke="#4a2a57" stroke-width=".35"/><path d="M0 -3.4L.9 0L0 3.4L-.9 0Z" fill="#c9bfd1"/><path d="M0 -3.4L.9 0H-.9Z" fill="#d6336c"/><path d="M-3.4 0L0 -.7L3.4 0L0 .7Z" fill="#c9bfd1" opacity=".7"/><text y="-4.5" text-anchor="middle" font-size="2.3" font-weight="800" fill="#0f2a4a">N</text></g>` : '';
   const scale = IN ? '' : `<g transform="translate(${W - (M.n ? 26 : 18)} 0)"><path d="M0 0H12" stroke="#3b2245" stroke-width=".5"/><path d="M0 -.9V.9M6 -.6V.6M12 -.9V.9" stroke="#3b2245" stroke-width=".4"/><text x="6" y="2.9" text-anchor="middle" font-size="1.9" fill="#3b2245">${IN ? '10 m' : '100 m'}</text></g>`;
   const room = W - (IN ? 12 : M.n ? 30 : 22), k = Math.min(1, room / lx);
   const foot = `<g transform="translate(0 ${BOT + FOOT / 2})"><g transform="scale(${k.toFixed(3)})">${leg}</g>${scale}${comp}</g>`;
@@ -247,14 +265,15 @@ const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xa
 /* ---------- styles ---------- */
 (function () {
   const css = `
-.lhero{background:linear-gradient(160deg,color-mix(in srgb,#0e7490 70%,var(--plum)) 0%,var(--plum) 62%,#1c0022 100%)}
+.lhero{background:linear-gradient(160deg,color-mix(in srgb,#0e7490 70%,var(--plum)) 0%,var(--plum) 62%,#081a30 100%)}
 .lbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(255,255,255,.1);border-radius:12px;padding:4px 8px;min-width:min(100%,300px);flex:1;max-width:520px}
 .lbar button *,#rmPlay *{pointer-events:none}
-.lbar button{min-height:34px;padding:2px 10px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:15px}
+.lbar button{min-height:44px;min-width:44px;padding:2px 10px;background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-size:15px}
+.lbar #lsPP{min-width:48px}.lbar select{min-height:44px;font-size:16px;width:auto;padding:2px 6px}
 .lbar button.g{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.3)}
 .lbar .pg{flex:1;min-width:90px;height:8px;border-radius:9px;background:rgba(255,255,255,.22);overflow:hidden;cursor:pointer;position:relative}
 .lbar .pg i{display:block;height:100%;width:0;background:var(--acc)}
-.lbar .tt{font:700 14px Onest,system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lbar .tt{font:700 14px 'Plus Jakarta Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lbar .lv{font-size:13px;white-space:nowrap}
 .lx .rx-pane{max-width:1000px;margin:0 auto;width:100%}
 .lnotes{border:2px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--card)}.lnotes h3{margin:8px 0 6px;color:var(--blue)}.lnotes p{margin:0 0 10px}
@@ -267,7 +286,7 @@ const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xa
 .ltr{margin-top:16px}.ltr p{margin:0 0 8px;padding:6px 10px;border-radius:10px;cursor:default}.ltr p[data-t]{cursor:pointer}.ltr p[data-t]:hover{background:var(--soft)}
 .ltr .sp{font-weight:800;color:var(--blue);margin-right:6px}.ltr .uz{display:block;color:var(--mut);font-size:15px}
 .ltr p.on{background:color-mix(in srgb,var(--acc) 45%,transparent)}
-.lstart{position:fixed;inset:0;z-index:25;background:rgba(20,0,30,.55);display:grid;place-items:center;padding:16px}
+.lstart{position:fixed;inset:0;z-index:25;background:var(--scrim,rgba(8,19,34,.55));display:grid;place-items:center;padding:16px}
 .lstart .card{max-width:560px;text-align:center}
 .lpl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
 .lst-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:16px 0 0;padding:14px 16px;border-left:5px solid var(--acc)}
@@ -353,7 +372,7 @@ RV.lpart = async function (p) {
   app.innerHTML = skel(3); await live(lsState());
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><button data-go="listening">← Listening</button>
   <h1 style="margin:14px 0 4px">${LS_P[p].ic} Part ${p}: ${esc(lsPN(p))}</h1><p class="note" style="margin:0;font-size:16px">${LS_P[p].lv} · ${esc(T(...LS_P[p].d))}</p>
-  <div class="card" style="margin-top:16px"><h3>💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${LS_TIPS[p].map(x => `<li>${esc(T(...x))}</li>`).join('')}</ol><button class="sm" style="margin-top:10px" data-go="lstrat" data-id="${p}">📘 ${T('Strategy lesson for this part', 'Shu part uchun strategiya darsi')}</button></div>
+  <div class="card" style="margin-top:16px"><h3 role="heading" aria-level="2">💡 ${T('How to do this part', 'Qanday ishlash kerak?')}</h3><ol style="margin:6px 0 0;padding-left:20px;line-height:1.6">${LS_TIPS[p].map(x => `<li>${esc(T(...x))}</li>`).join('')}</ol><button class="sm" style="margin-top:10px" data-go="lstrat" data-id="${p}">📘 ${T('Strategy lesson for this part', 'Shu part uchun strategiya darsi')}</button></div>
   <h2>${T('Choose a test', 'Testni tanlang')}</h2><div class="rtests">${Array.from({ length: LS.n }, (_, i) => { const n = i + 1, lk = lsLocked(n), b = lsBest(n, 'part', p); return `<button class="card rtc ${lk ? 'lk' : ''}" style="text-align:left" data-go="${lk ? 'premium' : 'ltest'}" data-id="${n}|part|${p}"><span class="hd"><b>Test ${n}</b>${n <= lsFree() ? `<span class="pill rfree">${T('Free', 'Bepul')}</span>` : n === window.WEEK?.l ? `<span class="pill rfree wmp">${T('Free this week', 'Shu hafta bepul')}</span>` : `<span class="pill rprem">Premium</span>`}</span><span class="note">${b ? `✅ ${T('Best', 'Eng yaxshi')}: <b>${b.c}/${b.n}</b>` : T('Not done yet', 'Hali ishlanmagan')}</span></button>` }).join('')}</div></div>`;
 };
 
@@ -410,9 +429,9 @@ function lsStLesson(S, L) {
   return `<div class="lst-wrap"><button data-go="lstrat">← ${T('Strategy lessons', 'Strategiya darslari')}</button>
   <p class="lst-kick" style="--c:${LS_C[L.p]}">Part ${L.p} · ${P.ic} ${esc(lsPN(L.p))} · ${P.lv}</p>
   <h1 class="lst-h1">${lsTx(L.title)}</h1>
-  <div class="card lst-c"><h3>🎯 ${T('What this part tests', 'Bu part nimani tekshiradi')}</h3><p>${lsTx(L.tests)}</p></div>
-  <div class="card lst-c"><h3>💡 ${T('Strategies', 'Strategiyalar')}</h3><ol class="lst-tips">${L.tips.map(x => `<li>${lsTx(x)}</li>`).join('')}</ol></div>
-  <div class="card lst-c"><h3>📖 ${T('Worked example', 'Namuna tahlili')}</h3><p class="lst-ctx">${lsTx(ex.task)}</p>${ex.map ? lsStMap(ex.map) : ''}${ex.list ? `<ul class="lst-list">${ex.list.map(o => `<li><b>${o.k}</b> ${esc(o.text)}</li>`).join('')}</ul>` : ''}${lsStScript(ex.script, true)}${exQ}<div class="lst-steps">${ex.steps.map(s => `<p>${esc(s)}</p>`).join('')}</div></div>
+  <div class="card lst-c"><h3 role="heading" aria-level="2">🎯 ${T('What this part tests', 'Bu part nimani tekshiradi')}</h3><p>${lsTx(L.tests)}</p></div>
+  <div class="card lst-c"><h3 role="heading" aria-level="2">💡 ${T('Strategies', 'Strategiyalar')}</h3><ol class="lst-tips">${L.tips.map(x => `<li>${lsTx(x)}</li>`).join('')}</ol></div>
+  <div class="card lst-c"><h3 role="heading" aria-level="2">📖 ${T('Worked example', 'Namuna tahlili')}</h3><p class="lst-ctx">${lsTx(ex.task)}</p>${ex.map ? lsStMap(ex.map) : ''}${ex.list ? `<ul class="lst-list">${ex.list.map(o => `<li><b>${o.k}</b> ${esc(o.text)}</li>`).join('')}</ul>` : ''}${lsStScript(ex.script, true)}${exQ}<div class="lst-steps">${ex.steps.map(s => `<p>${esc(s)}</p>`).join('')}</div></div>
   <h2 class="lst-h2">✍️ ${T('Your turn', 'Endi siz')}</h2>${L.practice.map(item).join('')}
   <div class="card lst-cta"><b>${T('Ready? Try a real part now.', 'Tayyormisiz? Endi haqiqiy partni ishlang.')}</b><span class="note">Listening Test ${tn} · Part ${L.p} · ${T('free', 'bepul')}</span>
    <div class="row"><button class="pri big" data-go="ltest" data-id="${esc(L.go)}">🎧 ${T('Practise now', 'Endi mashq qiling')}</button><button data-go="lpart" data-id="${L.p}">${T('All tests for this part', 'Shu partning barcha testlari')}</button></div></div>
@@ -484,31 +503,55 @@ function lsTrHTML(P, open) {
 }
 function lsQsOf(E) { return E.mode === 'mock' ? Array.from({ length: 35 }, (_, i) => i + 1) : lsQs(E.t.parts[E.part - 1]) }
 
-/* audio: one <audio>, one part at a time */
-function lsAudio() { if (!LS.au) { LS.au = new Audio(); LS.au.preload = 'auto' } return LS.au }
-function lsPlayPart(P, at, autoplay) {
-  const a = lsAudio(), src = new URL(P.audio, location.href).href;
-  if (a.src !== src) { a.src = src; a.load() }
-  LS.stopAt = 0;
-  const go2 = () => { try { a.currentTime = at || 0 } catch (e) { } if (autoplay) a.play().catch(() => lsNeedTap()) };
+/* audio: one <audio>, one part at a time. A file that does not load (or stops loading for 12 s) shows a card with "Try again" at the same second */
+function lsAudio() {
+  if (!LS.au) {
+    const a = LS.au = new Audio(); a.preload = 'auto';
+    const calmDown = () => { clearTimeout(LS.wT); document.querySelector('.laerr.slow')?.remove() };
+    const watch = () => { clearTimeout(LS.wT); LS.wT = setTimeout(() => { if (a.readyState < 3 && (!a.paused || (LS.req && LS.req.play && a.readyState < 1))) lsErrCard(true) }, 12000) };
+    a.addEventListener('error', () => { clearTimeout(LS.wT); if (LS.req && a.error) lsErrCard() });
+    ['waiting', 'stalled', 'play'].forEach(n => a.addEventListener(n, watch));
+    ['playing', 'timeupdate', 'canplay', 'pause'].forEach(n => a.addEventListener(n, calmDown));
+    a.addEventListener('timeupdate', () => { if (a.currentTime) LS.pos = a.currentTime });
+    LS.watch = watch;
+  }
+  return LS.au;
+}
+function lsPlayPart(P, at, autoplay, fresh) {
+  const a = lsAudio(), src = new URL(P.audio, location.href).href, my = LS.req = { P, at: at || 0, play: !!autoplay };
+  if (a.src !== src || a.error || fresh) { a.src = src; a.load() }
+  LS.stopAt = 0; LS.pos = at || 0; document.querySelector('.laerr')?.remove(); if (autoplay && a.readyState < 3) LS.watch();
+  const go2 = () => { if (LS.req !== my) return; try { a.currentTime = at || 0 } catch (e) { } if (autoplay) a.play().catch(lsPlayErr) };
   if (a.readyState >= 1) go2(); else a.addEventListener('loadedmetadata', go2, { once: true });
+}
+/* play() was refused: a broken file → the error card; a browser that wants a tap first → "tap to continue" */
+function lsPlayErr(e) { if (LS.au && LS.au.error) lsErrCard(); else if (!e || e.name !== 'AbortError') lsNeedTap() }
+function lsErrCard(slow) {
+  const E = LS.E, r = LS.req, old = document.querySelector('.laerr'); if (!E || !r || !document.querySelector('.rx.lx') || (old && (slow || !old.classList.contains('slow')))) return;
+  if (old) old.remove(); document.querySelector('.ltap')?.remove();
+  const at = LS.pos || r.at, play = r.play || !LS.au.paused || (E.mode === 'mock' && !E.rev), stop = LS.stopAt, d = document.createElement('div'); d.className = 'lstart laerr' + (slow ? ' slow' : '');
+  d.innerHTML = `<div class="card"><div style="font-size:40px">${window.LI ? LI('wifi-off') : '🔇'}</div><h2 style="margin:6px 0">${slow ? T('The audio is loading slowly', 'Audio sekin yuklanyapti') : T('The audio did not load', 'Audio yuklanmadi')}</h2><p style="margin:0 0 14px">${T('Your answers are saved. Check the internet and try again.', 'Javoblaringiz saqlangan. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri big" data-ar="1">${T('Try again', 'Qayta urinish')}</button><button class="big" data-ar="0">${slow ? T('Wait', 'Kutish') : T('Close', 'Yopish')}</button></div></div>`;
+  document.body.appendChild(d); const shut = cpModal(d, slow ? T('The audio is loading slowly', 'Audio sekin yuklanyapti') : T('The audio did not load', 'Audio yuklanmadi'), () => d.remove());
+  d.querySelector('[data-ar="1"]').onclick = () => { shut(); if (LS.E === E) { lsPlayPart(r.P, at, play, true); LS.stopAt = stop } };
+  d.querySelector('[data-ar="0"]').onclick = shut;
 }
 function lsNeedTap() {
   if (document.querySelector('.lstart')) return;
-  const d = document.createElement('div'); d.className = 'lstart';
+  const d = document.createElement('div'); d.className = 'lstart ltap';
   d.innerHTML = `<div class="card"><div style="font-size:46px">🔊</div><p style="font-size:18px">${T('Tap to continue the audio.', 'Audioni davom ettirish uchun bosing.')}</p><button class="pri big" id="lsTap">▶ ${T('Continue', 'Davom etish')}</button></div>`;
-  document.body.appendChild(d); d.querySelector('#lsTap').onclick = () => { d.remove(); LS.au.play().catch(() => { }) };
+  document.body.appendChild(d); d.querySelector('#lsTap').onclick = () => { d.remove(); LS.au.play().catch(e => { if (LS.au.error) lsPlayErr(e) }) };
 }
 function lsBarHTML(E) {
   if (E.mode === 'mock' && !E.rev) return `<div class="lbar" id="lsBar"><button id="lsPP" aria-label="${T('Pause / play', 'Toʻxtatish / davom ettirish')}" title="${T('Pause / play', 'Toʻxtatish / davom ettirish')}">${LS.au && !LS.au.paused ? '⏸' : '▶'}</button><span class="lv">🔊 <span id="lsNow">${E.ap ? 'Part ' + E.ap : ''}</span></span><span class="pg"><i id="lsPg"></i></span><span class="tt" id="lsTt">0:00</span></div>`;
-  return `<div class="lbar" id="lsBar"><button id="lsPP" aria-label="${T('Play', 'Tinglash')}">▶</button><button class="g" id="lsBk" title="${T('Back 5 s', '5 soniya orqaga')}">↺ 5</button><span class="pg" id="lsPgW" title="${T('Jump', 'Oʻtish')}"><i id="lsPg"></i></span><span class="tt" id="lsTt">0:00</span><select id="lsSp" style="width:auto;min-height:34px;padding:2px 6px;font-size:13px" aria-label="${T('Speed', 'Tezlik')}"><option value="1">1×</option><option value="0.9">0.9×</option><option value="0.8">0.8×</option></select></div>`;
+  return `<div class="lbar" id="lsBar"><button id="lsPP" aria-label="${T('Play', 'Tinglash')}">▶</button><button class="g" id="lsBk" title="${T('Back 5 s', '5 soniya orqaga')}">↺ 5</button><span class="pg" id="lsPgW" title="${T('Jump', 'Oʻtish')}"><i id="lsPg"></i></span><span class="tt" id="lsTt">0:00</span><select id="lsSp" aria-label="${T('Speed', 'Tezlik')}"><option value="1">1×</option><option value="0.9">0.9×</option><option value="0.8">0.8×</option></select></div>`;
 }
-function lsPPSet(b, paused) { const k = paused ? 'p' : 'g'; if (b.dataset.st === k) return; b.dataset.st = k; b.textContent = paused ? '▶' : '⏸'; b.setAttribute('aria-pressed', paused ? 'false' : 'true') }
+function lsPPSet(b, paused) { const k = paused ? 'p' : 'g'; if (b.dataset.st === k) return; b.dataset.st = k; b.textContent = paused ? '▶' : '⏸'; b.setAttribute('aria-label', paused ? T('Play', 'Tinglash') : T('Pause', 'Pauza')) }
+const lsKeep = E => { if (!E.rev && !E.duel) cpCurSet('lscur', E.key, { ans: E.ans, start: E.start, el: Math.round((Date.now() - E.start) / 1000), ap: E.ap, apos: E.apos, endAt: E.endAt }) };
 function lsWireBar(E) {
   const a = lsAudio(), pg = $('#lsPg'), tt = $('#lsTt');
   const upd = () => { if (LS.stopAt && a.currentTime > LS.stopAt) { LS.stopAt = 0; a.pause() } const p0 = $('#lsPP'); if (p0) { lsPPSet(p0, a.paused); p0.disabled = E.mode === 'mock' && !E.rev && !E.ap } if (!pg || !a.duration) return; pg.style.width = (a.currentTime / a.duration * 100) + '%'; tt.textContent = lsFmt(a.currentTime) + ' / ' + lsFmt(a.duration); lsHiTr(E, a.currentTime) };
   a.ontimeupdate = upd; a.onplay = a.onpause = upd;
-  const pp = $('#lsPP'); if (pp) pp.onclick = e => { e.preventDefault(); e.stopPropagation(); if (E.mode === 'mock' && !E.rev && !E.ap) return; if (a.paused) a.play().catch(() => lsNeedTap()); else { a.pause(); if (E.mode === 'mock' && !E.rev && E.ap) { E.apos = a.currentTime; store.set('lscur', { k: E.key, ans: E.ans, start: E.start, ap: E.ap, apos: E.apos, endAt: E.endAt }) } } upd() };
+  const pp = $('#lsPP'); if (pp) pp.onclick = e => { e.preventDefault(); e.stopPropagation(); if (E.mode === 'mock' && !E.rev && !E.ap) return; if (a.paused) a.play().catch(lsPlayErr); else { a.pause(); if (E.mode === 'mock' && !E.rev && E.ap) { E.apos = a.currentTime; lsKeep(E) } } upd() };
   const bk = $('#lsBk'); if (bk) bk.onclick = () => { a.currentTime = Math.max(0, a.currentTime - 5) };
   const w = $('#lsPgW'); if (w) w.onclick = e => { const r = w.getBoundingClientRect(); if (a.duration) a.currentTime = (e.clientX - r.left) / r.width * a.duration };
   const sp = $('#lsSp'); if (sp) { sp.value = String(a.playbackRate || 1); sp.onchange = () => { a.playbackRate = +sp.value } }
@@ -522,14 +565,14 @@ function lsHiTr(E, t) {
 
 function lsRender() {
   const E = LS.E, t = E.t, P = t.parts[E.cur - 1], qs = lsQsOf(E);
-  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = lsQs(p), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}">${E.ap === p.n && !E.rev ? '🔊 ' : ''}<span class="pl">Part </span><span class="ps">P</span>${p.n} <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}<span class="pnm">: ${esc(lsPN(E.part))}</span></span>`;
+  const tabs = E.mode === 'mock' ? `<div class="rx-tabs">${t.parts.map(p => { const q = lsQs(p), d = q.filter(x => E.ans[x]).length; return `<button data-rp="${p.n}" class="${p.n === E.cur ? 'on' : ''}">${E.ap === p.n && !E.rev ? '🔊 ' : ''}<span class="pl">Part ${p.n}</span><span class="ps">P${p.n}</span> <small>${d}/${q.length}</small></button>` }).join('')}</div>` : `<span class="pill" style="background:rgba(255,255,255,.14);color:#fff">Part ${E.part}<span class="pnm">: ${esc(lsPN(E.part))}</span></span>`;
   const navBtn = q => { const cl = E.rev ? (lsOk(t, q, E.ans[q]) ? 'ok' : 'bad') : E.ans[q] ? 'a' : ''; return `<button class="${cl}" data-rq="${q}" data-pp="${lsPartOf(t, q).n}">${q}</button>` };
   const x = document.querySelector('.rx') || (() => { const d = document.createElement('div'); d.className = 'rx lx'; document.body.appendChild(d); return d })();
   document.body.classList.add('rdx-on');
   const sc = x.querySelector('#rxA')?.scrollTop || 0, same = x.dataset.cur === String(E.cur);
   if (!E.rev) rdHlSave(E);
   x.dataset.cur = E.cur;
-  x.innerHTML = `<div class="rx-top"><b>Listening Test ${t.id}</b>${tabs}${lsBarHTML(E)}<span class="sp"></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose">✕</button>` : `${E.mode === 'mock' ? `<span class="tm" id="rxTm" title="${T('Time to check after the audio', 'Audiodan keyin tekshirish vaqti')}">${E.endAt ? '--:--' : '🎧'}</span>` : `<span class="tm" id="rxTm">--:--</span>`}<button id="rxClose" title="${T('Leave', 'Chiqish')}">✕</button>`}</div>
+  x.innerHTML = `<div class="rx-top"><b role="heading" aria-level="1">Listening Test ${t.id}</b>${tabs}${lsBarHTML(E)}<span class="sp"></span>${E.rev ? `<span class="pill" style="background:var(--acc);color:var(--acc-ink)">${E.score}/${E.tot}</span><button id="rxRes">📊 ${T('Result', 'Natija')}</button><button id="rxClose" aria-label="${T('Close', 'Yopish')}">✕</button>` : `${E.mode === 'mock' ? `<span class="tm" id="rxTm" title="${T('Time to check after the audio', 'Audiodan keyin tekshirish vaqti')}">${E.endAt ? '--:--' : '🎧'}</span>` : `<span class="tm" id="rxTm">--:--</span>`}<button id="rxClose" title="${T('Leave', 'Chiqish')}" aria-label="${T('Leave', 'Chiqish')}">✕</button>`}</div>
    <div class="rx-body one"><div class="rx-pane" id="rxA">${lsPartHTML(E, P)}</div></div>
    <div class="rx-nav" data-cur="${E.cur}"><span class="lbl">${E.rev ? T('Tap a number to see why', 'Izoh uchun raqamni bosing') : T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length}</span>${qs.map(navBtn).join('')}${E.rev ? '' : `<button class="rx-fin" id="rxSub">✅ <span class="finL">${T('Finish test', 'Testni yakunlash')}</span><span class="finS">${T('Finish', 'Yakunlash')}</span></button>`}</div><button id="rxHl" type="button">🖍 ${T('Highlight', 'Belgilash')}</button>`;
   if (!E.rev) rdHlRestore(x, E);
@@ -540,7 +583,7 @@ function lsRender() {
   x.querySelectorAll('details.ltr').forEach(d => d.ontoggle = () => { E.trOpen = E.trOpen || {}; E.trOpen[d.dataset.trp] = d.open });
   x.querySelectorAll('.ltr p[data-t]').forEach(p => p.onclick = () => { if (E.mode === 'mock' && !E.rev) return; lsPlayPart(P, +p.dataset.t, true) });
   if (!E.rev) {
-    const save = () => { store.set('lscur', { k: E.key, ans: E.ans, start: E.start, ap: E.ap, apos: E.apos, endAt: E.endAt }); lsNavMark() };
+    const save = () => { lsKeep(E); lsNavMark() };
     x.querySelectorAll('input.rg').forEach(i => i.oninput = () => { const v = i.value.trim(); if (v) E.ans[i.dataset.q] = v; else delete E.ans[i.dataset.q]; save() });
     x.querySelectorAll('input[type=radio]').forEach(i => i.onchange = () => { E.ans[i.dataset.q] = i.value; save() });
     x.querySelectorAll('select.rsel').forEach(s => s.onchange = () => { if (s.value) E.ans[s.dataset.q] = s.value; else delete E.ans[s.dataset.q]; save() });
@@ -556,7 +599,7 @@ function lsRender() {
   lsTick();
 }
 function lsNavMark() { const E = LS.E, x = document.querySelector('.rx'); if (!x || E.rev) return; const qs = lsQsOf(E); x.querySelectorAll('[data-rq]').forEach(b => b.classList.toggle('a', !!E.ans[b.dataset.rq])); const l = x.querySelector('.rx-nav .lbl'); if (l) l.textContent = T('Answered', 'Javob berilgan') + ': ' + qs.filter(q => E.ans[q]).length + '/' + qs.length; x.querySelectorAll('.rx-tabs [data-rp]').forEach(b => { const q = lsQs(E.t.parts[+b.dataset.rp - 1]); b.querySelector('small').textContent = q.filter(z => E.ans[z]).length + '/' + q.length }) }
-function lsFocus(q) { const x = document.querySelector('.rx'), el = x.querySelector(`[data-q="${q}"]`), box = x.querySelector('#rq' + q) || el; box?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus({ preventScroll: true }), 250) }
+function lsFocus(q) { const x = document.querySelector('.rx'), el = x.querySelector(`[data-q="${q}"]`), box = x.querySelector('#rq' + q) || el; box?.scrollIntoView({ behavior: cpSmooth(), block: 'center' }); setTimeout(() => el?.focus({ preventScroll: true }), 250) }
 function lsTick() {
   const E = LS.E; clearInterval(LS.timer); if (E.rev) return;
   const f = () => {
@@ -570,33 +613,35 @@ function lsTick() {
 function lsMockPlay(from, at) {
   const E = LS.E, t = E.t, a = lsAudio();
   E.ap = from; E.cur = from; lsRender();
-  a.onended = () => { if (LS.E !== E || E.rev) return; if (E.ap < t.parts.length) lsMockPlay(E.ap + 1, 0); else { E.ap = 0; E.endAt = Date.now(); store.set('lscur', { k: E.key, ans: E.ans, start: E.start, ap: 0, apos: 0, endAt: E.endAt }); lsRender(); alertBox(T(`The recording has finished. You have ${lsAfter / 60} minutes to check your answers.`, `Yozuv tugadi. Javoblarni tekshirish uchun ${lsAfter / 60} daqiqa bor.`)) } };
+  a.onended = () => { if (LS.E !== E || E.rev) return; if (E.ap < t.parts.length) lsMockPlay(E.ap + 1, 0); else { E.ap = 0; E.endAt = Date.now(); E.apos = 0; lsKeep(E); lsRender(); alertBox(T(`The recording has finished. You have ${lsAfter / 60} minutes to check your answers.`, `Yozuv tugadi. Javoblarni tekshirish uchun ${lsAfter / 60} daqiqa bor.`)) } };
   lsPlayPart(t.parts[from - 1], at || 0, true);
   lsWireBar(E);
-  const keep = () => { if (LS.E !== E || E.rev || !E.ap) return; E.apos = a.currentTime; if (Math.round(a.currentTime) % 3 === 0) store.set('lscur', { k: E.key, ans: E.ans, start: E.start, ap: E.ap, apos: E.apos, endAt: E.endAt }) };
+  if (LS.keepF) a.removeEventListener('timeupdate', LS.keepF); /* one listener, not one per part */
+  let last = -1; const keep = LS.keepF = () => { if (LS.E !== E || E.rev || !E.ap || !a.currentTime) return; E.apos = a.currentTime; const s = Math.floor(a.currentTime / 3); if (s !== last) { last = s; lsKeep(E) } };
   a.addEventListener('timeupdate', keep);
 }
 function lsAsk(msg, yes, no) {
   return new Promise(res => {
-    document.querySelector('.lask')?.remove();
-    const d = document.createElement('div'); d.className = 'lstart lask';
+    document.querySelector('.lask [data-a="0"]')?.click(); document.querySelector('.lask')?.remove();
+    const d = document.createElement('div'); d.className = 'lstart lask'; let ans = false;
     d.innerHTML = `<div class="card"><p style="font-size:17px;line-height:1.5;margin:4px 0 14px">${esc(msg)}</p><div class="row" style="justify-content:center"><button class="pri big" data-a="1">${esc(yes)}</button><button class="big" data-a="0">${esc(no)}</button></div></div>`;
-    d.onclick = e => { const b = e.target.closest('[data-a]'); if (!b && e.target !== d) return; d.remove(); res(!!b && b.dataset.a === '1') };
-    document.body.appendChild(d); d.querySelector('[data-a="1"]').focus({ preventScroll: true }); /* Enter = yes, Esc = no (brand/testui.js) */
+    document.body.appendChild(d); const shut = cpModal(d, msg, () => { d.remove(); res(ans) });
+    d.onclick = e => { const b = e.target.closest('[data-a]'); if (!b && e.target !== d) return; ans = !!b && b.dataset.a === '1'; shut() };
+    d.querySelector('[data-a="1"]').focus({ preventScroll: true }); /* Enter = yes, Esc = no (brand/testui.js) */
   });
 }
-function lsClose() { lsStop(); document.querySelector('.rx')?.remove(); document.querySelector('.rmod')?.remove(); document.querySelector('.lstart')?.remove() }
+function lsClose() { lsStop(); document.querySelector('.lask [data-a="0"]')?.click(); document.querySelector('.rx')?.remove(); document.querySelector('.rmod')?.remove(); document.querySelector('.lstart')?.remove() }
 
 RV.ltest = async function (id) {
   lsStop(); const [n0, mode, p0] = String(id || '').split('|'), n = +n0, part = +p0 || 0;
   if (!n || (n > LS.n && !(window.hwRlOpen && hwRlOpen('l', n))) || !['mock', 'part'].includes(mode)) return go('listening');
   app.innerHTML = skel(3); await live(lsState());
-  if (lsLocked(n)) return go('premium');
-  let t; try { t = await live(lsLoad(n)) } catch (e) { if (e.code === 'login' || /wrong pin/i.test(e.message)) { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return planNow() ? planStop('test', 'listening') : go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id, e); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="listening">← Listening</button></div>`; return }
+  if (lsLocked(n)) return RD.dead ? rdDeadCard('listening') : go('premium');
+  let t; try { t = await live(lsLoad(n)) } catch (e) { if (/wrong pin/i.test(e.message)) return rdDeadCard('listening'); if (e.code === 'login') { store.set('afterLogin', 'listening'); return go('account') } if (/premium/i.test(e.message)) return planNow() ? planStop('test', 'listening') : go('premium'); if (e.net && typeof rdNetCard === 'function') return rdNetCard('listening', 'ltest', id, e); window.errReport && errReport('listening t' + n + ': ' + e.message, 'ltest'); app.innerHTML = `<div class="card"><p>${/no key/.test(e.message) ? T('This test is being set up and will open soon. Please choose another test for now.', 'Bu test hozir sozlanmoqda va tez orada ochiladi. Hozircha boshqa testni tanlang.') : T('Could not open the test', 'Testni ochib boʻlmadi') + ': ' + esc(errT(e))}</p><button data-go="listening">← Listening</button></div>`; return }
   if (mode === 'part' && !t.parts[part - 1]) return go('listening');
-  const key = lsKey(n, mode, part), cur = store.get('lscur', null), resume = cur && cur.k === key && Date.now() - cur.start < 3 * 3600e3;
+  const key = lsKey(n, mode, part), cur = cpCurGet('lscur', key), resume = !!cur; /* the audio sets the pace, so an unfinished test can always go on from its place */
   if (mode === 'mock' && !resume && !mockFree('l', n) && !(await live(planUse('mock', 'l' + n)))) return planStop('mock', 'listening');
-  LS.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? cur.start : Date.now(), rev: false, back: mode === 'part' ? 'lpart' : 'listening', backId: mode === 'part' ? part : undefined, ap: 0, apos: 0, endAt: resume ? cur.endAt || 0 : 0 };
+  LS.E = { t, mode, part, key, cur: mode === 'part' ? part : 1, ans: resume ? cur.ans : {}, start: resume ? Date.now() - cpCurEl(cur) * 1000 : Date.now(), rev: false, back: mode === 'part' ? 'lpart' : 'listening', backId: mode === 'part' ? part : undefined, ap: 0, apos: resume ? cur.apos || 0 : 0, endAt: resume ? cur.endAt || 0 : 0 };
   const E = LS.E;
   app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto;text-align:center"><p class="note">${T('The test is open.', 'Test ochiq.')}</p><button class="pri" id="lsBack">${T('Back to the test', 'Testga qaytish')}</button></div>`;
   $('#lsBack').onclick = () => lsRender();
@@ -608,21 +653,21 @@ RV.ltest = async function (id) {
   const rs = resume && cur.ap;
   d.innerHTML = `<div class="card"><div style="font-size:46px">🎧</div><h2 style="margin:6px 0">Listening Test ${n}</h2><p style="font-size:17px;line-height:1.55">${T('6 parts, 35 questions. Each recording is played twice, like the real exam. You can pause the audio with the ⏸ button at the top. Before each part you have time to read the questions. After the last part you get 3 minutes to check.', '6 ta part, 35 ta savol. Har bir yozuv ikki marta eshittiriladi, xuddi haqiqiy imtihondagidek. Audioni yuqoridagi ⏸ tugmasi bilan toʻxtatib turish mumkin. Har bir partdan oldin savollarni oʻqish uchun vaqt beriladi. Oxirgi partdan keyin tekshirish uchun 3 daqiqa bor.')}</p>
    <p class="note">🔊 ${T('Put on headphones and check the volume.', 'Quloqchin taqing va ovoz balandligini tekshiring.')}</p><button class="pri big" id="lsGo">▶ ${rs ? T('Continue from Part ', 'Davom etish: Part ') + cur.ap : T('Start the test', 'Testni boshlash')}</button></div>`;
-  document.body.appendChild(d);
+  document.body.appendChild(d); d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Listening Test ' + n); d.querySelector('#lsGo').focus({ preventScroll: true });
   d.querySelector('#lsGo').onclick = () => { d.remove(); if (!rs) E.start = Date.now(); lsMockPlay(rs ? cur.ap : 1, rs ? Math.max(0, (cur.apos || 0) - 3) : 0) };
 };
 
 async function lsSubmit() {
-  const E = LS.E; clearInterval(LS.timer); if (LS.au) LS.au.pause();
-  const qs = lsQsOf(E), secs = Math.round((Date.now() - E.start) / 1000);
+  const E = LS.E; if (!E || E.rev) return; /* a second tap or the timer: the result is saved once */
+  clearInterval(LS.timer); if (LS.au) LS.au.pause();
+  const qs = lsQsOf(E), secs = Math.max(0, Math.min(7200, Math.round((Date.now() - E.start) / 1000)));
   E.score = qs.filter(q => lsOk(E.t, q, E.ans[q])).length; E.tot = qs.length; E.secs = secs; E.rev = true; E.when = Date.now();
-  try { localStorage.removeItem('mls_lscur') } catch (e) { }
+  cpCurDel('lscur', E.key);
   lsSaveLocal(E.t.id, E.mode, E.part, E.score, E.tot);
   const me = ME(); E.saved = null;
   if (me && cloudOn()) {
     const A = {}; qs.forEach(q => A[q] = E.ans[q] || '');
-    try { E.pts = await rpcKeep('listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }); E.saved = true; LS.me = null }
-    catch (e) { E.saved = false; E.kept = e.kept }
+    cpSend(E, 'listening_save', { p_sid: me.sid, p_pin: me.pin, p_test: E.t.id, p_mode: E.mode, p_part: E.mode === 'part' ? E.part : null, p_correct: E.score, p_total: E.tot, p_secs: secs, p_answers: A }, () => { LS.me = null });
   }
   lsClose(); lsResult();
   if (window.hwRlDone) hwRlDone('l', E.t.id, E.mode, E.part, E.score, E.tot);
@@ -637,28 +682,28 @@ function lsResult() {
   const words = parts.flatMap(P => (P.words || []).map((w, i) => Object.assign({ id: 'l:' + t.id + ':' + P.n + ':' + i }, w)));
   /* next open test of the same part (or mock) that is not done yet; not for duel / homework / level-check runs */
   const nx = /^(listening|lpart)$/.test(E.back) && !rdGuided(E, 'ltest') ? Array.from({ length: LS.n }, (_, i) => i + 1).find(n => n > t.id && !lsLocked(n) && !(E.mode === 'mock' && mockShut('l', n)) && !lsBest(n, E.mode, E.part)) : 0;
-  const me = ME();
   app.innerHTML = `<div style="max-width:980px;margin:0 auto"><div class="row" style="justify-content:space-between"><button data-go="${E.back}" ${E.backId ? `data-id="${E.backId}"` : ''}>← ${T('Back', 'Orqaga')}</button><span class="note">Listening Test ${t.id} · ${E.mode === 'mock' ? T('Full mock', 'Toʻliq mock') : 'Part ' + E.part}</span></div>
   <div class="card rres" style="margin-top:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="note">${T('Your result', 'Natijangiz')}</div><div class="big3">${E.score} / ${E.tot}</div><div class="note" style="margin-top:6px">${pct}% · ⏱ ${lsFmt(E.secs)}</div></div>
    ${E.mode === 'mock' ? `<div style="text-align:right"><div class="note">${T('Multilevel score (estimate)', 'Multilevel ball (taxminiy)')}</div><div class="big3" style="color:var(--acc)">${s75}<small style="font-size:20px;color:#fff">/75</small></div><span class="chip" style="--c:var(--acc);color:var(--acc-ink)">${cefr(s75)}</span></div>` : ''}</div>
    ${parts.length > 1 ? `<div class="rbars">${bars}</div>` : ''}
-   ${me ? (E.saved === false ? `<p class="note" style="margin:12px 0 0">⚠️ ${E.kept ? T('No connection: the result is kept on this device and will be sent by itself.', 'Aloqa yoʻq: natija shu qurilmada saqlandi, internet kelishi bilan oʻzi yuboriladi.') : T('Could not save online. Check the internet.', 'Onlayn saqlab boʻlmadi. Internetni tekshiring.')}</p>` : E.saved ? `<p class="note" style="margin:12px 0 0">✅ ${T('Saved to your account', 'Akkauntingizga saqlandi')}${E.pts ? ` · +${E.pts} ${T('points', 'ball')}` : ''}</p>` : '') : `<p style="margin:12px 0 0"><button class="pri" data-go="account">${T('Sign up to save results', 'Natijani saqlash uchun roʻyxatdan oʻting')}</button></p>`}</div>
+   ${cpSaveBox(E)}</div>
   <h2>${wrong.length ? `❌ ${T('Your mistakes', 'Xatolaringiz')} (${wrong.length})` : '🎉 ' + T('No mistakes!', 'Birorta xato yoʻq!')}</h2>
   ${wrong.length ? `<p class="note" style="margin-top:-6px">${T('Tap a question: you get the explanation, the transcript and the moment in the audio.', 'Savolni bosing: izoh, transkript va audiodagi oʻsha joy chiqadi.')}</p><div class="card" style="padding:8px 8px"><table class="tbl">${wrong.map(q => `<tr style="cursor:pointer" data-rw="${q}"><td style="width:46px"><span class="qn">${q}</span></td><td><span style="color:var(--red);text-decoration:line-through">${esc(E.ans[q] || '—')}</span> → <b style="color:var(--ok)">${esc(lsAns(t, q))}</b></td><td style="text-align:right"><button class="rexb">💡 ${T('Why', 'Izoh')}</button></td></tr>`).join('')}</table></div>` : ''}
-  <div class="row" style="margin-top:16px"><button class="pri big" id="lsRev">🎧 ${T('Review with the audio and transcript', 'Audio va transkript bilan koʻrib chiqish')}</button><button class="big" data-go="ltest" data-id="${t.id}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">🔁 ${T('Try again', 'Qayta ishlash')}</button>${nx ? `<button class="big" data-go="ltest" data-id="${nx}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">${T('Next', 'Keyingisi')}: ${E.mode === 'part' ? 'Part ' + E.part + ' · ' : ''}Test ${nx} →</button>` : ''}${E.saved && window.RANK && RANK.chat && RANK.chat() ? `<button class="big" data-go="friends" data-id="share">📤 ${T('Send to a friend', 'Doʻstga yuborish')}</button>` : ''}</div>
+  <div class="row" style="margin-top:16px"><button class="pri big" id="lsRev">🎧 ${T('Review with the audio and transcript', 'Audio va transkript bilan koʻrib chiqish')}</button><button class="big" data-go="ltest" data-id="${t.id}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">🔁 ${T('Try again', 'Qayta ishlash')}</button>${nx ? `<button class="big" data-go="ltest" data-id="${nx}|${E.mode}${E.mode === 'part' ? '|' + E.part : ''}">${T('Next', 'Keyingisi')}: ${E.mode === 'part' ? 'Part ' + E.part + ' · ' : ''}Test ${nx} →</button>` : ''}${cpShareBtn(E)}</div>
   ${words.length ? `<h2>📚 ${T('Words from this test', 'Testdagi soʻzlar')} (${words.length})</h2><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="note">${T('Learn these words: they come up again in other tests.', 'Bu soʻzlarni yodlang: ular boshqa testlarda ham uchraydi.')}</span><button class="pri" id="lsCards">🃏 ${T('Add all to My words', 'Hammasini Lugʻatimga qoʻshish')}</button></div><table class="rwl">${words.map(w => `<tr><td>${esc(w.en)}</td><td class="ps">${esc(w.pos)}</td><td>${esc(w.uz)}</td></tr>`).join('')}</table></div>` : ''}</div>`;
-  app.querySelectorAll('[data-rw]').forEach(r => r.onclick = () => { const q = +r.dataset.rw; E.cur = lsPartOf(t, q).n; lsRender(); lsExplain(q) });
+  app.querySelectorAll('[data-rw]').forEach(r => r.onclick = () => { const q = +r.dataset.rw; E.cur = lsPartOf(t, q).n; lsRender(); lsExplain(q, true) });
   $('#lsRev').onclick = () => { E.cur = E.mode === 'part' ? E.part : 1; lsRender() };
   const c = $('#lsCards'); if (c) c.onclick = () => { const L = store.get('rdwords', []), have = new Set(L.map(x => x.id)); let k = 0; for (const w of words) if (!have.has(w.id)) { L.push({ id: w.id, w: w.en, uz: w.uz, ex: '' }); k++ } store.set('rdwords', L); c.disabled = true; c.textContent = '✅ ' + T(`${k} words added to My words.`, `${k} ta soʻz Lugʻatimga qoʻshildi.`) };
   anim();
 }
 
-function lsExplain(q) {
+/* fromList: opened from the mistakes list of the result page, so closing it goes back to that list */
+function lsExplain(q, fromList) {
   const E = LS.E, t = E.t, A = t.ans[q]; if (!A) return;
   const P = lsPartOf(t, q), v = E.ans[q] || '', ok = lsOk(t, q, v);
   document.querySelector('.rmod')?.remove();
   const m = document.createElement('div'); m.className = 'rmod';
-  m.innerHTML = `<div class="card rexp" role="dialog" aria-modal="true"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><span class="qn">${q}</span> ${ok ? '✅ ' + T('Correct', 'Toʻgʻri') : '❌ ' + T('Mistake', 'Xato')}</h3><button id="rmX" aria-label="${T('Close', 'Yopish')}">✕</button></div>
+  m.innerHTML = `<div class="card rexp"><div class="row" style="justify-content:space-between"><h3 style="margin:0"><span class="qn">${q}</span> ${ok ? '✅ ' + T('Correct', 'Toʻgʻri') : '❌ ' + T('Mistake', 'Xato')}</h3><button id="rmX" aria-label="${T('Close', 'Yopish')}">✕</button></div>
    <div class="yr"><span class="note">${T('Your answer', 'Sizning javobingiz')}</span><b style="color:${ok ? 'var(--ok)' : 'var(--red)'}">${esc(lsShow(t, q, v) || '—')}</b><span class="note">${T('Correct answer', 'Toʻgʻri javob')}</span><b style="color:var(--ok)">${esc(lsShow(t, q, t.ans[q].a[0]) === t.ans[q].a[0] ? lsAns(t, q) : lsShow(t, q, t.ans[q].a[0]))}</b></div>
    ${A.t != null ? `<button class="pri" id="rmPlay" style="width:100%">🎧 ${T('Listen to this moment', 'Shu joyni tinglash')} (${lsFmt(A.t)})</button>` : ''}
    ${A.ev ? `<div class="box"><small>${T('In the audio', 'Audioda')}</small>${esc(A.ev)}${A.evuz ? `<span style="display:block;color:var(--mut);margin-top:4px">${esc(A.evuz)}</span>` : ''}</div>` : ''}
@@ -670,24 +715,23 @@ function lsExplain(q) {
   const pl = m.querySelector('#rmPlay'), a = lsAudio();
   let mine = false; /* this window started the audio: its button now pauses / resumes it */
   const sync = () => { if (!pl || !document.body.contains(pl)) { a.removeEventListener('play', sync); a.removeEventListener('pause', sync); return } if (!mine) return; pl.textContent = a.paused ? '▶ ' + T('Continue', 'Davom ettirish') : '⏸ ' + T('Pause', 'Toʻxtatish') };
-  const close = () => { if (mine && !a.paused) { a.pause(); LS.stopAt = 0 } m.remove() };
+  const close = cpModal(m, `${T('Question', 'Savol')} ${q}: ${T('Explanation', 'Izoh')}`, () => { if (mine && !a.paused) { a.pause(); LS.stopAt = 0 } m.remove(); if (fromList) lsClose() });
   m.onclick = e => { if (e.target === m) close() }; m.querySelector('#rmX').onclick = close; m.querySelector('#rmX2').onclick = close;
   if (pl) {
     a.addEventListener('play', sync); a.addEventListener('pause', sync);
     pl.onclick = () => {
       if (mine && !a.paused) { a.pause(); return }
-      if (mine && LS.stopAt && a.currentTime < LS.stopAt) { a.play().catch(() => { }); return }
+      if (mine && LS.stopAt && a.currentTime < LS.stopAt) { a.play().catch(lsPlayErr); return }
       if (E.cur !== P.n) { E.cur = P.n; lsRender() }
       mine = true; lsPlayPart(P, Math.max(0, A.t - 1), true); LS.stopAt = A.t + 25; pl.textContent = '⏸ ' + T('Pause', 'Toʻxtatish');
     };
   }
-  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k) } });
 }
 
 /* ---------- download (print to PDF) ---------- */
 async function lsPrint(n, btn) {
   const old = btn?.textContent; if (btn) { btn.disabled = true; btn.textContent = '…' }
-  let t; try { await lsState(); if (lsLocked(n)) return go('premium'); t = await lsLoad(n) } catch (e) { if (btn) { btn.disabled = false; btn.textContent = old } if (e.code === 'login') return go('account'); return alertBox(e.message) }
+  let t; try { await lsState(); if (lsLocked(n)) return RD.dead ? rdDeadCard('listening') : go('premium'); t = await lsLoad(n) } catch (e) { if (btn) { btn.disabled = false; btn.textContent = old } if (e.code === 'login') return go('account'); if (/wrong pin/i.test(e.message)) return rdDeadCard('listening'); return alertBox(errMsg(e)) }
   if (btn) { btn.disabled = false; btn.textContent = old }
   const gap = s => esc(s).replace(/\{\{(\d+)\}\}/g, (_, q) => ` <b>(${q})</b> __________ `);
   const opt = o => `<p class="o"><b>${o.k}</b> ${esc(o.text)}</p>`;
@@ -696,13 +740,13 @@ async function lsPrint(n, btn) {
     if (P.type === 'reply') h += P.qs.map(q => `<p><b>${q.n}.</b></p>` + q.opts.map(opt).join('')).join('');
     else if (P.type === 'gap') h += (P.title ? `<h3 style="text-align:center">${esc(P.title)}</h3>` : '') + P.lines.map(l => l.h ? `<h4>${esc(l.h)}</h4>` : `<p>${gap(l.t)}</p>`).join('');
     else if (P.type === 'match') h += P.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)} ________</p>`).join('') + P.opts.map(opt).join('');
-    else if (P.type === 'map') h += `<div style="max-width:560px">${P.img ? `<img src="${new URL(P.img, location.href).href}" style="width:100%">` : lsMapSVG(P.map, P.title)}</div>` + P.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)} ________</p>`).join('');
+    else if (P.type === 'map') h += `<div style="max-width:560px">${P.img ? `<img src="${new URL(P.img, location.href).href}" alt="${T('Map', 'Xarita')}" style="width:100%">` : lsMapSVG(P.map, P.title)}</div>` + P.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)} ________</p>`).join('');
     else if (P.type === 'mcq') h += P.groups.map(g => `<h3>${esc(g.title)}</h3><p><i>${esc(g.ctx)}</i></p>` + g.qs.map(q => `<p><b>${q.n}.</b> ${esc(q.text)}</p>` + q.opts.map(opt).join('')).join('')).join('');
     return h;
   };
   const key = t.parts.map(P => `<h3>Part ${P.n}</h3><table><tr><th>Q</th><th>${T('Answer', 'Javob')}</th><th>${T('Explanation', 'Izoh')}</th></tr>${lsQs(P).map(q => { const A = t.ans[q]; return `<tr><td><b>${q}</b></td><td><b>${esc(A.a.slice(0, 3).join(' / '))}</b></td><td>${esc(A.uz || '')}${A.ev ? `<br><i>${esc(A.ev)}</i>` : ''}</td></tr>` }).join('')}</table><h4>${T('Words', 'Yangi soʻzlar')}</h4><table>${(P.words || []).map(w => `<tr><td><b>${esc(w.en)}</b></td><td>${esc(w.pos)}</td><td>${esc(w.uz)}</td></tr>`).join('')}</table>`).join('');
   const tr = t.parts.map(P => `<h3>Part ${P.n}</h3>` + P.script.map(s => `<p>${s.sp ? `<b>${esc(s.sp)}:</b> ` : ''}${esc(s.text)}</p>`).join('')).join('');
-  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>CEFRprep - Listening Test ${n}</title><style>@page{size:A4;margin:14mm}body{font:12.5px/1.5 Onest,Arial,sans-serif;color:#0f2a4a}h1{font-size:22px;margin:0 0 4px;color:#0f2a4a}h2{font-size:17px;margin:18px 0 6px;color:#1b5fa8;border-bottom:2px solid #3ddc97;padding-bottom:3px;break-after:avoid}h3{font-size:14px;margin:12px 0 4px}h4{margin:10px 0 4px}p{margin:0 0 7px}.o{margin-left:18px}.ins{background:#f1e6f7;padding:6px 10px;border-radius:6px}table{width:100%;border-collapse:collapse;margin:4px 0 10px}td,th{border:1px solid #d9c9e3;padding:4px 6px;text-align:left;vertical-align:top}.pb{break-before:page}.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #340040;padding-bottom:6px;margin-bottom:10px}svg{width:100%;height:auto}</style></head><body>
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>CEFRprep - Listening Test ${n}</title><style>@page{size:A4;margin:14mm}body{font:12.5px/1.5 Onest,Arial,sans-serif;color:#0f2a4a}h1{font-size:22px;margin:0 0 4px;color:#0f2a4a}h2{font-size:17px;margin:18px 0 6px;color:#1b5fa8;border-bottom:2px solid #3ddc97;padding-bottom:3px;break-after:avoid}h3{font-size:14px;margin:12px 0 4px}h4{margin:10px 0 4px}p{margin:0 0 7px}.o{margin-left:18px}.ins{background:#f1e6f7;padding:6px 10px;border-radius:6px}table{width:100%;border-collapse:collapse;margin:4px 0 10px}td,th{border:1px solid #d9c9e3;padding:4px 6px;text-align:left;vertical-align:top}.pb{break-before:page}.hd{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #0f2a4a;padding-bottom:6px;margin-bottom:10px}svg{width:100%;height:auto}</style></head><body>
    <div class="hd"><div><h1>Multilevel Listening Test ${n}</h1><div>6 parts · 35 questions · ~35 minutes</div></div><div style="text-align:right"><b>CEFRprep</b><br><span style="font-size:9.5px;color:#5b6b80">by Xurshidbek Rasulov</span><br>Listening</div></div>${t.parts.map(part).join('')}
    <div class="pb"></div><h1>${T('Answer key and explanations', 'Javoblar va izohlar')}</h1>${key}<div class="pb"></div><h1>${T('Transcript', 'Transkript')}</h1>${tr}</body></html>`;
   const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'; document.body.appendChild(f);
@@ -713,7 +757,7 @@ async function lsPrint(n, btn) {
 /* ---------- teacher: Listening results ---------- */
 RV.lres = async function () {
   lsStop(); app.innerHTML = skel(4);
-  let L; try { L = await rpc('t_listening', { pw: tpw() }) } catch (e) { app.innerHTML = `<div class="card"><p class="note">${/function|schema/i.test(e.message) ? T('Run listening_setup.sql in Supabase first.', 'Avval Supabaseda listening_setup.sql ni ishga tushiring.') : esc(e.message)}</p></div>`; return }
+  let L; try { L = await rpc('t_listening', { pw: tpw() }) } catch (e) { app.innerHTML = `<div class="card"><p class="note">${/function|schema/i.test(e.message) ? T('Run listening_setup.sql in Supabase first.', 'Avval Supabaseda listening_setup.sql ni ishga tushiring.') : esc(errMsg(e))}</p></div>`; return }
   const mocks = L.filter(r => r.m === 'mock'), avg = mocks.length ? Math.round(mocks.reduce((a, r) => a + r.c, 0) / mocks.length * 10) / 10 : '–';
   const people = new Set(L.map(r => r.sid)).size;
   app.innerHTML = `<h1>🎧 Listening ${T('results', 'natijalari')}</h1>
@@ -728,6 +772,6 @@ RV.lres = async function () {
       LS.E = { t, mode: r.m, part: r.p || 0, ans: r.answers || {}, rev: true, score: r.c, tot: r.n, secs: r.secs || 0, cur: r.m === 'part' ? r.p : 1, back: 'lres', key: '', saved: undefined };
       lsRender(); const top = document.querySelector('.rx-top b'); if (top) top.textContent = r.name + ' · Test ' + r.t;
       const rr = document.getElementById('rxRes'); if (rr) rr.remove();
-    } catch (e) { alertBox(e.message) } b.disabled = false;
+    } catch (e) { alertBox(errMsg(e)) } b.disabled = false;
   });
 };

@@ -205,7 +205,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   window.growTouch = () => { const m = me(); if (m && on() && G('gwday', 0) !== DAY()) setTimeout(() => serverSync(null), 1500) };
   function freezeToast(days) {
     const t = document.createElement('div'); t.className = 'ptoast'; t.setAttribute('role', 'status');
-    const n = window.prepStreak ? prepStreak().n : 0;
+    const n = window.prepStreak ? prepStreak().n : 0; if (!n || cv() !== 'home') return;
     t.innerHTML = `<span class="pti">🧊</span><span><b>${T('A streak freeze was used', 'Muzlatish ishlatildi')}</b><small>${T(`You missed ${days.length === 1 ? 'a day' : days.length + ' days'}; your ${n}-day streak is safe.`, `${days.length === 1 ? 'Bir kun' : days.length + ' kun'} oʻtkazib yubordingiz, ${n} kunlik seriyangiz saqlandi.`)}</small></span>`;
     document.body.appendChild(t); setTimeout(() => t.classList.add('out'), 4200); setTimeout(() => t.remove(), 4800);
   }
@@ -228,7 +228,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   }
   async function saveExam(v) {
     S('exam', v); const m = me();
-    if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }) } catch (e) { if (!noFn(e.message)) alertBox(e.message) } }
+    if (m && on()) { try { await rpc('st_exam_set', { p_sid: m.sid, p_pin: m.pin, p_date: v }) } catch (e) { if (!noFn(e.message)) alertBox(errMsg(e)) } }
     const box = q$('#gwExam'); if (box) { box.outerHTML = examCard(); bindExam() }
     examChip(); if (v && q$('#pdExamChip')) { const b = q$('#gwExam'); if (b) b.remove() } /* saved: the hero chip shows the countdown */
   }
@@ -315,7 +315,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     }
     const d = document.createElement('div'); d.id = 'gwIh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
     d.innerHTML = `<div class="bx"><h3>${I('smartphone')} ${h}</h3><p class="note" style="margin:0">${T('The app opens full screen from an icon, with no app store.', 'Ilova ikonkadan toʻliq ekranda ochiladi, Play Market kerak emas.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inApp() ? `<button class="pri" id="gwIhCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : ''}<button id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
-    q$('#gwIh')?.remove(); document.body.appendChild(d);
+    q$('#gwIh')?.remove(); document.body.appendChild(d); if (window.prepModal) prepModal(d, { label: T('Install the app', 'Ilovani oʻrnatish'), close: () => d.remove() });
     d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
     const cp = q$('#gwIhCp'); if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(url); cp.textContent = '✅ ' + T('Copied', 'Nusxalandi') } catch (e) { window.rdCopyDlg && rdCopyDlg(url, T('Copy the link:', 'Havolani nusxalang:')) } };
   }
@@ -350,7 +350,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       : [del, T(`Press ${k('Install')} below.`, `Pastdagi ${k('Oʻrnatish')} tugmasini bosing.`)];
     const d = document.createElement('div'); d.id = 'gwIh'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'gwIhT');
     d.innerHTML = `<div class="bx"><h3 id="gwIhT">${I('smartphone')} ${T('Reinstall the app', 'Ilovani qayta oʻrnating')}</h3><p class="note" style="margin:0">${T('CEFRprep has moved to cefrprepxr.uz. Your account is safe.', 'CEFRprep cefrprepxr.uz manziliga koʻchdi. Akkauntingiz joyida.')} ${tgAcc ? T('If you are asked to log in, open CEFRprep from our Telegram bot @cefrzonemockstudentbot.', 'Kirish soʻralsa, CEFRprepni Telegramdagi @cefrzonemockstudentbot botimizdan oching.') : T('If you are asked to log in, use your phone number and password.', 'Kirish soʻralsa, telefon raqam va parolingizni yozing.')}</p><ol>${steps.map(x => `<li>${x}</li>`).join('')}</ol><div class="row">${inOld ? `<a class="btn pri" id="gwRiGo" href="${SITE_HOME}?reinst=1" target="_blank" rel="noopener">${I('globe')}${T('Open in the browser', 'Brauzerda ochish')}</a><button type="button" id="gwRiCp">${I('link')}${T('Copy link', 'Havolani nusxalash')}</button>` : `<button type="button" class="pri" id="gwRiIn">${I('download')}${T('Install', 'Oʻrnatish')}</button>`}<button type="button" id="gwIhX">${T('Close', 'Yopish')}</button></div></div>`;
-    q$('#gwIh')?.remove(); document.body.appendChild(d);
+    q$('#gwIh')?.remove(); document.body.appendChild(d); if (window.prepModal) prepModal(d, { label: T('Install the app', 'Ilovani oʻrnatish'), close: () => d.remove() });
     d.onclick = e => { if (e.target === d || e.target.closest('#gwIhX')) d.remove() };
     const cp = q$('#gwRiCp'), inb = q$('#gwRiIn');
     if (cp) cp.onclick = async () => { try { await navigator.clipboard.writeText(SITE_HOME + '?reinst=1'); cp.textContent = T('Copied', 'Nusxalandi') } catch (e) { window.rdCopyDlg && rdCopyDlg(SITE_HOME + '?reinst=1', T('Copy the link:', 'Havolani nusxalang:')) } };
@@ -393,7 +393,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       alertBox('🔔 ' + T('Reminders are on. You will get a notification when it is time to practise.', 'Eslatmalar yoqildi. Mashq vaqti kelganda bildirishnoma keladi.'));
       const c = q$('#gwApp'); if (c) c.outerHTML = appCard();
       bindApp();
-    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) || /no key/.test(e.message) ? T('Notifications are being set up. Try again later.', 'Bildirishnomalar sozlanmoqda. Keyinroq urinib koʻring.') : T('Could not turn on notifications: ', 'Bildirishnomani yoqib boʻlmadi: ') + e.message) }
+    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) || /no key/.test(e.message) ? T('Notifications are being set up. Try again later.', 'Bildirishnomalar sozlanmoqda. Keyinroq urinib koʻring.') : T('Could not turn on notifications. Try again later.', 'Bildirishnomani yoqib boʻlmadi. Keyinroq urinib koʻring.')) }
   }
   function appCard() {
     if (inMini()) return '';
@@ -413,6 +413,9 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   /* =====================================================================
      dashboard: exam card, freeze line, app card
      ===================================================================== */
+  function strDraw() {
+    const ms = q$('.pdm-str .pdmv'); if (ms && window.prepStreak) { const n = prepStreak().n; ms.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const fl = q$('.pdh .achips .fl'); if (fl) fl.innerHTML = `${I('flame')}${n} ${T(n === 1 ? 'day' : 'days', 'kun')}` }
+  }
   async function dash() {
     if (cv() !== 'home' || !q$('.pdg')) return;
     const fz = autoFreeze();
@@ -420,11 +423,11 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     if (q$('#pdExamChip')) examChip(); else if (!q$('#gwExam')) { g.insertAdjacentHTML('afterend', examCard()); bindExam() }
     streakExtra();
     if (q$('#pdLinks')) appLink(); else if (!q$('#gwApp')) { const h = appCard(); if (h) { (q$('#gwExam') || g).insertAdjacentHTML('afterend', h); bindApp() } }
-    if (fz.length) setTimeout(() => freezeToast(fz), 900);
+    if (fz.length) { strDraw(); let k = 0; const f = () => q$('#phello') && ++k < 40 ? setTimeout(f, 500) : freezeToast(fz); setTimeout(f, 900) } /* not under the opening greeting */
     const r = await serverSync(fz);
     if (r && cv() === 'home' && q$('.pdg')) {
       const e = q$('#gwExam'); if (e) { e.outerHTML = examCard(); bindExam(); q$('#gwExam').classList.add('gwexo') } examChip();
-      const ms = q$('.pdm-str .pdmv'); if (ms && window.prepStreak) { const n = prepStreak().n; ms.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const fl = q$('.pdh .achips .fl'); if (fl) fl.innerHTML = `${I('flame')}${n} ${T(n === 1 ? 'day' : 'days', 'kun')}` }
+      strDraw();
       const sc = q$('.pd-str'); if (sc && window.prepStreak) { const v = sc.querySelector('.pdv'); const n = prepStreak().n; if (v) v.innerHTML = `${n}<small> ${T(n === 1 ? 'day' : 'days', 'kun')}</small>`; const old = sc.querySelector('.gfz'); if (old) old.remove(); sc.querySelectorAll('.wkd i').forEach((el, i) => { const d = DAY() - (DAY() + 3) % 7 + i; el.classList.toggle('on', G('pdays', []).includes(d)) }); streakExtra() }
     }
   }
@@ -480,7 +483,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   function bindCert(c) {
     const p = q$('#gwPrint'); if (p) p.onclick = () => window.print();
     const s = q$('#gwShare'); if (s) s.onclick = async () => {
-      const u = certUrl(c.code), txt = T(`My CEFRprep mock result: ${c.score}/75 (${c.lvl})`, `CEFRprep mock natijam: ${c.score}/75 (${c.lvl})`);
+      const u = certUrl(c.code), txt = T(`My CEFRprep mock result: ${+c.score || 0}/75 (${c.lvl})`, `CEFRprep mock natijam: ${+c.score || 0}/75 (${c.lvl})`);
       try { if (navigator.share) return await navigator.share({ title: 'CEFRprep', text: txt, url: u }) } catch (e) { return }
       if (window.rdCopy) rdCopy(u)
     };
@@ -490,18 +493,22 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     app.innerHTML = skel(3);
     const qr = window.loadQR ? window.loadQR().catch(() => { }) : null; /* qr.js loads on demand (index.html, 2026-12-16) */
     let c = null, err = '';
-    try { c = await rpc('cert_get', { p_code: code }) } catch (e) { err = e.message }
+    try { c = await rpc('cert_get', { p_code: code }) } catch (e) { err = e.message || 'error' }
     await qr;
     if (cv() !== 'cert') return;
     const mine = c && me() && c.name === me().name && G('certs', []).includes(c.code);
+    if (!c && err && !noFn(err)) { /* the server did not answer: that says nothing about the certificate */
+      app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto;text-align:center"><h1 style="font-size:24px">${T('Could not check right now', 'Hozir tekshirib boʻlmadi')}</h1><p>${T('The certificate was not checked: there is no answer from the server. Try again in a minute.', 'Sertifikat tekshirilmadi: serverdan javob kelmadi. Bir daqiqadan keyin qayta urinib koʻring.')}</p><div class="row" style="justify-content:center"><button class="pri" type="button" id="gwCertR">${T('Try again', 'Qayta urinish')}</button></div></div>`;
+      q$('#gwCertR').onclick = () => RV.cert(code); return }
     if (!c) { app.innerHTML = `<div class="gbad">❌ ${noFn(err) ? T('Certificates are being set up.', 'Sertifikatlar sozlanmoqda.') : T(`No certificate with the code ${esc(code)} was found. It may be fake or mistyped.`, `${esc(code)} kodli sertifikat topilmadi. U soxta yoki kod notoʻgʻri yozilgan boʻlishi mumkin.`)}</div><div class="row" style="justify-content:center"><button class="pri" data-go="home">${T('Open CEFRprep', 'CEFRprepni ochish')}</button></div>`; return }
     app.innerHTML = certHTML(c, !mine); bindCert(c);
   };
   RV.certs = async function () {
     const m = me(); if (!m) { store.set('afterLogin', 'certs'); return go('account') }
     app.innerHTML = skel(2);
-    let L = []; try { L = await live(rpc('cert_mine', { p_sid: m.sid, p_pin: m.pin })) || [] } catch (e) { }
+    let L = [], bad = null; try { L = await live(rpc('cert_mine', { p_sid: m.sid, p_pin: m.pin })) || [] } catch (e) { bad = e }
     if (cv() !== 'certs') return;
+    if (bad && !noFn(bad.message)) { app.innerHTML = `<div class="card" style="max-width:640px;margin:0 auto"><h1 style="font-size:24px">${T('My certificates', 'Sertifikatlarim')}</h1><p>${esc(errMsg(bad))}</p><p class="note">${T('Your certificates are safe, they just could not be loaded.', 'Sertifikatlaringiz joyida, faqat hozir yuklanmadi.')}</p><button class="pri" data-go="certs">${T('Try again', 'Qayta urinish')}</button></div>`; return }
     app.innerHTML = `<div style="max-width:820px;margin:0 auto"><div class="xhd"><span class="xhi">${I('award')}</span><div><h1>${T('My certificates', 'Sertifikatlarim')}</h1><p class="note">${T('Finish a full Reading or Listening mock to get a certificate with a QR code that anyone can check.', 'Toʻliq Reading yoki Listening mockni yakunlang: istalgan odam tekshira oladigan QR kodli sertifikat olasiz.')}</p></div></div>
       ${L.length ? L.map(c => `<button class="card" style="display:flex;gap:14px;align-items:center;width:100%;text-align:left;margin-bottom:10px" data-go="cert" data-id="${esc(c.code)}"><span class="pdi" style="--c:#16a06a">${I('award')}</span><span style="flex:1"><b>${SKN[c.skill] || esc(c.skill)} · ${+c.score}/75 · ${esc(c.lvl)}</b><small class="note" style="display:block">${fD(String(c.created_at).slice(0, 10))} · ${esc(c.code)}</small></span>${I('arrow-right')}</button>`).join('')
         : `<div class="card"><p style="margin:0 0 12px">${T('No certificates yet.', 'Hali sertifikat yoʻq.')}</p><div class="row"><button class="pri" data-go="reading">Reading mock</button><button data-go="listening">Listening mock</button></div></div>`}</div>`;
@@ -513,7 +520,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       const c = await rpc('cert_issue', { p_sid: m.sid, p_pin: m.pin, p_skill: d.skill, p_test: String(d.t), p_c: d.c, p_tot: d.tot, p_score: d.s75, p_lvl: d.lvl });
       const L = G('certs', []); if (!L.includes(c.code)) { L.push(c.code); S('certs', L.slice(-50)) }
       go('cert', c.code);
-    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) ? T('Certificates are being set up. Try again later.', 'Sertifikatlar sozlanmoqda. Keyinroq urinib koʻring.') : e.message) }
+    } catch (e) { btn.disabled = false; alertBox(noFn(e.message) ? T('Certificates are being set up. Try again later.', 'Sertifikatlar sozlanmoqda. Keyinroq urinib koʻring.') : errMsg(e)) }
   }
   const lvl75 = s => s >= 65 ? 'C1' : s >= 51 ? 'B2' : s >= 38 ? 'B1' : 'below B1';
   function certBanner(skill) {
@@ -567,7 +574,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       try {
         await rpc('b2b_lead', { p_center: q$('#gbC').value.trim(), p_person: q$('#gbN').value.trim(), p_phone: ph, p_n: +q$('#gbS').value || null, p_note: q$('#gbX').value.trim() });
         F.outerHTML = `<div class="gok">✅ ${T('Thank you! We received your request and will call you soon.', 'Rahmat! Soʻrovingiz qabul qilindi, tez orada qoʻngʻiroq qilamiz.')}</div>`;
-      } catch (x) { b.disabled = false; er.textContent = noFn(x.message) ? T('Requests are being set up. Please try again later.', 'Soʻrovlar sozlanmoqda. Keyinroq urinib koʻring.') : x.message }
+      } catch (x) { b.disabled = false; er.textContent = noFn(x.message) ? T('Requests are being set up. Please try again later.', 'Soʻrovlar sozlanmoqda. Keyinroq urinib koʻring.') : errMsg(x) }
     };
   };
   // a small link to the centres page under the Premium page
@@ -612,13 +619,15 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   function hoAsk(cur, nw) {
     return new Promise(res => {
       const o = document.createElement('div'); o.id = 'gwIh'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-      o.innerHTML = `<div class="bx"><h3>${T('Switch account?', 'Akkauntni almashtirasizmi?')}</h3>
+      o.innerHTML = !cur ? `<div class="bx"><h3>${T('Open this account?', 'Shu akkaunt ochilsinmi?')}</h3>
+       <p class="note" style="margin:8px 0">${nw ? T('This link opens the account of', 'Bu havola shu akkauntni ochadi:') + ` <b>${esc(nw)}</b>. ` : ''}${T('Open it only if it is yours.', 'Faqat oʻzingizniki boʻlsa oching.')}</p>
+       <div class="row"><button class="pri" type="button" data-y>${T('Yes, it is mine', 'Ha, bu meniki')}</button><button type="button" data-n>${T('No', 'Yoʻq')}</button></div></div>` : `<div class="bx"><h3>${T('Switch account?', 'Akkauntni almashtirasizmi?')}</h3>
        <p class="note" style="margin:8px 0">${T('This browser is logged in as', 'Bu brauzerda ochiq akkaunt:')} <b>${esc(cur || '')}</b>.<br>${T('Your Telegram app account:', 'Telegram ilovangizdagi akkaunt:')} <b>${esc(nw || '')}</b>.</p>
        <div class="row"><button class="pri" type="button" data-y>${T('Switch', 'Almashtirish')}</button><button type="button" data-n>${T('Stay', 'Qolish')}</button></div></div>`;
       const done = v => { o.remove(); res(v) };
       o.querySelector('[data-y]').onclick = () => done(true); o.querySelector('[data-n]').onclick = () => done(false);
       o.onclick = e => { if (e.target === o) done(false) };
-      document.body.appendChild(o); o.querySelector('[data-y]').focus();
+      document.body.appendChild(o); if (window.prepModal) prepModal(o, { label: cur ? T('Switch account?', 'Akkauntni almashtirasizmi?') : T('Open this account?', 'Shu akkaunt ochilsinmi?'), close: () => done(false) }); else o.querySelector('[data-y]').focus();
     });
   }
   /* mv: the student comes from the old github.io address (index.html head, 2026-12-22).
@@ -639,7 +648,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     if (!/^[0-9a-f]{64}$/.test(c) || !on()) return;
     const B = document.body, unhold = () => B.classList.remove('gwtgw');
     B.classList.add('gwtgw'); setTimeout(unhold, 2500);   // no sign-up page flash while the code is checked
-    const m = me(); let r = null;
+    const m = me(); let r = null, sw = null;
     try {
       if (m) {
         // another account (or the same one) is already open in this browser: never swap it silently
@@ -648,11 +657,22 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
         if (pk.sid === m.sid) { unhold(); rpc('st_handoff_use', { p_code: c, p_sid: m.sid }).catch(() => { }); return }
         unhold();
         if (!(await hoAsk(m.name, pk.name))) return;
-        if (/^k:/.test(m.pin || '')) rpc('student_logout', { p_sid: m.sid, p_pin: m.pin }).catch(() => { });
+        sw = m;
+      }
+      /* a guest is asked too (2026-12-24): a link made by somebody else must not quietly put this phone into his account.
+         Only the real move from the old address, which the browser itself confirms, goes on without a question. */
+      else if (!(mv === '1' && document.referrer.indexOf('https://xurshidrasulov189-creator.github.io/') === 0)) {
+        let pk = null, ans = false; try { pk = await rpc('st_handoff_peek', { p_code: c }); ans = true } catch (e) { }
+        if (ans && (!pk || !pk.sid)) return; // used or old code
+        unhold(); if (!(await hoAsk('', pk ? pk.name : ''))) return; if (me()) return;
       }
       r = await rpc('st_handoff_use', { p_code: c });
     } catch (e) { console.warn('gw handoff', e.message) } finally { unhold() }
-    if (!r || !r.sid || !r.tok) return;
+    if (!r || !r.sid || !r.tok) return sw ? alertBox(T('The account was not switched. Open the link again.', 'Akkaunt almashmadi. Havolani qaytadan oching.')) : undefined;
+    if (sw) { /* the first account's progress leaves with it (brand/sync.js), then its key is ended */
+      if (window.syncLeave) await Promise.race([syncLeave(sw), new Promise(z => setTimeout(z, 4000))]);
+      if (/^k:/.test(sw.pin || '')) rpc('student_logout', { p_sid: sw.sid, p_pin: sw.pin }).catch(() => { });
+    }
     setMe({ sid: r.sid, pin: r.tok, name: r.name, group: r.group, phone: r.phone, tg: !(r.pw && r.phone) });
     try { store.set('lastName', r.name); store.set('authMode', 'in'); localStorage.removeItem('mls_tgauto'); localStorage.removeItem('mls_meCache'); localStorage.removeItem('mls_afterLogin') } catch (e) { }
     try { if (typeof RD !== 'undefined') RD.me = null } catch (e) { }

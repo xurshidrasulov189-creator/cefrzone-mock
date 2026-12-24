@@ -127,7 +127,7 @@
   }
   function liveCard() {
     const L = live || {}, feed = (L.feed || []).slice(0, 4), online = +L.online || 0, today = +L.today || 0;
-    const nums = (online >= 2 ? `<div class="gmln"><i class="gmdot"></i><b>${online}</b><span>${T2('people on CEFRprep now', 'kishi hozir CEFRprep da')}</span></div>` : '')
+    const nums = (online >= 2 ? `<div class="gmln"><i class="gmdot"></i><b>${online}</b><span>${T2('people on CEFRprep now', 'kishi hozir CEFRprepda')}</span></div>` : '')
       + (today >= 3 ? `<div class="gmln"><span class="gmlt">${I('circle-check')}</span><b>${today}</b><span>${T2('tests done today', 'ta test bugun ishlandi')}</span></div>` : '');
     const fd = feed.length ? `<ul class="gmfeed">${feed.map(x => `<li${x.f ? ' class="fr"' : ''}><span class="gmav">${E((x.n || '?').charAt(0))}</span><span><b>${E(x.n || '')}</b>${x.f ? ` <em>${T2('friend', 'doʻstingiz')}</em>` : ''} · ${E(what(x))}</span><small>${ago(+x.s || 0)}</small></li>`).join('')}</ul>` : '';
     return `<div class="card gmlive" id="gmLive"><div class="gmqh"><h3>${I('users')}${T2('Live', 'Jonli')}</h3>${nums ? `<span class="gmtd"><i class="gmdot"></i>${T2('live', 'jonli')}</span>` : ''}</div>

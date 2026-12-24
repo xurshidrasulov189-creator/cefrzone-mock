@@ -12,14 +12,7 @@
   const prem = () => { try { return !!(typeof pmIsPrem === 'function' && pmIsPrem()) } catch (e) { return false } };
   const DAY = () => Math.floor((Date.now() + 5 * 36e5) / 864e5);
   const s2d = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 864e5);
-  function ev(name) {
-    try {
-      if (typeof cloudOn !== 'function' || !cloudOn()) return;
-      const d = localStorage.getItem('mls_dev'); if (!d) return;
-      const me = typeof ME === 'function' ? ME() : null;
-      rpc('track', { p_dev: d, p_view: ('s_' + name).slice(0, 30), p_src: localStorage.getItem('mls_src') || 'direct', p_mob: /Mobi|Android|iPhone/i.test(navigator.userAgent), p_sid: me && me.sid || null }).catch(() => { });
-    } catch (e) { }
-  }
+  const ev = name => { if (window.prepTrack) prepTrack('s_' + name) };
   const som = n => (typeof pmSom === 'function' ? pmSom(n) : String(n) + ' soʻm');
   const days = p => (typeof pmD === 'function' ? pmD(p) : 30);
   /* the cheapest price per day among plans of a month or longer (rounded to 10 soʻm) */
@@ -55,7 +48,7 @@
     const p = m.plan, row = (ic, n, t) => `<li>${I(ic)}<b>${n}</b><span>${t}</span></li>`;
     return `<div class="card smine" id="sMine"><div class="pdl">${I('target')}${T('From your own results', 'Oʻz natijangiz boʻyicha')}</div>
       <h3>${m.head}</h3><p class="note">${m.fact.charAt(0).toUpperCase() + m.fact.slice(1)}.${m.wr > 1 ? ' ' + T(`Writing: ${m.wr} mistakes in your mistake book.`, `Writing: xato daftaringizda ${m.wr} ta xato.`) : ''}${m.days != null ? ' ' + T(`<b>${m.days} days</b> to your exam.`, `Imtihongacha <b>${m.days} kun</b>.`) : ''}</p>
-      <p class="smh">${p.D > 10 ? T(`What Pro or Max lets you do in ${p.D} days:`, `Pro yoki Max bilan ${p.D} kunda ulgurishingiz mumkin:`) : T(`What Premium lets you do in ${p.D} days:`, `Premium bilan ${p.D} kunda ulgurishingiz mumkin:`)}</p>
+      <p class="smh">${p.D > 10 ? p.D > 30 ? T(`What Max lets you do in ${p.D} days:`, `Max bilan ${p.D} kunda ulgurishingiz mumkin:`) : T(`What Pro or Max lets you do in ${p.D} days:`, `Pro yoki Max bilan ${p.D} kunda ulgurishingiz mumkin:`) : T(`What Premium lets you do in ${p.D} days:`, `Premium bilan ${p.D} kunda ulgurishingiz mumkin:`)}</p>
       <ul>${row('repeat', p.n, T(`${p.nm} tests`, `ta ${p.nm} testi`))}${row('pen-line', p.wr, T('Writing texts with feedback', 'ta Writing, feedback bilan'))}${row('clipboard-check', p.mk, T(p.mk > 1 ? 'full mocks' : 'full mock', 'ta toʻliq mock'))}</ul>
       ${where === 'res' ? `<button class="big spout" id="sMineGo">${I('star')}${T('See Premium', 'Premiumni koʻrish')} ${I('arrow-right')}</button>` : ''}
       <p class="smn">${T('A practice plan, not a promised score.', 'Bu mashq rejasi, ball kafolati emas.')}</p></div>`;
@@ -83,7 +76,7 @@
     [T('How do I pay?', 'Qanday toʻlayman?'), T('Choose a plan, transfer the sum to the card shown on the payment page with Click, Payme or any bank app, and send a screenshot of the receipt.', 'Tarifni tanlang, summani toʻlov sahifasidagi kartaga Click, Payme yoki istalgan bank ilovasi orqali oʻtkazing va chek skrinshotini yuboring.')],
     [T('When does it open?', 'Qachon ochiladi?'), T('The admin checks your receipt and your plan opens within 2 minutes. If your Telegram is linked, the bot tells you.', 'Admin chekingizni koʻrib chiqadi va tarifingiz 2 daqiqa ichida ochiladi. Telegram ulangan boʻlsa, bot sizga xabar beradi.')],
     typeof pmTiers === 'function' && pmTiers() ? [T('How do the plans differ?', 'Tariflar nimasi bilan farq qiladi?'), T('By time and by how much they open: the numbers are inside each card. Tests open in order, you choose the articles and grammar lessons yourself. Max opens everything'+(pmMax() ? ' and adds a weekly Writing check by the teacher' + (+pmMax().books ? ' and 4 mock books' : '') + ', free' : '')+'. If you take a bigger plan later, it opens at once and your remaining days are kept.', 'Muddati va nechta narsa ochilishi bilan: sonlari har bir kartaning ichida yozilgan. Testlar tartib bilan ochiladi, maqola va grammatika darslarini oʻzingiz tanlaysiz. Max hammasini ochadi'+(pmMax() ? ', har hafta ustoz Writing matningizni bepul tekshiradi' + (+pmMax().books ? ', 4 ta mock kitob ham sovgʻa' : '') : '')+'. Keyin kattaroq tarif olsangiz, u darhol ochiladi, qolgan kunlaringiz saqlanadi.')]
-    : [T('How do the plans differ?', 'Tariflar nimasi bilan farq qiladi?'), T('Standard (10 days) opens 20 tests of every section. Pro (1 month) and Max (3 months) open all tests. Feedback, the plan, articles and grammar are in all three. If you buy Pro or Max later, all tests open at once and your remaining days are kept.', 'Standard (10 kun) har boʻlimdan 20 ta test ochadi. Pro (1 oy) va Max (3 oy) hamma testlarni ochadi. Feedback, reja, maqola va grammatika uchalasida ham bor. Keyin Pro yoki Max olsangiz, hamma testlar darhol ochiladi, qolgan kunlaringiz saqlanadi.')],
+    : [T('How do the plans differ?', 'Tariflar nimasi bilan farq qiladi?'), T('Standard (10 days) opens 20 tests of every section. Pro (1 month) opens 50 and Max (3 months) opens all of them. Feedback: 1, 3 or up to 10 a day. If you take a bigger plan later, it opens at once and your remaining days are kept.', 'Standard (10 kun) har boʻlimdan 20 ta test ochadi, Pro (1 oy) 50 ta, Max (3 oy) hammasini. Feedback kuniga 1, 3 yoki 10 tagacha. Keyin kattaroq tarif olsangiz, u darhol ochiladi, qolgan kunlaringiz saqlanadi.')],
     ...(typeof pmOffer === 'function' && (pmOffer() || pmGuestOffer() || pmMaxBk()) ? [[T('How do I get the 4 books?', '4 ta kitobni qanday olaman?'), T('They come only with the Max (3-month) plan' + (pmMax() ? '' : ' bought during the offer') + '. When the admin confirms your payment, the CEFRprep bot sends the 4 PDFs to your Telegram. You can print them.', 'Kitoblar faqat ' + (pmMax() ? '' : 'taklif vaqtida olingan ') + 'Max (3 oylik) tarif bilan beriladi. Admin toʻlovni tasdiqlashi bilan CEFRprep boti 4 ta PDFni Telegramingizga yuboradi. Ularni chop etsangiz ham boʻladi.')]] : []),
     [T('Is money taken automatically every month?', 'Har oy pul avtomatik yechiladimi?'), T('No. Your card is never linked to the site. You pay yourself, only when you want to extend.', 'Yoʻq. Kartangiz saytga ulanmaydi. Uzaytirmoqchi boʻlsangizgina oʻzingiz toʻlaysiz.')],
     [T('What happens when it ends?', 'Muddat tugasa nima boʻladi?'), T('Your results, mistake book and words stay, and the free part stays open. If you extend early, the new days are added after the days you still have.', 'Natijalaringiz, xato daftari va soʻzlaringiz saqlanib qoladi, bepul qism ochiq qoladi. Erta uzaytirsangiz, yangi kunlar qolgan kunlaringiz ustiga qoʻshiladi.')],
@@ -94,11 +87,12 @@
     return `<div class="card slst"><h3>${I('sparkles')}${T('How to get Premium', 'Premium qanday olinadi')}</h3><ol>${S.map((s, i) => `<li><span class="sln">${i + 1}</span><span class="sli">${I(s[0])}</span><b>${s[1]}</b></li>`).join('')}</ol></div>`;
   }
   function faq() {
-    return `<div class="card sfaq"><h3>${I('circle-help')}${T('Questions', 'Savollar')}</h3>${FAQ().map((f, i) => `<details data-i="${i}"><summary>${f[0]}<span class="ar">▾</span></summary><p>${f[1]}</p></details>`).join('')}</div>`;
+    return `<div class="card sfaq"><h3>${I('circle-help')}${T('Questions', 'Savollar')}</h3>${FAQ().map((f, i) => `<details data-i="${i}"><summary>${f[0]}<span class="ar">${I('chevron-right')}</span></summary><p>${f[1]}</p></details>`).join('')}</div>`;
   }
   function decoratePremium() {
     const w = $q('.pmw'); if (!w || w.dataset.sell) return; w.dataset.sell = 1;
     const isP = prem();
+    if (w.dataset.wait) return; /* the receipt is being checked: nothing to sell */
     if (!isP) {
       const mc = mineCard('pm'), g2 = w.querySelector('#pmPl'); if (mc && g2) { g2.insertAdjacentHTML('afterend', mc); ev('mine_pm') }
       const hd = w.querySelector('.pmhd');
@@ -135,15 +129,16 @@
   function freeCard(U) {
     const used = U.reduce((a, u) => a + u[2], 0), all = U.reduce((a, u) => a + u[3], 0), pd = perDay();
     const head = used >= all ? T('Your free part is used up', 'Bepul qismingiz tugadi') : used ? T('Your free part', 'Bepul qismingiz') : T('Free to start', 'Bepul boshlang');
-    return `<div class="card sfree" id="sFree"><button class="sx" aria-label="${T('Hide', 'Yashirish')}">✕</button><div class="pdl">${I('gift')}${head}</div>
+    return `<div class="card sfree" id="sFree"><button class="sx" aria-label="${T('Hide', 'Yashirish')}">${I('x')}</button><div class="pdl">${I('gift')}${head}</div>
      <div class="sfm">${U.map(u => `<div class="sfr"><span class="sfi">${I(u[0])}</span><span class="sfn">${u[1]}</span><i><b style="width:${u[3] ? Math.min(100, u[2] / u[3] * 100) : 0}%"></b></i><span class="sfc">${u[2]}/${u[3]} <small>${u[4]}</small></span></div>`).join('')}</div>
      <p class="note">${T('Premium: many more tests in every section, daily feedback and your own day-by-day plan.', 'Premium: har boʻlimda koʻproq test, har kuni feedback va kunma-kun shaxsiy reja.')}</p>
      <button class="big sgo spout">${I('star')}${T('What is in Premium', 'Premiumda nimalar bor')}${pd ? ` · ${T('from', 'kuniga')} ${som(pd)}${T('/day', '')}` : ''} ${I('arrow-right')}</button></div>`;
   }
   function endCard(M) {
     const now = Date.now(), u = M && M.until ? Date.parse(M.until) : NaN; if (!isFinite(u)) return '';
-    const dt = new Date(u).toLocaleDateString('ru-RU'), left = Math.ceil((u - now) / 864e5);
-    if (prem() && left <= 5 && left >= 0) return `<div class="card send" id="sEnd" data-k="exp"><span class="pdi" style="--c:#d97706">${I('hourglass')}</span><div><b>${left <= 1 ? T('Premium ends tomorrow', 'Premium ertaga tugaydi') : T(`Premium ends in ${left} days`, `Premium ${left} kundan keyin tugaydi`)}</b><small class="note">${T(`Active until ${dt}. Extend now so your plan and reminders do not stop; the new days are added on top.`, `${dt} gacha. Rejangiz va eslatmalar toʻxtab qolmasligi uchun hozir uzaytiring, yangi kunlar ustiga qoʻshiladi.`)}</small></div><button class="pri prembtn sgo">${T('Extend', 'Uzaytirish')}</button></div>`;
+    const dt = new Date(u).toLocaleDateString('ru-RU'), left = Math.ceil((u - now) / 864e5), dl = Math.floor((u + 5 * 36e5) / 864e5) - DAY() /* calendar days in Tashkent */, hm = new Date(u + 5 * 36e5).toISOString().slice(11, 16);
+    if (M.pay && M.pay.status === 'new') return ''; /* the new receipt is being checked */
+    if (prem() && left <= 5 && left >= 0) return `<div class="card send" id="sEnd" data-k="exp"><span class="pdi" style="--c:#d97706">${I('hourglass')}</span><div><b>${dl <= 0 ? T(`Premium ends today at ${hm}`, `Premium bugun soat ${hm} da tugaydi`) : dl === 1 ? T('Premium ends tomorrow', 'Premium ertaga tugaydi') : T(`Premium ends in ${dl} days`, `Premium ${dl} kundan keyin tugaydi`)}</b><small class="note">${T(`Active until ${dt}. Extend now so your plan and reminders do not stop; the new days are added on top.`, `${dt} gacha. Rejangiz va eslatmalar toʻxtab qolmasligi uchun hozir uzaytiring, yangi kunlar ustiga qoʻshiladi.`)}</small></div><button class="pri prembtn sgo">${T('Extend', 'Uzaytirish')}</button></div>`;
     if (!prem() && u < now && now - u < 60 * 864e5) return `<div class="card send" id="sEnd" data-k="lapsed"><span class="pdi" style="--c:#d97706">${I('lock')}</span><div><b>${T('Your Premium has ended', 'Premiumingiz tugadi')}</b><small class="note">${T(`It ended on ${dt}. Your results and mistake book are saved: continue where you stopped.`, `${dt} kuni tugadi. Natijalaringiz va xato daftaringiz saqlangan: toʻxtagan joyingizdan davom eting.`)}</small></div><button class="pri prembtn sgo">${T('Continue', 'Davom ettirish')}</button></div>`;
     return '';
   }
@@ -170,7 +165,7 @@
 
   const st = document.createElement('style');
   st.textContent = `.smine{margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.smine .pdl{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--amb-d,#a35f00)}.smine .pdl svg{width:16px;height:16px}.smine h3{margin:6px 0 4px;font-size:19px;line-height:1.25}.smine p{margin:0}.smine .smh{margin:12px 0 6px;font-weight:700;font-size:15px}
-.smine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.smine li{display:grid;grid-template-columns:20px 34px 1fr;gap:8px;align-items:center;font-size:15px;line-height:1.35}.smine li svg{width:18px;height:18px;color:var(--amb-d,#a35f00)}.smine li b{font-size:18px;text-align:right}.smine .smn{margin-top:8px;font-size:12.5px;color:var(--mut)}
+.smine ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}.smine li{display:grid;grid-template-columns:20px 34px 1fr;gap:8px;align-items:center;font-size:15px;line-height:1.35}.smine li svg{width:18px;height:18px;color:var(--amb-d,#a35f00)}.smine li b{font-size:18px;text-align:right}.smine .smn{margin-top:8px;font-size:13px;color:var(--mut)}
 html .smine .spout{width:100%;margin-top:14px;justify-content:center;gap:6px;background:transparent!important;border:1.5px solid var(--amb)!important;color:var(--amb-d)!important;box-shadow:none!important;font-weight:800}.smine .spout svg{width:17px;height:17px}
 .sexam{display:flex;gap:8px;align-items:center;margin:10px 0 0;padding:8px 12px;border-radius:12px;background:var(--soft);font-size:15px}.sexam svg{width:18px;height:18px;flex:none;color:var(--amb-d,#a35f00)}
 .slst,.sfaq{margin-top:16px;padding:16px 18px}.slst h3,.sfaq h3{display:flex;align-items:center;gap:8px;margin:0 0 12px;font-size:17px}.slst h3 svg,.sfaq h3 svg{width:20px;height:20px;color:var(--amb-d,#a35f00)}
@@ -180,7 +175,7 @@ html .smine .spout{width:100%;margin-top:14px;justify-content:center;gap:6px;bac
 @media (max-width:560px){.slst ol{grid-template-columns:1fr 1fr}}
 .sfaq details{border-top:1px solid var(--line)}.sfaq details:first-of-type{border-top:0}
 .sfaq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:12px 2px;min-height:44px}.sfaq summary::-webkit-details-marker{display:none}
-.sfaq .ar{color:var(--mut);transition:transform .2s}.sfaq details[open] .ar{transform:rotate(180deg)}.sfaq p{margin:0 2px 12px;color:var(--mut);font-size:15px;line-height:1.55}
+.sfaq .ar{color:var(--mut);transition:transform .2s}.sfaq .ar svg{width:18px;height:18px;display:block}.sfaq details[open] .ar{transform:rotate(90deg)}.sfaq p{margin:0 2px 12px;color:var(--mut);font-size:15px;line-height:1.55}
 .sfree{position:relative;margin-top:14px;padding:16px 18px;border:1.5px solid var(--amb,#FFB547)}.sfree .sx{position:absolute;top:3px;right:3px;width:44px;min-height:44px;padding:0;border-radius:99px;background:transparent;border:0;color:var(--mut)}
 .sfm{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin:12px 0 8px}@media (max-width:560px){.sfm{grid-template-columns:1fr}}
 .sfr{display:grid;grid-template-columns:24px 82px 1fr 104px;align-items:center;gap:8px;font-size:14px}.sfi svg{width:18px;height:18px;color:var(--mut)}.sfn{font-weight:700}

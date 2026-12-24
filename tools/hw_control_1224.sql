@@ -9,6 +9,18 @@
 -- Run in the CEFRprep Supabase project (SQL Editor). Safe to run again. Also part of pending_all.sql.
 -- 2026-12-24: re-creates hw_next, hw_prev_end, hw_join, hw_pages, hw_me, hw_task, hw_px_key, hw_report_rows, hw_group_view, hw_post_now, hw_rank, rep_work, a_rep_group, hw_due:
 -- change those functions here, not in the older files.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.attempt_clean(text, jsonb)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 alter table public.hw_lessons add column if not exists free boolean not null default false;
 alter table public.hw_lessons add column if not exists off text;
 alter table public.hw_lessons add column if not exists req timestamptz;

@@ -17,7 +17,7 @@
   The last result row is the health check: every column must be `true`.
 - **Fresh database:** files 1-38 below in order, then `pending_all.sql`.
 - Inside `pending_all.sql` the security fixes (`security_fix_1214`, `fix_1214b`, `security_fix_1216`) always run
-  **last**, so nothing in it can bring back a weak login / payment / admin-key function.
+  **last** (`exam_fix_1224` is the very last file), so nothing in it can bring back a weak login / payment / admin-key function.
 - Old files that would re-create weak or outdated functions start with an `OLD-FILE-GUARD` block: on a database
   that has the fixes (function `adm_blocked` exists) they raise an exception at once. The SQL Editor sends the
   script as one implicit transaction, so the whole file stops and nothing changes (tested on local Postgres 16
@@ -31,7 +31,10 @@
 ## History: files 1-38 (fresh database only)
 Files live in `/mnt/project-files/speaking-platform/online-results/` (hw_setup, hw_shadow: repo `tools/`).
 Guarded (stop on a fixed database): 1-10, 12, 13, 16, 20, 22, 23, 25, 26, 27, 29, 30, 31, 33, 35, 36
-(and `hw_practice.sql`).
+(and `hw_practice.sql`, `lim20_1222.sql`). Since 2026-12-24 also: admin_insights, handoff_1215, one_nudge_1215,
+hw_practice2, student_report, hw_control_1224, hw_exam_days, hw_rank, kpi_1216, remind2_1222, security_fix_1214,
+fix_1214b, security_fix_1216, offer_1222, tiers_1223, rank_1224, weekly_mock (repo copies). A guarded file stops on a
+database that already has a newer version of its functions; inside `pending_all.sql` the guard is removed.
 
 | # | File | What it is |
 |---|---|---|
@@ -77,3 +80,18 @@ Guarded (stop on a fixed database): 1-10, 12, 13, 16, 20, 22, 23, 25, 26, 27, 29
 Later files (in `pending_all.sql`, not to be run alone): handoff_1215, one_nudge_1215, fb_link_fix_1215, hw_practice,
 hw_practice2, hw_pre_1215, hw_pi_script_writing, student_report, hw_control_1224 (homework: forgive / swap / cancel a lesson, days off, new students start from the day they join), security_fix_1216 (+ kpi_1216, renew_1216, login_1222, remind2_1222, offer_1222, lim20_1222, sales_1223, tiers_1223, rank_1224 (ranking, titles, leagues; re-creates student_log), friends_1224 (friends, calls, squads), chat_1224 (chat, shared results, reports), voice_1224 (last: Speaking by voice),
 test_keys_fix_1216 when present).
+
+**exam_fix_1224.sql (2026-12-24, always the last file):** typed Speaking / homework answers, fast admin statistics, visits
+brake, homework bot undo, one offer receipt per student, receipts never refused when the database is full, reserved
+Writing checks, recordings deleted at night by the database, limits on group codes, certificates only for saved
+results, streak freeze limit, teacher's answer message, homework exam days and workbook key functions, 10-day plan on a
+fresh database. A new change to a function that is in this file goes into this file (or into a newer file placed after it).
+
+Not in `pending_all.sql`:
+- `hw_exam_days.sql`, `hw_rank.sql`: their functions are in hw_control_1224 / exam_fix_1224, their data in exam_fix_1224.
+- `domain_1220.sql`: once, only on a fresh database (site link of the bots).
+- `fix_1219_wrong_pin.sql`: emergency repair of the login functions after a CEFR ZONE file was run here by mistake.
+  Has no guard on purpose; run `pending_all.sql` right after it.
+- `hw_ex.sql` (private, project files): creates `hw_ex_master()` with the workbook master key. Never put it in the repo.
+
+In `pending_all.sql` since 2026-12-24: hw_spx_limit (daily cap of the Speaking homework checker), reviews (student reviews).

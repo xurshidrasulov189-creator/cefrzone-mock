@@ -16,6 +16,18 @@
 -- Points = the server's own `activity` points (capped per day), never the phone's XP. Level = the XP level the site shows
 -- (level n starts at 40*(n-1)^2 XP); it comes from the phone, so it decides nothing here: no place, league or title.
 -- =====================================================================
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.attempt_clean(text, jsonb)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 
 create table if not exists public.rank_titles (
   student_id uuid not null references public.students(id) on delete cascade,

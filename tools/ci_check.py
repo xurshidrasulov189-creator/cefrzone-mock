@@ -99,6 +99,18 @@ if diff_ok:
             continue
         if f in bv and hv[f] & bv[f]:
             probs.append(f'{f} changed but index.html still has ?v={",".join(sorted(hv[f] & bv[f]))} (bump it)')
+    # files that are loaded from inside another script (adstats.js, adskin.css, *.json, *.webp ...)
+    LREF = re.compile(r'([A-Za-z0-9_./-]+\.(?:js|css|json|webp))\?v=([0-9A-Za-z._-]+)')
+    for host in ('brand/admin.js', 'brand/wordpath.js', 'words/tap.js', 'words/uzen.js', 'hw/hw.js', 'grammar/grammar.js'):
+        if not pathlib.Path(host).is_file():
+            continue
+        now, old = {}, {}
+        for txt, out in ((pathlib.Path(host).read_text(encoding='utf-8'), now), (git('show', f'{BASE_REF}:{host}', check=False), old)):
+            for path, v in LREF.findall(txt or ''):
+                out.setdefault(path.lstrip('./'), set()).add(v)
+        for f in changed:
+            if f in now and f in old and now[f] & old[f]:
+                probs.append(f'{f} changed but {host} still has ?v={",".join(sorted(now[f] & old[f]))} (bump it, and {host} itself in index.html)')
 record('?v= cache bumps', probs)
 
 # ---- 4. no added alert/confirm/prompt ---------------------------------------------------

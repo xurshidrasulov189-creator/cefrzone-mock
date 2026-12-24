@@ -6,7 +6,7 @@
 Rules (see tools/RUN_ORDER.md):
   * PENDING  = newer / not-yet-confirmed files, in dependency order. Edit this list to add a new file.
   * OPTIONAL = files other engineers may add; skipped with a note when they are not in tools/.
-  * LAST     = the security fixes. They ALWAYS come after everything else, so nothing earlier in the
+  * LAST     = the security fixes (exam_fix_1224.sql is the very last). They ALWAYS come after everything else, so nothing earlier in the
                bundle can bring back a weak login / payment / admin-key function.
   * The "old file" guard block of each file (between the GUARD markers) is removed: inside the bundle
     the files must run, and the security fixes still win because they come last.
@@ -36,6 +36,8 @@ PENDING = [
     ('hw_pi_script_writing.sql', 'Pre-Intermediate script dictation + letter writing (data, idempotent)'),
     ('student_report.sql', 'admin student reports (read-only functions)'),
     ('hw_control_1224.sql', 'homework: forgive / swap / cancel a lesson, days off, new students start from the day they join (re-creates hw_me, hw_task, hw_px_key, rep_work, hw_due, hw_rank)'),
+    ('hw_spx_limit.sql', 'homework: daily cap of the Speaking checker (table hw_spx_use, hw_spx_tick)'),
+    ('reviews.sql', 'student reviews (table reviews and its functions)'),
 ]
 OPTIONAL = [
     ('kpi_1216.sql', 'KPI functions (2026-12-16)'),
@@ -56,7 +58,10 @@ LAST = [
     ('friends_1224.sql', 'friends, sarcastic calls through the bot, squads of 4 (new tables and functions only; uses rank_1224)'),
     ('chat_1224.sql', 'chat between friends, shared results, reports for the admin (new tables and functions only; uses friends_1224)'),
     ('voice_1224.sql', 'two friends practise Speaking by voice (new table and functions; adds a kind to chat_msgs; uses chat_1224)'),
+    ('exam_fix_1224.sql', 'fixes of the 2026-12-24 examination: ALWAYS LAST (typed answers, fast admin pages, disk brake, receipts, recordings, limits)'),
 ]
+# homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again
+SUBST = {'hw_pi_script_writing.sql': (re.compile(r"(where level ilike 'pre%inter%' and n = \d+);"), r"\1 and not (d ? 'sct' and d ? 'wr');", 31)}
 
 HEALTH = r"""
 -- =====================================================================
@@ -98,6 +103,18 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.chat_new(uuid)', 'execute') and not has_table_privilege('anon', 'public.chat_msgs', 'select') chat_ready,
        to_regprocedure('public.voice_get(uuid, text, text, jsonb)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-voice')
          and not has_function_privilege('anon', 'public.voice_met(uuid)', 'execute') and not has_table_privilege('anon', 'public.voice_rooms', 'select') voice_ready,
+       to_regprocedure('public.review_save(uuid, text, int, text, text)') is not null reviews_ready,
+       to_regprocedure('public.hw_spx_tick(uuid)') is not null spx_limit_ready,
+       (select count(*) >= 2 from hw_syllabus where d ? 'exam') exam_days_ready,
+       to_regprocedure('public.hw_ex_keys(uuid, text)') is not null hw_ex_ready,
+       (select bool_and(exists (select 1 from jsonb_array_elements(a.plans) e where plan_days(e) = x)) from app_pay a, unnest(array[10, 30, 90]) x where a.id = 1) plans_ok,
+       to_regprocedure('public.attempt_clean(text, jsonb)') is not null and to_regprocedure('public.tcheck_job(text, bigint)') is not null
+         and to_regprocedure('public.hw_undo(text, jsonb)') is not null
+         and (select prosrc ~ 'attempt_clean' from pg_proc where proname = 'submit_attempt')
+         and (select prosrc ~ 'kpi_rl75' from pg_proc where proname = 'cert_issue')
+         and not has_function_privilege('anon', 'public.tg_mark_bad(text)', 'execute')
+         and not has_function_privilege('anon', 'public.hw_undo(text, jsonb)', 'execute')
+         and not has_function_privilege('anon', 'public.pay_apply(bigint, boolean)', 'execute') exam_fix_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;
@@ -130,6 +147,11 @@ def main():
                 continue
             sql = open(p, encoding='utf-8').read()
             sql, n = GUARD_RE.subn('', sql)
+            if name in SUBST:
+                rx, to, want = SUBST[name]
+                sql, k = rx.subn(to, sql)
+                if k != want:
+                    sys.exit('ERROR: %s: %d places changed, expected %d (see SUBST)' % (name, k, want))
             if re.search(r'^\s*(begin|commit|rollback)\s*;', sql, re.I | re.M):
                 sys.exit('ERROR: %s has its own begin/commit; the bundle must be one transaction' % name)
             if group != 'last':

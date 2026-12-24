@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "tozalash_1224",
+   "date": "2026-12-24",
+   "icon": "shield-check",
+   "color": "#0b7a4f",
+   "go": "reading",
+   "uz": {
+    "t": "Javoblaringiz endi yoʻqolmaydi",
+    "x": "Yarim qolgan bir nechta test birga saqlanadi va bosh sahifadan davom etadi. Internet uzilsa ham natija keyin yuboriladi. Reading 1–10 izohlari toʻliq oʻzbekcha boʻldi, grammatika mashqlari esa qisqa va toʻliq shaklni ham qabul qiladi."
+   },
+   "en": {
+    "t": "Your answers are safe now",
+    "x": "Several unfinished tests are kept at the same time and continue from the home page. If the internet drops, your result is sent later. Reading 1–10 explanations are fully in Uzbek, and grammar exercises accept both short and full forms."
+   }
+  },
+  {
    "id": "chat_1224",
    "date": "2026-12-24",
    "icon": "message-circle",
@@ -14,10 +29,6 @@
    "en": {
     "t": "Chat with friends",
     "x": "Now you can write to your friends right on the site. Send your Reading or Listening result and ask them to beat it, or call them to a duel. Tap the message button on the Friends page."
-   },
-   "ru": {
-    "t": "Чат с друзьями",
-    "x": "Теперь с друзьями можно переписываться прямо на сайте. Отправьте свой результат Reading или Listening или вызовите на дуэль. Нажмите кнопку сообщения на странице друзей."
    }
   },
   {
@@ -78,10 +89,6 @@
    "en": {
     "t": "Pages now open more reliably",
     "x": "If the internet or the server blinks, the test loads again by itself. If Shadowing sound cannot start, you see what to do."
-   },
-   "ru": {
-    "t": "Страницы теперь открываются стабильнее",
-    "x": "Если интернет или сервер на миг прервётся, тест загрузится сам. Если звук в Shadowing не включился, вы увидите, что делать."
    }
   },
   {
@@ -97,10 +104,6 @@
    "en": {
     "t": "Newcomers now start with a 1-minute exercise",
     "x": "A first-time visitor answers 3 easy questions, sees the result at once and then signs up. Your own pages have not changed."
-   },
-   "ru": {
-    "t": "Новички теперь начинают с упражнения на 1 минуту",
-    "x": "Новый посетитель отвечает на 3 простых вопроса, сразу видит результат и затем регистрируется. Ваши страницы не изменились."
    }
   },
   {
@@ -116,10 +119,6 @@
    "en": {
     "t": "The platform now opens in light mode",
     "x": "Pages are bright and easier to read. If you prefer dark mode, choose it once in the \"Me\" menu and it stays."
-   },
-   "ru": {
-    "t": "Платформа теперь открывается в светлой теме",
-    "x": "Страницы стали светлее и легче читаются. Если нравится тёмная тема, выберите её один раз в меню «Я», выбор сохранится."
    }
   },
   {
@@ -135,10 +134,6 @@
    "en": {
     "t": "Your Writing result is easy to read again",
     "x": "In light mode the score on the Writing result card was white on white. Fixed. The \"Part\" labels on the practice cards are clearer too."
-   },
-   "ru": {
-    "t": "Результат Writing снова хорошо виден",
-    "x": "В светлой теме балл на карточке результата Writing был белым на белом. Исправлено. Надписи «Part» на карточках тоже стали чётче."
    }
   },
   {
@@ -214,10 +209,6 @@
    "en": {
     "t": "A plan based on your own results",
     "x": "The Premium page now shows the part where you lose most and how much you can practise before your exam. New students start with a 5-minute first practice right away."
-   },
-   "ru": {
-    "t": "План по вашим результатам",
-    "x": "Страница Premium теперь показывает, в какой части у вас больше всего ошибок и сколько вы успеете сделать до экзамена. Новые ученики сразу начинают с 5-минутного задания."
    }
   },
   {
@@ -233,10 +224,6 @@
    "en": {
     "t": "Does your app show an address bar at the top?",
     "x": "Then it was installed from our old address. Open it: the “Reinstall the app” card on the home page shows how to fix it in 1 minute."
-   },
-   "ru": {
-    "t": "В приложении сверху видна строка адреса?",
-    "x": "Значит, оно установлено со старого адреса. Откройте его: карточка на главной странице покажет, как исправить это за 1 минуту."
    }
   },
   {
@@ -267,10 +254,6 @@
    "en": {
     "t": "Word translation no longer covers the text",
     "x": "On a phone, tapping a word in a test shows only a small translation. Listen, My words and Highlight are under ⋯."
-   },
-   "ru": {
-    "t": "Перевод слова больше не закрывает текст",
-    "x": "На телефоне при нажатии на слово в тесте появляется только короткий перевод. Прослушать, добавить в словарь и выделить можно через ⋯."
    }
   },
   {
@@ -286,10 +269,6 @@
    "en": {
     "t": "Full screen in Telegram",
     "x": "CEFRprep in the Telegram bot now opens full screen on phones right away."
-   },
-   "ru": {
-    "t": "Полный экран в Telegram",
-    "x": "CEFRprep в боте теперь сразу открывается на телефоне на весь экран."
    }
   },
   {
@@ -305,10 +284,6 @@
    "en": {
     "t": "The platform in 30 seconds",
     "x": "A short intro video: 4 sections, Uzbek explanations, word translation, the weekly mock and the Today plan. New students see it after signing up."
-   },
-   "ru": {
-    "t": "Платформа за 30 секунд",
-    "x": "Короткое видео: 4 раздела, пояснения на узбекском, перевод слов, еженедельный мок и план «Bugun»."
    }
   },
   {
@@ -324,10 +299,6 @@
    "en": {
     "t": "Your account moves to the new address by itself",
     "x": "CEFRprep now lives at cefrprepxr.uz. Open it with the old link and your account and results come along. If the new address asks you to log in, tap “Open my account” or use your phone number and password."
-   },
-   "ru": {
-    "t": "Ваш аккаунт сам переходит на новый адрес",
-    "x": "CEFRprep теперь на cefrprepxr.uz. Откройте старую ссылку, и аккаунт с результатами откроется сам. Если новый адрес просит войти, нажмите «Открыть мой аккаунт» или войдите по номеру телефона и паролю."
    }
   },
   {
@@ -343,10 +314,6 @@
    "en": {
     "t": "Tests are easier on phones and computers",
     "x": "On a phone: answer lists show the text next to the letter, the screen stays on during a test, and going back returns you to the same place. On a computer: answer with A, B, C, change the question with ← →, pause the Listening audio with Space. After a result, \"Next\" opens the next test."
-   },
-   "ru": {
-    "t": "Тесты стали удобнее на телефоне и компьютере",
-    "x": "На телефоне: рядом с буквой виден текст ответа, экран не гаснет во время теста, а при возврате страница открывается на том же месте. На компьютере: отвечайте клавишами A, B, C, меняйте вопрос ← →, ставьте аудио на паузу пробелом. После результата кнопка «Далее» открывает следующий тест."
    }
   },
   {
@@ -362,10 +329,6 @@
    "en": {
     "t": "Join our Telegram channel",
     "x": "@cefrpre_p posts useful words, exam tips, short tests and platform news every day. Join in one tap and come back to the platform."
-   },
-   "ru": {
-    "t": "Подпишитесь на наш Telegram-канал",
-    "x": "В @cefrpre_p каждый день полезные слова, советы к экзамену, короткие тесты и новости платформы."
    }
   },
   {
@@ -381,10 +344,6 @@
    "en": {
     "t": "\"My plan\" is now simple and clear",
     "x": "The plan page is redesigned: today and a progress ring on top, the task list and one main button below. \"Whole month\" is now split into weeks; tap a day to see its tasks. The Premium page has calmer colours too."
-   },
-   "ru": {
-    "t": "«Мой план» стал проще и понятнее",
-    "x": "Страница плана обновлена: сверху сегодняшний день и кольцо прогресса, ниже список задач и одна главная кнопка. «Весь месяц» разбит по неделям, нажмите на день, чтобы увидеть задачи."
    }
   },
   {
@@ -400,10 +359,6 @@
    "en": {
     "t": "Highlight button now next to the text",
     "x": "In Reading and Listening tests the 🖍 Highlight button now appears right next to the text you select. Tapping one word also shows Highlight in its translation card."
-   },
-   "ru": {
-    "t": "Кнопка выделения теперь рядом с текстом",
-    "x": "В тестах Reading и Listening кнопка 🖍 появляется прямо рядом с выделенным текстом. При нажатии на слово кнопка есть и в карточке перевода."
    }
   },
   {
@@ -419,10 +374,6 @@
    "en": {
     "t": "New address: cefrprepxr.uz",
     "x": "CEFRprep now has its own domain: cefrprepxr.uz. The old link still works and brings you here. Sign in once more with your phone and password; your results stay."
-   },
-   "ru": {
-    "t": "Новый адрес: cefrprepxr.uz",
-    "x": "У CEFRprep теперь свой домен: cefrprepxr.uz. Старая ссылка работает и ведёт сюда. Войдите один раз заново по телефону и паролю, результаты сохранятся."
    }
   },
   {
@@ -438,10 +389,6 @@
    "en": {
     "t": "Days until your exam",
     "x": "Starting now takes only 4 questions: target score, current level, minutes a day and exam date. Set the date and the home page shows the days left."
-   },
-   "ru": {
-    "t": "Сколько дней до экзамена",
-    "x": "Для старта теперь всего 4 вопроса: цель, текущий уровень, время в день и дата экзамена. На главной видно, сколько дней осталось."
    }
   },
   {
@@ -457,10 +404,6 @@
    "en": {
     "t": "New home page layout",
     "x": "The main button is now at the top, your numbers sit in one row, and Reading, Listening, Writing and Speaking have big cards. Open any section in one tap."
-   },
-   "ru": {
-    "t": "Новая главная страница",
-    "x": "Главная кнопка теперь сверху, показатели в одной строке, а Reading, Listening, Writing и Speaking на больших карточках."
    }
   },
   {
@@ -476,10 +419,6 @@
    "en": {
     "t": "Have a question? Write to us",
     "x": "Contact and questions: +998 90 836 79 77 or Telegram @xurshidvdv. You can find them on the Help page and at the bottom of the site."
-   },
-   "ru": {
-    "t": "Есть вопрос? Напишите нам",
-    "x": "Связь и вопросы: +998 90 836 79 77 или Telegram @xurshidvdv. Номер есть на странице «Помощь» и внизу сайта."
    }
   },
   {
@@ -495,10 +434,6 @@
    "en": {
     "t": "Winter has come to CEFRprep",
     "x": "Snow is falling on the home page and our logo got a snow cap. No snow during tests. To turn it off: Me → Snow."
-   },
-   "ru": {
-    "t": "На платформу пришла зима",
-    "x": "На главной идёт снег, а логотип покрылся снегом. Во время тестов снега нет. Отключить: Я → Снег."
    }
   },
   {
@@ -635,10 +570,6 @@
    "en": {
     "t": "A reminder before Premium ends",
     "x": "3 days before your Premium ends, the bot sends one Telegram message: the end date and what you did in this period (tests, score growth, Writing and Speaking feedback). Turn reminders off with /stop."
-   },
-   "ru": {
-    "t": "Напоминание до окончания Premium",
-    "x": "За 3 дня до окончания Premium бот присылает одно сообщение в Telegram: дату окончания и что вы сделали за этот период (тесты, рост баллов, feedback по Writing и Speaking). Отключить напоминания: /stop."
    }
   },
   {
@@ -654,10 +585,6 @@
    "en": {
     "t": "One account in the mini app and on the site",
     "x": "When you go from the Telegram app to the website (for example to get Premium), the site opens with the same account. No need to sign up again."
-   },
-   "ru": {
-    "t": "Один аккаунт в мини-приложении и на сайте",
-    "x": "Когда вы переходите из Telegram-приложения на сайт (например, за Premium), сайт открывается с тем же аккаунтом. Заново регистрироваться не нужно."
    }
   },
   {
@@ -898,48 +825,6 @@
    "en": {
     "t": "New Premium page: work out your goal",
     "x": "Pick your level, your goal and the time to your exam: you see right away how much practice you need and that all of it is in Premium. The page is now compact: calculator, plans and everything inside Premium in one place."
-   },
-   "ru": {
-    "t": "Новая страница Premium: посчитайте свою цель",
-    "x": "Выберите уровень, цель и время до экзамена: сразу видно, сколько практики нужно и что всё это есть в Premium. Страница стала компактной: калькулятор, тарифы и всё, что входит в Premium, в одном месте."
-   }
-  },
-  {
-   "id": "premium-value",
-   "date": "2026-12-14",
-   "icon": "receipt",
-   "color": "#a35f00",
-   "go": "premium",
-   "uz": {
-    "t": "Premium sahifasi: bir oylik narxga nima olasiz",
-    "x": "Premium sahifasida endi bir oylik narxga nimalar kirishi chek koʻrinishida: 1 000 dan ortiq material, har kuni feedback, 30 kunlik reja. Yana 49 000 soʻm repetitor, mock va kurs bilan qayerda koʻproq yetishini solishtirib koʻring."
-   },
-   "en": {
-    "t": "Premium page: what a month gets you",
-    "x": "The Premium page now shows, like a receipt, everything a month includes: over 1 000 things to learn from, 10 feedback a day and a 30-day plan. You can also compare where 49 000 soʻm goes further: tutor, mock, course or Premium."
-   },
-   "ru": {
-    "t": "Страница Premium: что вы получаете за месяц",
-    "x": "На странице Premium теперь в виде чека видно всё, что входит в месяц: более 1 000 материалов, 10 разборов в день и план на 30 дней. Можно также сравнить, где 49 000 сумов дают больше: репетитор, мок, курс или Premium."
-   }
-  },
-  {
-   "id": "landing-orbit-mini",
-   "date": "2026-12-14",
-   "icon": "zap",
-   "color": "#16a06a",
-   "go": "home",
-   "uz": {
-    "t": "Yangi bosh sahifa: daraja halqasi va 60 soniyalik mini test",
-    "x": "Bosh sahifada Reading, Listening, Writing va Speaking darajangiz atrofida aylanadi: bosilgan boʻlim ochiladi. Ostidagi 3 ta savol bilan taxminiy darajangizni 60 soniyada bilib oling."
-   },
-   "en": {
-    "t": "New home page: level ring and a 60-second mini test",
-    "x": "On the home page Reading, Listening, Writing and Speaking orbit around your level: tap one to open it. Answer the 3 questions below to see your rough level in 60 seconds."
-   },
-   "ru": {
-    "t": "Новая главная: кольцо уровня и мини-тест за 60 секунд",
-    "x": "На главной Reading, Listening, Writing и Speaking вращаются вокруг вашего уровня: нажмите, чтобы открыть раздел. Ответьте на 3 вопроса ниже и узнайте примерный уровень за 60 секунд."
    }
   },
   {
@@ -955,10 +840,6 @@
    "en": {
     "t": "Every section now with a free account",
     "x": "Tests and sections now open with a free account, so your results, mistakes and words are saved on every device. Signing up takes 1 minute, or one tap with Telegram."
-   },
-   "ru": {
-    "t": "Все разделы — с бесплатным аккаунтом",
-    "x": "Тесты и разделы теперь открываются с бесплатным аккаунтом: результаты, ошибки и слова сохраняются на любом устройстве. Регистрация — 1 минута или одно нажатие через Telegram."
    }
   },
   {
@@ -974,10 +855,6 @@
    "en": {
     "t": "New: feed Prepi, live activity and next step",
     "x": "Prepi now grows with your practice: feed him 30 XP a day, and he gets sad if you skip days. The home page shows who is practising now and a quick duel button. After every task you get the next 2-minute step right away."
-   },
-   "ru": {
-    "t": "Новое: корми Prepi, живая активность и следующий шаг",
-    "x": "Prepi теперь растёт вместе с вашей практикой: кормите его 30 XP в день, а если пропускаете дни, он грустит. На главной видно, кто занимается сейчас, и есть кнопка быстрой дуэли. После каждого задания сразу предлагается следующий шаг на 2 минуты."
    }
   },
   {
@@ -993,10 +870,6 @@
    "en": {
     "t": "New: Help page and page hints",
     "x": "Every main page now shows a short hint once: what the page is for and which button to tap first (\"Show me\" lights it up). \"Help\" in the Me menu: the 3-step path, where everything is and short answers. Some hard-to-read texts in dark mode were fixed too."
-   },
-   "ru": {
-    "t": "Новое: страница помощи и подсказки",
-    "x": "На каждой главной странице один раз появляется короткая подсказка: для чего страница и какую кнопку нажать первой («Показать» подсвечивает её). «Помощь» в меню «Я»: путь из 3 шагов, где что находится и короткие ответы. Исправлены плохо читаемые тексты в тёмной теме."
    }
   },
   {
@@ -1012,10 +885,6 @@
    "en": {
     "t": "New: XP, daily quests and badges",
     "x": "Earn XP for every part, test, Writing task and fixed mistake, and climb stages to new ranks. There are 3 quests every day: finish them all to open the daily chest. Collect 18 badges. Buttons now make soft sounds too (turn off in Me → Sound and vibration)."
-   },
-   "ru": {
-    "t": "Новое: XP, ежедневные задания и значки",
-    "x": "Получайте XP за каждую часть, тест, Writing и исправленную ошибку и поднимайтесь по ступеням к новым званиям. Каждый день 3 задания: выполните все и откройте ежедневный сундук. Соберите 18 значков. Кнопки теперь тихо звучат (выключить: Я → Звук и вибрация)."
    }
   },
   {
@@ -1031,10 +900,6 @@
    "en": {
     "t": "New: Duel with a friend",
     "x": "Send a link to a friend and do the same Reading or Listening part at the same time. More correct answers wins; if equal, the faster one. In Practice and on the Reading/Listening pages."
-   },
-   "ru": {
-    "t": "Новое: дуэль с другом",
-    "x": "Отправьте другу ссылку и решайте одну и ту же часть Reading или Listening одновременно. Побеждает тот, у кого больше правильных ответов, при равенстве — кто быстрее."
    }
   },
   {
@@ -1050,10 +915,6 @@
    "en": {
     "t": "Calmer tests, sound on answers",
     "x": "The background watermark is gone from test screens. Right and wrong answers get a short sound and vibration (turn off: profile button → Sound and vibration). New students see a simpler menu: Today, Tests, Premium, Me."
-   },
-   "ru": {
-    "t": "Тесты спокойнее, звук на ответы",
-    "x": "Фоновые водяные знаки убраны с экранов тестов. Правильный и неправильный ответ — короткий звук и вибрация (выключить: кнопка профиля → Звук и вибрация). Новым ученикам — простое меню: Сегодня, Тесты, Premium, Я."
    }
   },
   {
@@ -1069,10 +930,6 @@
    "en": {
     "t": "13 new motions",
     "x": "The bottom menu marker glides, pages slide by direction, pull the menu down to close it. Removing a word can be undone for 5 s. In Reading heading questions tap a letter, then a question (or drag it on a computer)."
-   },
-   "ru": {
-    "t": "13 новых анимаций",
-    "x": "Метка нижнего меню скользит, страницы сдвигаются по направлению, меню можно смахнуть вниз. Удаление слова можно отменить 5 секунд. В Reading нажмите букву, затем номер вопроса (на компьютере можно перетащить)."
    }
   },
   {
@@ -1088,10 +945,6 @@
    "en": {
     "t": "New test screens, with Prepi",
     "x": "A progress line at the top, a ring timer and questions on cards. Prepi gives a tip at the start, cheers at halfway and reminds you when 5 minutes are left."
-   },
-   "ru": {
-    "t": "Новые экраны тестов и Prepi",
-    "x": "Полоса прогресса сверху, таймер-кольцо, вопросы в карточках. Prepi даёт совет в начале, хвалит на полпути и напоминает за 5 минут до конца."
    }
   },
   {
@@ -1107,29 +960,6 @@
    "en": {
     "t": "Aurora now in light mode too",
     "x": "Light mode gets the soft colour background, frosted white cards and the new menu. Prefer dark? Profile button → Dark mode. The background light now drifts slowly, with a live light on the home page top."
-   },
-   "ru": {
-    "t": "Aurora теперь и в светлой теме",
-    "x": "Мягкий цветной фон, матовые белые карточки и новое меню в светлой теме. Нужна тёмная: кнопка профиля → Тёмная тема. Фон теперь медленно переливается, вверху главной живой свет."
-   }
-  },
-  {
-   "id": "aurora",
-   "date": "2026-12-13",
-   "icon": "sparkles",
-   "color": "#7c5cff",
-   "go": "home",
-   "uz": {
-    "t": "Yangi Aurora dizayn",
-    "x": "Tungi shishasimon koʻrinish, bosh sahifa tepasida jonli yorugʻlik foni, kirgandan keyin «Bugungi yoʻl» (3 qadam), darajangizgacha qolgan ball chizigʻi, boʻlimlar aylanuvchi kartalarda va yangiliklar hikoya (stories) koʻrinishida. Yorugʻ rejim kerak boʻlsa: pastki menyuda profil tugmasi → «Yorugʻ rejim»."
-   },
-   "en": {
-    "t": "New Aurora design",
-    "x": "A night glass look, a live light background on the front page, \"Today's path\" (3 steps) on the home page, a bar showing points to your next level, sections in sliding cards and news as stories. Prefer light? Profile button in the bottom menu → Light mode."
-   },
-   "ru": {
-    "t": "Новый дизайн Aurora",
-    "x": "Ночной стеклянный стиль, живой световой фон на главной, «Путь на сегодня» (3 шага) на главной, полоска баллов до следующего уровня, разделы в листаемых карточках и новости в виде историй. Светлая тема: кнопка профиля в нижнем меню → «Светлая тема»."
    }
   },
   {
@@ -1143,10 +973,6 @@
     "x": "Toʻgʻri javobda yashil effekt, natijada toʻladigan halqa, yangi darajada bayram va yordamchi maskot Prepi maslahat beradi. Telefoningiz sekin boʻlsa, effektlar yengillashadi."
    },
    "en": {
-    "t": "The site came alive: animations and Prepi",
-    "x": "A green pop for right answers, a filling score ring, a celebration for a new level, and Prepi the mascot with tips. On slow phones the effects stay light."
-   },
-   "ru": {
     "t": "The site came alive: animations and Prepi",
     "x": "A green pop for right answers, a filling score ring, a celebration for a new level, and Prepi the mascot with tips. On slow phones the effects stay light."
    }
@@ -1164,10 +990,6 @@
    "en": {
     "t": "Mock of the week: a free full mock every week",
     "x": "Every Monday one full Reading and one full Listening mock open free for everyone. Do them and see your place in the weekly ranking."
-   },
-   "ru": {
-    "t": "Mock of the week: a free full mock every week",
-    "x": "Every Monday one full Reading and one full Listening mock open free for everyone. Do them and see your place in the weekly ranking."
    }
   },
   {
@@ -1181,10 +1003,6 @@
     "x": "Bosh sahifada endi aniq yoʻl bor: maqsad, daraja testi va Bugungi 20 daqiqa. Har bir qadam bajarilganda belgilanadi."
    },
    "en": {
-    "t": "3 steps for new students",
-    "x": "The home page now shows a clear route: your target, the level test and Today's 20 minutes. Each step is ticked when done."
-   },
-   "ru": {
     "t": "3 steps for new students",
     "x": "The home page now shows a clear route: your target, the level test and Today's 20 minutes. Each step is ticked when done."
    }
@@ -1202,10 +1020,6 @@
    "en": {
     "t": "The site opens faster next time",
     "x": "When you open the site in a browser, its files are kept on your phone, so later visits open quickly even on slow internet."
-   },
-   "ru": {
-    "t": "The site opens faster next time",
-    "x": "When you open the site in a browser, its files are kept on your phone, so later visits open quickly even on slow internet."
    }
   },
   {
@@ -1219,10 +1033,6 @@
     "x": "Reading va Listening sahifalarida qorongʻi rejimda «Part 2», «Part 6» kabi yozuvlar deyarli koʻrinmas edi. Endi ular aniq oʻqiladi."
    },
    "en": {
-    "t": "Part names are clear in dark mode",
-    "x": "On the Reading and Listening pages, labels like “Part 2” and “Part 6” were almost invisible in dark mode. Now they are easy to read."
-   },
-   "ru": {
     "t": "Part names are clear in dark mode",
     "x": "On the Reading and Listening pages, labels like “Part 2” and “Part 6” were almost invisible in dark mode. Now they are easy to read."
    }
@@ -1240,10 +1050,6 @@
    "en": {
     "t": "The home page opens faster",
     "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page. Premium tests in the lists are no longer greyed out, so their names are easy to read."
-   },
-   "ru": {
-    "t": "The home page opens faster",
-    "x": "The home page now downloads 250 KB less, so it opens faster on slow internet. If your Premium is about to end, the reminder now appears higher on the page. Premium tests in the lists are no longer greyed out, so their names are easy to read."
    }
   },
   {
@@ -1257,10 +1063,6 @@
     "x": "Reading testidagi «Yakunlash» va «Chiqish» endi sayt ichidagi oyna bilan soʻraydi, shuning uchun Telegram ilovasida ham ishlaydi. Writing mockda pastdagi soʻz soni yozayotganingizda yangilanadi, yangiliklar kartasi esa test tepasini toʻsib qoʻymaydi."
    },
    "en": {
-    "t": "Tests now finish smoothly inside Telegram too",
-    "x": "“Finish” and “Leave” in Reading tests now ask in an in-page window, so they work in the Telegram app as well. In the Writing mock the word counts at the bottom update as you type, and the news card no longer covers the top of a test."
-   },
-   "ru": {
     "t": "Tests now finish smoothly inside Telegram too",
     "x": "“Finish” and “Leave” in Reading tests now ask in an in-page window, so they work in the Telegram app as well. In the Writing mock the word counts at the bottom update as you type, and the news card no longer covers the top of a test."
    }
@@ -1278,10 +1080,6 @@
    "en": {
     "t": "Your free part and Premium questions",
     "x": "The home page now shows how much of the free part you have used in each section. The Premium page explains how to get it in 4 steps and answers the most common questions."
-   },
-   "ru": {
-    "t": "Your free part and Premium questions",
-    "x": "The home page now shows how much of the free part you have used in each section. The Premium page explains how to get it in 4 steps and answers the most common questions."
    }
   },
   {
@@ -1295,10 +1093,6 @@
     "x": "Pastki menyu endi 4 ta: Bosh · Multilevel · Mashq · Men. «Mashq» ichida Grammatika, Maqolalar, «Darajam» (daraja testi + taxminiy ball) va «Takrorlash» (xatolar + soʻzlar). Toʻliq Speaking mock va Shadowing endi Speaking sahifasida, reyting esa profilingizda."
    },
    "en": {
-    "t": "A simpler menu: 4 sections",
-    "x": "The bottom menu now has 4 items: Home · Multilevel · Practice · Me. Practice holds Grammar, Articles, “My level” (level test + predicted score) and “Review” (mistakes + words). The full Speaking mock and shadowing are on the Speaking page, the leaderboard is in your profile."
-   },
-   "ru": {
     "t": "A simpler menu: 4 sections",
     "x": "The bottom menu now has 4 items: Home · Multilevel · Practice · Me. Practice holds Grammar, Articles, “My level” (level test + predicted score) and “Review” (mistakes + words). The full Speaking mock and shadowing are on the Speaking page, the leaderboard is in your profile."
    }
@@ -1316,10 +1110,6 @@
    "en": {
     "t": "Speaking practice: topics first",
     "x": "The Speaking page now opens straight on the topics. Under each sample answer there is a “Practise it with shadowing” button, and the Part tabs stay in one row on phones."
-   },
-   "ru": {
-    "t": "Speaking practice: topics first",
-    "x": "The Speaking page now opens straight on the topics. Under each sample answer there is a “Practise it with shadowing” button, and the Part tabs stay in one row on phones."
    }
   },
   {
@@ -1333,10 +1123,6 @@
     "x": "Lugʻatim boʻsh boʻlsa, bitta tugma bilan 20 ta foydali Speaking soʻzini qoʻshib, kartochkalarni shu kuniyoq boshlang."
    },
    "en": {
-    "t": "My words: 20 starter words",
-    "x": "If My words is empty, one tap adds 20 useful Speaking words so you can start the cards today."
-   },
-   "ru": {
     "t": "My words: 20 starter words",
     "x": "If My words is empty, one tap adds 20 useful Speaking words so you can start the cards today."
    }
@@ -1354,10 +1140,6 @@
    "en": {
     "t": "A cleaner mistake book",
     "x": "Questions you leave empty no longer go into the mistake book, so it holds only real mistakes. My score now shows an estimate from the tests on this device even before you log in."
-   },
-   "ru": {
-    "t": "A cleaner mistake book",
-    "x": "Questions you leave empty no longer go into the mistake book, so it holds only real mistakes. My score now shows an estimate from the tests on this device even before you log in."
    }
   },
   {
@@ -1371,10 +1153,6 @@
     "x": "Writing sahifasida tepada «Bitta topshiriq · Shablonlar · Toʻliq mocklar» tugmalari bor, mocklar roʻyxati esa qisqa koʻrinishda ochiladi."
    },
    "en": {
-    "t": "A shorter Writing page",
-    "x": "The Writing page has quick buttons at the top (One task · Templates · Full mocks), and the mock list opens in a short view."
-   },
-   "ru": {
     "t": "A shorter Writing page",
     "x": "The Writing page has quick buttons at the top (One task · Templates · Full mocks), and the mock list opens in a short view."
    }
@@ -1392,10 +1170,6 @@
    "en": {
     "t": "Install CEFRprep on your phone",
     "x": "The Me menu has a new “Install as an app” button. It works on every phone: one tap in Chrome, and step-by-step help on iPhone, Samsung, Yandex and inside Telegram/Instagram."
-   },
-   "ru": {
-    "t": "Install CEFRprep on your phone",
-    "x": "The Me menu has a new “Install as an app” button. It works on every phone: one tap in Chrome, and step-by-step help on iPhone, Samsung, Yandex and inside Telegram/Instagram."
    }
   },
   {
@@ -1409,10 +1183,6 @@
     "x": "Toʻliq Writing mock endi ancha tez tekshiriladi: uchala matn bir vaqtda tekshiriladi. «Yuborish» tugmasi Telegram ilovasida ham ishlaydi, kutish vaqti ekranda koʻrinadi."
    },
    "en": {
-    "t": "Faster Writing feedback",
-    "x": "A full Writing mock is now checked much faster: all three texts are checked at the same time. The Send button also works inside the Telegram app, and you can see the waiting time."
-   },
-   "ru": {
     "t": "Faster Writing feedback",
     "x": "A full Writing mock is now checked much faster: all three texts are checked at the same time. The Send button also works inside the Telegram app, and you can see the waiting time."
    }
@@ -1430,10 +1200,6 @@
    "en": {
     "t": "Share your level",
     "x": "After the 20-minute level test your result becomes a picture with your level, score and a QR code. Send it to friends or post it in your story."
-   },
-   "ru": {
-    "t": "Share your level",
-    "x": "After the 20-minute level test your result becomes a picture with your level, score and a QR code. Send it to friends or post it in your story."
    }
   },
   {
@@ -1447,10 +1213,6 @@
     "x": "Premium endi hamma joyda iliq sariq rangda, muhim raqamlar yaqqol koʻrinadi, profil va Speaking sahifasidagi tugmalar yengillashdi, yuqori menyu bitta qatorga sigʻdi."
    },
    "en": {
-    "t": "Fresh new look",
-    "x": "Premium is now marked in warm gold everywhere, key numbers stand out, profile and Speaking shortcuts are lighter and the top menu fits on one line."
-   },
-   "ru": {
     "t": "Fresh new look",
     "x": "Premium is now marked in warm gold everywhere, key numbers stand out, profile and Speaking shortcuts are lighter and the top menu fits on one line."
    }
@@ -1468,10 +1230,6 @@
    "en": {
     "t": "Exam countdown",
     "x": "Set your exam date on the home page: we count the days and the bot reminds you 30, 14, 7, 3 and 1 day before."
-   },
-   "ru": {
-    "t": "Exam countdown",
-    "x": "Set your exam date on the home page: we count the days and the bot reminds you 30, 14, 7, 3 and 1 day before."
    }
   },
   {
@@ -1485,10 +1243,6 @@
     "x": "Bir kun kira olmasangiz ham seriyangiz yoʻqolmaydi: haftasiga 1 ta muzlatish (Premium: 2 ta) avtomatik ishlaydi. Seriyangiz xavf ostida boʻlsa, bot soat 21:00 da eslatadi."
    },
    "en": {
-    "t": "Streak freeze 🧊",
-    "x": "Miss a day and keep your streak: one freeze a week (Premium: two) is used automatically. The bot reminds you at 21:00 when your streak is at risk."
-   },
-   "ru": {
     "t": "Streak freeze 🧊",
     "x": "Miss a day and keep your streak: one freeze a week (Premium: two) is used automatically. The bot reminds you at 21:00 when your streak is at risk."
    }
@@ -1506,10 +1260,6 @@
    "en": {
     "t": "Mock certificate with a QR code",
     "x": "Finish a full Reading or Listening mock and get a certificate: parents or teachers can scan the QR code to check it."
-   },
-   "ru": {
-    "t": "Mock certificate with a QR code",
-    "x": "Finish a full Reading or Listening mock and get a certificate: parents or teachers can scan the QR code to check it."
    }
   },
   {
@@ -1523,10 +1273,6 @@
     "x": "Har bir javobingiz 4 mezon boʻyicha baholanadi, eng zaif mezon va uni yaxshilaydigan 3 ta ibora koʻrsatiladi, oxirida C1 darajadagi javob namunasi."
    },
    "en": {
-    "t": "Speaking feedback: 4 criteria and a C1 sample",
-    "x": "Every answer is scored on 4 criteria; you see the weakest one, 3 phrases to fix it and a C1-level sample answer."
-   },
-   "ru": {
     "t": "Speaking feedback: 4 criteria and a C1 sample",
     "x": "Every answer is scored on 4 criteria; you see the weakest one, 3 phrases to fix it and a C1-level sample answer."
    }
@@ -1544,10 +1290,6 @@
    "en": {
     "t": "One-tap Telegram login",
     "x": "Inside the Telegram app you now log in with one tap, no phone number or password."
-   },
-   "ru": {
-    "t": "One-tap Telegram login",
-    "x": "Inside the Telegram app you now log in with one tap, no phone number or password."
    }
   },
   {
@@ -1561,10 +1303,6 @@
     "x": "Bosh sahifadagi «Oʻrnatish» tugmasi bilan CEFRprep telefoningiz ekranida ilova boʻlib turadi va eslatma yubora oladi."
    },
    "en": {
-    "t": "Install CEFRprep as an app",
-    "x": "Use the Install button on the home page: CEFRprep sits on your phone's home screen and can send reminders."
-   },
-   "ru": {
     "t": "Install CEFRprep as an app",
     "x": "Use the Install button on the home page: CEFRprep sits on your phone's home screen and can send reminders."
    }
@@ -1582,10 +1320,6 @@
    "en": {
     "t": "Your progress is now saved to your account",
     "x": "Mistake book, level map, streak, My words and test results are saved to your account. They come back on a new phone, after clearing the cache, or when you switch between Telegram and the browser."
-   },
-   "ru": {
-    "t": "Your progress is now saved to your account",
-    "x": "Mistake book, level map, streak, My words and test results are saved to your account. They come back on a new phone, after clearing the cache, or when you switch between Telegram and the browser."
    }
   },
   {
@@ -1599,10 +1333,6 @@
     "x": "Kirish sahifasida «Parolni unutdingizmi?»ni bosing: botimiz 6 xonali kod yuboradi, kod bilan yangi parol qoʻyasiz. Natijalaringiz saqlanib qoladi."
    },
    "en": {
-    "t": "Forgot your password? Reset it via Telegram",
-    "x": "On the log-in page tap “Forgot your password?”: our bot sends a 6-digit code and you set a new password with it. Your results stay."
-   },
-   "ru": {
     "t": "Forgot your password? Reset it via Telegram",
     "x": "On the log-in page tap “Forgot your password?”: our bot sends a 6-digit code and you set a new password with it. Your results stay."
    }
@@ -1620,10 +1350,6 @@
    "en": {
     "t": "My score: everything on one page",
     "x": "Your predicted exam score, the map of every exam part and the 0–75 calculator are now on one page. Tools → My score."
-   },
-   "ru": {
-    "t": "My score: everything on one page",
-    "x": "Your predicted exam score, the map of every exam part and the 0–75 calculator are now on one page. Tools → My score."
    }
   },
   {
@@ -1637,10 +1363,6 @@
     "x": "Testda yoki maqolada istalgan soʻzni bosing va «Lugʻatimga»ni bosing. Hammasi bitta kartochka navbatiga tushadi va har kuni takrorlanadi."
    },
    "en": {
-    "t": "My words: all your words in one place",
-    "x": "Tap any word in a test or article and press \"My words\". Everything goes into one card queue that you review every day."
-   },
-   "ru": {
     "t": "My words: all your words in one place",
     "x": "Tap any word in a test or article and press \"My words\". Everything goes into one card queue that you review every day."
    }
@@ -1658,10 +1380,6 @@
    "en": {
     "t": "Mistake book: now Writing and Speaking too",
     "x": "Mistakes from your Writing and Speaking feedback now go into the mistake book too, with Reading, Listening, Writing and Speaking tabs."
-   },
-   "ru": {
-    "t": "Mistake book: now Writing and Speaking too",
-    "x": "Mistakes from your Writing and Speaking feedback now go into the mistake book too, with Reading, Listening, Writing and Speaking tabs."
    }
   },
   {
@@ -1675,10 +1393,6 @@
     "x": "Bitta reja: oylik reja asos, «Bugungi 20 daqiqa» uning kunlik tugmasi. Telegram bot ertalab va kechqurun eslatma yuboradi."
    },
    "en": {
-    "t": "My plan is simpler",
-    "x": "One plan: the monthly plan is the base and Today's 20 minutes is its daily button. The Telegram bot sends a reminder in the morning and in the evening."
-   },
-   "ru": {
     "t": "My plan is simpler",
     "x": "One plan: the monthly plan is the base and Today's 20 minutes is its daily button. The Telegram bot sends a reminder in the morning and in the evening."
    }
@@ -1697,10 +1411,6 @@
     "t": "Ask about your feedback",
     "x": "Under your Writing and Speaking feedback there is now an \"Ask a question about this feedback\" button: ask why something is wrong and get an answer in Uzbek."
    },
-   "ru": {
-    "t": "Ask about your feedback",
-    "x": "Under your Writing and Speaking feedback there is now an \"Ask a question about this feedback\" button: ask why something is wrong and get an answer in Uzbek."
-   },
    "pm": 1
   },
   {
@@ -1716,10 +1426,6 @@
    "en": {
     "t": "Writing: type an Uzbek word, get the English one",
     "x": "Stuck on a word while writing? Press “Find a word” above your text, type the Uzbek word (e.g. muhim, taklif, menimcha) and tap the English option you need: it goes straight into your text."
-   },
-   "ru": {
-    "t": "Writing: напишите слово по-узбекски — получите английское",
-    "x": "Не знаете слово во время письма? Нажмите «Soʻz topish» над текстом, введите узбекское слово (например, muhim, taklif, menimcha) и нажмите нужный английский вариант — он сразу вставится в текст."
    }
   },
   {
@@ -1736,10 +1442,6 @@
    "en": {
     "t": "Listening Part 4: maps now look like real maps",
     "x": "All 68 maps were redrawn with roads, trees, lakes and rivers, roofs, doors, a compass and a legend. Maps that looked alike now each have their own layout."
-   },
-   "ru": {
-    "t": "Listening Part 4: карты теперь как настоящие",
-    "x": "Все 68 карт перерисованы: дороги, деревья, озёра и реки, крыши, двери, компас и легенда. Похожие карты получили свою схему."
    }
   },
   {
@@ -1755,48 +1457,6 @@
    "en": {
     "t": "Listening mock: you can pause the audio",
     "x": "In the full mock the ⏸ button at the top pauses the audio and ▶ continues from the same place. Leaving with ✕ stops the audio."
-   },
-   "ru": {
-    "t": "Listening mock: аудио можно поставить на паузу",
-    "x": "В полном моке кнопка ⏸ вверху ставит аудио на паузу, ▶ продолжает с того же места. При выходе через ✕ аудио останавливается."
-   }
-  },
-  {
-   "id": "wm-channel",
-   "date": "2026-12-11",
-   "icon": "badge-check",
-   "color": "#14a86a",
-   "go": "reading",
-   "uz": {
-    "t": "PDF materiallar va testlarda CEFRprep belgisi",
-    "x": "Yuklab olinadigan PDF fayllar (Reading, Listening, maqolalar) va test oynalarida endi CEFRprep logosi va kanalimiz t.me/cefrpre_p koʻrinadi. Kanalga obuna boʻling: yangi testlar va foydali postlar har kuni."
-   },
-   "en": {
-    "t": "CEFRprep mark on PDFs and tests",
-    "x": "Downloadable PDFs (Reading, Listening, articles, podcasts) and test screens now carry the CEFRprep logo and our channel t.me/cefrpre_p. Follow the channel for new tests and daily tips."
-   },
-   "ru": {
-    "t": "Знак CEFRprep в PDF и тестах",
-    "x": "В скачиваемых PDF (Reading, Listening, статьи, подкасты) и на экранах тестов теперь есть логотип CEFRprep и наш канал t.me/cefrpre_p. Подпишитесь: новые тесты и полезные посты каждый день."
-   }
-  },
-  {
-   "id": "pw-reset",
-   "date": "2026-12-11",
-   "icon": "shield-check",
-   "color": "#2f6fd6",
-   "go": "account",
-   "uz": {
-    "t": "Parolni unutdingizmi? Endi oʻzingiz yangilaysiz",
-    "x": "Kirish sahifasida «Parolni unutdingizmi?»ni bosing: telefon raqam va ism-familiyangizni yozib, yangi parol qoʻying. Natijalaringiz saqlanadi."
-   },
-   "en": {
-    "t": "Forgot your password? Reset it yourself",
-    "x": "On the log-in page tap “Forgot your password?”, write your phone number and full name, and choose a new password. Your results stay."
-   },
-   "ru": {
-    "t": "Забыли пароль? Теперь можно сменить самому",
-    "x": "На странице входа нажмите «Забыли пароль?», введите номер и имя с фамилией и выберите новый пароль. Результаты сохранятся."
    }
   },
   {
@@ -1812,10 +1472,6 @@
    "en": {
     "t": "70 Speaking mocks",
     "x": "20 new Speaking mocks (51–70) are here: new topics, real photos and the examiner's voice. Their questions also appear on the Speaking practice topic pages."
-   },
-   "ru": {
-    "t": "70 моков Speaking",
-    "x": "Добавлено 20 новых моков Speaking (51–70): новые темы, настоящие фотографии и голос экзаменатора. Их вопросы есть и на страницах тем в Speaking-практике."
    }
   },
   {
@@ -1831,10 +1487,6 @@
    "en": {
     "t": "CEFRprep APP in Telegram and our channel",
     "x": "The «CEFRprep APP» button in our bot opens the platform inside Telegram. Link your account to the bot and follow our @cefrpre_p channel for daily words, tips and news."
-   },
-   "ru": {
-    "t": "CEFRprep APP в Telegram и наш канал",
-    "x": "Кнопка «CEFRprep APP» в нашем боте открывает платформу прямо в Telegram. Подключите аккаунт к боту и подпишитесь на канал @cefrpre_p: полезные слова, советы и новости каждый день."
    }
   },
   {
@@ -1850,10 +1502,6 @@
    "en": {
     "t": "Your account is now protected by a strong password",
     "x": "Log in with your phone number and a strong password instead of a 4-digit PIN. Old account? Set a password once."
-   },
-   "ru": {
-    "t": "Теперь аккаунт защищён надёжным паролем",
-    "x": "Входите по номеру телефона и надёжному паролю вместо 4-значного PIN. Старый аккаунт? Установите пароль один раз."
    }
   },
   {
@@ -1869,10 +1517,6 @@
    "en": {
     "t": "70 Reading and 70 Listening tests",
     "x": "40 new tests were added, each with a new topic, new texts and new questions."
-   },
-   "ru": {
-    "t": "70 тестов Reading и 70 тестов Listening",
-    "x": "Добавлено 40 новых тестов: новые темы, тексты и вопросы."
    }
   },
   {
@@ -1888,10 +1532,6 @@
    "en": {
     "t": "70 Writing tests",
     "x": "Every test has a model answer, topic words, ideas and an Uzbek translation."
-   },
-   "ru": {
-    "t": "70 тестов Writing",
-    "x": "В каждом тесте есть образец ответа, слова по теме, идеи и перевод на узбекский."
    }
   },
   {
@@ -1907,10 +1547,6 @@
    "en": {
     "t": "Tap any word for its Uzbek meaning",
     "x": "In Reading and Listening tests, tap an unknown word to see its meaning at once. Turn it on or off with the 🔤 button."
-   },
-   "ru": {
-    "t": "Нажмите на любое слово — перевод",
-    "x": "В тестах Reading и Listening нажмите на незнакомое слово, и сразу увидите перевод. Включается кнопкой 🔤."
    }
   },
   {
@@ -1926,10 +1562,6 @@
    "en": {
     "t": "Mistake book",
     "x": "Your test mistakes are saved with explanations and come back for review until you fix them."
-   },
-   "ru": {
-    "t": "Тетрадь ошибок",
-    "x": "Ошибки из тестов сохраняются с объяснениями и возвращаются на повтор, пока вы их не исправите."
    }
   },
   {
@@ -1945,10 +1577,6 @@
    "en": {
     "t": "Today's 20 minutes",
     "x": "One button: review mistakes, practise your weak part and learn new words. 20 minutes a day is enough."
-   },
-   "ru": {
-    "t": "20 минут на сегодня",
-    "x": "Одна кнопка: повтор ошибок, слабая часть и новые слова. Достаточно 20 минут в день."
    }
   },
   {
@@ -1964,10 +1592,6 @@
    "en": {
     "t": "Full screen inside Telegram",
     "x": "CEFRprep now opens full screen inside Telegram, and test buttons are no longer hidden under Telegram's buttons."
-   },
-   "ru": {
-    "t": "Полный экран в Telegram",
-    "x": "CEFRprep теперь открывается в Telegram на весь экран, кнопки теста больше не прячутся под кнопками Telegram."
    }
   },
   {
@@ -1983,48 +1607,6 @@
    "en": {
     "t": "Reading Part 1 updated",
     "x": "Part 1 of tests 11–70 was rewritten to work like the real exam: the answer is in the sentence before the gap."
-   },
-   "ru": {
-    "t": "Reading Part 1 обновлён",
-    "x": "Part 1 в тестах 11–70 переписан как на настоящем экзамене: ответ в предложении перед пропуском."
-   }
-  },
-  {
-   "id": "new-menu",
-   "date": "2026-12-10",
-   "icon": "layout-grid",
-   "color": "#0f2a4a",
-   "go": "home",
-   "uz": {
-    "t": "Yangi menyu: Multilevel, Mashqlar, Vositalar",
-    "x": "Hamma boʻlimlar uch guruhga ajratildi, keraklisini topish ancha oson."
-   },
-   "en": {
-    "t": "New menu: Multilevel, Exercises, Tools",
-    "x": "All sections are now in three groups, so it is much easier to find what you need."
-   },
-   "ru": {
-    "t": "Новое меню: Multilevel, Упражнения, Инструменты",
-    "x": "Все разделы разбиты на три группы, нужное найти намного проще."
-   }
-  },
-  {
-   "id": "leaders-points",
-   "date": "2026-12-10",
-   "icon": "trophy",
-   "color": "#b45309",
-   "go": "leaders",
-   "uz": {
-    "t": "Har bir mashq reytingga ball qoʻshadi",
-    "x": "Grammatika, maqola, shadowing va xato daftari mashqlari ham haftalik reytingda hisoblanadi."
-   },
-   "en": {
-    "t": "Every exercise now earns leaderboard points",
-    "x": "Grammar, articles, podcasts, shadowing and the mistake book now count in the weekly leaderboard."
-   },
-   "ru": {
-    "t": "Каждое упражнение даёт очки в рейтинге",
-    "x": "Грамматика, статьи, подкасты, shadowing и тетрадь ошибок теперь учитываются в недельном рейтинге."
    }
   },
   {
@@ -2040,10 +1622,6 @@
    "en": {
     "t": "Speaking: more words and ready phrases",
     "x": "Every topic got new words, collocations and ready phrases, plus phrases by part and phrasal verb decks."
-   },
-   "ru": {
-    "t": "Speaking: больше слов и готовых фраз",
-    "x": "В каждой теме новые слова, коллокации и готовые фразы, а также фразы по частям и карточки с фразовыми глаголами."
    }
   },
   {
@@ -2059,10 +1637,6 @@
    "en": {
     "t": "Listening: 🖍 highlighter",
     "x": "You can now highlight key words in Listening tests, just like in Reading."
-   },
-   "ru": {
-    "t": "Listening: 🖍 выделение",
-    "x": "Теперь в тестах Listening можно выделять важные слова, как в Reading."
    }
   },
   {
@@ -2078,10 +1652,6 @@
    "en": {
     "t": "Level test · 20 minutes",
     "x": "A short test shows your estimated 0–75 score and where you lose points."
-   },
-   "ru": {
-    "t": "Тест уровня · 20 минут",
-    "x": "Короткий тест покажет примерный балл 0–75 и где вы теряете баллы."
    }
   },
   {
@@ -2097,10 +1667,6 @@
    "en": {
     "t": "Shadowing and dictation",
     "x": "Repeat model answers sentence by sentence or write what you hear: pronunciation and listening grow together."
-   },
-   "ru": {
-    "t": "Shadowing и диктант",
-    "x": "Повторяйте образцы ответов по предложениям или записывайте на слух: растут и произношение, и аудирование."
    }
   },
   {
@@ -2116,10 +1682,6 @@
    "en": {
     "t": "New design and dark mode",
     "x": "Turn on dark mode so your eyes rest at night (the 🌙 button at the top)."
-   },
-   "ru": {
-    "t": "Новый дизайн и тёмная тема",
-    "x": "Включите тёмную тему, чтобы глаза отдыхали вечером (кнопка 🌙 вверху)."
    }
   },
   {
@@ -2135,10 +1697,6 @@
    "en": {
     "t": "Grammar: 30 lessons",
     "x": "Every lesson has the rule, exercises and a task to use it."
-   },
-   "ru": {
-    "t": "Грамматика: 30 уроков",
-    "x": "В каждом уроке правило, упражнения и задание на применение."
    }
   },
   {
@@ -2154,10 +1712,6 @@
    "en": {
     "t": "150 articles B1–C1",
     "x": "Articles at your level with Uzbek word lists and exercises."
-   },
-   "ru": {
-    "t": "150 статей B1–C1",
-    "x": "Статьи вашего уровня со списком слов на узбекском и упражнениями."
    }
   }
  ]

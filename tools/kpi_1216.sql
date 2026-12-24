@@ -18,6 +18,18 @@
 --            Parts are not used (different lengths and difficulty). Small n = treat with care.
 -- Periods are "like for like": the previous period is the current one moved back by the same number of days
 -- (e.g. today until 21:55 vs yesterday until 21:55), so a half-finished day is never compared with a full one.
+-- >>> OLD-FILE-GUARD (2026-12-24; tools/build_pending.py removes this block inside pending_all.sql)
+-- UZ: Bu eski fayl. Jonli bazada uni alohida ishga tushirmang: u yangi tuzatishlarni eskisiga qaytaradi.
+--     Faqat tools/pending_all.sql ni ishga tushiring (tools/RUN_ORDER.md).
+-- EN: Old file. A later file has newer versions of its functions: on such a database it stops at once and changes nothing.
+do $guard$
+begin
+  if to_regprocedure('public.tcheck_send(uuid, text, bigint, text)') is not null then
+    raise exception 'Bu eski fayl. tools/RUN_ORDER.md ga qarang: faqat pending_all.sql ni ishga tushiring'
+      using hint = 'Old file: on this database run only tools/pending_all.sql (see tools/RUN_ORDER.md).';
+  end if;
+end $guard$;
+-- <<< OLD-FILE-GUARD
 
 -- ---------- private settings (admin bot token, admin chat id): never readable from the web ----------
 create table if not exists public.private_cfg (
