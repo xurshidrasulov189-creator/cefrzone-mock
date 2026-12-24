@@ -32,7 +32,7 @@
   let D = null, F = null, loading = null;
   function load() {
     if (D) return Promise.resolve();
-    if (!loading) loading = fetch('words/uz.json?v=3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
+    if (!loading) loading = fetch('words/uz.json?v=4').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
       .then(j => { D = j.d; F = j.f }).catch(e => { loading = null; throw e });
     return loading;
   }
