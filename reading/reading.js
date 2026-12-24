@@ -149,23 +149,22 @@ async function cpUnlock(what, url) {
   return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
 }
 /* One paid article or grammar lesson (tools/finish_1224.sql): what = 'art:b1-07' | 'gr:g04'; every one has its own key and its own small file.
-   Returns the decrypted object or null = no key (the SQL with the keys is not run yet, no answer in 8 s): the caller then reads the old open file.
-   Throws only 'plan limit'. */
+   Returns the decrypted object or throws: the server's word ('premium required', 'plan limit', 'wrong pin') or no connection (net). See cpItemCard. */
 async function cpItem(what, url) {
-  if (!cloudOn() || !window.crypto || !crypto.subtle) return null;
-  const me = ME(); let key = null;
-  const ask = p => Promise.race([p, new Promise(r => setTimeout(r, 8000, null))]);
-  if (isT() && isAdm() && tpw()) try { key = await ask(rpc('t_prem_key', { pw: tpw(), p_what: what })) } catch (e) { }
-  if (!key && me) try { key = await ask(rpc('prem_key', { p_sid: me.sid, p_pin: me.pin, p_what: what })) } catch (e) { if (/plan limit/i.test(e.message)) throw e }
-  if (!key) return null;
-  try {
-    const [iv, ct] = (await (await getFile(url)).text()).trim().split('.');
-    const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
-    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
-  } catch (e) { console.warn('cpItem', what, e); return null }
+  const me = ME(); let key = null, err = null;
+  const ask = p => Promise.race([p, new Promise((_, no) => setTimeout(no, 15000, Object.assign(new Error('timeout'), { net: true })))]);
+  if (isT() && isAdm() && tpw()) try { key = await ask(rpc('t_prem_key', { pw: tpw(), p_what: what })) } catch (e) { err = e }
+  if (!key && me) try { key = await ask(rpc('prem_key', { p_sid: me.sid, p_pin: me.pin, p_what: what })) } catch (e) { err = e }
+  if (!key) throw err || new Error('no key');
+  const [iv, ct] = (await (await getFile(url)).text()).trim().split('.');
+  const k = await crypto.subtle.importKey('raw', b64u8(key), 'AES-GCM', false, ['decrypt']);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64u8(iv) }, k, b64u8(ct))));
 }
 /* the paid text did not come (no internet, no key): one short card with "Try again" */
 function cpItemCard(view, id, back, e) {
+  const m = String((e && e.message) || '');
+  if (/wrong pin/i.test(m)) return rdDeadCard(back); if (/premium/i.test(m)) return go('rprem');
+  if (e && !e.net && window.errReport) errReport(view + ' ' + id + ': ' + m, view);
   if (e && e.net && typeof rdNetCard === 'function') return rdNetCard(back, view, id, e);
   app.innerHTML = `<div class="card" role="alert" style="max-width:560px;margin:4vh auto;text-align:center"><p style="font-size:17px;margin:0 0 12px">${T('This page did not open. Check your internet and try again.', 'Sahifa ochilmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><div class="row" style="justify-content:center;gap:8px"><button class="pri" data-go="${esc(view)}" data-id="${esc(id)}">${T('Try again', 'Qayta urinish')}</button><button data-go="${esc(back)}">${T('Back', 'Orqaga')}</button></div></div>`;
 }
