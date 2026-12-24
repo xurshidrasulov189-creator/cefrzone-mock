@@ -14,6 +14,7 @@ His own latest words win over this file, and this file wins over the four source
 | Collage, type roles, depth, Flow prompt template, filming himself | `kaye-darslari/METHOD.md` |
 | Timing, sound levels, transitions, idea bank | `etheron-darslari/METHOD.md`, short: `../target-ad-video/edit-craft.md` |
 | AI images, characters, filmed video + new place | `curious-refuge-darslari/METHOD.md` |
+| **Style sample for this video** (pick one yourself, his rule 2026-12-25) | `pinterest-kutubxona/KUTUBXONA.md`, table 1: idea → sample |
 | Pipeline, voice, render, critics | skill `target-ad-video` |
 | Every hook and look already used | `/mnt/project-files/target-ads/kreativ/used.md` |
 
@@ -28,6 +29,7 @@ His own latest words win over this file, and this file wins over the four source
    - two- or three-word subtitle at the same height, often in a small dark box → other place, size, or words written into the scene;
    - the same last card: "Telegram kanalga oʻting", white channel card, @cefrpre_p button, three chips, logo → keep the action, give it a new form from this video's world (written by hand, on a door, in a notebook);
    - platform screen as an upright card in the middle → full-frame crop, laptop, over the shoulder, tilted, inside an object.
+   **Sample:** choose the Pinterest sample that fits the idea or script from `KUTUBXONA.md` without asking him, not the one used last time. Write its number and the seconds you borrow in `plan.md`. Technique only: never its footage, music or characters.
 4. **2–3 visible techniques** from the table below, not the pair used last time, each with its planned second.
 5. **One object** that travels through all scenes and carries the cuts.
 
@@ -61,6 +63,15 @@ His own latest words win over this file, and this file wins over the four source
 | T24 S | Pauses, "eee" and repeats are gone | `kes.py` on his footage | same |
 | T25 S | Word, picture or platform beside him while he speaks | cards timed to his words | same |
 | T26 S | A real student's words and result | written consent first | same |
+| T27 C or S | The result first, then back to the start | 0–1.5 s: finished answer, level or certificate, then a cut to the raw start. A real result or marked "namuna"; no logo, no platform name | Islamov's list 2026-12-25 |
+| T28 C | White editorial page | off-white, one real object, soft shadow, serif + grotesk, one accent, slow ease; samples N5, N6 | same |
+| T29 C or S | Very close detail, then the whole scene | 1–1.5 s on a pen tip, a red mark, one word; `yaqin()` from zoom 4–6 to 1 in 0.5–0.7 s; the detail raises a question the wide view answers. Picture at least 3× the frame size, or it blurs | same |
+| T30 C or S | A cut hidden inside a movement | old scene leaves and new one enters in the same direction and speed: `P_` out 'left' + next in 'right', both blurred at the cut; or same shape, same place. S: cut in the middle of a hand or head move | same |
+| T31 S | Frame changes every 2–4 s while he speaks | 10–15 % closer, a card beside him, second angle; uneven gaps; the move takes 6–10 frames, not a hard jump | same |
+| T32 C or S | Next voice starts over the old picture, or the old sound runs on | J: line starts 0.2–0.4 s before its picture; L: sound of the scene stays 0.3–0.5 s. At 2–3 joins a video, not all | same |
+| T33 C or S | Dark, stylised first 2–3 s, then a bright natural scene on the main point | one cut, no flash frames; the opposite order of T3, so never both in one video | same |
+
+T27–T33 are recipes, not functions, and untested by us as of 2026-12-25. His list had ten; the other three were already rules here: text readable with the sound off (section 3), dead air removed (T24), layered sound (section 3).
 
 T10–T14 are untested by us as of 2026-12-24: write the result in the source's METHOD.md after the first use.
 
@@ -70,9 +81,10 @@ A tool our engine lacks (Remotion, ready blocks, FFmpeg recipes): skill `video-t
 
 ## 3. Always, whatever the look
 - **Capuz voice**, one call per sentence with its own emotion, no dead pauses (gaps ≤ 0.35 s). Reading, Listening, Writing, Speaking are said in English. Finish the voice before timing any motion.
-- Every line can be drawn. With the sound off, the picture still tells the story.
+- Every line can be drawn. With the sound off, the picture still tells the story: the hook words are already in frame 1, contrast at least 4.5:1, and something is moving.
 - Platform arrives at second 4–8 as the answer; the real screen is readable for at least 4 s, enlarged to the part the line is about.
-- Nothing stays frozen: slow one-way drift on the background. Every visible move has its own sound, like the object. Own music, −14 LUFS.
+- Nothing stays frozen: slow one-way drift on the background. Every visible move has its own sound, like the object. A soft riser may lead into the one main reveal. Own music, −14 LUFS.
+- Shape: 0–3 s result or surprise; 3–10 s the tension, tight; then the answer and one clear action. It ends on the action, no long fade-out.
 - Images: plain sentences plus one real photo for light and colour. No "8K", no lists of "no …", no JSON. Fix the still before animating. Flow: draft at 360p, then the same prompt at 720p.
 - In a generated clip show the listener or the hands while the voice speaks: no lip problem. Text, prices, logos and screens are added in the edit, never generated. Light grain on generated clips only, never over the platform screen.
 - Serious topics (founder, trust, results): realistic picture, no cartoon. No invented people, numbers or results. No "AI" for students. Never bypass a tool's face or safety filter; only his own or a consenting face.
@@ -86,6 +98,10 @@ A tool our engine lacks (Remotion, ready blocks, FFmpeg recipes): skill `video-t
 | How does a big word enter? | Large to normal for a hit, small to normal for a calm line; one kind per video, 4–8 frames, never in one frame. |
 | Where does text go? | Between y ≈ 270 and 1240 of 1920, never over a face or the platform screen. |
 | Hook on a brand word? | Exam name yes, platform name no. |
+| J-cut, or cut before the line? | Normal cuts lead their line by 0.05–0.15 s. T32 is the exception, at 2–3 joins. Captions always follow the voice. |
+| Result first, or platform at second 4–8? | The result is what the student gets, shown without the interface. The platform still arrives at 4–8 s. |
+| Punch-in zoom? | Smooth 6–10 frames. He rejected hard zoom cuts (K26). |
+| 6–15 s videos? | For organic one-idea Reels. An ad with a voice and a readable real screen takes the time it needs. |
 | Voice engine | Capuz. Edge-tts only if he asks for a free test. |
 
 ## 5. Before he sees it
@@ -97,4 +113,4 @@ A tool our engine lacks (Remotion, ready blocks, FFmpeg recipes): skill `video-t
 6. Add the video to `used.md` with its seven look lines and technique codes.
 
 ## 6. Report to him (Uzbek, short)
-Finished video and cover first. Then 2–3 lines: technique in plain words, **the second it is seen**, what it gains. Then what differs from the last video. Say what was not checked. Do not list methods that cannot be seen.
+Finished video and cover first. Then 2–3 lines: technique in plain words, **the second it is seen**, what it gains; which Pinterest sample was used. Then what differs from the last video. Say what was not checked. Do not list methods that cannot be seen.
