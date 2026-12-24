@@ -60,7 +60,7 @@ LAST = [
     ('voice_1224.sql', 'two friends practise Speaking by voice (new table and functions; adds a kind to chat_msgs; uses chat_1224)'),
     ('exam_fix_1224.sql', 'fixes of the 2026-12-24 examination (typed answers, fast admin pages, disk brake, receipts, recordings, limits)'),
     ('finish_1224.sql', 'admin session token, keys of the paid articles and grammar lessons, no free Premium for centre groups (re-creates teacher_ok, change_pw, prem_key, t_prem_key)'),
-    ('dropoff_1225.sql', 'disconnecting Telegram also ends its log-in, admin_drop for Statistika (re-creates student_tg_off)'),
+    ('dropoff_1225.sql', 'disconnecting Telegram also ends its log-in, admin_drop for Statistika (re-creates student_tg_off, student_acc)'),
     ('teacher_1224.sql', 'teacher panel: subscriptions, own groups only, own syllabus (swaps the caller check of the homework admin functions; re-creates auth_tid, rd_premium, plan_tier, hw_adm, hw_group_save, hw_student, hw_syl_get, hw_syl_save)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]

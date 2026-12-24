@@ -14,12 +14,25 @@ begin
     raise exception 'need password';
   end if;
   update students set tg_chat = null, tg_uid = null, tg_code = null where id = s.id;
+  update study_goal set chat = null where student_id = s.id;      -- the plan reminders went to the same chat
+  delete from pw_reset where student_id = s.id;                   -- a reset code asked for from that Telegram dies too
   -- a session does not say how it was opened, so every other device is signed out; this one stays
   delete from student_sessions where student_id = s.id and tok_hash <> encode(extensions.digest(coalesce(p_pin, ''), 'sha256'), 'hex');
   return true;
 end $$;
 revoke all on function public.student_tg_off(uuid, text) from public;
 grant execute on function public.student_tg_off(uuid, text) to anon, authenticated;
+
+-- same as before, but after a PIN reset by the teacher (pin_hash empty) the account has no password: the site then asks for one
+create or replace function public.student_acc(p_sid uuid, p_pin text) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students;
+begin
+  s := st_check(p_sid, p_pin);
+  return jsonb_build_object('pw', coalesce(s.pw_set, false) and s.pin_hash is not null, 'phone', s.phone, 'name', s.name, 'tg', s.tg_uid is not null);
+end $$;
+revoke all on function public.student_acc(uuid, text) from public;
+grant execute on function public.student_acc(uuid, text) to anon, authenticated;
 
 create or replace function public.admin_drop(pw text, p_days int) returns jsonb
 language plpgsql stable security definer set search_path = public, extensions set statement_timeout = '25s' as $$
