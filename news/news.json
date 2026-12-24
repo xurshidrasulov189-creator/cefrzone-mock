@@ -2,6 +2,25 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "reyting_1224",
+   "date": "2026-12-25",
+   "icon": "shield-check",
+   "color": "#0b7a4f",
+   "go": "weekly",
+   "uz": {
+    "t": "Hafta mocki reytingi adolatliroq",
+    "x": "Endi reytingda haftadagi birinchi toʻliq mock natijangiz hisoblanadi. Qayta ishlash mumkin, lekin u reytingga kirmaydi. Ballarni server javoblaringizga qarab sanaydi."
+   },
+   "en": {
+    "t": "A fairer weekly mock ranking",
+    "x": "Your first full mock of the week now counts in the ranking. You can repeat it, but the repeat does not count. The server counts the score from your answers."
+   },
+   "ru": {
+    "t": "Рейтинг мока недели стал честнее",
+    "x": "Теперь в рейтинге учитывается ваш первый полный мок недели. Повторить можно, но повтор не считается. Баллы считает сервер по вашим ответам."
+   }
+  },
+  {
    "id": "natija_1224",
    "date": "2026-12-24",
    "icon": "clipboard-check",
