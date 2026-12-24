@@ -3,7 +3,8 @@
 -- Idempotent. Part of tools/pending_all.sql (run that file, not this one). Site: brand/friends.js. Bot: student-bot {fcall}.
 --
 --   friend_me      the student's own invite code and "nobody may call me" switch
---   friends        one row per pair: wait (request) | ok | no (declined: the same person cannot ask again)
+--   friends        one row per pair: wait (request) | ok | no (declined) | del (removed). After no / del person a cannot come back by
+--                  a request or an old link (and is not told); only b can open the friendship again
 --   friend_blocks  who blocked whom
 --   friend_calls   one call per pair and day; the text is made HERE from fixed templates, students never type it
 --   squads, squad_members (one squad per student, 4 at most), squad_inv, squad_chests (weekly chest, once per student and week)
@@ -22,7 +23,7 @@ create table if not exists public.friend_me (
 create table if not exists public.friends (
   a uuid not null references public.students(id) on delete cascade,   -- who asked
   b uuid not null references public.students(id) on delete cascade,
-  st text not null check (st in ('wait', 'ok', 'no')),
+  st text not null check (st in ('wait', 'ok', 'no', 'del')),
   at timestamptz not null default now(),
   primary key (a, b),
   check (a <> b)
@@ -193,6 +194,22 @@ begin
 exception when others then null;   -- the call still waits for the friend on the site
 end $$;
 
+-- takes one member out; the oldest one left becomes the owner, an empty squad disappears
+create or replace function public.squad_out(p_q uuid, p_x uuid) returns void
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  delete from squad_members where student_id = p_x and squad_id = p_q;
+  delete from squad_inv where squad_id = p_q and by_id = p_x;
+  if not exists (select 1 from squad_members where squad_id = p_q) then delete from squads where id = p_q;
+  else update squads set owner = (select student_id from squad_members where squad_id = p_q order by at, student_id limit 1) where id = p_q and owner = p_x; end if;
+end $$;
+
+-- a member of the squad and p_x have blocked one another (either way)
+create or replace function public.squad_bad(p_q uuid, p_x uuid) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select exists (select 1 from squad_members m join friend_blocks b on b.who = m.student_id and b.whom = p_x or b.who = p_x and b.whom = m.student_id where m.squad_id = p_q)
+$$;
+
 -- ---------- friends ----------
 create or replace function public.friend_list(p_sid uuid, p_pin text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
@@ -201,7 +218,7 @@ begin
   s := st_check(p_sid, p_pin);
   return jsonb_build_object('code', friend_code(s.id), 'nocall', coalesce((select nocall from friend_me where student_id = s.id), false),
     'tg', nullif(s.tg_chat, '') is not null,
-    'list', coalesce((select jsonb_agg(friend_card(s.id, x) || jsonb_build_object('gap', friend_gap(x), 'n', squad_did(x, tz_today(), now()), 'wk', squad_did(x, week_start(), now()),
+    'list', coalesce((select jsonb_agg(friend_card(s.id, x) || jsonb_build_object('nw', exists (select 1 from friends f where f.a = s.id and f.b = x and f.at > now() - interval '2 days'), 'gap', friend_gap(x), 'n', squad_did(x, tz_today(), now()), 'wk', squad_did(x, week_start(), now()),
         'why', friend_why(s.id, x),
         'came', exists (select 1 from friend_calls c join activity v on v.student_id = c.b and v.created_at > c.at and v.kind <> 'carry' where c.a = s.id and c.b = x and c.day = tz_date())))
       from friend_ids(s.id) x), '[]'::jsonb),
@@ -209,7 +226,7 @@ begin
     'sent', coalesce((select jsonb_agg(friend_card(s.id, f.b) order by f.at desc) from friends f where f.a = s.id and f.st in ('wait', 'no')), '[]'::jsonb),
     'mates', coalesce((select jsonb_agg(friend_card(s.id, m.x)) from (select distinct x from rank_group(s.id) g, unnest(g.sids) x
         where x <> s.id and exists (select 1 from students t where t.id = x)
-          and not exists (select 1 from friends f where f.a = s.id and f.b = x or f.a = x and f.b = s.id)
+          and not exists (select 1 from friends f where f.a = s.id and f.b = x and f.st <> 'del' or f.a = x and f.b = s.id and f.st in ('wait', 'ok'))
           and not exists (select 1 from friend_blocks k where k.who = x and k.whom = s.id or k.who = s.id and k.whom = x) limit 40) m), '[]'::jsonb),
     'calls', coalesce((select jsonb_agg(friend_card(s.id, c.a) || jsonb_build_object('id', c.id, 'txt', c.txt) order by c.at desc) from friend_calls c
         where c.b = s.id and not c.closed and c.at > now() - interval '24 hours' and friend_is(c.a, c.b)
@@ -237,7 +254,7 @@ begin
   select student_id into x from friend_me where code = upper(btrim(coalesce(p_code, '')));
   if x is null or exists (select 1 from friend_blocks where who = x and whom = s.id) then raise exception 'no code'; end if;
   if x = s.id then return jsonb_build_object('me', true); end if;
-  return friend_card(s.id, x) || jsonb_build_object('fr', friend_is(s.id, x));
+  return friend_card(s.id, x) || jsonb_build_object('fr', friend_is(s.id, x)) || case when friend_is(s.id, x) then '{}' else '{"on": false}' end::jsonb;
 end $$;
 
 -- p_d: {"code": "ABCD2345"}  the owner of the code shared it, so they are friends at once
@@ -245,7 +262,7 @@ end $$;
 --      {"nocall": bool} · {"newcode": true} · {"seen": call id}
 create or replace function public.friend_do(p_sid uuid, p_pin text, p_d jsonb) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare s students; x uuid; k text; f friends;
+declare s students; x uuid; k text; f friends; sq uuid; own boolean;
 begin
   s := st_check(p_sid, p_pin);
   if p_d is null or jsonb_typeof(p_d) <> 'object' or length(p_d::text) > 300 then raise exception 'bad input'; end if;
@@ -277,11 +294,18 @@ begin
     if f.st = 'ok' then return jsonb_build_object('ok', true, 'fr', true); end if;
     if k = 'yes' and (f.a is distinct from x or f.st <> 'wait') then raise exception 'not found'; end if;
     if k = 'ask' then
-      if exists (select 1 from friend_blocks where who = x and whom = s.id) then raise exception 'not found'; end if;
-      if f.a = s.id then return jsonb_build_object('ok', true); end if;   -- already asked (or declined: not told)
+      if exists (select 1 from friend_blocks where who = x and whom = s.id) then return jsonb_build_object('ok', true); end if;   -- not told
       if f.a is null and (select count(*) from friends where a = s.id and st = 'wait') >= 20 then raise exception 'too many asks'; end if;
     end if;
+    if f.a = s.id and (k = 'ask' or f.st in ('no', 'del')) then   -- already asked, declined or removed: looks like a sent request
+      update friends set st = 'no' where a = f.a and b = f.b and st = 'del';
+      return jsonb_build_object('ok', true);
+    end if;
     delete from friend_blocks where who = s.id and whom = x;
+    if k = 'ask' and f.st = 'del' then   -- I removed them; now I ask
+      update friends set a = s.id, b = x, st = 'wait', at = now() where a = f.a and b = f.b;
+      return jsonb_build_object('ok', true);
+    end if;
     if k = 'ask' and f.a is null then
       insert into friends (a, b, st) values (s.id, x, 'wait');
       return jsonb_build_object('ok', true);
@@ -294,10 +318,17 @@ begin
   if k = 'no' then
     update friends set st = 'no', at = now() where a = x and b = s.id and st = 'wait';
   elsif k = 'del' then
-    delete from friends where a = f.a and b = f.b and (f.st = 'ok' or f.a = s.id and f.st = 'wait');
+    if f.st = 'ok' then update friends set a = x, b = s.id, st = 'del', at = now() where a = f.a and b = f.b;
+    else delete from friends where a = s.id and b = x and st = 'wait'; end if;
   else
-    delete from friends where a = f.a and b = f.b;
+    if f.a = s.id and f.st in ('no', 'del') then null;   -- blocking and unblocking does not give a new chance to ask
+    else delete from friends where a = f.a and b = f.b; end if;
     insert into friend_blocks (who, whom) values (s.id, x) on conflict do nothing;
+    -- a shared squad: the one who blocks leaves it, or the blocked one when the blocker owns it
+    perform pg_advisory_xact_lock(hashtext('squad'));
+    select m.squad_id, q.owner = s.id into sq, own from squad_members m join squads q on q.id = m.squad_id
+     where m.student_id = s.id and exists (select 1 from squad_members m2 where m2.squad_id = m.squad_id and m2.student_id = x);
+    if sq is not null then perform squad_out(sq, case when own then x else s.id end); end if;
   end if;
   if k in ('del', 'block') then
     delete from squad_inv where by_id = s.id and student_id = x or by_id = x and student_id = s.id;
@@ -357,15 +388,16 @@ end $$;
 -- a button under the message (p_chat = who pressed it) or a failed send
 create or replace function public.friend_call_act(p_id uuid, p_chat text, p_act text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare c friend_calls; t timestamptz; h int := extract(hour from now() at time zone 'Asia/Tashkent');
+declare c friend_calls; t timestamptz; tom boolean; h int := extract(hour from now() at time zone 'Asia/Tashkent');
 begin
   select x.* into c from friend_calls x join students s on s.id = x.b where x.id = p_id and s.tg_chat = p_chat and coalesce(p_chat, '') <> '';
   if c.id is null then return null; end if;
   if p_act = 'later' then
     if c.st <> 'sent' or c.day <> tz_date() then return jsonb_build_object('ok', false); end if;
-    t := case when h >= 21 then (tz_date() + 1 + time '09:00') at time zone 'Asia/Tashkent' else now() + interval '1 hour' end;
+    tom := h >= 21 or h = 20 and extract(minute from now()) >= 40;   -- nothing goes out after 22:00
+    t := case when tom then (tz_date() + 1 + time '09:00') at time zone 'Asia/Tashkent' else now() + interval '1 hour' end;
     update friend_calls set st = 'later', later_at = t where id = c.id;
-    return jsonb_build_object('ok', true, 'tom', h >= 21);
+    return jsonb_build_object('ok', true, 'tom', tom);
   elsif p_act = 'off' then
     perform friend_code(c.b);
     update friend_me set nocall = true where student_id = c.b;
@@ -383,11 +415,11 @@ end $$;
 create or replace function public.friend_fire() returns void
 language plpgsql security definer set search_path = public, extensions as $$
 begin
-  if extract(hour from now() at time zone 'Asia/Tashkent') not between 8 and 22 then return; end if;
+  if extract(hour from now() at time zone 'Asia/Tashkent') not between 8 and 21 then return; end if;
   perform friend_send(id) from (select id from friend_calls where st = 'later' and later_at <= now() and later_at > now() - interval '3 hours' order by later_at limit 50) z;
 end $$;
 select cron.unschedule(jobid) from cron.job where jobname = 'cp-fcall';
-select cron.schedule('cp-fcall', '*/10 3-17 * * *', 'select public.friend_fire()');
+select cron.schedule('cp-fcall', '*/10 3-16 * * *', 'select public.friend_fire()');
 delete from public.friend_calls where day < current_date - 60;
 
 -- ---------- squad ----------
@@ -444,7 +476,7 @@ begin
   elsif p_d ? 'join' then
     if q.id is not null then raise exception 'in squad'; end if;
     select * into i from squad_inv where student_id = s.id and squad_id::text = p_d ->> 'join';
-    if i.squad_id is null or not friend_is(i.by_id, s.id) then raise exception 'not found'; end if;
+    if i.squad_id is null or not friend_is(i.by_id, s.id) or squad_bad(i.squad_id, s.id) then raise exception 'not found'; end if;
     if (select count(*) from squad_members where squad_id = i.squad_id) >= 4 then raise exception 'squad full'; end if;
     insert into squad_members (student_id, squad_id) values (s.id, i.squad_id);
     delete from squad_inv where student_id = s.id;
@@ -454,7 +486,7 @@ begin
     if q.id is null then raise exception 'no squad'; end if;
     if p_d ? 'inv' then
       x := friend_find(s.id, p_d ->> 'inv');
-      if x is null or not friend_is(s.id, x) then raise exception 'not found'; end if;
+      if x is null or not friend_is(s.id, x) or squad_bad(q.id, x) then raise exception 'not found'; end if;
       if exists (select 1 from squad_members where student_id = x) then raise exception 'in squad'; end if;
       if (select count(*) from squad_members where squad_id = q.id) >= 4 then raise exception 'squad full'; end if;
       if (select count(*) from squad_inv where squad_id = q.id) >= 10 then raise exception 'too many'; end if;
@@ -465,10 +497,7 @@ begin
         x := friend_find(s.id, p_d ->> 'kick');
         if q.owner <> s.id or x is null or not exists (select 1 from squad_members where squad_id = q.id and student_id = x) then raise exception 'not found'; end if;
       end if;
-      delete from squad_members where student_id = x and squad_id = q.id;
-      delete from squad_inv where squad_id = q.id and by_id = x;
-      if not exists (select 1 from squad_members where squad_id = q.id) then delete from squads where id = q.id;
-      elsif q.owner = x then update squads set owner = (select student_id from squad_members where squad_id = q.id order by at, student_id limit 1) where id = q.id; end if;
+      perform squad_out(q.id, x);
     elsif p_d ? 'chest' then
       if p_d ->> 'chest' = 'prev' then
         w := w - 7;
@@ -487,7 +516,7 @@ end $$;
 revoke all on function public.friend_ids(uuid), public.friend_is(uuid, uuid), public.friend_h(uuid, uuid), public.friend_find(uuid, text), public.friend_code(uuid, boolean),
   public.squad_did(uuid, timestamptz, timestamptz), public.friend_gap(uuid), public.friend_card(uuid, uuid), public.friend_first(uuid), public.friend_texts(uuid, uuid),
   public.friend_why(uuid, uuid), public.friend_send(uuid), public.friend_new(uuid), public.friend_call_take(uuid), public.friend_call_act(uuid, text, text),
-  public.friend_fire(), public.squad_week(uuid, date) from public, anon, authenticated;
+  public.friend_fire(), public.squad_week(uuid, date), public.squad_out(uuid, uuid), public.squad_bad(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.friend_call_take(uuid), public.friend_call_act(uuid, text, text) to service_role;
 revoke all on function public.friend_list(uuid, text), public.friend_peek(uuid, text, text), public.friend_do(uuid, text, jsonb), public.friend_call(uuid, text, text, text),
   public.squad_get(uuid, text), public.squad_do(uuid, text, jsonb) from public;

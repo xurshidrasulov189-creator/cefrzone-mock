@@ -24,6 +24,8 @@
       [/no code/, T('No such code. Ask your friend for a new link.', 'Bunday kod topilmadi. Doʻstingizdan yangi havola soʻrang.')],
       [/squad full/, T('The squad is full: 4 people at most.', 'Squad toʻla: koʻpi bilan 4 kishi.')],
       [/in squad/, T('Already in a squad.', 'Allaqachon squadda.')],
+      [/not friends/, T('You are not friends any more.', 'Siz endi doʻst emassiz.')],
+      [/too many asks/, T('20 requests are waiting for an answer. Wait until somebody accepts.', '20 ta soʻrov javob kutyapti. Avval kimdir qabul qilsin.')],
       [/call: called/, T('Already called today.', 'Bugun allaqachon chaqirilgan.')],
       [/call: done/, T('Your friend has already practised today.', 'Doʻstingiz bugun mashq qilib boʻlgan.')],
       [/call: off/, T('Your friend switched calls off.', 'Doʻstingiz chaqiruvlarni oʻchirib qoʻygan.')],
@@ -50,7 +52,7 @@
     return `<button type="button" class="sm frb v" data-fcall="${x.h}" data-nm="${E(x.nm)}">${I('megaphone')}${T('Call', 'Chaqirish')}</button>`;
   }
   const note = x => x.came ? `<small class="g">${T('Came after your call', 'Chaqiruvingizdan keyin keldi')}</small>`
-    : `<small${x.gap === 0 ? ' class="g"' : ''}>${gap(x.gap)}${x.why === 'off' ? ' · ' + T('calls are off', 'chaqiruv oʻchiq') : x.why === 'night' ? ' · ' + T('call from 8:00', '8:00 dan chaqirasiz') : x.why === 'many' ? ' · ' + T('called enough today', 'bugun yetarli chaqirilgan') : ''}</small>`;
+    : `<small${x.gap === 0 ? ' class="g"' : ''}>${x.nw ? T('New friend', 'Yangi doʻst') + ' · ' : ''}${gap(x.gap)}${x.why === 'off' ? ' · ' + T('calls are off', 'chaqiruv oʻchiq') : x.why === 'night' ? ' · ' + T('call from 8:00', '8:00 dan chaqirasiz') : x.why === 'many' ? ' · ' + T('called enough today', 'bugun yetarli chaqirilgan') : ''}</small>`;
   const row = (x, r, s) => `<div class="rkr"><button type="button" class="frp" data-fmenu="${x.h}">${av(x, 40)}<span class="rkm">${nm(x.nm, x.t)}${s === undefined ? note(x) : s}</span></button>${r}</div>`;
   const plain = (x, s, r) => `<div class="rkr">${av(x, 40)}<span class="rkm">${nm(x.nm, x.t)}<small>${s}</small></span>${r}</div>`;
   const yn = (k, h, l) => `<button type="button" class="pri sm" data-f="${k[0]}" data-h="${h}">${l}</button><button type="button" class="sm frx" data-f="${k[1]}" data-h="${h}" aria-label="${T('Decline', 'Rad etish')}">${I('x')}</button>`;
@@ -69,8 +71,9 @@
       ${d.sent.length ? `<h2 class="rkh2">${T('Waiting for an answer', 'Javob kutilyapti')}</h2><div class="card rkl frl">${d.sent.map(x => plain(x, T('Request sent', 'Soʻrov yuborilgan'), '')).join('')}</div>` : ''}
       <label class="card rkhd"><span><b>${T('Friends may call me', 'Doʻstlarim meni chaqira olsin')}</b><small>${d.tg ? T('Calls come to your Telegram, 3 a day at most', 'Chaqiruv Telegramga keladi, kuniga koʻpi bilan 3 ta') : T('Connect Telegram in your profile, and calls will come there', 'Profilda Telegramni ulang, chaqiruvlar oʻsha yerga keladi')}</small></span><input type="checkbox" id="frOn"${d.nocall ? '' : ' checked'}></label></div>`;
   }
+  const here = () => cv() === 'friends' || cv() === 'squad'; /* a late answer never touches another page or a running test */
   async function load(v) { /* draws the page: the last answer at once, then the fresh one */
-    mine(); const my = ++seq, sq = v === 'squad', old = sq ? Q : F, draw = () => { A().innerHTML = sq ? squad(Q) : page(F); bind() };
+    if (!here() || cv() !== v) return false; mine(); const my = ++seq, sq = v === 'squad', old = sq ? Q : F, draw = () => { A().innerHTML = sq ? squad(Q) : page(F); bind() };
     if (old) draw(); else A().innerHTML = `<div class="rkw"><h1>${sq ? 'Squad' : T('Friends', 'Doʻstlar')}</h1>${skel(4)}</div>`;
     let d; try { d = await call(sq ? 'squad_get' : 'friend_list') } catch (e) { if (cv() === v && my === seq) { if (noFn(e)) A().innerHTML = soon(); else if (!old) A().innerHTML = err(v) } return false }
     if (cv() !== v || my !== seq) return false;
@@ -85,8 +88,8 @@
   let busy = false;
   async function act(fn, d, b, ok) {
     if (busy) return; busy = true; if (b) b.disabled = true;
-    try { const r = await call(fn, { p_d: d }); shut(); if (ok) ok(r) } catch (e) { if (b) b.disabled = false; bad(e) }
-    busy = false; const v = cv(); if (v === 'friends' || v === 'squad') load(v);
+    try { const r = await call(fn, { p_d: d }); if (r.xp && window.prepGame) prepGame.add(r.xp, T('Squad chest', 'Squad sandigʻi'), !here()); if (here()) { shut(); if (ok) ok(r) } } catch (e) { if (b) b.disabled = false; if (here()) bad(e) }
+    busy = false; load(cv());
   }
   const SQ = { join: 1, dec: 1, inv: 1, kick: 1 };
   document.addEventListener('click', e => {
@@ -103,9 +106,9 @@
   function menu(h) {
     const x = F && F.list.find(y => y.h === h); if (!x) return; const n = E(first(x.nm));
     const o = open(`<div class="frtop">${av(x, 64)}</div><div class="rkpn">${nm(x.nm, x.t)}</div><p class="note">Level ${lv(x)} · ${T(`${nf(x.wk)} exercises this week`, `bu hafta ${nf(x.wk)} ta mashq`)}</p>
-      <button type="button" class="big" data-go="duel">${I('swords')}${T('Duel', 'Duelga chaqirish')}</button><button type="button" class="big" id="frD">${T('Remove from friends', 'Doʻstlardan oʻchirish')}</button><button type="button" class="big frred" id="frB">${I('lock')}${T('Block', 'Bloklash')}</button><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', x.nm);
-    o.querySelector('#frD').onclick = () => sure(T(`Remove ${n}?`, `${n} doʻstlardan oʻchirilsinmi?`), T('You can add each other again later.', 'Keyin yana qoʻshishingiz mumkin.'), T('Remove', 'Oʻchirish'), b => act('friend_do', { del: h }, b));
-    o.querySelector('#frB').onclick = () => sure(T(`Block ${n}?`, `${n} bloklansinmi?`), T('They cannot add or call you, and are not told about it.', 'U sizni qoʻsha olmaydi va chaqira olmaydi. Unga bu haqda aytilmaydi.'), T('Block', 'Bloklash'), b => act('friend_do', { block: h }, b));
+      <button type="button" class="big" data-go="duel">${I('swords')}Duel</button><button type="button" class="big" id="frD">${T('Remove from friends', 'Doʻstlardan oʻchirish')}</button><button type="button" class="big frred" id="frB">${I('lock')}${T('Block', 'Bloklash')}</button><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', x.nm);
+    o.querySelector('#frD').onclick = () => sure(T(`Remove ${n}?`, `${n} doʻstlardan oʻchirilsinmi?`), T('They cannot come back by your link. Only you can add them again.', 'U havolangiz bilan qaytib kira olmaydi. Faqat siz yana qoʻsha olasiz.'), T('Remove', 'Oʻchirish'), b => act('friend_do', { del: h }, b));
+    o.querySelector('#frB').onclick = () => sure(T(`Block ${n}?`, `${n} bloklansinmi?`), T('They cannot add or call you or be in your squad, and are not told about it.', 'U sizni qoʻsha olmaydi, chaqira olmaydi, squadda ham birga boʻlmaysiz. Unga bu haqda aytilmaydi.'), T('Block', 'Bloklash'), b => act('friend_do', { block: h }, b));
   }
   const tgShare = (u, t) => { const s = 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(t); if (!(typeof tgOpen === 'function' && tgOpen(s))) window.open(s, '_blank', 'noopener') };
   function add() {
@@ -121,23 +124,23 @@
     o.querySelector('#frN').onclick = async e => { const b = e.target; b.disabled = true; try { const r = await call('friend_do', { p_d: { newcode: true } }); if (F) F.code = r.code; add(); alertBox(T('New link is ready.', 'Yangi havola tayyor.')) } catch (x) { b.disabled = false; bad(x) } };
   }
   async function peek(c) { /* the code from a link or typed by hand: show who it is, then ask */
-    let x; try { x = await call('friend_peek', { p_code: c }) } catch (e) { if (/no code/.test(e.message)) lsd('frc'); if (!noFn(e)) bad(e); return }
+    let x; try { x = await call('friend_peek', { p_code: c }) } catch (e) { if (/no code/.test(e.message)) lsd('frc'); if (!noFn(e) && here()) bad(e); return }
     if (cv() !== 'friends') return;   /* the code stays for the next visit */
     lsd('frc');
     if (x.me) return bad('own code'); if (x.fr) return alertBox(T(`${first(x.nm)} is already your friend.`, `${first(x.nm)} allaqachon doʻstingiz.`));
     const o = open(`<div class="frtop">${av(x, 78)}</div><div class="rkpn">${nm(x.nm, x.t)}</div><p class="rkho">${T('Be friends? You will see each other’s practice days, and can call each other.', 'Doʻst boʻlasizmi? Bir-biringizning mashq kunlaringizni koʻrasiz va mashqqa chaqira olasiz.')}</p><button type="button" class="pri big" id="frY">${T('Yes, friends', 'Ha, doʻst boʻlamiz')}</button><button type="button" class="big" data-rkx>${T('No', 'Yoʻq')}</button>`, 'sh', x.nm);
-    o.querySelector('#frY').onclick = e => act('friend_do', { code: c }, e.target, () => { ev('fr_add'); if (window.prepTap) prepTap('xp'); alertBox(T(`${first(x.nm)} is your friend now 🎉`, `${first(x.nm)} endi doʻstingiz 🎉`)) });
+    o.querySelector('#frY').onclick = e => act('friend_do', { code: c }, e.target, r => { if (!r.fr) return alertBox(T('Request sent.', 'Soʻrov yuborildi.')); ev('fr_add'); if (window.prepTap) prepTap('xp'); alertBox(T(`${first(x.nm)} is your friend now 🎉`, `${first(x.nm)} endi doʻstingiz 🎉`)) });
   }
 
   /* ---------- sarcastic call ---------- */
   async function callSheet(h, name) {
-    if (busy) return; busy = true; let d; try { d = await call('friend_call', { p_h: h }) } catch (e) { busy = false; bad(e); return load(cv()) } busy = false;
+    if (busy) return; busy = true; let d; try { d = await call('friend_call', { p_h: h }) } catch (e) { busy = false; if (here()) bad(e); return load(cv()) } busy = false;
+    if (!here()) return;
     if (d.why) { bad('call: ' + d.why); return load(cv()) }
-    if (!['friends', 'squad'].includes(cv())) return;
     const all = (F && F.list || []).concat(Q && Q.list || []), x = all.find(y => y.h === h) || { nm: name, x: 0 };
     let tone = 's', pick = 's1';
     const TN = [['y', T('Soft', 'Yumshoq')], ['s', T('Sarcasm', 'Sarkazm')], ['q', T('Strong', 'Qattiq')]];
-    const o = open(`<div class="frcr">${av(x, 42)}<div><h2>${T(`Call ${E(d.nm)}`, `${E(d.nm)}ni chaqirish`)}</h2><small>${d.bot ? T('The message goes to their Telegram', 'Botiga xabar boradi') : T('Their Telegram is not connected: they will see it on the site', 'Telegrami ulanmagan: chaqiruvni saytga kirganda koʻradi')}</small></div></div><div id="frTx"></div>
+    const o = open(`<div class="frcr">${av(x, 42)}<div><h2>${T(`Call ${E(d.nm)}`, `${E(d.nm)}ni chaqirish`)}</h2><small>${d.bot ? T('The message goes to their Telegram', 'Telegramiga xabar boradi') : T('Their Telegram is not connected: they will see it on the site', 'Telegrami ulanmagan: chaqiruvni saytga kirganda koʻradi')}</small></div></div><div id="frTx"></div>
       <p class="note">${T('Once a day per friend. Your friend can switch calls off.', 'Bitta doʻstga kuniga 1 marta. Doʻstingiz chaqiruvni oʻchirib qoʻyishi mumkin.')}</p><button type="button" class="pri big" id="frGo">${I('megaphone')}${T('Call', 'Chaqirish')}</button><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh frs', T('Call a friend', 'Doʻstni chaqirish'));
     const box = o.querySelector('#frTx');
     const draw = f => {
@@ -148,7 +151,7 @@
     draw();
     o.querySelector('#frGo').onclick = async e => {
       const b = e.currentTarget; if (busy) return; busy = true; b.disabled = true;
-      try { const r = await call('friend_call', { p_h: h, p_tpl: pick }); shut(); ev('fr_call'); if (window.prepTap) prepTap('xp'); alertBox(r.bot ? T(`Sent. Let’s see if ${d.nm} comes 😏`, `Ketdi. Qani, ${d.nm} kelarmikan 😏`) : T(`${d.nm} will see it on the next visit.`, `${d.nm} saytga kirganda koʻradi.`)) } catch (x) { b.disabled = false; bad(x) }
+      try { const r = await call('friend_call', { p_h: h, p_tpl: pick }); ev('fr_call'); if (o.isConnected) shut(); if (!here()) { busy = false; return } if (window.prepTap) prepTap('xp'); alertBox(r.bot ? T(`Sent. Let’s see if ${d.nm} comes 😏`, `Ketdi. Qani, ${d.nm} kelarmikan 😏`) : T(`${d.nm} will see it on the next visit.`, `${d.nm} saytga kirganda koʻradi.`)) } catch (x) { b.disabled = false; if (here()) bad(x) }
       busy = false; load(cv());
     };
   }
@@ -178,7 +181,7 @@
   function sqAct(s, b) {
     const i = s.indexOf(':'), k = s.slice(0, i), v = s.slice(i + 1);
     if (k === 'new') return act('squad_do', { new: v }, b, () => ev('sq_new'));
-    if (k === 'chest') return act('squad_do', { chest: v }, b, r => { ev('sq_chest'); if (r.xp && window.prepGame) prepGame.add(r.xp, T('Squad chest', 'Squad sandigʻi')) });
+    if (k === 'chest') return act('squad_do', { chest: v }, b, () => ev('sq_chest'));
     if (k === 'leave') return sure(T('Leave the squad?', 'Squaddan chiqasizmi?'), T('This week’s chest stays with the others.', 'Shu haftaning sandigʻi qolganlarda qoladi.'), T('Leave', 'Chiqish'), x => act('squad_do', { leave: true }, x));
     const x = Q && Q.list.find(y => y.h === v); if (k === 'kick' && x) sure(T(`Remove ${E(first(x.nm))} from the squad?`, `${E(first(x.nm))} squaddan chiqarilsinmi?`), T('You stay friends.', 'Doʻstligingiz saqlanadi.'), T('Remove', 'Chiqarish'), z => act('squad_do', { kick: v }, z));
   }

@@ -192,11 +192,11 @@
   function shut() { const o = $q('.rkov'); if (!o) return; o.remove(); document.removeEventListener('keydown', key); if (back && back.isConnected) back.focus(); back = null }
   function key(e) {
     if (e.key === 'Escape') return shut(); if (e.key !== 'Tab') return;
-    const F = [...document.querySelectorAll('.rkov button')]; if (!F.length) return; const i = F.indexOf(document.activeElement);
+    const F = [...document.querySelectorAll('.rkov button,.rkov input')]; if (!F.length) return; const i = F.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0) { e.preventDefault(); F[F.length - 1].focus() } else if (!e.shiftKey && (i < 0 || i === F.length - 1)) { e.preventDefault(); F[0].focus() }
   }
   function open(html, cls, label) {
-    const f = document.activeElement; shut(); back = f;
+    const a = document.activeElement, f = a && a.closest && a.closest('.rkov') ? back : a; shut(); back = f; /* a second sheet gives the focus back to the page */
     const o = document.createElement('div'); o.className = 'rkov ' + (cls || ''); o.innerHTML = `<div class="rkbx" role="dialog" aria-modal="true" aria-label="${E(label)}">${html}</div>`;
     document.body.appendChild(o); o.onclick = e => { if (e.target === o || e.target.closest('[data-rkx]')) shut() }; document.addEventListener('keydown', key);
     const b = o.querySelector('.pri,button'); if (b) b.focus({ preventScroll: true }); return o;
