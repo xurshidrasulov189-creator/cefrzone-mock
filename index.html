@@ -65,8 +65,68 @@ r.setProperty('--tg-safe-area-inset-top',(ios?(tall?56:20):32)+'px');r.setProper
    (same order before every other script) so the page shell and the "Yuklanmoqda…" spinner can paint while scripts download */
 /* 2026-12-23 (Islamov): everyone, new or returning, opens in the light theme once (mls_thv marks that); after that the student's own choice is kept */
 document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getItem('mls_thv')){_l.removeItem('mls_theme');_l.setItem('mls_thv','1')}if(_l.getItem('mls_theme')==='dark')document.documentElement.dataset.pt='dark'}catch(e){}</script>
+<script>/* What loads when (2026-12-24, speed). The first screen gets only the files it needs:
+     - always: the plain script tags at the end of <body>, in that order;
+     - LZ('name') between them: written there, in the same order, only if this visitor needs it at once (I below: a logged-in student's home, a guest's landing);
+     - AF: small effects (sound, snow, tap-to-translate, test look), right after the first screen is drawn;
+     - the rest: when a page that uses it is opened (V). app.js goRaw() asks lzNeed(view) and shows a skeleton until the files are there.
+       h = without it the page cannot open ("Try again" card), s = the page waits up to 8 s, then opens without it.
+   After any late file the window event 'mod' fires: modules that wrap functions of others (lsResult, lsSaveLocal …) wrap again.
+   A late file's <style> goes to its old place in <head> (a comment mark), so the order of the CSS rules is the same as before.
+   New module: add it to M and, if a page needs it, to V. */
+(function(){
+var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=6'],writing:['writing/writing.js?v=24','words/uzen.js?v=2'],listening:['listening/listening.js?v=33'],extra:['brand/extra.js?v=16'],
+sell:['brand/sell.js?v=15'],boost:['brand/boost.js?v=6'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
+game:['brand/game.css?v=3','brand/game.js?v=10'],rank:['brand/rank.css?v=4','brand/rank.js?v=4'],live:['brand/live.js?v=8'],check:['brand/check.js?v=4'],proof:['brand/proof.js?v=3'],hello:['brand/hello.js?v=5'],season:['brand/season.js?v=3'],deep:['brand/deep.js?v=2'],
+duel:['brand/duel.js?v=6'],articles:['articles/articles.js?v=12'],wpath:['articles/articles.js?v=12','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=9'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']};
+var ST=['sell','boost','game','rank','live','check','hello'],GS=['lskill','proof'],AF=['testui','tap','soffit','micro','sfx','season'],RX=['testui','tap'];
+function me(){try{var m=JSON.parse(localStorage.getItem('mls_student'));return !!(m&&m.sid)}catch(e){return false}}
+var st=me(),I={},ok={},P={},S={},mark={},late=0;
+(st?ST:GS).forEach(function(k){I[k]=1});
+try{if(/[?&]go=/.test(location.search)||/tgWebApp/.test(location.hash)||/tgWebApp/.test(sessionStorage.getItem('mls_tgh')||''))I.deep=1}catch(e){}
+function pre(s){var l=document.createElement('link');l.rel='preload';l.as=/\.css/.test(s)?'style':'script';l.href=s;document.head.appendChild(l);return l}
+/* a student's own files are asked for as soon as <body> starts (after prep.css, so the first paint is not slower); the parser meets them only after the shared ones */
+window.lzPre=function(){if(st)ST.forEach(function(k){M[k].forEach(pre)})};
+window.LZ=function(k){if(I[k]){ok[k]=1;M[k].forEach(function(s){S[s]=Promise.resolve();document.write(/\.css/.test(s)?'<link rel="stylesheet" href="'+s+'">':'<script src="'+s+'"><\/script>')});return}
+ mark[k]=[document.head.appendChild(document.createComment('lz '+k)),document.currentScript]};
+function sty(){return Array.prototype.slice.call(document.head.querySelectorAll('style'))}
+function one(src,k,hi){if(!S[src])S[src]=new Promise(function(res,rej){
+ var css=/\.css/.test(src),e=document.createElement(css?'link':'script'),m=mark[k];sty().forEach(function(x){x._lz=1});
+ if(css){e.rel='stylesheet';e.href=src}else{e.src=src;if(hi)e.fetchPriority='high'}
+ e.onload=function(){if(!css&&m)sty().forEach(function(x){if(!x._lz){x._lz=1;document.head.insertBefore(x,m[0])}});res()};
+ e.onerror=function(){delete S[src];e.remove();rej(new Error(src))};
+ if(css&&m&&m[1]&&m[1].parentNode)m[1].parentNode.insertBefore(e,m[1].nextSibling);else document.head.appendChild(e)});return S[src]}
+window.loadMod=function(k,hi){if(!M[k])return Promise.resolve();if(!P[k])P[k]=ok[k]?Promise.resolve():M[k].reduce(function(p,s){return p.then(function(){return one(s,k,hi)})},/^(friends|chat|voice)$/.test(k)?window.loadMod('rank',hi):Promise.resolve())
+ .then(function(){ok[k]=1;if(k==='duel'&&window.duelCard)duelCard();try{window.dispatchEvent(new Event('mod'))}catch(e){}},function(e){P[k]=null;throw e});return P[k]};
+/* several modules: run in this order (they wrap each other), download together */
+window.loadMods=function(L,hi){L=L.filter(function(k){return !ok[k]});if(L.length>1)L.forEach(function(k){M[k].forEach(function(s){if(S[s]||!/\.js/.test(s))return;pre(s).fetchPriority=hi?'high':'low'})});
+ var bad=null;return L.reduce(function(p,k){return p.then(function(){return window.loadMod(k,hi).catch(function(e){bad=e})})},Promise.resolve()).then(function(){if(bad)throw bad})};
+/* view -> what it needs */
+var V={};
+function v(names,h,s){names.split(' ').forEach(function(n){V[n]={h:h||[],s:s||[]}})}
+v('writing wtask wtpl wdrill wbuild wteach',['writing']);v('wtest',['writing'],['testui']);v('wres whist',['writing'],['extra']);
+v('listening lpart lres lstrat',['listening']);v('ltest',['listening'],RX);v('rtest first',[],RX);v('duel',['listening'],RX);
+v('score demo shadow',['extra'],['check']);v('chk',['check']);v('premium rprem',[],['sell','boost']);v('goal month plan',[],['sell','boost','listening','writing']);
+v('welcome account level',[],['boost']);v('yutuqlar',['game'],['live']);v('rpay',[],['writing']);v('stats',[],['proof']);
+window.lzHas=function(n){return !!V[n]};
+window.lzNeed=function(n){var x=V[n]||{h:[],s:[]},s=x.s,on=me(),no=function(k){return !ok[k]};
+ if(/^(home|account|leaders|yutuqlar|plan|score)$/.test(n))s=s.concat(on?ST:n==='home'?GS:[]);
+ else if(on&&ST.some(no))setTimeout(function(){window.loadMods(ST).catch(function(){})},0); /* just signed up: XP, results card … arrive while the first page is open */
+ var h=x.h.filter(no);s=s.filter(no).filter(function(k,i,a){return a.indexOf(k)===i});if(!h.length&&!s.length)return null;
+ return Promise.all([h.length?window.loadMods(h,1):0,s.length?Promise.race([window.loadMods(s,1).catch(function(){}),new Promise(function(r){setTimeout(r,8000)})]):0])};
+/* after the first screen */
+window.lzAfter=function(){
+ var go=function(){window.loadMods(AF.concat(st?[]:['boost'])).catch(function(){})};setTimeout(go,60);addEventListener('online',go);
+ /* then, one by one and only downloaded (not run), what a student usually opens next; not with data saver or on 2G */
+ var c=navigator.connection||{};if(c.saveData||/2g/.test(c.effectiveType||'')||!window.fetch)return;
+ addEventListener('load',function(){setTimeout(function(){
+  var L=[];(st?['listening','writing','extra']:ST.concat(['listening','writing','extra'])).forEach(function(k){if(!ok[k])L=L.concat(M[k])});
+  var idle=window.requestIdleCallback||function(f){setTimeout(f,200)};
+  (function next(){var s=L.shift();if(!s)return;if(S[s])return next();idle(function(){fetch(s,{priority:'low'}).then(function(r){return r.text()}).then(next,function(){})},{timeout:4000})})()
+ },2500)})};
+})()</script>
 <!-- a plain link (2026-12-24, was document.write after counts.js): the browser finds it at once, the first paint comes earlier -->
-<link rel="stylesheet" href="brand/prep.css?v=35">
+<link rel="stylesheet" href="brand/prep.css?v=36">
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -435,27 +495,26 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 (function(){try{var L=localStorage,l=L.getItem('mls_lang');if(SITE!=='prep'||location.hash||/[?&](go|h|mv|admin|duel|cert|fr|reinst)\b/.test(location.search)||L.getItem('mls_student')||L.getItem('mls_prevme')||(l&&l!=='"uz"'))return;
 document.getElementById('app').innerHTML='<section class="ph"><div class="in"><div><span class="eyb"><i></i>Multilevel / CEFR tayyorgarlik</span><h1>Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.</h1><p class="lead">Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.</p><div class="cta"><button class="pri big" id="earlyGo" type="button">Bepul boshlash · 1 daqiqa</button></div></div></div></section>';
 document.getElementById('earlyGo').onclick=function(){window.__early='welcome';this.textContent='Ochilmoqda…'}}catch(e){}})()</script>
-<script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script src="brand/lskill.js?v=3"></script><script src="brand/prep.js?v=51"></script>
-<script src="words/tap.js?v=7"></script>
-<script src="words/uzen.js?v=3"></script>
-<script src="reading/reading.js?v=46"></script>
-<script src="premium/premium.js?v=43"></script>
-<script src="writing/writing.js?v=23"></script>
-<script src="listening/listening.js?v=32"></script>
-<script src="hub/hub.js?v=27"></script>
-<script src="brand/extra.js?v=15"></script>
-<script src="brand/ux.js?v=24"></script>
+<script>lzPre()</script><script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script>LZ('lskill')</script><script src="brand/prep.js?v=52"></script>
+<script>LZ('tap')</script>
+<script src="reading/reading.js?v=47"></script>
+<script src="premium/premium.js?v=44"></script>
+<script>LZ('writing')</script>
+<script>LZ('listening')</script>
+<script src="hub/hub.js?v=28"></script>
+<script>LZ('extra')</script>
+<script src="brand/ux.js?v=25"></script>
 <script src="brand/admin.js?v=20"></script>
 <script src="brand/news.js?v=18"></script>
 <script src="brand/grow.js?v=18"></script>
 <script src="brand/funnel.js?v=15"></script>
-<script src="brand/sell.js?v=14"></script><script src="brand/boost.js?v=6"></script><script src="brand/week.js?v=9"></script><script src="brand/motion.js?v=8"></script><script src="brand/soffit.js?v=5"></script><script src="brand/testui.js?v=8"></script><script src="brand/micro.js?v=2"></script><script src="brand/sfx.js?v=4"></script>
+<script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=9"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
 <script src="brand/sync.js?v=6"></script>
-<link rel="stylesheet" href="brand/game.css?v=3"><script src="brand/game.js?v=9"></script><link rel="stylesheet" href="brand/rank.css?v=4"><script src="brand/rank.js?v=4"></script><script src="brand/live.js?v=7"></script><script src="brand/check.js?v=3"></script><script src="brand/proof.js?v=3"></script><script src="brand/guide.js?v=23"></script><script src="brand/hello.js?v=5"></script><script src="brand/season.js?v=3"></script><script src="brand/deep.js?v=2"></script>
+<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=22"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */
-(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=45'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
+(function(){var S=['hw/hwex.js?v=6','hw/hw.js?v=46'],V=['hw','hwb','hwl','hwp','hws','hwsc','hwwr','hwsh','hwv','hwart','hwrd','hwls','hwgr','hwpx','hwfilm','hwadm','hwst'],P=null,g=null;
 try{var r=localStorage.getItem('mls_hwg');g=r===null?null:JSON.parse(r)}catch(e){}
 if(g){document.write(S.map(function(s){return '<script src="'+s+'"><\/script>'}).join(''));window.loadHW=function(){return Promise.resolve()};return}
 function one(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){rej(new Error(src))};document.head.appendChild(s)})}
@@ -474,12 +533,9 @@ addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_st
    and a duel invitation link (?duel=CODE or Telegram start parameter duel_CODE) loads it at once.
    2026-12-16 (speed): Grammar (grammar.js, ~10 KB gzip; the plan's grFind() lives in premium.js) and the QR code maker
    (qr.js, ~7 KB gzip; window.loadQR() before qrcode(): certificate page, shared level picture, Speaking feedback box) load the same way. */
-(function(){var M={duel:['brand/duel.js?v=5'],articles:['articles/articles.js?v=12'],wpath:['articles/articles.js?v=12','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=9'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2']},
-V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends',chat:'chat',voice:'voice'},S={},P={};
-function one(src){if(!S[src])S[src]=new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){delete S[src];s.remove();rej(new Error(src))};document.head.appendChild(s)});return S[src]}
-window.loadMod=function(k){if(!M[k])return Promise.resolve();if(!P[k])P[k]=M[k].reduce(function(p,s){return p.then(function(){return one(s)})},Promise.resolve()).then(function(){if(k==='duel')hubCard()},function(e){P[k]=null;throw e});return P[k]};
+(function(){var V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends',chat:'chat',voice:'voice'};
 /* a hub opened before duel.js arrived: add its "Duel with a friend" card where reading.js / listening.js put it */
-function hubCard(){try{var v=window.__curView&&__curView(),k=v==='reading'?'r':v==='listening'?'l':'',a=document.getElementById('app'),r=a&&a.querySelector('.rstat');if(!k||!r||!window.duelHub||a.querySelector('.dlhub'))return;var n=r.nextElementSibling;if(n&&n.classList.contains('wmc'))r=n;r.insertAdjacentHTML('afterend',duelHub(k))}catch(e){}}
+window.duelCard=function(){try{var v=window.__curView&&__curView(),k=v==='reading'?'r':v==='listening'?'l':'',a=document.getElementById('app'),r=a&&a.querySelector('.rstat');if(!k||!r||!window.duelHub||a.querySelector('.dlhub'))return;var n=r.nextElementSibling;if(n&&n.classList.contains('wmc'))r=n;r.insertAdjacentHTML('afterend',duelHub(k))}catch(e){}};
 window.loadQR=function(){return typeof window.qrcode==='function'?Promise.resolve():window.loadMod('qr')};
 var T2=function(en,uz){return window.T?T(en,uz):uz};
 Object.keys(V).forEach(function(v){var stub=function(a){var A=document.getElementById('app');if(A)A.innerHTML='<div class="card"><p class="note">'+T2('Loading…','Yuklanmoqda…')+'</p></div>';
@@ -491,8 +547,8 @@ try{var fq=new URLSearchParams(location.search),fc=fq.get('fr');if(fc!==null){fq
 try{var vq=new URLSearchParams(location.search),vc=vq.get('voice');if(vc!==null){vq.delete('voice');history.replaceState(history.state,'',location.pathname+(vq.toString()?'?'+vq:'')+location.hash);if(/^[0-9a-f]{20}$/.test(vc))addEventListener('DOMContentLoaded',function(){setTimeout(function(){go('voice',vc)},0)})}}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=29" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
-<script>if(window.__early&&window.go)go(window.__early)</script>
+<script src="app.js?v=30" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script>lzAfter();if(window.__early&&window.go)go(window.__early)</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
 </body>

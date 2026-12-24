@@ -380,6 +380,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const B = await pxDec(`hw/px/${id}.enc?v=${L.d.pv || 1}`, key); B._key = key;
     /* hand the parts to the normal Reading / Listening / Article / Grammar pages */
     if (B.rd && typeof RD !== 'undefined') RD.cache[B.rd.t.id] = B.rd.t;
+    if (B.ls && window.loadMod) await window.loadMod('listening').catch(() => { });
     if (B.ls && typeof LS !== 'undefined') LS.cache[B.ls.t.id] = B.ls.t;
     if (B.art && window.loadMod) await window.loadMod('articles').catch(() => { });
     if (B.art && typeof arLoad === 'function') { const lv = B.art.id.split('-')[0], list = await arLoad(lv); if (!list.some(a => a.id === B.art.id)) list.push(B.art) }

@@ -4,16 +4,7 @@
    uses the main script's helpers (exported to window) at call time: app, $, T, esc, rpc, ME, setMe, store, go, alertBox,
    skel, anim, cloudOn, isT, tpw, cefr, LANG. */
 const LS = { n: 70, cache: {}, me: null, E: null, timer: 0, au: null };
-const LS_P = {
-  1: { en: 'Short replies', uz: 'Qisqa javoblar', d: ['Choose the best reply', 'Eng mos javobni tanlang'], lv: 'A2–B1', ic: '💬' },
-  2: { en: 'Note completion', uz: 'Eslatmani toʻldirish', d: ['A talk: write a word or number', 'Nutq: soʻz yoki son yozing'], lv: 'B1', ic: '📝' },
-  3: { en: 'Matching speakers', uz: 'Soʻzlovchilarni moslash', d: ['Four people, six options', 'Toʻrt kishi, olti variant'], lv: 'B1–B2', ic: '👥' },
-  4: { en: 'Map labelling', uz: 'Xaritani belgilash', d: ['Find the places on the map', 'Joylarni xaritada toping'], lv: 'B2', ic: '🗺️' },
-  5: { en: 'Three conversations', uz: 'Uchta suhbat', d: ['Multiple choice A, B or C', 'A, B yoki C ni tanlang'], lv: 'B2–C1', ic: '🎙️' },
-  6: { en: 'Lecture: sentence completion', uz: 'Maʼruza: gapni toʻldirish', d: ['One word for each gap', 'Har bir boʻshliqqa bitta soʻz'], lv: 'C1', ic: '🎓' },
-};
 const LS_C = { 1: 'var(--a2)', 2: 'var(--b1)', 3: 'var(--b2)', 4: '#d97706', 5: 'var(--c1)', 6: 'var(--plum)' };
-const lsPN = p => (LANG() !== 'uz' ? LS_P[p].en : LS_P[p].uz);
 const lsFree = () => (RD.cfg?.free ?? 3);
 const lsLocked = n => ((n > lsFree() && !RD.me?.premium) || premOver(n)) && n !== window.WEEK?.l && !(window.hwRlOpen && hwRlOpen('l', n)); // WEEK: this week's free mock (brand/week.js)
 const lsFmt = s => { s = Math.max(0, Math.round(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
@@ -286,8 +277,6 @@ const lsMap = P => P.img ? `<img class="lmap" src="${P.img}" alt="${T('Map', 'Xa
 .ltr{margin-top:16px}.ltr p{margin:0 0 8px;padding:6px 10px;border-radius:10px;cursor:default}.ltr p[data-t]{cursor:pointer}.ltr p[data-t]:hover{background:var(--soft)}
 .ltr .sp{font-weight:800;color:var(--blue);margin-right:6px}.ltr .uz{display:block;color:var(--mut);font-size:15px}
 .ltr p.on{background:color-mix(in srgb,var(--acc) 45%,transparent)}
-.lstart{position:fixed;inset:0;z-index:25;background:var(--scrim,rgba(8,19,34,.55));display:grid;place-items:center;padding:16px}
-.lstart .card{max-width:560px;text-align:center}
 .lpl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}
 .lst-entry{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin:16px 0 0;padding:14px 16px;border-left:5px solid var(--acc)}
 .lst-eic{font-size:26px;flex:none}.lst-etx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.lst-etx b{font-size:17px}.lst-ego{font-size:20px;font-weight:800;color:var(--mut)}
@@ -619,16 +608,6 @@ function lsMockPlay(from, at) {
   if (LS.keepF) a.removeEventListener('timeupdate', LS.keepF); /* one listener, not one per part */
   let last = -1; const keep = LS.keepF = () => { if (LS.E !== E || E.rev || !E.ap || !a.currentTime) return; E.apos = a.currentTime; const s = Math.floor(a.currentTime / 3); if (s !== last) { last = s; lsKeep(E) } };
   a.addEventListener('timeupdate', keep);
-}
-function lsAsk(msg, yes, no) {
-  return new Promise(res => {
-    document.querySelector('.lask [data-a="0"]')?.click(); document.querySelector('.lask')?.remove();
-    const d = document.createElement('div'); d.className = 'lstart lask'; let ans = false;
-    d.innerHTML = `<div class="card"><p style="font-size:17px;line-height:1.5;margin:4px 0 14px">${esc(msg)}</p><div class="row" style="justify-content:center"><button class="pri big" data-a="1">${esc(yes)}</button><button class="big" data-a="0">${esc(no)}</button></div></div>`;
-    document.body.appendChild(d); const shut = cpModal(d, msg, () => { d.remove(); res(ans) });
-    d.onclick = e => { const b = e.target.closest('[data-a]'); if (!b && e.target !== d) return; ans = !!b && b.dataset.a === '1'; shut() };
-    d.querySelector('[data-a="1"]').focus({ preventScroll: true }); /* Enter = yes, Esc = no (brand/testui.js) */
-  });
 }
 function lsClose() { lsStop(); document.querySelector('.lask [data-a="0"]')?.click(); document.querySelector('.rx')?.remove(); document.querySelector('.rmod')?.remove(); document.querySelector('.lstart')?.remove() }
 

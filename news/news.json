@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "tezlik_1224",
+   "date": "2026-12-24",
+   "icon": "zap",
+   "color": "#0b7a4f",
+   "go": "home",
+   "uz": {
+    "t": "Sayt tezroq ochiladi",
+    "x": "Sekin internetda birinchi sahifa endi tezroq chiqadi: faqat kerakli fayllar yuklanadi, qolgani boʻlimni ochganingizda keladi."
+   },
+   "en": {
+    "t": "The site opens faster",
+    "x": "On slow internet the first page now appears sooner: only the files it needs are loaded, the rest arrive when you open a section."
+   }
+  },
+  {
    "id": "rlquality_1224",
    "date": "2026-12-24",
    "icon": "book",

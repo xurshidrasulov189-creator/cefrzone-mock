@@ -727,4 +727,5 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
     if (c) setTimeout(() => go('cert', c), 0);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+  addEventListener('mod', () => { wrapRes('lsResult', 'listening') });
 })();

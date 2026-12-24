@@ -518,7 +518,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
      3. level map
      ===================================================================== */
   async function bestTest(s, p) {
-    try { await (s === 'r' ? rdState() : lsState()) } catch (e) { }
+    try { if (s === 'l') await loadMod('listening'); await (s === 'r' ? rdState() : lsState()) } catch (e) { }
     const B = G(s === 'r' ? 'rdbest' : 'lsbest', {}), lk = n => { try { return s === 'r' ? rdLocked(n) : lsLocked(n) } catch (e) { return n > 3 } };
     const N = (s === 'r' ? typeof RD !== 'undefined' && RD.n : typeof LS !== 'undefined' && LS.n) || 30;
     for (let n = 1; n <= N; n++) if (!lk(n) && !B[`${n}:part:${p}`]) return n;
@@ -818,5 +818,5 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   function wrapRV(name, s) { const o = RV[name]; if (typeof o !== 'function' || o.__ux) return; const f = async function () { const r = await o.apply(this, arguments); try { if (cv() === name) sectionTop(s) } catch (e) { console.warn('ux', e) } return r }; f.__ux = 1; RV[name] = f }
 
   function boot() { wrapResult('rdResult', 'r'); wrapResult('lsResult', 'l'); wrapRV('reading', 'r'); wrapRV('listening', 'l') }
-  boot(); addEventListener('load', boot);
+  boot(); addEventListener('load', boot); addEventListener('mod', boot); /* 'mod': a module that loads on demand has arrived (index.html LZ) */
 })();

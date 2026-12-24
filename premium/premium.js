@@ -392,7 +392,7 @@ function pmTchCard() {
 }
 async function pmTchOpen(a) {
   const me = ME(); if (!me) return;
-  try { const r = await rpc('writing_one', { p_sid: me.sid, p_pin: me.pin, p_id: +a }); if (!r) throw new Error('not found'); WR.R = Object.assign(r, { back: 'whist' }); go('wres') } catch (e) { alertBox(errT(e)) }
+  try { const r = await rpc('writing_one', { p_sid: me.sid, p_pin: me.pin, p_id: +a }); if (!r) throw new Error('not found'); await loadMod('writing'); WR.R = Object.assign(r, { back: 'whist' }); go('wres') } catch (e) { alertBox(errT(e)) }
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-pmtch]'); if (b) pmTchOpen(b.dataset.pmtch) });
 /* the box under a checked text (view wres). R.id is missing only when the server could not save the text: then nothing can be sent */
@@ -713,7 +713,7 @@ RV.goal = async function () {
     if (A.exam && A.exam < today) return er.textContent = T('The exam date is in the past.', 'Imtihon sanasi oʻtib ketgan.');
     const btn = e.submitter || $('#pmF button[type=submit]'); btn.disabled = true; btn.textContent = T('Building…', 'Tuzilmoqda…');
     try {
-      await Promise.all([typeof lsState === 'function' && lsState(), typeof wrState === 'function' && wrState()].map(x => Promise.resolve(x).catch(() => { })));
+      await loadMods(['listening', 'writing']).catch(() => { }); await Promise.all([typeof lsState === 'function' && lsState(), typeof wrState === 'function' && wrState()].map(x => Promise.resolve(x).catch(() => { })));
       const [B, AR] = await Promise.all([bank().catch(() => null), pmArts()]), plan = pmGen(A, B, AR);
       PM.goal = await rpc('goal_save', { p_sid: me.sid, p_pin: me.pin, p_answers: A, p_plan: plan, p_hour: +A.hour }); PM.gsid = me.sid;
       store.set('pmNew', 1); go('plan');
@@ -877,7 +877,7 @@ async function pmLvUpInfo(lv) {
 async function pmLvUp(lv) {
   const me = ME(), info = await pmLvUpInfo(lv); if (!info) return null;
   const g = PM.goal, A = Object.assign({}, g.answers, { cur: info.to });
-  await Promise.all([typeof lsState === 'function' && lsState(), typeof wrState === 'function' && wrState()].map(x => Promise.resolve(x).catch(() => { })));
+  await loadMods(['listening', 'writing']).catch(() => { }); await Promise.all([typeof lsState === 'function' && lsState(), typeof wrState === 'function' && wrState()].map(x => Promise.resolve(x).catch(() => { })));
   const [B, AR] = await Promise.all([bank().catch(() => null), pmArts()]), plan = pmGen(A, B, AR);
   if (plan.days.length > info.left) { plan.days = plan.days.slice(0, info.left); plan.len = plan.days.length }
   PM.goal = await rpc('goal_save', { p_sid: me.sid, p_pin: me.pin, p_answers: A, p_plan: plan, p_hour: +(g.hour != null ? g.hour : A.hour) || 9 }); PM.gsid = me.sid;
@@ -1009,7 +1009,7 @@ RV.month = async function () {
     draw();
     /* Max: Writing texts waiting for the teacher (a_tchecks); silent while the new tools/pending_all.sql is not run */
     rpc('a_tchecks', { pw: tpw() }).then(async L => {
-      if (!$('#pcF') || !h.isConnected) return; await wrLoad().catch(() => { });
+      if (!$('#pcF') || !h.isConnected) return; await loadMod('writing').then(() => wrLoad()).catch(() => { });
       const w = document.createElement('div'); w.id = 'pmTc'; L = L || [];
       const kn = x => `Writing Test ${x.t} · ${x.m === 'mock' ? T('Full mock', 'Toʻliq mock') : ({ t11: 'Task 1.1', t12: 'Task 1.2' })[x.k] || 'Part 2'}`, F3 = [['good', T('What is good', 'Yaxshi tomonlari')], ['fix', T('What to fix', 'Nimani tuzatish kerak')], ['next', T('What to do next', 'Keyingi qadam')]];
       const show = () => {

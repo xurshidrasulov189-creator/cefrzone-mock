@@ -15,7 +15,6 @@ const wrKN = k => WR_K[k].n + ' · ' + (LANG() !== 'uz' ? WR_K[k].en : WR_K[k].u
 const wrWC = s => (String(s || '').match(/[A-Za-z0-9'’-]+/g) || []).length;
 const wrFmt = s => { const neg = s < 0; s = Math.abs(Math.round(s)); return (neg ? '+' : '') + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
 const wrPrem = () => !!RD.me?.premium;
-const wrFreeN = () => +(RD.cfg?.wfree ?? 3);
 const WR_FREE_T = 3, wrOpen = n => wrPrem() ? !premOver(n) : +n <= WR_FREE_T;
 const wrLockBtn = () => `<button class="prembtn" data-go="rprem">🔒 Premium</button>`;
 const wrLeft = () => wrPrem() ? Infinity : (WR.me ? WR.me.left : wrFreeN());

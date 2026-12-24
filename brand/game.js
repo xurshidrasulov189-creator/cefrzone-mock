@@ -246,7 +246,7 @@
     const full = tot >= 30, x = 10 + Math.round(20 * r) + (full ? 25 : 0);
     setTimeout(() => add(x, `${kind === 'read' ? 'Reading' : 'Listening'} · ${c}/${tot}`), 1400);
   }
-  function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__gm) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; w.__gm = 1; window[name] = w }
+  function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__gm) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; Object.assign(w, o); w.__gm = 1; window[name] = w }
   function hook() {
     if (!G) G = fixG(sget('gx', null)); if (!G) seed();
     wrap('rdSaveLocal', (n, m, p, c, tot) => finished('read', n, m, p, c, tot));
@@ -364,6 +364,6 @@
     onPage();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 0)); else setTimeout(start, 0);
-  addEventListener('load', () => { start(); hook() });
+  addEventListener('load', () => { start(); hook() }); addEventListener('mod', () => { if (started) hook() });
   window.prepGame = { get: () => G, add, LV, stats };
 })();

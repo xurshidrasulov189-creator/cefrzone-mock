@@ -61,7 +61,7 @@
   /* ---------- picking the parts ---------- */
   const wait = ms => new Promise(r => setTimeout(r, ms));
   async function pick() {
-    try { await Promise.race([Promise.all([typeof rdState === 'function' ? rdState() : 0, typeof lsState === 'function' ? lsState() : 0]), wait(4000)]) } catch (e) { }
+    try { await Promise.race([Promise.all([typeof rdState === 'function' ? rdState() : 0, loadMod('listening').then(() => lsState())]), wait(6000)]) } catch (e) { }
     const H = hist(), k = H.length, prev = new Set((H[k - 1] || {}).u || []);
     const one = (s, p) => {
       let N = 70; try { N = (s === 'r' ? RD.n : LS.n) || 70 } catch (e) { }
@@ -230,5 +230,5 @@
 
   RV.chk.__chk = 1;
   function boot() { wrap('rdResult', 'r'); wrap('lsResult', 'l'); wrapInfo() }
-  boot(); addEventListener('load', boot);
+  boot(); addEventListener('load', boot); addEventListener('mod', boot);
 })();

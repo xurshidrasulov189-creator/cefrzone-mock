@@ -153,7 +153,7 @@
   function refreshPet() { const c = $q('#gmPet'); if (!c) return; const w = document.createElement('div'); w.innerHTML = c.classList.contains('gmpetm') ? petMini() : petCard(); const n = w.firstElementChild; c.replaceWith(n); bindPet(n) }
 
   /* finished work → next step (+ pet refresh) */
-  function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__lv) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; w.__lv = 1; window[name] = w }
+  function wrap(name, after) { const o = window[name]; if (typeof o !== 'function' || o.__lv) return; const w = function () { const r = o.apply(this, arguments); try { after.apply(null, arguments) } catch (e) { } return r }; Object.assign(w, o); w.__lv = 1; window[name] = w }
   function hook() {
     wrap('rdSaveLocal', () => showNext()); wrap('lsSaveLocal', () => showNext()); wrap('wrMarkDone', () => showNext('write'));
     if (typeof store !== 'undefined' && !store.__lv) {
@@ -181,5 +181,5 @@
     setTimeout(inject, 300);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(start, 20)); else setTimeout(start, 20);
-  addEventListener('load', () => { start(); hook() });
+  addEventListener('load', () => { start(); hook() }); addEventListener('mod', () => { if (started) hook() });
 })();

@@ -115,6 +115,7 @@
 
   /* ================= 2 + 3. dashboard ================= */
   async function usage() {
+    await Promise.race([loadMods(['listening', 'writing']), new Promise(r => setTimeout(r, 8000))]).catch(() => { }); /* the meter counts these two sections too */
     const U = [], wait = (f) => typeof f === 'function' ? Promise.race([f().catch(() => { }), new Promise(r => setTimeout(r, 5000))]) : null;
     try {
       await Promise.all([wait(window.lsState), wait(window.wrState)]);
