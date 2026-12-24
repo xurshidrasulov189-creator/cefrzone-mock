@@ -3,7 +3,7 @@
       logged-in student for 7 days. The server picks them (week_mock() in tools/weekly_mock.sql) and also
       lets reading_key / listening_key hand out those two keys. window.WEEK = { w, r, l, ends }.
    2. "Hafta mocki" card: landing (logged out), dashboard, Reading and Listening hubs. Countdown to Monday.
-   3. View 'weekly': ranking of this week's mock (best full-mock score per student, top 20 + my place).
+   3. View 'weekly': ranking of this week's mock (the first full mock of the week per student, top 20 + my place).
    4. Landing trust block: real counts from public_stats() (shown only when the numbers are meaningful).
    If the SQL is not run yet every RPC fails quietly and nothing new is shown. */
 (function () {
@@ -131,17 +131,18 @@
     const bad = t => { box.innerHTML = `<div class="card" role="alert"><h2 style="margin:0 0 6px;font-size:18px">${t}</h2><p class="note" style="margin:0 0 12px">${T('Check your internet and try again.', 'Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="weekly" data-id="${k}">${T('Try again', 'Qayta urinish')}</button></div>` };
     if (!has() && badAt) return bad(T('The weekly mock did not load', 'Hafta mocki yuklanmadi'));
     if (!has()) { box.innerHTML = `<div class="card"><p class="note">${T('The weekly mock is not available right now. Try again later.', 'Hafta mocki hozircha mavjud emas. Keyinroq urinib koʻring.')}</p></div>`; return }
-    sub.innerHTML = `${T('Best full-mock score this week', 'Shu haftadagi eng yaxshi toʻliq mock natijasi')} · ${left()}`;
+    sub.textContent = left();
     const me = ME(); let b;
     try { b = await within(rpc('week_board', me ? { p_kind: k, p_sid: me.sid, p_pin: me.pin } : { p_kind: k }), 8000); if (!b || typeof b !== 'object') throw new Error('empty') } catch (e) { if (cv() === 'weekly' && document.contains(box)) bad(T('The ranking did not load', 'Reyting yuklanmadi')); return }
     if (cv() !== 'weekly') return;
+    sub.textContent = (b.first ? T('Your first full mock of the week counts', 'Haftadagi birinchi toʻliq mock natijasi hisoblanadi') : T('Best full-mock score this week', 'Shu haftadagi eng yaxshi toʻliq mock natijasi')) + ' · ' + left();
     const n = k === 'r' ? WEEK.r : WEEK.l, view = k === 'r' ? 'rtest' : 'ltest';
     const go1 = `<button class="pri" data-go="${me ? view : 'account'}" data-id="${me ? n + '|mock' : ''}">${I(k === 'r' ? 'book-open' : 'headphones')}${b.me ? T('Try again', 'Yana ishlash') : T('Do the mock', 'Mockni ishlash')} · Test ${n}</button>`;
     const medal = r => r <= 3 ? `<span class="wmm wmm${r}">${r}</span>` : `<span class="wmm">${r}</span>`;
     const rows = (b.top || []).map(x => `<li class="${x.me ? 'me' : ''}">${medal(x.rk)}<b>${esc(x.name)}${x.me ? ` <small>(${T('you', 'siz')})</small>` : ''}</b><span>${x.c}<small>/${x.n}</small></span></li>`).join('');
     box.innerHTML = `<div class="card wmme2">${b.me ? `<div><small>${T('Your place', 'Sizning oʻrningiz')}</small><b>${b.me.rk}<small> / ${b.count}</small></b><span class="note">${b.me.c}/${b.me.n} ${T('correct', 'toʻgʻri')}</span></div>` : `<div><b class="wmq">${T('You are not in the ranking yet', 'Siz hali reytingda yoʻqsiz')}</b><span class="note">${T('Finish the full mock (all parts) to enter.', 'Kirish uchun toʻliq mockni (hamma partlarni) yakunlang.')}</span></div>`}${go1}</div>
       ${rows ? `<ol class="card wml2">${rows}</ol>` : `<div class="card"><p class="note">${T('Nobody has finished this mock yet this week. Be the first!', 'Bu hafta hali hech kim bu mockni yakunlamagan. Birinchi boʻling!')}</p></div>`}
-      <p class="note" style="margin-top:12px">${I('shield-check')} ${T('Only the first name and the first letter of the surname are shown. One best result per student; a tie goes to the faster one.', 'Faqat ism va familiyaning birinchi harfi koʻrsatiladi. Har bir oʻquvchidan eng yaxshi bitta natija; teng boʻlsa tezroq ishlagan yuqorida.')}</p>`;
+      <p class="note" style="margin-top:12px">${I('shield-check')} ${T('Only the first name and the first letter of the surname are shown.', 'Faqat ism va familiyaning birinchi harfi koʻrsatiladi.')} ${b.first ? T('Only the first full mock of the week counts, because the answers are open after it; a tie goes to the faster one.', 'Faqat haftadagi birinchi toʻliq mock hisoblanadi, chunki undan keyin javoblar ochiladi; teng boʻlsa tezroq ishlagan yuqorida.') : T('One best result per student; a tie goes to the faster one.', 'Har bir oʻquvchidan eng yaxshi bitta natija; teng boʻlsa tezroq ishlagan yuqorida.')}</p>`;
     ev('board_' + k);
   };
 

@@ -234,7 +234,9 @@
       try { await o.apply(this, arguments) } finally { }
       /* the result is never lost: without a connection it waits in the outbox (app.js rpcKeep) and goes out by itself */
       D.unsent = dc;
-      const sent = rpcKeep('duel_done', { p_sid: me.sid, p_pin: me.pin, p_code: dc, p_c: e.score, p_n: e.tot }, dc);
+      const a = { p_sid: me.sid, p_pin: me.pin, p_code: dc, p_c: e.score, p_n: e.tot };
+      /* the server counts the score from the answers (tools/scores_1224.sql); a database without that update takes the number alone */
+      const sent = rpcKeep('duel_done', Object.assign({ p_answers: cpAns(e, Object.keys(e.t.ans).filter(q => e.ans[q])) }, a), dc).catch(x => { if (missing(x)) return rpcKeep('duel_done', a, dc); throw x });
       sent.then(s => { if (D.unsent === dc) D.unsent = null; if (s && s.code === dc && D.code === dc) { took(s); if (cv() === 'duel' && !testOpen() && s.code === dc) render() } }, () => { });
       try { await within(sent, 9000) } catch (x) { }
       document.body.classList.remove('dlsend');

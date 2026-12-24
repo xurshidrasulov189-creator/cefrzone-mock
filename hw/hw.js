@@ -352,11 +352,11 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: lid, p_task: k, p_d }); HW.at = 0; alertBox('✅ ' + okMsg); await load(true).catch(() => { }) }
     catch (e) { alertBox(errMsg(e)) }
   }
-  window.hwRlDone = function (sec, n, mode, part, s, tot) {
+  window.hwRlDone = function (sec, n, mode, part, s, tot, a) {
     const H = window.__hwRl; if (!H || H.sec !== sec || H.t !== +n || mode !== 'part' || H.p !== +part) return;
     if (H.px) { const k = 'hwpx_' + H.lesson + '_' + H.k, o = store.get(k, {}); o[part] = { s, n: tot }; store.set(k, o); alertBox('✅ ' + T('Done. Explanations are open: go back to the task, copy them and upload a photo.', 'Bajarildi. Izohlar ochildi: ularni daftarga koʻchiring va rasmini yuklang.')); setTimeout(() => go('hwpx', H.lesson + '_' + H.k), 2500); return }
     if (s < 0.6 * tot) { alertBox(T(`${s}/${tot}. You need 60% for the homework. Look at the explanations and try again.`, `${s}/${tot}. Uyga vazifa uchun 60% kerak. Izohlarni koʻrib, qayta urinib koʻring.`)); return }
-    taskDone(H.lesson, H.k, { s, n: tot, t: +n, p: +part }, T(`${H.k === 'rd' ? 'Reading' : 'Listening'} homework done (${s}/${tot})! The next task is open.`, `${H.k === 'rd' ? 'Reading' : 'Listening'} vazifasi bajarildi (${s}/${tot})! Keyingi vazifa ochildi.`));
+    taskDone(H.lesson, H.k, { s, n: tot, t: +n, p: +part, a }, T(`${H.k === 'rd' ? 'Reading' : 'Listening'} homework done (${s}/${tot})! The next task is open.`, `${H.k === 'rd' ? 'Reading' : 'Listening'} vazifasi bajarildi (${s}/${tot})! Keyingi vazifa ochildi.`));
   };
   window.hwGrDone = function (gid, ex) {
     const H = window.__hwGr; if (!H || H.id !== gid) return;
