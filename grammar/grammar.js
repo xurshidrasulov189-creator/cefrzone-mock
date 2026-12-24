@@ -89,13 +89,8 @@ async function grLoad() {
   if (!GR.L) { const r = await getFile('grammar/lessons_pub.json?v=1'); GR.L = await r.json() }
   return GR.L;
 }
-/* the text of one lesson: from its own encrypted file; while the server does not know the keys yet, from the old open file */
-async function grBody(x) {
-  if (x.sec) return x;
-  let y = typeof cpItem === 'function' ? await cpItem('gr:' + x.id, `grammar/x/${x.id}.enc?v=1`) : null;
-  if (!y) { if (!GR.plain) GR.plain = await (await getFile('grammar/lessons.json?v=2')).json(); y = GR.plain.find(l => l.id === x.id); if (!y) throw new Error('no text') }
-  return Object.assign(x, y);
-}
+/* the text of one paid lesson: from its own encrypted file, the key comes from the server */
+async function grBody(x) { return x.sec ? x : Object.assign(x, await cpItem('gr:' + x.id, `grammar/x/${x.id}.enc?v=1`)) }
 /* homework bundles bring their own lesson (hw/hw.js pxLoad) */
 async function grPut(g) { const L = await grLoad(), x = L.find(y => y.id === g.id); if (!x) L.push(g); else if (!x.sec) Object.assign(x, g) }
 

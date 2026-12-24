@@ -64,17 +64,8 @@ async function arLoad(lvl) {
   }
   return AR.cache[lvl];
 }
-/* the text of one article: from its own encrypted file; while the server does not know the keys yet, from the old open file of the level */
-async function arFull(a) {
-  if (a.p) return a;
-  let x = typeof cpItem === 'function' ? await cpItem('art:' + a.id, `articles/x/${a.id}.enc?v=1`) : null;
-  if (!x) {
-    const lvl = a.id.split('-')[0];
-    AR.plain = AR.plain || {}; if (!AR.plain[lvl]) AR.plain[lvl] = (await (await getFile(`articles/${lvl}.json?v=2`)).json()).a;
-    x = AR.plain[lvl].find(y => y.id === a.id); if (!x) throw new Error('no text');
-  }
-  return Object.assign(a, x);
-}
+/* the text of one paid article: from its own encrypted file, the key comes from the server */
+async function arFull(a) { return a.p ? a : Object.assign(a, await cpItem('art:' + a.id, `articles/x/${a.id}.enc?v=1`)) }
 /* homework bundles bring their own article (hw/hw.js pxLoad) */
 async function arPut(a) { const L = await arLoad(a.id.split('-')[0]), x = L.find(y => y.id === a.id); if (!x) L.push(a); else if (!x.p) Object.assign(x, a) }
 

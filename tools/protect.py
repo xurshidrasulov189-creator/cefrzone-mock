@@ -11,7 +11,7 @@ The site asks the server for the key (prem_key / t_prem_key) only for Premium st
 Articles and grammar: articles/<level>_pub.json and grammar/lessons_pub.json hold the free ones whole and only the list data of the others;
 every paid one is its own small file articles/x/<id>.enc, grammar/x/<id>.enc with its own key = sha256(key || ':' || id), the same as
 content_key() in tools/finish_1224.sql, so the plan limits (30 / 100 articles, 10 / 20 lessons) hold on the server too.
-The old open files articles/<level>.json and grammar/lessons.json stay until the keys are in the database; the site falls back to them.
+The full texts are nowhere in the repo since 2026-12-25: never commit articles/<level>.json or grammar/lessons.json again.
 Edit the FULL files in SECURE_DIR (never the public ones), then run this again.
 """
 import base64, hashlib, json, os, re, sys
