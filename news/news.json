@@ -2,6 +2,36 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "last10_1225",
+   "date": "2026-12-25",
+   "icon": "calendar-days",
+   "color": "#1b3a60",
+   "go": "p10",
+   "uz": {
+    "t": "Yangi: «Oxirgi 10 kun» rejasi",
+    "x": "Imtihonga 10 kun qolganda har kuni nima qilish tayyor yozilgan: kun ora mock, zaif partingiz, xatolar ustida ish va yengil oxirgi kun. Imtihon sanangizni belgilasangiz, reja oʻzi boshlanadi."
+   },
+   "en": {
+    "t": "New: the last 10 days plan",
+    "x": "What to do each day in the last 10 days before the exam: a mock every second day, your weak part, your mistakes and a light last day. Set your exam date and it starts by itself."
+   }
+  },
+  {
+   "id": "wsample_1225",
+   "date": "2026-12-25",
+   "icon": "pen-line",
+   "color": "#0b7a4f",
+   "go": "wsample",
+   "uz": {
+    "t": "Toʻliq Writing feedback namunasi",
+    "x": "Bitta esse misolida koʻring: ballar, har bir xatoning sababi, kuchliroq iboralar va yaxshilangan variant. Hammaga ochiq."
+   },
+   "en": {
+    "t": "A full Writing feedback sample",
+    "x": "See it on one essay: marks, the reason for every mistake, stronger phrases and a better version. Open to everyone."
+   }
+  },
+  {
    "id": "natija_1224",
    "date": "2026-12-24",
    "icon": "clipboard-check",
