@@ -4,11 +4,11 @@
 --
 --   chat_msgs     one message. kind t = text, r = result card, d = duel invitation (d holds the facts, made HERE from the real tables)
 --   chat_state    what "who" has read of "whom", muted or not, when "who" last typed
---   chat_reports  a complaint with a copy of the last 30 messages; only the admin reads it
+--   chat_reports  a complaint with a copy of the last messages; only the admin reads it. Possible for 30 days after the friendship ended too
 --   chat_bans     a student who may not write (admin decides)
 --
--- Rules: only friends write to one another; removing or blocking closes the chat at once. Text only, 500 characters, 15 messages a minute.
--- Messages are deleted after 90 days, answered reports after 180. Nobody can read a chat except the two friends;
+-- Rules: only friends write to one another; removing or blocking closes the chat at once. Text only, 500 characters, 15 messages a minute, 300 a day.
+-- Messages are deleted after 90 days (at most 1000 are kept per pair), answered reports after 180, unanswered after 365. Nobody can read a chat except the two friends;
 -- the admin sees only what was copied into a report. The admin hears about a report in Telegram (kpi bot, tag #shikoyat), without the texts.
 -- Uses friends_1224.sql (friend_is, friend_find, friend_card), fix_1219 (st_check), duel.sql, admin_only.
 -- =====================================================================
@@ -26,7 +26,7 @@ create table if not exists public.chat_msgs (
 );
 create index if not exists chat_msgs_pair on public.chat_msgs (least(a, b), greatest(a, b), id desc);
 create index if not exists chat_msgs_b on public.chat_msgs (b, a, id);
-create unique index if not exists chat_msgs_cid on public.chat_msgs (a, cid);
+create unique index if not exists chat_msgs_cid on public.chat_msgs (a, b, cid);
 create index if not exists chat_msgs_a on public.chat_msgs (a, at);
 create table if not exists public.chat_state (
   who uuid not null references public.students(id) on delete cascade,
@@ -69,13 +69,14 @@ $$;
 
 create or replace function public.chat_msg(p_me uuid, m public.chat_msgs) returns jsonb
 language sql immutable as $$
-  select jsonb_build_object('id', m.id, 'me', m.a = p_me, 'k', m.kind, 'x', m.txt, 'd', m.d, 'at', m.at)
+  select jsonb_build_object('id', m.id, 'me', m.a = p_me, 'k', m.kind, 'x', m.txt, 'd', m.d, 'at', m.at) || case when m.a = p_me and m.cid is not null then jsonb_build_object('c', m.cid) else '{}' end
 $$;
 
 create or replace function public.chat_nightly() returns void
 language sql security definer set search_path = public, extensions as $$
   delete from chat_msgs where at < now() - interval '90 days';
-  delete from chat_reports where st <> 'new' and at < now() - interval '180 days';
+  delete from chat_msgs m using (select id, row_number() over (partition by least(a, b), greatest(a, b) order by id desc) n from chat_msgs) z where z.id = m.id and z.n > 1000;
+  delete from chat_reports where at < now() - interval '365 days' or st <> 'new' and at < now() - interval '180 days';
   delete from chat_bans where until < now();
 $$;
 do $$ begin
@@ -84,7 +85,8 @@ do $$ begin
 end $$;
 
 -- ---------- public ----------
--- the Friends page: per friend the last message, unread ones, muted or not
+-- the Friends page: per friend the last message, unread ones, muted or not. "gone" = people who wrote to me in the last 30 days
+-- and are not friends any more (they removed or blocked me, or I them): a complaint is still possible
 create or replace function public.chat_list(p_sid uuid, p_pin text) returns jsonb
 language plpgsql stable security definer set search_path = public, extensions as $$
 declare s students;
@@ -93,13 +95,16 @@ begin
   return coalesce((select jsonb_object_agg(friend_h(s.id, x), jsonb_build_object('k', l.kind, 'x', left(l.txt, 80), 'me', l.a = s.id, 'at', l.at, 'mute', coalesce(c.mute, false),
       'n', (select count(*) from (select 1 from chat_msgs m where m.b = s.id and m.a = x and m.id > coalesce(c.seen, 0) limit 99) u)))
     from friend_ids(s.id) x left join chat_state c on c.who = s.id and c.whom = x
-    join lateral (select * from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 1) l on true), '{}'::jsonb);
+    join lateral (select * from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 1) l on true), '{}'::jsonb)
+    || jsonb_build_object('gone', coalesce((select jsonb_agg(jsonb_build_object('h', friend_h(s.id, z.a), 'nm', duel_name(z.a)) order by z.at desc) from
+      (select a, max(at) at from chat_msgs where b = s.id and at > now() - interval '30 days' group by a order by 2 desc limit 20) z
+      where not friend_is(s.id, z.a) and not exists (select 1 from chat_reports r where r.a = s.id and r.b = z.a and r.at > z.at)), '[]'::jsonb));
 end $$;
 
 -- one chat. p_d: {"after": id} only newer messages (the page asks every few seconds) · {"before": id} older ones · {"ty": true} I am typing
 create or replace function public.chat_get(p_sid uuid, p_pin text, p_h text, p_d jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare s students; x uuid; me chat_state; ot chat_state; af bigint; bf bigint; L jsonb; mx bigint;
+declare s students; x uuid; me chat_state; ot chat_state; af bigint; bf bigint; L jsonb; mx bigint; hid boolean;
 begin
   s := st_check(p_sid, p_pin);
   if p_d is null or jsonb_typeof(p_d) <> 'object' or length(p_d::text) > 200 then raise exception 'bad input'; end if;
@@ -110,7 +115,8 @@ begin
   bf := case when p_d ->> 'before' ~ '^[0-9]{1,18}$' then (p_d ->> 'before')::bigint end;
   select coalesce(jsonb_agg(chat_msg(s.id, z) order by z.id), '[]'), max(z.id) filter (where z.b = s.id) into L, mx
     from (select m.* from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x)
-           and (af is null or m.id > af) and (bf is null or m.id < bf) order by m.id desc limit case when af is null then 50 else 200 end) z;
+           and (af is null or m.id > af) and (bf is null or m.id < bf) order by case when af is null then -m.id else m.id end limit case when af is null then 50 else 60 end) z;   -- newer ones: the oldest first, the page asks again while it gets 60
+  if (af is null or jsonb_array_length(L) = 60) and rate_add('chf:' || s.id, 3600, 1) > 300 then raise exception 'too many'; end if;
   select * into me from chat_state where who = s.id and whom = x;
   if bf is null and mx > coalesce(me.seen, 0) or p_d ->> 'ty' = 'true' then
     insert into chat_state as c (who, whom, seen, typing) values (s.id, x, coalesce(mx, 0), case when p_d ->> 'ty' = 'true' then now() end)
@@ -118,7 +124,8 @@ begin
   end if;
   update students set last_seen = now() where id = s.id and (last_seen is null or last_seen < now() - interval '2 minutes');
   select * into ot from chat_state where who = x and whom = s.id;
-  return jsonb_build_object('list', L, 'seen', coalesce(ot.seen, 0), 'ty', coalesce(ot.typing > now() - interval '7 seconds', false),
+  hid := coalesce((select hide from rank_prefs where student_id = x), false);   -- "do not show me online": no typing and no read marks either
+  return jsonb_build_object('list', L, 'seen', case when hid then 0 else coalesce(ot.seen, 0) end, 'ty', not hid and coalesce(ot.typing > now() - interval '7 seconds', false),
       'on', coalesce((friend_card(s.id, x) ->> 'on')::boolean, false))
     || case when af is null then jsonb_build_object('p', friend_card(s.id, x), 'mute', coalesce(me.mute, false),
          'ban', (select until from chat_bans where student_id = s.id and until > now())) else '{}'::jsonb end;
@@ -140,13 +147,14 @@ begin
   c := nullif(left(p_d ->> 'cid', 40), '');
   select * into m from chat_msgs where a = s.id and cid = c and b = x;
   if m.id is not null then return chat_msg(s.id, m); end if;
-  if rate_add('chs:' || s.id, 60, 1) > 15 or rate_add('chd:' || s.id, 86400, 1) > 600 then raise exception 'too many'; end if;
+  if rate_add('chs:' || s.id, 60, 1) > 15 or rate_add('chd:' || s.id, 86400, 1) > 300 then raise exception 'too many'; end if;
   if p_d ? 'x' then
     -- no control characters and no direction tricks, at most two line breaks in a row
     t := regexp_replace(replace(coalesce(p_d ->> 'x', ''), chr(13), ''), '[\u0001-\u0009\u000B-\u001F\u007F-\u009F\u200E\u200F\u202A-\u202E\u2066-\u2069]', '', 'g');
     t := btrim(regexp_replace(t, '\n{3,}', E'\n\n', 'g'), E' \n');
     if t = '' then raise exception 'empty'; end if;
     if length(t) > 500 then raise exception 'too long'; end if;
+    if rate_add('chb:' || s.id, 86400, octet_length(t)) > 100000 then raise exception 'too many'; end if;
   elsif p_d ->> 'res' ~ '^[rl]:[0-9]{1,18}$' then
     k := 'r'; i := split_part(p_d ->> 'res', ':', 2)::bigint;
     if left(p_d ->> 'res', 1) = 'r' then
@@ -160,8 +168,8 @@ begin
     select jsonb_build_object('code', code, 's', kind, 'p', part_pick) into j from duels where code = upper(p_d ->> 'duel') and a = s.id and b is null and created_at > now() - interval '1 day';
     if j is null then raise exception 'not found'; end if;
   else raise exception 'bad input'; end if;
-  insert into chat_msgs (a, b, kind, txt, d, cid) values (s.id, x, k, coalesce(t, ''), j, c) on conflict (a, cid) do nothing returning * into m;
-  if m.id is null then select * into m from chat_msgs where a = s.id and cid = c; end if;
+  insert into chat_msgs (a, b, kind, txt, d, cid) values (s.id, x, k, coalesce(t, ''), j, c) on conflict (a, b, cid) do nothing returning * into m;
+  if m.id is null then select * into m from chat_msgs where a = s.id and b = x and cid = c; end if;
   update chat_state set typing = null where who = s.id and whom = x and typing is not null;
   return chat_msg(s.id, m);
 end $$;
@@ -188,18 +196,31 @@ begin
   s := st_check(p_sid, p_pin);
   if p_d is null or jsonb_typeof(p_d) <> 'object' or length(p_d::text) > 200 then raise exception 'bad input'; end if;
   x := friend_find(s.id, p_h);
-  if x is null or not friend_is(s.id, x) then raise exception 'not friends'; end if;
+  if p_d ? 'report' then   -- also about somebody who has left: whoever wrote to me can be reported
+    if x is null then select m.a into x from (select distinct a from chat_msgs where b = s.id) m where friend_h(s.id, m.a) = p_h limit 1; end if;
+  elsif x is null or not friend_is(s.id, x) then raise exception 'not friends'; end if;
+  if x is null then raise exception 'empty'; end if;
   if jsonb_typeof(p_d -> 'mute') = 'boolean' then
     insert into chat_state (who, whom, mute) values (s.id, x, (p_d ->> 'mute')::boolean) on conflict (who, whom) do update set mute = excluded.mute;
     return jsonb_build_object('ok', true);
   end if;
   w := case p_d ->> 'report' when 'insult' then 'Haqorat yoki qoʻrqitish' when 'spam' then 'Reklama yoki spam' when 'other' then 'Boshqa sabab' end;
   if w is null then raise exception 'bad input'; end if;
-  if exists (select 1 from chat_reports where a = s.id and b = x and st = 'new') then return jsonb_build_object('ok', true); end if;   -- the open one is enough
   if rate_add('chr:' || s.id, 86400, 1) > 5 then raise exception 'too many'; end if;
-  select jsonb_agg(jsonb_build_object('b', z.a = x, 'k', z.kind, 'x', z.txt, 'at', z.at) order by z.id) into L
-    from (select m.* from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 30) z;
   if not exists (select 1 from chat_msgs where a = x and b = s.id) then raise exception 'empty'; end if;
+  -- the last 30 of the chat and the last 150 of the other one, so that nobody can push an insult out of the copy
+  perform pg_advisory_xact_lock(hashtext('chr' || s.id));
+  select id, msgs into r, L from chat_reports where a = s.id and b = x and st = 'new' order by id desc limit 1;
+  select jsonb_agg(q.j order by q.id) into L from (
+    select distinct on (u.id) u.id, u.j from (
+      select (e ->> 'id')::bigint id, e j from jsonb_array_elements(coalesce(L, '[]'::jsonb)) e
+      union all select z.id, jsonb_build_object('id', z.id, 'b', z.a = x, 'k', z.kind, 'x', z.txt, 'at', z.at) from (
+        (select m.* from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 30)
+        union (select m.* from chat_msgs m where m.a = x and m.b = s.id order by m.id desc limit 150)) z) u order by u.id limit 500) q;
+  if r is not null then   -- the open complaint gets the new messages
+    update chat_reports set msgs = L, why = w, at = now() where id = r;
+    return jsonb_build_object('ok', true);
+  end if;
   insert into chat_reports (a, b, why, msgs) values (s.id, x, w, L) returning id into r;
   begin   -- the admin's Telegram; the report itself is already saved
     select v into tok from private_cfg where k = 'kpi_bot_token';

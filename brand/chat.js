@@ -2,7 +2,7 @@
    Loaded on the first visit of view 'chat' (lazy map in index.html); go('chat', handle), go('chat', handle + '|res') opens the result list.
    Data: tools/chat_1224.sql (chat_get, chat_send, chat_results, chat_do). Avatars, titles and sheets come from brand/rank.js (window.RANK).
    - New messages are asked for every 3 s while the chat is being used, slower when nothing happens, never in a hidden tab.
-   - Results and duel invitations are made by the server from real records, so nobody can send a made-up score.
+   - Results and duel invitations are made by the server from real records, so a card always shows a saved result.
    - Text is always escaped, links are not clickable. Block, mute and report are in the "…" menu.
    - window.chatAdmin(el): the list of complaints on the admin Marketing tab. */
 (function () {
@@ -30,7 +30,7 @@
   };
 
   /* S = the open chat: h handle, p person, L messages, last = newest id the server LISTED (never the id of my own send), tmp = being sent */
-  let S = null, tmr = 0; const draft = {};
+  let S = null, tmr = 0; const draft = {}, pend = {}; /* unsent text and messages on their way, per chat */
   const alive = s => S === s && cv() === 'chat' && document.getElementById('chB');
   const $ = i => document.getElementById(i);
   const two = n => String(n).padStart(2, '0');
@@ -56,7 +56,7 @@
     for (const m of s.L) { const d = day(new Date(m.at)); if (d !== last) { h += `<div class="chday">${d}</div>`; last = d } h += msg(m) }
     h += s.tmp.map(msg).join('');
     const mineLast = !s.tmp.length && s.L.length && s.L[s.L.length - 1]; if (mineLast && mineLast.me && s.seen >= mineLast.id) h += `<div class="chseen">${T('Read', 'Oʻqildi')}</div>`;
-    if (!s.L.length && !s.tmp.length) h = `<div class="chemp">${I('message-circle')}<b>${T(`Write to ${E(first(s.p.nm))} first`, `${E(first(s.p.nm))}ga birinchi boʻlib yozing`)}</b><p>${T('Only you two see this chat. If you send a complaint, the admin sees the last 30 messages.', 'Bu chatni faqat ikkalangiz koʻrasiz. Shikoyat qilinsa, oxirgi 30 ta xabarni admin koʻradi.')}</p></div>`;
+    if (!s.L.length && !s.tmp.length) h = `<div class="chemp">${I('message-circle')}<b>${T(`Write to ${E(first(s.p.nm))} first`, `${E(first(s.p.nm))}ga birinchi boʻlib yozing`)}</b><p>${T('Only you two see this chat. If you send a complaint, the admin sees the last messages.', 'Bu chatni faqat ikkalangiz koʻrasiz. Shikoyat qilinsa, oxirgi xabarlarni admin koʻradi.')}</p></div>`;
     b.innerHTML = h + `<div class="chm chty" id="chT"${s.ty ? '' : ' hidden'}>${T(`${E(first(s.p.nm))} is writing…`, `${E(first(s.p.nm))} yozyapti…`)}</div>`;
     if (stay === 'top') b.scrollTop = b.scrollHeight - h0 + y0; else if (stay !== 'keep' || bottom) b.scrollTop = b.scrollHeight; else b.scrollTop = y0;
   }
@@ -84,35 +84,40 @@
   /* ---------- sending ---------- */
   let nid = 0;
   async function send(s, d, m, retry) {
-    const x = retry || Object.assign({ id: 'w' + ++nid + Date.now().toString(36), me: true, at: new Date().toISOString(), d: null, x: '' }, m, { pay: Object.assign({}, d) }); x.st = 'wait'; if (!retry) s.tmp.push(x); s.act = Date.now();
+    const x = retry || Object.assign({ id: 'w' + ++nid + Date.now().toString(36), me: true, at: new Date().toISOString(), d: null, x: '' }, m, { pay: Object.assign({}, d) }); x.st = 'wait'; if (!retry) s.tmp.push(x); const cur = () => S && S.h === s.h && S.sid === s.sid ? S : s; /* the student may have left and come back */ s.act = Date.now();
     if (alive(s)) draw();
     try {
-      const r = await call('chat_send', { p_h: s.h, p_d: Object.assign({ cid: x.id }, d) }); ev('chat_' + m.k); s.tmp = s.tmp.filter(y => y !== x); add(s, [r]); if (alive(s)) { draw(); if (window.prepTap) prepTap('tap') }
+      const r = await call('chat_send', { p_h: s.h, p_d: Object.assign({ cid: x.id }, d) }); ev('chat_' + m.k); const c = cur(); add(c, [r]); drop(c, x); if (alive(c)) { draw(); if (window.prepTap) prepTap('tap') }
       return true;
     } catch (e) {
-      if (/not friends/.test(e.message)) return gone(s);
-      if (e.net || /timeout|fetch|network|load failed/i.test(e.message)) x.st = 'bad'; else { s.tmp = s.tmp.filter(y => y !== x); if (alive(s)) { const i = $('chI'); if (m.k === 't' && i && !i.value) { i.value = draft[s.h] = m.x; grow(i) } err(e) } }
+      s = cur(); if (/not friends/.test(e.message)) return gone(s);
+      if (e.net || /timeout|fetch|network|load failed/i.test(e.message)) x.st = 'bad'; else { drop(s, x); if (alive(s)) { const i = $('chI'); if (m.k === 't' && i && !i.value) { i.value = draft[s.h] = m.x; grow(i) } err(e) } }
       if (alive(s)) draw(); return false;
     }
   }
-  function add(s, L) { const have = new Set(s.L.map(m => m.id)); let n = 0; for (const m of L) if (m && !have.has(m.id)) { s.L.push(m); n++ } if (n) s.L.sort((a, b) => a.id - b.id); return n }
-  function gone(s) { if (S !== s) return false; S = null; clearTimeout(tmr); if (cv() === 'chat') { shut(); go('friends'); alertBox(T('You are not friends any more.', 'Siz endi doʻst emassiz.')) } return false }
+  const drop = (s, x) => { const i = s.tmp.indexOf(x); if (i >= 0) s.tmp.splice(i, 1); return i >= 0 };
+  function add(s, L) { const mine = s.tmp.filter(t => L.some(m => m && m.c === t.id)).map(t => drop(s, t)).length; const have = new Set(s.L.map(m => m.id)); let n = 0; for (const m of L) if (m && !have.has(m.id)) { s.L.push(m); n++ } if (n) s.L.sort((a, b) => a.id - b.id); return n + mine }
+  function gone(s) { if (S !== s) return false; S = null; clearTimeout(tmr); if (cv() === 'chat') { shut(); go('friends');
+    if (!s.L.some(m => !m.me)) alertBox(T('You are not friends any more.', 'Siz endi doʻst emassiz.'));
+    else { const o = open(`<h2>${T('You are not friends any more', 'Siz endi doʻst emassiz')}</h2><p class="note">${T(`The chat with ${E(first(s.p.nm))} is closed. If they wrote something bad, you can still complain.`, `${E(first(s.p.nm))} bilan chat yopildi. Yomon gap yozgan boʻlsa, hali ham shikoyat qilishingiz mumkin.`)}</p><button type="button" class="big frred" id="chRe">${I('flag')}${T('Report', 'Shikoyat qilish')}</button><button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', T('The chat is closed', 'Chat yopildi')); o.querySelector('#chRe').onclick = () => report(s) }
+  } return false }
 
   /* ---------- asking for new messages ---------- */
   const wait = s => { const q = Date.now() - s.act; return q < 12e4 ? 3000 : q < 6e5 ? 8000 : 20000 };
   function plan(s) { clearTimeout(tmr); if (alive(s) && !document.hidden) tmr = setTimeout(() => poll(s), wait(s)) }
   async function poll(s) {
-    if (!alive(s) || document.hidden || s.busy) return; s.busy = true;
+    if (!alive(s) || document.hidden || s.busy) return; s.busy = true; let full = false;
     try {
       const ty = s.tyAt && Date.now() - s.tyAt < 4000, r = await call('chat_get', { p_h: s.h, p_d: Object.assign({ after: s.last }, ty ? { ty: true } : {}) });
       if (S === s) {
+        full = r.list.length === 60;
         for (const m of r.list) s.last = Math.max(s.last, m.id);
         const n = add(s, r.list), inc = n && r.list.some(m => !m.me), ch = n || r.seen !== s.seen || r.ty !== s.ty;
         if (inc) s.act = Date.now(); s.seen = r.seen; s.ty = r.ty; const o = s.on; s.on = r.on; s.off = false;
         if (alive(s)) { if (ch) draw('keep'); head(); if (o !== s.on) { const a = $('chW').querySelector('.rka'); if (a) a.outerHTML = av(Object.assign({}, s.p, { on: s.on }), 42) } if (inc && !s.mute && window.prepTap) prepTap('tap') }
       }
     } catch (e) { s.busy = false; if (/not friends/.test(e.message)) return gone(s); s.off = true; if (alive(s)) head() }
-    s.busy = false; plan(s);
+    s.busy = false; if (full && alive(s)) return poll(s); plan(s);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && S && cv() === 'chat') poll(S) });
   if (window.onRoute) onRoute(() => { clearTimeout(tmr) });
@@ -138,7 +143,7 @@
     const o = open(`<h2>${T(`Duel with ${E(first(s.p.nm))}`, `${E(first(s.p.nm))} bilan duel`)}</h2><p class="note">${T('One random part at the same time. The invitation goes to the chat; it starts when you are both in.', 'Bitta tasodifiy part, bir vaqtda. Taklif chatga boradi, ikkalangiz ham kirganda boshlanadi.')}</p>${['r', 'l'].map(k => `<button type="button" class="big" data-k="${k}">${I(IC[k])}${SK[k]}</button>`).join('')}<button type="button" class="big" data-rkx>${T('Close', 'Yopish')}</button>`, 'sh', 'Duel');
     o.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
       o.querySelectorAll('button').forEach(x => x.disabled = true);
-      try { const d = await call('duel_new', { p_kind: b.dataset.k, p_part: null }); if (o.isConnected) shut(); if (await send(s, { duel: d.code }, { k: 'd', d: { code: d.code, s: b.dataset.k } }) && alive(s)) go('duel', d.code) } catch (e) { if (o.isConnected) { shut(); err(e) } }
+      try { const d = await call('duel_new', { p_kind: b.dataset.k, p_part: null }); if (!o.isConnected || !alive(s)) return; shut(); if (await send(s, { duel: d.code }, { k: 'd', d: { code: d.code, s: b.dataset.k } }) && alive(s)) go('duel', d.code) } catch (e) { if (o.isConnected) { shut(); err(e) } }
     });
   }
   function menu(s) {
@@ -152,15 +157,17 @@
   }
   function report(s) {
     const R = [['insult', T('Insults or threats', 'Haqorat yoki qoʻrqitish')], ['spam', T('Ads or spam', 'Reklama yoki spam')], ['other', T('Something else', 'Boshqa sabab')]]; let w = 'insult';
-    const o = open(`<h2>${T('What happened?', 'Nima boʻldi?')}</h2><p class="note">${T('The admin gets the last 30 messages of this chat. Your friend is not told who complained.', 'Adminga shu chatning oxirgi 30 ta xabari boradi. Kim shikoyat qilgani doʻstingizga aytilmaydi.')}</p><div class="rkops">${R.map(r => `<button type="button" class="rkop${r[0] === w ? ' on' : ''}" aria-pressed="${r[0] === w}" data-w="${r[0]}"><i></i><span>${r[1]}</span></button>`).join('')}</div><button type="button" class="big frred" id="chY">${T('Send the complaint', 'Shikoyatni yuborish')}</button><button type="button" class="big" data-rkx>${T('Back', 'Orqaga')}</button>`, 'sh', T('Report', 'Shikoyat qilish'));
+    const o = open(`<h2>${T('What happened?', 'Nima boʻldi?')}</h2><p class="note">${T('The admin gets the last messages of this chat. Your friend is not told who complained.', 'Adminga shu chatdagi oxirgi xabarlar boradi. Kim shikoyat qilgani doʻstingizga aytilmaydi.')}</p><div class="rkops">${R.map(r => `<button type="button" class="rkop${r[0] === w ? ' on' : ''}" aria-pressed="${r[0] === w}" data-w="${r[0]}"><i></i><span>${r[1]}</span></button>`).join('')}</div><button type="button" class="big frred" id="chY">${T('Send the complaint', 'Shikoyatni yuborish')}</button><button type="button" class="big" data-rkx>${T('Back', 'Orqaga')}</button>`, 'sh', T('Report', 'Shikoyat qilish'));
     o.querySelector('.rkops').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; w = b.dataset.w; o.querySelectorAll('[data-w]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b) }) };
-    o.querySelector('#chY').onclick = async e => { e.currentTarget.disabled = true; try { await call('chat_do', { p_h: s.h, p_d: { report: w } }); if (o.isConnected && alive(s)) block(s, true) } catch (x) { if (o.isConnected) { shut(); err(x) } } };
+    o.querySelector('#chY').onclick = async e => { e.currentTarget.disabled = true; try { await call('chat_do', { p_h: s.h, p_d: { report: w } }); if (!o.isConnected) return; if (alive(s)) return block(s, true); shut(); alertBox(T('The complaint is sent. The admin will look at it.', 'Shikoyat yuborildi, admin koʻrib chiqadi.')); if (cv() === 'friends') go('friends') } catch (x) { if (o.isConnected) { shut(); err(x) } } };
   }
+
+  window.chatReport = (h, name) => report({ h, p: { nm: name }, L: [] }); /* Friends page: somebody who has left */
 
   RV.chat = async function (id) {
     const [h, act] = String(id || '').split('|'); if (!/^[0-9a-f]{20}$/.test(h)) return go('friends');
     clearTimeout(tmr); const A = document.getElementById('app'), sid = me().sid;
-    const s = S = { h, L: [], tmp: S && S.h === h && S.sid === sid ? S.tmp : [], sid, last: 0, seen: 0, act: Date.now() };
+    const s = S = { h, L: [], tmp: pend[sid + h] || (pend[sid + h] = []), sid, last: 0, seen: 0, act: Date.now() };
     A.innerHTML = `<div class="cht"><header class="chh"><button type="button" class="chib" data-go="friends" aria-label="${T('Back', 'Orqaga')}">←</button></header><div class="chb">${skel(3)}</div></div>`;
     let r; try { r = await call('chat_get', { p_h: h, p_d: {} }) } catch (e) {
       if (S !== s || cv() !== 'chat') return; if (/not friends/.test(e.message)) return gone(s);
@@ -168,7 +175,7 @@
     }
     if (S !== s || cv() !== 'chat') return;
     Object.assign(s, { p: r.p, L: r.list, seen: r.seen, ty: r.ty, on: r.on, mute: r.mute, ban: r.ban, more: r.list.length === 50, last: r.list.reduce((m, x) => Math.max(m, x.id), 0) });
-    page(); plan(s); if (act === 'res' && !s.ban) results(s);
+    add(s, r.list); page(); plan(s); if (act === 'res' && !s.ban) results(s);
   };
 
   /* ---------- admin: complaints ---------- */
