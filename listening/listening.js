@@ -26,8 +26,9 @@ async function lsLoad(n) {
   let t;
   if (n <= 3) { const r = await getFile('listening/t' + n + '.json'); t = await r.json() }
   else {
-    let key;
-    if (isT() && tpw()) key = await rpc('t_listening_key', { pw: tpw(), p_test: n });
+    let key; const pk = window.hwPvKey && hwPvKey('l:' + n);
+    if (pk) key = await pk;
+    else if (isT() && tpw()) key = await rpc('t_listening_key', { pw: tpw(), p_test: n });
     else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('l', n) && (!RD.me?.premium || premOver(n)) ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'l', p_test: n }) : await rpc('listening_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
     const r = await getFile('listening/t' + n + '.enc');

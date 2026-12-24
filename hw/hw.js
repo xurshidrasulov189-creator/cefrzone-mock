@@ -7,7 +7,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
    Rule: until the lesson's Workbook is 100 % done, the other tasks stay locked.
    The workbook images live in a PRIVATE Storage bucket; the group bot (Edge Function "group-bot") hands out
    15-minute links only to group members and the admin. Pages are drawn on a canvas with the student's name.
-   Admin part: RV.hwadm (groups, lesson times, Telegram link, progress, syllabus editor, workbook upload).
+   Admin and teacher part (a teacher sees only their own groups; plans, account and the admin's teacher list are in hw/ustoz.js): RV.hwadm (groups, lesson times, Telegram link, progress, syllabus editor, workbook upload).
    Server: hw_setup.sql. Uses the main script's globals at call time: app, $, T, esc, rpc, ME, go, store, skel, alertBox, CLOUD, isT, tpw. */
 (function () {
   const HW = { me: null, at: 0, voc: null, arts: null, urls: {} };
@@ -28,6 +28,8 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
   }
   /* ---------- admin "student's eyes" preview: any level's lessons, nothing is saved on the server ---------- */
   HW.pv = null;
+  window.hwPvOn = () => !!HW.pv;
+  window.hwPvKey = what => HW.pv && isU() ? rpc('t_item_key', { pw: gPw(), p_what: what }) : null; /* a teacher's preview: key of a test, article or grammar lesson */
   const MEX = () => HW.pv ? HW.pv.who : ME();
   function stFor(d) { /* same task list as hw_tasks() in SQL */
     const st = {}, has = x => Array.isArray(x) ? x.length > 0 : !!(x && String(x) !== '');
@@ -40,7 +42,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
     if (!HW.pv) return rpc(fn, a);
     const M = HW.pv.me, L = M.lessons.find(l => String(l.id) === String(a.p_lesson));
     if (fn === 'hw_me') return M;
-    if (fn === 'hw_px_key') return rpc('hw_px_key_adm', { pw: tpw(), p_id: a.p_id });
+    if (fn === 'hw_px_key') return rpc('hw_px_key_adm', { pw: gPw(), p_id: a.p_id });
     if (fn === 'hw_ex_keys') return {};
     if (fn === 'hw_task') { if (L) { L.st[a.p_task] = true; L.done[a.p_task] = a.p_d || {} } return L ? L.st : {} }
     if (fn === 'hw_wb_save') { M.wb[a.p_page] = { items: a.p_items, done: !!a.p_done }; M.lessons.forEach(l => { if ('wb' in l.st) { l.st.wbn = l.d.wb.filter(q => M.wb[q]?.done).length; l.st.wb = l.st.wbn === l.st.wbt } }); return true }
@@ -57,7 +59,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
     b.querySelector('button').onclick = () => { const lv = HW.pv.level; HW.pv = null; HW.me = null; HW.at = 0; HW.px = {}; pvBar(); go('hwadm', 'v|' + lv) };
   }
   async function pvOpen(level, n) {
-    const S = await rpc('hw_syl_get', { pw: tpw(), p_level: level }), row = (S || []).find(x => +x.n === +n); if (!row) return alertBox(T('No such lesson.', 'Bunday dars yoʻq.'));
+    const S = await rpc('hw_syl_get', { pw: gPw(), p_level: level }), row = (S || []).find(x => +x.n === +n); if (!row) return alertBox(T('No such lesson.', 'Bunday dars yoʻq.'));
     const now = Date.now(), L = { id: 900000 + +n, n: +n, at: new Date(now).toISOString(), due: new Date(now + 2 * 864e5).toISOString(), d: row.d || {}, st: stFor(row.d || {}), done: {}, ck: {} };
     HW.pv = { level, who: { sid: '00000000-0000-0000-0000-000000000000', pin: '', name: 'Admin' }, me: { name: 'Admin', group: { name: T('Preview', 'Koʻrinish') + ' · ' + level, level, days: [], t: '', next: null }, lessons: [L], wb: {}, _sid: '00000000-0000-0000-0000-000000000000' } };
     HW.me = HW.pv.me; HW.at = Date.now(); HW.px = {}; HW.exks = null; pvBar(); go('hwl', L.id);
@@ -234,6 +236,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
 .krgo{width:100%;margin-top:12px}.krok{margin-top:12px;text-align:center;font-weight:800;font-size:17px}
 .krhint{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 0}
 @media (prefers-reduced-motion:reduce){.krn.cu,.krn.cu .prepi,.krn.nx,.krp .bar i{animation:none}}
+.hwsub{margin:0 0 10px;padding:12px 14px;border-left:4px solid var(--amb,#e0a100)}.hwsub.off{border-left-color:var(--red)}
 @media(max-width:420px){.hwring{width:72px;height:72px}.hwhr h2{font-size:19px}.hwt{padding:12px}.hwt .ic{font-size:24px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
@@ -245,7 +248,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     let d; try { d = await live(load(true)) } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('This section is not switched on yet.', 'Bu boʻlim hali ishga tushirilmagan.') : esc(errMsg(e))}</p>${sqlMissing(e) ? '' : /wrong pin/i.test(e.message || '') ? `<button class="pri" data-go="account">${T('Log in', 'Kirish')}</button>` : `<button class="pri" data-go="hw">${T('Try again', 'Qayta urinish')}</button>`}</div>`; if (/wrong pin/i.test(e.message || '')) store.set('afterLogin', 'hw'); return }
     if (!d.group) {
       app.innerHTML = `<div class="card" style="max-width:560px;margin:4vh auto"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1>
-      <p>${T('This section is for students of our centre groups. Type the group code your teacher gave you. You do it only once.', 'Bu boʻlim markazimiz guruhlari oʻquvchilari uchun. Ustozingiz bergan guruh kodini kiriting. Bu faqat bir marta qilinadi.')}</p>
+      <p>${T('This section is for students whose teacher works with CEFRprep. Type the group code your teacher gave you. You do it only once.', 'Bu boʻlim ustozi CEFRprep bilan ishlaydigan oʻquvchilar uchun. Ustozingiz bergan guruh kodini kiriting. Bu faqat bir marta qilinadi.')}</p>
       <form id="hwJ"><label for="hwC">${T('Group code', 'Guruh kodi')}</label><input id="hwC" maxlength="20" autocomplete="off" style="text-transform:uppercase;font-weight:800;letter-spacing:.06em" placeholder="PI-01">
       <p class="note" id="hwE" role="alert" style="color:var(--red);min-height:20px"></p><button class="pri big" style="width:100%">${T('Join the group', 'Guruhga qoʻshilish')}</button></form></div>`;
       $('#hwJ').onsubmit = async e => { e.preventDefault(); const c = $('#hwC').value.trim(); if (!c) return $('#hwC').focus(); const b = e.target.querySelector('button'); b.disabled = true;
@@ -262,7 +265,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         <span class="chips">${tasksOf(l).map(k => `<span class="hwch${l.st[k] ? ' ok' : ''}">${l.st[k] ? '✓' : '○'} ${tName(l, k)}${k === 'wb' && l.st.wbt > 1 ? ` ${l.st.wbn}/${l.st.wbt}` : ''}</span>`).join('')}</span></span><span style="font-size:26px">${ok ? '🟢' : l.w ? '🆓' : '🔴'}</span></button>` };
     app.innerHTML = `<div style="max-width:860px;margin:0 auto"><div class="hwh"><div><h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1>
       <p class="note" style="margin:0;font-size:16px"><b>${esc(G.name)}</b> · ${esc(String(G.level||"").toUpperCase())} · ${esc(days)}, ${esc(G.t)}${G.next ? ' · ' + T('next lesson', 'keyingi dars') + ': <b>' + fmtWhen(G.next) + '</b>' : ''}</p></div></div>
-      ${ex0 ? examCard(ex0) : ''}${cur ? debtCard(cur) + freeCard(cur) : ''}<div id="hwRank"></div>
+      ${G.on === false ? `<div class="card" style="margin-top:14px"><b>⏸ ${T('The group is paused', 'Guruh vaqtincha toʻxtatilgan')}</b><p class="note" style="margin:4px 0 0">${T('New homework does not arrive for now. What you have done is kept. Ask your teacher.', 'Hozircha yangi vazifa kelmaydi. Bajarganlaringiz saqlanadi. Ustozingizdan soʻrang.')}</p></div>` : ''}${ex0 ? examCard(ex0) : ''}${cur ? debtCard(cur) + freeCard(cur) : ''}<div id="hwRank"></div>
       ${cur && cur.d?.px ? `<div data-lid="${cur.id}">${taskList(cur, A, V)}</div>` : cur ? `<h2 style="margin:18px 0 2px">${T('Homework of lesson', 'Dars')} ${cur.n}${T('', ' vazifalari')}${cur.d?.u ? ' · Unit ' + esc(cur.d.u) : ''}</h2><p class="note" style="margin:0 0 6px">${esc(cur.d?.t || '')}${cur.due ? ' · ⏰ ' + T('due', 'muddat') + ': <b>' + fmtWhen(cur.due) + '</b>' : ''}</p><div data-lid="${cur.id}">${taskList(cur, A, V)}</div>`
         : `<div class="card" style="margin-top:16px"><p style="margin:0">${T('No homework yet. It appears here (and in your Telegram group) as soon as a lesson ends.', 'Hozircha vazifa yoʻq. Dars tugashi bilan u shu yerda (va Telegram guruhingizda) paydo boʻladi.')}</p></div>`}
       ${rest.length ? `<h3 style="margin:26px 0 0">${T('Earlier lessons', 'Oldingi darslar')}${open - (cur && !cur.w && !isDone(cur) ? 1 : 0) > 0 ? ' · 🔴 ' + (open - (cur && !cur.w && !isDone(cur) ? 1 : 0)) + ' ' + T('unfinished', 'ta tugallanmagan') : ''}</h3><div class="hwls">${rest.map(card).join('')}</div>` : ''}
@@ -523,7 +526,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const need = pages.filter(p => !HW.urls[p] || HW.urls[p].exp < Date.now());
     if (need.length) {
       const me = MEX();
-      const r = await fnCall({ wb: admin || HW.pv ? { pw: tpw(), pages: need } : { sid: me.sid, pin: me.pin, pages: need } });
+      const r = await fnCall({ wb: admin || HW.pv ? { pw: gPw(), pages: need } : { sid: me.sid, pin: me.pin, pages: need } });
       HW.wmName = r.name; for (const p of need) if (r.urls[p]) HW.urls[p] = { u: r.urls[p], exp: Date.now() + 12 * 60e3 };
     }
     return pages.map(p => HW.urls[p]?.u || null);
@@ -563,7 +566,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
      the admin gets the master key and derives the page key: HMAC-SHA256(master, "pNNN") */
   async function exKey(p, admin) {
     if (admin || HW.pv) {
-      if (!HW.exm) HW.exm = await rpc('t_hw_ex_key', { pw: tpw() });
+      if (!HW.exm) HW.exm = await rpc('t_hw_ex_key', { pw: gPw() });
       if (!HW.exm) return null;
       const u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
       const k = await crypto.subtle.importKey('raw', u8(HW.exm), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
@@ -984,27 +987,36 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   /* =====================================================================
      ADMIN: groups, lesson times, Telegram, progress, syllabus, workbook
      ===================================================================== */
-  const P = () => tpw();
+  const P = () => gPw(), teach = () => isT() || isU(); /* the admin or a teacher with their own groups (tools/teacher_1224.sql) */
   let AD = null;
   async function adm() { AD = await rpc('hw_adm', { pw: P() }); return AD }
   RV.hwadm = async function (arg) {
-    if (!isT()) return go('teacher');
+    if (!teach()) return go('teacher');
     app.innerHTML = skel(4);
     try { await adm() } catch (e) { app.innerHTML = `<div class="card"><h1>📚 ${T('Homework', 'Uyga vazifa')}</h1><p>${sqlMissing(e) ? T('Run hw_setup.sql in Supabase first (see the guide).', 'Avval Supabaseda hw_setup.sql ni ishga tushiring (yoʻriqnomaga qarang).') : esc(errMsg(e))}</p></div>`; return }
-    if (HW.pv) { HW.pv = null; HW.me = null; HW.at = 0; HW.px = {}; pvBar() }
-    const [tab, tlv] = String(arg || 'g').split('|');
-    app.innerHTML = `<h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1><p class="note" style="margin:0 0 6px">${T('Centre groups: homework after every lesson, reports and reminders in Telegram.', 'Markaz guruhlari: har darsdan keyin uyga vazifa, Telegramda hisobot va eslatmalar.')}</p>
-      <div class="tabs">${[['g', T('Groups', 'Guruhlar')], ['v', '👁 ' + T("Student's view", 'Oʻquvchi koʻzi bilan')], ['s', 'Syllabus'], ['w', 'Workbook'], ['b', T('Bot', 'Bot')]].map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-go="hwadm" data-id="${k}">${l}</button>`).join('')}</div><div id="hwAd"></div>`;
-    ({ g: admGroups, s: admSyl, w: admWb, b: admBot, v: h => admPv(h, tlv) })[tab]?.($('#hwAd'));
+    if (HW.pv) { HW.pv = null; HW.me = null; HW.at = 0; HW.px = {}; pvBar(); navUpdate() }
+    const me = AD.me || null, [tab, tlv] = String(arg || 'g').split('|');
+    app.innerHTML = `<h1 style="margin-bottom:4px">📚 ${T('Homework', 'Uyga vazifa')}</h1><p class="note" style="margin:0 0 6px">${me ? T('Your groups: homework after every lesson, reports and reminders in Telegram.', 'Guruhlaringiz: har darsdan keyin uyga vazifa, Telegramda hisobot va eslatmalar.') : T('Centre groups: homework after every lesson, reports and reminders in Telegram.', 'Markaz guruhlari: har darsdan keyin uyga vazifa, Telegramda hisobot va eslatmalar.')}</p>${me ? subBar(me) : ''}
+      <div class="tabs">${[['g', T('Groups', 'Guruhlar')], ['v', '👁 ' + T("Student's view", 'Oʻquvchi koʻzi bilan')], ['s', 'Syllabus'], ['d', T('Lesson plans', 'Dars rejalari')], ...(me ? [] : [['w', 'Workbook']]), ['b', T('Bot', 'Bot')]].map(([k, l]) => `<button class="${k === tab ? 'on' : ''}" data-go="hwadm" data-id="${k}">${l}</button>`).join('')}</div><div id="hwAd"></div>`;
+    const tb = app.querySelector('.tabs'), ton = tb && tb.querySelector('.on'); if (ton) tb.scrollLeft = ton.offsetLeft - tb.offsetLeft - (tb.clientWidth - ton.offsetWidth) / 2; /* phones: the open tab in sight */
+    ({ g: admGroups, s: admSyl, d: h => loadUstoz().then(() => USTOZ.plans(h, tlv, AD)).catch(e => { h.innerHTML = `<div class="card">${esc(errMsg(e))}</div>` }), w: me ? admGroups : admWb, b: admBot, v: h => admPv(h, tlv) })[tab]?.($('#hwAd'));
   };
+  const LV = l => { l = String(l || ''); const m = AD && AD.me; return m && l.endsWith(' · ' + m.login) ? l.slice(0, -m.login.length - 3) : l }; /* a teacher's own syllabus is stored as "Name · login" */
+  const levelsOf = first => [...new Set([...(AD.me ? [] : first), ...Object.keys(AD.levels || {}).sort((a, b) => (b === 'Practice') - (a === 'Practice') || a.localeCompare(b)), ...(AD.own || [])])];
+  /* a teacher's subscription: days left, students, and what to do when it is over */
+  function subBar(m) {
+    const left = m.until ? Math.ceil((new Date(m.until) - Date.now()) / 864e5) : 0, dt = m.until ? new Date(m.until).toLocaleDateString('ru-RU', { timeZone: 'Asia/Tashkent' }) : '';
+    if (!m.on) return `<div class="card hwsub off"><b>⏸ ${m.until ? T('Your subscription ended on ', 'Obunangiz tugagan: ') + dt : T('Your subscription is not switched on yet', 'Obunangiz hali yoqilmagan')}</b><p class="note" style="margin:4px 0 10px">${T('Results stay here. Homework, reminders and changes start again after the payment.', 'Natijalar shu yerda turadi. Vazifa, eslatma va oʻzgartirishlar toʻlovdan keyin yana ishlaydi.')}</p><a class="btn pri sm" href="https://t.me/xurshidvdv" target="_blank" rel="noopener">${T('Write to us', 'Bizga yozish')}</a></div>`;
+    return left <= 3 || m.used >= m.seats ? `<div class="card hwsub">${left <= 3 ? `<b>⏳ ${m.kind === 'trial' ? T('Free trial', 'Bepul sinov') : T('Subscription', 'Obuna')}: ${T(`${left} days left`, `${left} kun qoldi`)} (${dt})</b> ` : ''}${m.used >= m.seats ? `<span>👥 ${T(`All ${m.seats} places are used. A new student cannot join.`, `${m.seats} ta joyning hammasi band. Yangi oʻquvchi qoʻshila olmaydi.`)}</span> ` : ''}<a href="https://t.me/xurshidvdv" target="_blank" rel="noopener">${T('Extend', 'Uzaytirish')}</a></div>` : '';
+  }
   /* every level's homework exactly as a student sees it (all tasks open, nothing saved) */
   async function admPv(h, lvIn) {
-    const levels = [...new Set(['Practice', 'Pre-Intermediate', ...Object.keys(AD.levels || {}), ...(AD.groups || []).map(g => g.level)])], lv = lvIn || store.get('hwpvlv', levels[0]);
+    const levels = [...new Set([...levelsOf(['Practice', 'Pre-Intermediate']), ...(AD.groups || []).map(g => g.level)])], sv = lvIn || store.get('hwpvlv', ''), lv = lvIn || levels.includes(sv) ? sv : levels[0];
     h.innerHTML = '<p class="note">…</p>';
     let S; try { S = await rpc('hw_syl_get', { pw: P(), p_level: lv }) } catch (e) { h.innerHTML = esc(errMsg(e)); return }
     const G = (AD.groups || []).filter(g => g.level === lv);
     h.innerHTML = `<div class="card"><p style="margin-top:0">${T('Open any lesson exactly as a student of this level sees it: tasks, tests, audio, PDFs, Speaking. All tasks are open and nothing is saved.', 'Istalgan darsni shu darajadagi oʻquvchi koʻrganidek oching: vazifalar, testlar, audio, PDF, Speaking. Hamma vazifa ochiq, hech narsa saqlanmaydi.')}</p>
-      <div class="row" style="flex-wrap:wrap;gap:6px">${levels.map(l => `<button class="${l === lv ? 'pri ' : ''}sm" data-pvl="${esc(l)}">${esc(l)}</button>`).join('')}</div>
+      <div class="row" style="flex-wrap:wrap;gap:6px">${levels.map(l => `<button class="${l === lv ? 'pri ' : ''}sm" data-pvl="${esc(l)}">${esc(LV(l))}</button>`).join('')}</div>
       ${G.length ? `<p class="note" style="margin-bottom:0">${T('Groups of this level', 'Shu darajadagi guruhlar')}: ${G.map(g => `<b>${esc(g.name)}</b> (${T('next lesson', 'keyingi dars')} №${+g.next_n})`).join(', ')}</p>` : ''}</div>
       ${(S || []).length ? `<div class="hwls">${S.map(x => { const d = x.d || {}, ks = Object.keys(stFor(d)).filter(k => k !== 'wbn' && k !== 'wbt'); return `<button class="card hwt" data-pvn="${+x.n}"><span class="ic">👁</span><span class="b"><b>${+x.n}-${T('lesson', 'dars')}${d.t ? ' · ' + esc(d.t) : d.u ? ' · Unit ' + esc(d.u) : ''}</b><span class="note">${ks.map(k => TI[k] + ' ' + (k === 'sc' && (d.px || d.scw) ? 'Writing' : k === 'vocab' && d.px ? 'Vocabulary' : TN()[k])).join(' · ')}</span></span><span class="hwstc todo">${T('Open', 'Ochish')}</span></button>` }).join('')}</div>` : `<p class="note">${T('No lessons for this level yet.', 'Bu darajada hali dars yoʻq.')}</p>`}`;
     h.querySelectorAll('[data-pvl]').forEach(b => b.onclick = () => { store.set('hwpvlv', b.dataset.pvl); admPv(h, b.dataset.pvl) });
@@ -1014,21 +1026,23 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const c = AD.cfg || {};
     h.innerHTML = `<div class="card"><h2 style="margin-top:0">🤖 ${T('Group bot', 'Guruh boti')}</h2>
       <p>${c.bot ? `✅ ${T('Connected', 'Ulangan')}: <a href="https://t.me/${esc(c.bot)}" target="_blank" rel="noopener"><b>@${esc(c.bot)}</b></a>` : `⚠️ ${T('Not connected yet. Follow the guide: BotFather → secret GROUP_BOT_TOKEN → deploy group-bot → open the setup link.', 'Hali ulanmagan. Yoʻriqnoma boʻyicha: BotFather → GROUP_BOT_TOKEN sekreti → group-bot ni deploy → setup havolasini ochish.')}`}</p>
-      <p class="note">${T('Setup link', 'Setup havolasi')}: <code>${esc((c.fn || '') + '?setup=1&key=<SETUP_KEY>')}</code></p>
-      <ol style="line-height:1.7"><li>${T('Add the bot to each Telegram group of the centre and make it an admin.', 'Botni markazning har bir Telegram guruhiga qoʻshing va admin qiling.')}</li>
+      ${AD.me ? '' : `<p class="note">${T('Setup link', 'Setup havolasi')}: <code>${esc((c.fn || '') + '?setup=1&key=<SETUP_KEY>')}</code></p>`}
+      <ol style="line-height:1.7"><li>${T('Add the bot to the Telegram group of each class and make it an admin.', 'Botni har bir guruhingizning Telegram guruhiga qoʻshing va admin qiling.')}</li>
       <li>${T('In the group, send the command shown on the group card here, e.g. ', 'Guruhga shu yerdagi guruh kartasidagi buyruqni yozing, masalan ')}<code>/ulash 3FA9C2</code>.</li>
       <li>${T('Students: Homework section → group code (once).', 'Oʻquvchilar: Uyga vazifa boʻlimi → guruh kodi (bir marta).')}</li></ol>
       <p class="note">${T('The bot posts the homework when a lesson ends, sends 3 reports (🟢/🔴) before the next lesson and reminds the group 3 hours and 1 hour before it. Messages go out only from 08:00 to 22:00 (reports) and only for active groups.', 'Bot dars tugaganda vazifani yuboradi, keyingi darsgacha 3 ta hisobot (🟢/🔴) beradi va darsdan 3 soat va 1 soat oldin eslatadi. Hisobotlar faqat 08:00–22:00 oraligʻida va faqat faol guruhlarga.')}</p></div>`;
   }
   function admGroups(h) {
-    const G = AD.groups || [];
-    h.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">${T('Groups', 'Guruhlar')} (${G.length})</h2><button class="pri" id="hgN">+ ${T('New group', 'Yangi guruh')}</button></div><div id="hgF"></div>
-      ${G.length ? G.map(g => `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">${esc(g.name)} ${g.active ? '' : '<span class="pill">' + T('paused', 'toʻxtatilgan') + '</span>'}</h3>
-        <p class="note" style="margin:4px 0">${esc(String(g.level||"").toUpperCase())} · ${(g.days || []).map(x => DS()[x]).join(', ')} · ${esc(g.t_start)} · ${g.dur} ${T('min', 'daq')} · ${T('next lesson no.', 'keyingi dars №')} ${g.next_n}</p>
+    const G = AD.groups || [], own = G.filter(g => !g.teacher), oth = G.filter(g => g.teacher && !AD.me); if (AD.me) own.splice(0, own.length, ...G);
+    const card = g => `<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h3 style="margin:0">${esc(g.name)} ${g.active ? '' : '<span class="pill">' + (g.sub_off ? T('paused: the subscription is over', 'toʻxtatilgan: obuna tugagan') : T('paused', 'toʻxtatilgan')) + '</span>'}${g.teacher && !AD.me ? ` <span class="pill">👩‍🏫 ${esc(g.teacher)}</span>` : ''}</h3>
+        <p class="note" style="margin:4px 0">${esc(LV(g.level).toUpperCase())} · ${(g.days || []).map(x => DS()[x]).join(', ')} · ${esc(g.t_start)} · ${g.dur} ${T('min', 'daq')} · ${T('next lesson no.', 'keyingi dars №')} ${g.next_n}</p>
         <p style="margin:6px 0">${T('Student code', 'Oʻquvchi kodi')}: <b style="font-size:18px;letter-spacing:.05em">${esc(g.code)}</b> · ${T('students', 'oʻquvchi')}: <b>${g.members}</b></p>
         <p style="margin:6px 0">Telegram: ${g.chat ? `✅ <b>${esc(g.chat_title || g.chat)}</b> <button class="sm" data-unl="${g.id}">${T('Unlink', 'Uzish')}</button>` : `⚠️ ${T('not linked · send in the group', 'ulanmagan · guruhga yozing')}: <code style="font-size:16px">/ulash ${esc(g.link)}</code>`}</p>
         <p class="note" style="margin:0">${g.next ? T('Next lesson', 'Keyingi dars') + ': ' + fmtWhen(g.next) : ''}</p></div>
-        <div class="row"><button class="sm" data-gc="${g.id}">🗓 ${T('Lessons and debt', 'Darslar va qarz')}</button><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-go="hwrep" data-id="${g.id}">📈 ${T('Report', 'Hisobot')}</button><button class="sm" data-go="hwadm" data-id="v|${esc(g.level)}">👁 ${T("Student's view", 'Oʻquvchi koʻzi bilan')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gch="${g.id}"></div><div data-gvh="${g.id}"></div></div>`).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}`;
+        <div class="row"><button class="sm" data-gc="${g.id}">🗓 ${T('Lessons and debt', 'Darslar va qarz')}</button><button class="sm" data-gv="${g.id}">📊 ${T('Progress', 'Natijalar')}</button><button class="sm" data-go="hwrep" data-id="${g.id}">📈 ${T('Report', 'Hisobot')}</button><button class="sm" data-go="hwadm" data-id="v|${esc(g.level)}">👁 ${T("Student's view", 'Oʻquvchi koʻzi bilan')}</button><button class="sm" data-ge="${g.id}">✏️</button><button class="sm" data-gp="${g.id}" title="${T('Give the next lesson homework now', 'Keyingi dars vazifasini hozir berish')}">📤 ${T('Post now', 'Hozir berish')}</button><button class="sm" data-gd="${g.id}">🗑</button></div></div><div data-gch="${g.id}"></div><div data-gvh="${g.id}"></div></div>`;
+    h.innerHTML = `<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">${T('Groups', 'Guruhlar')} (${G.length})</h2><button class="pri" id="hgN">+ ${T('New group', 'Yangi guruh')}</button></div><div id="hgF"></div>
+      ${G.length ? own.map(card).join('') : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No groups yet. Create the first one.', 'Hali guruh yoʻq. Birinchisini yarating.')}</p></div>`}
+      ${oth.length ? `<details style="margin-top:18px"><summary><b>👩‍🏫 ${T("Teachers' groups", 'Ustozlarning guruhlari')} (${oth.length})</b></summary>${oth.map(card).join('')}</details>` : ''}`;
     $('#hgN').onclick = () => groupForm($('#hgF'), null);
     h.querySelectorAll('[data-ge]').forEach(b => b.onclick = () => { const f = $('#hgF'); groupForm(f, G.find(g => g.id === b.dataset.ge)); f.scrollIntoView({ behavior: 'smooth' }) });
     h.querySelectorAll('[data-gd]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } await rpc('hw_group_del', { pw: P(), p_id: b.dataset.gd }).catch(e => alertBox(errMsg(e))); RV.hwadm('g') });
@@ -1038,13 +1052,14 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     h.querySelectorAll('[data-gv]').forEach(b => b.onclick = () => groupView(h.querySelector(`[data-gvh="${b.dataset.gv}"]`), b.dataset.gv));
   }
   function groupForm(f, g) {
-    const lv = [...new Set(['Pre-Intermediate', ...Object.keys(AD.levels || {})])];
-    g = g || { name: '', code: '', level: 'Pre-Intermediate', days: [1, 3, 5], t_start: '14:00', dur: 90, start_date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' }), next_n: 1, active: true };
+    const lv = [...new Set([...levelsOf(['Pre-Intermediate']), ...(g ? [g.level] : [])])];
+    const rnd = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return 'PR-' + [...crypto.getRandomValues(new Uint32Array(6))].map(x => A[x % A.length]).join('') }; /* a teacher's group code opens a paid place: not easy to guess */
+    g = g || { name: '', code: AD.me ? rnd() : '', level: AD.me ? 'Practice' : 'Pre-Intermediate', days: [1, 3, 5], t_start: '14:00', dur: AD.me ? 120 : 90, start_date: new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' }), next_n: 1, active: true };
     f.innerHTML = `<form class="card" id="hgFF" style="margin-top:12px"><h3 style="margin-top:0">${g.id ? T('Edit group', 'Guruhni tahrirlash') : T('New group', 'Yangi guruh')}</h3>
       <div class="grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px">
-      <div><label>${T('Group name', 'Guruh nomi')}</label><input name="name" value="${esc(g.name)}" placeholder="Pre-Int 14:00" required></div>
-      <div><label>${T('Code for students', 'Oʻquvchilar uchun kod')}</label><input name="code" value="${esc(g.code)}" placeholder="PI-1400" style="text-transform:uppercase" required></div>
-      <div><label>${T('Level (syllabus)', 'Daraja (syllabus)')}</label><select name="level">${lv.map(l => `<option ${l === g.level ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+      <div><label>${T('Group name', 'Guruh nomi')}</label><input name="name" value="${esc(g.name)}" placeholder="${AD.me ? 'Practice 14:00' : 'Pre-Int 14:00'}" required></div>
+      <div><label>${T('Code for students', 'Oʻquvchilar uchun kod')}</label><input name="code" value="${esc(g.code)}" placeholder="${AD.me ? 'PR-1400' : 'PI-1400'}" style="text-transform:uppercase" required></div>
+      <div><label>${T('Level (syllabus)', 'Daraja (syllabus)')}</label><select name="level">${lv.map(l => `<option value="${esc(l)}" ${l === g.level ? 'selected' : ''}>${esc(LV(l))}</option>`).join('')}</select></div>
       <div><label>${T('Lesson starts', 'Dars boshlanishi')}</label><input name="t_start" type="time" value="${esc(g.t_start)}" required></div>
       <div><label>${T('Length, minutes', 'Davomiyligi, daqiqa')}</label><input name="dur" type="number" min="15" max="600" value="${g.dur}"></div>
       <div><label>${T('First lesson date', 'Birinchi dars sanasi')}</label><input name="start_date" type="date" value="${esc(g.start_date)}"></div>
@@ -1057,7 +1072,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       e.preventDefault(); const F = e.target, days = [...F.querySelectorAll('[name=d]:checked')].map(x => +x.value);
       if (!days.length) return $('#hgE').textContent = T('Pick the lesson days.', 'Dars kunlarini tanlang.');
       const p = { id: g.id || null, name: F.name.value, code: F.code.value, level: F.level.value, t_start: F.t_start.value, dur: +F.dur.value, start_date: F.start_date.value, next_n: +F.next_n.value, days, active: F.active.checked };
-      try { await rpc('hw_group_save', { pw: P(), p }); RV.hwadm('g') } catch (er) { ($('#hgE') || {}).textContent = /duplicate|unique/.test(er.message) ? T('This code is taken.', 'Bu kod band.') : er.message }
+      try { await rpc('hw_group_save', { pw: P(), p }); RV.hwadm('g') } catch (er) { ($('#hgE') || {}).textContent = /duplicate|unique/.test(er.message) ? T('This code is taken.', 'Bu kod band.') : /^code:/.test(er.message) ? T('Code: 4 to 20 letters, digits or -', 'Kod: 4–20 ta lotin harfi, raqam yoki -') : errT(er) }
     };
   }
   async function groupView(h, id) {
@@ -1125,9 +1140,10 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       });
     });
   }
+  const botErr = e => isU() && /admin only/.test(e?.message || '') ? T('Files open after the bot is updated. Try again later.', 'Fayllar bot yangilangach ochiladi. Keyinroq urinib koʻring.') : errMsg(e);
   /* one student's work */
   RV.hwst = async function (sid) {
-    if (!isT()) return go('teacher');
+    if (!teach()) return go('teacher');
     app.innerHTML = skel(4);
     let r; try { r = await rpc('hw_student', { pw: P(), p_sid: sid }) } catch (e) { app.innerHTML = `<div class="card">${esc(errMsg(e))}</div>`; return }
     const A = await arts(), W = r.wb || {}, pages = Object.keys(W).map(Number).sort((a, b) => a - b);
@@ -1142,53 +1158,85 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       catch (e) { b.disabled = false; alertBox(sqlMissing(e) ? T('Run tools/hw_practice2.sql in Supabase first.', 'Avval Supabaseda tools/hw_practice2.sql ni ishga tushiring.') : errMsg(e)) } };
     app.querySelectorAll('[data-ck]').forEach(b => b.onclick = () => ckSet(b, +b.dataset.ck, true));
     app.querySelectorAll('[data-cku]').forEach(b => b.onclick = () => ckSet(b, +b.dataset.cku, false));
-    app.querySelectorAll('[data-fl]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ fl: { pw: P(), path: b.dataset.fl } }); if (url) window.open(url, '_blank') } catch (e) { alertBox(errMsg(e)) } b.disabled = false });
-    app.querySelectorAll('[data-au]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ au: { pw: P(), path: b.dataset.au } }); b.insertAdjacentHTML('afterend', `<audio controls autoplay src="${esc(url)}" style="width:100%;margin-top:6px"></audio>`); b.remove() } catch (e) { b.disabled = false; alertBox(errMsg(e)) } });
+    app.querySelectorAll('[data-fl]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ fl: { pw: P(), path: b.dataset.fl } }); if (url) window.open(url, '_blank') } catch (e) { alertBox(botErr(e)) } b.disabled = false });
+    app.querySelectorAll('[data-au]').forEach(b => b.onclick = async () => { b.disabled = true; try { const { url } = await fnCall({ au: { pw: P(), path: b.dataset.au } }); b.insertAdjacentHTML('afterend', `<audio controls autoplay src="${esc(url)}" style="width:100%;margin-top:6px"></audio>`); b.remove() } catch (e) { b.disabled = false; alertBox(botErr(e)) } });
     app.querySelectorAll('[data-wp]').forEach(b => b.onclick = async () => { const p = +b.dataset.wp, h = $('#hwWp'); h.innerHTML = '<p class="note">…</p>';
       const exi = W[p].items.find(x => x.k === 'ex'); if (exi) { try { const X = await exPage(p, true); if (!X) throw new Error(T('Exercises not available.', 'Mashqlar topilmadi.')); h.innerHTML = `<p><b>Workbook ${esc(X.code || '')}</b> · ${T('result', 'natija')}: <b>${+exi.s || 0}/${+exi.n || 0}</b> ${W[p].done ? '✅' : ''}</p><div></div>`; const R = HWX.render(h.lastElementChild, X, exi, { ro: true }); R.check(true); h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(errMsg(e)) } return }
       try { const [u] = await pageUrls([p], true); const ed = pageEditor(h, u, 'Admin', JSON.parse(JSON.stringify(W[p].items)), true); await ed.ready; h.scrollIntoView({ behavior: 'smooth' }) } catch (e) { h.innerHTML = esc(errMsg(e)) } });
   };
   /* syllabus editor */
   async function admSyl(h, lvIn) {
-    const lv = lvIn || store.get('hwlv', 'Pre-Intermediate'), levels = [...new Set(['Pre-Intermediate', ...Object.keys(AD.levels || {}), lv])];
+    const tm = AD.me, L0 = levelsOf(['Pre-Intermediate']), sv = lvIn || store.get('hwlv', ''), lv = sv && (lvIn || L0.includes(sv)) ? sv : L0[0] || 'Practice', levels = [...new Set([...L0, lv])];
+    const mine = !tm || (AD.own || []).includes(lv); /* a teacher reads the shared syllabus and changes their own copy */
     h.innerHTML = '<p class="note">…</p>';
-    let S; try { S = await rpc('hw_syl_get', { pw: P(), p_level: lv }) } catch (e) { h.innerHTML = esc(errMsg(e)); return }
+    let S; try { S = await rpc('hw_syl_get', { pw: P(), p_level: lv }) } catch (e) { h.innerHTML = `<div class="card">${esc(errMsg(e))}</div>`; return }
     const A = await arts(), V = await vocab();
-    h.innerHTML = `<div class="row"><label style="margin:0">${T('Level', 'Daraja')}</label><select id="hsL" style="width:auto">${levels.map(l => `<option ${l === lv ? 'selected' : ''}>${esc(l)}</option>`).join('')}<option value="+">+ ${T('new level…', 'yangi daraja…')}</option></select><button class="pri sm" id="hsN">+ ${T('Lesson', 'Dars')}</button></div><div id="hsF"></div>
-      <div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>№</th><th>Unit</th><th>Workbook</th><th>Vocab test</th><th>${T('Words', 'Lugʻat')}</th><th>Speaking</th><th>${T('Article', 'Maqola')}</th><th></th></tr>
-      ${S.map(x => { const d = x.d || {}; return `<tr><td><b>${x.n}</b></td><td>${esc(d.u || '')}<br><small class="note">${esc((d.t || '').slice(0, 40))}</small></td><td>${esc((d.wbl || []).join(', '))}</td><td>${d.vt ? 'Unit ' + esc(d.vt) + ` (${(V[d.vt] || []).length})` : '—'}</td><td>${(d.vocab || []).length || '—'}</td><td>${d.sp?.topic ? '✅' : '<span style="color:#e08a00">—</span>'}</td><td>${d.art ? esc(d.art) : '—'}</td><td><button class="sm" data-se="${x.n}">✏️</button></td></tr>` }).join('')}</table></div>
-      <p class="note">${T('Speaking (topic + questions), your own words and the model script are added here for each lesson. Lessons already given keep showing the latest version.', 'Speaking (mavzu + savollar), oʻz soʻzlaringiz va namuna script har bir dars uchun shu yerda qoʻshiladi. Berib boʻlingan darslarda ham eng soʻnggi variant koʻrinadi.')}</p>`;
-    ($('#hsL') || {}).onchange = async e => { let v = e.target.value; if (v === '+') { v = ((await rdText(T('Level name', 'Daraja nomi'), 'Intermediate')) || '').trim(); if (!v) return admSyl(h, lv) } store.set('hwlv', v); admSyl(h, v) };
+    const has = (d, k) => ({ ls: d.px ? d.lp : d.ls, rd: d.px ? d.rp : d.rd, sc: d.px ? d.wt : d.sc || d.sp?.topic, sp: d.sp?.topic, vocab: d.vocab && d.vocab.length, vt: d.vt, wb: d.wb && d.wb.length, gr: d.gr, art: d.art })[k];
+    const what = d => ['wb', 'ls', 'rd', 'sc', 'sp', 'vt', 'vocab', 'gr', 'art'].filter(k => has(d, k)).map(k => TI[k] + ' ' + (k === 'vocab' ? `${T('Words', 'Lugʻat')} (${d.vocab.length})` : k === 'vt' ? `Vocab test (Unit ${esc(d.vt)}, ${(V[d.vt] || []).length})` : k === 'wb' ? 'Workbook ' + esc((d.wbl || []).join(', ')) : k === 'ls' || k === 'rd' ? TN()[k] + (d.px ? ' ' + (k === 'ls' ? d.lp : d.rp).map(Number).join('+') : ` T${+d[k].t}/${+d[k].p}`) : k === 'sc' && (d.px || d.scw) ? 'Writing' : TN()[k])).join(' · ');
+    h.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:8px"><label style="margin:0" for="hsL">${T('Level', 'Daraja')}</label><select id="hsL" style="width:auto;max-width:100%">${levels.map(l => `<option value="${esc(l)}" ${l === lv ? 'selected' : ''}>${esc(LV(l))}</option>`).join('')}<option value="+">+ ${T('new empty syllabus…', 'yangi boʻsh syllabus…')}</option></select>${mine ? `<button class="pri sm" id="hsN">+ ${T('Lesson', 'Dars')}</button>` : `<button class="pri sm" id="hsCp">${T('Make my own copy', 'Oʻz nusxamni olish')}</button>`}${tm && mine ? `<button class="sm" id="hsDr">🗑 ${T('Delete the syllabus', 'Syllabusni oʻchirish')}</button>` : ''}</div>
+      ${tm && !mine ? `<p class="note">${T('This is the ready CEFRprep syllabus: it updates by itself. To change lessons, make your own copy and choose it in your group.', 'Bu CEFRprepning tayyor syllabusi, u oʻzi yangilanib turadi. Darslarni oʻzgartirmoqchi boʻlsangiz, nusxa oling va guruhingizda oʻsha nusxani tanlang.')}</p>` : ''}<div id="hsF"></div>
+      ${S.length ? `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>№</th><th>${T('Lesson', 'Dars')}</th><th>${T('Tasks', 'Vazifalar')}</th><th></th></tr>
+      ${S.map(x => { const d = x.d || {}; return `<tr><td><b>${+x.n}</b></td><td>${d.u ? `Unit ${esc(d.u)}<br>` : ''}<span class="${d.u ? 'note' : ''}">${esc((d.t || '').slice(0, 60))}</span></td><td>${what(d) || '—'}</td><td>${mine ? `<button class="sm" data-se="${+x.n}" aria-label="${T('Edit lesson', 'Darsni tahrirlash')} ${+x.n}">✏️</button>` : `<button class="sm" data-go="hwadm" data-id="v|${esc(lv)}" title="${T("Student's view", 'Oʻquvchi koʻzi bilan')}">👁</button>`}</td></tr>` }).join('')}</table></div>` : `<div class="card" style="margin-top:12px"><p style="margin:0">${T('No lessons yet. Press “+ Lesson”.', 'Hali dars yoʻq. «+ Dars» tugmasini bosing.')}</p></div>`}
+      <p class="note">${T('Lessons already given keep showing the latest version.', 'Berib boʻlingan darslarda ham eng soʻnggi variant koʻrinadi.')}</p>`;
+    const newLv = async (from, def) => { const v = ((await rdText(T('Name of the syllabus', 'Syllabus nomi'), def)) || '').trim(); if (!v) return admSyl(h, lv);
+      try { const nl = tm ? await rpc('hw_syl_copy', { pw: P(), p_from: from, p_title: v }) : v; if (tm) { AD.own = [...(AD.own || []), nl]; await adm() } store.set('hwlv', nl); admSyl(h, nl); if (tm && from) alertBox('✅ ' + T('Your copy is ready. Choose it in the group settings (✏️).', 'Nusxangiz tayyor. Uni guruh sozlamasida (✏️) tanlang.')) } catch (e) { alertBox(errMsg(e)); admSyl(h, lv) } };
+    ($('#hsL') || {}).onchange = e => { const v = e.target.value; if (v === '+') return newLv('', tm ? T('My syllabus', 'Mening syllabusim') : 'Intermediate'); store.set('hwlv', v); admSyl(h, v) };
+    if ($('#hsCp')) $('#hsCp').onclick = () => newLv(lv, 'Practice 2');
+    if ($('#hsDr')) $('#hsDr').onclick = async e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } try { await rpc('hw_syl_drop', { pw: P(), p_level: lv }); store.set('hwlv', ''); await adm(); admSyl(h) } catch (er) { alertBox(errMsg(er)); admSyl(h, lv) } };
+    /* a ready Practice lesson: its tasks are fixed sets, so only the name, which tasks are given, and the words change */
+    const PXK = [['lp', 'ls', 'Listening'], ['rp', 'rd', 'Reading'], ['wt', 'sc', 'Writing'], ['sp', 'sp', 'Speaking'], ['vocab', 'vocab', 'Vocabulary'], ['gr', 'gr', T('Grammar', 'Grammatika')], ['art', 'art', T('Article', 'Maqola')]];
+    const formPx = async (n, d) => {
+      const f = $('#hsF'); let B = d; if (lv !== 'Practice') try { B = ((await rpc('hw_syl_get', { pw: P(), p_level: 'Practice' })) || []).map(x => x.d).find(x => x.px === d.px) || d } catch (e) { }
+      f.innerHTML = `<form class="card" id="hsFF" style="margin-top:12px"><h3 style="margin-top:0">${esc(LV(lv))} · ${n}-${T('lesson', 'dars')}</h3>
+        <label for="hsT">${T('Lesson name', 'Dars nomi')}</label><input id="hsT" name="t" maxlength="120" value="${esc(d.t || '')}">
+        <label>${T('Homework tasks of this lesson', 'Shu dars uyga vazifalari')}</label><div class="row" style="flex-wrap:wrap;gap:8px">${PXK.filter(([k]) => k in B).map(([k, t, l]) => `<label class="pill" style="margin:0;cursor:pointer;min-height:40px"><input type="checkbox" name="k" value="${k}" ${k in d ? 'checked' : ''} style="width:auto;min-height:0"> ${TI[t]} ${l}</label>`).join('')}</div>
+        ${lv === 'Practice' ? `<p class="note">${T('Careful: this is the shared syllabus. A task taken out here disappears for every group and teacher.', 'Diqqat: bu umumiy syllabus. Bu yerda olib tashlangan vazifa hamma guruh va ustozlardan ketadi.')}</p>` : ''}
+        <label for="hsV">${T('Words: one per line, “word - translation”', 'Soʻzlar: har qatorga bittadan, «soʻz - tarjima»')}</label><textarea id="hsV" name="vocab" rows="8">${esc((d.vocab || B.vocab || []).map(w => w[0] + ' - ' + w[1]).join('\n'))}</textarea>
+        <p class="note" id="hsE" role="alert" style="color:var(--red)"></p><div class="row" style="flex-wrap:wrap"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="hsC">${T('Cancel', 'Bekor qilish')}</button><button type="button" id="hsD" style="margin-left:auto">🗑 ${T('Delete lesson', 'Darsni oʻchirish')}</button></div></form>`;
+      f.scrollIntoView({ behavior: 'smooth' }); bindForm(n);
+      $('#hsFF').onsubmit = async e => { e.preventDefault(); const F = e.target, ks = [...F.querySelectorAll('[name=k]:checked')].map(x => x.value), w = words(F.vocab.value); if (!ks.length) return $('#hsE').textContent = T('Leave at least one task.', 'Kamida bitta vazifa qoldiring.'); if (w === null) return;
+        if (ks.includes('vocab') && !w.length) return $('#hsE').textContent = T('Write the words or take the Vocabulary task out.', 'Soʻzlarni yozing yoki Vocabulary vazifasini olib tashlang.');
+        const nd = Object.assign({}, B, d, { t: F.t.value.trim() }); PXK.forEach(([k]) => { if (!ks.includes(k)) delete nd[k]; else if (!(k in nd)) nd[k] = B[k] }); if (ks.includes('vocab')) nd.vocab = w;
+        save(n, nd) };
+    };
+    const words = v => { const L = v.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.split(/\s+[-–—=]\s+|\t/); return [m[0].trim(), (m.slice(1).join(' - ') || '').trim()] });
+      if (L.some(w => !w[1])) return $('#hsE').textContent = T('Each word needs a translation: “word - translation”.', 'Har bir soʻzga tarjima kerak: «soʻz - tarjima».'), null;
+      if (L.length && L.length < 4) return $('#hsE').textContent = T('At least 4 words (the test has 4 answers).', 'Kamida 4 ta soʻz (testda 4 ta javob bor).'), null; return L };
+    const save = async (n, nd) => { try { await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: nd && JSON.parse(JSON.stringify(nd)) }); if (AD.levels) AD.levels[lv] = AD.levels[lv] || 1; admSyl(h, lv) } catch (er) { const x = $('#hsE'); if (x) x.textContent = errT(er); else alertBox(errT(er)) } };
+    const bindForm = n => { $('#hsC').onclick = () => $('#hsF').innerHTML = ''; if ($('#hsD')) $('#hsD').onclick = e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } save(n, null) } };
+    const NUM = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i), sel = (nm, L, v, lb) => `<select name="${nm}" aria-label="${lb}"><option value="">—</option>${L.map(x => `<option value="${x}" ${String(v) === String(x) ? 'selected' : ''}>${lb} ${x}</option>`).join('')}</select>`;
     const form = (n, d) => {
+      if (d && d.px) return formPx(n, d);
       const f = $('#hsF'); d = d || {};
-      f.innerHTML = `<form class="card" id="hsFF" style="margin-top:12px"><h3 style="margin-top:0">${lv} · ${n}-${T('lesson', 'dars')}</h3>
+      f.innerHTML = `<form class="card" id="hsFF" style="margin-top:12px"><h3 style="margin-top:0">${esc(LV(lv))} · ${n}-${T('lesson', 'dars')}</h3>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px">
         <div><label>Unit</label><input name="u" value="${esc(d.u || '')}" placeholder="1B/C"></div>
         <div><label>${T('Lesson aim', 'Dars maqsadi')}</label><input name="t" value="${esc(d.t || '')}"></div>
-        <div><label>Workbook ${T('(codes or page numbers)', '(kodlar yoki bet raqami)')}</label><input name="wbl" value="${esc((d.wbl || []).join(', '))}" placeholder="1B, 1C"></div>
-        <div><label>Vocabulary test (Unit)</label><select name="vt"><option value="">—</option>${Object.keys(V).sort((a, b) => a - b).map(u => `<option value="${u}" ${String(d.vt) === u ? 'selected' : ''}>Unit ${u} (${V[u].length})</option>`).join('')}</select></div>
+        ${tm ? '' : `<div><label>Workbook ${T('(codes or page numbers)', '(kodlar yoki bet raqami)')}</label><input name="wbl" value="${esc((d.wbl || []).join(', '))}" placeholder="1B, 1C"></div>
+        <div><label>Vocabulary test (Unit)</label><select name="vt"><option value="">—</option>${Object.keys(V).sort((a, b) => a - b).map(u => `<option value="${u}" ${String(d.vt) === u ? 'selected' : ''}>Unit ${u} (${V[u].length})</option>`).join('')}</select></div>`}
+        <div><label>Listening</label><div class="row" style="flex-wrap:nowrap">${sel('lst', NUM(1, 70), d.ls?.t, 'Test')}${sel('lsp', NUM(1, 6), d.ls?.p, 'Part')}</div></div>
+        <div><label>Reading</label><div class="row" style="flex-wrap:nowrap">${sel('rdt', NUM(1, 70), d.rd?.t, 'Test')}${sel('rdp', NUM(1, 5), d.rd?.p, 'Part')}</div></div>
+        <div><label>${T('Grammar', 'Grammatika')}</label><select name="gr"><option value="">—</option>${Object.entries(GRT).filter(([k]) => /^g\d\d$/.test(k)).map(([k, l]) => `<option value="${k}" ${k === d.gr ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
         <div><label>${T('B1 article', 'B1 maqola')}</label><select name="art"><option value="">—</option>${A.map(a => `<option value="${a.id}" ${a.id === d.art ? 'selected' : ''}>${esc(a.id + ' · ' + a.t)}</option>`).join('')}</select></div></div>
         <label>${T('Your words for this lesson: one per line, “word - translation”', 'Shu dars uchun soʻzlaringiz: har qatorga bittadan, «soʻz - tarjima»')}</label><textarea name="vocab" rows="5" placeholder="get on well with - yaxshi chiqishmoq">${esc((d.vocab || []).map(w => w[0] + ' - ' + w[1]).join('\n'))}</textarea>
         <label>Speaking: ${T('topic', 'mavzu')}</label><input name="spt" value="${esc(d.sp?.topic || '')}" placeholder="Talk about your last holiday">
         <label>Speaking: ${T('questions, one per line', 'savollar, har qatorga bittadan')}</label><textarea name="spq" rows="4">${esc((d.sp?.qs || []).join('\n'))}</textarea>
         <label>Script: ${T('task (optional)', 'topshiriq (ixtiyoriy)')}</label><input name="sc" value="${esc(d.sc || '')}" placeholder="${T('Write your own script for the speaking topic', 'Speaking mavzusi boʻyicha oʻz scriptingizni yozing')}">
         <label>${T('Model script (shown after the student hands in)', 'Namuna script (oʻquvchi topshirgandan keyin koʻrinadi)')}</label><textarea name="scm" rows="4">${esc(d.scm || '')}</textarea>
-        <p class="note" id="hsE" style="color:var(--red)"></p><div class="row"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="hsC">${T('Cancel', 'Bekor qilish')}</button>${d.u !== undefined ? `<button type="button" id="hsD" style="margin-left:auto">🗑 ${T('Delete lesson', 'Darsni oʻchirish')}</button>` : ''}</div></form>`;
-      f.scrollIntoView({ behavior: 'smooth' });
-      $('#hsC').onclick = () => f.innerHTML = '';
-      if ($('#hsD')) $('#hsD').onclick = async e => { const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Delete?', 'Oʻchirilsinmi?'); return } await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: null }).catch(er => alertBox(er.message)); admSyl(h, lv) };
+        <p class="note" id="hsE" style="color:var(--red)"></p><div class="row"><button class="pri">💾 ${T('Save', 'Saqlash')}</button><button type="button" id="hsC">${T('Cancel', 'Bekor qilish')}</button>${S.some(x => +x.n === +n) ? `<button type="button" id="hsD" style="margin-left:auto">🗑 ${T('Delete lesson', 'Darsni oʻchirish')}</button>` : ''}</div></form>`;
+      f.scrollIntoView({ behavior: 'smooth' }); bindForm(n);
       $('#hsFF').onsubmit = async e => {
         e.preventDefault(); const F = e.target;
-        const codes = F.wbl.value.split(/[,;\s]+/).filter(Boolean), pages = codes.map(wbCode);
+        const codes = (F.wbl ? F.wbl.value : '').split(/[,;\s]+/).filter(Boolean), pages = codes.map(wbCode);
         if (pages.some(p => !p)) return $('#hsE').textContent = T('Workbook: use codes like 1A, 2B or page numbers.', 'Workbook: 1A, 2B kabi kod yoki bet raqamini yozing.');
-        const vocab = F.vocab.value.split('\n').map(s => s.trim()).filter(Boolean).map(s => { const m = s.split(/\s+[-–—=]\s+|\t/); return [m[0].trim(), (m.slice(1).join(' - ') || '').trim()] });
-        if (vocab.some(w => !w[1])) return $('#hsE').textContent = T('Each word needs a translation: “word - translation”.', 'Har bir soʻzga tarjima kerak: «soʻz - tarjima».');
-        if (vocab.length && vocab.length < 4) return $('#hsE').textContent = T('At least 4 words (the test has 4 answers).', 'Kamida 4 ta soʻz (testda 4 ta javob bor).');
-        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt.value || undefined, art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? Object.assign({}, d.sp || {}, { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) }) : undefined });
-        try { await rpc('hw_syl_save', { pw: P(), p_level: lv, p_n: n, p_d: JSON.parse(JSON.stringify(nd)) }); admSyl(h, lv) } catch (er) { ($('#hsE') || {}).textContent = er.message }
+        const vocab = words(F.vocab.value); if (vocab === null) return;
+        const tp = (t, p) => F[t].value && F[p].value ? { t: +F[t].value, p: +F[p].value } : undefined;
+        if (!!F.lst.value !== !!F.lsp.value || !!F.rdt.value !== !!F.rdp.value) return $('#hsE').textContent = T('Choose both the test and the part.', 'Testni ham, partni ham tanlang.');
+        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt?.value || undefined, ls: tp('lst', 'lsp'), rd: tp('rdt', 'rdp'), gr: F.gr.value || (/^g\d\d$/.test(d.gr || '') ? undefined : d.gr), art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? Object.assign({}, d.sp || {}, { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) }) : undefined });
+        save(n, nd);
       };
     };
-    $('#hsN').onclick = () => form((S.length ? Math.max(...S.map(x => x.n)) : 0) + 1, null);
+    if ($('#hsN')) $('#hsN').onclick = () => form((S.length ? Math.max(...S.map(x => x.n)) : 0) + 1, null);
     h.querySelectorAll('[data-se]').forEach(b => b.onclick = () => { const x = S.find(y => y.n === +b.dataset.se); form(x.n, x.d) });
   }
   /* workbook upload: the zip with p001.webp … p081.webp */

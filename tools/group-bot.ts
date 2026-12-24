@@ -366,13 +366,19 @@ async function onUpFile(b) { // Practice homework: photo / pdf of the student's 
   await upload("hw-files", path, bytes, mime);
   return json({ path });
 }
-async function onFile(b) { // admin opens an uploaded file
-  await rpc("hw_auth", { p_sid: null, p_pin: null, p_pw: b.pw || "" });
+// the admin opens any file; a teacher ("t:" token) only work handed in to their own groups (hw_file_ok, tools/teacher_1224.sql)
+async function mayOpen(b) {
+  const pw = String(b.pw || "");
+  if (pw.startsWith("t:")) await rpc("hw_file_ok", { p_pw: pw, p_path: String(b.path || "") });
+  else await rpc("hw_auth", { p_sid: null, p_pin: null, p_pw: pw });
+}
+async function onFile(b) { // admin or teacher opens an uploaded file
+  await mayOpen(b);
   const s = await sign("hw-files", [String(b.path)], 900);
   return json({ url: s[String(b.path)] || null });
 }
-async function onAudio(b) { // admin listens to a recording
-  await rpc("hw_auth", { p_sid: null, p_pin: null, p_pw: b.pw || "" });
+async function onAudio(b) { // admin or teacher listens to a recording
+  await mayOpen(b);
   const s = await sign("hw-audio", [String(b.path)], 900);
   return json({ url: s[String(b.path)] || null });
 }

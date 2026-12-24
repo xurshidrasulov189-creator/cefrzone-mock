@@ -153,6 +153,8 @@ async function cpUnlock(what, url) {
 async function cpItem(what, url) {
   const me = ME(); let key = null, err = null;
   const ask = p => Promise.race([p, new Promise((_, no) => setTimeout(no, 15000, Object.assign(new Error('timeout'), { net: true })))]);
+  const pk = window.hwPvKey && hwPvKey(what); /* a teacher's preview of a homework lesson (hw/hw.js) */
+  if (pk) try { key = await ask(pk) } catch (e) { err = e }
   if (isT() && isAdm() && tpw()) try { key = await ask(rpc('t_prem_key', { pw: tpw(), p_what: what })) } catch (e) { err = e }
   if (!key && me) try { key = await ask(rpc('prem_key', { p_sid: me.sid, p_pin: me.pin, p_what: what })) } catch (e) { err = e }
   if (!key) throw err || new Error('no key');
@@ -250,8 +252,9 @@ async function rdLoad(n) {
   let t;
   if (n <= 3) { const r = await getFile('reading/t' + n + '.json'); t = await r.json() }
   else {
-    let key;
-    if (isT() && tpw()) key = await rpc('t_reading_key', { pw: tpw(), p_test: n });
+    let key; const pk = window.hwPvKey && hwPvKey('r:' + n);
+    if (pk) key = await pk;
+    else if (isT() && tpw()) key = await rpc('t_reading_key', { pw: tpw(), p_test: n });
     else { const me = ME(); if (!me) { const e = new Error('login'); e.code = 'login'; throw e } key = window.hwRlOpen && hwRlOpen('r', n) && (!RD.me?.premium || premOver(n)) ? await rpc('hw_rl_key', { p_sid: me.sid, p_pin: me.pin, p_sec: 'r', p_test: n }) : await rpc('reading_key', { p_sid: me.sid, p_pin: me.pin, p_test: n }) }
     if (!key) throw new Error('no key');
     const r = await getFile('reading/t' + n + '.enc');
@@ -579,7 +582,7 @@ function rdDlg(o) {
     m.innerHTML = `<div class="card" style="max-width:440px;width:100%;box-sizing:border-box"><p style="white-space:pre-line;font-size:17px;margin:0 0 12px">${esc(o.msg)}</p>${inp ? `<input class="rdlgi" value="${esc(o.input)}"${o.ro ? ' readonly' : ''} style="width:100%;box-sizing:border-box;margin:0 0 14px">` : ''}<div class="row" style="justify-content:flex-end;gap:8px">${o.no === false ? '' : `<button data-a="0">${esc(o.no || T('Cancel', 'Bekor qilish'))}</button>`}<button class="pri" data-a="1">${esc(o.yes || 'OK')}</button></div></div>`;
     document.body.appendChild(m);
     const i = m.querySelector('.rdlgi'); let ans = false;
-    const kd = e => { if (e.key === 'Enter' && i && document.activeElement === i) done(true) };
+    const kd = e => { if (e.key === 'Enter' && i && document.activeElement === i) { e.preventDefault(); done(true) } }; /* else the same Enter presses the button the focus goes back to */
     const shut = cpModal(m, o.msg, () => { m.remove(); document.removeEventListener('keydown', kd); res(inp ? (ans ? i.value : null) : ans) });
     const done = ok => { ans = ok; shut() };
     document.addEventListener('keydown', kd);

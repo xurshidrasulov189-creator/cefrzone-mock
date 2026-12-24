@@ -100,3 +100,9 @@ Not in `pending_all.sql`:
 - `hw_ex.sql` (private, project files): creates `hw_ex_master()` with the workbook master key. Never put it in the repo.
 
 In `pending_all.sql` since 2026-12-24: hw_spx_limit (daily cap of the Speaking homework checker), reviews (student reviews).
+
+**teacher_1224.sql (2026-12-25, just before scores_1224.sql):** teachers with a subscription (`hw/ustoz.js`): own groups only (`tch_id`, `tch_own`, `tch_own_st`),
+   seats, trial, payments, pause at the end (`tch_sync`, cron `cp-teachers`), Premium for their students (`tch_prem`), own syllabus copies, lesson plans (`hw_plans`).
+   It changes the caller check of `hw_group_view`, `hw_ctl`, `a_rep_*`, `hw_auth`, `teacher_ok` … by text (`pg_temp.swap`): if one of them changes earlier in the bundle, the file stops and names it.
+   The plans themselves are not in the repo: `practice-syllabus/v2/plans.py` -> `cefrprep-secure/practice_plans.sql`, added by `tools/build_owner.py` (health column `plans_ready`).
+   A teacher opens photos and recordings only after `group-bot` is redeployed (`mayOpen` -> `hw_file_ok`).
