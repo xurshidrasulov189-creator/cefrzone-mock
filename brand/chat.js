@@ -43,11 +43,12 @@
   function card(m) {
     const d = m.d || {};
     if (m.k === 'r') return `<div class="chc ${d.s === 'l' ? 'l' : 'r'}"><div class="cht1"><span><small>${E(what(d))}</small><b>${+d.c} / ${+d.n}</b></span>${I(IC[d.s] || 'book-open')}</div><div class="cht2"><b>${m.me ? T('Beat my result!', 'Natijamni oʻtib koʻr!') : T('Can you beat this?', 'Shundan oʻta olasizmi?')}</b>${m.me ? '' : `<button type="button" class="pri sm" data-go="${d.s === 'l' ? 'ltest' : 'rtest'}" data-id="${+d.t}|${d.m === 'mock' ? 'mock' : 'part|' + +d.p}">${T('Do this test', 'Shu testni ishlash')}</button>`}</div></div>`;
+    if (m.k === 's') { const o = Date.now() - new Date(m.at) > 9e5; return `<div class="chc d"><div class="cht1"><span><small>${T('Voice', 'Ovozli')}</small><b>Speaking</b></span>${I('mic')}</div><div class="cht2"><b>${o ? T('This invitation is over.', 'Bu taklif muddati oʻtgan.') : m.me ? T('Your friend is invited. Wait inside.', 'Doʻstingiz taklif qilindi. Ichkarida kuting.') : T('Shall we practise Speaking together?', 'Birga Speaking qilamizmi?')}</b>${o ? '' : `<button type="button" class="pri sm" data-go="voice" data-id="${E(d.code)}">${T('Enter', 'Kirish')}</button>`}</div></div>` }
     const old = Date.now() - new Date(m.at) > 864e5;
     return `<div class="chc d"><div class="cht1"><span><small>${E(SK[d.s] || '')}${d.p ? ' · Part ' + +d.p : ''}</small><b>Duel</b></span>${I('swords')}</div><div class="cht2"><b>${old ? T('This duel is over.', 'Bu duel muddati oʻtgan.') : T('It starts when you are both in.', 'Ikkalangiz ham kirganda boshlanadi.')}</b>${old ? '' : `<button type="button" class="pri sm" data-go="duel" data-id="${E(d.code)}">${T('Enter the duel', 'Duelga kirish')}</button>`}</div></div>`;
   }
   const msg = m => {
-    const t = `<time>${m.st === 'wait' ? '…' : hm(new Date(m.at))}</time>`, c = m.k === 'r' || m.k === 'd';
+    const t = `<time>${m.st === 'wait' ? '…' : hm(new Date(m.at))}</time>`, c = m.k !== 't';
     return `<div class="chm${m.me ? ' i' : ''}${c ? ' c' : ''}">${c ? card(m) + t : `<span>${E(m.x)}</span>${t}`}</div>${m.st === 'bad' ? `<button type="button" class="chre" data-ch="again:${m.id}">${I('triangle-alert')}${T('Not sent. Tap to try again', 'Yuborilmadi. Qayta yuborish')}</button>` : ''}`;
   };
   function draw(stay) {
@@ -66,9 +67,9 @@
   }
   function page() {
     const s = S, A = document.getElementById('app');
-    A.innerHTML = `<div class="cht" id="chW"><header class="chh"><button type="button" class="chib" data-go="friends" aria-label="${T('Back', 'Orqaga')}">←</button>${av(Object.assign({}, s.p, { on: s.on }), 42)}<div class="chn">${nm(s.p.nm, s.p.t)}<small id="chS"></small></div><button type="button" class="chib" data-ch="menu:1" aria-label="${T('More', 'Yana')}">${I('ellipsis')}</button></header>
+    A.innerHTML = `<div class="cht" id="chW"><header class="chh"><button type="button" class="chib" data-go="friends" aria-label="${T('Back', 'Orqaga')}">←</button>${av(Object.assign({}, s.p, { on: s.on }), 42)}<div class="chn">${nm(s.p.nm, s.p.t)}<small id="chS"></small></div>${s.vo && !s.ban ? `<button type="button" class="chib" data-go="voice" data-id="h:${s.h}" aria-label="${T('Speaking together', 'Birga Speaking')}">${I('mic')}</button>` : ''}<button type="button" class="chib" data-ch="menu:1" aria-label="${T('More', 'Yana')}">${I('ellipsis')}</button></header>
       <div class="chb" id="chB" role="log" aria-live="polite" tabindex="0" aria-label="${T('Messages', 'Xabarlar')}"></div>
-      ${s.ban ? `<div class="chf chban">${T('Writing in the chat is closed for you after a complaint.', 'Shikoyatdan keyin siz uchun chatda yozish yopilgan.')}</div>` : `<div class="chf"><div class="chq"><button type="button" data-ch="res:1">${I('trophy')}${T('Send a result', 'Natija ulashish')}</button><button type="button" data-ch="duel:1">${I('swords')}Duel</button></div>
+      ${s.ban ? `<div class="chf chban">${T('Writing in the chat is closed for you after a complaint.', 'Shikoyatdan keyin siz uchun chatda yozish yopilgan.')}</div>` : `<div class="chf"><div class="chq"><button type="button" data-ch="res:1">${I('trophy')}${T('Send a result', 'Natija ulashish')}</button><button type="button" data-ch="duel:1">${I('swords')}Duel</button>${s.vo ? `<button type="button" data-go="voice" data-id="h:${s.h}">${I('mic')}${T('Speaking together', 'Birga Speaking')}</button>` : ''}</div>
       <form id="chF"><textarea id="chI" rows="1" maxlength="500" placeholder="${T('Write a message', 'Xabar yozing')}" aria-label="${T('Message', 'Xabar')}"></textarea><button type="submit" class="pri" aria-label="${T('Send', 'Yuborish')}">${I('send')}</button></form></div>`}</div>`;
     head(); draw(); fit();
     const i = $('chI'); if (!i) return; i.value = draft[s.h] || ''; grow(i);
@@ -155,14 +156,14 @@
     const n = E(first(s.p.nm)), o = open(`<h2>${T(`Block ${n}?`, `${n} bloklansinmi?`)}</h2><p class="note">${after ? T('The complaint is sent. The admin will look at it. ', 'Shikoyat yuborildi, admin koʻrib chiqadi. ') : ''}${T('You will not be friends, and they cannot write to you or call you. They are not told about it.', 'Doʻstlikdan chiqadi, sizga yoza olmaydi va chaqira olmaydi. Unga bu haqda aytilmaydi.')}</p><button type="button" class="big frred" id="chY">${T('Block', 'Bloklash')}</button><button type="button" class="big" data-rkx>${after ? T('Do not block', 'Bloklamaslik') : T('Back', 'Orqaga')}</button>`, 'sh', T('Block', 'Bloklash'));
     o.querySelector('#chY').onclick = async e => { e.currentTarget.disabled = true; try { await call('friend_do', { p_d: { block: s.h } }); if (S === s) S = null; if (o.isConnected) shut(); if (cv() === 'chat') go('friends') } catch (x) { if (o.isConnected) { shut(); err(x) } } };
   }
-  function report(s) {
-    const R = [['insult', T('Insults or threats', 'Haqorat yoki qoʻrqitish')], ['spam', T('Ads or spam', 'Reklama yoki spam')], ['other', T('Something else', 'Boshqa sabab')]]; let w = 'insult';
-    const o = open(`<h2>${T('What happened?', 'Nima boʻldi?')}</h2><p class="note">${T('The admin gets the last messages of this chat. Your friend is not told who complained.', 'Adminga shu chatdagi oxirgi xabarlar boradi. Kim shikoyat qilgani doʻstingizga aytilmaydi.')}</p><div class="rkops">${R.map(r => `<button type="button" class="rkop${r[0] === w ? ' on' : ''}" aria-pressed="${r[0] === w}" data-w="${r[0]}"><i></i><span>${r[1]}</span></button>`).join('')}</div><button type="button" class="big frred" id="chY">${T('Send the complaint', 'Shikoyatni yuborish')}</button><button type="button" class="big" data-rkx>${T('Back', 'Orqaga')}</button>`, 'sh', T('Report', 'Shikoyat qilish'));
+  function report(s, pre) {
+    const R = [['insult', T('Insults or threats', 'Haqorat yoki qoʻrqitish')], ['spam', T('Ads or spam', 'Reklama yoki spam')], ['voice', T('Bad words in a voice talk', 'Ovozli suhbatda yomon gap')], ['other', T('Something else', 'Boshqa sabab')]]; let w = pre || 'insult';
+    const o = open(`<h2>${T('What happened?', 'Nima boʻldi?')}</h2><p class="note">${T('The admin gets the last messages of this chat (a voice talk is not recorded). Your friend is not told who complained.', 'Adminga shu chatdagi oxirgi xabarlar boradi (ovozli suhbat yozib olinmaydi). Kim shikoyat qilgani doʻstingizga aytilmaydi.')}</p><div class="rkops">${R.map(r => `<button type="button" class="rkop${r[0] === w ? ' on' : ''}" aria-pressed="${r[0] === w}" data-w="${r[0]}"><i></i><span>${r[1]}</span></button>`).join('')}</div><button type="button" class="big frred" id="chY">${T('Send the complaint', 'Shikoyatni yuborish')}</button><button type="button" class="big" data-rkx>${T('Back', 'Orqaga')}</button>`, 'sh', T('Report', 'Shikoyat qilish'));
     o.querySelector('.rkops').onclick = e => { const b = e.target.closest('[data-w]'); if (!b) return; w = b.dataset.w; o.querySelectorAll('[data-w]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b) }) };
     o.querySelector('#chY').onclick = async e => { e.currentTarget.disabled = true; try { await call('chat_do', { p_h: s.h, p_d: { report: w } }); if (!o.isConnected) return; if (alive(s)) return block(s, true); shut(); alertBox(T('The complaint is sent. The admin will look at it.', 'Shikoyat yuborildi, admin koʻrib chiqadi.')); if (cv() === 'friends') go('friends') } catch (x) { if (o.isConnected) { shut(); err(x) } } };
   }
 
-  window.chatReport = (h, name) => report({ h, p: { nm: name }, L: [] }); /* Friends page: somebody who has left */
+  window.chatReport = (h, name, why) => report({ h, p: { nm: name }, L: [] }, why); /* Friends page: somebody who has left */
 
   RV.chat = async function (id) {
     const [h, act] = String(id || '').split('|'); if (!/^[0-9a-f]{20}$/.test(h)) return go('friends');
@@ -174,7 +175,7 @@
       S = null; A.innerHTML = `<div class="rkw"><button type="button" class="rkbk" data-go="friends">← ${T('Friends', 'Doʻstlar')}</button><div class="card rkemp">${I('message-circle')}<p>${noFn(e) ? T('The chat is being switched on. Come back a little later.', 'Chat ishga tushirilmoqda. Birozdan keyin kiring.') : /wrong pin/.test(e.message) ? errT(e) : T('Did not load. Check the internet.', 'Yuklanmadi. Internetni tekshiring.')}</p><button type="button" class="pri" data-go="${noFn(e) ? 'friends' : 'chat'}"${noFn(e) ? '' : ` data-id="${h}"`}>${noFn(e) ? T('Friends', 'Doʻstlar') : T('Try again', 'Qayta urinish')}</button></div></div>`; return;
     }
     if (S !== s || cv() !== 'chat') return;
-    Object.assign(s, { p: r.p, L: r.list, seen: r.seen, ty: r.ty, on: r.on, mute: r.mute, ban: r.ban, more: r.list.length === 50, last: r.list.reduce((m, x) => Math.max(m, x.id), 0) });
+    Object.assign(s, { p: r.p, L: r.list, seen: r.seen, ty: r.ty, on: r.on, mute: r.mute, vo: r.vo, ban: r.ban, more: r.list.length === 50, last: r.list.reduce((m, x) => Math.max(m, x.id), 0) });
     add(s, r.list); page(); plan(s); if (act === 'res' && !s.ban) results(s);
   };
 
@@ -182,9 +183,9 @@
   window.chatAdmin = async function (el) {
     if (!el) return; const H = `<h3>${I('flag')}${T('Chat complaints', 'Chat shikoyatlari')}</h3>`; let L;
     try { L = await within(rpc('a_chat_reports', { pw: tpw() }), 9000) } catch (e) { el.innerHTML = H + `<p class="note2">${noFn(e) ? T('Not available yet: run tools/pending_all.sql in Supabase.', 'Hali yoqilmagan: Supabase da tools/pending_all.sql ni ishga tushiring.') : T('Did not load.', 'Yuklanmadi.')}</p>`; return }
-    const dt = x => String(x || '').slice(0, 16).replace('T', ' '), m1 = m => m.k === 't' ? E(m.x) : m.k === 'r' ? T('(a result)', '(natija)') : '(duel)';
+    const dt = x => String(x || '').slice(0, 16).replace('T', ' '), m1 = m => m.k === 't' ? E(m.x) : m.k === 'r' ? T('(a result)', '(natija)') : m.k === 's' ? '(Speaking)' : '(duel)';
     const row = r => `<div class="chad" data-id="${r.id}"><div><b>${E(r.b)}</b> ${r.phone ? `<span class="note2">+${E(r.phone)}</span>` : ''} ${r.st === 'new' ? `<span class="chip" style="--c:#c0303a;color:#fff">${T('new', 'yangi')}</span>` : ''}</div><small class="note2">${E(r.why)} · ${T('from', 'kimdan')}: ${E(r.a)} · ${dt(r.at)} · ${T(`complaints about this student: ${r.n}`, `ustidan jami shikoyat: ${r.n}`)}${r.ban ? ' · ' + T('chat is closed', 'chati yopiq') : ''}</small>
-      <details><summary>${T('Messages', 'Xabarlar')} (${r.msgs.length})</summary><div class="chlog">${r.msgs.map(m => `<p class="${m.b ? 'b' : ''}"><b>${E(first(m.b ? r.b : r.a))}:</b> ${m1(m)}</p>`).join('')}</div></details>
+      <details><summary>${T('Messages', 'Xabarlar')} (${r.msgs.length})</summary><div class="chlog">${r.msgs.length ? '' : `<p>${T('A voice talk is not recorded, there is nothing to show.', 'Ovozli suhbat yozib olinmaydi, koʻrsatadigan narsa yoʻq.')}</p>`}${r.msgs.map(m => `<p class="${m.b ? 'b' : ''}"><b>${E(first(m.b ? r.b : r.a))}:</b> ${m1(m)}</p>`).join('')}</div></details>
       <div class="row"><button type="button" class="sm" data-ac="ok">${r.ban ? T('Open the chat again', 'Chatini ochish') : T('Nothing wrong', 'Muammo yoʻq')}</button><button type="button" class="sm" data-ac="ban7">${T('Close chat for 7 days', 'Chatini 7 kunga yopish')}</button><button type="button" class="sm" data-ac="ban">${T('Close for good', 'Butunlay yopish')}</button></div></div>`;
     el.innerHTML = H + (L.length ? L.map(row).join('') : `<p class="note2">${T('No complaints.', 'Shikoyat yoʻq.')}</p>`);
     el.onclick = async e => { const b = e.target.closest('[data-ac]'); if (!b) return; b.disabled = true; try { await rpc('a_chat_report_do', { pw: tpw(), p_id: +b.closest('[data-id]').dataset.id, p_act: b.dataset.ac }); chatAdmin(el) } catch (x) { b.disabled = false; alertBox(T('Did not work.', 'Bajarilmadi.')) } };

@@ -97,7 +97,7 @@ begin
     from friend_ids(s.id) x left join chat_state c on c.who = s.id and c.whom = x
     join lateral (select * from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 1) l on true), '{}'::jsonb)
     || jsonb_build_object('gone', coalesce((select jsonb_agg(jsonb_build_object('h', friend_h(s.id, z.a), 'nm', duel_name(z.a)) order by z.at desc) from
-      (select a, max(at) at from chat_msgs where b = s.id and at > now() - interval '30 days' group by a) z
+      (select a, max(at) at from (select a, at from chat_msgs where b = s.id and at > now() - interval '30 days' union all select x, at from voice_met(s.id) v(x, at)) q group by a) z   -- voice_met: voice_1224.sql
       where not friend_is(s.id, z.a) and not exists (select 1 from chat_reports r where r.a = s.id and r.b = z.a and r.at > z.at)), '[]'::jsonb));
 end $$;
 
@@ -127,7 +127,7 @@ begin
   hid := coalesce((select hide from rank_prefs where student_id = x), false);   -- "do not show me online": no typing and no read marks either
   return jsonb_build_object('list', L, 'seen', case when hid then 0 else coalesce(ot.seen, 0) end, 'ty', not hid and coalesce(ot.typing > now() - interval '7 seconds', false),
       'on', coalesce((friend_card(s.id, x) ->> 'on')::boolean, false))
-    || case when af is null then jsonb_build_object('p', friend_card(s.id, x), 'mute', coalesce(me.mute, false),
+    || case when af is null then jsonb_build_object('p', friend_card(s.id, x), 'mute', coalesce(me.mute, false), 'vo', to_regprocedure('public.voice_new(uuid, text, text)') is not null,
          'ban', (select until from chat_bans where student_id = s.id and until > now())) else '{}'::jsonb end;
 end $$;
 
@@ -188,7 +188,7 @@ begin
          from (select * from listening_attempts where student_id = s.id order by created_at desc limit 40) q order by test_no, mode, part, created_at desc)) y order by at desc limit 12) z), '[]'::jsonb);
 end $$;
 
--- p_d: {"mute": bool} · {"report": "insult|spam|other"}
+-- p_d: {"mute": bool} · {"report": "insult|spam|voice|other"}
 create or replace function public.chat_do(p_sid uuid, p_pin text, p_h text, p_d jsonb) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare s students; x uuid; o students; w text; L jsonb; tok text; chat text; r bigint;
@@ -197,17 +197,17 @@ begin
   if p_d is null or jsonb_typeof(p_d) <> 'object' or length(p_d::text) > 200 then raise exception 'bad input'; end if;
   x := friend_find(s.id, p_h);
   if p_d ? 'report' then   -- also about somebody who has left: whoever wrote to me can be reported
-    if x is null then select m.a into x from (select distinct a from chat_msgs where b = s.id) m where friend_h(s.id, m.a) = p_h limit 1; end if;
+    if x is null then select m.a into x from (select a from chat_msgs where b = s.id union select x from voice_met(s.id) v(x, at)) m where friend_h(s.id, m.a) = p_h limit 1; end if;
   elsif x is null or not friend_is(s.id, x) then raise exception 'not friends'; end if;
   if x is null then raise exception 'empty'; end if;
   if jsonb_typeof(p_d -> 'mute') = 'boolean' then
     insert into chat_state (who, whom, mute) values (s.id, x, (p_d ->> 'mute')::boolean) on conflict (who, whom) do update set mute = excluded.mute;
     return jsonb_build_object('ok', true);
   end if;
-  w := case p_d ->> 'report' when 'insult' then 'Haqorat yoki qoʻrqitish' when 'spam' then 'Reklama yoki spam' when 'other' then 'Boshqa sabab' end;
+  w := case p_d ->> 'report' when 'insult' then 'Haqorat yoki qoʻrqitish' when 'spam' then 'Reklama yoki spam' when 'voice' then 'Ovozli suhbatda yomon gap' when 'other' then 'Boshqa sabab' end;
   if w is null then raise exception 'bad input'; end if;
   if rate_add('chr:' || s.id, 86400, 1) > 5 then raise exception 'too many'; end if;
-  if not exists (select 1 from chat_msgs where a = x and b = s.id) then raise exception 'empty'; end if;
+  if not exists (select 1 from chat_msgs where a = x and b = s.id) and not exists (select 1 from voice_met(s.id) v(y, at) where y = x) then raise exception 'empty'; end if;
   -- the last 30 of the chat and everything the other one wrote in 3 days (at least the last 150), so that nobody can push an insult out of the copy
   perform pg_advisory_xact_lock(hashtext('chr' || s.id));
   select id, msgs into r, L from chat_reports where a = s.id and b = x and st = 'new' order by id desc limit 1 for update;
@@ -218,6 +218,7 @@ begin
         (select m.* from chat_msgs m where least(m.a, m.b) = least(s.id, x) and greatest(m.a, m.b) = greatest(s.id, x) order by m.id desc limit 30)
         union (select m.* from chat_msgs m where m.a = x and m.b = s.id
           and (m.at > now() - interval '3 days' or m.id in (select id from chat_msgs where a = x and b = s.id order by id desc limit 150)))) z) u order by u.id) q;
+  L := coalesce(L, '[]'::jsonb);   -- a voice talk leaves no record
   if jsonb_array_length(L) > 1200 then   -- a very long one: the beginning and the newest
     select jsonb_agg(e order by n) into L from jsonb_array_elements(L) with ordinality z(e, n) where n <= 300 or n > jsonb_array_length(L) - 900;
   end if;

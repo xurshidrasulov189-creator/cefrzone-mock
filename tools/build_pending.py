@@ -54,6 +54,7 @@ LAST = [
     ('rank_1224.sql', 'ranking page, 24 titles, monthly leagues (new tables and functions only; uses duels, homework, activity)'),
     ('friends_1224.sql', 'friends, sarcastic calls through the bot, squads of 4 (new tables and functions only; uses rank_1224)'),
     ('chat_1224.sql', 'chat between friends, shared results, reports for the admin (new tables and functions only; uses friends_1224)'),
+    ('voice_1224.sql', 'two friends practise Speaking by voice (new table and functions; adds a kind to chat_msgs; uses chat_1224)'),
 ]
 
 HEALTH = r"""
@@ -94,6 +95,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.friend_ids(uuid)', 'execute') friends_ready,
        to_regprocedure('public.chat_get(uuid, text, text, jsonb)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-chat')
          and not has_function_privilege('anon', 'public.chat_new(uuid)', 'execute') and not has_table_privilege('anon', 'public.chat_msgs', 'select') chat_ready,
+       to_regprocedure('public.voice_get(uuid, text, text, jsonb)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-voice')
+         and not has_function_privilege('anon', 'public.voice_met(uuid)', 'execute') and not has_table_privilege('anon', 'public.voice_rooms', 'select') voice_ready,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
                     and not relrowsecurity) all_rls;
