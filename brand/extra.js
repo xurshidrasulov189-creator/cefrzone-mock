@@ -2,7 +2,7 @@
    - free Speaking demo without sign-up (#demo): only linked from the landing page
    - "Mening ballim" (#score): score prediction + level map + 0–75 calculator on one page (old #map, #predict, #calc open it)
    - shadowing and dictation with the question-bank audio (#shadow)
-   - askBox(): "ask a question about this feedback" under Writing and Speaking feedback (Premium; replaces the old tutor page)
+   - askBox(): "ask a question about this feedback" under Writing and Speaking feedback (opens the AI chat; hidden while AICHAT_SOON)
    Uses the main script's helpers (T, esc, app, go, store, ME, rpc, CLOUD, bank, LANG …) at call time only.
    The demo and the questions go through the student-bot Edge Function; their limits are in new_features.sql. */
 (function () {
@@ -380,39 +380,15 @@
   /* aliases (#darajam, map, predict, calc): hub/hub.js */
 
   /* =====================================================================
-     5. Questions about feedback (Premium)
+     5. Questions about feedback
      ===================================================================== */
-  const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>')
-    .split(/\n/).reduce((a, l) => { const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/); if (m) { if (!a.ul) { a.h += '<ul>'; a.ul = 1 } a.h += `<li>${m[1]}</li>` } else { if (a.ul) { a.h += '</ul>'; a.ul = 0 } a.h += l.trim() ? `<p style="margin:4px 0">${l}</p>` : '' } return a }, { h: '', ul: 0 });
-  const mdH = s => { const r = md(s); return r.h + (r.ul ? '</ul>' : '') };
-  /* "Ask a question about this feedback": a small box under Writing / Speaking feedback (Premium, uses the tutor limit). */
+  /* "Ask a question about this feedback": a small box under Writing / Speaking feedback. It opens the AI chat (brand/aichat.js) with this feedback. */
   window.askBox = function (host, ctx) {
-    if (!host || host.querySelector('.xask')) return;
+    if (!host || host.querySelector('.xask') || window.AICHAT_SOON) return; /* 2026-12-26: the old {tutor} route is closed on the server, so the button only gave an error */
     const box = document.createElement('div'); box.className = 'xask'; box.style.marginTop = '14px';
-    box.innerHTML = `<button type="button" class="xaskb">${I('message-circle')}${T('Ask a question about this feedback', 'Feedback boʻyicha savol berish')}${window.pmIsPrem && pmIsPrem() ? '' : ' <span class="xb">Premium</span>'}</button>`;
+    box.innerHTML = `<button type="button" class="xaskb">${I('message-circle')}${T('Ask a question about this feedback', 'Feedback boʻyicha savol berish')}</button>`;
     host.appendChild(box);
-    const H = [];
-    box.querySelector('.xaskb').onclick = async () => {
-      const me = ME(); if (!me) return go('account');
-      let prem = false; try { prem = !!(await pmState()) } catch (e) { }
-      if (!prem) { if (window.pmSheet) pmSheet(['message-circle', '💬', T('Ask about your feedback', 'Feedback boʻyicha savol'), T('Not sure why something is a mistake? Ask and get an answer in Uzbek, right under your feedback.', 'Nega xato ekani tushunarsizmi? Soʻrang va javobni shu feedback ostida oʻzbekcha oling.')]); else go('premium'); return }
-      box.innerHTML = `<div class="card" style="margin:0;padding:14px"><div class="xchat" style="max-height:340px"></div><div class="xsend"><textarea maxlength="800" placeholder="${T('For example: why is this wrong?', 'Masalan: nega bu xato?')}"></textarea><button class="pri" aria-label="${T('Send', 'Yuborish')}">${I('send')}</button></div><p class="note xl" style="margin:6px 0 0"></p></div>`;
-      const C = box.querySelector('.xchat'), ta = box.querySelector('textarea'), sb = box.querySelector('.xsend button');
-      const draw = () => { C.innerHTML = H.length ? H.map(m => `<div class="xmsg ${m.r}">${m.r === 'a' ? mdH(m.t) : esc(m.t).replace(/\n/g, '<br>')}</div>`).join('') : `<div class="xmsg a">${T('Ask anything about this feedback: a mistake, a word, how to say it better.', 'Shu feedback boʻyicha istalgan savol: xato, soʻz, qanday yaxshiroq aytish.')}</div>`; C.scrollTop = C.scrollHeight };
-      draw(); ta.focus();
-      let busy = false;
-      const send = async () => {
-        const t = ta.value.trim(); if (!t || busy) return; busy = true; ta.value = ''; H.push({ r: 'u', t }); draw();
-        C.insertAdjacentHTML('beforeend', `<div class="xmsg a"><span class="spin" style="width:18px;height:18px;display:inline-block;vertical-align:middle"></span></div>`); C.scrollTop = C.scrollHeight;
-        const d = await fnPost({ tutor: { sid: me.sid, pin: me.pin, lang: LANG(), msgs: H.slice(-8), ctx: String(ctx || '').slice(0, 3000) } });
-        busy = false; if (!box.isConnected) return;
-        if (d.a) H.push({ r: 'a', t: d.a }); else { H.pop(); ta.value = t }
-        draw();
-        if (d.left != null) box.querySelector('.xl').textContent = T(`Questions left today: ${d.left}`, `Bugun qolgan savollar: ${d.left}`);
-        if (!d.a) C.insertAdjacentHTML('beforeend', `<div class="xmsg a">${{ limit: T('Today\'s questions are used up. Come back tomorrow!', 'Bugungi savollar tugadi. Ertaga qayting!'), premium: T('This is a Premium feature.', 'Bu Premium imkoniyati.'), login: T('Please log in again.', 'Iltimos, qaytadan kiring.'), net: T('No internet connection.', 'Internet aloqasi yoʻq.') }[d.error] || T('Busy right now. Try again in a minute.', 'Hozir band. Bir daqiqadan keyin qayta urinib koʻring.')}</div>`);
-      };
-      sb.onclick = send; ta.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send() } };
-    };
+    box.querySelector('.xaskb').onclick = () => { window.__aiCtx = String(ctx || '').slice(0, 2500); go('aichat') };
   };
 
   /* the "My level" / "Review" menu items (prepTools), the .x* styles and the icons live in hub/hub.js: they are on every page, this file loads on demand */

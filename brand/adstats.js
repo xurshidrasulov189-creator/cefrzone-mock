@@ -531,7 +531,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const { S, A, days } = C, P = per(days), F = S.funnel || {}, H = S.heat || [], bh = bestHours(H), S2 = (A && A.streaks) || {};
     const k = (ic, l, v, s) => `<div class="k"><div class="l">${I(ic)}${l}</div><div class="v">${cnt(v)}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`;
     const bc = ((A && A.bcasts) || []).map(b => `<li>${esc(String(b.at).slice(0, 16).replace('T', ' '))} · ${b.sent == null ? T('sending…', 'yuborilmoqda…') : T(`sent to ${b.sent}`, `${b.sent} kishiga`)} · ${esc(b.text)}</li>`).join('');
-    return `<div class="pane"><div class="card" id="adChat" style="margin-bottom:14px" hidden></div><div class="card" id="adRev" style="margin-bottom:14px"></div>
+    return `<div class="pane"><div class="card" id="adChat" style="margin-bottom:14px" hidden></div><div class="card" id="adRev" style="margin-bottom:14px"></div><div class="card" id="adAi" style="margin-bottom:14px" hidden></div>
      <div class="g2" style="margin-top:0">
       <div class="card"><h3>${I('globe')}${T('Where visitors come from', 'Qayerdan kelishyapti')} · ${P}</h3>${(S.sources || []).length ? hbars(S.sources.map(s => [SRCN()[s.s] || s.s, s.n])) : none()}<p class="note2" style="margin:10px 0 0">${T('Add ?src=insta1 to a post link to see which post brings students.', 'Post havolasiga ?src=insta1 qoʻshsangiz, qaysi post oʻquvchi olib kelganini koʻrasiz.')}</p></div>
       <div class="card"><h3>${I('user')}${T('New students came from', 'Yangi oʻquvchilar qayerdan')} · ${P}</h3>${(F.by_src || []).length ? `<div class="cow"><table><tr><th>${T('Source', 'Manba')}</th><th class="n">${T('signed up', 'roʻyxat')}</th><th class="n">${T('did a test', 'test')}</th><th class="n">${T('paid', 'toʻladi')}</th></tr>${F.by_src.map(x => `<tr><td>${esc(SRCN()[x.s] || x.s)}</td><td class="n">${fmt(x.n)}</td><td class="n">${fmt(x.t)}</td><td class="n"><b>${fmt(x.p)}</b></td></tr>`).join('')}</table></div>` : none()}${F.nudged ? `<p class="note2" style="margin:8px 0 0">🔔 ${T(`First-test reminder sent: ${F.nudged}, then did a test: ${F.nudged_ok}`, `Birinchi test eslatmasi: ${F.nudged} ta, keyin test ishladi: ${F.nudged_ok}`)}</p>` : ''}</div>
@@ -600,6 +600,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const bar = ad.querySelector('.atabs'), bon = bar && bar.querySelector('.on'); if (bon && bar.offsetParent) bar.scrollLeft = bon.offsetLeft - (bar.clientWidth - bon.offsetWidth) / 2;
     const jq = window.__adQ; if (jq && tab === 'people') { window.__adQ = ''; const q = ad.querySelector('#adQ'); q.value = jq; find(jq, ad.querySelector('#adRes')) }
     if (window.prfAdmin && ad.querySelector('#adRev')) prfAdmin(ad.querySelector('#adRev'));
+    const ai = ad.querySelector('#adAi'); if (ai && window.loadMod) loadMod('aichat').then(() => { if (window.aichatAdmin) { ai.hidden = false; aichatAdmin(ai) } }).catch(() => { });
     const ch = ad.querySelector('#adChat'); if (ch && window.loadMod) loadMod('chat').then(() => { if (window.chatAdmin) { ch.hidden = false; chatAdmin(ch) } }).catch(() => { });
   }
   function bind(C, tab) {

@@ -75,10 +75,10 @@ document.documentElement.dataset.pt='light';try{var _l=localStorage;if(!_l.getIt
    A late file's <style> goes to its old place in <head> (a comment mark), so the order of the CSS rules is the same as before.
    New module: add it to M and, if a page needs it, to V. */
 (function(){
-var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=7'],writing:['writing/writing.js?v=25','words/uzen.js?v=3'],listening:['listening/listening.js?v=35'],extra:['brand/extra.js?v=16'],
+var M={lskill:['brand/lskill.js?v=3'],tap:['words/tap.js?v=7'],writing:['writing/writing.js?v=25','words/uzen.js?v=3'],listening:['listening/listening.js?v=35'],extra:['brand/extra.js?v=17'],
 sell:['brand/sell.js?v=16'],boost:['brand/boost.js?v=10'],soffit:['brand/soffit.js?v=5'],testui:['brand/testui.js?v=9'],micro:['brand/micro.js?v=2'],sfx:['brand/sfx.js?v=4'],
 game:['brand/game.css?v=3','brand/game.js?v=10'],rank:['brand/rank.css?v=4','brand/rank.js?v=4'],live:['brand/live.js?v=8'],check:['brand/check.js?v=4'],proof:['brand/proof.js?v=5'],hello:['brand/hello.js?v=5'],season:['brand/season.js?v=3'],deep:['brand/deep.js?v=3'],
-duel:['brand/duel.js?v=7'],articles:['articles/articles.js?v=14'],wpath:['articles/articles.js?v=14','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=11'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2'],wsample:['writing/sample.js?v=1'],last10:['brand/last10.js?v=1']};
+duel:['brand/duel.js?v=7'],articles:['articles/articles.js?v=14'],wpath:['articles/articles.js?v=14','brand/wordpath.js?v=5'],grammar:['grammar/grammar.js?v=11'],qr:['brand/qr.js?v=1'],rankart:['brand/rank-art.js?v=1'],friends:['brand/friends.js?v=3'],chat:['brand/chat.js?v=3'],voice:['brand/voice.js?v=2'],aichat:['brand/aichat.js?v=1'],wsample:['writing/sample.js?v=1'],last10:['brand/last10.js?v=1']};
 var ST=['sell','boost','game','rank','live','check','hello'],GS=['lskill','proof'],AF=['testui','tap','soffit','micro','sfx','season'],RX=['testui','tap'];
 function me(){try{var m=JSON.parse(localStorage.getItem('mls_student'));return !!(m&&m.sid)}catch(e){return false}}
 var st=me(),I={},ok={},P={},S={},mark={},late=0;
@@ -506,16 +506,16 @@ document.getElementById('earlyGo').onclick=function(){window.__early='welcome';t
 <script src="premium/premium.js?v=44"></script>
 <script>LZ('writing')</script>
 <script>LZ('listening')</script>
-<script src="hub/hub.js?v=30"></script>
+<script src="hub/hub.js?v=31"></script>
 <script>LZ('extra')</script>
 <script src="brand/ux.js?v=28"></script>
-<script src="brand/admin.js?v=23"></script>
+<script src="brand/admin.js?v=24"></script>
 <script src="brand/news.js?v=19"></script>
 <script src="brand/grow.js?v=22"></script>
 <script src="brand/funnel.js?v=19"></script>
 <script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=10"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
 <script src="brand/sync.js?v=7"></script>
-<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=26"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
+<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=27"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */
@@ -541,7 +541,7 @@ addEventListener('load',function(){var ck=0;try{if(!localStorage.getItem('mls_st
    and a duel invitation link (?duel=CODE or Telegram start parameter duel_CODE) loads it at once.
    2026-12-16 (speed): Grammar (grammar.js, ~10 KB gzip; the plan's grFind() lives in premium.js) and the QR code maker
    (qr.js, ~7 KB gzip; window.loadQR() before qrcode(): certificate page, shared level picture, Speaking feedback box) load the same way. */
-(function(){var V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends',chat:'chat',voice:'voice'};
+(function(){var V={duel:'duel',articles:'articles',article:'articles',wpath:'wpath',grammar:'grammar',gram:'grammar',friends:'friends',squad:'friends',chat:'chat',voice:'voice',aichat:'aichat'};
 /* a hub opened before duel.js arrived: add its "Duel with a friend" card where reading.js / listening.js put it */
 window.duelCard=function(){try{var v=window.__curView&&__curView(),k=v==='reading'?'r':v==='listening'?'l':'',a=document.getElementById('app'),r=a&&a.querySelector('.rstat');if(!k||!r||!window.duelHub||a.querySelector('.dlhub'))return;var n=r.nextElementSibling;if(n&&n.classList.contains('wmc'))r=n;r.insertAdjacentHTML('afterend',duelHub(k))}catch(e){}};
 window.loadQR=function(){return typeof window.qrcode==='function'?Promise.resolve():window.loadMod('qr')};
