@@ -857,7 +857,7 @@ function rdLogin(mode) {
   const up = mode === 'up', rs = mode === 'reset', nw = up || rs, tgR = rs && RD.tgReset !== false;
   /* 2026-12-25: half of the new devices that opened this page left it. What the student already did goes on top; links for old accounts only under "Kirish" */
   const acc = up && window.PREP_FIX && PREP_FIX.acc, aev = n => { if (window.prepEv) try { prepEv('acc_' + n) } catch (x) { } };
-  const onb = acc ? store.get('onb', null) : null, qkr = up && window.uxQk ? uxQk() : null, exd = onb && onb.exam ? Math.round((Date.parse(onb.exam) - Date.now()) / 864e5) : 0;
+  const onb = acc ? store.get('onb', null) : null, qkr = up && window.uxQk ? uxQk() : null, exd = onb && window.uxExLeft ? uxExLeft(onb.exam) : 0;
   const goal = onb && onb.target ? [T(`Goal ${esc(onb.target)}`, `Maqsad: ${esc(onb.target)}`), +onb.mins ? T(`${+onb.mins} minutes a day`, `kuniga ${+onb.mins} daqiqa`) : '', exd > 0 ? T(`${exd} days to the exam`, `imtihongacha ${exd} kun`) : ''].filter(Boolean).join(', ') + '. ' : '';
   const strip = acc && (goal || qkr) ? `<div class="uacc"><b>${T('Last step: a free account', 'Oxirgi qadam: bepul akkaunt')}</b>${goal}${qkr ? T(`Your result ${qkr.c}/${qkr.n} and ${qkr.xp} XP will be saved here.`, `Natijangiz ${qkr.c}/${qkr.n}: ${qkr.xp} XP shu akkauntga yoziladi.`) : ''}</div>` : '';
   const tab = (m, t, h) => `<div style="flex:1;min-width:0"><button type="button" data-am="${m}" class="${mode === m ? 'pri' : ''}" style="width:100%">${t}</button><small class="note" style="display:block;text-align:center;font-size:12.5px;line-height:1.3;margin-top:5px">${h}</small></div>`;

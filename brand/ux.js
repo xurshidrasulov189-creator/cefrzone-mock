@@ -381,6 +381,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
      ===================================================================== */
   const s2d = s => Math.floor(Date.parse(s + 'T00:00:00Z') / 864e5), d2s = n => new Date(n * 864e5).toISOString().slice(0, 10);
   const exLeft = ex => { if (!ex || !/^\d{4}-\d\d-\d\d$/.test(ex)) return null; const n = s2d(ex) - DAY(); return n >= 0 && n <= 400 ? n : null };
+  window.uxExLeft = exLeft; /* sign-up page (reading.js) */
   const whenOf = n => n == null ? '0' : n <= 31 ? '1' : n <= 92 ? '3' : '6';
   const OBQ = () => [
     { k: 'target', h: T('What score do you want?', 'Maqsadingiz necha ball?'), sub: T('On the 0–75 Multilevel scale.', 'Multilevel 0–75 ballik shkalasi boʻyicha.'), o: [
@@ -404,7 +405,8 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       o: [T('Walk up the stairs', 'Zinadan chiqish'), T('Wait for the lift', 'Liftni kutish'), T('Order a new lift', 'Yangi lift buyurtma qilish')], c: 0, x: T('“out of order” = not working, so take the stairs.', '«out of order» = ishlamayapti. Shuning uchun zinadan chiqiladi.') },
   ];
   const qkOk = K => QK().reduce((n, q, k) => n + (K.a[k] === q.c ? 1 : 0), 0);
-  const qkGet = () => { const K = G('qk', null); if (!K || !Array.isArray(K.a)) return { i: 0, a: [] }; K.i = Math.max(0, Math.min(QK().length, Math.floor(+K.i) || 0)); return K };
+  let qkMem = null; /* the answer given on the landing, for a browser that cannot save */
+  const qkGet = () => { const K = G('qk', null) || qkMem; if (!K || !Array.isArray(K.a)) return { i: 0, a: [] }; K.i = Math.max(0, Math.min(QK().length, Math.floor(+K.i) || 0)); return K };
   let qkSeen = 0; /* also in memory: a browser with blocked storage must not repeat the exercise forever */
   window.uxQk = () => { const K = qkGet(); if (!K.done || K.paid) return null; const c = qkOk(K); return { c, n: QK().length, xp: Math.max(1, c) * 5 } };
   /* question 1 on the landing itself (2026-12-25: most new devices left without tapping "Bepul boshlash"). A tap stores the answer
@@ -413,11 +415,11 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     if (!(window.PREP_FIX && PREP_FIX.hero) || ME()) return '';
     const K = qkGet(); if (K.a.length || K.seen || K.done || (G('onbd', {}) || {}).target) return '';
     const q = QK()[0];
-    return `<div class="uhq"><small>${T('Try it now', 'Hozir sinab koʻring')}</small><p lang="en">${esc(q.t)}</p><b>${q.q}</b><div>${q.o.map((o, k) => `<button type="button" data-hq="${k}">${esc(o)}</button>`).join('')}</div></div>`;
+    return `<div class="uhq"><small>${T('Try it now', 'Hozir sinab koʻring')}</small><p lang="en">${esc(q.t)}</p><b id="uhqQ">${q.q}</b><div role="group" aria-labelledby="uhqQ">${q.o.map((o, k) => `<button type="button" data-hq="${k}">${esc(o)}</button>`).join('')}</div></div>`;
   };
   addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-hq]'); if (!b) return;
-    const K = qkGet(); if (!K.a.length) { K.a[0] = +b.dataset.hq; S('qk', K); if (window.prepEv) try { prepEv('qk_start'); prepEv('qk_hero') } catch (x) { } }
+    const K = qkGet(); if (!K.a.length) { K.a[0] = +b.dataset.hq; qkMem = K; S('qk', K); if (window.prepEv) try { prepEv('qk_start'); prepEv('qk_hero') } catch (x) { } }
     go('welcome');
   });
   window.uxQkPaid = () => { const K = qkGet(); K.paid = 1; S('qk', K) };
