@@ -3,7 +3,7 @@
    land  a guest's first visit: the exercise card, the start button, the demo. Starts by itself 1.8 s after the page is ready, and only
          when the visitor has not touched or scrolled anything. A tap outside, or scrolling on, closes it.
    home  a new student's first home page (the same students who get #tyCard, brand/tour.js): the four skills (Reading really opens),
-         the menu, Premium, "Men", and last the button of the first step, which is pressed for real.
+         the menu, Premium, "Men", and last the button of the first step (it opens only when the student presses the button itself).
    The lit element is the real one; everything else is covered. "Keyingisi" and "Oʻtkazib yuborish" are always there. Once per device and
    student: mls_spot {l: 1} (this device), mls_spoth (this student). Yordam has a link that starts it again (window.uxSpot). It never runs over a test, a payment
    page or another window: it lives on the landing, the home page and one stop on the Reading page, and any other route ends it.
@@ -69,7 +69,7 @@
   function next() {
     const r = R; if (!r || Date.now() - r.t0 < 350) return; const s = r.L[r.i];
     if (s.v) { r.i++; r.go = s.v; r.el = null; go(s.v); return wait() }
-    if (r.i >= r.L.length - 1) { if (r.k === 'l') return stop('end'); const e = r.el; stop('end'); return e.click() }
+    if (r.i >= r.L.length - 1) { return stop('end') } /* nothing opens by itself: the lit button is pressed by the student */
     r.i++; if (s.on) { r.go = 'home'; r.el = null; go('home') } wait();
   }
   /* wait for the element of the current step (the page may still be loading); a step without its element is passed over */
@@ -92,7 +92,7 @@
     if (!fx) { const b = e.getBoundingClientRect(), want = (innerHeight - b.height) * .32; if (b.top < 70 || b.bottom > innerHeight - 8 || (b.bottom > innerHeight - 200 && b.top < 200)) scrollTo({ top: Math.max(0, scrollY + b.top - want), behavior: 'auto' }) }
     r.y0 = scrollY; if (r.k === 'l' && scrollY) r.y9 = scrollY; const c = r.box.querySelector('.spb');
     c.innerHTML = `<div class="sph"><span>${r.i + 1} / ${r.L.length}</span></div><div id="spTx"><b>${s.t}</b><p>${s.x}</p></div>
-      <div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button><button type="button" class="${s.real && r.k === 'l' ? 'sps' : 'pri'} spn" aria-describedby="spTx">${last ? (r.k === 'l' ? T('Got it', 'Tushunarli') : T('Start', 'Boshlash')) : T('Next', 'Keyingisi')} ${I('arrow-right')}</button></div>`;
+      <div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button><button type="button" class="${s.real && r.k === 'l' ? 'sps' : 'pri'} spn" aria-describedby="spTx">${last ? T('Got it', 'Tushunarli') : T('Next', 'Keyingisi')} ${I('arrow-right')}</button></div>`;
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
     c.querySelector('.sps:not(.spn)').onclick = () => stop('skip'); c.querySelector('.spn').onclick = next; c.querySelector('.spn').focus({ preventScroll: true });
     place();
