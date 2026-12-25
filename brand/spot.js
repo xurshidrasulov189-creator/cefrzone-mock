@@ -5,14 +5,16 @@
    home  a new student's first home page (the same students who get #tyCard, brand/tour.js): the four skills (Reading really opens),
          the menu, Premium, "Men", and last the button of the first step, which is pressed for real.
    The lit element is the real one; everything else is covered. "Keyingisi" and "Oʻtkazib yuborish" are always there. Once per device and
-   student: mls_spot {l: 1 seen, h: sid}. Yordam has a link that starts it again (window.uxSpot). It never runs over a test, a payment
+   student: mls_spot {l: 1} (this device), mls_spoth (this student). Yordam has a link that starts it again (window.uxSpot). It never runs over a test, a payment
    page or another window: it lives on the landing, the home page and one stop on the Reading page, and any other route ends it.
    Events: f_spot_l1..3, f_spot_lhit, f_spot_lskip, f_spot_lend, f_spot_h1..9, f_spot_hskip, f_spot_hend. */
 (function () {
   if (window.SITE !== 'prep') return;
   const I = n => window.LI ? LI(n) : '', FX = () => !!(window.PREP_FIX && PREP_FIX.spot);
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
-  const G = () => store.get('spot', null) || {}, S = o => store.set('spot', Object.assign(G(), o));
+  const mem = {}; /* a browser without storage: at least once per page load */
+  const once = k => mem[k] || (k === 'l' ? !!(store.get('spot', null) || {}).l : store.get('spoth', '') === (ME() || {}).sid);
+  const mark = k => { mem[k] = 1; k === 'l' ? store.set('spot', { l: 1 }) : store.set('spoth', (ME() || {}).sid || 1) };
   const ev = n => { if (window.prepEv) try { prepEv('spot_' + n) } catch (e) { } };
   const seen = e => { const r = e.getBoundingClientRect(); return r.width > 8 && r.height > 8 && getComputedStyle(e).visibility !== 'hidden' };
   const find = s => { for (const q of s.split('|')) { const e = [...document.querySelectorAll(q)].find(seen); if (e) return e } return null };
@@ -20,7 +22,7 @@
   /* real: a press on the lit element goes through to the page (and ends or moves the tour); otherwise it only means "next" */
   const LAND = () => [
     { q: '.uhq', real: 1, t: T('Start right here', 'Shu yerdan boshlang'), x: T('Press the right answer. You see the result at once, no account needed.', 'Toʻgʻri javobni bosing. Natija darhol chiqadi, akkaunt kerak emas.') },
-    { q: '.ph .cta .pri', real: 1, t: T('Or press this button', 'Yoki shu tugmani bosing'), x: T('3 easy questions, 1 minute. Then you open a free account.', '3 ta oson savol, 1 daqiqa. Keyin bepul akkaunt ochasiz.') },
+    { q: '.ph .cta .pri', real: 1, t: T('Or press this button', 'Yoki shu tugmani bosing'), x: T('3 easy tasks, 1 minute. Then 4 short questions and a free account.', '3 ta oson mashq, 1 daqiqa. Keyin 4 ta qisqa savol va bepul akkaunt.') },
     { q: '.lfo [data-go="tur"]', real: 1, t: T('Want to look first?', 'Avval koʻrib chiqmoqchimisiz?'), x: T('Six taps show what the platform does.', 'Platforma nima qilishini olti marta bosib koʻrasiz.') },
   ];
   const HOME = () => [
@@ -35,10 +37,14 @@
     { q: '#tyCard .pri|#pdNext .pri', real: 1, t: T('That is all. Now you', 'Tamom. Endi oʻzingiz'), x: T('Press this button every time you come: it always shows the next step.', 'Har safar kirganda shu tugmani bosing: u doim keyingi qadamni koʻrsatadi.') },
   ];
 
+  /* another window is open: the tour never lies over it */
+  const other = () => [...document.querySelectorAll('[role="dialog"]:not(.spx),#secO,.rx')].some(seen);
   let R = null; /* the running tour {k, L, i, el, box} */
   const lock = () => { try { sessionStorage.setItem('mls_pop', 'spot') } catch (e) { } }; /* no other automatic window in this session */
+  /* the second tap of a double tap on "Oʻtkazib yuborish" must not open what lies under it */
+  let shutAt = 0; document.addEventListener('click', e => { if (e.isTrusted && Date.now() - shutAt < 400) { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation() } }, true);
   function stop(why) {
-    const r = R; if (!r) return; R = null; clearInterval(r.iv); clearTimeout(r.wt); r.box.remove(); document.body.classList.remove('spoton');
+    const r = R; if (!r) return; R = null; shutAt = Date.now(); if (r.k === 'l' && r.y9 !== undefined && Math.abs(scrollY - r.y9) < 4) scrollTo(0, 0); clearInterval(r.iv); clearTimeout(r.wt); r.box.remove(); document.body.classList.remove('spoton');
     document.removeEventListener('click', r.clk, true); document.removeEventListener('keydown', r.key, true); removeEventListener('scroll', place); removeEventListener('resize', place);
     if (why) ev(r.k + why);
   }
@@ -54,7 +60,11 @@
     const g = r.box.querySelector('.spr'); g.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${Math.min(28, (parseFloat(getComputedStyle(r.el).borderTopLeftRadius) || 8) + p)}px`;
     g.classList.toggle('sm', h < 90 && y > 30);
     const c = r.box.querySelector('.spb'), ch = c.offsetHeight, cw = c.offsetWidth, low = H - (y + h), top = low >= ch + 26 || low >= y ? Math.min(y + h + 16, H - ch - 10) : Math.max(10, y - ch - 16);
-    c.style.top = Math.max(10, top) + 'px'; c.style.left = Math.max(12, Math.min(W - cw - 12, x + w / 2 - cw / 2)) + 'px';
+    let tp = Math.max(10, top), lf = Math.max(12, Math.min(W - cw - 12, x + w / 2 - cw / 2));
+    if (tp < y + h && tp + ch > y) { /* a low screen: beside the lit element when there is room */
+      if (W - x - w >= cw + 24) { lf = x + w + 12; tp = Math.max(10, Math.min(H - ch - 10, y)) } else if (x >= cw + 24) { lf = x - cw - 12; tp = Math.max(10, Math.min(H - ch - 10, y)) } else tp = H - ch - 10;
+    }
+    c.style.top = tp + 'px'; c.style.left = lf + 'px';
   }
   function next() {
     const r = R; if (!r || Date.now() - r.t0 < 350) return; const s = r.L[r.i];
@@ -66,32 +76,37 @@
   function wait(n) {
     const r = R; if (!r) return; n = n || 0; clearTimeout(r.wt); const s = r.L[r.i], e = find(s.q);
     if (e && (!s.on || cv() === s.on)) return show(e);
-    r.box.classList.add('w');
+    r.box.classList.add('w'); if (n === 4) load();
     if (n < (s.on ? 30 : 12)) return void (r.wt = setTimeout(() => wait(n + 1), 130));
     if (r.i >= r.L.length - 1) return stop('end');
     r.i++; if (s.on && cv() !== 'home') { r.go = 'home'; go('home') } wait();
   }
+  /* a slow page: say so, and leave a way out */
+  function load() {
+    const r = R, c = r.box.querySelector('.spb'); c.innerHTML = `<p role="status">${T('Opening…', 'Ochilyapti…')}</p><div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button></div>`;
+    r.box.classList.add('ld'); c.style.left = Math.max(12, (innerWidth - c.offsetWidth) / 2) + 'px'; c.style.top = innerHeight * .4 + 'px'; c.querySelector('.sps').onclick = () => stop('skip');
+  }
   function show(e) {
-    const r = R, s = r.L[r.i], last = r.i === r.L.length - 1; r.el = e; r.pk = ''; r.t0 = Date.now(); r.box.classList.remove('w'); ev(r.k + (s.n));
+    const r = R, s = r.L[r.i], last = r.i === r.L.length - 1; r.el = e; r.pk = ''; r.t0 = Date.now(); r.box.classList.remove('w', 'ld'); ev(r.k + (s.n));
     let fx = 0; for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') fx = 1;
-    if (!fx) { const b = e.getBoundingClientRect(), want = (innerHeight - b.height) * .32; if (b.top < 76 || b.bottom > innerHeight - 260) scrollTo({ top: Math.max(0, scrollY + b.top - want), behavior: 'auto' }) }
-    r.y0 = scrollY; const c = r.box.querySelector('.spb');
-    c.innerHTML = `<div class="sph"><span>${r.i + 1} / ${r.L.length}</span></div><div aria-live="polite"><b>${s.t}</b><p>${s.x}</p></div>
-      <div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button><button type="button" class="pri spn">${last ? (r.k === 'l' ? T('Got it', 'Tushunarli') : T('Start', 'Boshlash')) : T('Next', 'Keyingisi')} ${I('arrow-right')}</button></div>`;
+    if (!fx) { const b = e.getBoundingClientRect(), want = (innerHeight - b.height) * .32; if (b.top < 70 || b.bottom > innerHeight - 8 || (b.bottom > innerHeight - 200 && b.top < 200)) scrollTo({ top: Math.max(0, scrollY + b.top - want), behavior: 'auto' }) }
+    r.y0 = scrollY; if (r.k === 'l' && scrollY) r.y9 = scrollY; const c = r.box.querySelector('.spb');
+    c.innerHTML = `<div class="sph"><span>${r.i + 1} / ${r.L.length}</span></div><div id="spTx"><b>${s.t}</b><p>${s.x}</p></div>
+      <div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button><button type="button" class="${s.real && r.k === 'l' ? 'sps' : 'pri'} spn" aria-describedby="spTx">${last ? (r.k === 'l' ? T('Got it', 'Tushunarli') : T('Start', 'Boshlash')) : T('Next', 'Keyingisi')} ${I('arrow-right')}</button></div>`;
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-    c.querySelector('.sps').onclick = () => stop('skip'); c.querySelector('.spn').onclick = next; c.querySelector('.spn').focus({ preventScroll: true });
+    c.querySelector('.sps:not(.spn)').onclick = () => stop('skip'); c.querySelector('.spn').onclick = next; c.querySelector('.spn').focus({ preventScroll: true });
     place();
   }
   function start(k, L) {
     if (R || document.querySelector('.spx')) return; L = L.filter((s, i) => { s.n = i + 1; return s.on || find(s.q) }); if (!L.length) return;
-    lock(); S(k === 'l' ? { l: 1 } : { h: (ME() || {}).sid || 1 });
-    const box = document.createElement('div'); box.className = 'spx w'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', T('Tour of the platform', 'Platforma bilan tanishuv'));
+    lock(); mark(k);
+    const box = document.createElement('div'); box.className = 'spx w'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', T('Tour of the platform', 'Platforma bilan tanishuv'));
     box.innerHTML = '<div class="spd"></div><div class="spd"></div><div class="spd"></div><div class="spd"></div><div class="spr"><i>' + I('hand') + '</i></div><div class="spb"></div>';
     document.body.appendChild(box); document.body.classList.add('spoton');
     R = { k, L, i: 0, box, t0: 0, go: '',
       clk: e => { /* a press on the page itself: only the lit element can be hit */
         const r = R; if (!r || !e.isTrusted || box.contains(e.target)) return;
-        const s = r.L[r.i]; if (s.real && r.el && r.el.contains(e.target)) { if (s.q === '.uhq' && !e.target.closest('button,a')) return; return stop('hit') }
+        const s = r.L[r.i]; if (s.real && r.el && r.el.contains(e.target)) { if (s.q === '.uhq' && !e.target.closest('button,a')) return; stop('hit'); shutAt = 0; return }
         e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if (r.el && r.el.contains(e.target)) next();
       },
       key: e => {
@@ -100,20 +115,20 @@
       } };
     document.addEventListener('click', R.clk, true); document.addEventListener('keydown', R.key, true); addEventListener('scroll', place, { passive: true }); addEventListener('resize', place);
     box.querySelectorAll('.spd').forEach(d => d.onclick = () => { if (!R) return; if (R.k === 'l') return stop('skip'); const g = box.querySelector('.spr'); g.classList.remove('hey'); void g.offsetWidth; g.classList.add('hey') });
-    R.iv = setInterval(() => { if (!R) return; if (R.el && (!R.el.isConnected || !seen(R.el))) { R.el = null; return wait() } place() }, 250);
+    R.iv = setInterval(() => { if (!R) return; if (other() || (R.k === 'h' && cv() === 'home' && !document.querySelector('#tyCard,#pdNext'))) return stop('skip'); if (R.el && (!R.el.isConnected || !seen(R.el))) { R.el = null; return wait() } place() }, 250);
     wait();
   }
 
   /* ---------- when ---------- */
   let tm = 0, touched = 0; const used = () => { touched = 1 };
   ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(n => addEventListener(n, used, { capture: true, passive: true }));
-  const busy = () => document.hidden || document.querySelector('.rx,#phello,#tgDlg,dialog[open],[role="dialog"]:not(.spx)') || (window.prepInTest && prepInTest()) || scrollY > 60;
+  const busy = () => document.hidden || document.querySelector('.rx,#phello,#tgDlg,dialog[open],#hdrNav [aria-expanded="true"]') || other() || (window.prepInTest && prepInTest()) || scrollY > 60;
   const fresh = () => ['qk', 'onb', 'rdbest', 'lsbest', 'lvl', 'yol'].every(k => { const o = store.get(k, null); return !o || !Object.keys(o).length });
   function due() {
     if (R || !FX() || cv() !== 'home' || busy() || (window.isT && isT())) return '';
-    const m = ME(), g = G();
-    if (!m) return !g.l && !touched && find('.uhq') && fresh() ? 'l' : '';
-    return g.h !== m.sid && document.querySelector('#tyCard') && !document.querySelector('#tyCard [data-ty="end"]') ? 'h' : '';
+    if (once(ME() ? 'h' : 'l')) return '';
+    if (!ME()) return !touched && performance.now() < 12000 && find('.uhq') && fresh() ? 'l' : ''; /* a slow phone: do not cover a page he already reads */
+    return document.querySelector('#tyCard') && !document.querySelector('#tyCard [data-ty="end"]') ? 'h' : '';
   }
   function plan() {
     clearTimeout(tm); let n = 0;
@@ -126,7 +141,7 @@
     plan();
   }
   const st = document.createElement('style');
-  st.textContent = `.spx{position:fixed;inset:0;z-index:9700;pointer-events:none}.spx .spd{position:absolute;pointer-events:auto;touch-action:pan-y}
+  st.textContent = `.spx.w.ld .spb{visibility:visible}.spx{position:fixed;inset:0;z-index:9700;pointer-events:none}.spx .spd{position:absolute;pointer-events:auto;touch-action:pan-y}
 .spx.w .spr,.spx.w .spb{visibility:hidden}.spx.w .spd:first-child{left:0!important;top:0!important;width:100%!important;height:100%!important;background:rgba(6,16,32,.5)}
 .spr{position:absolute;box-shadow:0 0 0 3px var(--acc),0 0 0 200vmax rgba(6,16,32,.72);transition:left .22s ease-out,top .22s ease-out,width .22s ease-out,height .22s ease-out}
 .spr:after{content:"";position:absolute;inset:-3px;border-radius:inherit;border:3px solid var(--acc);animation:sppu 1.5s ease-out infinite}

@@ -1,7 +1,7 @@
 /* Links from the bot open ONE exact task (2026-12-22): cefrprepxr.uz/?go=<code>
    (a query, not a #hash: inside the Telegram mini app Telegram puts its own data into the hash).
    Codes: first (first exercise) · r1–r5 / l1–l6 (the next unsolved test of that part) · xato (today's old mistakes) · xatolar (mistake book) ·
-          soz (word cards) · natija (my level) · today · plan · premium. Anything else is ignored.
+          soz (word cards) · davom (the unfinished test; without one: the first exercise or today) · natija (my level) · today · plan · premium. Anything else is ignored.
    Also here: inside the mini app the bot may write only if the student allowed it; ask once in a while and connect this
    Telegram to the logged-in account (student-bot {tglink} → rem2_link), so the two daily messages reach them. */
 (function () {
@@ -18,12 +18,22 @@
   try {
     const p = new URLSearchParams(location.search), g = p.get('go');
     if (g !== null) {
-      if (g === 'first' || /^(r[1-5]|l[1-6])$/.test(g) || Object.prototype.hasOwnProperty.call(VIEW, g)) code = g;
+      if (g === 'first' || g === 'davom' || /^(r[1-5]|l[1-6])$/.test(g) || Object.prototype.hasOwnProperty.call(VIEW, g)) code = g;
       p.delete('go');   // a reload or Back must not start the task again
       history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
     }
   } catch (e) { }
+  window.prepGoing = () => !!code; /* came for one exact task: nothing else opens on the way (brand/funnel.js botDue) */
+  async function goOn() {
+    const v0 = cv();
+    if (window.syncNow && me() && !(window.prepResume && prepResume())) await Promise.race([syncNow().catch(() => { }), new Promise(r => setTimeout(r, 4000))]); /* a new device: the unfinished test comes from the server */
+    if (busy() || (cv() !== v0 && cv() !== 'home')) return;
+    if (window.prepContOpen && prepContOpen()) return;
+    const done = window.uxInfo && uxInfo().tried;
+    return done ? go('today') : window.firstExercise ? firstExercise() : go('home');
+  }
   function open(c) {
+    if (c === 'davom') return goOn();
     if (c === 'first') return window.firstExercise ? firstExercise() : go('rtest', '1|part|1');
     if (VIEW[c]) return go(VIEW[c][0], VIEW[c][1]);
     return window.uxPractise ? uxPractise(c[0], +c[1]) : go(c[0] === 'r' ? 'rpart' : 'lpart', +c[1]);
@@ -33,11 +43,12 @@
     const t0 = Date.now(), v0 = cv();
     if (inMini()) while (!me() && lg('tgauto') !== '"off"' && Date.now() - t0 < 6000) {
       await new Promise(r => setTimeout(r, 200));
-      if (busy() || cv() !== v0) { if (!me()) return; break }   // the student went somewhere by hand
+      if (busy() || cv() !== v0) { if (!me()) { code = ''; return } break }   // the student went somewhere by hand
     }
-    if (busy()) return;
+    if (busy()) { code = ''; return }
     await new Promise(r => setTimeout(r, me() ? 60 : 0));      // after the "home" the silent login opens
-    if (!busy()) try { open(code) } catch (e) { console.warn('deep', e) }
+    if (!busy()) try { await open(code) } catch (e) { console.warn('deep', e) }
+    code = '';
   }
 
   /* ---------- 2. may the bot write to this student? ---------- */

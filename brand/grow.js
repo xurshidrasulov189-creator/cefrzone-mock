@@ -398,6 +398,9 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
       bindApp();
     } catch (e) { btn.disabled = false; alertBox(noFn(e.message) || /no key/.test(e.message) ? T('Notifications are being set up. Try again later.', 'Bildirishnomalar sozlanmoqda. Keyinroq urinib koʻring.') : T('Could not turn on notifications. Try again later.', 'Bildirishnomani yoqib boʻlmadi. Keyinroq urinib koʻring.')) }
   }
+  /* brand/funnel.js, the bot page: the way for a student without Telegram */
+  window.gwPushCan = () => !inMini() && pushOK() && Notification.permission !== 'denied' && !(G('push', 0) && Notification.permission === 'granted') && !(iOS() && !standalone());
+  window.gwPushOn = pushOn;
   function appCard() {
     if (inMini()) return '';
     const inst = !standalone(), push = pushOK() && !(G('push', 0) && Notification.permission === 'granted');

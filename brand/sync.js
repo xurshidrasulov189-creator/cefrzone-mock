@@ -12,11 +12,11 @@
        lstrat = Listening strategy lessons done; hwvbest = homework word-game best; minilv = mini level check result (orbit.js);
        unl_ex = full home unlocked (prep.js); wplv = Soʻz yoʻli level (wordpath.js). Others (chk, chksn, frz, exam, certs) are
        added by check.js / grow.js. Server rules (fix_1214b.sql st_state_put): names letters/_ only (no digits), max 48 keys,
-       300 KB per key, 1.5 MB per student; the site now uses 44 keys (avatar added 2026-12-20 by ux.js). Not synced on purpose: login/session (student, cloud,
+       300 KB per key, 1.5 MB per student; the site now uses 45 keys (avatar added 2026-12-20 by ux.js, cont = the unfinished test 2026-12-26 by prep.js). Not synced on purpose: login/session (student, cloud,
        meCache, lastName, lastPhone, authMode, loginMode), admin (pinhash, settings, apikey, admdev, ad*), device ids and
        analytics (dev, demodev, src, cnt, first_at), caches (news_cache, tests, week), UI prefs (theme, lang, sfx, tdeck, duelK,
        duelP, shmode, arfs, rdfs, auOff, auGC, appHide, secLater, sfree_x, tip_*), tests in progress (rdcur, lscur, wrcur, wrpre, route). */
-    'gx', 'lstrat', 'hwvbest', 'minilv', 'unl_ex', 'wplv'].forEach(k => { if (!KEYS.includes(k)) KEYS.push(k) });
+    'gx', 'lstrat', 'hwvbest', 'minilv', 'unl_ex', 'wplv', 'cont'].forEach(k => { if (!KEYS.includes(k)) KEYS.push(k) });
   const P = 'mls_', has = k => KEYS.includes(k);
   const raw = Storage.prototype.getItem, rawSet = Storage.prototype.setItem, rawDel = Storage.prototype.removeItem;
   const lg = k => { try { return raw.call(localStorage, k) } catch (e) { return null } };
@@ -59,13 +59,15 @@
     o.q = newer(l.q, s.q); o.d = newer(l.d, s.d);
     return o;
   }
-  const MERGE = { gx: mergeGx };
+  const atOf = v => { const a = +v.at || 0; return a > Date.now() + 864e5 ? 0 : a }; /* a phone with a wrong clock must not win for ever */
+  const newest = (a, b) => (!isObj(a) ? b : !isObj(b) ? a : atOf(b) >= atOf(a) ? b : a);
+  const MERGE = { gx: mergeGx, cont: newest };
 
   /* ---------- values from the server are checked before they are stored (2026-12-24) ----------
      student_state keeps any JSON the account sent, and pages print parts of it. A value of the wrong type is ignored,
      numbers must be numbers, and "<" that could open a tag is replaced in every text. */
   const ARR = ' patt pdays rdwords fbphr news_seen frz certs chk history ', NUM = ' onbi unl_ex chksn ', STR = ' grBand arLvl wplv plv exam ',
-    NLEAF = ' wrdrill pdays frz ', OBJ = ' mbook lvl today onb onbd plast srs rdbest lsbest wrdone wrdrill wrbuild grDone grWr arDone shdone pcdone done calc expts used freeze gx lstrat hwvbest minilv ';
+    NLEAF = ' wrdrill pdays frz ', OBJ = ' mbook lvl today onb onbd plast srs rdbest lsbest wrdone wrdrill wrbuild grDone grWr arDone shdone pcdone done calc expts used freeze gx lstrat hwvbest minilv cont ';
   const inL = (L, k) => L.indexOf(' ' + k + ' ') >= 0, tx = s => s.replace(/<(?=[a-z!/?])/gi, '‹');
   function deep(v, num, lv) {
     if (typeof v === 'string') return num ? (v !== '' && isFinite(+v) ? +v : 0) : tx(v);
@@ -88,7 +90,7 @@
      Before, the first student's words, mistakes and level stayed on the phone: the next one saw them and they were merged into
      the second account. Now everything of that student is put aside in mls_sya_<sid>, removed from the pages, sent to the server
      once more (what was not sent yet), and it comes back when the same student logs in here again. */
-  const LOCAL = ['rdme', 'meCache', 'rdcur', 'lscur', 'wrcur', 'wrpre', 'wrheld', 'route', 'pmPlanD', 'hwg', 'hwck', 'gwme', 'gwday', 'frzmax', 'smCur', 'tgok', 'examPend', 'mineDay', 'lastTest', 'lastres', 'payAgain', 'pmNew', 'pmExt', 'qk', 'yol', 'spot'];
+  const LOCAL = ['rdme', 'meCache', 'rdcur', 'lscur', 'wrcur', 'wrpre', 'wrheld', 'route', 'pmPlanD', 'hwg', 'hwck', 'gwme', 'gwday', 'frzmax', 'smCur', 'tgok', 'examPend', 'mineDay', 'lastTest', 'lastres', 'contd', 'botn', 'botNext', 'payAgain', 'pmNew', 'pmExt', 'qk', 'yol', 'spoth'];
   const BOX = P + 'sya_', DRAFT = /^mls_hw(wr|sc|dt|cel|px|pxt|pxf)_/;
   const lk = () => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)) } catch (e) { } return o };
   const rm = k => { try { rawDel.call(localStorage, k) } catch (e) { } };
@@ -182,7 +184,7 @@
       const sv = clean(k, s.v); if (sv === undefined) { if (lv != null) d[k] = 1; mt[k] = s.t; continue } /* broken value on the server: the one here stays */
       let v = sv;
       if ((!mt[k] || MERGE[k]) && lv != null) { try { const loc = JSON.parse(lv); v = merge(sv, loc, k); if (JSON.stringify(v) !== JSON.stringify(s.v)) d[k] = 1 } catch (e) { } }
-      if (MERGE[k]) { FLOOR[k] = v; live(v) }
+      if (MERGE[k]) { FLOOR[k] = v; if (k === 'gx') live(v) }
       const j = JSON.stringify(v); if (j !== lv) { ls(P + k, j); changed++ }
       mt[k] = s.t;
     }

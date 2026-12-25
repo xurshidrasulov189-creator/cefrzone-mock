@@ -41,7 +41,7 @@
       b: `<p class="tyr">${I('zap')}<span><b>${T('Today: Part 3, about 9 minutes', 'Bugun: Part 3, taxminan 9 daqiqa')}</b><br>${T('Then your old mistakes and 5 words.', 'Keyin eski xatolaringiz va 5 ta soʻz.')}</span></p>`,
       r: T('Every day the site itself tells you what to do. You only press "Start".', 'Har kuni nima qilishni sayt oʻzi aytadi. Siz faqat «Boshlash»ni bosasiz.') },
   ];
-  let au = null; const hush = () => { if (au) try { au.pause() } catch (e) { } };
+  let au = null; let auT = 0; const hush = () => { clearTimeout(auT); if (au) { au.onended = au.onerror = null; try { au.pause() } catch (e) { } } };
   RV.tur = function () {
     const Q = STOPS(), N = Q.length; let i = 0, on = false, at = 0;
     const fast = () => Date.now() - at < 300;
@@ -67,7 +67,7 @@
         const show = () => { if (cv() !== 'tur' || on) return; on = true; ev('tur_' + (i + 1)); draw(); const n = $('#tyN'); if (n) n.focus({ preventScroll: true }) };
         if (!s.au) return show();
         const k = i, ok = () => { if (i === k) show() }; hit.disabled = true;
-        au = new Audio('media/tur1.mp3?v=1'); au.onended = ok; au.onerror = ok; const p = au.play(); if (p && p.catch) p.catch(ok); setTimeout(ok, 6000);
+        au = new Audio('media/tur1.mp3?v=1'); au.onended = ok; au.onerror = ok; const p = au.play(); if (p && p.catch) p.catch(ok); auT = setTimeout(ok, 6000);
       };
       const n = $('#tyN'), b = $('#tyB'), j = $('#tyJ'), x = $('#tyS');
       if (n) n.onclick = () => { if (!fast()) next() };
@@ -82,8 +82,11 @@
   /* ================= 2. the path ================= */
   const has = k => { const o = G(k, null); return !!(o && typeof o === 'object' && Object.keys(o).length) };
   const seen = {}; /* views really opened since the page was loaded */
+  /* the first 3 gaps of the first practice are checked and the student chose "Keyinroq": that is a first exercise done */
+  const waits = () => window.prepResume && prepResume() || window.prepCont && prepCont() || null;
+  const half = () => { const r = waits(); return !!r && +((r.c || r.x || {}).half) === 2 };
   const PATH = () => [
-    { k: 'read', ic: 'book-open', t: T('Your first exercise', 'Birinchi mashq'), x: T('3 gaps, 2 minutes. You see your score at once.', '3 ta boʻshliq, 2 daqiqa. Ball darhol chiqadi.'), go: 'first', ok: () => has('rdbest') || has('patt') },
+    { k: 'read', ic: 'book-open', t: T('Your first exercise', 'Birinchi mashq'), x: T('3 gaps, 2 minutes. You see your score at once.', '3 ta boʻshliq, 2 daqiqa. Ball darhol chiqadi.'), go: 'first', ok: () => has('rdbest') || has('patt') || half() },
     { k: 'why', ic: 'repeat', t: T('Mistake book', 'Xato daftari'), x: T('Your wrong answers are here, each with a reason in Uzbek. 1 minute.', 'Notoʻgʻri javoblaringiz shu yerda, sababi oʻzbekcha yozilgan. 1 daqiqa.'), go: 'mistakes', see: 'mistakes', tip: T('Your wrong answers collect here and come back until you get them right.', 'Xatolaringiz shu yerga yigʻiladi va toʻgʻri topguningizcha qayta soʻraladi.') },
     { k: 'wr', ic: 'pen-line', t: T('How Writing is checked', 'Writing qanday tekshiriladi'), x: T('A ready sample: score, mistakes and a better version. 1 minute.', 'Tayyor namuna: ball, xatolar va yaxshilangan variant. 1 daqiqa.'), go: 'wsample', see: 'wsample', tip: T('Scroll down: the score, every mistake with a reason, then a better version.', 'Pastga tushing: ball, har bir xato sababi bilan, keyin yaxshilangan variant.') },
     { k: 'li', ic: 'headphones', t: T('One Listening part', 'Bitta Listening mashqi'), x: T('8 short sentences, about 5 minutes. Headphones help.', '8 ta qisqa gap, taxminan 5 daqiqa. Quloqchin boʻlsa yaxshi.'), go: 'ltest', id: '1|part|1', ok: () => has('lsbest') },
@@ -95,10 +98,9 @@
     const m = ME(); if (!m || !FX('path') || (window.isT && isT())) return null;
     if (G('hwg', null)) return null; /* centre-group students: homework leads them */
     let y = G('yol', null); if (y && y.sid !== m.sid) y = null;
-    if (!y) { /* who gets it: signed up here in the last days, or never really started. */
-      let f = 0; try { f = +localStorage.getItem('mls_first_at') || 0 } catch (e) { }
-      const n = Object.keys(G('rdbest', {}) || {}).length + Object.keys(G('lsbest', {}) || {}).length;
-      if (G('lvl', null) || n > 2 || (n && Date.now() - f > 7 * 864e5)) return null;
+    if (!y) { /* who gets it: an account opened on this device (brand/funnel.js stDone). An old student on a new phone has his results
+                 only on the server, so an empty phone alone says nothing. */
+      const f = +G('yolnew', 0) || 0; if (!f || Date.now() - f > 7 * 864e5 || G('lvl', null)) return null; S('yolnew', 0);
       y = { sid: m.sid, at: Date.now(), d: {} }; S('yol', y);
     }
     if (y.end || Date.now() - y.at > 21 * 864e5) return null;
@@ -116,7 +118,7 @@
     const nx = $('#pdNext'), old = $('#tyCard'); if (cv() !== 'home' || !nx) return;
     const z = state(); if (!z) { if (old) old.remove(); return }
     /* an unfinished test of the student comes first */
-    const b0 = nx.querySelector('button'); if (b0 && b0.dataset.id && /test$/.test(b0.dataset.go || '')) { if (old) old.remove(); return }
+    if (waits() && !half()) { if (old) old.remove(); return }
     const s = z.L[z.i], done = z.L.filter(x => z.y.d[x.k]).length;
     const h = s ? `<div class="tydots" aria-hidden="true">${z.L.map((x, k) => `<i class="${z.y.d[x.k] ? 'on' : k === z.i ? 'now' : ''}"></i>`).join('')}</div>
       <p class="tyk0">${T(`Your first steps · ${z.i + 1} of ${z.n}`, `Birinchi qadamlaringiz · ${z.i + 1}/${z.n}`)}</p>
@@ -124,7 +126,7 @@
       <button type="button" class="pri big" ${attr(s)}>${done ? T('Continue', 'Davom etish') : T('Start', 'Boshlash')} ${I('arrow-right')}</button>
       <p class="note tyskip"><a href="#" data-ty="skip">${T('Skip this one', 'Buni oʻtkazish')}</a><a href="#" data-ty="all" aria-expanded="false">${T('All steps', 'Hamma qadamlar')}</a></p>
       <ol class="tyl" hidden>${z.L.map((x, k) => `<li><button type="button" ${attr(x)}><span class="tyn${z.y.d[x.k] === 1 ? ' ok' : ''}">${z.y.d[x.k] === 1 ? I('check') : k + 1}</span>${x.t}</button></li>`).join('')}<li><a href="#" data-ty="close" class="note">${T('Close the steps, I know the platform', 'Qadamlarni yopish, platformani bilaman')}</a></li></ol>`
-      : `<div class="pdnxr"><span class="pdnxi">${I('party-popper')}</span><span><b>${T('You have seen the whole platform', 'Platformani toʻliq koʻrib chiqdingiz')}</b><small>${T('From now on one button a day is enough.', 'Endi kuniga bitta tugma yetadi.')}</small></span></div><button type="button" class="pri big" data-ty="end">${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')} ${I('arrow-right')}</button>`;
+      : `<div class="pdnxr"><span class="pdnxi">${I('party-popper')}</span><span><b>${z.L.every(x => z.y.d[x.k] === 1) ? T('You have seen the whole platform', 'Platformani toʻliq koʻrib chiqdingiz') : T('Your first steps are over', 'Birinchi qadamlar tugadi')}</b><small>${T('From now on one button a day is enough.', 'Endi kuniga bitta tugma yetadi.')}</small></span></div><button type="button" class="pri big" data-ty="end">${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')} ${I('arrow-right')}</button>`;
     if (old && old._h === h && old.nextElementSibling === nx) return;
     if (old) old.remove();
     const c = document.createElement('div'); c.className = 'card pdnx tyw'; c.id = 'tyCard'; c.innerHTML = h; c._h = h; nx.before(c);
@@ -155,6 +157,13 @@
     const w = b.querySelector('[data-tyhit]'); if (w) w.onclick = () => { const t = $(at.hit); if (!t) return; t.scrollIntoView({ block: 'center' }); t.classList.remove('gdglow'); void t.offsetWidth; t.classList.add('gdglow') };
   }
 
+  /* the Listening stop: two lines in Uzbek on top of the first part */
+  function lisHint() {
+    const a = cv() === 'ltest' && $('.rx #rxA'); if (!a || $('#tyLis')) return;
+    const y = G('yol', null), E = typeof LS !== 'undefined' && LS.E; if (!y || y.end || y.d.li || !E || E.rev || E.mode !== 'part' || E.part !== 1 || !state()) return;
+    a.insertAdjacentHTML('afterbegin', `<div class="fnf1" id="tyLis">${I('headphones')}<span><b>${T('Your first Listening part', 'Birinchi Listening mashqingiz')}</b><small>${T('Press play. You hear a short sentence: choose the best reply to it, A, B or C. When you have answered all, press "Finish test".', 'Play tugmasini bosing. Qisqa gap eshitasiz: unga mos javobni tanlang, A, B yoki C. Hammasiga javob bergach, «Testni yakunlash»ni bosing.')}</small></span></div>`);
+  }
+
   /* ================= 3. focus: a guest's first screen without the menu ================= */
   function focus() {
     const v = cv(), g = !ME() && FX('focus');
@@ -168,7 +177,7 @@
       last = v; hid = ''; hush(); clearTimeout(vt); const b = $('#tyBar'); if (b) b.remove();
       vt = setTimeout(() => { if (cv() === v) { seen[v] = 1; try { bar() } catch (e) { } } }, 5000); /* a stop counts after 5 s on its page */
     }
-    focus(); try { card(); bar() } catch (e) { console.warn('tour', e) }
+    focus(); try { card(); bar(); lisHint() } catch (e) { console.warn('tour', e) }
   }
   const later = () => { if (!q) q = setTimeout(() => { q = 0; tick() }, 60) };
   function boot() {

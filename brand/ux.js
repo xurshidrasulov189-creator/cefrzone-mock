@@ -191,6 +191,8 @@
       if (!old) try { fixed = bookAdd(s, E, qs.filter(q => !ok(q) && !blank(q)), qs.filter(ok)) } catch (e) { console.warn('mbook', e) }
       if (!old) R = routeAfter(s, E, part);
       else { const Q = G('route', null), st = Q && Q.steps && Q.steps[Q.i - 1]; if (st && st.s === s && +st.t === +E.t.id && +st.p === +E.part && Date.now() - Q.at < 7 * 864e5) R = Q }
+      /* any finished part counts as today's part, also one opened from the bot or the menu (2026-12-26) */
+      if (!old && !R && !E.duel && !todayState().s[1]) todayMark(1);
       if (R && R.k === 'today' && R.i >= R.steps.length) { todayMark(1); try { localStorage.removeItem('mls_route') } catch (e) { } }
       afterResult.last = { key, R, fixed, ...fixPick(s, E, qs.filter(q => !ok(q) && !blank(q))), wrong: qs.filter(q => !ok(q) && !blank(q)).length, empty: qs.filter(q => !ok(q) && blank(q)).length };
     } else if (afterResult.last && afterResult.last.key === key) ({ R, fixed } = afterResult.last);
@@ -460,6 +462,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
       const li = q$('#obIn'); if (li) li.onclick = e => { e.preventDefault(); if (fast()) return; S('authMode', 'in'); go('account') };
     };
     draw(); window.scrollTo(0, 0);
+    { const nx = q$('#qkNext'); if (nx) nx.scrollIntoView({ block: 'nearest' }) } /* answered on the landing: the next button in view */
   }
   RV.welcome = async function (arg) {
     /* a guest who has not started the 4 questions yet: the quick exercise first */
@@ -603,6 +606,12 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const [v, id] = stepGo(st); go(v, id);
   }
   window.uxPractise = practisePart;
+  /* one practice a day for a student without a level (home card, brand/prep.js): first a part never tried, short ones first, then the weakest */
+  window.uxOne = function () {
+    const A = attempts(), dy = at => new Date(at).toDateString(), st = { r: stats('r'), l: stats('l') };
+    const x = [['r', 1], ['l', 1], ['r', 2], ['l', 2]].map(([s, p]) => ({ s, p })).find(o => !st[o.s][o.p]) || weakest() || firstPick();
+    return { now: A.some(a => dy(a.at) === dy(Date.now())), days: new Set(A.map(a => dy(a.at))).size, name: `${SKN[x.s]} · Part ${x.p}`, min: MIN[x.s][x.p], ic: SKI[x.s], go: () => practisePart(x.s, x.p) };
+  };
   const barC = a => a == null ? 'var(--line)' : a >= .75 ? '#12a36b' : a >= .5 ? '#f5b700' : '#e5484d';
   function mapHTML() {
     const w = weakest(), eR = est('r'), eL = est('l'), lv = G('lvl', null), wl = G('plv', null), mb = Object.keys(MB().items).length;
@@ -716,7 +725,7 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
     const s2 = item(1, SKI[pick.s], `${SKN[pick.s]} · Part ${pick.p}: ${esc(PN(pick.s, pick.p))}`, (w ? T(`Your weakest part · ~${MIN[pick.s][pick.p]} min`, `Eng zaif partingiz · ~${MIN[pick.s][pick.p]} daq`) : T(`A good first part · ~${MIN[pick.s][pick.p]} min`, `Boshlash uchun yaxshi part · ~${MIN[pick.s][pick.p]} daq`)), `<button class="${cur === 1 ? 'pri' : ''}" id="tPart">${T('Start', 'Boshlash')}</button>`);
     const s3 = Wn ? item(2, 'layers', T('My words', 'Lugʻatim'), T(`${Wn} cards · ~5 min`, `${Wn} ta karta · ~5 daq`), `<button class="${cur === 2 ? 'pri' : ''}" id="tCards">${T('Start', 'Boshlash')}</button>`)
       : item(2, 'layers', T('My words', 'Lugʻatim'), T('No cards today. Tap any word in a test or article and press "My words" (on a phone in tests: ⋯ first).', 'Bugun karta yoʻq. Test yoki maqoladagi istalgan soʻzni bosib «Lugʻatimga»ni tanlang (telefonda testda avval ⋯ ni bosing).'), '');
-    app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('zap')}</span><div><h1>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}</h1><p class="note">${T('Three short steps. Do them in order; you can stop and come back.', 'Uchta qisqa qadam. Tartib bilan bajaring; toʻxtab, keyin qaytsangiz ham boʻladi.')}</p></div></div>
+    app.innerHTML = `<div class="uw"><div class="xhd"><span class="xhi">${I('zap')}</span><div><h1>${T('Today\'s 20 minutes', 'Bugungi 20 daqiqa')}</h1><p class="note">${T('Even one step counts for today. The rest is up to you.', 'Bittasini bajarsangiz ham bugun hisobga oʻtadi. Qolgani ixtiyoriy.')}</p></div></div>
       <div class="card" style="padding:18px"><div class="row" style="gap:16px;align-items:center;margin-bottom:14px"><div class="uring" style="--p:${Math.round(n / 3 * 100)}"><b>${n}/3</b></div><div><b style="font-size:18px">${n === 3 ? T('All done for today!', 'Bugungi reja bajarildi!') : T('Today', 'Bugun')}</b><p class="note" style="margin:4px 0 0">${n === 3 ? T('Come back tomorrow: new mistakes and a new part are waiting.', 'Ertaga qayting: yangi xatolar va yangi part kutmoqda.') : window.prepStreak ? T(`Streak: ${prepStreak().n} days`, `Ketma-ket: ${prepStreak().n} kun`) : ''}</p></div></div>
         <ol class="usteps">${s1}${s2}${s3}</ol></div>
       ${n === 3 ? `<div class="row" style="margin-top:14px"><button class="pri big" data-go="score">${I('gauge')}${T('My level', 'Darajam')}</button><button class="big" data-go="plan">${I('calendar-days')}${T('My plan', 'Mening rejam')}</button></div>` : ''}

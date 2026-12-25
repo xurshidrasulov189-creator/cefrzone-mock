@@ -900,7 +900,10 @@ function rdLogin(mode) {
   if (nw) pwRules($('#ph_pw'), phv, $('#ph_rl'));
   F.onsubmit = async e => {
     e.preventDefault(); const er = $('#ph_err'), ph = phv(), pw = $('#ph_pw').value;
-    if (up) { aev('try'); setTimeout(() => { if (er.textContent) aev('bad') }, 0) }
+    if (up) { aev('try'); $('#ph_go').before(er); setTimeout(() => { if (!er.textContent) return; aev('bad');
+      /* the message stands under the field it is about, and that field gets the cursor */
+      const nm = $('#ph_name'), f = !/^\d{9}$/.test(phv()) ? $('#ph_n') : nm && nm.value.trim().split(/\s+/).length < 2 ? nm : $('#ph_pw'), bx = f && (f === nm ? f : f.parentElement);
+      if (bx) { bx.after(er); f.focus({ preventScroll: true }); f.scrollIntoView({ block: 'center' }) } }, 0) }
     if (!/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
     let name = '';
     if (nw) {

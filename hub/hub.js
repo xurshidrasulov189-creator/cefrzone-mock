@@ -119,6 +119,8 @@
 
   /* ---------- CEFRprep categories: Multilevel (the 4 exam skills) · Exercises · Tools · My plan, Leaderboard, Premium ---------- */
   const LIc = n => window.LI ? LI(n) : '';
+  /* 1 = the AI chat is shown as "coming soon" and does nothing (Islamov 2026-12-26). What must be ready before 0: brand/aichat.js */
+  window.AICHAT_SOON = 1;
   function prepCats() {
     const has = k => !!(window.RV && RV[k]);
     return {
@@ -133,6 +135,7 @@
       ex: [
         has('grammar') && ['grammar', 'ruler', '#5b8def', T('Grammar', 'Grammatika'), T(`${CN('grammar')} lessons · rule, exercises, use`, `${CN('grammar')} ta dars · qoida, mashq, qoʻllash`)],
         has('articles') && ['articles', 'newspaper', '#0f8a5f', T('Articles', 'Maqolalar'), T(`${CN('articles')} articles · B1–C1`, `${CN('articles')} ta maqola · B1–C1`)],
+        has('aichat') && ['aichat', 'sparkles', '#1b3a60', T('AI assistant', 'AI yordamchi'), window.AICHAT_SOON ? T('Coming soon', 'Tez orada') : T('Ask anything about your preparation', 'Tayyorgarlik boʻyicha istalgan savol')],
         has('duel') && ['duel', 'swords', '#e0702e', T('Duel with a friend', 'Doʻst bilan duel'), T('Same Reading / Listening part at the same time', 'Bir xil Reading / Listening part, bir vaqtda')],
       ].filter(Boolean),
       me: [
@@ -206,7 +209,7 @@
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'premium', lstrat: 'ml', weekly: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
-    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', wpath: 'ex', duel: 'ex',
+    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', wpath: 'ex', duel: 'ex', aichat: 'ex',
     demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
     hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', friends: 'me', squad: 'me', chat: 'me', voice: 'me', premium: 'premium', account: 'me', certs: 'me', cert: 'me',
   };
