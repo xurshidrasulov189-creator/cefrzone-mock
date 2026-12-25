@@ -53,7 +53,8 @@ built-in browser when it is connected.
 | Payments (manual receipt → admin ✅ in Telegram; Payme/Click later) | live (manual) | backend-developer + security-engineer |
 | Analytics (`visits`, `?src=` tags, `admin_funnel`) | live | growth-marketing-lead |
 | Teacher panel (`hw/ustoz.js`, admin "Ustozlar", `tools/teacher_1224.sql`): teachers with a subscription, own groups only | live after the SQL is run | backend-developer + security-engineer |
-| AI tutor, Podcasts, RU UI, parent report | **removed 2026-12-11**; do not rebuild unless Islamov asks again | — |
+| AI chat (`#aichat`, `brand/aichat.js`, `tools/aichat_1226.sql`, `tools/study-chat.ts`) | **"Tez orada" page only** (Islamov 2026-12-26); switch `AICHAT_SOON` in `hub/hub.js`; opening it costs money and needs his yes | ai-evaluation-specialist + security-engineer |
+| Podcasts, RU UI, parent report, old AI tutor page | **removed 2026-12-11**; do not rebuild unless Islamov asks again | — |
 | Centre groups homework (`hw/`, group bot) | live | curriculum-designer |
 
 ## 3. The team (`.claude/agents/`)

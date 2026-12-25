@@ -1,6 +1,7 @@
 {
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
+  {"id": "aichat_soon_1226", "date": "2026-12-26", "icon": "sparkles", "color": "#1b3a60", "go": "aichat", "uz": {"t": "Tez orada: AI yordamchi", "x": "Platforma ichida savol yozib, darrov javob oladigan AI yordamchi tayyorlanyapti. Hozircha ishlamaydi. Nimalarda yordam berishini Mashq boʻlimida koʻring."}, "en": {"t": "Coming soon: AI assistant", "x": "We are preparing an AI assistant that answers your questions inside the platform. It does not work yet. See in Practice what it will help with."}},
   {
    "id": "grow_1225",
    "date": "2026-12-25",
