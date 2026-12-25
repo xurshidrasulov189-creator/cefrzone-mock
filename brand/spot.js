@@ -81,6 +81,11 @@
     if (r.i >= r.L.length - 1) return stop('end');
     r.i++; if (s.on && cv() !== 'home') { r.go = 'home'; go('home') } wait();
   }
+  /* bring the lit element into view (not the fixed menu) */
+  function aim(e) {
+    let fx = 0; for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') fx = 1;
+    if (!fx) { const b = e.getBoundingClientRect(), want = (innerHeight - b.height) * .32; if (b.top < 70 || b.bottom > innerHeight - (innerWidth < 861 ? 96 : 8) || /* the phone menu lies there */ (b.bottom > innerHeight - 200 && b.top < 200)) scrollTo({ top: Math.max(0, scrollY + b.top - want), behavior: 'auto' }) }
+  }
   /* a slow page: say so, and leave a way out */
   function load() {
     const r = R, c = r.box.querySelector('.spb'); c.innerHTML = `<p role="status">${T('Opening…', 'Ochilyapti…')}</p><div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button></div>`;
@@ -88,8 +93,7 @@
   }
   function show(e) {
     const r = R, s = r.L[r.i], last = r.i === r.L.length - 1; r.el = e; r.pk = ''; r.t0 = Date.now(); r.box.classList.remove('w', 'ld'); ev(r.k + (s.n));
-    let fx = 0; for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') fx = 1;
-    if (!fx) { const b = e.getBoundingClientRect(), want = (innerHeight - b.height) * .32; if (b.top < 70 || b.bottom > innerHeight - 8 || (b.bottom > innerHeight - 200 && b.top < 200)) scrollTo({ top: Math.max(0, scrollY + b.top - want), behavior: 'auto' }) }
+    aim(e);
     r.y0 = scrollY; if (r.k === 'l' && scrollY) r.y9 = scrollY; const c = r.box.querySelector('.spb');
     c.innerHTML = `<div class="sph"><span>${r.i + 1} / ${r.L.length}</span></div><div id="spTx"><b>${s.t}</b><p>${s.x}</p></div>
       <div class="spf"><button type="button" class="sps">${T('Skip', 'Oʻtkazib yuborish')}</button><button type="button" class="${s.real && r.k === 'l' ? 'sps' : 'pri'} spn" aria-describedby="spTx">${last ? T('Got it', 'Tushunarli') : T('Next', 'Keyingisi')} ${I('arrow-right')}</button></div>`;
@@ -114,8 +118,11 @@
         if (e.key === 'Tab') { const b = [...box.querySelectorAll('.spb button')]; e.preventDefault(); if (b.length) b[(b.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus() }
       } };
     document.addEventListener('click', R.clk, true); document.addEventListener('keydown', R.key, true); addEventListener('scroll', place, { passive: true }); addEventListener('resize', place);
+    let moved = 0; for (const n of ['wheel', 'touchmove']) box.addEventListener(n, () => { moved = 1 }, { passive: true });
     box.querySelectorAll('.spd').forEach(d => d.onclick = () => { if (!R) return; if (R.k === 'l') return stop('skip'); const g = box.querySelector('.spr'); g.classList.remove('hey'); void g.offsetWidth; g.classList.add('hey') });
-    R.iv = setInterval(() => { if (!R) return; if (other() || (R.k === 'h' && cv() === 'home' && !document.querySelector('#tyCard,#pdNext'))) return stop('skip'); if (R.el && (!R.el.isConnected || !seen(R.el))) { R.el = null; return wait() } place() }, 250);
+    R.iv = setInterval(() => { if (!R) return; if (other() || (R.k === 'h' && cv() === 'home' && !document.querySelector('#tyCard,#pdNext'))) return stop('skip'); if (R.el && (!R.el.isConnected || !seen(R.el))) { R.el = null; return wait() }
+      if (R.el && R.k === 'h' && Date.now() - R.t0 < 2500 && !moved) aim(R.el); /* the home page still grows after it opens (cards from the server) */
+      place() }, 250);
     wait();
   }
 
