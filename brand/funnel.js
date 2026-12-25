@@ -33,10 +33,11 @@
      tour  = the tap-through demo #tur for guests; path = 7 first steps for a new student (home card + page bar) (brand/tour.js)
      focus = a guest's first screen has one thing to do: no Premium button in the hero, no bottom menu until they scroll
      spot  = the spotlight tour: one lit button at a time on the first visit and on a new student's first home page (brand/spot.js)
-     link: the closable "connect the bot" card on the home page of a student whose Telegram is not
+     auto1 = 1 opens the first practice (Reading Test 1, 3 gaps) by itself right after sign-up; 0 since 2026-12-26 (Islamov)
+     link  = the closable "connect the bot" card on the home page of a student whose Telegram is not
              connected (botCard); 0 = the old bot page after the first practice
      cont  = the unfinished test travels with the account (brand/prep.js contSave) */
-  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, link: 1, cont: 1, tour: 1, path: 1, focus: 1, spot: 1 };
+  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, link: 1, cont: 1, tour: 1, path: 1, focus: 1, spot: 1, auto1: 0 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
 
   /* ---------- 4. source tag names for the Statistika page ---------- */
@@ -72,7 +73,7 @@
         if (isNew && nx !== 'rprem') { /* a student on the way to payment goes straight to payment, with no extra pages (2026-12-22) */
           /* quiet onboarding (2026-12-16): no automatic pop-ups between sign-up and the first result (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
-          if (!nx || nx === 'home') S('afterLogin', 'first');
+          if (!nx || nx === 'home') S('afterLogin', FX('auto1') ? 'first' : 'home'); /* 2026-12-26, Islamov: no test opens by itself; home + the guided tour (brand/spot.js) */
           for (const k of ['botul', 'botc', 'obvN', 'obv2']) try { localStorage.removeItem('mls_' + k) } catch (e) { } /* another student signed up on this phone before */
           S('obv', Date.now());
         }
