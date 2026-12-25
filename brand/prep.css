@@ -711,3 +711,19 @@ html:not([data-pt=dark]) .dlhero h1{color:var(--ink)}html:not([data-pt=dark]) .d
 /* prices on the landing: one line per plan */
 .lpl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 14px}.lpl div{padding:8px 12px;border-radius:var(--r);background:var(--card2);border:1px solid var(--line)}.lpl b{display:block;font-size:15px}.lpl small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--mut)}
 .lota{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:var(--r-md);background:var(--mint-s);color:var(--ink)}.lota>svg{flex:none;width:24px;height:24px;color:var(--mint-d)}.lota span{flex:1 1 220px;min-width:0}.lota b{display:block;font-size:16px}.lota small{display:block;margin-top:2px;font-size:14px;line-height:1.4}.lota button{min-height:44px}
+
+/* question 1 of the 1-minute exercise on a guest's first screen (brand/ux.js uxHero + the early copy in index.html) */
+.uhq{margin:0 0 16px;padding:14px 16px 16px;border-radius:18px;background:var(--card);border:1.5px solid color-mix(in srgb,var(--acc) 55%,var(--line));box-shadow:0 18px 40px -28px rgba(15,42,74,.5);max-width:560px;color:var(--ink)}
+.uhq small{display:block;font-size:13.5px;font-weight:700;color:var(--mut)}
+.uhq p{margin:4px 0 8px;font-size:17px;line-height:1.4;font-weight:600;color:var(--ink)}
+.uhq b{display:block;font-size:16px;margin-bottom:10px;color:var(--ink)}
+.uhq div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.uhq button{min-height:50px;padding:4px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:800;justify-content:center}
+.uhq button.on,.uhq button:active{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
+@media(hover:hover){.uhq button:hover{border-color:var(--acc)}}
+html section.ph.hq .in>div:first-child{display:flex;flex-direction:column;align-items:stretch}
+section.ph.hq .eyb{align-self:flex-start}section.ph.hq p.lead{order:3;margin:18px 0 0!important}section.ph.hq .lsub{order:4}section.ph.hq .prslot{order:5}section.ph.hq .stats{order:6}
+@media(max-width:560px){html section.ph.hq h1{font-size:30px;margin:12px 0 14px}}
+/* sign-up page: what the student has already done, on top */
+.uacc{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--mint-s,#e2f8ee);color:var(--ink);line-height:1.45;font-size:15.5px}.uacc b{display:block;font-size:17px}
+html[data-pt=dark] .uacc{background:color-mix(in srgb,var(--acc) 14%,var(--card))}

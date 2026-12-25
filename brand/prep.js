@@ -256,10 +256,11 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const chips = [T('Real exam format', 'Haqiqiy imtihon formati'), T('Explanations in Uzbek', 'Oʻzbekcha izohlar'), T('Writing feedback', 'Writing feedback'), T('Telegram reminders', 'Telegram eslatmalar'), T('Works in Telegram', 'Telegram ichida ishlaydi')];
     /* a parent who opened the link the student sent (?src=ota, brand/boost.js) */
     const ota = /[?&]src=ota\b/.test(location.search) ? `<div class="lota">${I('graduation-cap')}<span><b>${T('Your child is preparing for Multilevel here', 'Farzandingiz shu yerda Multilevelga tayyorlanmoqda')}</b><small>${T('Tests, checked Writing and a daily plan. See the plans and what each one opens.', 'Testlar, tekshirilgan Writing va kunlik reja. Tariflarni va har biri nimani ochishini koʻring.')}</small></span><button type="button" data-go="premium">${T('See the prices', 'Narxlarni koʻrish')}</button></div>` : '';
-    app.innerHTML = `${ota}<section class="ph"><div class="in"><div>
+    const hq = !ota && window.uxHero ? uxHero() : '';
+    app.innerHTML = `${ota}<section class="ph${hq ? ' hq' : ''}"><div class="in"><div>
       <span class="eyb"><i></i>${T('Multilevel / CEFR preparation', 'Multilevel / CEFR tayyorgarlik')}</span>
       <h1>${T('Prepare for Multilevel <span>anywhere</span>. At home, on the way, on your phone.', 'Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.')}</h1>
-      <p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
+      ${hq}<p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
       <div class="cta"><button class="pri big" data-go="welcome">${T('Start free · 1 minute', 'Bepul boshlash · 1 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
       <p class="lsub"><span>${I('shield-check')} ${T('No card needed', 'Karta kerak emas')}</span> <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
       ${window.SITE === 'prep' && typeof cloudOn === 'function' && cloudOn() ? '<div class="prslot" id="prSlot"></div>' : ''}

@@ -855,12 +855,17 @@ function stDone(r, pw, isNew) {
 function rdLogin(mode) {
   mode = mode || store.get('authMode', store.get('lastName', '') ? 'in' : 'up');
   const up = mode === 'up', rs = mode === 'reset', nw = up || rs, tgR = rs && RD.tgReset !== false;
+  /* 2026-12-25: half of the new devices that opened this page left it. What the student already did goes on top; links for old accounts only under "Kirish" */
+  const acc = up && window.PREP_FIX && PREP_FIX.acc, aev = n => { if (window.prepEv) try { prepEv('acc_' + n) } catch (x) { } };
+  const onb = acc ? store.get('onb', null) : null, qkr = up && window.uxQk ? uxQk() : null, exd = onb && window.uxExLeft ? uxExLeft(onb.exam) : 0;
+  const goal = onb && onb.target ? [T(`Goal ${esc(onb.target)}`, `Maqsad: ${esc(onb.target)}`), +onb.mins ? T(`${+onb.mins} minutes a day`, `kuniga ${+onb.mins} daqiqa`) : '', exd > 0 ? T(`${exd} days to the exam`, `imtihongacha ${exd} kun`) : ''].filter(Boolean).join(', ') + '. ' : '';
+  const strip = acc && (goal || qkr) ? `<div class="uacc"><b>${T('Last step: a free account', 'Oxirgi qadam: bepul akkaunt')}</b>${goal}${qkr ? T(`Your result ${qkr.c}/${qkr.n} and ${qkr.xp} XP will be saved here.`, `Natijangiz ${qkr.c}/${qkr.n}: ${qkr.xp} XP shu akkauntga yoziladi.`) : ''}</div>` : '';
   const tab = (m, t, h) => `<div style="flex:1;min-width:0"><button type="button" data-am="${m}" class="${mode === m ? 'pri' : ''}" style="width:100%">${t}</button><small class="note" style="display:block;text-align:center;font-size:12.5px;line-height:1.3;margin-top:5px">${h}</small></div>`;
   app.innerHTML = `<form class="card" id="phF" style="max-width:480px;margin:4vh auto 0" autocomplete="on">
-  <div class="row" style="gap:8px;margin-bottom:14px;align-items:flex-start;flex-wrap:nowrap">${tab('up', T('Sign up', 'Roʻyxatdan oʻtish'), T('for those coming for the first time', 'birinchi marta kirayotganlar uchun'))}${tab('in', T('Log in', 'Kirish'), T('already signed up, coming back', 'roʻyxatdan oʻtgan, qayta kirayotganlar uchun'))}</div>
+  ${strip}<div class="row" style="gap:8px;margin-bottom:14px;align-items:flex-start;flex-wrap:nowrap">${tab('up', T('Sign up', 'Roʻyxatdan oʻtish'), T('for those coming for the first time', 'birinchi marta kirayotganlar uchun'))}${tab('in', T('Log in', 'Kirish'), T('already signed up, coming back', 'roʻyxatdan oʻtgan, qayta kirayotganlar uchun'))}</div>
   <h1 style="font-size:28px;margin:0 0 6px">${up ? T('Create your account', 'Akkaunt yaratish') : rs ? T('New password', 'Parolni yangilash') : T('Welcome back', 'Xush kelibsiz')}</h1>
   <p class="note" style="margin-top:0">${up ? T('Phone number, your full name and a strong password. You will log in with the phone number and this password.', 'Telefon raqam, ism-familiya va kuchli parol. Keyin telefon raqam va shu parol bilan kirasiz.') : rs ? (tgR ? T('Write your phone number and tap “Get a code in Telegram”. Our bot sends a 6-digit code; write it here with a new password. Your results stay.', 'Telefon raqamingizni yozing va «Telegram orqali kod olish»ni bosing. Botimiz 6 xonali kod yuboradi: uni shu yerga yangi parol bilan yozing. Natijalaringiz saqlanib qoladi.') : T('Write the phone number and the first name and surname of your account, then choose a new password. Your results stay.', 'Akkauntingizdagi telefon raqam va ism-familiyani yozing, keyin yangi parol tanlang. Natijalaringiz saqlanib qoladi.')) : T('Your phone number and password.', 'Telefon raqamingiz va parolingiz.')}</p>
-  ${up && window.uxQk && uxQk() ? `<p style="margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--mint-s,#e2f8ee);font-weight:600">${T(`Your result ${uxQk().c}/${uxQk().n} and ${uxQk().xp} XP will be saved here.`, `Natijangiz ${uxQk().c}/${uxQk().n}: ${uxQk().xp} XP shu akkauntga yoziladi.`)}</p>` : ''}
+  ${!acc && up && window.uxQk && uxQk() ? `<p style="margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--mint-s,#e2f8ee);font-weight:600">${T(`Your result ${uxQk().c}/${uxQk().n} and ${uxQk().xp} XP will be saved here.`, `Natijangiz ${uxQk().c}/${uxQk().n}: ${uxQk().xp} XP shu akkauntga yoziladi.`)}</p>` : ''}
   <label for="ph_n">${T('Phone number', 'Telefon raqam')}</label><div style="display:flex;gap:8px;align-items:center"><span class="pill" style="flex:none;font-size:16px;padding:10px 12px">+998</span><input id="ph_n" inputmode="tel" maxlength="14" placeholder="90 123 45 67" autocomplete="tel-national" value="${esc(store.get('lastPhone', ''))}"></div>
   ${nw ? `${tgR ? `<button type="button" id="ph_tg" class="pri" style="width:100%;margin-top:12px">📲 ${T('Get a code in Telegram', 'Telegram orqali kod olish')}</button><p class="note" id="ph_tgn" style="font-size:14px;margin:6px 0 0"></p><label for="ph_code">${T('Code from the bot', 'Botdan kelgan kod')}</label><input id="ph_code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="123456">` : `<label for="ph_name">${T('First name and surname', 'Ism va familiya')}</label><input id="ph_name" maxlength="80" autocomplete="name" placeholder="${T('e.g. Aziza Karimova', 'masalan: Aziza Karimova')}">`}
   ${pwBox('ph_pw', rs ? T('New password', 'Yangi parol') : T('Password', 'Parol'), 'new-password')}<div class="note" id="ph_rl" style="margin:6px 0 0;font-size:14px"></div>
@@ -869,9 +874,9 @@ function rdLogin(mode) {
   ${up && window.SITE === 'prep' ? `<p class="note" style="font-size:13.5px;margin:10px 0 0">${T('By signing up you accept the <a href="oferta.html" target="_blank">public offer</a> and the <a href="maxfiylik.html" target="_blank">privacy policy</a>.', 'Roʻyxatdan oʻtib, <a href="oferta.html" target="_blank">ommaviy oferta</a> va <a href="maxfiylik.html" target="_blank">maxfiylik siyosati</a> shartlariga rozilik bildirasiz.')}</p>` : ''}
   <p class="note" id="ph_err" role="alert" style="color:var(--red);min-height:22px"></p><button class="pri big" style="width:100%" type="submit" id="ph_go">${up ? T('Create my account', 'Akkaunt yaratish') : rs ? T('Save the new password', 'Yangi parolni saqlash') : T('Log in', 'Kirish')}</button>
   ${mode === 'in' ? `<button type="button" id="ph_fg" style="width:100%;margin-top:10px">🔑 ${T('Forgot your password? Make a new one', 'Parolni unutdingizmi? Yangilash')}</button>` : rs ? `<button type="button" data-am="in" style="width:100%;margin-top:10px">← ${T('Back to log in', 'Kirishga qaytish')}</button>` : ''}
-  <p class="note" style="text-align:center;margin:14px 0 0">${T('Old account without a phone number?', 'Telefon raqamsiz eski akkauntmi?')} <a href="#" id="toGrp">${T('Log in with your old group code', 'Eski guruh kodi bilan kirish')}</a></p></form>`;
+  <p class="note"${acc ? ' hidden' : ''} style="text-align:center;margin:14px 0 0">${T('Old account without a phone number?', 'Telefon raqamsiz eski akkauntmi?')} <a href="#" id="toGrp">${T('Log in with your old group code', 'Eski guruh kodi bilan kirish')}</a></p></form>`;
   const F = $('#phF'); pwWire(F);
-  F.addEventListener('input', () => { $('#ph_err').textContent = '' });
+  let typed = 0; F.addEventListener('input', () => { $('#ph_err').textContent = ''; if (up && !typed) { typed = 1; aev('type') } });
   F.querySelectorAll('[data-am]').forEach(b => b.onclick = () => { store.set('authMode', b.dataset.am); rdLogin(b.dataset.am) });
   const tgb = $('#ph_tg'); if (tgb) tgb.onclick = async () => {
     const er = $('#ph_err'), ph = phv(); if (!/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
@@ -894,6 +899,7 @@ function rdLogin(mode) {
   if (nw) pwRules($('#ph_pw'), phv, $('#ph_rl'));
   F.onsubmit = async e => {
     e.preventDefault(); const er = $('#ph_err'), ph = phv(), pw = $('#ph_pw').value;
+    if (up) { aev('try'); setTimeout(() => { if (er.textContent) aev('bad') }, 0) }
     if (!/^\d{9}$/.test(ph)) return er.textContent = T('Write 9 digits, e.g. 90 123 45 67.', '9 ta raqam yozing, masalan: 90 123 45 67.');
     let name = '';
     if (nw) {
@@ -921,9 +927,10 @@ function rdLogin(mode) {
       if (r && r.error) throw new Error(r.error === 'locked' ? 'locked ' + (r.mins || 15) : r.error);
       if (!r || !r.sid) throw new Error('server');
       if (rs || (r && r.merged)) setTimeout(() => alertBox('✅ ' + (r.merged ? T('This number already had your account: it now has the new password, and your results are kept.', 'Bu raqamda akkauntingiz bor ekan: unga yangi parol oʻrnatildi, natijalaringiz saqlandi.') : T('New password saved. Your results are kept.', 'Yangi parol saqlandi. Natijalaringiz saqlanib qoldi.'))), 300);
+      if (up) aev('ok');
       stDone(r, pw, up && !r.merged);
     } catch (x) {
-      btn.disabled = false;
+      btn.disabled = false; if (up) aev('err');
       if (/no account/i.test(x.message) && !up) { store.set('authMode', 'up'); rdLogin('up'); const e2 = $('#ph_err'); if (e2) e2.textContent = stErr(x.message); return }
       er.textContent = /no reset/.test(x.message) ? T('Password reset is being set up. Write to the CEFRprep admin.', 'Parolni yangilash sozlanmoqda. CEFRprep adminiga yozing.') : stErr(x.message);
       if (/phone exists/i.test(x.message)) { /* the two ways out are right here, with the same number */

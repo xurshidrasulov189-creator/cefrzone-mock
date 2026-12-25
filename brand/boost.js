@@ -154,10 +154,11 @@
   const put = x => { try { x ? sessionStorage.setItem(K, JSON.stringify(x)) : sessionStorage.removeItem(K) } catch (e) { } };
   let ready = null, tm = 0, busy = 0;
   const isReady = () => ready || (ready = on() ? rpc('web_login_ready', {}).then(r => r === true, () => { ready = null; return false }) : Promise.resolve(false));
+  const newU = () => !!(window.PREP_FIX && PREP_FIX.acc && $q('#ph_name')); /* the sign-up form is open, not the log-in one */
   function draw(box, err) {
     const x = get();
     box.innerHTML = x ? `<div class="bxl2"><p>${T('Remember this number, you choose it in the bot:', 'Shu raqamni eslab qoling, botda uni tanlaysiz:')}</p><b class="bxn">${+x.num}</b><a class="btn big pri" id="bxTo" href="https://t.me/${encodeURIComponent(x.bot)}?start=w_${encodeURIComponent(x.code)}" target="_blank" rel="noopener">${I('send', '📨')} ${T('Open Telegram', 'Telegramni ochish')}</a><small>${T('Press Start, choose the number, then come back here. The site opens by itself.', '«Start»ni bosing, raqamni tanlang va shu yerga qayting. Sayt oʻzi ochiladi.')}</small><button type="button" class="bxl" id="bxNo">${T('Cancel', 'Bekor qilish')}</button></div>`
-      : `<button type="button" class="big" id="bxTg">${I('send', '📨')} ${T('Continue with Telegram', 'Telegram bilan kirish')}</button><small>${T('For new and old accounts. No password needed.', 'Yangi va eski akkaunt uchun. Parol kerak emas.')}</small>`;
+      : `<button type="button" class="big" id="bxTg">${I('send', '📨')} ${T('Continue with Telegram', newU() ? 'Telegram bilan davom etish' : 'Telegram bilan kirish')}</button><small>${newU() ? T('The quickest way: no phone number or password to type.', 'Eng tez yoʻl: telefon raqam va parol yozilmaydi.') : T('For new and old accounts. No password needed.', 'Yangi va eski akkaunt uchun. Parol kerak emas.')}</small>`;
     box.insertAdjacentHTML('beforeend', `<p class="note" role="alert" style="color:var(--red);margin:0;text-align:center">${err || ''}</p>`);
     const a = box.querySelector('#bxTg'); if (a) a.onclick = async () => {
       a.disabled = true; let win = null;
@@ -194,7 +195,7 @@
     if (!mini() && !/tgWebApp/.test(location.hash) && mode !== 'reset') isReady().then(ok => {
       const F = $q('#phF'); if (!ok || !F || F.querySelector('#bxTL') || F.querySelector('.gw-tg') || F.querySelector('#ph_code')) return;
       const b = document.createElement('div'); b.className = 'gw-tg'; b.id = 'bxTL'; const or = document.createElement('div'); or.className = 'gw-or'; or.textContent = T('or with a phone number', 'yoki telefon raqam bilan');
-      F.insertBefore(b, F.firstChild); b.after(or); draw(b); if (get()) poll(b);
+      const top = F.querySelector('.uacc'); if (top) top.after(b); else F.insertBefore(b, F.firstChild); b.after(or); draw(b); if (get()) poll(b);
     });
     return r;
   };
