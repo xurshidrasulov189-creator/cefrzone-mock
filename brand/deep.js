@@ -23,7 +23,7 @@
       history.replaceState(history.state, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
     }
   } catch (e) { }
-  window.prepGoing = () => !!code; /* came for one exact task: nothing else opens on the way (brand/funnel.js botDue) */
+  window.prepGoing = () => !!code; /* came for one exact task: nothing else opens on the way */
   async function goOn() {
     const v0 = cv();
     if (window.syncNow && me() && !(window.prepResume && prepResume())) await Promise.race([syncNow().catch(() => { }), new Promise(r => setTimeout(r, 4000))]); /* a new device: the unfinished test comes from the server */
@@ -63,6 +63,8 @@
     if (L.k === key && Date.now() - L.at < 7 * 864e5) return;
     let linked = !!m.tg; try { linked = linked || !!(JSON.parse(lg('gwme') || '{}') || {}).tg } catch (e) { }
     if (linked && u.allows_write_to_pm) return send();
+    /* not connected yet: the card on the home page asks (brand/funnel.js botCard), no window over the page (2026-12-26) */
+    if (!linked && window.PREP_FIX && PREP_FIX.link) return;
     /* a question at most once in 5 days, only on the home page and never on top of another automatic pop-up */
     if (!(W.isVersionAtLeast && W.isVersionAtLeast('6.9')) || Date.now() - (+lg('botask') || 0) < 5 * 864e5) return;
     if (cv() !== 'home' || busy() || (window.prepQuiet && prepQuiet())) return;
@@ -78,7 +80,7 @@
       `Bu Telegram «${m.name || ''}» akkauntiga ulansinmi? Bot har kuni qisqa vazifa yuboradi va akkaunt shu yerda parolsiz ochiladi.`), ok => { if (ok) allow() });
   }
 
-  /* the "connect the bot" page after the first result (brand/funnel.js RV.botul): the student's tap there is the yes.
+  /* the "connect the bot" card and page (brand/funnel.js botCard, RV.botul): the student's tap there is the yes.
      → 'ok' | 'no' (did not allow messages) | 'other' (this Telegram or account is connected elsewhere) | 'err' */
   window.prepTgMini = () => { const W = window.Telegram && Telegram.WebApp; return !!(W && W.initData && window.gwFnPost && W.isVersionAtLeast && W.isVersionAtLeast('6.9')) };
   window.prepTgWrites = () => { try { return !!Telegram.WebApp.initDataUnsafe.user.allows_write_to_pm } catch (e) { return false } };

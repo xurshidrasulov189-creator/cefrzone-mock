@@ -90,7 +90,7 @@
      Before, the first student's words, mistakes and level stayed on the phone: the next one saw them and they were merged into
      the second account. Now everything of that student is put aside in mls_sya_<sid>, removed from the pages, sent to the server
      once more (what was not sent yet), and it comes back when the same student logs in here again. */
-  const LOCAL = ['rdme', 'meCache', 'rdcur', 'lscur', 'wrcur', 'wrpre', 'wrheld', 'route', 'pmPlanD', 'hwg', 'hwck', 'gwme', 'gwday', 'frzmax', 'smCur', 'tgok', 'examPend', 'mineDay', 'lastTest', 'lastres', 'contd', 'botn', 'botNext', 'payAgain', 'pmNew', 'pmExt', 'qk', 'yol', 'spoth'];
+  const LOCAL = ['rdme', 'meCache', 'rdcur', 'lscur', 'wrcur', 'wrpre', 'wrheld', 'route', 'pmPlanD', 'hwg', 'hwck', 'gwme', 'gwday', 'frzmax', 'smCur', 'tgok', 'examPend', 'mineDay', 'lastTest', 'lastres', 'contd', 'botc', 'payAgain', 'pmNew', 'pmExt', 'qk', 'yol', 'spoth'];
   const BOX = P + 'sya_', DRAFT = /^mls_hw(wr|sc|dt|cel|px|pxt|pxf)_/;
   const lk = () => { const o = []; try { for (let i = 0; i < localStorage.length; i++) o.push(localStorage.key(i)) } catch (e) { } return o };
   const rm = k => { try { rawDel.call(localStorage, k) } catch (e) { } };

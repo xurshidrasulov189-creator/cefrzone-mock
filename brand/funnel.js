@@ -33,8 +33,8 @@
      tour  = the tap-through demo #tur for guests; path = 7 first steps for a new student (home card + page bar) (brand/tour.js)
      focus = a guest's first screen has one thing to do: no Premium button in the hero, no bottom menu until they scroll
      spot  = the spotlight tour: one lit button at a time on the first visit and on a new student's first home page (brand/spot.js)
-     link  = (2026-12-26, Islamov) the bot page comes right after sign-up, before the first practice, and once in a while for every student
-             whose Telegram is not connected (botDue); 0 = only after the first practice, as before
+     link: the closable "connect the bot" card on the home page of a student whose Telegram is not
+             connected (botCard); 0 = the old bot page after the first practice
      cont  = the unfinished test travels with the account (brand/prep.js contSave) */
   window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, link: 1, cont: 1, tour: 1, path: 1, focus: 1, spot: 1 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
@@ -73,8 +73,7 @@
           /* quiet onboarding (2026-12-16): no automatic pop-ups between sign-up and the first result (brand/prep.js prepQuiet) */
           if (window.prepObStart) prepObStart();
           if (!nx || nx === 'home') S('afterLogin', 'first');
-          if (FX('link')) { S('botNext', { v: G('afterLogin', 'first'), at: Date.now() }); S('afterLogin', 'botul') } /* the bot page, then what the student came for */
-          for (const k of ['botul', 'botn', 'obvN', 'obv2']) try { localStorage.removeItem('mls_' + k) } catch (e) { } /* another student signed up on this phone before */
+          for (const k of ['botul', 'botc', 'obvN', 'obv2']) try { localStorage.removeItem('mls_' + k) } catch (e) { } /* another student signed up on this phone before */
           S('obv', Date.now());
         }
       } catch (e) { }
@@ -124,20 +123,8 @@
   };
   /* the intro video, then the channel page: once, the first time a new student goes home (after the first practice, or after
      leaving it). mls_obv = time of the sign-up; dropped after 3 days. */
-  /* is it time for the bot page? mls_botn = {n: times seen, at}. 1st: at sign-up (an older student: the next visit to the home page),
-     2nd: after the first practice (or 20 h), then after 4, 7 and 14 days, and every 14 days. Once per session, never with a connected Telegram. */
-  const botLinked = () => { const m = ME() || {}, g = G('gwme', {}) || {}; return !!(m.tg || g.tg || (m.sid && G('tgok', '') === m.sid)) };
-  function botDue() {
-    if (!FX('link') || !ME() || !ME().sid || botLinked() || (window.prepGoing && prepGoing())) return false;
-    const b = G('botn', null) || { n: 0, at: 0 }, gone = Date.now() - (+b.at || 0), D1 = 864e5;
-    try { if (sessionStorage.getItem('mls_bots') === String(b.n)) return false } catch (e) { return false }
-    if (b.n === 0) return true;
-    if (b.n === 1) return Object.keys(G('rdbest', {}) || {}).length + Object.keys(G('lsbest', {}) || {}).length > 0 || gone > 20 * 36e5;
-    return gone > (b.n === 2 ? 4 : b.n === 3 ? 7 : 14) * D1;
-  }
   const oHome = window.prepHome;
   if (typeof oHome === 'function') window.prepHome = function () {
-    if (botDue()) return go('botul');
     const o2 = G('obv2', null);
     if (o2 && ME() && DAY() > o2.d) { try { localStorage.removeItem('mls_obv2'); } catch (e) { } S('obvN', 9); S('obv', o2.at) }
     const at = G('obv', 0);
@@ -148,7 +135,7 @@
       if (FX('bot') && !FX('link') && !G('botul', null) && k < 2 && Date.now() - at < 3 * 864e5) { S('obvN', k + 1); return go('botul') }
       try { localStorage.removeItem('mls_obv') } catch (e) { }
       if (FX('bot') && (k || FX('link')) && k < 9) { S('obv2', { at, d: DAY() }); return oHome.apply(this, arguments) } /* the intro video and the channel page wait until the next day */
-      const ch = !G('chan', null) && !(FX('link') && botLinked()) /* the bot itself asks for the channel */, vi = !G('intro', null);
+      const ch = !G('chan', null) && !(FX('link') && G('tgok', '') === ME().sid) /* the bot itself asks for the channel */, vi = !G('intro', null);
       if (Date.now() - at < 3 * 864e5 && (ch || vi)) {
         if (ch) S('chanNext', 'home');
         if (vi) S('introNext', ch ? 'kanal' : 'home');
@@ -158,21 +145,20 @@
     return oHome.apply(this, arguments);
   };
 
-  /* ---------- 4b. connect the bot (#botul, PREP_FIX.bot / link; when: botDue above) ----------
-     Browser: t.me/<bot>?start=s_<code> (rpc student_tg, asked before the tap: phones block a window opened after a wait);
-     on return we ask student_tg again. Mini app: Telegram's own "allow messages" window (brand/deep.js prepTgLink).
-     Already connected, or the server does not answer: straight to the home page, the student is never held here. */
+  /* ---------- 4b. connect the bot (PREP_FIX.bot / link) ----------
+     2026-12-26, Islamov: no page after sign-up any more (it sent the student to Telegram and back). Instead a plain card on the
+     home page, which can be closed: hidden 3 days, then 7, then 14. It never blocks anything.
+     Telegram's rule: a bot may write only after the student agrees inside Telegram. In the mini app that is one tap
+     (requestWriteAccess, brand/deep.js prepTgLink); from a browser it is t.me/<bot>?start=s_<code> and "Start", no other way.
+     #botul = the help page behind the card's small link: QR for a computer, copy the link, browser reminders. */
   const tgAsk = () => { const m = ME(); return m && m.sid && m.pin ? Promise.race([rpc('student_tg', { p_sid: m.sid, p_pin: m.pin }), new Promise(r => setTimeout(() => r(null), 7000))]).catch(() => null) : Promise.resolve(null) };
   RV.botul = async function () {
-    const nx0 = G('botNext', null), nx = nx0 && Date.now() - nx0.at < 36e5 && nx0.v !== 'botul' ? String(nx0.v) : ''; /* only right after sign-up */
     if (!ME()) return go('home');
-    try { sessionStorage.setItem('mls_bots', String((G('botn', null) || { n: 0 }).n)) } catch (e) { }
     const mini = !!(window.prepTgMini && prepTgMini()), here = () => cv() === 'botul' && !done;
     let done = false, busyB = false, away = false;
-    const end = s => { if (done) return; done = true; off(); S('botul', { s, at: Date.now() }); ev('bot_' + s); try { localStorage.removeItem('mls_botNext') } catch (e) { }
+    const end = s => { if (done) return; done = true; off(); S('botul', { s, at: Date.now() }); ev('bot_' + s);
       if (cv() !== 'botul') return;
       try { const h = history.state; if (h && h.cpv === 'botul') history.replaceState({ cpv: 'home', id: null }, '', location.pathname + location.search) } catch (e) { } /* the Back button must not return here */
-      if (nx && nx !== 'home') return go(nx); /* guide.js puts back the exact test the student tapped before sign-up */
       go('home') };
     const onVis = () => { if (document.visibilityState === 'visible' && away && here()) setTimeout(check, 700) };
     const off = () => { document.removeEventListener('visibilitychange', onVis); window.removeEventListener('focus', onVis); window.removeEventListener('pageshow', onVis) };
@@ -184,16 +170,15 @@
     if (t.linked && (!mini || prepTgWrites())) { store.set('tgok', ME().sid); return end('had') }
     const url = 'https://t.me/' + encodeURIComponent(t.bot) + '?start=s_' + encodeURIComponent(t.code || ''), n = window.uxTodayWrong ? uxTodayWrong() : 0;
     ev('bot_seen');
-    { const n0 = (+(G('botn', null) || {}).n || 0) + 1; S('botn', { n: n0, at: Date.now() }); try { sessionStorage.setItem('mls_bots', String(n0)) } catch (e) { } if (nx) ev('bot_new') }
     const desk = !mini && matchMedia('(min-width:760px) and (pointer:fine)').matches, push = !mini && window.gwPushCan && gwPushCan();
     app.innerHTML = `<div class="uob fnch"><div class="card" style="padding:22px 20px;text-align:center">
       <span class="fnchi">${I('send')}</span>
-      <h1 style="margin:12px 0 6px;font-size:clamp(23px,5.8vw,29px)">${nx ? T('Account ready. Connect the bot', 'Akkaunt tayyor. Endi botga ulaning') : T('The bot reminds you where you stopped', 'Bot toʻxtagan joyingizni eslatadi')}</h1>
-      <p class="sub" style="margin:0 0 14px">${n ? T(`You have ${n} mistakes to fix. `, `Tuzatadigan ${n} ta xatongiz bor. `) : ''}${T('One short task in the morning and one in the evening, with a button that opens it.', 'Ertalab va kechqurun bittadan qisqa vazifa keladi, tugmasi mashqni oʻzi ochadi.')}${nx ? ' ' + T('Then you go straight on.', 'Keyin darhol davom etasiz.') : ''}</p>
+      <h1 style="margin:12px 0 6px;font-size:clamp(23px,5.8vw,29px)">${T('The bot reminds you where you stopped', 'Bot toʻxtagan joyingizni eslatadi')}</h1>
+      <p class="sub" style="margin:0 0 14px">${n ? T(`You have ${n} mistakes to fix. `, `Tuzatadigan ${n} ta xatongiz bor. `) : ''}${T('One short task in the morning and one in the evening, with a button that opens it.', 'Ertalab va kechqurun bittadan qisqa vazifa keladi, tugmasi mashqni oʻzi ochadi.')}</p>
       ${mini ? `<button type="button" class="pri big ugo" id="btGo">${I('send')}${T('Connect the bot', 'Botni ulash')}</button>` : `<a class="btn pri big ugo" id="btGo" href="${esc(url)}" target="_blank" rel="noopener">${I('send')}${T('Connect the bot', 'Botni ulash')}</a>`}
       <p class="note" id="btMsg" role="status" style="margin:12px 0 0">${mini ? T(`Your Telegram is connected to the account “${esc(ME().name || '')}”, and the account opens here without a password.`, `Telegramingiz «${esc(ME().name || '')}» akkauntiga ulanadi va akkaunt shu yerda parolsiz ochiladi.`) : T(`1. Tap "Start" in the bot.<br>2. Join the channel.<br>3. Come back here.<br>Use only your own Telegram: it opens the account “${esc(ME().name || '')}” without a password.`, `1. Botda «Start»ni bosing.<br>2. Kanalga obuna boʻling.<br>3. Shu yerga qayting.<br>Faqat oʻz Telegramingizdan kiring: u «${esc(ME().name || '')}» akkauntini parolsiz ochadi.`)}</p>
-      <p class="note" style="margin:10px 0 0"><a href="#" id="btNo" class="fnlt" aria-expanded="false">${T('No Telegram, or it does not open', 'Telegramim yoʻq yoki ochilmayapti')}</a><a href="#" id="btLater" class="fnlt">${T('Later', 'Keyinroq')}</a></p>
-      <div id="btHelp" class="fnhp" hidden>
+      <p class="note" style="margin:10px 0 0"><a href="#" id="btNo" class="fnlt" aria-expanded="false"${FX('link') ? ' hidden style="display:none"' : ''}>${T('No Telegram, or it does not open', 'Telegramim yoʻq yoki ochilmayapti')}</a><a href="#" id="btLater" class="fnlt">${T('Later', 'Keyinroq')}</a></p>
+      <div id="btHelp" class="fnhp"${FX('link') ? '' : ' hidden'}>
         ${desk ? `<div id="btQr" class="fnqr"></div><p class="note" style="margin:8px 0 12px">${T('Point your phone camera at the code: the bot opens in Telegram on the phone.', 'Telefon kamerasini shu kodga tuting: bot telefoningizdagi Telegramda ochiladi.')}</p>` : ''}
         ${mini ? '' : `<p class="note" style="margin:0 0 6px"><b>${T('Do not give this link to anyone: it opens your account.', 'Bu havolani hech kimga bermang: u akkauntingizni ochadi.')}</b> ${T('Send it to yourself in Telegram and tap it there.', 'Telegramda oʻzingizga yuborib, oʻsha yerda bosing.')}</p><button type="button" class="ugo" id="btCopy" style="margin-bottom:12px">${I('copy')}${T('Copy the bot link', 'Bot havolasini nusxalash')}</button>`}
         ${push ? `<button type="button" class="ugo" id="btPush">${I('bell')}${T('No Telegram: remind me in the browser', 'Telegram yoʻq: brauzer eslatsin')}</button>` : ''}
@@ -215,9 +200,11 @@
         : r === 'other' ? T('Could not connect. This Telegram may already be connected to another account: check the Account page.', 'Ulanmadi. Bu Telegram boshqa akkauntga ulangan boʻlishi mumkin: Akkaunt sahifasida tekshiring.')
           : T('Could not connect. Check your internet and try again.', 'Ulanmadi. Internetni tekshirib, yana urinib koʻring.'));
     };
+    const drawQr = () => { const Q = q$('#btQr'); if (Q && !Q.firstChild && window.loadQR) loadQR().then(() => { if (Q.isConnected && typeof qrSvg === 'function') { Q.innerHTML = qrSvg(url, 190); away = true } }).catch(() => { }); };
+    if (FX('link')) drawQr();
     q$('#btNo').onclick = e => {
       e.preventDefault(); const h = q$('#btHelp'), on = h.hidden; h.hidden = !on; e.currentTarget.setAttribute('aria-expanded', String(on)); if (!on) return; ev('bot_help');
-      const Q = q$('#btQr'); if (Q && !Q.firstChild && window.loadQR) loadQR().then(() => { if (Q.isConnected && typeof qrSvg === 'function') { Q.innerHTML = qrSvg(url, 190); away = true } }).catch(() => { });
+      drawQr();
       h.scrollIntoView({ block: 'nearest' });
     };
     const cp = q$('#btCopy'); if (cp) cp.onclick = async () => { away = true; try { await navigator.clipboard.writeText(url); msg(T('Copied. Paste it in Telegram and tap it.', 'Nusxalandi. Telegramga joylab, ustiga bosing.')) } catch (e) { window.rdCopyDlg && rdCopyDlg(url, T('Copy the link:', 'Havolani nusxalang:')) } };
@@ -225,6 +212,50 @@
     q$('#btSkip').onclick = () => { if (window.prepTgAsked) prepTgAsked(); end('later') };
     q$('#btLater').onclick = e => { e.preventDefault(); if (window.prepTgAsked) prepTgAsked(); end('later') };
   };
+
+  /* the card on the home page */
+  let bcT = null, bcAway = false, bcBusy = false; /* bcT = {sid, at, r}: the last answer of student_tg */
+  const bcHide = () => { const c = G('botc', null); return !!c && Date.now() - (+c.at || 0) < [3, 7, 14][Math.min(2, Math.max(0, (+c.n || 1) - 1))] * 864e5 };
+  async function botCard(fresh) {
+    if (!FX('link') || !ME() || !ME().sid || cv() !== 'home' || G('tgok', '') === ME().sid || bcHide()) return;
+    const sid = ME().sid;
+    /* the mini app: Telegram's script comes last, and only with it the button connects in one tap */
+    const inM = /tgWebApp/.test(location.hash) || /tgWebApp/.test(sessionStorage.getItem('mls_tgh') || '');
+    for (let i = 0; i < 20 && inM && !(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); i++) await new Promise(r => setTimeout(r, 300));
+    if (fresh || !bcT || bcT.sid !== sid || Date.now() - bcT.at > 10 * 6e4) { const r = await tgAsk(); if (r) bcT = { sid, at: Date.now(), r } }
+    if (!bcT || !ME() || ME().sid !== sid || bcT.sid !== sid || cv() !== 'home') return;
+    const t = bcT.r, old = q$('#pdBot'), slot = q$('#pdSlot');
+    if (t.linked) { store.set('tgok', sid); if (old) bcOk(old); return }
+    if (old || !slot || !t.bot || !t.code) return;
+    const mini = !!(window.prepTgMini && prepTgMini()), url = 'https://t.me/' + encodeURIComponent(t.bot) + '?start=s_' + encodeURIComponent(t.code), nm = esc(ME().name || '');
+    const c = document.createElement('div'); c.className = 'card bcard'; c.id = 'pdBot';
+    c.innerHTML = `<button type="button" class="bcx" id="bcX" aria-label="${T('Close', 'Yopish')}">${I('x')}</button><span class="fnchi">${I('send')}</span>
+      <div class="bct"><b>${T('Connect the bot to use the platform fully', 'Platformadan toʻliq foydalanish uchun botga ulaning')}</b>
+      <p>${T('One short practice in the morning and one in the evening, and a reminder where you stopped.', 'Ertalab va kechqurun bittadan qisqa mashq keladi, toʻxtagan joyingizni eslatadi.')}</p></div>
+      ${mini ? `<button type="button" id="bcGo">${I('check')}${T('I agree, connect', 'Roziman, ulash')}</button>` : `<a class="btn" id="bcGo" href="${esc(url)}" target="_blank" rel="noopener">${I('send')}${T('Connect', 'Botga ulash')}</a>`}
+      <small id="bcMsg" role="status">${mini ? T(`This Telegram will open the account “${nm}” without a password.`, `Shu Telegram «${nm}» akkauntini parolsiz ochadi.`) : T('Telegram opens: tap "Start". Use only your own Telegram, it opens your account without a password.', 'Telegram ochiladi, «Start»ni bosing. Faqat oʻz Telegramingizdan: u akkauntingizni parolsiz ochadi.') + ` <a href="#" data-go="botul">${T('Does it not open?', 'Ochilmayaptimi?')}</a>`}</small>`;
+    slot.before(c);
+    try { if (!sessionStorage.getItem('mls_bcs')) { sessionStorage.setItem('mls_bcs', '1'); ev('bot_seen') } } catch (e) { }
+    c.querySelector('#bcX').onclick = () => { S('botc', { n: (+(G('botc', null) || {}).n || 0) + 1, at: Date.now() }); if (window.prepTgAsked) prepTgAsked(); ev('bot_later'); c.remove() };
+    c.querySelector('#bcGo').onclick = async () => {
+      ev('bot_tap'); if (!mini) { bcAway = true; return }
+      if (bcBusy) return; bcBusy = true; const r = await prepTgLink(); bcBusy = false; if (!c.isConnected) return;
+      if (r === 'ok') { store.set('tgok', sid); return bcOk(c) }
+      c.querySelector('#bcMsg').textContent = r === 'no' ? T('Messages are not allowed, so the bot cannot write. You can try again.', 'Xabarga ruxsat berilmadi, shuning uchun bot yoza olmaydi. Yana urinib koʻrishingiz mumkin.')
+        : r === 'other' ? T('This Telegram may already be connected to another account: check the Account page.', 'Bu Telegram boshqa akkauntga ulangan boʻlishi mumkin: Akkaunt sahifasida tekshiring.')
+          : T('Could not connect. Check your internet and try again.', 'Ulanmadi. Internetni tekshirib, yana urinib koʻring.');
+    };
+  }
+  function bcOk(c) { ev('bot_ok'); c.classList.add('ok'); c.innerHTML = `<span class="fnchi">${I('check')}</span><div class="bct"><b>${T('The bot is connected', 'Bot ulandi')}</b><p>${T('The first practice comes to your Telegram.', 'Birinchi mashq Telegramingizga keladi.')}</p></div>` }
+  const bcBack = () => { if (bcAway && document.visibilityState === 'visible' && cv() === 'home') { bcAway = false; setTimeout(() => botCard(true), 700) } };
+  document.addEventListener('visibilitychange', bcBack); window.addEventListener('focus', bcBack);
+  const oExtra = window.prepExtra;
+  window.prepExtra = function (where) { if (oExtra) oExtra.apply(this, arguments); if (where === 'dashboard') setTimeout(() => botCard().catch(() => { }), 0) };
+  { const st = document.createElement('style'); st.textContent = `.bcard{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;padding:16px 48px 16px 18px;margin:14px 0 16px}
+.bcard .fnchi{margin:0;width:44px;height:44px;border-radius:13px}.bcard .fnchi svg{width:22px;height:22px}.bcard b{font-size:16px;line-height:1.3}.bcard p{margin:3px 0 0;font-size:14px;color:var(--mut)}
+.bcard small{grid-column:2/-1;font-size:12.5px;color:var(--mut);line-height:1.45}.bcard small a{white-space:nowrap}.bcard #bcGo{min-height:44px;white-space:nowrap}
+.bcx{position:absolute;top:4px;right:4px;width:44px;height:44px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center;box-shadow:none}
+@media(max-width:640px){.bcard{grid-template-columns:auto 1fr;padding:16px}.bcard .bct{padding-right:30px}.bcard #bcGo{grid-column:1/-1;margin-top:6px;justify-content:center}.bcard small{grid-column:1/-1}}`; document.head.appendChild(st) }
 
   /* ---------- 5. after sign-up: join the Telegram channel (one page, not a pop-up) ----------
      One tap opens the channel (inside the Telegram mini app with openTelegramLink, so the app stays open). When the student
