@@ -397,12 +397,12 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
          mls_qk {i, a: [chosen option per item], done: time, skip, paid}. The XP shown on the result is really given at sign-up
          (brand/funnel.js stDone); uxQk() is read there and on the sign-up form (reading.js). */
   const QK = () => [
-    { t: 'Hi Dilnoza! Our lesson starts at 4:00 today, not 5:00. Please don\'t be late.', q: T('What time does the lesson start today?', 'Bugun dars soat nechada boshlanadi?'),
+    { sk: 'Reading', t: 'Hi Dilnoza! Our lesson starts at 4:00 today, not 5:00. Please don\'t be late.', q: T('What time does the lesson start today?', 'Bugun dars soat nechada boshlanadi?'),
       o: ['5:00', '4:00', '4:30'], c: 1, x: T('“at 4:00 today, not 5:00” = today at 4:00, not at 5:00.', '«at 4:00 today, not 5:00», yaʼni bugun 5:00 da emas, 4:00 da.') },
-    { t: 'I was very tired, ____ I went to bed early.', q: T('Which word goes in the gap?', 'Boʻsh joyga qaysi soʻz mos?'),
+    { sk: T('Grammar', 'Grammatika'), t: 'I was very tired, ____ I went to bed early.', q: T('Which word goes in the gap?', 'Boʻsh joyga qaysi soʻz mos?'),
       o: ['but', 'because', 'so'], c: 2, x: T('Tired → went to bed early. “so” shows the result.', 'Charchagan, shuning uchun erta yotgan. Natijani «so» (shuning uchun) bildiradi.') },
-    { t: 'The lift is out of order. Please use the stairs.', q: T('What should you do?', 'Nima qilishingiz kerak?'),
-      o: [T('Walk up the stairs', 'Zinadan chiqish'), T('Wait for the lift', 'Liftni kutish'), T('Order a new lift', 'Yangi lift buyurtma qilish')], c: 0, x: T('“out of order” = not working, so take the stairs.', '«out of order» = ishlamayapti. Shuning uchun zinadan chiqiladi.') },
+    { sk: 'Writing', t: 'Yesterday I go to the cinema.', q: T('Which word is wrong?', 'Qaysi soʻz xato?'),
+      o: ['Yesterday', 'go', 'cinema'], c: 1, x: T('Yesterday is in the past, so “went”. Your own writing is checked like this too.', 'Yesterday = kecha, shuning uchun «went» boʻladi. Oʻzingiz yozgan matn ham shunday tekshiriladi.') },
   ];
   const qkOk = K => QK().reduce((n, q, k) => n + (K.a[k] === q.c ? 1 : 0), 0);
   let qkMem = null; /* the answer given on the landing, for a browser that cannot save */
@@ -442,12 +442,12 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
           <h1>${c === n ? T('Excellent, all correct!', 'Zoʻr, hammasi toʻgʻri!') : c === 2 ? T('Well done, 2 out of 3!', 'Yaxshi, 3 tadan 2 tasi toʻgʻri!') : T('You have made a start!', 'Boshladingiz, eng muhimi shu!')}</h1>
           <p class="sub">${c >= 2 ? T('Now let us build your plan.', 'Endi rejangizni tuzamiz.') : T('Every mistake here comes with a simple explanation, just like these.', 'Bu yerda har bir xato shunday oddiy tilda tushuntiriladi.')} ${T(`Save your result: ${xp} XP goes to your account.`, `Natijangizni saqlang: ${xp} XP akkauntingizga yoziladi.`)}</p>
           <button type="button" class="pri big ugo" id="qkSave">${T('Save my result', 'Natijani saqlash')} ${I('arrow-right')}</button>
-          <p class="note" style="margin:12px 0 0">${T('4 short questions, then a free sign-up.', '4 ta qisqa savol, keyin bepul roʻyxatdan oʻtasiz.')}</p></div></div>`;
+          <p class="note" style="margin:12px 0 0">${T('4 short questions, then a free sign-up.', '4 ta qisqa savol, keyin bepul roʻyxatdan oʻtasiz.')}</p>${window.uxTour && uxTour() ? `<p style="margin:6px 0 0">${uxTour(T('First show me the platform · 1 minute', 'Avval platformani koʻrsating · 1 daqiqa'))}</p>` : ''}</div></div>`;
         q$('#qkSave').onclick = () => { if (fast()) return; ev('qk_save'); leave() };
         return window.scrollTo(0, 0);
       }
       const q = Q[K.i], a = K.a[K.i], did = a !== undefined, ok = a === q.c;
-      app.innerHTML = `<div class="uob uqk"><div class="uobh"><b>${T('1-minute exercise', '1 daqiqalik mashq')}</b><span class="note">${K.i + 1} / ${Q.length}</span></div>
+      app.innerHTML = `<div class="uob uqk"><div class="uobh"><b>${T('1-minute exercise', '1 daqiqalik mashq')} · ${q.sk}</b><span class="note">${K.i + 1} / ${Q.length}</span></div>
         <div class="uprog">${Q.map((_, k) => `<i class="${k <= K.i ? 'on' : ''}"></i>`).join('')}</div>
         <p class="uqt" lang="en">${esc(q.t)}</p><h1>${q.q}</h1>
         <div class="uopts">${q.o.map((o, k) => `<button type="button" class="uopt${did && k === q.c ? ' ok' : did && k === a ? ' no' : ''}" data-k="${k}"${did ? ' disabled' : ''}><b>${esc(o)}</b>${did && (k === q.c || k === a) ? `<span class="ck">${I(k === q.c ? 'check' : 'x')}</span>` : ''}</button>`).join('')}</div>

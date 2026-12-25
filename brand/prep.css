@@ -722,7 +722,7 @@ html:not([data-pt=dark]) .dlhero h1{color:var(--ink)}html:not([data-pt=dark]) .d
 .uhq button.on,.uhq button:active{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--card))}
 @media(hover:hover){.uhq button:hover{border-color:var(--acc)}}
 html section.ph.hq .in>div:first-child{display:flex;flex-direction:column;align-items:stretch}
-section.ph.hq .eyb{align-self:flex-start}section.ph.hq p.lead{order:3;margin:18px 0 0!important}section.ph.hq .lsub{order:4}section.ph.hq .prslot{order:5}section.ph.hq .stats{order:6}
+section.ph.hq .eyb{align-self:flex-start}section.ph.hq .lsub.lfo{order:0;justify-content:space-between;margin:10px 0 0!important}section.ph.hq .lsub.lfo a{display:inline-flex;align-items:center;min-height:44px}section.ph.hq p.lead{order:3;margin:18px 0 0!important}section.ph.hq .lsub{order:4}section.ph.hq .prslot{order:5}section.ph.hq .stats{order:6}
 @media(max-width:560px){html section.ph.hq h1{font-size:30px;margin:12px 0 14px}}
 /* sign-up page: what the student has already done, on top */
 .uacc{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--mint-s,#e2f8ee);color:var(--ink);line-height:1.45;font-size:15.5px}.uacc b{display:block;font-size:17px}

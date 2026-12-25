@@ -29,8 +29,11 @@
      hero  = a guest's first screen carries question 1 of the 1-minute exercise (brand/ux.js uxHero, brand/prep.js landing); the copy
              drawn before the scripts is in index.html (var HQ there: set it to 0 too)
      acc   = sign-up page: the student's own goal and result on top, Telegram named as the quickest way, links for old accounts only
-             under "Kirish" (reading/reading.js rdLogin, brand/boost.js, brand/grow.js mvLink) */
-  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1 };
+             under "Kirish" (reading/reading.js rdLogin, brand/boost.js, brand/grow.js mvLink)
+     tour  = the tap-through demo #tur for guests; path = 7 first steps for a new student (home card + page bar) (brand/tour.js)
+     focus = a guest's first screen has one thing to do: no Premium button in the hero, no bottom menu until they scroll
+     spot  = the spotlight tour: one lit button at a time on the first visit and on a new student's first home page (brand/spot.js) */
+  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, tour: 1, path: 1, focus: 1, spot: 1 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
 
   /* ---------- 4. source tag names for the Statistika page ---------- */

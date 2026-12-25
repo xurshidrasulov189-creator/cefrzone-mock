@@ -130,7 +130,7 @@ window.lzAfter=function(){
  },2500)})};
 })()</script>
 <!-- a plain link (2026-12-24, was document.write after counts.js): the browser finds it at once, the first paint comes earlier -->
-<link rel="stylesheet" href="brand/prep.css?v=38">
+<link rel="stylesheet" href="brand/prep.css?v=39">
 <!--prep-head--><meta name="description" content="CEFRprep: Multilevel / CEFR imtihoniga tayyorlov. Reading, Listening, Writing va Speaking testlari, oʻzbekcha izohlar, feedback va shaxsiy oʻquv reja.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="brand/prep-icon.svg" type="image/svg+xml"><link rel="icon" href="brand/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="brand/apple-touch-icon.png"><link rel="manifest" href="brand/site.webmanifest">
@@ -500,22 +500,24 @@ button.stat{display:block;text-align:left;width:100%;min-height:0;font-weight:40
 var HQ=1,H='';if(HQ&&!L.getItem('mls_qk')&&!L.getItem('mls_onbd')&&!/[?&]src=ota\b/.test(location.search))H='<div class="uhq"><small>Hozir sinab koʻring</small><p lang="en">Hi Dilnoza! Our lesson starts at 4:00 today, not 5:00. Please don\'t be late.</p><b id="uhqQ">Bugun dars soat nechada boshlanadi?</b><div role="group" aria-labelledby="uhqQ"><button type="button" data-eq="0">5:00</button><button type="button" data-eq="1">4:00</button><button type="button" data-eq="2">4:30</button></div></div>';
 document.getElementById('app').innerHTML='<section class="ph'+(H?' hq':'')+'"><div class="in"><div><span class="eyb"><i></i>Multilevel / CEFR tayyorgarlik</span><h1>Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.</h1>'+H+'<p class="lead">Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.</p><div class="cta"><button class="pri big" id="earlyGo" type="button">Bepul boshlash · 1 daqiqa</button></div></div></div></section>';
 document.getElementById('earlyGo').onclick=function(){window.__early='welcome';this.textContent='Ochilmoqda…'};document.querySelectorAll('[data-eq]').forEach(function(b){b.onclick=function(){if(window.__early)return;window.__early='welcome';window.__hq=1;b.classList.add('on');try{L.setItem('mls_qk',JSON.stringify({i:0,a:[+b.dataset.eq]}))}catch(e){}}})}catch(e){}})()</script>
-<script>lzPre()</script><script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script>LZ('lskill')</script><script src="brand/prep.js?v=58"></script>
+<script>lzPre()</script><script src="brand/counts.js?v=3"></script><script src="brand/icons.js?v=7"></script><script>LZ('lskill')</script><script src="brand/prep.js?v=59"></script>
 <script>LZ('tap')</script>
-<script src="reading/reading.js?v=53"></script>
+<script src="reading/reading.js?v=54"></script>
 <script src="premium/premium.js?v=44"></script>
 <script>LZ('writing')</script>
 <script>LZ('listening')</script>
 <script src="hub/hub.js?v=30"></script>
 <script>LZ('extra')</script>
-<script src="brand/ux.js?v=28"></script>
+<script src="brand/ux.js?v=29"></script>
 <script src="brand/admin.js?v=23"></script>
 <script src="brand/news.js?v=19"></script>
 <script src="brand/grow.js?v=22"></script>
-<script src="brand/funnel.js?v=19"></script>
+<script src="brand/funnel.js?v=20"></script>
+<script src="brand/tour.js?v=1"></script>
+<script src="brand/spot.js?v=1"></script>
 <script>LZ('sell')</script><script>LZ('boost')</script><script src="brand/week.js?v=10"></script><script src="brand/motion.js?v=8"></script><script>LZ('soffit')</script><script>LZ('testui')</script><script>LZ('micro')</script><script>LZ('sfx')</script>
-<script src="brand/sync.js?v=7"></script>
-<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=26"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
+<script src="brand/sync.js?v=8"></script>
+<script>LZ('game')</script><script>LZ('rank')</script><script>LZ('live')</script><script>LZ('check')</script><script>LZ('proof')</script><script src="brand/guide.js?v=27"></script><script>LZ('hello')</script><script>LZ('season')</script><script>LZ('deep')</script>
 <script>/* Homework (hw/hwex.js + hw/hw.js, ~100 KB) is only for centre-group students and the admin.
    Group members (mls_hwg set) get it at once, as before. Others get small RV stubs that load it on the first hw view;
    a logged-in student whose group is unknown or not checked for 3 days is asked about after page load (hw_me); only a group member then gets the files. */
@@ -555,7 +557,7 @@ try{var fq=new URLSearchParams(location.search),fc=fq.get('fr');if(fc!==null){fq
 try{var vq=new URLSearchParams(location.search),vc=vq.get('voice');if(vc!==null){vq.delete('voice');history.replaceState(history.state,'',location.pathname+(vq.toString()?'?'+vq:'')+location.hash);if(/^[0-9a-f]{20}$/.test(vc))addEventListener('DOMContentLoaded',function(){setTimeout(function(){go('voice',vc)},0)})}}catch(e){}
 if(inv)addEventListener('DOMContentLoaded',function(){window.loadMod('duel').catch(function(){})});
 addEventListener('load',function(){var me=null;try{me=localStorage.getItem('mls_student')}catch(e){}if(me)setTimeout(function(){window.loadMod('duel').catch(function(){})},1500)})})();</script>
-<script src="app.js?v=35" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
+<script src="app.js?v=36" onerror="var b=document.getElementById('earlyGo');if(b){b.textContent='Internet sekin. Qayta yuklash';b.onclick=function(){location.reload()}}"></script>
 <script>lzAfter();if(window.__early&&window.go){if(window.__hq&&window.prepEv){prepEv('qk_start');prepEv('qk_hero')}go(window.__early)}</script>
 <script>/* JSZip (~97 KB) is only needed for the Speaking zip download and the homework workbook upload: load it on first use */
 window.loadJSZip=function(){if(window.JSZip)return Promise.resolve(window.JSZip);if(!window.__jszipP)window.__jszipP=new Promise(function(res,rej){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.async=true;s.onload=function(){window.JSZip?res(window.JSZip):(window.__jszipP=null,rej(new Error('JSZip')))};s.onerror=function(){window.__jszipP=null;s.remove();rej(new Error('JSZip'))};document.head.appendChild(s)});return window.__jszipP};</script>
