@@ -637,7 +637,7 @@ function errT(m){m=String((m&&m.message)||m||'').trim();const k=m.toLowerCase();
   'wrong group code':['Wrong group code.','Guruh kodi notoʻgʻri.'],'wrong code':['Wrong code. Check it.','Kod notoʻgʻri. Tekshirib koʻring.'],'bad code':['Wrong code. Check it.','Kod notoʻgʻri. Tekshirib koʻring.'],'no code':['Wrong code. Check it.','Kod notoʻgʻri. Tekshirib koʻring.'],
   'bad lesson':['This lesson was not found. Open Homework again.','Bu dars topilmadi. Uyga vazifani qayta oching.'],'no lesson':['This lesson was not found. Open Homework again.','Bu dars topilmadi. Uyga vazifani qayta oching.'],'lesson is cancelled':['This lesson is cancelled.','Bu dars bekor qilingan.'],'no group':['You are not in a group. Ask your teacher for the group code.','Siz guruhda emassiz. Ustozingizdan guruh kodini oling.'],'already in a group':['You are already in a group.','Siz allaqachon guruhdasiz.'],
   'bad task':['This task was not found. Open the page again.','Bu vazifa topilmadi. Sahifani qayta oching.'],'bad items':['The answers could not be read. Reload the page and try again.','Javoblar oʻqilmadi. Sahifani yangilab, qayta urinib koʻring.'],'bad input':['Something is filled in wrongly. Check it and try again.','Maʼlumot toʻgʻri kiritilmagan. Tekshirib, qayta urinib koʻring.'],
-  'not found':['Not found. It may have been deleted.','Topilmadi. Oʻchirilgan boʻlishi mumkin.'],'timeout':['The connection is too slow. Try again.','Internet juda sekin. Qayta urinib koʻring.'],'closed':['This is closed now.','Bu hozir yopiq.'],'empty':['It is empty. Write something first.','Boʻsh. Avval biror narsa yozing.'],'too long':['The text is too long.','Matn juda uzun.'],'try again':['Try once more.','Yana bir bor urinib koʻring.'],
+  'not found':['Not found. It may have been deleted.','Topilmadi. Oʻchirilgan boʻlishi mumkin.'],'timeout':['The connection is too slow. Try again.','Internet juda sekin. Qayta urinib koʻring.'],'closed':['This is closed now.','Bu hozir yopiq.'],'empty':['It is empty. Write something first.','Boʻsh. Avval biror narsa yozing.'],'too long':['The text is too long.','Matn juda uzun.'],'old page':['This page is out of date. Refresh it (F5).','Sahifa eskirib qolgan. Uni yangilang (F5).'],'try again':['Try once more.','Yana bir bor urinib koʻring.'],
   'audio too large':['The recording is too long. Record a shorter one.','Yozuv juda uzun. Qisqaroq yozing.'],'bad audio':['The recording did not work. Record it again.','Yozuv oʻqilmadi. Qayta yozing.'],'bad image':['This photo cannot be used. Choose another one.','Bu rasm mos emas. Boshqasini tanlang.'],'data too large':['This is too big to save.','Hajmi juda katta, saqlab boʻlmadi.']}[k];
  if(D)return T(D[0],D[1]);const lk=/^locked(?: (\d+))?$/.exec(k);if(lk)return T(`Too many wrong tries. Try again in ${lk[1]||15} minutes.`,`Urinishlar juda koʻp. ${lk[1]||15} daqiqadan keyin qayta urinib koʻring.`);
  if(!m||isT()||!rawErr(m))return m||T('Something went wrong. Try again.','Xatolik yuz berdi. Qayta urinib koʻring.');
@@ -648,8 +648,17 @@ const errMsg=e=>e&&e.kept&&e.status?T('The server is busy. Your result is kept o
 async function getFile(url,opt){let e;
  for(let i=0;i<3;i++){if(i)await new Promise(r=>setTimeout(r,i*800));
   try{const r=await fetch(url,opt||{cache:'no-cache'});if(r.ok)return r;e=new Error('HTTP '+r.status);e.status=r.status;if(r.status<500&&r.status!==429)throw e;e.net=true}
-  catch(x){if(x===e)throw x;e=x;e.net=true;if(navigator.onLine===false)break}}
- if(e.status&&window.errReport)errReport(String(url).split('?')[0]+': '+e.message,'getFile');throw e}
+  catch(x){if(x===e)break;e=x;e.net=true;if(navigator.onLine===false)break}}
+ const old=e.status===404&&await oldPage();if(old==='reload')return new Promise(()=>{});
+ if(e.status&&window.errReport)errReport(String(url).split('?')[0]+': '+e.message,'getFile');if(old)e.message='old page';throw e}
+/* A file is gone (404) because this tab is older than the site ("HTTP 404" on Articles, 2026-12-25; the admin tab never refreshes itself, see verReload).
+   Refresh once per site version and open the same page again; in a test, while something is being sent, or on a page with a form only say so ('old page' in errT).
+   Returns 'reload', true (older, not refreshed) or false (the page is current, the file is really missing). */
+async function oldPage(){if(!IS_PREP)return false;
+ try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),lm=r.ok&&r.headers.get('last-modified');
+  if(!lm||Date.parse(lm)-Date.parse(document.lastModified)<=2000)return false;
+  if(!/^(articles?|grammar|gram|reading|listening|writing|learn|words)$/.test(curView)||exam||_post||verLink()||document.querySelector('.rx,.wx')||sessionStorage.getItem('mls_gone')===lm)return true;
+  sessionStorage.setItem('mls_gone',lm);sessionStorage.setItem('mls_verGo',JSON.stringify({v:{article:'articles',gram:'grammar'}[curView]||curView,at:Date.now()}));location.reload();return 'reload'}catch(e){return false}}
 /* A tab left open for hours is older than the site: the sections it loads on first use (Articles, Grammar, Homework) then come from the new
    version and look for functions the old page does not have ("errT is not defined", 2026-12-23). So the page asks the server now and then whether
    index.html is newer, and refreshes itself while the student moves between two main pages: never in a test, never while something is being sent. */
