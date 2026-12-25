@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "spot_1226",
+   "date": "2026-12-26",
+   "icon": "hand",
+   "color": "#0b7a4f",
+   "go": "help",
+   "uz": {
+    "t": "Platforma har bir tugmasini koʻrsatib beradi",
+    "x": "Yordam sahifasida «Hamma tugmani birma-bir koʻrsating»ni bosing: ekran qorayadi, bitta tugma yorishadi va nima qilishi aytiladi. Xohlagan joyda oʻtkazib yuborasiz."
+   },
+   "en": {
+    "t": "The platform shows you every button",
+    "x": "On the Help page press \"Show me every button\": the screen goes dark, one button lights up and you read what it does. Skip it whenever you like."
+   }
+  },
+  {
    "id": "goon_1226",
    "date": "2026-12-26",
    "icon": "send",

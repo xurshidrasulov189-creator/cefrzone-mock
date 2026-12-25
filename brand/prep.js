@@ -256,13 +256,13 @@ window.prepInTest = function () { const c = document.body && document.body.class
     const chips = [T('Real exam format', 'Haqiqiy imtihon formati'), T('Explanations in Uzbek', 'Oʻzbekcha izohlar'), T('Writing feedback', 'Writing feedback'), T('Telegram reminders', 'Telegram eslatmalar'), T('Works in Telegram', 'Telegram ichida ishlaydi')];
     /* a parent who opened the link the student sent (?src=ota, brand/boost.js) */
     const ota = /[?&]src=ota\b/.test(location.search) ? `<div class="lota">${I('graduation-cap')}<span><b>${T('Your child is preparing for Multilevel here', 'Farzandingiz shu yerda Multilevelga tayyorlanmoqda')}</b><small>${T('Tests, checked Writing and a daily plan. See the plans and what each one opens.', 'Testlar, tekshirilgan Writing va kunlik reja. Tariflarni va har biri nimani ochishini koʻring.')}</small></span><button type="button" data-go="premium">${T('See the prices', 'Narxlarni koʻrish')}</button></div>` : '';
-    const hq = !ota && window.uxHero ? uxHero() : '';
+    const hq = !ota && window.uxHero ? uxHero() : '', fo = hq && window.PREP_FIX && PREP_FIX.focus;
     app.innerHTML = `${ota}<section class="ph${hq ? ' hq' : ''}"><div class="in"><div>
       <span class="eyb"><i></i>${T('Multilevel / CEFR preparation', 'Multilevel / CEFR tayyorgarlik')}</span>
       <h1>${T('Prepare for Multilevel <span>anywhere</span>. At home, on the way, on your phone.', 'Multilevelga <span>istalgan joyda</span> tayyorlaning. Uyda, yoʻlda, telefoningizda.')}</h1>
       ${hq}<p class="lead">${T('A free level test, a map of every exam part and a daily plan that fixes the weakest one. Explained in Uzbek.', 'Bepul daraja testi, har bir part boʻyicha xarita va eng zaif joyni tuzatadigan kunlik reja. Hammasi oʻzbekcha izohlar bilan.')}</p>
-      <div class="cta"><button class="pri big" data-go="welcome">${T('Start free · 1 minute', 'Bepul boshlash · 1 daqiqa')} ${I('arrow-right')}</button><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>
-      <p class="lsub"><span>${I('shield-check')} ${T('No card needed', 'Karta kerak emas')}</span> <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
+      <div class="cta"><button class="pri big" data-go="welcome">${T('Start free · 1 minute', 'Bepul boshlash · 1 daqiqa')} ${I('arrow-right')}</button>${fo ? '' : `<button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button>`}</div>
+      ${fo ? `<p class="lsub lfo">${window.uxTour ? uxTour() : ''}<a href="#" id="hLog">${T('I have an account', 'Akkauntim bor')}</a></p>` : ''}<p class="lsub"><span>${I('shield-check')} ${T('No card needed', 'Karta kerak emas')}</span> <a href="#" data-go="demo">${T('15-second Speaking demo', '15 soniyalik Speaking demo')} →</a></p>
       ${window.SITE === 'prep' && typeof cloudOn === 'function' && cloudOn() ? '<div class="prslot" id="prSlot"></div>' : ''}
       <div class="stats">${st.map(([n, l, g, ic]) => `<button type="button" data-go="${g}">${I(ic)}<b>${n}</b><span>${l}</span></button>`).join('')}</div>
      </div><div class="art hart pcw"><div id="pcert"><div class="pcf"><img src="brand/cert-hero.webp?v=1" width="527" height="738" alt="${T('A real Multilevel certificate: level C1, overall score 67', 'Haqiqiy Multilevel sertifikati: C1 daraja, umumiy ball 67')}" decoding="async"></div></div></div></div></section>
@@ -277,6 +277,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
      </div>`)}
      <section class="ls"><div class="lq2"><div class="lsh"><h2>${T('Questions', 'Savollar')}</h2><p>${T('Your question is not here? Write to us in Telegram.', 'Savolingiz bu yerda yoʻqmi? Telegramda yozing.')}</p><a class="btn" href="https://t.me/xurshidvdv" target="_blank" rel="noopener">${I('send')} @xurshidvdv</a></div><div class="lq">${Q.map(([q, a]) => `<details class="card"><summary>${q}${I('chevron-right')}</summary><p>${a}</p></details>`).join('')}</div></div></section>
      <section class="lcta"><div><h2>${T('Your next level starts today.', 'Keyingi darajangiz bugundan boshlanadi.')}</h2><p>${T('A 1-minute exercise first, then a free sign-up.', 'Avval 1 daqiqalik mashq, keyin bepul roʻyxatdan oʻtish.')}</p></div><button class="pri big" data-go="welcome">${T('Start for free', 'Bepul boshlash')} ${I('arrow-right')}</button></section>`;
+    { const h = $q('#hLog'); if (h) h.onclick = e => { e.preventDefault(); store.set('authMode', 'in'); go('account') } }
     reveal();
     if (window.lskInit) try { lskInit(app) } catch (e) { console.warn(e) }
     if (window.prepLandingAfter) try { prepLandingAfter() } catch (e) { console.warn(e) }

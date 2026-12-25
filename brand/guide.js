@@ -107,6 +107,8 @@
     app.innerHTML = `<div class="xw gdpage"><div class="xhd"><span class="xhi">${I('circle-help')}</span><div><h1>${T2('Help: how to use CEFRprep', 'Yordam: CEFRprepdan qanday foydalanish')}</h1><p class="note">${T2('Three steps, where everything is, and short answers.', 'Uchta qadam, nima qayerda va qisqa javoblar.')}</p></div></div>
       <h2>${I('list-checks')} ${T2('If you are new: 3 steps', 'Yangi boʻlsangiz: 3 qadam')}</h2>
       <ol class="gdsteps">${steps.map(([ic, b, s, go], k) => `<li><button type="button" data-go="${go}"><span class="n">${k + 1}</span><span class="gdsi">${I(ic)}</span><span><b>${b}</b><small>${s}</small></span>${I('arrow-right')}</button></li>`).join('')}</ol>
+      ${window.uxSpot && window.PREP_FIX && PREP_FIX.spot ? `<p><button type="button" class="big" id="gdSpot">${I('hand')} ${T2('Show me every button', 'Hamma tugmani birma-bir koʻrsating')}</button></p>` : ''}
+      ${window.uxTour && uxTour() ? `<p>${uxTour(T2('See the whole platform in 1 minute: press and look', 'Platformani 1 daqiqada koʻrish: bosing va koʻring'))}</p>` : ''}
       <h2>${I('map')} ${T2('Where is everything', 'Nima qayerda')}</h2>
       <p class="note" style="margin-top:0">${T2('The bar at the bottom of the screen (on a computer, at the top):', 'Ekranning pastidagi menyu (kompyuterda tepada):')}</p>
       <div class="gdwhere">${where.map(([ic, b, s]) => `<div><span class="gdi">${I(ic)}</span><span><b>${b}</b><small>${s}</small></span></div>`).join('')}</div>
@@ -116,6 +118,7 @@
         <div class="row"><button type="button" id="gdAgain">${I('rotate-ccw')}${T2('Show the hints again', 'Izohlarni qayta koʻrsatish')}</button><a class="btn" href="https://t.me/xurshidvdv" target="_blank" rel="noopener">${I('send')}Telegram @xurshidvdv</a><a class="btn" href="tel:+998908367977">${I('smartphone')}+998 90 836 79 77</a></div>
         <p class="note" style="margin:10px 0 0">${T2('About the exam itself (parts, scores, tips):', 'Imtihonning oʻzi haqida (partlar, ballar, maslahatlar):')} <a href="qollanma/">${T2('exam guide', 'imtihon qoʻllanmasi')}</a> · <a href="#" data-go="sanalar">${T2('2027 exam dates', '2027 imtihon sanalari')}</a></p></div>
       ${me ? '' : `<button class="pri big" data-go="level" style="margin-top:16px">${I('circle-play')}${T2('Start with step 1', '1-qadamdan boshlash')}</button>`}</div>`;
+    const sp = $q('#gdSpot'); if (sp) sp.onclick = () => window.uxSpot && uxSpot();
     const a = $q('#gdAgain'); if (a) a.onclick = () => { S({}); a.innerHTML = `${I('check')}${T2('Done: hints will show again', 'Tayyor: izohlar yana chiqadi')}`; a.disabled = true };
   };
 

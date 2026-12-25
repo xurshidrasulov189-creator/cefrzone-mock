@@ -30,10 +30,13 @@
              drawn before the scripts is in index.html (var HQ there: set it to 0 too)
      acc   = sign-up page: the student's own goal and result on top, Telegram named as the quickest way, links for old accounts only
              under "Kirish" (reading/reading.js rdLogin, brand/boost.js, brand/grow.js mvLink)
+     tour  = the tap-through demo #tur for guests; path = 7 first steps for a new student (home card + page bar) (brand/tour.js)
+     focus = a guest's first screen has one thing to do: no Premium button in the hero, no bottom menu until they scroll
+     spot  = the spotlight tour: one lit button at a time on the first visit and on a new student's first home page (brand/spot.js)
      link  = (2026-12-26, Islamov) the bot page comes right after sign-up, before the first practice, and once in a while for every student
              whose Telegram is not connected (botDue); 0 = only after the first practice, as before
      cont  = the unfinished test travels with the account (brand/prep.js contSave) */
-  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, link: 1, cont: 1 };
+  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, link: 1, cont: 1, tour: 1, path: 1, focus: 1, spot: 1 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
 
   /* ---------- 4. source tag names for the Statistika page ---------- */
@@ -60,6 +63,7 @@
         const nx = G('afterLogin', null);
         /* first day = the day of sign-up: the news window and other automatic things wait until tomorrow (brand/prep.js firstDay) */
         if (isNew) try { localStorage.setItem('mls_first_at', Date.now()) } catch (e) { }
+        if (isNew) S('yolnew', Date.now()); /* the first steps and the spotlight (brand/tour.js, brand/spot.js) are only for accounts opened here */
         /* the XP promised on the result of the 1-minute exercise (brand/ux.js quick) */
         const qk = isNew && window.uxQk ? uxQk() : null;
         if (qk && window.prepGame && prepGame.get()) { uxQkPaid(); prepGame.add(qk.xp, '', true) }
