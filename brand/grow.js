@@ -106,7 +106,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
         const box = document.createElement('div'); box.className = 'gw-tg';
         box.innerHTML = `<button type="button" class="big" id="gwTg">${T('Log in with Telegram · one tap', 'Telegram orqali kirish · bir tugma')}</button><small>${T('No phone number or password needed. Your account opens with your Telegram.', 'Telefon raqam va parol kerak emas. Akkauntingiz Telegramingiz bilan ochiladi.')}</small><p class="note" id="gwTgE" role="alert" style="color:var(--red);margin:0;text-align:center"></p>`;
         const or = document.createElement('div'); or.className = 'gw-or'; or.textContent = T('or with a phone number', 'yoki telefon raqam bilan');
-        F.insertBefore(box, F.firstChild); box.after(or);
+        const top = F.querySelector('.uacc'); if (top) top.after(box); else F.insertBefore(box, F.firstChild); box.after(or);
         box.querySelector('#gwTg').onclick = e => tgLogin(e.currentTarget, box.querySelector('#gwTgE'));
       } catch (e) { console.warn('gw tg', e) }
       return r;
@@ -704,6 +704,7 @@ body.gwtgw #app{visibility:hidden}body.gwtgw:after{content:'';position:fixed;lef
   window.tgRelogin = sid => { if (!inMini()) return; try { sessionStorage.removeItem('mls_tgauto') } catch (e) { } tgAuto(sid).catch(() => { }) };
   /* 1e. log-in page: old students whose login is still in this browser under the old github.io address */
   function mvLink() {
+    if (window.PREP_FIX && PREP_FIX.acc && q$('#ph_name')) return; /* a new student signing up: only under "Kirish" */
     const F = q$('#phF'); if (!F || q$('#gwMv') || me() || G('mvoff', 0) || G('mvno', 0) || F.querySelector('#ph_code')) return;
     const b = document.createElement('button'); b.type = 'button'; b.id = 'gwMv'; b.style.cssText = 'width:100%;margin-top:10px';
     b.innerHTML = `${I('user')} ${T('Used CEFRprep on this device before? Open my account', 'Shu qurilmada avval kirganmisiz? Akkauntimni ochish')}`;

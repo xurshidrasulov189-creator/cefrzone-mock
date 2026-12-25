@@ -407,6 +407,19 @@ html[data-pt=dark] .uweak .ut{color:#ff8d8d}
   const qkGet = () => { const K = G('qk', null); if (!K || !Array.isArray(K.a)) return { i: 0, a: [] }; K.i = Math.max(0, Math.min(QK().length, Math.floor(+K.i) || 0)); return K };
   let qkSeen = 0; /* also in memory: a browser with blocked storage must not repeat the exercise forever */
   window.uxQk = () => { const K = qkGet(); if (!K.done || K.paid) return null; const c = qkOk(K); return { c, n: QK().length, xp: Math.max(1, c) * 5 } };
+  /* question 1 on the landing itself (2026-12-25: most new devices left without tapping "Bepul boshlash"). A tap stores the answer
+     and opens #welcome, where the same question shows right / wrong. The words are copied in index.html (early hero): change both. */
+  window.uxHero = () => {
+    if (!(window.PREP_FIX && PREP_FIX.hero) || ME()) return '';
+    const K = qkGet(); if (K.a.length || K.seen || K.done || (G('onbd', {}) || {}).target) return '';
+    const q = QK()[0];
+    return `<div class="uhq"><small>${T('Try it now', 'Hozir sinab koʻring')}</small><p lang="en">${esc(q.t)}</p><b>${q.q}</b><div>${q.o.map((o, k) => `<button type="button" data-hq="${k}">${esc(o)}</button>`).join('')}</div></div>`;
+  };
+  addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-hq]'); if (!b) return;
+    const K = qkGet(); if (!K.a.length) { K.a[0] = +b.dataset.hq; S('qk', K); if (window.prepEv) try { prepEv('qk_start'); prepEv('qk_hero') } catch (x) { } }
+    go('welcome');
+  });
   window.uxQkPaid = () => { const K = qkGet(); K.paid = 1; S('qk', K) };
   /* signed in with a result nobody claimed = an existing account (a new one is paid before this): drop it, so the next person on a shared phone does not get it */
   if (window.onRoute) window.onRoute(() => { if (ME() && uxQk()) uxQkPaid() }, true);

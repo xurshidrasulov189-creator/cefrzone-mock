@@ -25,8 +25,12 @@
      mist  = after a result: a free exercise on these mistakes instead of the Premium offer
      grow  = after a second full mock: "before and now" (brand/ux.js growCard)
      plan  = Premium page: the button of the plan that fits the exam date, before the three plans (brand/boost.js pmExamBox)
-     tg    = Telegram log-in in the browser: the number is shown first, then Telegram opens (brand/boost.js) */
-  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1 };
+     tg    = Telegram log-in in the browser: the number is shown first, then Telegram opens (brand/boost.js)
+     hero  = a guest's first screen carries question 1 of the 1-minute exercise (brand/ux.js uxHero, brand/prep.js landing); the copy
+             drawn before the scripts is in index.html (var HQ there: set it to 0 too)
+     acc   = sign-up page: the student's own goal and result on top, Telegram named as the quickest way, links for old accounts only
+             under "Kirish" (reading/reading.js rdLogin, brand/boost.js, brand/grow.js mvLink) */
+  window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
 
   /* ---------- 4. source tag names for the Statistika page ---------- */
