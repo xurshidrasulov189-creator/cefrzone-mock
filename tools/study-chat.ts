@@ -112,15 +112,18 @@ async function onChat(p) {
   const done = (st, why) => rpc("aichat_done", { p_id: c.id, p_st: st, p_why: why || null }).catch((e) => console.error("done", e.message));
   const stop = async (k) => { await done("stop", k); return json({ a: SAY[k][lang], left: k === "care" ? c.left + 1 : c.left, stop: 1 }); };
   try {
-    const q = await check([ctx, ...H.map((m) => m.content)].filter(Boolean).join("\n")); if (q) return await stop(q);
-    const a = await answer(H, lang, ctx, await sha("cefrprep-chat:" + p.sid));
+    // the new question decides; when only an older text is refused, it is left out, so one bad message does not close the whole chat
+    const old = [ctx, ...H.slice(0, -1).map((m) => m.content)].filter(Boolean).join("\n");
+    const [q, o] = await Promise.all([check(H[H.length - 1].content), old ? check(old) : ""]); if (q) return await stop(q);
+    const a = await answer(o ? H.slice(-1) : H, lang, o ? "" : ctx, await sha("cefrprep-chat:" + p.sid));
     const z = await check(a); if (z) return await stop(z === "care" ? "care" : "stop");
     await done("ok"); return json({ a, left: c.left });
   } catch (e) { console.error("chat", e.message); await done("fail", e.message); return json({ error: "busy", left: c.left + 1 }, 503); }
 }
 
 async function onPing(p) {
-  if (typeof p.pw !== "string" || !p.pw || p.pw.length > 200) return json({ error: "login" }, 403);
+  if (!/^a:[0-9a-f]{48}$/.test(String(p.pw)))   // only the 12-hour admin key, never the password: this must not be a place to guess it
+    return json({ error: "login" }, 403);
   try { await rpc("a_aichat", { pw: p.pw }); } catch (e) { return json({ error: e.status === 404 ? "sql" : "login" }, 403); }
   if (!env("OPENAI_API_KEY")) return json({ error: "nokey" }, 503);
   try { const H = [{ role: "user", content: "Present Perfect va Past Simple farqini bitta misol bilan tushuntiring." }]; await check(H[0].content); return json({ a: await answer(H, "uz", "", "cefrprep-admin-test") }); }

@@ -3,7 +3,7 @@
    window.AICHAT_SOON (hub/hub.js) = 1: everybody sees the "coming soon" page, no request is made and nothing costs money.
    To open it: tools/pending_all.sql is run, Edge Function "study-chat" (tools/study-chat.ts) is deployed with OPENAI_API_KEY, the admin's test passes and
    the switch on the admin Marketing tab is on; then AICHAT_SOON = 0 (menu badge, sign-up gate and the question box under Writing feedback follow it).
-   - The page always says that it is a program. The conversation stays on this device (last 30 messages), our database keeps only counts.
+   - The page always says that it is a program. The conversation stays in this tab (last 30 messages, gone when it is closed); our database keeps counts and the answers a student reports.
    - window.aichatAdmin(el): test button, switch, limits and reported answers for the admin. */
 (function () {
   if (window.SITE !== 'prep') return;
@@ -38,8 +38,8 @@
   /* ---------- the chat ---------- */
   let S = null; /* {sid, L:[{r,t,x}], ctx, left, cap, busy} */
   const key = sid => 'mls_aichat_' + sid;
-  const load = sid => { try { const L = JSON.parse(localStorage.getItem(key(sid))); return Array.isArray(L) ? L.filter(m => m && typeof m.t === 'string').slice(-30) : [] } catch (e) { return [] } };
-  const save = s => { try { localStorage.setItem(key(s.sid), JSON.stringify(s.L.slice(-30))) } catch (e) { } };
+  const load = sid => { try { const L = JSON.parse(sessionStorage.getItem(key(sid))); return Array.isArray(L) ? L.filter(m => m && typeof m.t === 'string').slice(-30) : [] } catch (e) { return [] } };
+  const save = s => { try { sessionStorage.setItem(key(s.sid), JSON.stringify(s.L.slice(-30))) } catch (e) { } };
   const E = { limit: () => T('Today\'s questions are used up. Come back tomorrow.', 'Bugungi savollar tugadi. Ertaga yana kiring.'), fast: () => T('Too fast. Wait a minute.', 'Juda tez yozyapsiz. Bir daqiqa kuting.'), login: () => T('Please log in again.', 'Iltimos, qaytadan kiring.'), net: () => T('No connection. Your question is still here, send it again.', 'Aloqa yoʻq. Savolingiz saqlandi, qayta yuboring.'), off: () => T('The assistant is resting now. Try later.', 'Yordamchi hozir yopiq. Keyinroq kiring.'), agree: () => T('Open this page again and confirm the note first.', 'Sahifani qayta ochib, avval eslatmani tasdiqlang.') };
   const err = e => (E[e] || (() => T('Busy right now. Try again in a minute.', 'Hozir band. Bir daqiqadan keyin qayta urinib koʻring.')))();
   const left = s => { const e = $('aiN'); if (e) e.textContent = T(`Questions left today: ${s.left}`, `Bugun qolgan savollar: ${s.left}`) };
@@ -53,9 +53,9 @@
   async function send(s, t) {
     t = String(t || '').trim(); if (!t || s.busy) return; s.busy = true; const me = ME(), i = $('aiI');
     s.L.push({ r: 'u', t }); if (i) i.value = ''; draw(s, true); ev('aichat_ask');
-    const d = await post({ chat: { sid: me.sid, pin: me.pin, lang: LANG() === 'en' ? 'en' : 'uz', ctx: s.ctx || '', msgs: s.L.slice(-10).map(m => ({ r: m.r, t: m.t })) } });
+    const d = await post({ chat: { sid: me.sid, pin: me.pin, lang: LANG() === 'en' ? 'en' : 'uz', ctx: s.ctx || '', msgs: s.L.filter(m => !m.x).slice(-10).map(m => ({ r: m.r, t: m.t })) } });
     s.busy = false; if (d.left != null) s.left = Math.max(0, +d.left || 0);
-    if (d.a) { s.L.push(Object.assign({ r: 'a', t: String(d.a) }, d.stop ? { x: 1 } : {})); save(s) } else s.L.pop();
+    if (d.a) { if (d.stop) s.L[s.L.length - 1].x = 1; s.L.push(Object.assign({ r: 'a', t: String(d.a) }, d.stop ? { x: 1 } : {})); save(s) } else s.L.pop();
     if (S !== s || cv() !== 'aichat') return;
     draw(s, false, d.a ? '' : err(d.error)); left(s); const j = $('aiI'); if (!d.a && j && !j.value) j.value = t;
   }
@@ -71,7 +71,7 @@
   function agree(s) {
     A().innerHTML = `<div class="aiw">${top()}<div class="card aisoon"><span class="aiic">${I('sparkles')}</span><h1>${T('Before you start', 'Boshlashdan oldin')}</h1><ul class="aili">
       <li>${I('circle-help')}<span>${T('A computer program answers you, not a person or a teacher. It can be wrong.', 'Sizga odam yoki ustoz emas, kompyuter dasturi javob beradi. U adashishi mumkin.')}</span></li><li>${I('lock')}<span>${T('Do not write your phone number, address, school or password.', 'Telefon raqam, manzil, maktab va parolingizni yozmang.')}</span></li>
-      <li>${I('globe')}<span>${T('Your messages go to the OpenAI service to get an answer, without your name. We keep only the number of questions.', 'Javob olish uchun xabarlaringiz ismingizsiz OpenAI xizmatiga yuboriladi. Bizda faqat savollar soni saqlanadi.')}</span></li></ul>
+      <li>${I('globe')}<span>${T('Your messages go to the OpenAI service to get an answer, without your name. We keep only the number of questions, and an answer if you report it to the admin.', 'Javob olish uchun xabarlaringiz ismingizsiz OpenAI xizmatiga yuboriladi. Bizda faqat savollar soni saqlanadi. Javobdan shikoyat qilsangiz, oʻsha savol va javob adminga koʻrinadi.')}</span></li></ul>
       <button type="button" class="pri big" id="aiY">${T('I am 13 or older, start', 'Yoshim 13 yoki undan katta, boshlash')}</button><button type="button" class="big" data-go="home">${T('I am younger', 'Yoshim kichikroq')}</button></div></div>`;
     $('aiY').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { const m = ME(); await rpc('aichat_agree', { p_sid: m.sid, p_pin: m.pin }); if (S === s && cv() === 'aichat') page(s) } catch (x) { b.disabled = false; alertBox(errT(x)) } };
   }
@@ -79,7 +79,7 @@
     const t = e.target.closest && e.target.closest('[data-ai]'), s = S; if (!t || !s || cv() !== 'aichat') return; const [k, v] = t.dataset.ai.split(':');
     if (k === 'q') return send(s, IDEAS()[+v][2]);
     if (k === 'new') { if (s.busy) return; s.L = []; s.ctx = ''; save(s); return page(s) }
-    if (k === 'rep') { t.disabled = true; const m = ME(), q = s.L[+v - 1]; try { await rpc('aichat_report', { p_sid: m.sid, p_pin: m.pin, p_q: q ? q.t : '', p_a: s.L[+v].t }); t.textContent = T('Sent to the admin', 'Adminga yuborildi') } catch (x) { t.disabled = false; alertBox(/too many/.test(x.message) ? T('5 reports a day at most.', 'Kuniga koʻpi bilan 5 ta shikoyat.') : errT(x)) } }
+    if (k === 'rep') { if (!t.dataset.y) { t.dataset.y = 1; t.textContent = T('Send this question and answer to the admin? Tap again', 'Shu savol va javob adminga yuborilsinmi? Yana bir bosing'); return } t.disabled = true; const m = ME(), q = s.L[+v - 1]; try { await rpc('aichat_report', { p_sid: m.sid, p_pin: m.pin, p_q: q ? q.t : '', p_a: s.L[+v].t }); t.textContent = T('Sent to the admin', 'Adminga yuborildi') } catch (x) { t.disabled = false; alertBox(/too many/.test(x.message) ? T('5 reports a day at most.', 'Kuniga koʻpi bilan 5 ta shikoyat.') : errT(x)) } }
   });
 
   RV.aichat = async function () {

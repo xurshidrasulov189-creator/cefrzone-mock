@@ -81,6 +81,7 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare s students;
 begin
   s := st_check(p_sid, p_pin);
+  if not coalesce((select on_ from aichat_cfg where id = 1), false) then raise exception 'chat off'; end if;
   insert into aichat_ok (student_id) values (s.id) on conflict (student_id) do nothing;
   return true;
 end $$;
@@ -98,7 +99,7 @@ begin
   cap := case when rd_premium(s) then c.prem_day else c.free_day end; used := aichat_used(s.id);
   if used >= cap then return jsonb_build_object('ok', false, 'e', 'limit', 'left', 0); end if;
   if (select count(*) from aichat_log where student_id = s.id and at > now() - interval '1 minute') >= 6
-     or (select count(*) from aichat_log where student_id = s.id and at >= aichat_t0('day')) >= cap * 2 + 5 then   -- failed ones are given back, but not without end
+     or (select count(*) from aichat_log where student_id = s.id and at >= aichat_t0('day')) >= cap + 5 then   -- failed ones are given back, but not without end
     return jsonb_build_object('ok', false, 'e', 'fast', 'left', cap - used);
   end if;
   if (select count(*) from aichat_log where at >= aichat_t0('day')) >= c.day_all
@@ -120,9 +121,11 @@ declare s students; tok text; chat text;
 begin
   s := st_check(p_sid, p_pin);
   if btrim(coalesce(p_a, '')) = '' then raise exception 'bad input'; end if;
+  if not coalesce((select on_ from aichat_cfg where id = 1), false) or not exists (select 1 from aichat_log where student_id = s.id and st = 'ok') then raise exception 'chat off'; end if;
   perform pg_advisory_xact_lock(hashtext('aichat_report:' || s.id::text));
   if (select count(*) from aichat_reports where student_id = s.id and at >= aichat_t0('day')) >= 5 then raise exception 'too many'; end if;
   insert into aichat_reports (student_id, q, a) values (s.id, left(coalesce(p_q, ''), 1000), left(p_a, 3000));
+  if (select count(*) from aichat_reports where at >= aichat_t0('day')) > 20 then return true; end if;   -- saved, but no more Telegram notices today
   begin
     select v into tok from private_cfg where k = 'kpi_bot_token';
     select v into chat from private_cfg where k = 'kpi_chat_id';
