@@ -125,7 +125,7 @@
       if (!calm()) { const tn = b.firstChild; if (tn && tn.nodeType === 3) { const t0 = performance.now(); const s = t => { const k = Math.min(1, (t - t0) / 1100); tn.nodeValue = Math.round(c * (1 - Math.pow(1 - k, 3))) + ' / ' + n; if (k < 1) requestAnimationFrame(s) }; requestAnimationFrame(s) } }
       const tip = f >= .85 ? T2('Brilliant! Try a harder test or a full mock next.', 'Zoʻr! Keyingi safar qiyinroq test yoki toʻliq mock ishlang.')
         : f >= .6 ? T2('Good work. Look at the mistakes below: each one is a point you can win back.', 'Yaxshi. Pastdagi xatolarni koʻring: har biri qaytarib olsa boʻladigan ball.')
-          : T2('Every expert started here. Read the explanations, then try this part again tomorrow.', 'Har bir usta shu yerdan boshlagan. Izohlarni oʻqing va ertaga shu partni qayta ishlang.');
+          : T2('It is often like this at the start. Read the explanation of one mistake: that is enough for today.', 'Boshlanishida koʻpincha shunday boʻladi. Bitta xatoning izohini oʻqing, bugunga shu yetadi.');
       if (!(window.prepQuiet && prepQuiet())) res.insertAdjacentHTML('afterend', bubble(f >= .6 ? 'happy' : 'think', tip)); // no Prepi card during the onboarding level test
     });
     /* 9. carousels (phone): landing "Only on CEFRprep" auto-slides; dashboard section cards swipe */

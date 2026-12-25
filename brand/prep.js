@@ -296,22 +296,79 @@ window.prepInTest = function () { const c = document.body && document.body.class
      Moved off home: daily quests + chest + Prepi pet → Yutuqlar page; free-part meter → Premium page; live counts,
      Premium plan card and the Premium banner removed (plan: Men → Mening rejam; Premium: header pill + Men sheet). */
   const DAYMS = 864e5;
+  /* the same test was finished after its answers were last touched (here or on another device): it no longer waits.
+     rdbest/lsbest keep the date of the BEST try only, so the list of all tries (patt) is read too */
+  const DONE_K = { rdcur: 'rdbest', lscur: 'lsbest', wrcur: 'wrdone' };
+  function doneAfter(st, key, at) {
+    const b = (sget(DONE_K[st], {}) || {})[key]; if (b && +b.at > at) return true; if (st === 'wrcur') return false;
+    const [n, m, p] = String(key).split(':'), s = st === 'rdcur' ? 'r' : 'l', L = sget('patt', []);
+    return Array.isArray(L) && L.some(a => a && a.s === s && String(a.t) === n && a.m === m && +a.at > at && (m !== 'part' || (a.P && a.P[p])));
+  }
   function resumeTest() {
     let best = null;
-    const add = x => { if (!best || x.at > best.at) best = x }, sid = (window.ME && ME() || {}).sid || '';
+    const add = (x, st, c) => { x.st = st; x.c = c; if (!best || x.at > best.at) best = x }, sid = (window.ME && ME() || {}).sid || '';
     /* the unfinished tests kept by reading.js (cpCurSet): the last one, older ones in .o; .s = whose, .at = last change */
     const all = k => { const c = sget(k, null); return c && typeof c === 'object' ? [c].concat(Array.isArray(c.o) ? c.o : []).filter(y => y && y.start && (!y.s || y.s === sid) && y.ans && Object.values(y.ans).some(v => String(v == null ? '' : v).trim())) : [] };
     const old = y => Date.now() - (y.at || y.start) > 3 * DAYMS; /* a mock past its time opens too: reading.js / writing.js keep the answers */
     [['rdcur', 'rtest', 'Reading', 'book-open'], ['lscur', 'ltest', 'Listening', 'headphones']].forEach(([k, view, name, ic]) => all(k).forEach(c => {
-      const [n, m, p] = String(c.k).split(':'); if (!+n || old(c)) return;
-      add({ at: c.at || c.start, key: k[0] + c.k, go: view, id: m === 'part' ? `${n}|part|${p}` : `${n}|mock`, t: `${name} · Test ${n}${m === 'part' ? ' · Part ' + p : ''}`, ic });
+      const [n, m, p] = String(c.k).split(':'); if (!+n || old(c) || doneAfter(k, c.k, c.at || c.start)) return;
+      add({ at: c.at || c.start, key: k[0] + c.k, go: view, id: m === 'part' ? `${n}|part|${p}` : `${n}|mock`, t: `${name} · Test ${n}${m === 'part' ? ' · Part ' + p : ''}`, ic }, k, c);
     }));
     all('wrcur').forEach(c => {
-      const [n, m, k] = String(c.key).split(':'); if (!+n || old(c) || !Object.values(c.ans).some(x => String(x || '').trim().length > 30)) return;
-      add({ at: c.at || c.start, key: 'w' + c.key, go: 'wtest', id: m === 'task' ? `${n}|task|${k}` : `${n}|mock`, t: `Writing · Test ${n}`, ic: 'pen-line' });
+      const [n, m, k] = String(c.key).split(':'); if (!+n || old(c) || doneAfter('wrcur', c.key, c.at || c.start) || !Object.values(c.ans).some(x => String(x || '').trim().length > 30)) return;
+      add({ at: c.at || c.start, key: 'w' + c.key, go: 'wtest', id: m === 'task' ? `${n}|task|${k}` : `${n}|mock`, t: `Writing · Test ${n}`, ic: 'pen-line' }, 'wrcur', c);
     });
     return best;
   }
+  /* ---------- the unfinished test travels with the account (2026-12-26, sync key "cont") ----------
+     So the bot's reminder can name it and open it (?go=davom), and it goes on with the same answers on another device or in Telegram.
+     cont = {st: rdcur|lscur|wrcur, v: test key, t, left, ans, x: {el, ap, apos, half}, at}; v '' = nothing is waiting. Only the newest one.
+     Reading and Writing mocks are left out: their hour is over by the time a reminder comes. */
+  const CONT_N = { rdcur: [6, 8, 6, 9, 6], lscur: [8, 6, 4, 5, 6, 6] }, CONT_K = /^\d{1,2}:(part:[1-6]|mock:0|task:[\w.]{1,4})$/;
+  const contOn = () => !(window.PREP_FIX && window.PREP_FIX.cont === 0) && !!(window.ME && ME());
+  const contKey = c => String((c && (c.st === 'wrcur' ? c.key : c.k)) || '');
+  const contAt = c => { const a = +(c && c.at) || 0; return a > Date.now() + DAYMS ? 0 : a }; /* a phone with a wrong clock must not win for ever */
+  function contSave() {
+    if (!contOn()) return;
+    const old = sget('cont', null) || {}, r = resumeTest(), sid = ME().sid || '';
+    const put = o => { try { localStorage.setItem('mls_cont', JSON.stringify(o)) } catch (e) { } };
+    const v = r ? String(r.st === 'wrcur' ? r.c.key : r.c.k) : '';
+    if (r && CONT_K.test(v) && !(r.st !== 'lscur' && /:mock:/.test(v))) {
+      /* the stored one is finished: the other waiting test takes its place, with a new date so that it also wins on the server */
+      const over = !!old.v && (gone(old, sid) || doneAfter(old.st, old.v, contAt(old))), at = over ? Date.now() : r.at;
+      if (!over && r.at <= contAt(old)) return;
+      const n = Object.values(r.c.ans).filter(x => String(x == null ? '' : x).trim()).length, L = CONT_N[r.st], p = /part:(\d)/.exec(v), all = !L ? 0 : p ? L[p[1] - 1] : 35;
+      put({ st: r.st, v, t: r.t, left: Math.max(0, all - n), ans: r.c.ans, x: { el: r.c.el || 0, ap: r.c.ap || 0, apos: r.c.apos || 0, half: r.c.half || 0 }, at });
+      try { localStorage.setItem('mls_contd', JSON.stringify(sid + '|' + v)) } catch (e) { }
+      return;
+    }
+    /* finished here: nothing waits any more. A test left on another device is not touched */
+    if (old.v && (gone(old, sid) || doneAfter(old.st, old.v, contAt(old)))) put({ st: '', v: '', t: '', left: 0, ans: {}, x: {}, at: Date.now() });
+  }
+  /* it was saved from this device and its answers are no longer here */
+  function gone(c, sid) {
+    if (sget('contd', '') !== sid + '|' + c.v) return false;
+    const cur = sget(c.st, null);
+    return !(cur && typeof cur === 'object' && [cur].concat(Array.isArray(cur.o) ? cur.o : []).some(y => y && contKey({ st: c.st, key: y.key, k: y.k }) === c.v));
+  }
+  /* what waits: this device's own unfinished test, or the one that came with the account */
+  function contGet() {
+    if (!contOn()) return null; const c = sget('cont', null);
+    if (!c || !CONT_K.test(String(c.v || '')) || !['rdcur', 'lscur', 'wrcur'].includes(c.st) || !c.ans || typeof c.ans !== 'object' || Date.now() - contAt(c) > 14 * DAYMS) return null;
+    if (doneAfter(c.st, c.v, contAt(c))) return null; /* done elsewhere meanwhile */
+    return c;
+  }
+  window.prepCont = contGet; window.prepResume = resumeTest;
+  window.prepContOpen = function () { /* true = opened */
+    const r = resumeTest(); if (r) { go(r.go, r.id); return true }
+    const c = contGet(); if (!c || typeof cpCurGet !== 'function') return false;
+    const [n, m, p] = c.v.split(':'), x = c.x || {};
+    if (!cpCurGet(c.st, c.v)) { const d = { ans: c.ans, start: Date.now() - (+x.el || 0) * 1000, el: +x.el || 0 }; if (c.st === 'lscur') Object.assign(d, { ap: +x.ap || 0, apos: +x.apos || 0, endAt: 0 }); if (+x.half === 2) d.half = 2; cpCurSet(c.st, c.v, d) }
+    go({ rdcur: 'rtest', lscur: 'ltest', wrcur: 'wtest' }[c.st], m === 'mock' ? `${n}|mock` : `${n}|${m}|${p}`); return true;
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') try { contSave() } catch (e) { } }); /* before sync.js sends (loaded later) */
+  addEventListener('pagehide', () => { try { contSave() } catch (e) { } });
+  if (window.onRoute) window.onRoute(() => { try { contSave() } catch (e) { } }, true);
   const LVK = { l: ['3:part:2', '3:part:5'], r: ['3:part:3'] }; /* the level test's own parts (brand/ux.js LEVEL) */
   function didOwnTest() {
     const own = (k, s) => Object.keys(sget(k, {}) || {}).some(x => !LVK[s].includes(x));
@@ -331,8 +388,18 @@ window.prepInTest = function () { const c = document.body && document.body.class
     /* an unfinished test comes first (2026-12-24: it was offered only after Today was done, so a refresh "lost" the test) */
     const r = resumeTest();
     if (r && !(R && LVK[r.key[0]] && LVK[r.key[0]].includes(r.key.slice(1)))) return { k: 'resume', ic: r.ic, go: r.go, id: r.id, t: T('Your unfinished test', 'Tugallanmagan testingiz'), s: esc(r.t) + ' · ' + T('your answers are kept', 'javoblaringiz saqlangan'), b: T('Continue the test', 'Testni davom ettirish') };
+    /* …or the one left on another device or in Telegram */
+    const c0 = !r && !R && contGet();
+    if (c0) return { k: 'resume', ic: { rdcur: 'book-open', lscur: 'headphones', wrcur: 'pen-line' }[c0.st], fn: () => prepContOpen(), t: T('Your unfinished test', 'Tugallanmagan testingiz'), s: esc(c0.t) + ' · ' + T('your answers are kept', 'javoblaringiz saqlangan'), b: T('Continue the test', 'Testni davom ettirish') };
     /* a student with no practice yet starts with the 5-minute part, not the 20-minute level test (2026-12-22: 42% never reached a first test) */
     if (!didOwnTest() && !U.lv && !(sget('rdbest', {}) || {})['1:part:1']) return { k: 'first', ic: 'book-open', go: 'first', t: T('Your first practice', 'Birinchi mashqingiz'), s: window.PREP_FIX && PREP_FIX.split ? T('3 gaps · about 2 min · you see your score at once', '3 ta boʻshliq · taxminan 2 daq · ball darhol chiqadi') : T('6 gaps · about 5 min · you see your score at once', '6 ta boʻshliq · taxminan 5 daq · ball darhol chiqadi'), b: T('Start', 'Boshlash') };
+    /* no level yet (2026-12-26): one short part a day; the 20-minute level test takes the main card only after 3 days with practice
+       (it is always one tap away in the "Darajam" tile). Today's part done = the page says so. */
+    if (!U.lv && window.uxOne && !(window.PREP_FIX && window.PREP_FIX.one === 0)) {
+      const o = uxOne();
+      if (o.now) return { k: 'done1', ic: 'party-popper', fn: o.go, t: T('Today\'s practice is done!', 'Bugungi mashq bajarildi!'), s: T('Another one waits tomorrow. Or go on now', 'Ertaga yana bittasi kutadi. Istasangiz, hozir') + `: ${o.name} · ~${o.min} ${T('min', 'daq')}`, b: T('One more practice', 'Yana bitta mashq') };
+      if (o.days < 3) return { k: 'one', ic: o.ic, fn: o.go, t: T('Today\'s practice', 'Bugungi mashqingiz'), s: `${o.name} · ~${o.min} ${T('min', 'daq')}`, b: T('Start', 'Boshlash') };
+    }
     if (!U.lv) return { k: 'level', ic: 'flag', go: 'level', t: T('Take the level test', 'Daraja testini ishlang'), s: T('20 min · 3 short parts · estimated 0–75 score and your level map', '20 daq · 3 ta qisqa part · taxminiy 0–75 ball va daraja xaritangiz'), b: T('Start the level test', 'Daraja testini boshlash') };
     if (!didOwnTest()) return { k: 'first', ic: 'book-open', go: 'rtest', id: '1|part|1', t: T('Your first Reading part', 'Birinchi Reading partingiz'), s: T('Test 1 · Part 1 · free · about 6 min', 'Test 1 · Part 1 · bepul · taxminan 6 daq'), b: T('Start Part 1', 'Part 1 ni boshlash') };
     /* 2-week level checkpoint (brand/check.js): only with a level AND an own test, never inside a test; "Keyinroq" = 2 days */

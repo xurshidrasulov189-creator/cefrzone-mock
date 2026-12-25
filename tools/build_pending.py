@@ -62,6 +62,7 @@ LAST = [
     ('finish_1224.sql', 'admin session token, keys of the paid articles and grammar lessons, no free Premium for centre groups (re-creates teacher_ok, change_pw, prem_key, t_prem_key)'),
     ('dropoff_1225.sql', 'disconnecting Telegram also ends its log-in, admin_drop for Statistika (re-creates student_tg_off, student_acc)'),
     ('teacher_1224.sql', 'teacher panel: subscriptions, own groups only, own syllabus (swaps the caller check of the homework admin functions; re-creates auth_tid, rd_premium, plan_tier, hw_adm, hw_group_save, hw_student, hw_syl_get, hw_syl_save)'),
+    ('retention_1226.sql', 'the unfinished test in the bot reminder, channel check, admin table of returning students (wraps rem2_state; new functions only)'),
     ('aichat_1226.sql', 'AI study chat: switch, limits, reports; closed until the admin switches it on (new tables and functions only)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
@@ -135,6 +136,9 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and to_regprocedure('public.t_link(text, uuid, text)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 't:%' teacher_ready,
        (select prosrc ~ 'tg_uid = null' and prosrc ~ 'need password' from pg_proc where proname = 'student_tg_off')
          and to_regprocedure('public.admin_drop(text, int)') is not null drop_ready,
+       to_regprocedure('public.admin_return(text, int)') is not null and to_regprocedure('public.chan_mark(text, boolean)') is not null
+         and (select prosrc ~ 'rem2_cont' from pg_proc where proname = 'rem2_state')
+         and not has_function_privilege('anon', 'public.chan_mark(text, boolean)', 'execute') return_ready,
        to_regprocedure('public.a_aichat_set(text, jsonb)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-aichat')
          and not has_function_privilege('anon', 'public.aichat_claim(uuid, text)', 'execute') and not has_function_privilege('anon', 'public.aichat_done(bigint, text, text)', 'execute')
          and not has_table_privilege('anon', 'public.aichat_log', 'select') and not has_table_privilege('anon', 'public.aichat_reports', 'select') aichat_ready,

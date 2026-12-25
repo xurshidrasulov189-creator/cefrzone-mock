@@ -114,6 +114,7 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 @keyframes adIn{from{opacity:0;transform:translateY(10px)}}
 .ad .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:adDraw 1.1s var(--ease) forwards}@keyframes adDraw{to{stroke-dashoffset:0}}
 .ad .area{opacity:0;animation:adFade .8s .5s forwards}@keyframes adFade{to{opacity:1}}
+.ad .rth{margin:18px 0 8px;font-size:14px}.ad .rtb{display:flex;align-items:flex-end;gap:4px;height:170px}.ad .rtb>div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:20px;position:relative;box-sizing:border-box}.ad .rtb b{font-size:12px;line-height:18px;font-variant-numeric:tabular-nums}.ad .rtb i{display:block;width:100%;max-width:46px;flex:none;border-radius:4px;margin-top:2px}.ad .rtb small{position:absolute;bottom:0;font-size:11px;color:var(--mut);white-space:nowrap}.ad .rtb.many{gap:1px}
 .ad .bcast textarea{width:100%;min-height:96px}
 @media(max-width:600px){.ad .seg button{padding:4px 9px}.ad .dl{font-size:10.5px;padding:1px 5px}.ad .actl{width:100%}.ad .actl .seg{flex:1 1 100%}.ad .actl .seg button{flex:1}.ad .actl .hb2.pri{flex:1}.ad .k .l{gap:7px;font-size:12.5px}.ad .k .l>.li{width:28px;height:28px;padding:6px;border-radius:9px}.ad .k.hs .v,.ad .k.hs .s{padding-right:0}.ad .k{padding:12px 13px 11px;border-radius:18px}.ad .k .v{font-size:23px}.ad .k .v.sm{font-size:17px}.ad .k .sp{display:none}.ad .hb{grid-template-columns:minmax(70px,110px) minmax(0,1fr) auto;font-size:13px}.ad td,.ad th{padding:7px 5px}.ad table{font-size:13px}.ad .ring svg{width:92px;height:92px}}
 @media(prefers-reduced-motion:reduce){.ad *,.ad *::after{animation:none!important;transition:none!important}.ad .draw{stroke-dashoffset:0}.ad .area{opacity:1}}
@@ -334,13 +335,13 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   }
 
   /* ---------- data ---------- */
-  let CACHE = null; /* {days, at, S, F, I, A, errI, errA} */
+  let CACHE = null; /* {days, at, S, F, I, A, D, T, errI, errA} */
   async function load(days, force) {
     if (!force && CACHE && CACHE.days === days && Date.now() - CACHE.at < 120e3) return CACHE;
-    const pw = tpw(), [s, f, i, a, dr] = await Promise.allSettled([rpc('admin_stats', { pw, p_days: days }), rpc('admin_funnel', { pw, p_days: days }), rpc('admin_insights', { pw, p_days: days }), rpc('admin_grow', { pw, p_days: days }), rpc('admin_drop', { pw, p_days: days })]);
+    const pw = tpw(), [s, f, i, a, dr, rt] = await Promise.allSettled([rpc('admin_stats', { pw, p_days: days }), rpc('admin_funnel', { pw, p_days: days }), rpc('admin_insights', { pw, p_days: days }), rpc('admin_grow', { pw, p_days: days }), rpc('admin_drop', { pw, p_days: days }), rpc('admin_return', { pw, p_days: days })]);
     if (s.status !== 'fulfilled') throw s.reason;
     const S = s.value || {}; if (f.status === 'fulfilled' && f.value && f.value.signed != null) S.funnel = f.value;
-    CACHE = { days, at: Date.now(), S, D: dr.status === 'fulfilled' ? dr.value : null, I: i.status === 'fulfilled' ? i.value : null, A: a.status === 'fulfilled' ? a.value : null, errI: i.status === 'rejected' ? i.reason.message : '', errA: a.status === 'rejected' ? a.reason.message : '' };
+    CACHE = { days, at: Date.now(), S, D: dr.status === 'fulfilled' ? dr.value : null, T: rt.status === 'fulfilled' ? rt.value : null, errT: rt.status === 'rejected' ? rt.reason.message : '', I: i.status === 'fulfilled' ? i.value : null, A: a.status === 'fulfilled' ? a.value : null, errI: i.status === 'rejected' ? i.reason.message : '', errA: a.status === 'rejected' ? a.reason.message : '' };
     try { sessionStorage.setItem('mls_admpend', String(S.pending || 0)) } catch (e) { }
     if (window.__adNav) window.__adNav();
     return CACHE;
@@ -428,6 +429,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const lv = (o) => ['A1', 'A2', 'B1', 'B2', 'C1', '?'].filter(k => o && o[k]).map(k => [k === '?' ? T("Don't know", 'Bilmaydi') : k, o[k]]);
     return `<div class="pane">
      <div class="card"><h3>${I('search')}${T('Find a student', 'Oʻquvchini topish')}</h3><form class="find" id="adFind"><input id="adQ" type="search" placeholder="${T('Name or phone', 'Ism yoki telefon')}" autocomplete="off" aria-label="${T('Name or phone', 'Ism yoki telefon')}"><button type="submit" class="pri">${T('Find', 'Topish')}</button><button type="button" id="adCsv">${I('download')}${T('All students (Excel)', 'Hammasi (Excel)')}</button></form><div id="adRes"></div></div>
+     ${returnCard(C)}
      <div class="g2">
       <div class="card"><h3>${I('trophy')}${T('Most active', 'Eng faollar')} · ${P}</h3>${top.length ? pod + `<div class="cow"><table><tr><th>#</th><th>${T('Name', 'Ism')}</th><th class="n">${T('actions', 'harakat')}</th><th class="n">${T('points', 'ball')}</th></tr>${top.slice(3).map((r, i) => `<tr><td>${i + 4}</td><td>${esc(r.name)}</td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.pts)}</td></tr>`).join('')}</table></div>` : none(T('No activity in this period.', 'Bu davrda faollik yoʻq.'))}</div>
       <div class="card"><h3>${I('clock')}${T('Last seen', 'Oxirgi kirganlar')}</h3>${(S.recent || []).length ? `<div class="cow"><table>${S.recent.slice(0, 12).map(r => { const on = Date.now() - new Date(r.seen) < 5 * 60e3; return `<tr><td>${on ? '<span class="alv"></span>' : ''}${esc(r.name)}${r.prem ? ' <span class="pl am">⭐</span>' : ''}${r.group && !/onlayn|sayt/i.test(r.group) ? `<div class="note2">${esc(r.group)}</div>` : ''}</td><td class="n">${ago(r.seen)}</td><td class="n">${tgA(r.phone, I('send'))}</td></tr>` }).join('')}</table></div>` : none()}</div>
@@ -442,6 +444,36 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
 
   /* payment funnel, in order (2026-12-14): built only from event counts admin_grow already returns (visits.view =
      pm_view, pm_plan_*, rprem, pm_receipt, pm_sent) + paid payments from admin_stats. Distinct devices where the RPC gives them. */
+  /* do students come back (2026-12-26, tools/retention_1226.sql admin_return): daily visits, return of new and older students, the way to
+     payment, the bot's messages. "Came" = opened the site signed in, or did an exercise. Names of steps, never of students. */
+  function returnCard(C) {
+    const R = C.T, P = per(C.days);
+    if (!R) return `<div class="sec">${sqlNote('pending_all.sql', T('how many students come back every day', 'oʻquvchilar har kuni qanchasi qaytishini'))}</div>`;
+    const D = R.daily || [], n = R.new || {}, o = R.old || {}, nc = n.cur || {}, np = n.prev || {}, oc = o.cur || {}, op = o.prev || {}, B = R.bot || {}, M = R.msg || {};
+    const avg = D.length ? D.reduce((a, x) => a + (+x.old || 0) + (+x.new || 0), 0) / D.length : 0, f1 = v => (Math.round(v * 10) / 10).toString().replace('.', T('.', ','));
+    /* change in points against the period before; only with at least 5 students on both sides */
+    const pp = (a, an, b, bn) => { if (!(an >= 5 && bn >= 5)) return ''; const x = pct(a, an) - pct(b, bn); return x ? `<span class="dl ${x > 0 ? 'up' : 'dn'}">${x > 0 ? '↑' : '↓'} ${Math.abs(x)} ${T('pts', 'band')}</span>` : '' };
+    const tile = (ic, l, v, s, ch) => `<div class="k"><div class="l">${I(ic)}<span>${l}</span></div><div class="v">${v}${ch || ''}</div><div class="s">${s}</div></div>`;
+    const of = (a, b) => b ? T(`${fmt(a)} of ${fmt(b)} students`, `${fmt(b)} oʻquvchidan ${fmt(a)} tasi`) : T('not enough days yet', 'hali kunlar yetarli emas');
+    /* a short period has nobody whose days are over: then the students who joined in the period before are shown */
+    const ret = (k, nk) => nc[nk] ? [pct(nc[k], nc[nk]) + '%', of(nc[k], nc[nk]), pp(nc[k], nc[nk], np[k], np[nk])] : np[nk] ? [pct(np[k], np[nk]) + '%', of(np[k], np[nk]) + ' · ' + T('joined in the period before', 'undan oldingi davrda qoʻshilganlar'), ''] : ['—', T('not enough days yet', 'hali kunlar yetarli emas'), ''];
+    const max = Math.max(1, ...D.map(x => (+x.old || 0) + (+x.new || 0))), step = Math.ceil(D.length / 8);
+    const bars = `<div class="lg"><span><i style="background:var(--s1)"></i>${T('Came back', 'Qaytib kelgan')}</span><span><i style="background:var(--s2)"></i>${T('New that day', 'Shu kuni qoʻshilgan')}</span></div>
+      <div class="rtb${D.length > 31 ? ' many' : ''}" role="img" aria-label="${T('Students per day', 'Kunlik oʻquvchilar')}">${D.map((x, i) => { const a = +x.old || 0, b = +x.new || 0; return `<div title="${dm(x.d)}: ${T('came back', 'qaytgan')} ${a}, ${T('new', 'yangi')} ${b}, ${T('practised', 'mashq qilgan')} ${+x.prac || 0}"><b>${D.length <= 14 ? a + b : ''}</b>${b ? `<i style="height:calc((100% - 24px) * ${(b / max).toFixed(3)});background:var(--s2)"></i>` : ''}${a ? `<i style="height:calc((100% - 24px) * ${(a / max).toFixed(3)});background:var(--s1)"></i>` : ''}<small>${i % step === 0 || i === D.length - 1 ? dm(x.d) : ''}</small></div>` }).join('')}</div>`;
+    const ch = R.chain || {}, cols = [['new', T('New students', 'Yangi oʻquvchilar')], ['old', T('Older students', 'Oldingi oʻquvchilar')]].filter(c => ch[c[0]]);
+    const L = [['n', T('Came in this period', 'Shu davrda kirdi')], ['tg', T('Bot connected', 'Bot ulangan')], ['prac', T('Did an exercise', 'Mashq ishladi')], ['again', T('Came on another day too', 'Boshqa kuni ham keldi')], ['pm', T('Opened Premium', 'Premiumni ochdi')], ['pay', T('Paid', 'Toʻladi')]];
+    const sm = (s, l) => { const x = M[s]; return x && x.n ? `<div><small>${l}</small><b>${pct(x.ok, x.n)}%</b><small>${fmt(x.n)} ${T('messages', 'xabar')} → ${fmt(x.ok)} ${T('practised in 4 hours', 'tasi 4 soatda mashq qildi')}</small></div>` : '' };
+    const msgs = sm('m', T('Morning message', 'Ertalabki xabar')) + sm('e', T('Evening message', 'Kechki xabar'));
+    return `<div class="card sec" id="adReturn"><h3>${I('repeat')}${T('Do students come back?', 'Oʻquvchilar qaytib kelyaptimi?')} · ${P}</h3>
+      <div class="kp k4">${tile('users', T('A day, on average', 'Kuniga oʻrtacha'), f1(avg), T('signed-in students', 'akkauntli oʻquvchi'))}
+      ${tile('user', T('New: next day', 'Yangi: ertasiga'), ...ret('d1', 'n1'))}
+      ${tile('calendar-days', T('New: within 7 days', 'Yangi: 7 kun ichida'), ...ret('d7', 'n7'))}
+      ${tile('activity', T('Older: came back', 'Oldingi: qaytdi'), oc.n ? pct(oc.back, oc.n) + '%' : '—', of(oc.back, oc.n) + (oc.back ? ` · ${f1(oc.days / oc.back)} ${T('days each', 'kundan')}` : ''), pp(oc.back, oc.n, op.back, op.n))}</div>
+      <h4 class="rth">${T('Every day', 'Kunma-kun')}</h4>${bars}
+      ${cols.length ? `<h4 class="rth">${T('From coming in to payment', 'Kirishdan toʻlovgacha')}</h4><div class="cow"><table><tr><th></th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr>${L.map(l => `<tr><td>${l[1]}</td>${cols.map(c => { const v = +ch[c[0]][l[0]] || 0, a = +ch[c[0]].n || 0; return `<td class="n"><b>${fmt(v)}</b>${l[0] !== 'n' && a ? ` <span class="note2">${pct(v, a)}%</span>` : ''}</td>` }).join('')}</tr>`).join('')}</table></div><p class="note2" style="margin:6px 0 0">${T('% = share of those who came in.', '% = kirganlardan ulushi.')}</p>` : ''}
+      <h4 class="rth">${T('The bot', 'Bot')}</h4><div class="wl"><div><small>${T('Bot can write to', 'Bot yoza oladi')}</small><b>${fmt(B.on)} / ${fmt(B.all)}</b><small>${pct(B.on, B.all)}% · ${T('blocked the bot', 'botni bloklagan')}: ${fmt(B.bad)}</small></div><div><small>${T('In the channel', 'Kanalda')}</small><b>${fmt(B.chan)}</b><small>${T('not in the channel', 'kanalda emas')}: ${fmt(B.nochan)} · ${T('not checked yet', 'hali tekshirilmagan')}: ${fmt(Math.max(0, (B.tg || 0) - (B.chan || 0) - (B.nochan || 0)))}</small></div>${msgs}</div>
+      <p class="note2" style="margin:10px 0 0">${T('“Came” = opened the site signed in or did an exercise. A new student counts for “next day” only when that day is over. The arrow compares with the same number of days before.', '«Kirdi» = akkaunt bilan saytni ochgan yoki mashq ishlagan. Yangi oʻquvchi «ertasiga» hisobiga oʻsha kun tugagach kiradi. Strelka: undan oldingi shuncha kunga nisbatan.')}</p></div>`;
+  }
   /* where new devices stop (tools/dropoff_1225.sql admin_drop); without that SQL the card is not shown */
   function dropCard(C) {
     const R = C.D && C.D.rows; if (!R || !Object.keys(R).length) return '';
@@ -470,7 +502,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
       <p class="note2" style="margin:6px 0 0">${T('1-minute exercise before sign-up: started', '1 daqiqalik mashq (roʻyxatdan oldin): boshladi')} <b>${fmt(nOf('f_qk_start'))}</b> → ${T('finished', 'tugatdi')} <b>${fmt(nOf('f_qk_done'))}</b> → ${T('went on', 'davom etdi')} <b>${fmt(nOf('f_qk_save'))}</b> · ${T('skipped', 'oʻtkazib yubordi')} <b>${fmt(nOf('f_qk_skip'))}</b> · ${T('4 questions finished', '4 savolni tugatdi')} <b>${fmt(nOf('f_onb_done'))}</b></p>
       <p class="note2" style="margin:6px 0 0">${T('First practice after sign-up: started', 'Birinchi mashq (roʻyxatdan keyin): boshladi')} <b>${fmt(nOf('f_first_start'))}</b> → ${T('finished', 'tugatdi')} <b>${fmt(nOf('f_first_done'))}</b></p>
       <p class="note2" style="margin:6px 0 0">${T('First practice, after 3 gaps: seen', 'Birinchi mashq, 3 ta boʻshliqdan keyin: koʻrdi')} <b>${fmt(nOf('f_mid_seen'))}</b> → ${T('went on', 'davom etdi')} <b>${fmt(nOf('f_mid_go'))}</b> · ${T('later', 'keyinroq dedi')} <b>${fmt(nOf('f_mid_later'))}</b></p>
-      <p class="note2" style="margin:6px 0 0">${T('Bot page after the first practice: seen', 'Birinchi mashqdan keyin bot sahifasi: koʻrdi')} <b>${fmt(nOf('f_bot_seen'))}</b> → ${T('tapped', 'bosdi')} <b>${fmt(nOf('f_bot_tap'))}</b> → ${T('connected', 'ulandi')} <b>${fmt(nOf('f_bot_ok'))}</b> · ${T('later', 'keyinroq dedi')} <b>${fmt(nOf('f_bot_later'))}</b> · ${T('was connected already', 'oldindan ulangan')} <b>${fmt(nOf('f_bot_had'))}</b></p>
+      <p class="note2" style="margin:6px 0 0">${T('Bot page: seen', 'Bot sahifasi: koʻrdi')} <b>${fmt(nOf('f_bot_seen'))}</b> → ${T('tapped', 'bosdi')} <b>${fmt(nOf('f_bot_tap'))}</b> → ${T('connected', 'ulandi')} <b>${fmt(nOf('f_bot_ok'))}</b> · ${T('later', 'keyinroq dedi')} <b>${fmt(nOf('f_bot_later'))}</b> · ${T('was connected already', 'oldindan ulangan')} <b>${fmt(nOf('f_bot_had'))}</b> · ${T('cannot open Telegram', 'Telegramni ocha olmadi')} <b>${fmt(nOf('f_bot_help'))}</b></p>
       <p class="note2" style="margin:6px 0 0">${T('Mistakes exercise after a result: seen', 'Natijadan keyin xatolar mashqi: koʻrdi')} <b>${fmt(nOf('f_mist_seen'))}</b> → ${T('started', 'boshladi')} <b>${fmt(nOf('f_mist_go'))}</b> → ${T('finished', 'tugatdi')} <b>${fmt(nOf('f_mist_done'))}</b> → ${T('new test', 'yangi testga oʻtdi')} <b>${fmt(nOf('f_mist_next'))}</b></p>
       <p class="note2" style="margin:6px 0 0">${T('Devices per step (same page within 10 min counts once); % = share of the step above. New events (locks, level test) count from today.', 'Har bosqichda qurilmalar soni (10 daqiqa ichida bir xil sahifa bir marta); % = oldingi bosqichdan ulush. Yangi hodisalar (qulf, daraja testi) bugundan sanaladi.')}</p></div>`;
   }
