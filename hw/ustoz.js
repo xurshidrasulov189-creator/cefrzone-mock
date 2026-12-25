@@ -12,7 +12,7 @@
   const left = d => d ? Math.ceil((new Date(d) - Date.now()) / 864e5) : 0;
   const HELP = 'https://t.me/xurshidvdv';
   const KIND = () => ({ trial: T('Free trial', 'Bepul sinov'), paid: T('Payment', 'Toʻlov'), seats: T('Places changed', 'Joylar oʻzgardi'), stop: T('Stopped', 'Toʻxtatildi') });
-  const css = `.uz{max-width:980px;margin:0 auto}.uzk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.uzk .card{margin:0;padding:12px 14px}.uzk b{display:block;font-size:24px;line-height:1.25}.uzk small{color:var(--mut)}
+  const css = `/* never "uz": body.lang-en hides that class */.uzw{max-width:980px;margin:0 auto}.uzk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.uzk .card{margin:0;padding:12px 14px}.uzk b{display:block;font-size:24px;line-height:1.25}.uzk small{color:var(--mut)}
 .uzg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}.uzbar{height:9px;border-radius:9px;background:var(--soft);overflow:hidden;margin:6px 0}.uzbar i{display:block;height:100%;background:var(--ok,#2fbf71);border-radius:9px}
 .uzp{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--soft);color:var(--mut);white-space:nowrap}.uzp.ok{background:var(--mint-s,#e3f5e7);color:var(--mint-d,#1b7f35)}.uzp.tr{background:var(--vio-s,#f3e9fb);color:var(--vio,#8e44c4)}.uzp.no{color:var(--red)}
 .uzc{margin-top:12px}.uzc h3{margin:0}.uzc .row{flex-wrap:wrap;gap:6px}.uzf{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}.uzcopy{white-space:pre-wrap;background:var(--soft);border-radius:12px;padding:12px;font:inherit;margin:8px 0;overflow-wrap:anywhere}
@@ -27,10 +27,10 @@
     addCss();
     if (!isU()) return login();
     app.innerHTML = skel(3);
-    let me; try { me = (await rpc('hw_adm', { pw: uTok() })).me } catch (e) { if (isU()) app.innerHTML = `<div class="card uz"><p>${noSql(e) ? T('The teacher panel is being set up. Try again a little later.', 'Ustoz paneli sozlanmoqda. Birozdan keyin qayta urinib koʻring.') : esc(errMsg(e))}</p><button class="pri" data-go="ustoz">${T('Try again', 'Qayta urinish')}</button></div>`; return }
+    let me; try { me = (await rpc('hw_adm', { pw: uTok() })).me } catch (e) { if (isU()) app.innerHTML = `<div class="card uzw"><p>${noSql(e) ? T('The teacher panel is being set up. Try again a little later.', 'Ustoz paneli sozlanmoqda. Birozdan keyin qayta urinib koʻring.') : esc(errMsg(e))}</p><button class="pri" data-go="ustoz">${T('Try again', 'Qayta urinish')}</button></div>`; return }
     if (!me) { setU(''); return login() }
     const n = left(me.until), pc = me.seats ? Math.min(100, Math.round(me.used / me.seats * 100)) : 0;
-    app.innerHTML = `<div class="uz"><h1 style="margin-bottom:2px">${esc(me.name)}</h1><p class="note" style="margin:0">${T('Teacher account', 'Ustoz kabineti')} · ${T('login', 'login')}: <b>${esc(me.login)}</b></p>
+    app.innerHTML = `<div class="uzw"><h1 style="margin-bottom:2px">${esc(me.name)}</h1><p class="note" style="margin:0">${T('Teacher account', 'Ustoz kabineti')} · ${T('login', 'login')}: <b>${esc(me.login)}</b></p>
       <div class="uzk"><div class="card"><small>${T('Subscription', 'Obuna')}</small><b>${me.on ? T(`${n} days left`, `${n} kun qoldi`) : T('Not active', 'Faol emas')}</b><small>${me.until ? (me.on ? T('until', 'gacha') + ': ' : T('ended', 'tugagan') + ': ') + day(me.until) : T('not switched on yet', 'hali yoqilmagan')}${me.on && me.kind === 'trial' ? ' · ' + T('free trial', 'bepul sinov') : ''}</small></div>
         <div class="card"><small>${T('Students', 'Oʻquvchilar')}</small><b>${+me.used} / ${+me.seats}</b><div class="uzbar"><i style="width:${pc}%"></i></div><small>${me.used >= me.seats ? T('no free places', 'boʻsh joy yoʻq') : T(`${me.seats - me.used} free places`, `${me.seats - me.used} ta boʻsh joy`)}</small></div>
         <div class="card"><small>${T('Groups', 'Guruhlar')}</small><b>${+me.groups}</b><button class="sm" data-go="hwadm" data-id="g">${T('Open the groups', 'Guruhlarni ochish')}</button></div></div>
@@ -73,7 +73,7 @@
   const toLogin = s => s.toLowerCase().replace(/[ʻʼ'’‘]/g, c => TR[c]).replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 24);
   let C = {};
   const priceOf = n => n <= 20 ? C.p1 : n <= 50 ? C.p2 : C.p3;
-  const pwField = `<div><label>Admin paroli</label><input name="apw" type="password" autocomplete="off" required></div>`;
+  const pwField = () => `<div><label>${T('Your admin password', 'Admin paroli')}</label><input name="apw" type="password" autocomplete="off" required></div>`;
   const loginText = (l, p) => `CEFRprep ustoz kabineti\n${SITE()}?ustoz\nLogin: ${l}\nParol: ${p}\n\nKirgach, «Kabinet» boʻlimida parolni almashtirib oling.`;
   function copyBox(h, l, p) {
     h.innerHTML = `<div class="card" style="border-left:4px solid var(--ok,#2fbf71)"><b>✅ ${T('Send this to the teacher', 'Ustozga shuni yuboring')}</b><pre class="uzcopy">${esc(loginText(l, p))}</pre><div class="row"><button class="pri sm" type="button">${T('Copy', 'Nusxa olish')}</button><span class="note">${T('The password is not shown again.', 'Parol keyin qayta koʻrsatilmaydi.')}</span></div></div>`;
@@ -96,7 +96,7 @@
     addCss(); app.innerHTML = skel(4);
     let r; try { r = await rpc('a_tch_list', { pw: tpw() }) } catch (e) { app.innerHTML = `<div class="card"><h1>${T('Teachers', 'Ustozlar')}</h1><p>${noSql(e) ? T('Run the new combined SQL file in Supabase first.', 'Avval Supabaseda yangi umumiy SQL faylni ishga tushiring.') : esc(errMsg(e))}</p></div>`; return }
     C = r.cfg; const L = r.list || [], on = L.filter(t => t.on), mon = L.flatMap(t => t.log || []).filter(x => x.kind === 'paid' && Date.now() - new Date(x.at) < 30 * 864e5).reduce((a, x) => a + (+x.sum || 0), 0);
-    app.innerHTML = `<div class="uz"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h1 style="margin:0">${T('Teachers', 'Ustozlar')}</h1><button class="pri" id="uzNew">+ ${T('New teacher', 'Yangi ustoz')}</button></div>
+    app.innerHTML = `<div class="uzw"><div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h1 style="margin:0">${T('Teachers', 'Ustozlar')}</h1><button class="pri" id="uzNew">+ ${T('New teacher', 'Yangi ustoz')}</button></div>
       <p class="note" style="margin:4px 0 0">${T('A teacher works only with their own groups: they do not see other teachers, your groups or the rest of the panel.', 'Ustoz faqat oʻz guruhlari bilan ishlaydi: boshqa ustozlarni, sizning guruhlaringizni va panelning qolgan qismini koʻrmaydi.')}</p>
       <div class="uzk"><div class="card"><small>${T('Active teachers', 'Faol ustozlar')}</small><b>${on.length}</b><small>${T('of them on trial', 'shundan sinovda')}: ${on.filter(t => t.kind === 'trial').length}</small></div><div class="card"><small>${T('Their students', 'Oʻquvchilari')}</small><b>${L.reduce((a, t) => a + (+t.used || 0), 0)}</b></div><div class="card"><small>${T('Payments, 30 days', 'Toʻlovlar, 30 kun')}</small><b>${sum(mon)}</b><small>soʻm</small></div></div>
       <div id="uzBox"></div><div id="uzF"></div>
@@ -129,7 +129,7 @@
         f.firstChild.onsubmit = e => done(e, async x => { await sub(id, { act: 'seats', seats: +x.seats.value }); re() }) }
       if (a === 'edit') { f.innerHTML = wrap(`<div class="uzg"><div><label>${T('Phone', 'Telefon')}</label><input name="phone" inputmode="tel" maxlength="20" value="${esc(t.phone || '')}" placeholder="90 123 45 67"></div><div><label>${T('Note (only you see it)', 'Izoh (faqat siz koʻrasiz)')}</label><input name="note" maxlength="500" value="${esc(t.note || '')}"></div></div>`, T('Save', 'Saqlash'));
         f.firstChild.onsubmit = e => done(e, async x => { await sub(id, { act: 'info', phone: x.phone.value, note: x.note.value }); re() }) }
-      if (a === 'pw') { f.innerHTML = wrap(`<div class="uzg"><div><label>${T('Name', 'Ismi')}</label><input name="name" maxlength="80" value="${esc(t.name)}" required></div><div><label>Login</label><input name="login" maxlength="30" autocapitalize="none" value="${esc(t.login)}" required></div><div><label>${T('New password', 'Yangi parol')}</label><input name="npw" maxlength="72" autocomplete="off" value="${genPw()}" minlength="8" required></div>${pwField}</div>`, T('Save the new password', 'Yangi parolni saqlash'));
+      if (a === 'pw') { f.innerHTML = wrap(`<div class="uzg"><div><label>${T('Name', 'Ismi')}</label><input name="name" maxlength="80" value="${esc(t.name)}" required></div><div><label>Login</label><input name="login" maxlength="30" autocapitalize="none" value="${esc(t.login)}" required></div><div><label>${T('New password', 'Yangi parol')}</label><input name="npw" maxlength="72" autocomplete="off" value="${genPw()}" minlength="8" required></div>${pwField()}</div>`, T('Save the new password', 'Yangi parolni saqlash'));
         f.firstChild.onsubmit = e => done(e, async x => { const l = x.login.value.trim().toLowerCase(), p = x.npw.value; await rpc('a_teacher_save', { pw: x.apw.value, p_id: id, p_name: x.name.value.trim(), p_login: l, p_pw: p }); f.dataset.k = ''; copyBox(f, l, p) }) }
       if (a === 'log') f.innerHTML = `<div class="uzf">${(t.log || []).map(x => `<p style="margin:4px 0"><b>${KIND()[x.kind] || esc(x.kind)}</b> · ${day(x.at)}${x.seats ? ` · ${+x.seats} ${T('students', 'oʻquvchi')}` : ''}${x.days ? ` · ${+x.days} ${T('days', 'kun')}` : ''}${x.sum ? ` · <b>${sum(x.sum)} soʻm</b>` : ''}</p>`).join('') || `<p class="note">${T('Nothing yet.', 'Hali yoʻq.')}</p>`}</div>`;
     });
@@ -147,7 +147,7 @@
     h.innerHTML = `<form class="card uzc"><h3>${T('New teacher', 'Yangi ustoz')}</h3><div class="uzg">
       <div><label>${T('First name and surname', 'Ism va familiya')}</label><input name="name" maxlength="80" required></div><div><label>${T('Phone', 'Telefon')}</label><input name="phone" inputmode="tel" maxlength="20" placeholder="90 123 45 67"></div>
       <div><label>Login</label><input name="login" maxlength="30" autocapitalize="none" spellcheck="false" required></div><div><label>${T('Password', 'Parol')}</label><input name="npw" maxlength="72" minlength="8" autocomplete="off" value="${genPw()}" required></div>
-      <div><label>${T('Switch on', 'Nimani yoqamiz')}</label><select name="start"><option value="trial">${T(`Free trial, ${+C.trial_days} days`, `Bepul sinov, ${+C.trial_days} kun`)}</option><option value="paid">${T('Paid subscription', 'Toʻlangan obuna')}</option><option value="">${T('Nothing yet', 'Hozircha hech narsa')}</option></select></div>${pwField}</div>
+      <div><label>${T('Switch on', 'Nimani yoqamiz')}</label><select name="start"><option value="trial">${T(`Free trial, ${+C.trial_days} days`, `Bepul sinov, ${+C.trial_days} kun`)}</option><option value="paid">${T('Paid subscription', 'Toʻlangan obuna')}</option><option value="">${T('Nothing yet', 'Hozircha hech narsa')}</option></select></div>${pwField()}</div>
       <div data-pay hidden>${payFields(20)}</div><p class="note" role="alert" style="color:var(--red);min-height:18px;margin:6px 0"></p><div class="row"><button class="pri">${T('Open the account', 'Akkaunt ochish')}</button><button type="button" data-x>${T('Cancel', 'Bekor qilish')}</button></div></form>`;
     const F = h.firstChild, f = F.elements, er = F.querySelector('[role=alert]'); let own = false, made = null;
     f.name.oninput = () => { if (!own) f.login.value = toLogin(f.name.value) }; f.login.oninput = () => { own = true };
