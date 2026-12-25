@@ -753,9 +753,11 @@ async function reviewAttempt(id){let a=null;if(cloudOn()&&tpw()){app.innerHTML='
  if(a)cleanAtt(a);if(a&&a.scores&&a.answers.some(x=>x.blob&&x.voiced==null)&&PARTS.some(P=>!a.scores.auto?.[P.p])){try{await addVoiced(a);for(const P of PARTS)if(!a.scores.auto[P.p])a.scores.auto[P.p]=autoPart(a.answers.filter(x=>x.part===P.p),P.max)}catch(e){}}if(!a)return go('teacher');a.t=a.t||{title:'Test',p3:{topic:''}};if(!a.scores)initScores(a);resultsView(a)}
 /* teacher access */
 const isT=()=>{try{return sessionStorage.getItem('mls_t')==='1'}catch(e){return !!window.__t}};
-/* the Admin panel link shows only on a device where the admin has logged in once (or opened #admin); students never see it */
-function admDev(){try{return localStorage.getItem('mls_admdev')==='1'||window.__t||/[#?&]admin\b/.test(location.href)}catch(e){return false}}
-function setT(v){try{v?(sessionStorage.setItem('mls_t','1'),localStorage.setItem('mls_admdev','1')):sessionStorage.removeItem('mls_t')}catch(e){}window.__t=v;if(!v)setRole(null);navUpdate()}
+/* the Admin panel link shows only while the admin is logged in, in this tab (Islamov, 2026-12-26: a student account on the admin's own computer showed it too).
+   The way in is the address: cefrprepxr.uz/#admin. The old "this device was an admin's" mark is removed. */
+function admDev(){return isT()&&isAdm()}
+try{localStorage.removeItem('mls_admdev')}catch(e){}
+function setT(v){try{v?sessionStorage.setItem('mls_t','1'):sessionStorage.removeItem('mls_t')}catch(e){}window.__t=v;if(!v)setRole(null);navUpdate()}
 const ROLE=()=>{try{return JSON.parse(sessionStorage.getItem('mls_role')||'null')||window.__role||null}catch(e){return window.__role||null}};
 function setRole(r){try{r?sessionStorage.setItem('mls_role',JSON.stringify(r)):sessionStorage.removeItem('mls_role')}catch(e){}window.__role=r||null}
 const isAdm=()=>{const r=ROLE();return !r||r.admin!==false};
