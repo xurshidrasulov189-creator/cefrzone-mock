@@ -35,7 +35,7 @@
      spot  = the spotlight tour: one lit button at a time on the first visit and on a new student's first home page (brand/spot.js)
      auto1 = 1 opens the first practice (Reading Test 1, 3 gaps) by itself right after sign-up; 0 since 2026-12-26 (Islamov)
      link  = the closable "connect the bot" card on the home page of a student whose Telegram is not
-             connected (botCard); 0 = the old bot page after the first practice
+             connected (botCard); 0 = the old bot page (#botul) at the next visit to the home page
      cont  = the unfinished test travels with the account (brand/prep.js contSave) */
   window.PREP_FIX = { bot: 1, split: 1, mist: 1, grow: 1, plan: 1, tg: 1, hero: 1, acc: 1, link: 1, cont: 1, tour: 1, path: 1, focus: 1, spot: 1, auto1: 0 };
   const FX = k => !!(window.PREP_FIX && PREP_FIX[k]);
@@ -223,10 +223,11 @@
     /* the mini app: Telegram's script comes last, and only with it the button connects in one tap */
     const inM = /tgWebApp/.test(location.hash) || /tgWebApp/.test(sessionStorage.getItem('mls_tgh') || '');
     for (let i = 0; i < 20 && inM && !(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); i++) await new Promise(r => setTimeout(r, 300));
+    if (!ME() || ME().sid !== sid) return;
     if (fresh || !bcT || bcT.sid !== sid || Date.now() - bcT.at > 10 * 6e4) { const r = await tgAsk(); if (r) bcT = { sid, at: Date.now(), r } }
     if (!bcT || !ME() || ME().sid !== sid || bcT.sid !== sid || cv() !== 'home') return;
     const t = bcT.r, old = q$('#pdBot'), slot = q$('#pdSlot');
-    if (t.linked) { store.set('tgok', sid); if (old) bcOk(old); return }
+    if (t.linked) { bcT = null; bcAway = false; store.set('tgok', sid); if (old) bcOk(old); return }
     if (old || !slot || !t.bot || !t.code) return;
     const mini = !!(window.prepTgMini && prepTgMini()), url = 'https://t.me/' + encodeURIComponent(t.bot) + '?start=s_' + encodeURIComponent(t.code), nm = esc(ME().name || '');
     const c = document.createElement('div'); c.className = 'card bcard'; c.id = 'pdBot';
@@ -234,21 +235,24 @@
       <div class="bct"><b>${T('Connect the bot to use the platform fully', 'Platformadan toʻliq foydalanish uchun botga ulaning')}</b>
       <p>${T('One short practice in the morning and one in the evening, and a reminder where you stopped.', 'Ertalab va kechqurun bittadan qisqa mashq keladi, toʻxtagan joyingizni eslatadi.')}</p></div>
       ${mini ? `<button type="button" id="bcGo">${I('check')}${T('I agree, connect', 'Roziman, ulash')}</button>` : `<a class="btn" id="bcGo" href="${esc(url)}" target="_blank" rel="noopener">${I('send')}${T('Connect', 'Botga ulash')}</a>`}
-      <small id="bcMsg" role="status">${mini ? T(`This Telegram will open the account “${nm}” without a password.`, `Shu Telegram «${nm}» akkauntini parolsiz ochadi.`) : T('Telegram opens: tap "Start". Use only your own Telegram, it opens your account without a password.', 'Telegram ochiladi, «Start»ni bosing. Faqat oʻz Telegramingizdan: u akkauntingizni parolsiz ochadi.') + ` <a href="#" data-go="botul">${T('Does it not open?', 'Ochilmayaptimi?')}</a>`}</small>`;
+      <small id="bcMsg" role="status">${mini ? T(`This Telegram will open the account “${nm}” without a password.`, `Shu Telegram «${nm}» akkauntini parolsiz ochadi.`) : T(`Telegram opens: tap "Start". Use only your own Telegram: it opens the account “${nm}” without a password.`, `Telegram ochiladi, «Start»ni bosing. Faqat oʻz Telegramingizdan: u «${nm}» akkauntini parolsiz ochadi.`) + ` <a href="#" data-go="botul">${T('Does it not open?', 'Ochilmayaptimi?')}</a>`}</small>`;
     slot.before(c);
     try { if (!sessionStorage.getItem('mls_bcs')) { sessionStorage.setItem('mls_bcs', '1'); ev('bot_seen') } } catch (e) { }
     c.querySelector('#bcX').onclick = () => { S('botc', { n: (+(G('botc', null) || {}).n || 0) + 1, at: Date.now() }); if (window.prepTgAsked) prepTgAsked(); ev('bot_later'); c.remove() };
     c.querySelector('#bcGo').onclick = async () => {
       ev('bot_tap'); if (!mini) { bcAway = true; return }
-      if (bcBusy) return; bcBusy = true; const r = await prepTgLink(); bcBusy = false; if (!c.isConnected) return;
-      if (r === 'ok') { store.set('tgok', sid); return bcOk(c) }
-      c.querySelector('#bcMsg').textContent = r === 'no' ? T('Messages are not allowed, so the bot cannot write. You can try again.', 'Xabarga ruxsat berilmadi, shuning uchun bot yoza olmaydi. Yana urinib koʻrishingiz mumkin.')
+      if (bcBusy) return; bcBusy = true; const m0 = c.querySelector('#bcMsg'); m0.textContent = T('Connecting…', 'Ulanmoqda…');
+      const r = await Promise.race([prepTgLink(), new Promise(x => setTimeout(() => x('slow'), 30000))]); bcBusy = false;
+      if (!ME() || ME().sid !== sid) return;
+      if (r === 'ok') { bcT = null; store.set('tgok', sid); const now = q$('#pdBot'); return now && bcOk(now) } /* the page may have been drawn again meanwhile */
+      const m = q$('#bcMsg'); if (m) m.textContent = r === 'no' ? T('Messages are not allowed, so the bot cannot write. You can try again.', 'Xabarga ruxsat berilmadi, shuning uchun bot yoza olmaydi. Yana urinib koʻrishingiz mumkin.')
         : r === 'other' ? T('This Telegram may already be connected to another account: check the Account page.', 'Bu Telegram boshqa akkauntga ulangan boʻlishi mumkin: Akkaunt sahifasida tekshiring.')
           : T('Could not connect. Check your internet and try again.', 'Ulanmadi. Internetni tekshirib, yana urinib koʻring.');
     };
   }
   function bcOk(c) { ev('bot_ok'); c.classList.add('ok'); c.innerHTML = `<span class="fnchi">${I('check')}</span><div class="bct"><b>${T('The bot is connected', 'Bot ulandi')}</b><p>${T('The first practice comes to your Telegram.', 'Birinchi mashq Telegramingizga keladi.')}</p></div>` }
-  const bcBack = () => { if (bcAway && document.visibilityState === 'visible' && cv() === 'home') { bcAway = false; setTimeout(() => botCard(true), 700) } };
+  let bcAt = 0; /* asked at every return until it is connected, not more than once in 2 s */
+  const bcBack = () => { if (bcAway && document.visibilityState === 'visible' && cv() === 'home' && Date.now() - bcAt > 2000) { bcAt = Date.now(); setTimeout(() => botCard(true).catch(() => { }), 700) } };
   document.addEventListener('visibilitychange', bcBack); window.addEventListener('focus', bcBack);
   const oExtra = window.prepExtra;
   window.prepExtra = function (where) { if (oExtra) oExtra.apply(this, arguments); if (where === 'dashboard') setTimeout(() => botCard().catch(() => { }), 0) };
