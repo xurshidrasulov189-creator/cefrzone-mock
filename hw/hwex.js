@@ -70,6 +70,7 @@ body.hxkb .hxbar .pg,body.hxkb .hxbar .ln{display:none}body.hxkb,html body.tabon
     let h = `<div class="hx">`;
     for (const e of page.ex) {
       h += `<div class="card hxe" data-e="${esc2(e.id)}">${e.h ? `<h3>${esc2(e.h)}</h3>` : ''}<div class="hxq">${esc2(e.id)} · ${esc2(e.q)}</div>`;
+      if (e.img && /^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(e.img)) h += `<img class="hxpic" src="${e.img}" alt="" style="width:100%;max-width:${Math.min(100, +e.iw || 100)}%">`;
       if (e.pic) h += `<canvas class="hxpic" data-pic="${e.pic.join(',')}"></canvas>`;
       if (e.text) h += `<div class="hxtx">${e.text.map(p => `<p>${esc2(p)}</p>`).join('')}</div>`;
       const HINT = { pick: T('Tap the right option.', 'Toʻgʻri variantni bosing.'), gap: T('Type the missing word(s) in the gap.', 'Boʻsh joyga kerakli soʻzni yozing.'), text: T('Type your answer in the box.', 'Javobni katakka yozing.'), match: T('Choose the right ending for each sentence.', 'Har bir gapga mos davomini tanlang.'), mc: T('Tap the right answer.', 'Toʻgʻri javobni bosing.'), write: T('Write your own answer in English.', 'Oʻz javobingizni ingliz tilida yozing.') };
