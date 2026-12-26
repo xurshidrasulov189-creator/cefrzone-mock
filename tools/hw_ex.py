@@ -35,10 +35,13 @@ for f in sorted(glob.glob(os.path.join(src, 'p[0-9][0-9][0-9].json'))):
             im = Image.open(os.path.join(src, 'pages', 'p%03d.jpg' % p)).convert('L'); W, H = im.size; x, y, w, h = e.pop('pic')
             im = im.crop((int(x * W), int(y * H), int((x + w) * W), int((y + h) * H))); b = io.BytesIO(); im.save(b, 'WEBP', quality=62)
             e['img'] = 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(); e['iw'] = min(100, max(60, round(w * 160)))
-    iv = os.urandom(12)
     pk = hmac.new(key, b'p%03d' % p, hashlib.sha256).digest()  # per-page key; server hands out only the given pages' keys
-    ct = AESGCM(pk).encrypt(iv, json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), None)
-    if not only or p in only: open(os.path.join(out, 'p%03d.enc' % p), 'w').write(base64.b64encode(iv).decode() + '.' + base64.b64encode(ct).decode())
+    while True:  # random base64 can look like a token ("eyJ…") to tools/ci_check.py: then encrypt again with a new iv
+        iv = os.urandom(12)
+        ct = AESGCM(pk).encrypt(iv, json.dumps(d, ensure_ascii=False, separators=(',', ':')).encode(), None)
+        s = base64.b64encode(iv).decode() + '.' + base64.b64encode(ct).decode()
+        if not re.search(r'eyJ[a-zA-Z0-9_-]{20}|sk-[A-Za-z0-9]{20}|AIza[0-9A-Za-z_-]{30}', s): break
+    if not only or p in only: open(os.path.join(out, 'p%03d.enc' % p), 'w').write(s)
     pages.append(p)
 json.dump(pages, open(os.path.join(out, 'index.json'), 'w'))
 print('pages', pages)
