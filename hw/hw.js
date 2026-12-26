@@ -68,17 +68,30 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
   const fmtWhen = iso => { if (!iso) return ''; const d = new Date(iso), now = new Date(); const t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent' }); const key = x => x.toLocaleDateString('en-CA', { timeZone: 'Asia/Tashkent' }); const dd = Math.round((new Date(key(d)) - new Date(key(now))) / 864e5); const dow = (new Date(key(d)).getUTCDay() + 6) % 7 + 1; return (dd === 0 ? T('today', 'bugun') : dd === 1 ? T('tomorrow', 'ertaga') : dd === -1 ? T('yesterday', 'kecha') : DAYS()[dow] + ' ' + d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', timeZone: 'Asia/Tashkent' })) + ', ' + t };
 
   /* workbook pages: 1 cover, 2 inside cover, then 6 pages a unit (A, B, C, D, Reading & listening, Review), 75–80 Vox pop, 81 back */
+  /* Beginner and Elementary workbooks (2026-12-26): only the pages of the syllabus, no D pages. Beginner 83–118 = A, B, C of units 1–12; Elementary 121–168 = A, B, C, Review of units 1–12.
+     These pages exist only as exercises (hw/ex), there is no page picture in the private store. */
+  const WB_LV = { Beginner: [83, 3], Elementary: [121, 4] }, WB_MAX = 168;
+  const wbLv = l => WB_LV[Object.keys(WB_LV).find(k => String(l || '').toLowerCase().startsWith(k.toLowerCase()))];
   function wbLabel(p) {
+    const nw = Object.values(WB_LV).find(([a, k]) => p >= a && p < a + 12 * k);
+    if (nw) { const k = (p - nw[0]) % nw[1]; return Math.floor((p - nw[0]) / nw[1]) + 1 + ['A', 'B', 'C', ' Review'][k] }
     if (p === 1) return T('Cover', 'Muqova'); if (p === 2) return T('Inside cover', 'Ichki muqova'); if (p === 81) return T('Back cover', 'Orqa muqova');
     if (p >= 75) return 'Vox pop ' + (p - 74);
     const u = Math.floor((p - 3) / 6) + 1, k = (p - 3) % 6;
     return [u + 'A', u + 'B', u + 'C', u + 'D', u + ' · Reading & listening', u + ' · Review'][k];
   }
-  function wbCode(c) { c = String(c || '').trim(); let m = /^(\d{1,2})\s*([A-D])$/i.exec(c); if (m && +m[1] >= 1 && +m[1] <= 12) return 3 + 6 * (m[1] - 1) + 'ABCD'.indexOf(m[2].toUpperCase()); m = /^p?(\d{1,3})$/i.exec(c); return m && +m[1] >= 1 && +m[1] <= WB_N ? +m[1] : null }
+  function wbCode(c, lv) { c = String(c || '').trim(); const nw = wbLv(lv); let m;
+    if (nw) { m = /^(\d{1,2})\s*([A-C]|R(?:eview)?)$/i.exec(c); const k = m ? 'ABCR'.indexOf(m[2][0].toUpperCase()) : -1; return m && +m[1] >= 1 && +m[1] <= 12 && k < nw[1] ? nw[0] + nw[1] * (m[1] - 1) + k : null }
+    m = /^(\d{1,2})\s*([A-D])$/i.exec(c); if (m && +m[1] >= 1 && +m[1] <= 12) return 3 + 6 * (m[1] - 1) + 'ABCD'.indexOf(m[2].toUpperCase()); m = /^p?(\d{1,3})$/i.exec(c); return m && +m[1] >= 1 && +m[1] <= WB_N ? +m[1] : null }
   window.hwWbLabel = wbLabel;
 
-  async function vocgap() { if (!HW.vg) HW.vg = await fetch('hw/vocgap.json?v=1').then(r => r.json()).catch(() => ({})); return HW.vg }
-  async function vocab() { if (!HW.voc) HW.voc = await fetch('hw/vocab.json?v=2').then(r => r.json()).catch(() => ({})); return HW.voc }
+  async function vocgap(k) { const u = /^[be]/.test(k || '') ? 'hw/vocgap_be.json?v=1' : 'hw/vocgap.json?v=1'; HW.vg = HW.vg || {}; if (!HW.vg[u]) HW.vg[u] = await fetch(u).then(r => r.json()).catch(() => null); return HW.vg[u] || {} }
+  async function vocab() { if (!HW.voc) HW.voc = Object.assign({}, ...await Promise.all(['hw/vocab.json?v=2', 'hw/vocab_be.json?v=1'].map(u => fetch(u).then(r => r.json()).catch(() => ({}))))); return HW.voc }
+  /* unit lists: "3" = Pre-Intermediate, "b3" = Beginner, "e3" = Elementary */
+  const vtU = k => String(k || '').replace(/^[be]/, ''), vtL = k => (/^[be]/.exec(k || '') || [''])[0], vtOf = lv => wbLv(lv) ? String(lv)[0].toLowerCase() : '';
+  /* short stories (our own texts) and what a level asks from a spoken answer */
+  async function story() { if (!HW.sty) { const r = await fetch('hw/story.json?v=1'); if (!r.ok) throw new Error('HTTP ' + r.status); HW.sty = await r.json() } return HW.sty }
+  const isStory = id => /^(bg|el)-\d\d$/.test(id || '');
   async function arts() { if (!HW.arts) HW.arts = (await Promise.all(['b1', 'b2'].map(lv => fetch(`articles/${lv}_pub.json?v=1`).then(r => r.json()).then(j => j.a.map(a => ({ id: a.id, t: a.t, ic: a.ic }))).catch(() => [])))).flat(); return HW.arts }
   /* grammar lesson titles (Practice syllabus) */
   const GRT = { g01: 'Present Simple vs Present Continuous', g02: 'Past Simple', g03: 'Present Perfect vs Past Simple', g04: 'Future forms', g05: 'Comparatives and superlatives', g06: 'Modal verbs: can, must, have to, should', g07: 'Countable and uncountable nouns', g08: 'Articles', g09: 'Prepositions of time and place', g10: 'Zero and First Conditional', g11: 'Second Conditional', g12: 'Third Conditional', g13: 'Passive voice', g14: 'Relative clauses', g15: 'Reported speech', g16: 'Gerund or infinitive', g17: 'Past Perfect and Past Continuous', g18: 'Modals of deduction', g19: 'used to, be used to, get used to', g20: 'Linking words', g21: 'Mixed conditionals', g22: 'Inversion', g23: 'Cleft sentences', g24: 'Participle clauses', g25: 'Advanced passive', g26: 'wish, if only, I\'d rather', g27: 'Hedging', g28: 'Future Perfect and Future Continuous', g29: 'Nominalisation', g30: 'Emphasis' };
@@ -101,6 +114,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
   const pxStat = (L, k) => { const ok = L.st[k] === true, ck = L.ck?.[k]; return ck && ok ? 'ck' : ok ? 'ok' : prevOf(L, k) ? 'lk' : 'todo' };
   const PXST = () => ({ ck: '✔ ' + T('Checked', 'Tekshirildi'), ok: '✓ ' + T('Handed in', 'Topshirildi'), lk: '🔒 ' + T('Locked', 'Yopiq'), todo: T('To do', 'Bajarish kerak') });
   const tasksOf = L => (L.d?.px ? PXK : TK).filter(k => k in (L.st || {}));
+  const scLen = D => +D.scs ? [`${+D.scs} seconds`, `${+D.scs} soniya`] : ['1.5 minutes', '1,5 daqiqa']; // length of the Script recording
   const isDone = L => tasksOf(L).every(k => L.st[k] === true);
   const wbOk = L => !('wb' in L.st) || L.st.wb === true;
   /* strict chain: a task opens only when every task before it (TK order) is 100% done */
@@ -125,7 +139,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
     return { k, view: VIEW[k], id: ['vt', 'vocab', 'sh', 'dc'].includes(k) ? L.id + '_' + k : L.id, name: tName(L, k) };
   }
   /* Practice lessons (d.scw set): the script task is a Multilevel Writing task with its own word minimum */
-  const tName = (L, k) => k === 'sc' && (L.d?.scw || L.d?.px) ? 'Writing' : L.d?.px && k === 'vocab' ? 'Vocabulary' : TN()[k];
+  const tName = (L, k) => k === 'sc' && (L?.d?.scw || L?.d?.px) ? 'Writing' : k === 'art' && isStory(L?.d?.art) ? T('Short story', 'Qisqa hikoya') : L?.d?.px && k === 'vocab' ? 'Vocabulary' : TN()[k];
   const goBtn = L => { const n = nextTask(L); return n ? `<button class="pri big hwgo" data-go="${n.view}" data-id="${n.id}"><span>▶ ${L.d?.px && !tasksOf(L).some(k => L.st[k] === true) ? T('Start', 'Boshlash') : T('Continue', 'Davom etish')}: ${TI[n.k]} ${esc(n.name)}</span></button>` : '' };
   window.hwNextBtn = lid => { const L = lesson(lid); return L ? goBtn(L) : '' };
 
@@ -139,6 +153,7 @@ if (window.go && !window.getFile) { try { if (!sessionStorage.getItem('mls_oldta
 .hwlc .b{flex:1;min-width:0}.hwlc .b b{display:block;font-size:17px}.hwlc .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .hwch{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);font-weight:700}.hwch.ok{background:color-mix(in srgb,var(--a2) 26%,transparent)}
 .hwt{display:flex;gap:14px;align-items:center;padding:14px 16px;text-align:left;width:100%;margin-top:10px}
+.hwsw{display:inline;min-height:0;padding:0 3px;margin:0;border:0;border-radius:6px;background:color-mix(in srgb,var(--a2) 22%,transparent);color:inherit;font:inherit;font-weight:700;line-height:inherit;box-shadow:none}
 .hwexam{margin:14px 0 0;border:2px solid var(--acc,#7c5cff)}
 .hwfree{margin:14px 0 0;border:2px solid var(--line)}
 .hwctl{margin-top:12px;border-top:1px solid var(--line);padding-top:12px}.hwctl h4{margin:18px 0 6px}.hwctl h4:first-child{margin-top:0}
@@ -295,21 +310,22 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const scr = x => x && L.done?.[x] && L.done[x].n ? ` · ${L.done[x].s}/${L.done[x].n}` : '';
     if ('rd' in L.st) h += row('rd', T(`Test ${+D.rd.t}, Part ${+D.rd.p} · 60%+ to pass`, `Test ${+D.rd.t}, ${+D.rd.p}-qism · oʻtish uchun 60%+`) + scr('rd'), 'hwrd', L.id);
     if ('ls' in L.st) h += row('ls', T(`Test ${+D.ls.t}, Part ${+D.ls.p} · 60%+ to pass`, `Test ${+D.ls.t}, ${+D.ls.p}-qism · oʻtish uchun 60%+`) + scr('ls'), 'hwls', L.id);
-    if ('vt' in L.st) h += row('vt', T(`Unit ${D.vt}: ${(V[D.vt] || []).length} words, 5 seconds each. One mistake starts it again. Then fill the gaps in 10 sentences (80%+).`, `Unit ${D.vt}: ${(V[D.vt] || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan. Keyin 10 ta gapda boʻshliqni toʻldirish (80%+).`), 'hwv', L.id + '_vt');
+    if ('vt' in L.st) h += row('vt', T(`Unit ${vtU(D.vt)}: ${(V[D.vt] || []).length} words, 5 seconds each. One mistake starts it again. Then fill the gaps in 10 sentences (80%+).`, `Unit ${vtU(D.vt)}: ${(V[D.vt] || []).length} ta soʻz, har biriga 5 soniya. Bitta xato — boshidan. Keyin 10 ta gapda boʻshliqni toʻldirish (80%+).`), 'hwv', L.id + '_vt');
     if ('vocab' in L.st) h += row('vocab', T(`${D.vocab.length} new words, the same test`, `${D.vocab.length} ta yangi soʻz, xuddi shunday test`), 'hwv', L.id + '_vocab');
     if ('gr' in L.st) h += row('gr', esc(GRT[D.gr] || D.gr) + ' · ' + T('exercises 70%+, speaking and writing steps', 'mashqlar 70%+, speaking va writing qadamlari'), 'hwgr', L.id);
     if ('sp' in L.st) h += row('sp', esc(D.sp.topic) + ' · ' + T('answer, read the sample, answer again', 'javob, namunani oʻqish, qayta javob'), 'hws', L.id);
-    if ('art' in L.st) { const a = A.find(x => x.id === D.art); h += row('art', esc(a ? a.t : D.art) + ' · ' + T('read it and do the exercises (90%+)', 'oʻqing va mashqlarni bajaring (90%+)'), 'hwart', L.id) }
-    if ('sc' in L.st && D.sct) h += row('sc', T('Listen (about 1.5 minutes) and type what you hear · 80%+ to pass', 'Tinglang (taxminan 1,5 daqiqa) va eshitganingizni yozing · oʻtish uchun 80%+') + (L.done?.sc?.s ? ` · ${+L.done.sc.s || 0}%` : ''), 'hwsc', L.id);
+    if ('art' in L.st && isStory(D.art)) h += row('art', esc(D.artt || '') + ' · ' + T('read it and do the exercises (90%+)', 'oʻqing va mashqlarni bajaring (90%+)'), 'hwart', L.id);
+    else if ('art' in L.st) { const a = A.find(x => x.id === D.art); h += row('art', esc(a ? a.t : D.art) + ' · ' + T('read it and do the exercises (90%+)', 'oʻqing va mashqlarni bajaring (90%+)'), 'hwart', L.id) }
+    if ('sc' in L.st && D.sct) h += row('sc', T(`Listen (about ${scLen(D)[0]}) and type what you hear · 80%+ to pass`, `Tinglang (taxminan ${scLen(D)[1]}) va eshitganingizni yozing · oʻtish uchun 80%+`) + (L.done?.sc?.s ? ` · ${+L.done.sc.s || 0}%` : ''), 'hwsc', L.id);
     else if ('sc' in L.st && D.scw) h += row('sc', T(`Writing task, at least ${+D.scw} words`, `Writing topshirigʻi, kamida ${+D.scw} soʻz`), 'hwsc', L.id);
     else if ('sc' in L.st) h += row('sc', T(`Write your own script for the speaking topic (about ${SC_AIM} words)`, `Speaking mavzusi boʻyicha oʻz scriptingizni yozing (taxminan ${SC_AIM} soʻz)`), 'hwsc', L.id);
     if ('wr' in L.st) h += row('wr', T(`Informal letter · about 80 words (at least ${+D.wr.min || 60})`, `Norasmiy xat · taxminan 80 soʻz (kamida ${+D.wr.min || 60})`), 'hwwr', L.id);
     if ('sh' in L.st) h += row('sh', T('Listen and repeat a model answer sentence by sentence (80%+)', 'Namuna javobni gapma-gap tinglab, takrorlang (80%+)') + (L.done?.sh?.s ? ` · ${+L.done.sh.s || 0}%` : ''), 'hwsh', L.id + '_sh');
     if ('dc' in L.st) h += row('dc', T('Listen and write every sentence (80%+)', 'Har bir gapni tinglab, yozing (80%+)') + (L.done?.dc?.s ? ` · ${+L.done.dc.s || 0}%` : ''), 'hwsh', L.id + '_dc');
     const nx = tasksOf(L).find(k => L.st[k] !== true);
-    return `${goBtn(L)}${nx && tasksOf(L).length > 1 && !debtOf(L) ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one (the needed % is written next to it) and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini bajaring (kerakli foiz yonida yozilgan), shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${TN()[nx]}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
+    return `${goBtn(L)}${nx && tasksOf(L).length > 1 && !debtOf(L) ? `<div class="hwlock">🔒 ${T('The tasks open one by one: finish each one (the needed % is written next to it) and the next one opens.', 'Vazifalar ketma-ket ochiladi: har birini bajaring (kerakli foiz yonida yozilgan), shunda keyingisi ochiladi.')} ${T('Now', 'Hozir')}: <b>${TI[nx]} ${esc(tName(L, nx))}</b></div>` : ''}<div class="hwls">${h}</div>${isDone(L) ? `<div class="card" style="margin-top:14px;text-align:center"><b style="font-size:20px">🟢 ${T('All homework of this lesson is done!', 'Bu darsning barcha vazifalari bajarildi!')}</b></div>` : ''}`;
   }
-  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { if (b.dataset.lock === 'debt') { const db = debtOf(lesson(b.closest('[data-lid]')?.dataset.lid) || HW.me?.lessons?.[0]); return alertBox('🔴 ' + T(`First finish the homework of lesson ${db?.n || ''} (debt).`, `Avval ${db?.n || ''}-dars qarz vazifasini bajaring.`)) } const n = b.dataset.ln || TN()[b.dataset.lock]; alertBox('🔒 ' + T(`First finish “${n}”. Then this task opens.`, `Avval «${n}»ni bajaring. Shundan keyin bu vazifa ochiladi.`)) });
+  const bindLocks = () => app.querySelectorAll('[data-lock]').forEach(b => b.onclick = () => { if (b.dataset.lock === 'debt') { const db = debtOf(lesson(b.closest('[data-lid]')?.dataset.lid) || HW.me?.lessons?.[0]); return alertBox('🔴 ' + T(`First finish the homework of lesson ${db?.n || ''} (debt).`, `Avval ${db?.n || ''}-dars qarz vazifasini bajaring.`)) } const n = b.dataset.ln || tName(lesson(b.closest('[data-lid]')?.dataset.lid), b.dataset.lock); alertBox('🔒 ' + T(`First finish “${n}”. Then this task opens.`, `Avval «${n}»ni bajaring. Shundan keyin bu vazifa ochiladi.`)) });
 
   /* ---------- student: one lesson ---------- */
   RV.hwl = async function (id) {
@@ -330,8 +346,30 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     await live(load(false).catch(() => { })); const L = lesson(id); if (!L || !L.d?.art) return go('hw');
     if (!okUpTo(L, 'art')) return go('hwl', id);
     if (L.d.px) { try { await live(pxLoad(L)) } catch (e) { return alertBox(errMsg(e)) } }
+    if (isStory(L.d.art)) return storyView(L, id);
     window.__hwArt = { lesson: L.id, id: L.d.art }; go('article', L.d.art);
   };
+  /* Beginner / Elementary (Islamov 2026-12-26): a short story with the words of the unit, then questions (90%+). hw/story.json: {id: {t, p: [text with *word*], w: [[word, uz]], ex: [HWX exercises]}} */
+  async function storyView(L, id) {
+    const me = MEX(); app.innerHTML = skel(3);
+    let S; try { S = (await live(story()))[L.d.art]; if (!S) throw new Error('no story') } catch (e) { app.innerHTML = `<div class="card"><p>${T('The story did not load.', 'Hikoya yuklanmadi.')} ${esc(errMsg(e))}</p><button data-go="hwl" data-id="${esc(id)}">←</button></div>`; return }
+    const uz = Object.fromEntries((S.w || []).map(w => [w[0].toLowerCase(), w[1]])), K = 'hwst_' + L.id;
+    const para = p => esc(p).replace(/\*([^*|]+)(?:\|([^*]+))?\*/g, (_, w, k) => `<button type="button" class="hwsw" data-w="${(k || w).toLowerCase()}">${w}</button>`);
+    app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${esc(id)}">←</button><h1 style="margin:12px 0 4px">📖 ${esc(S.t)}</h1>
+      <div class="card"><p class="note" style="margin-top:0">${T('Tap a marked word to see its meaning in Uzbek.', 'Belgilangan soʻzni bossangiz, oʻzbekcha maʼnosi chiqadi.')}</p><div lang="en" style="font-size:19px;line-height:1.75">${S.p.map(p => `<p style="margin:0 0 .8em">${para(p)}</p>`).join('')}</div><p id="stW" role="status" style="position:sticky;bottom:calc(var(--albot,80px));margin:0;font-weight:800;min-height:1.6em"></p></div>
+      <h2 style="margin:18px 0 0">✍️ ${T('Exercises', 'Mashqlar')}</h2><div id="stX"></div>
+      <div id="stR" style="margin-top:12px"></div><button class="pri big" id="stC" style="width:100%;margin:12px 0">${T('Check ✓', 'Tekshirish ✓')}</button></div>`;
+    app.querySelectorAll('.hwsw').forEach(b => b.onclick = () => { const w = b.dataset.w; $('#stW').innerHTML = `<span class="pill" style="font-size:16px">${esc(b.textContent)} — ${esc(uz[w] || '')}</span>` });
+    const R = HWX.render($('#stX'), { ex: S.ex }, { a: store.get(K, {}) }, { onChange: () => store.set(K, R.answers()) });
+    $('#stC').onclick = async () => {
+      const r = R.check(true), need = Math.ceil(.9 * r.n), box = $('#stR');
+      if (r.empty) { box.innerHTML = `<p class="note">${T(`${r.empty} answer(s) are missing.`, `${r.empty} ta javob yozilmagan.`)}</p>`; return R.focusProblem() }
+      if (r.s < need) { box.innerHTML = `<p style="font-weight:800;color:var(--red);margin:0">${r.s}/${r.n}. ${T(`You need ${need}. Read again and fix the red answers.`, `${need} ta kerak. Hikoyani qayta oʻqib, qizil javoblarni tuzating.`)}</p>`; return R.focusProblem() }
+      const b = $('#stC'); b.disabled = true;
+      try { await hsave('hw_task', { p_sid: me.sid, p_pin: me.pin, p_lesson: L.id, p_task: 'art', p_d: { s: r.s, n: r.n, id: L.d.art } }); HW.at = 0; box.innerHTML = `<p style="font-weight:800;margin:0">✅ ${r.s}/${r.n} · ${T('Story done!', 'Hikoya bajarildi!')}</p>`; await load(true).catch(() => { }); const L2 = lesson(L.id); if (b.isConnected) b.outerHTML = (L2 && goBtn(L2)) || `<button class="pri big" data-go="hw" style="width:100%">✅ ${T('Back to homework', 'Uyga vazifaga qaytish')}</button>` }
+      catch (e) { b.disabled = false; alertBox(errMsg(e)) }
+    };
+  }
   /* Reading / Listening part and Grammar lesson (Practice syllabus): open the normal page in homework mode.
      reading.js / listening.js / grammar.js ask hwRlOpen / hwGrOpen (no Premium lock, key from hw_rl_key) and report with hwRlDone / hwGrDone. */
   async function openRl(id, k) {
@@ -597,7 +635,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       <p class="note" style="margin:0 0 6px">${T('Do every exercise, then press “Check”. Every answer must be right (100%).', 'Hamma mashqlarni bajaring va «Tekshirish»ni bosing. Hamma javob toʻgʻri boʻlishi kerak (100%).')}${saved.n ? ` · ${T('Last result', 'Oxirgi natija')}: <b>${saved.s}/${saved.n}</b>` : ''}</p>
       <div id="hwX"></div>
       <div class="row" style="margin:16px 0"><button class="pri big" id="hwCk2" style="flex:1">${T('Check ✓', 'Tekshirish ✓')}</button><button class="big" id="hwPgB">📄 ${T('Book page', 'Kitob beti')}</button></div><div id="hwPgV"></div></div>`;
-    const img = pageImg(p); img.catch(() => { });
+    const img = p > WB_N ? null : pageImg(p); if (img) img.catch(() => { }); else $('#hwPgB').remove();
     const save = async (s, n, ok) => {
       clearTimeout(tm); dirty = false; ($('#hwSv') || {}).textContent = T('Saving…', 'Saqlanmoqda…');
       const it = [{ k: 'ex', a: R.answers(), s: s ?? saved.s ?? null, n: n ?? saved.n ?? null }];
@@ -618,11 +656,11 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       const r2 = $('#hwCk2'); if (r2) r2.outerHTML = nb.replace('hwgo', 'hwgo hwgo2" style="flex:1;margin:0');
     };
     $('#hwCk').onclick = check; $('#hwCk2').onclick = check;
-    $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(errMsg(e)) } };
+    if (img) $('#hwPgB').onclick = async () => { const v = $('#hwPgV'); if (v.innerHTML) { v.innerHTML = ''; return } v.innerHTML = '<p class="note">…</p>'; try { const [u] = await pageUrls([p]); const ed = pageEditor(v, u, (HW.wmName || me.name || '') + (me.phone ? ' · ' + me.phone : ''), [], true); await ed.ready } catch (e) { v.innerHTML = esc(errMsg(e)) } };
     window.__hwLeave = () => { window.__hxCleanup && window.__hxCleanup(); return dirty ? save(null, null, false) : Promise.resolve() };
   }
   RV.hwp = async function (arg) {
-    const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_N)) return go('hw');
+    const [p0, lid] = String(arg || '').split('_'), p = +p0; if (!(p >= 1 && p <= WB_MAX)) return go('hw');
     const me = MEX(); if (!me) return go('hw');
     app.innerHTML = skel(3);
     try { await live(load(false)) } catch (e) { return RV.hw() }
@@ -631,6 +669,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     { const LL = lesson(lid); if (LL && debtOf(LL) && !HW.me.wb?.[p]?.done) return go('hwl', LL.id) }
     const X = await live(exPage(p).catch(() => null));
     if (X) return exView(p, lid, X);
+    if (p > WB_N) { app.innerHTML = `<div class="card"><p>${T('This page did not open. Check the internet and try again.', 'Bu bet ochilmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" id="hwRt">↻ ${T('Try again', 'Qayta urinish')}</button> <button data-go="hw">←</button></div>`; $('#hwRt').onclick = () => { HW.exi = null; RV.hwp(arg) }; return }
     const saved = HW.me.wb?.[p] || { items: [], done: false };
     const items = JSON.parse(JSON.stringify(saved.items || [])); let done = !!saved.done, z = 1, tm = 0, dirty = false;
     app.innerHTML = `<div style="max-width:1000px;margin:0 auto"><div class="card hwbar"><button class="sm" data-go="${lid ? 'hwl' : 'hw'}" data-id="${lid || ''}">←</button>
@@ -672,12 +711,14 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const V = await live(vocab()), D = L.d || {};
     const words = (k === 'vt' ? V[D.vt] || [] : (D.vocab || [])).filter(w => w && w[0] && w[1]);
     if (words.length < 4) { app.innerHTML = `<div class="card"><p>${T('No words yet.', 'Soʻzlar hali kiritilmagan.')}</p><button data-go="hwl" data-id="${id}">←</button></div>`; return }
-    const pool = [...new Set([...words.map(w => w[1]), ...Object.values(V).flat().map(w => w[1])])];
-    const title = k === 'vt' ? 'Vocabulary test · Unit ' + esc(D.vt) : tName(L, k);
+    const pool = [...new Set([...words.map(w => w[1]), ...Object.entries(V).filter(([u]) => vtL(u) === vtL(k === 'vt' ? D.vt : vtOf(HW.me.group?.level))).flatMap(([, x]) => x).map(w => w[1])])];
+    const title = k === 'vt' ? 'Vocabulary test · Unit ' + esc(vtU(D.vt)) : tName(L, k);
     const best = store.get('hwvbest', {}), bk = L.id + '_' + k;
     /* Unit vocabulary test, step 2 (Islamov 2026-12-19): fill the gap in 10 sentences with the unit's words, 80%+ */
-    const G = k === 'vt' ? ((await live(vocgap()))[D.vt] || []).filter(x => x && x[0] && x[1] && x[0].includes('___')) : [], GN = Math.min(10, G.length), GOK = Math.ceil(GN * .8);
+    const G = k === 'vt' ? ((await live(vocgap(D.vt)))[D.vt] || []).filter(x => x && x[0] && x[1] && x[0].includes('___')) : [], GN = Math.min(10, G.length), GOK = Math.ceil(GN * .8);
     const f5k = 'hwvt5_' + bk, step2 = GN >= 5;
+    /* a wrong option must not share a meaning with the right one ("shahar" / "shahar, kent") */
+    const sens = s => s.toLowerCase().replace(/\([^)]*\)/g, '').split(/[,;]/).map(x => x.trim()).filter(Boolean), near = (a, b) => { const B = sens(b); return a.toLowerCase() === b.toLowerCase() || sens(a).some(x => B.includes(x)) };
     let order, i, timer, raf, t0, busy;
     const intro = () => {
       cancelAnimationFrame(raf); clearTimeout(timer);
@@ -691,7 +732,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     };
     const start = () => { order = shuffle(words); i = 0; q() };
     const q = () => {
-      busy = false; const w = order[i], wrong = shuffle(pool.filter(x => x !== w[1] && x.toLowerCase() !== w[1].toLowerCase())).slice(0, 3), ops = shuffle([w[1], ...wrong]);
+      busy = false; const w = order[i], wrong = shuffle(pool.filter(x => !near(x, w[1]))).slice(0, 3), ops = shuffle([w[1], ...wrong]);
       app.innerHTML = `<div class="hwq card"><div class="row" style="justify-content:space-between"><span class="pill">${i + 1} / ${order.length}</span><button class="sm" id="hwX">✕</button></div>
         <div class="w" lang="en">${esc(w[0])}</div><div class="tm"><i id="hwTm"></i></div>
         <div class="op">${ops.map((o, j) => `<button data-o="${esc(o)}"><b>${'abcd'[j]}</b><span>${esc(o)}</span></button>`).join('')}</div></div>`;
@@ -708,7 +749,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       app.querySelector('.hwq').insertAdjacentHTML('beforeend', `<p style="font-size:18px;color:var(--red);font-weight:800;margin-top:14px">${b ? '❌ ' + T('Wrong!', 'Xato!') : '⏱ ' + T('Time is up!', 'Vaqt tugadi!')} ${T('Starting again…', 'Boshidan boshlanadi…')}</p>`);
       timer = setTimeout(start, 2200);
     };
-    const nrm = t => String(t || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[!?.…,;:]+$/g, '').replace(/^to\s+/, 'to ').replace(/\s+/g, ' ').trim();
+    const nrm = t => String(t || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/[!?.…,;:]+$/g, '').replace(/-/g, ' ').replace(/\bi'm\b/g, 'i am').replace(/ise\b/g, 'ize').replace(/\b(a|an|the)\s+/g, '').replace(/\s+/g, ' ').trim();
     const gapIntro = () => {
       app.innerHTML = `<div class="hwq card"><button class="sm" data-go="hwl" data-id="${id}" style="float:left">←</button><h1 style="clear:both">${title}</h1>
         <p style="font-size:18px">✅ ${T('Step 1 is done: all words right.', '1-qadam bajarildi: hamma soʻz toʻgʻri.')}</p>
@@ -720,7 +761,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       cancelAnimationFrame(raf); clearTimeout(timer);
       const S = shuffle(G).slice(0, GN);
       app.innerHTML = `<div class="card" style="max-width:720px;margin:0 auto;text-align:left"><div class="row" style="justify-content:space-between"><b>✍️ ${T('Fill the gap', 'Boʻshliqni toʻldiring')}</b><button class="sm" id="hwX">✕</button></div>
-        <p class="note" style="margin:6px 0 4px">${T(`Write the missing word from Unit ${esc(D.vt)}. ${GOK}/${GN} to pass.`, `${esc(D.vt)}-unitdan tushib qolgan soʻzni yozing. Oʻtish uchun ${GOK}/${GN}.`)}</p>
+        <p class="note" style="margin:6px 0 4px">${T(`Write the missing word from Unit ${esc(vtU(D.vt))}. ${GOK}/${GN} to pass.`, `${esc(vtU(D.vt))}-unitdan tushib qolgan soʻzni yozing. Oʻtish uchun ${GOK}/${GN}.`)}</p>
         ${S.map((x, j) => { const [a, b] = x[0].split('___'); return `<div style="padding:12px 0;border-top:1px solid var(--line);font-size:17px;line-height:1.9" lang="en"><b>${j + 1}.</b> ${esc(a)}<input data-g="${j}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(x[1][0])}…" style="width:${Math.max(7, x[1].length + 2)}ch;max-width:100%;font-size:17px;padding:4px 8px;margin:0 4px">${esc(b)}<span data-gr="${j}"></span></div>` }).join('')}
         <p id="hwGR" style="font-size:18px;font-weight:800"></p><button class="pri big" id="hwGC" style="width:100%">✅ ${T('Check', 'Tekshirish')}</button></div>`;
       $('#hwX').onclick = intro;
@@ -765,7 +806,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     app.innerHTML = skel(3);
     try { await live(load(false)) } catch (e) { return RV.hw() }
     const L = lesson(id); if (!L || !('sp' in L.st)) return go('hw'); if (!okUpTo(L, 'sp')) return go('hwl', id);
-    const S = L.d.sp, prev = L.done?.sp;
+    const S = L.d.sp, prev = L.done?.sp, NW = +S.nw || 3; /* S.sec / S.nw / S.lv: Beginner and Elementary answers are shorter (group-bot reads them too) */
     const PX = !!L.d.px, secOf = q => { const m = /\((\d{2,3})\s*s/i.exec(q); return m ? +m[1] : 30 };
     /* Practice lessons use the real exam timing: Part 1 — 5 s to think, 30/45 s to talk; Part 2 / 3 — 1 min to prepare, 2 min to talk */
     const Q = [...(S.qs || []).map((q, i) => ({ q, ma: (S.ma || [])[i] || '', min: 8, max: PX ? secOf(q) : 120, prep: PX ? 5 : 0, p: 1 })), ...(S.cue ? [{ q: S.cue, ma: S.cm || '', min: 45, max: PX ? 120 : 240, prep: PX ? 60 : 0, p: 2 }] : [])];
@@ -776,13 +817,13 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const SK = 'hwsp_' + L.id, P = Object.assign({}, store.get(SK, {})), FAIL = {};
     Q.forEach((x, i) => { if (!P[i] || P[i].q !== x.q) P[i] = { q: x.q, s: 1 } });
     const save = () => store.set(SK, P);
-    const minOf = (x, st) => st === 2 ? Math.max(8, Math.round(wcn(x.ma) / 3.2)) : Math.min(Math.max(30, x.min), x.max - 1);
+    const minOf = (x, st) => st === 2 ? Math.max(8, Math.round(wcn(x.ma) / 3.2)) : Math.min(+S.sec ? S.sec * (x.p === 2 ? 2 : 1) : Math.max(30, x.min), x.max - 1);
     const maxOf = (x, st) => st === 2 ? 300 : x.max;
     const STL = (x, st) => st === 1 ? T(`Step 1 of ${x.ma ? 3 : 1}: answer without help. Talk for at least ${minOf(x, 1)} seconds. You need 3.5 of 5.`, `${x.ma ? 3 : 1} qadamdan 1-qadam: yordamsiz javob bering. Kamida ${minOf(x, 1)} soniya gapiring. 5 balldan 3,5 kerak.`)
       : st === 2 ? T('Step 2 of 3: the sample is open. Read it aloud from start to end.', '3 qadamdan 2-qadam: namuna ochildi. Uni boshidan oxirigacha ovoz chiqarib oʻqing.')
-        : T(`Step 3 of 3: answer the same question again in your own words. Use at least 3 new things from the sample (words, phrases, ideas). Do not read it. At least ${minOf(x, 3)} seconds.`, `3 qadamdan 3-qadam: shu savolga yana oʻz soʻzlaringiz bilan javob bering. Namunadan kamida 3 ta yangi narsa ishlating (soʻz, ibora, fikr). Namunani oʻqimang. Kamida ${minOf(x, 3)} soniya.`);
+        : T(`Step 3 of 3: answer the same question again in your own words. Use at least ${NW} new things from the sample (words, phrases, ideas). Do not read it. At least ${minOf(x, 3)} seconds.`, `3 qadamdan 3-qadam: shu savolga yana oʻz soʻzlaringiz bilan javob bering. Namunadan kamida ${NW} ta yangi narsa ishlating (soʻz, ibora, fikr). Namunani oʻqimang. Kamida ${minOf(x, 3)} soniya.`);
     app.innerHTML = `<div class="${PX ? 'hwpxv' : ''}" style="max-width:720px;margin:0 auto">${PX ? pxTop('hwl', id) + `<div class="hwpdfs" style="margin:0 0 8px">${pdfBtn(L, 'sp')}</div>` : `<button class="sm" data-go="hwl" data-id="${id}">←</button>`}<h1 style="margin:12px 0 4px">🎤 Speaking</h1>
-      <div class="card"><h2 style="margin:0 0 6px">${esc(S.topic)}</h2><p class="note" style="margin:0">${T('Answer each question first by yourself (at least 30 seconds, 3.5 of 5 to pass). Then the sample opens: read it aloud and answer again using at least 3 new things from it.', 'Har bir savolga avval oʻzingiz javob bering (kamida 30 soniya, 5 balldan 3,5 kerak). Keyin namuna ochiladi: uni ovoz chiqarib oʻqing va undan kamida 3 ta yangi narsa ishlatib, yana javob bering.')}${PX ? ' ' + T('Press “Record”, get ready while the clock counts down, then talk.', '«Yozish»ni bosing, taymer sanab turganda tayyorlaning, keyin gapiring.') : ''}</p>${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}
+      <div class="card"><h2 style="margin:0 0 6px">${esc(S.topic)}</h2><p class="note" style="margin:0">${T(`Answer each question first by yourself (at least ${+S.sec || 30} seconds, 3.5 of 5 to pass). Then the sample opens: read it aloud and answer again using at least ${NW} new things from it.`, `Har bir savolga avval oʻzingiz javob bering (kamida ${+S.sec || 30} soniya, 5 balldan 3,5 kerak). Keyin namuna ochiladi: uni ovoz chiqarib oʻqing va undan kamida ${NW} ta yangi narsa ishlatib, yana javob bering.`)}${PX ? ' ' + T('Press “Record”, get ready while the clock counts down, then talk.', '«Yozish»ni bosing, taymer sanab turganda tayyorlaning, keyin gapiring.') : ''}</p>${S.note ? `<p class="note">${esc(S.note)}</p>` : ''}
       ${prev ? `<p class="note" style="margin-bottom:0">✅ ${T('Already handed in. You can do it again.', 'Topshirilgan. Xohlasangiz qayta bajarishingiz mumkin.')}</p>` : ''}</div>
       ${Q.map((x, i) => `${x.p === 2 ? `<h3 style="margin:18px 0 6px">${esc(S.cl || 'Part 2 · Cue card')}</h3>` : x.p === 1 && i === 0 && S.cue ? '<h3 style="margin:18px 0 6px">Part 1</h3>' : ''}<div class="card hwq" data-q="${i}" style="margin-top:10px;text-align:left">
         <p style="margin:0 0 10px;font-weight:700;white-space:pre-wrap;${x.p === 2 ? 'padding:12px 14px;border:2px dashed var(--line);border-radius:12px' : ''}">${x.p === 1 ? (i + 1) + '. ' : ''}${esc(x.q)}</p>${((S.im || [])[i] || []).length ? `<div class="row" style="gap:8px;flex-wrap:wrap;margin:0 0 10px">${S.im[i].filter(u => /^hw\/px\/img\/[\w.-]+$/.test(u)).map(u => `<img src="${esc(u)}" alt="" loading="lazy" style="flex:1 1 140px;max-width:100%;border-radius:10px;object-fit:cover">`).join('')}</div>` : ''}
@@ -818,10 +859,10 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       }
       if (r.nc) p.nc = true;
       if (!r.ok) {
-        const why = st === 1 ? `${T('Score', 'Ball')}: <b>${+r.band || 0}/5</b> · ${T('3.5 needed', '3,5 kerak')}${+r.words < (x.p === 2 ? 60 : 35) ? ' · ' + T('too few words: talk more', 'soʻz juda kam: koʻproq gapiring') : ''}`
+        const why = st === 1 ? `${T('Score', 'Ball')}: <b>${+r.band || 0}/5</b> · ${T('3.5 needed', '3,5 kerak')}${+r.words < (+S.sec ? Math.round(S.sec * .8) : x.p === 2 ? 60 : 35) ? ' · ' + T('too few words: talk more', 'soʻz juda kam: koʻproq gapiring') : ''}`
           : st === 2 ? `${T('You read', 'Oʻqildi')}: <b>${+r.cov || 0}%</b> · ${T('70% needed. Read the whole sample aloud.', '70% kerak. Namunani toʻliq ovoz chiqarib oʻqing.')}`
             : r.copy ? T('You read the sample. Answer in your own words and add only a few new things from it.', 'Siz namunani oʻqib berdingiz. Oʻz soʻzlaringiz bilan javob bering, undan faqat bir nechta yangi narsa qoʻshing.')
-              : `${T('New things from the sample', 'Namunadan yangi narsalar')}: <b>${(r.new || []).length}</b> · ${T('at least 3 needed', 'kamida 3 ta kerak')}${(r.new || []).length ? ' (' + r.new.map(esc).join(', ') + ')' : ''}`;
+              : `${T('New things from the sample', 'Namunadan yangi narsalar')}: <b>${(r.new || []).length}</b> · ${T(`at least ${NW} needed`, `kamida ${NW} ta kerak`)}${(r.new || []).length ? ' (' + r.new.map(esc).join(', ') + ')' : ''}`;
         return show(i, `<p style="margin:0;color:var(--red)">❌ ${why}</p>${r.uz ? `<p class="note" style="margin:6px 0 0">💬 ${esc(r.uz)}</p>` : ''}<p class="note" style="margin:6px 0 0">${T('Record again.', 'Qayta yozing.')}</p>`);
       }
       if (st === 1) Object.assign(p, { t1: r.tr || '', b1: r.band, p1: r.path, sec1: Math.round(sec), s: x.ma ? 2 : 4 });
@@ -921,7 +962,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
   function dict(L, id, me) {
     const D = L.d, dn = L.done?.sc, prev = dn?.text || store.get('hwdt_' + L.id, '');
     app.innerHTML = `<div style="max-width:760px;margin:0 auto"><button class="sm" data-go="hwl" data-id="${id}">←</button><h1 style="margin:12px 0 4px">🎧 Script · ${T('Dictation', 'Eshitib yozish')}</h1>
-      <div class="card"><p style="margin-top:0"><b>${T('Listen to the recording (about 1.5 minutes) and type exactly what you hear. You can pause and listen again as many times as you need. You pass with 80% or more.', 'Audioni tinglang (taxminan 1,5 daqiqa) va eshitganingizni aynan yozing. Toʻxtatib, xohlagancha qayta tinglash mumkin. 80% va undan yuqori boʻlsa, oʻtasiz.')}</b></p>
+      <div class="card"><p style="margin-top:0"><b>${T(`Listen to the recording (about ${scLen(D)[0]}) and type exactly what you hear. You can pause and listen again as many times as you need. You pass with 80% or more.`, `Audioni tinglang (taxminan ${scLen(D)[1]}) va eshitganingizni aynan yozing. Toʻxtatib, xohlagancha qayta tinglash mumkin. 80% va undan yuqori boʻlsa, oʻtasiz.`)}</b></p>
       <audio id="dtA" controls preload="none" src="${esc(D.sca)}" style="width:100%"></audio>
       <div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap"><button class="sm" data-sk="-5">⏪ 5 ${T('s', 'son')}</button><button class="sm" data-sk="5">5 ${T('s', 'son')} ⏩</button><button class="sm" id="dtSl">🐢 0.8×</button></div>
       <textarea id="dtT" rows="12" style="width:100%;font-size:17px;line-height:1.6" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${T('Type what you hear…', 'Eshitganingizni shu yerga yozing…')}">${esc(prev)}</textarea>
@@ -1172,7 +1213,7 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     let S; try { S = await rpc('hw_syl_get', { pw: P(), p_level: lv }) } catch (e) { h.innerHTML = `<div class="card">${esc(errMsg(e))}</div>`; return }
     const A = await arts(), V = await vocab();
     const has = (d, k) => ({ ls: d.px ? d.lp : d.ls, rd: d.px ? d.rp : d.rd, sc: d.px ? d.wt : d.sc || d.sp?.topic, sp: d.sp?.topic, vocab: d.vocab && d.vocab.length, vt: d.vt, wb: d.wb && d.wb.length, gr: d.gr, art: d.art })[k];
-    const what = d => ['wb', 'ls', 'rd', 'sc', 'sp', 'vt', 'vocab', 'gr', 'art'].filter(k => has(d, k)).map(k => TI[k] + ' ' + (k === 'vocab' ? `${T('Words', 'Lugʻat')} (${d.vocab.length})` : k === 'vt' ? `Vocab test (Unit ${esc(d.vt)}, ${(V[d.vt] || []).length})` : k === 'wb' ? 'Workbook ' + esc((d.wbl || []).join(', ')) : k === 'ls' || k === 'rd' ? TN()[k] + (d.px ? ' ' + (k === 'ls' ? d.lp : d.rp).map(Number).join('+') : ` T${+d[k].t}/${+d[k].p}`) : k === 'sc' && (d.px || d.scw) ? 'Writing' : TN()[k])).join(' · ');
+    const what = d => ['wb', 'ls', 'rd', 'sc', 'sp', 'vt', 'vocab', 'gr', 'art'].filter(k => has(d, k)).map(k => TI[k] + ' ' + (k === 'vocab' ? `${T('Words', 'Lugʻat')} (${d.vocab.length})` : k === 'vt' ? `Vocab test (Unit ${esc(vtU(d.vt))}, ${(V[d.vt] || []).length})` : k === 'wb' ? 'Workbook ' + esc((d.wbl || []).join(', ')) : k === 'ls' || k === 'rd' ? TN()[k] + (d.px ? ' ' + (k === 'ls' ? d.lp : d.rp).map(Number).join('+') : ` T${+d[k].t}/${+d[k].p}`) : k === 'sc' && (d.px || d.scw) ? 'Writing' : TN()[k])).join(' · ');
     h.innerHTML = `<div class="row" style="flex-wrap:wrap;gap:8px"><label style="margin:0" for="hsL">${T('Level', 'Daraja')}</label><select id="hsL" style="width:auto;max-width:100%">${levels.map(l => `<option value="${esc(l)}" ${l === lv ? 'selected' : ''}>${esc(LV(l))}</option>`).join('')}<option value="+">+ ${T('new empty syllabus…', 'yangi boʻsh syllabus…')}</option></select>${mine ? `<button class="pri sm" id="hsN">+ ${T('Lesson', 'Dars')}</button>` : `<button class="pri sm" id="hsCp">${T('Make my own copy', 'Oʻz nusxamni olish')}</button>`}${tm && mine ? `<button class="sm" id="hsDr">🗑 ${T('Delete the syllabus', 'Syllabusni oʻchirish')}</button>` : ''}</div>
       ${tm && !mine ? `<p class="note">${T('This is the ready CEFRprep syllabus: it updates by itself. To change lessons, make your own copy and choose it in your group.', 'Bu CEFRprepning tayyor syllabusi, u oʻzi yangilanib turadi. Darslarni oʻzgartirmoqchi boʻlsangiz, nusxa oling va guruhingizda oʻsha nusxani tanlang.')}</p>` : ''}<div id="hsF"></div>
       ${S.length ? `<div class="hwmx" style="margin-top:12px"><table class="tbl"><tr><th>№</th><th>${T('Lesson', 'Dars')}</th><th>${T('Tasks', 'Vazifalar')}</th><th></th></tr>
@@ -1213,11 +1254,11 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
         <div><label>Unit</label><input name="u" value="${esc(d.u || '')}" placeholder="1B/C"></div>
         <div><label>${T('Lesson aim', 'Dars maqsadi')}</label><input name="t" value="${esc(d.t || '')}"></div>
         ${tm ? '' : `<div><label>Workbook ${T('(codes or page numbers)', '(kodlar yoki bet raqami)')}</label><input name="wbl" value="${esc((d.wbl || []).join(', '))}" placeholder="1B, 1C"></div>
-        <div><label>Vocabulary test (Unit)</label><select name="vt"><option value="">—</option>${Object.keys(V).sort((a, b) => a - b).map(u => `<option value="${u}" ${String(d.vt) === u ? 'selected' : ''}>Unit ${u} (${V[u].length})</option>`).join('')}</select></div>`}
+        <div><label>Vocabulary test (Unit)</label><select name="vt"><option value="">—</option>${Object.keys(V).filter(u => vtL(u) === vtOf(lv) || u === String(d.vt)).sort((a, b) => vtU(a) - vtU(b)).map(u => `<option value="${esc(u)}" ${String(d.vt) === u ? 'selected' : ''}>Unit ${esc(vtU(u))} (${V[u].length})</option>`).join('')}</select></div>`}
         <div><label>Listening</label><div class="row" style="flex-wrap:nowrap">${sel('lst', NUM(1, 70), d.ls?.t, 'Test')}${sel('lsp', NUM(1, 6), d.ls?.p, 'Part')}</div></div>
         <div><label>Reading</label><div class="row" style="flex-wrap:nowrap">${sel('rdt', NUM(1, 70), d.rd?.t, 'Test')}${sel('rdp', NUM(1, 5), d.rd?.p, 'Part')}</div></div>
         <div><label>${T('Grammar', 'Grammatika')}</label><select name="gr"><option value="">—</option>${Object.entries(GRT).filter(([k]) => /^g\d\d$/.test(k)).map(([k, l]) => `<option value="${k}" ${k === d.gr ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
-        <div><label>${T('B1 article', 'B1 maqola')}</label><select name="art"><option value="">—</option>${A.map(a => `<option value="${a.id}" ${a.id === d.art ? 'selected' : ''}>${esc(a.id + ' · ' + a.t)}</option>`).join('')}</select></div></div>
+        <div><label>${T('B1 article', 'B1 maqola')}</label><select name="art"><option value="">—</option>${isStory(d.art) ? `<option value="${esc(d.art)}" selected>${T('Story', 'Hikoya')} ${esc(d.art)}</option>` : ''}${A.map(a => `<option value="${a.id}" ${a.id === d.art ? 'selected' : ''}>${esc(a.id + ' · ' + a.t)}</option>`).join('')}</select></div></div>
         <label>${T('Your words for this lesson: one per line, “word - translation”', 'Shu dars uchun soʻzlaringiz: har qatorga bittadan, «soʻz - tarjima»')}</label><textarea name="vocab" rows="5" placeholder="get on well with - yaxshi chiqishmoq">${esc((d.vocab || []).map(w => w[0] + ' - ' + w[1]).join('\n'))}</textarea>
         <label>Speaking: ${T('topic', 'mavzu')}</label><input name="spt" value="${esc(d.sp?.topic || '')}" placeholder="Talk about your last holiday">
         <label>Speaking: ${T('questions, one per line', 'savollar, har qatorga bittadan')}</label><textarea name="spq" rows="4">${esc((d.sp?.qs || []).join('\n'))}</textarea>
@@ -1227,16 +1268,16 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
       f.scrollIntoView({ behavior: 'smooth' }); bindForm(n);
       $('#hsFF').onsubmit = async e => {
         e.preventDefault(); const F = e.target;
-        const codes = (F.wbl ? F.wbl.value : '').split(/[,;\s]+/).filter(Boolean), pages = codes.map(wbCode);
+        const codes = (F.wbl ? F.wbl.value : '').replace(/(\d)\s+review/gi, '$1Review').split(/[,;\s]+/).filter(Boolean), pages = codes.map(c => wbCode(c, lv));
         if (pages.some(p => !p)) return $('#hsE').textContent = T('Workbook: use codes like 1A, 2B or page numbers.', 'Workbook: 1A, 2B kabi kod yoki bet raqamini yozing.');
         const vocab = words(F.vocab.value); if (vocab === null) return;
         const tp = (t, p) => F[t].value && F[p].value ? { t: +F[t].value, p: +F[p].value } : undefined;
         if (!!F.lst.value !== !!F.lsp.value || !!F.rdt.value !== !!F.rdp.value) return $('#hsE').textContent = T('Choose both the test and the part.', 'Testni ham, partni ham tanlang.');
-        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : c.toUpperCase()), vt: F.vt?.value || undefined, ls: tp('lst', 'lsp'), rd: tp('rdt', 'rdp'), gr: F.gr.value || (/^g\d\d$/.test(d.gr || '') ? undefined : d.gr), art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? Object.assign({}, d.sp || {}, { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) }) : undefined });
+        const nd = Object.assign({}, d, { u: F.u.value.trim(), t: F.t.value.trim(), wb: pages, wbl: codes.map(c => /^\d+$/.test(c) ? 'p' + c : wbLv(lv) ? wbLabel(wbCode(c, lv)) : c.toUpperCase()), vt: F.vt?.value || undefined, ls: tp('lst', 'lsp'), rd: tp('rdt', 'rdp'), gr: F.gr.value || (/^g\d\d$/.test(d.gr || '') ? undefined : d.gr), art: F.art.value || undefined, vocab: vocab.length ? vocab : undefined, sc: F.sc.value.trim() || undefined, scm: F.scm.value.trim() || undefined, sp: F.spt.value.trim() ? Object.assign({}, d.sp || {}, { topic: F.spt.value.trim(), qs: F.spq.value.split('\n').map(s => s.trim()).filter(Boolean) }) : undefined });
         save(n, nd);
       };
     };
-    if ($('#hsN')) $('#hsN').onclick = () => form((S.length ? Math.max(...S.map(x => x.n)) : 0) + 1, null);
+    if ($('#hsN')) $('#hsN').onclick = () => form(Math.max(0, ...S.filter(x => !x.d?.exam).map(x => x.n)) + 1, null);
     h.querySelectorAll('[data-se]').forEach(b => b.onclick = () => { const x = S.find(y => y.n === +b.dataset.se); form(x.n, x.d) });
   }
   /* workbook upload: the zip with p001.webp … p081.webp */
