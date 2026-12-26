@@ -8,12 +8,14 @@
    6. Premium buttons shimmer; a locked card's lock wiggles.
    7. Prepi: small animated SVG mascot (original drawing) on the start card, results and empty rankings.
    8. Desktop: cards tilt a little in 3D under the mouse.
-   prefers-reduced-motion → none of the motion. Slow phones (Save-Data, 2G/3G, ≤2 GB RAM or ≤2 cores) → html.mlite: no shapes, bursts, tilt or endless motion. */
+   prefers-reduced-motion → none of the motion. Slow devices (Save-Data, ≤2 GB RAM or ≤2 cores; on phones also 2G/3G) → html.mlite: no shapes, bursts, tilt or endless motion.
+   A computer's slow internet does not count (2026-12-26): Chrome says "3g" for any Wi-Fi with a ~0.3 s delay, and the whole landing stood still on good laptops. */
 (function () {
   if (window.SITE !== 'prep') return;
   const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const C = navigator.connection || {};
-  const lite = !!(C.saveData || /2g|3g/.test(C.effectiveType || '') || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2));
+  const phone = !matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const lite = !!(C.saveData || (phone && /2g|3g/.test(C.effectiveType || '')) || (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2));
   const $q = s => document.querySelector(s), $a = (s, r) => Array.from((r || document).querySelectorAll(s));
   const cv = () => { try { return window.__curView ? __curView() : '' } catch (e) { return '' } };
   const T2 = (e, u) => typeof T === 'function' ? T(e, u) : u;
