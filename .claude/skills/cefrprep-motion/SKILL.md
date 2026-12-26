@@ -33,7 +33,7 @@ Motion explains and rewards; it never decorates a test or slows a student down. 
 - Animate only `transform`, `opacity`, `filter` (and SVG stroke offsets). Never animate layout (width/height/top/left/margin).
 - Never animate inside a running test (`body.rdx-on`, `body.inexam`, `.rx`), and never cover a timer, Finish or ✕.
 - `prefers-reduced-motion: reduce` → no motion at all (static end state).
-- Slow phones (`html.mlite`: Save-Data, ≤2 GB RAM or ≤2 cores) → no ambient shapes, bursts or tilt.
+- Slow devices (`html.mlite`: Save-Data, ≤2 GB RAM or ≤2 cores; 2G/3G counts on phones only) → no ambient shapes, bursts or tilt.
 - No native `alert/confirm/prompt` (blocked in some Telegram clients); use in-page dialogs.
 - No animation libraries (Lottie, GSAP) unless the person asks: CSS + Web Animations API are enough and keep the page light.
 - Verify with a Playwright screen recording at 390×844 before shipping; look at the frames.
