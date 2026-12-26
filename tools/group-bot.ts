@@ -11,6 +11,8 @@
 // stage 2 = the student reads the sample aloud; stage 3 = answers again and must use 3+ new things from the sample.
 // 2026-12-24b (audit fixes): a post Telegram refused goes back to the queue (hw_undo) and the next 5-minute tick sends it; a group that became
 // a supergroup keeps its posts (hw_chat_move); every call has a timeout. Both RPCs are in exam_fix_1224.sql; without them the bot works as before.
+// 2026-12-27 (tools/tch_remind_1227.sql): every morning the bot writes to the teacher (private chat) which lessons they have today: time, group,
+// syllabus, unit, topic. Linked with a one-time link from the panel (/start u_...); /bugun shows it at any time, /stop ends it.
 // Secret (Edge Functions -> Secrets): GROUP_BOT_TOKEN (from @BotFather). "Verify JWT" must be OFF for this function.
 // After deploying, open <function URL>?setup=1&key=<SETUP_KEY> once. SETUP_KEY (Edge Functions -> Secrets, same secret as
 // student-bot) is REQUIRED since 2026-12-14: without it ?setup is refused (anyone could re-point the webhook).
@@ -179,6 +181,42 @@ async function sendJob(j) {
 }
 const isDone = (st) => Object.entries(st || {}).every(([k, v]) => k === "wbn" || k === "wbt" || v === true);
 
+/* ---------- the teacher's morning message ---------- */
+const MON = ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"];
+function dayText(r) {
+  const L = r?.list || [];
+  if (!L.length) return "📅 Yaqin ikki haftada dars topilmadi. Panelda guruhning dars kunlari va «Faol» belgisini tekshiring.";
+  const d = new Date(r.day + "T00:00:00Z"), date = `${DAYS[((d.getUTCDay() + 6) % 7) + 1]}, ${d.getUTCDate()}-${MON[d.getUTCMonth()]}`;
+  const head = r.in === 0 ? `🔔 <b>Bugun ${L.length} ta darsingiz bor</b>\n${date}` : `📅 <b>${r.in === 1 ? "Bugun dars yoʻq. Ertaga" : "Eng yaqin dars kuni"}: ${L.length} ta dars</b>\n${date}`;
+  const one = (x) => {
+    const o = [`🕓 <b>${esc(x.from)}–${esc(x.to)}</b> · 👥 <b>${esc(x.group)}</b>`];
+    if (x.end) o.push(`📚 Syllabus: ${esc(x.level)}`, `⚠️ Syllabusda ${x.n}-dars yoʻq: kurs tugagan yoki dars raqami notoʻgʻri.`);
+    else if (x.exam) o.push(`📚 Syllabus: ${esc(x.level)}`, `📝 <b>Imtihon kuni</b>: ${esc(x.t || "")}`);
+    else {
+      o.push(`📚 Syllabus: ${esc(x.level)}, ${x.n}-dars`);
+      if (x.u) o.push(`📖 <b>Unit ${esc(x.u)}</b>${x.t ? ": " + esc(x.t) : ""}`); else if (x.t) o.push(`📖 ${esc(x.t)}`);
+      if (x.g) o.push(`🧩 Grammatika: ${esc(x.g)}`);
+      if (x.v) o.push(`🔤 Lugʻat: ${esc(x.v)}`);
+    }
+    if (!x.linked && !x.end) o.push("⚠️ Bu guruh Telegramga ulanmagan, shuning uchun dars raqami oʻzi oldinga yurmaydi.");
+    return o.join("\n");
+  };
+  let t = head; // Telegram takes 4096 characters
+  for (let i = 0; i < L.length; i++) { const b = "\n\n" + one(L[i]); if (t.length + b.length > 3900) { t += `\n\n… va yana ${L.length - i} ta dars`; break; } t += b; }
+  return t;
+}
+async function teachers(key, t0) {
+  let L; try { L = await rpc("hw_tdue", { p_key: key }); } catch (e) { if (!noRpc(e)) console.error("hw_tdue", e.message); return 0; } // before the SQL is run there is nothing to do
+  let n = 0;
+  const undo = (chat, gone) => rpc("hw_tundo", { p_key: key, p_chat: chat, p_gone: gone }).catch((e) => console.error("hw_tundo", e.message));
+  for (const r of L || []) {
+    if (Date.now() - t0 > 110000) { await undo(r.chat, false); continue; }
+    try { await say(r.chat, dayText(r)); n++; }
+    catch (e) { console.error("teacher", e.message); const gone = /blocked|chat not found|deactivated/i.test(e.message); if (gone || !/timeout|fetch failed/i.test(e.message)) await undo(r.chat, gone); }
+  }
+  return n;
+}
+
 async function tick(key) {
   const t0 = Date.now(), jobs = await rpc("hw_due", { p_key: key });
   let n = 0;
@@ -190,6 +228,7 @@ async function tick(key) {
     try { await sendJob(j); n++; }
     catch (e) { console.error("job", j.k, j.chat, e.message); if (!/timeout|fetch failed|kicked|blocked|chat not found|not a member|deactivated/i.test(e.message)) await undo(j); }
   }
+  n += await teachers(key, t0); // after the groups: their jobs are already marked as posted
   // once an hour: delete Speaking recordings older than 30 days
   if (new Date().getUTCMinutes() < 5) {
     try {
@@ -220,7 +259,20 @@ async function onUpdate(u) {
     return say(chat.id, `✅ Guruh ulandi: <b>${esc(g.name)}</b> (${esc(g.level)})\nDarslar: ${esc(days)}, ${esc(g.t)}\n\nEndi har dars tugagach uyga vazifa shu yerga keladi. Oʻquvchilar platformada <b>Uyga vazifa</b> boʻlimida guruh kodini bir marta kiritishi kerak.`);
   }
   if (/^\/ulash/.test(text)) return say(chat.id, "Bu buyruq faqat guruhda ishlaydi: botni guruhga qoʻshing va <code>/ulash KOD</code> yozing.");
-  if (chat.type === "private") return say(chat.id, "👋 Bu CEFRprep guruh boti. U markaz guruhlarida ishlaydi: uyga vazifa, hisobotlar va dars eslatmalari.\n\nUyga vazifalarni platformadagi <b>Uyga vazifa</b> boʻlimida bajaring.");
+  if (chat.type === "private") {
+    const id = String(chat.id), st = /^\/start\s+u_([0-9a-f]{24})$/.exec(text), oops = (e) => { console.error("teacher chat", e.message); return say(id, noRpc(e) ? "Ustoz eslatmasi hali yoqilmagan (baza yangilanmagan)." : "⚠️ Xato yuz berdi. Birozdan keyin qayta yozing."); };
+    if (st) {
+      try {
+        const r = await rpc("hw_tlink", { p_code: st[1], p_chat: id, p_name: [m.from?.first_name, m.from?.last_name].filter(Boolean).join(" ") + (m.from?.username ? " @" + m.from.username : "") });
+        if (!r) return say(id, "⚠️ Bu havola eskirgan yoki ishlatilgan. Paneldan yangi havola oling: Uyga vazifa → Bot → «Ustozga kunlik eslatma».");
+        await say(id, `✅ <b>Eslatma yoqildi</b>${r.group ? ": " + esc(r.group) : ": hamma guruhlaringiz"}\n\nDars bor kuni ertalab 07:00 da (birinchi dars 08:00 dan oldin boʻlsa, undan bir soat oldin) shu yerga yozaman: soat nechidan nechigacha, qaysi guruh, qaysi syllabus va unit.\n\n/bugun: hozir koʻrish\n/stop: eslatmani oʻchirish`);
+        return say(id, dayText(await rpc("hw_tshow", { p_chat: id })));
+      } catch (e) { return oops(e); }
+    }
+    if (/^\/bugun/.test(text)) { try { const r = await rpc("hw_tshow", { p_chat: id }); return say(id, r ? dayText(r) : "Siz hali ulanmagansiz. Paneldan havola oling: Uyga vazifa → Bot → «Ustozga kunlik eslatma»."); } catch (e) { return oops(e); } }
+    if (/^\/stop/.test(text)) { try { return say(id, (await rpc("hw_tstop", { p_chat: id })) ? "🔕 Ertalabki eslatma oʻchirildi. Qayta yoqish uchun paneldan yangi havola oling." : "Sizda yoqilgan eslatma yoʻq."); } catch (e) { return oops(e); } }
+    return say(id, "👋 Bu CEFRprep guruh boti. U markaz guruhlarida ishlaydi: uyga vazifa, hisobotlar va dars eslatmalari.\n\nUyga vazifalarni platformadagi <b>Uyga vazifa</b> boʻlimida bajaring.\n\nUstozlar uchun: /bugun bugungi darslaringizni koʻrsatadi.");
+  }
 }
 
 async function setup(selfUrl) {
@@ -420,7 +472,7 @@ export async function handler(req) {
       try { const u = await setup(self); return txt(`Tayyor ✅ Guruh boti @${u} ulandi. Endi botni guruhlarga qoʻshing va admin panel → Uyga vazifa dagi /ulash KOD ni guruhga yozing.`); }
       catch (e) { console.error("setup", e); return txt("Xato yuz berdi. GROUP_BOT_TOKEN toʻgʻriligini tekshiring va Supabase → Edge Functions → group-bot → Logs ni qarang.", 500); }
     }
-    return txt("CEFRprep group bot 2026-12-24b");
+    return txt("CEFRprep group bot 2026-12-27");
   }
   const body = await req.json().catch(() => ({}));
   try {

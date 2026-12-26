@@ -64,6 +64,7 @@ LAST = [
     ('teacher_1224.sql', 'teacher panel: subscriptions, own groups only, own syllabus (swaps the caller check of the homework admin functions; re-creates auth_tid, rd_premium, plan_tier, hw_adm, hw_group_save, hw_student, hw_syl_get, hw_syl_save)'),
     ('retention_1226.sql', 'the unfinished test in the bot reminder, channel check, admin table of returning students (wraps rem2_state; new functions only)'),
     ('aichat_1226.sql', 'AI study chat: switch, limits, reports; closed until the admin switches it on (new tables and functions only)'),
+    ('tch_remind_1227.sql', 'the morning message to the teacher: lessons of the day (new tables and functions; re-creates hw_fire)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
 # homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again

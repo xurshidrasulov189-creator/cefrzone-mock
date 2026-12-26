@@ -1067,11 +1067,38 @@ body.tgfs .hwbar{top:calc(64px + var(--tgtop,0px))}@media(max-width:700px){body.
     const c = AD.cfg || {};
     h.innerHTML = `<div class="card"><h2 style="margin-top:0">🤖 ${T('Group bot', 'Guruh boti')}</h2>
       <p>${c.bot ? `✅ ${T('Connected', 'Ulangan')}: <a href="https://t.me/${esc(c.bot)}" target="_blank" rel="noopener"><b>@${esc(c.bot)}</b></a>` : `⚠️ ${T('Not connected yet. Follow the guide: BotFather → secret GROUP_BOT_TOKEN → deploy group-bot → open the setup link.', 'Hali ulanmagan. Yoʻriqnoma boʻyicha: BotFather → GROUP_BOT_TOKEN sekreti → group-bot ni deploy → setup havolasini ochish.')}`}</p>
-      ${AD.me ? '' : `<p class="note">${T('Setup link', 'Setup havolasi')}: <code>${esc((c.fn || '') + '?setup=1&key=<SETUP_KEY>')}</code></p>`}
+      ${AD.me ? '' : `<p class="note">${T('Setup link', 'Setup havolasi')}: <code style="white-space:normal;overflow-wrap:anywhere">${esc((c.fn || '') + '?setup=1&key=<SETUP_KEY>')}</code></p>`}
       <ol style="line-height:1.7"><li>${T('Add the bot to the Telegram group of each class and make it an admin.', 'Botni har bir guruhingizning Telegram guruhiga qoʻshing va admin qiling.')}</li>
       <li>${T('In the group, send the command shown on the group card here, e.g. ', 'Guruhga shu yerdagi guruh kartasidagi buyruqni yozing, masalan ')}<code>/ulash 3FA9C2</code>.</li>
       <li>${T('Students: Homework section → group code (once).', 'Oʻquvchilar: Uyga vazifa boʻlimi → guruh kodi (bir marta).')}</li></ol>
-      <p class="note">${T('The bot posts the homework when a lesson ends, sends 3 reports (🟢/🔴) before the next lesson and reminds the group 3 hours and 1 hour before it. Messages go out only from 08:00 to 22:00 (reports) and only for active groups.', 'Bot dars tugaganda vazifani yuboradi, keyingi darsgacha 3 ta hisobot (🟢/🔴) beradi va darsdan 3 soat va 1 soat oldin eslatadi. Hisobotlar faqat 08:00–22:00 oraligʻida va faqat faol guruhlarga.')}</p></div>`;
+      <p class="note">${T('The bot posts the homework when a lesson ends, sends 3 reports (🟢/🔴) before the next lesson and reminds the group 3 hours and 1 hour before it. Messages go out only from 08:00 to 22:00 (reports) and only for active groups.', 'Bot dars tugaganda vazifani yuboradi, keyingi darsgacha 3 ta hisobot (🟢/🔴) beradi va darsdan 3 soat va 1 soat oldin eslatadi. Hisobotlar faqat 08:00–22:00 oraligʻida va faqat faol guruhlarga.')}</p></div>
+      <div class="card" style="margin-top:12px"><h2 style="margin-top:0">🔔 ${T('Daily reminder for the teacher', 'Ustozga kunlik eslatma')}</h2>
+      <p style="margin-top:0">${T('Every morning at 07:00 on lesson days the bot writes to the teacher: today\'s lessons, from what time to what time, which group, which syllabus and unit.', 'Dars bor kuni ertalab 07:00 da bot ustozga yozadi: bugun qaysi darslari bor, soat nechidan nechigacha, qaysi guruh, qaysi syllabus va unit.')}</p>
+      <label for="hwTg">${T('For which groups', 'Qaysi guruhlar uchun')}</label><select id="hwTg"><option value="">${AD.me ? T('All my groups', 'Hamma guruhlarim') : T('All centre groups', 'Markazning hamma guruhlari')}</option>${(AD.groups || []).map(g => `<option value="${g.id}">${esc(g.name)}${g.teacher && !AD.me ? ' · ' + esc(g.teacher) : ''}</option>`).join('')}</select>
+      <div class="row" style="margin-top:10px"><button class="pri" id="hwTn">${T('Get a link', 'Havola olish')}</button></div><div id="hwTo" aria-live="polite"></div><div id="hwTl"></div></div>`;
+    admRemind();
+  }
+  /* people who get the morning message (tools/tch_remind_1227.sql, group-bot /start u_...) */
+  async function admRemind() {
+    const bad = e => sqlMissing(e) ? T('Run the SQL file of the teacher reminder in Supabase first.', 'Avval Supabaseda ustoz eslatmasi SQL faylini ishga tushiring.') : /no bot/.test(e.message) ? T('The bot is not connected yet.', 'Bot hali ulanmagan.') : errT(e);
+    const list = async () => {
+      let L; try { L = await rpc('hw_tsubs', { pw: P() }) } catch (e) { if ($('#hwTl')) $('#hwTl').innerHTML = `<p class="note">${esc(bad(e))}</p>`; return }
+      const o = $('#hwTl'); if (!o) return;
+      o.innerHTML = `<h3 style="margin:16px 0 4px">${T('Who gets it', 'Kimlarga boradi')}</h3>` + ((L || []).map(x => `<div class="row" style="justify-content:space-between;gap:8px;margin:6px 0"><span style="overflow-wrap:anywhere;flex:1;min-width:0"><b>${esc(x.name || '—')}</b> <span class="note">· ${x.group ? esc(x.group) : T('all groups', 'hamma guruhlar')}${x.teacher ? ' · ' + esc(x.teacher) : ''}</span></span><button class="sm" data-tdel="${+x.id}">${T('Remove', 'Oʻchirish')}</button></div>`).join('') || `<p class="note" style="margin:0">${T('Nobody yet.', 'Hali hech kim.')}</p>`);
+      o.querySelectorAll('[data-tdel]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = T('Sure?', 'Aniqmi?'); return } b.disabled = true; await rpc('hw_tsub_del', { pw: P(), p_id: +b.dataset.tdel }).catch(e => alertBox(errT(e))); list() });
+    };
+    $('#hwTg').onchange = () => { $('#hwTo').innerHTML = '' };
+    $('#hwTn').onclick = async e => {
+      const b = e.currentTarget, o = $('#hwTo'); b.disabled = true;
+      try {
+        const u = (await rpc('hw_tcode_new', { pw: P(), p_gid: $('#hwTg').value || null })).url; if (!o.isConnected) return;
+        o.innerHTML = `<p style="margin:12px 0 6px">${T('Open it yourself or send it to the teacher, then press Start in the bot. The link works for one person, 7 days.', 'Oʻzingiz oching yoki ustozga yuboring, keyin botda Start bosiladi. Havola bitta odam uchun, 7 kun ishlaydi.')}</p><p style="margin:0 0 8px"><code style="white-space:normal;overflow-wrap:anywhere">${esc(u)}</code></p><div class="row" style="flex-wrap:wrap;gap:8px"><a class="btn pri sm" href="${esc(u)}" target="_blank" rel="noopener">${T('Open in Telegram', 'Telegramda ochish')}</a><button class="sm" type="button" id="hwTc">${T('Copy', 'Nusxa olish')}</button><button class="sm" type="button" id="hwTr">${T('Refresh the list', 'Roʻyxatni yangilash')}</button></div>`;
+        $('#hwTc').onclick = async ev => { const c = ev.currentTarget; try { await navigator.clipboard.writeText(u); c.textContent = '✓ ' + T('Copied', 'Nusxalandi') } catch (x) { const r = document.createRange(); r.selectNodeContents(o.querySelector('code')); const s = getSelection(); s.removeAllRanges(); s.addRange(r) } };
+        $('#hwTr').onclick = list;
+      } catch (x) { o.innerHTML = `<p class="note" role="alert" style="color:var(--red)">${esc(bad(x))}</p>` }
+      b.disabled = false;
+    };
+    list();
   }
   function admGroups(h) {
     const G = AD.groups || [], own = G.filter(g => !g.teacher), oth = G.filter(g => g.teacher && !AD.me); if (AD.me) own.splice(0, own.length, ...G);
