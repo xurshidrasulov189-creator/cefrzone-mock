@@ -92,10 +92,27 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   };
   RV.stats = stub;
 
+  /* ---------- CRM: brand/adcrm.js is loaded the first time the admin opens it; it replaces RV.crm ---------- */
+  let crP = null;
+  const crmStub = async function (id) {
+    if (!isT() || !isAdm()) return go('teacher');
+    app.innerHTML = skel(4);
+    if (!crP) crP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'brand/adcrm.js?v=1'; s.onload = res; s.onerror = () => { crP = null; s.remove(); rej(new Error('load')) }; document.head.appendChild(s) });
+    try { await crP } catch (e) { if (curV() === 'crm') app.innerHTML = `<div class="card"><p>${T('Could not load this page. Check the internet and try again.', 'Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="crm">${T('Try again', 'Qayta urinish')}</button></div>`; return }
+    if (curV() === 'crm' && RV.crm !== crmStub) return RV.crm(id);
+  };
+  RV.crm = crmStub;
+  /* the number on "CRM" in the menu; asked at most once in 3 minutes. Without tools/crm_1227.sql there is simply no number */
+  let crAt = 0;
+  function crmCount() {
+    if (Date.now() - crAt < 180e3 || !isT() || !isAdm() || !ok()) return; crAt = Date.now();
+    rpc('crm_count', { pw: tpw() }).then(n => { try { sessionStorage.setItem('mls_crmn', String(+n || 0)) } catch (e) { } decorateNav() }).catch(() => { });
+  }
+
   /* ---------- admin header: icons, Payments badge, one scrolling row ---------- */
-  const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings', ustadm: 'users', ustoz: 'user' };
+  const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings', ustadm: 'users', ustoz: 'user', crm: 'briefcase' };
   const AD_NAME = window.__adName = 'Xurshidbek'; /* the panel greets the head admin by this name (Islamov, 2026-12-22) */
-  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm'];
+  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm', 'crm'];
   const UON = () => !!(window.uOn && uOn()); /* a teacher with a subscription is in their panel: the same look, own name, no search */
   const STABS = () => [['home', 'house', T('Overview', 'Umumiy')], ['people', 'users', T('Students', 'Oʻquvchilar')], ['money', 'crown', T('Money', 'Pul')], ['content', 'layers', T('Content', 'Kontent')], ['mkt', 'megaphone', 'Marketing'], ['tech', 'gauge', T('Technical', 'Texnik')]];
   const num = k => { try { return +sessionStorage.getItem(k) || 0 } catch (e) { return 0 } };
@@ -155,6 +172,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
     n.querySelectorAll(':scope>button[data-go]').forEach(b => { const k = b.dataset.go; if (NAVI[k] && !b.querySelector('.li')) b.insertAdjacentHTML('afterbegin', LI(NAVI[k])) });
     const lb = n.querySelector('#lockB'); if (lb && !lb.querySelector('.li')) lb.insertAdjacentHTML('afterbegin', LI('lock'));
     const pb = n.querySelector('button[data-go="rpay"]'); if (pb) badge(pb, num('mls_admpend'));
+    const cb = n.querySelector('button[data-go="crm"]'); if (cb) { badge(cb, num('mls_crmn')); crmCount() }
   }
   function watchNav() {
     const n = document.getElementById('hdrNav'); if (!n) return;

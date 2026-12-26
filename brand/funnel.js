@@ -43,7 +43,7 @@
   /* ---------- 4. source tag names for the Statistika page ---------- */
   window.SRC_TAGS = () => ({
     mini_test: T('Mini test on a guide page', 'Qoʻllanmadagi mini test'),
-    kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
+    kanal: T('Telegram channel', 'Telegram kanal'), tgapp: T('Telegram Mini App', 'Telegram Mini App'), crm: T('CRM message in the bot', 'CRM xabari (bot)'), botmenu: T('Bot menu button (Mini App)', 'Bot menyusi (Mini App)'),
     bot: T('Bot reminders', 'Bot eslatmalari'), nudge: T('Bot: first-test reminder', 'Bot: birinchi test eslatmasi'), renew: T('Bot: Premium renewal reminder', 'Bot: Premium uzaytirish eslatmasi'), guruh: T('Group bot (homework)', 'Guruh boti (uyga vazifa)'),
     ertalab: T('Bot: morning message', 'Bot: ertalabki eslatma'), kech: T('Bot: evening message', 'Bot: kechki eslatma'), hafta: T('Bot: weekly result', 'Bot: haftalik natija'),
     push: T('Push notification', 'Push xabar'), share: T('Shared level result', 'Ulashilgan natija rasmi'), insta: 'Instagram', instagram: 'Instagram', ota: T('Message for parents', 'Ota-onaga xabar'), duel: T('Duel link', 'Duel havolasi'), reels: 'Reels', seo: T('SEO pages', 'SEO sahifalar'),
