@@ -144,7 +144,7 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        to_regprocedure('public.a_aichat_set(text, jsonb)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-aichat')
          and not has_function_privilege('anon', 'public.aichat_claim(uuid, text)', 'execute') and not has_function_privilege('anon', 'public.aichat_done(bigint, text, text)', 'execute')
          and not has_table_privilege('anon', 'public.aichat_log', 'select') and not has_table_privilege('anon', 'public.aichat_reports', 'select') aichat_ready,
-       to_regprocedure('public.crm_board(text)') is not null and (select count(*) = 3 from cron.job where jobname like 'cp-crm%')
+       to_regprocedure('public.crm_board(text)') is not null and (select count(*) = 4 from cron.job where jobname like 'cp-crm%')
          and not has_function_privilege('anon', 'public.crm_rows(uuid)', 'execute') and not has_function_privilege('anon', 'public.crm_in(text, text, text)', 'execute')
          and not has_table_privilege('anon', 'public.crm_msg', 'select') crm_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
