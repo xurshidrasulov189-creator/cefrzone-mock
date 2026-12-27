@@ -112,10 +112,14 @@ begin
           from generate_series(l.at + interval '30 min', nx - interval '75 min', interval '15 min') t
          where extract(hour from t at time zone 'Asia/Tashkent') between 8 and 21 and not hw_frozen(g, t); -- 2026-12-27: silent while the lessons are frozen
         if coalesce(array_length(slots, 1), 0) > 0 then
-          k := l.reports + 1;
-          r := slots[greatest(1, ceil(array_length(slots, 1) * k / 3.0)::int)];
-          if k < 3 then r := slots[greatest(1, ceil(array_length(slots, 1) * k / 4.0)::int)]; end if;
-          if now() >= r then
+          -- the newest report that is due (after a freeze several can be: only the last one is sent), never on a frozen day or at night
+          k := l.reports;
+          for i in l.reports + 1 .. 3 loop
+            r := slots[greatest(1, ceil(array_length(slots, 1) * i / (case when i < 3 then 4.0 else 3.0 end))::int)];
+            exit when now() < r;
+            k := i;
+          end loop;
+          if k > l.reports and not hw_frozen(g, now()) and extract(hour from now() at time zone 'Asia/Tashkent') between 8 and 21 then
             jobs := jobs || jsonb_build_array(jsonb_build_object('k', 'rep', 'lid', l.id, 'gid', g.id, 'chat', g.chat, 'group', g.name, 'n', l.n, 'i', k,
               'rows', hw_report_rows(l.id), 'due', nx, 'site', site));
             update hw_lessons set reports = k where id = l.id;
