@@ -65,6 +65,7 @@ LAST = [
     ('retention_1226.sql', 'the unfinished test in the bot reminder, channel check, admin table of returning students (wraps rem2_state; new functions only)'),
     ('aichat_1226.sql', 'AI study chat: switch, limits, reports; closed until the admin switches it on (new tables and functions only)'),
     ('tch_remind_1227.sql', 'the morning message to the teacher: lessons of the day (new tables and functions; re-creates hw_fire)'),
+    ('hw_freeze_1227.sql', 'homework: freeze all lessons from one day to another (new table and functions; re-creates hw_next, hw_prev_end, hw_me, hw_due, hw_tshow)'),
     ('crm_1227.sql', 'CRM: pipeline, student card, tasks, messages; the automatic rules are off until the admin switches them on (new tables and functions only)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
@@ -147,6 +148,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        to_regprocedure('public.crm_board(text)') is not null and (select count(*) = 4 from cron.job where jobname like 'cp-crm%')
          and not has_function_privilege('anon', 'public.crm_rows(uuid)', 'execute') and not has_function_privilege('anon', 'public.crm_in(text, text, text)', 'execute')
          and not has_table_privilege('anon', 'public.crm_msg', 'select') crm_ready,
+       to_regprocedure('public.hw_frz_add(text, date, date)') is not null and (select prosrc ~ 'hw_frozen' from pg_proc where oid = to_regprocedure('public.hw_due(text)'))
+         and not has_table_privilege('anon', 'public.hw_freeze', 'select') freeze_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
