@@ -338,10 +338,10 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   let CACHE = null; /* {days, at, S, F, I, A, D, T, errI, errA} */
   async function load(days, force) {
     if (!force && CACHE && CACHE.days === days && Date.now() - CACHE.at < 120e3) return CACHE;
-    const pw = tpw(), [s, f, i, a, dr, rt] = await Promise.allSettled([rpc('admin_stats', { pw, p_days: days }), rpc('admin_funnel', { pw, p_days: days }), rpc('admin_insights', { pw, p_days: days }), rpc('admin_grow', { pw, p_days: days }), rpc('admin_drop', { pw, p_days: days }), rpc('admin_return', { pw, p_days: days })]);
+    const pw = tpw(), [s, f, i, a, dr, rt, rf] = await Promise.allSettled([rpc('admin_stats', { pw, p_days: days }), rpc('admin_funnel', { pw, p_days: days }), rpc('admin_insights', { pw, p_days: days }), rpc('admin_grow', { pw, p_days: days }), rpc('admin_drop', { pw, p_days: days }), rpc('admin_return', { pw, p_days: days }), rpc('admin_ref', { pw })]);
     if (s.status !== 'fulfilled') throw s.reason;
     const S = s.value || {}; if (f.status === 'fulfilled' && f.value && f.value.signed != null) S.funnel = f.value;
-    CACHE = { days, at: Date.now(), S, D: dr.status === 'fulfilled' ? dr.value : null, T: rt.status === 'fulfilled' ? rt.value : null, errT: rt.status === 'rejected' ? rt.reason.message : '', I: i.status === 'fulfilled' ? i.value : null, A: a.status === 'fulfilled' ? a.value : null, errI: i.status === 'rejected' ? i.reason.message : '', errA: a.status === 'rejected' ? a.reason.message : '' };
+    CACHE = { days, at: Date.now(), S, D: dr.status === 'fulfilled' ? dr.value : null, T: rt.status === 'fulfilled' ? rt.value : null, R: rf.status === 'fulfilled' ? rf.value : null, errR: rf.status === 'rejected' ? rf.reason.message : '', errT: rt.status === 'rejected' ? rt.reason.message : '', I: i.status === 'fulfilled' ? i.value : null, A: a.status === 'fulfilled' ? a.value : null, errI: i.status === 'rejected' ? i.reason.message : '', errA: a.status === 'rejected' ? a.reason.message : '' };
     try { sessionStorage.setItem('mls_admpend', String(S.pending || 0)) } catch (e) { }
     if (window.__adNav) window.__adNav();
     return CACHE;
@@ -414,6 +414,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const src = (S.sources || []).slice(0, 7), ssum = (S.sources || []).reduce((a, x) => a + (+x.n || 0), 0);
     return `<div class="pane">
      <div class="kp k4">${tiles.map(t => { const sp = t.sp ? spark(t.sp, t.c) : ''; return `<div class="k${sp ? ' hs' : ''}" data-tab="${t.tab}" role="button" tabindex="0"><div class="l">${I(t.ic)}<span>${t.l}</span>${t.p != null ? delta(t.v, t.p) : ''}</div><div class="v${t.sm ? ' sm' : ''}">${t.money ? cnt(t.v, ' soʻm') : cnt(t.v)}</div><div class="s">${t.s}</div>${sp}</div>` }).join('')}</div>
+     ${refCard(C)}
      <div class="g21 cols"><div class="col"><div class="card"><h3>${T('Every day', 'Kunma-kun')} <span class="note2" style="font-weight:500">${P}</span></h3>${lineChart(D)}</div>
        <div class="g2">${funnel}
         <div class="card"><h3>${I('globe')}${T('Where visitors come from', 'Qayerdan kelishyapti')}</h3>${src.length ? hbars(src.map(x => [SRCN()[x.s] || x.s, x.n, pct(x.n, ssum) + '%'])) : none()}<p style="margin:12px 0 0"><button class="sm" data-tab="mkt">${T('More', 'Batafsil')} ${I('arrow-right')}</button></p></div></div>
@@ -473,6 +474,24 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
       ${cols.length ? `<h4 class="rth">${T('From coming in to payment', 'Kirishdan toʻlovgacha')}</h4><div class="cow"><table><tr><th></th>${cols.map(c => `<th class="n">${c[1]}</th>`).join('')}</tr>${L.map(l => `<tr><td>${l[1]}</td>${cols.map(c => { const v = +ch[c[0]][l[0]] || 0, a = +ch[c[0]].n || 0; return `<td class="n"><b>${fmt(v)}</b>${l[0] !== 'n' && a ? ` <span class="note2">${pct(v, a)}%</span>` : ''}</td>` }).join('')}</tr>`).join('')}</table></div><p class="note2" style="margin:6px 0 0">${T('% = share of those who came in.', '% = kirganlardan ulushi.')}</p>` : ''}
       <h4 class="rth">${T('The bot', 'Bot')}</h4><div class="wl"><div><small>${T('Bot can write to', 'Bot yoza oladi')}</small><b>${fmt(B.on)} / ${fmt(B.all)}</b><small>${pct(B.on, B.all)}% · ${T('blocked the bot', 'botni bloklagan')}: ${fmt(B.bad)}</small></div><div><small>${T('In the channel', 'Kanalda')}</small><b>${fmt(B.chan)}</b><small>${T('not in the channel', 'kanalda emas')}: ${fmt(B.nochan)} · ${T('not checked yet', 'hali tekshirilmagan')}: ${fmt(Math.max(0, (B.tg || 0) - (B.chan || 0) - (B.nochan || 0)))}</small></div>${msgs}</div>
       <p class="note2" style="margin:10px 0 0">${T('“Came” = opened the site signed in or did an exercise. A new student counts for “next day” only when that day is over. The arrow compares with the same number of days before.', '«Kirdi» = akkaunt bilan saytni ochgan yoki mashq ishlagan. Yangi oʻquvchi «ertasiga» hisobiga oʻsha kun tugagach kiradi. Strelka: undan oldingi shuncha kunga nisbatan.')}</p></div>`;
+  }
+  /* "invite friends, get Premium": what the channel announcement brought (2026-12-27, tools/taklif_stat_1227.sql admin_ref). Counted from the
+     announcement, not from the chosen period. Shown while the promotion runs and as long as it has numbers. */
+  function refCard(C) {
+    const R = C.R, H = `<h3>${I('users')}${T('Invite friends: what the announcement brought', 'Doʻst taklif qilish: eʼlon nechta odam olib keldi')}</h3>`;
+    if (!R) return noFn(C.errR) ? `<div class="sec">${sqlNote('taklif_stat_1227.sql', T('how many people the announcement brought', 'eʼlon orqali nechta odam kelganini'))}</div>` : C.errR ? `<div class="card sec">${H}<p class="note2" style="margin:0">${I('triangle-alert')} ${esc(C.errR)}</p></div>` : '';
+    if (!R.post_at || !(R.on || +R.post || +R.open)) return '';
+    const tile = (ic, l, v, s) => `<div class="k"><div class="l">${I(ic)}<span>${l}</span></div><div class="v">${fmt(v)}</div><div class="s">${s}</div></div>`;
+    const D = (R.days || []).slice().reverse(), top = R.top || [];
+    return `<div class="card sec" id="adInvite">${H}
+      <p class="note2" style="margin:-4px 0 12px">${T('Since', 'Hisob boshi:')} ${dt(R.post_at)} · <a href="https://t.me/cefrpre_p/312" target="_blank" rel="noopener">${T('Open the announcement', 'Eʼlonni ochish')}</a> · ${R.on ? T('the promotion is on', 'aksiya yoqilgan') : T('the promotion is off', 'aksiya oʻchiq')}</p>
+      <div class="kp k4">${tile('send', T('Came from the announcement', 'Eʼlondan kelib, link oldi'), R.post, `${T('new to us', 'bizda yangi')}: ${fmt(R.post_new)} · ${T('signed up', 'roʻyxatdan oʻtdi')}: ${fmt(R.post_join)}`)}
+      ${tile('users', T('Friends by their links', 'Linkdan kirgan doʻstlar'), R.open, `${T('not counted', 'hisoblanmadi')}: ${fmt(R.no)}`)}
+      ${tile('user', T('Friends signed up', 'Doʻstlar roʻyxatdan oʻtdi'), R.join, `${T('did an exercise', 'mashq ishladi')}: ${fmt(R.ex)}`)}
+      ${tile('circle-check', T('Friends counted', 'Hisoblangan doʻstlar'), R.ok, `${T('gifts', 'sovgʻalar')}: ${fmt(R.g1n)} ${T('friends', 'ta doʻst')} ${fmt(R.g1)} · ${fmt(R.g2n)} ${T('friends', 'ta doʻst')} ${fmt(R.g2)}`)}</div>
+      <div class="g2" style="margin-top:14px"><div><h4 class="rth">${T('Every day', 'Kunma-kun')}</h4><div class="cow"><table><tr><th>${T('Day', 'Kun')}</th><th class="n">${T('From the post', 'Eʼlondan')}</th><th class="n">${T('Friends came', 'Doʻst kirdi')}</th><th class="n">${T('Signed up', 'Roʻyxat')}</th></tr>${D.map(d => `<tr><td>${dm(d.d)}</td><td class="n"><b>${fmt(d.post)}</b></td><td class="n">${fmt(d.open)}</td><td class="n">${fmt(d.join)}</td></tr>`).join('')}</table></div></div>
+      <div><h4 class="rth">${T('Most active inviters', 'Eng koʻp taklif qilganlar')}</h4>${top.length ? `<div class="cow"><table><tr><th>${T('Name', 'Ism')}</th><th class="n">${T('Came', 'Kirdi')}</th><th class="n">${T('Counted', 'Hisoblandi')}</th></tr>${top.map(t => `<tr><td>${esc(t.name)}</td><td class="n">${fmt(t.n)}</td><td class="n"><b>${fmt(t.ok)}</b></td></tr>`).join('')}</table></div>` : none(T('Nobody has brought a friend yet.', 'Hali hech kim doʻst olib kelmagan.'))}</div></div>
+      <p class="note2" style="margin:10px 0 0">${T(`"From the announcement" = took a link in the bot after the post, without those who came from the card on the site (${fmt(R.site)}) or by a friend's link (${fmt(R.friend)}). It also holds those who typed /taklif themselves.`, `«Eʼlondan» = eʼlondan keyin botdan link olganlar. Saytdagi kartadan kelganlar (${fmt(R.site)}) va doʻstining linki bilan kelganlar (${fmt(R.friend)}) bunga kirmaydi. /taklif ni oʻzi yozganlar ham shu songa qoʻshiladi.`)}</p></div>`;
   }
   /* where new devices stop (tools/dropoff_1225.sql admin_drop); without that SQL the card is not shown */
   function dropCard(C) {
