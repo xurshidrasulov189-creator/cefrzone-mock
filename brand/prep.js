@@ -21,7 +21,7 @@ window.rl75 = function (raw, max) {
     const q = new URLSearchParams(location.search), clean = x => String(x || '').toLowerCase().replace(/^src_/, '').replace(/[^a-z0-9_-]/g, '').slice(0, 30);
     let th = location.hash + '&' + location.search; try { th += '&' + (sessionStorage.getItem('mls_tgh') || '') } catch (e) { }
     let sp = (th.match(/tgWebAppStartParam=([^&#]+)/) || [])[1] || ''; try { sp = decodeURIComponent(sp) } catch (e) { }
-    const u = clean(q.get('utm_source') || q.get('src') || q.get('ref') || sp.replace(/^duel_.*/, 'duel')), tg = /tgWebApp/.test(th);
+    const u = clean(q.get('utm_source') || q.get('src') || q.get('ref') || sp.replace(/^duel_.*/, 'duel').replace(/^d_[a-f0-9]{10}$/, 'taklif')), tg = /tgWebApp/.test(th);
     let s = L.getItem('mls_src');
     if (u) s = u;
     else if (tg && (!s || s === 'direct')) s = 'tgapp';

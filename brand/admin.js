@@ -18,7 +18,7 @@
     /* Telegram Mini App: t.me/<bot>?startapp=kanal arrives as tgWebAppStartParam in the hash (kept in sessionStorage mls_tgh) */
     let th = location.hash + '&' + location.search; try { th += '&' + (sessionStorage.getItem('mls_tgh') || '') } catch (e) { }
     const tg = /tgWebApp/.test(th), sp = (th.match(/tgWebAppStartParam=([^&#]+)/) || [])[1];
-    const u = clean(q.get('utm_source') || q.get('src') || q.get('ref') || (sp ? decodeURIComponent(sp).replace(/^duel_.*/, 'duel') : ''));
+    const u = clean(q.get('utm_source') || q.get('src') || q.get('ref') || (sp ? decodeURIComponent(sp).replace(/^duel_.*/, 'duel').replace(/^d_[a-f0-9]{10}$/, 'taklif') : ''));
     if (u) s = u;
     else if (tg && (!s || s === 'direct')) s = 'tgapp';
     else if (!s) {

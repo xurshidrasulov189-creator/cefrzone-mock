@@ -109,3 +109,6 @@ In `pending_all.sql` since 2026-12-24: hw_spx_limit (daily cap of the Speaking h
 
 **hw_freeze_1227.sql (2026-12-27, after tch_remind_1227):** "Darslarni muzlatish": no lessons from day X to day Y in all groups of the centre (or of one teacher).
    Newest versions of `hw_next`, `hw_prev_end`, `hw_me`, `hw_due`, `hw_tshow`: change them there. Health column `freeze_ready`.
+
+**taklif_1227.sql (2026-12-27, before scores_1224):** "Invite friends, get Premium" in the student bot (needs student-bot 2026-12-27c). New tables `ref_*` and functions only.
+   Off until the admin sends /aksiya to the bot and presses "Yoqish". Numbers are in `ref_cfg`. Health column `taklif_ready`.

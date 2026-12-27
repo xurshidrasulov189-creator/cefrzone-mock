@@ -14,7 +14,7 @@ their reports, makes them review each other, and reports to Islamov in Uzbek.
 - **CEFR ZONE Speaking Mock** (repo `xurshidrasulov189-creator/cefrzone`, plum + lemon brand, its own
   Supabase) is a separate product. Change it only in that repo; never leak brands between the two.
 - Owner/decider: **Islamov**. He writes in Uzbek; answer in Uzbek (oʻ/gʻ with ʻ U+02BB).
-- Market rules: no referral, no discounts, no free trial, no refund/money-back guarantee. Prices
+- Market rules: no referral (one exception, Islamov 2026-12-27: the bot promotion `tools/taklif_1227.sql`, 5 friends = 3 days, 10 = 1 month of Standard, on / off with /aksiya in the bot), no discounts, no free trial, no refund/money-back guarantee. Prices
   20 000 soʻm / 10 days (**Standard**: 20 tests of every section), 49 000 / 1 month (**Pro**: all),
   129 000 / 3 months (**Max**: all); limit is server-side (`tools/lim20_1222.sql`). One exception to "no discounts"
   (Islamov 2026-12-22): 3 months for 119 000 + 4 mock books inside ONE real 5-hour window per student (`tools/offer_1222.sql`); never a timer that restarts. Student-facing text says "feedback", never "AI".
