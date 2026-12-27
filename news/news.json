@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "taklif_1227",
+   "date": "2026-12-27",
+   "icon": "users",
+   "color": "#0b7a4f",
+   "go": "home",
+   "uz": {
+    "t": "Doʻst taklif qiling, Premium oling",
+    "x": "9-yanvargacha: 5 ta doʻst 3 kunlik, 10 ta doʻst 1 oylik Premium (Standard) ochadi. Bosh sahifadagi «Linkimni olish» tugmasini bosing yoki botga /taklif deb yozing."
+   },
+   "en": {
+    "t": "Invite friends, get Premium",
+    "x": "Until 9 January: 5 friends open 3 days and 10 friends open 1 month of Premium (Standard). Press \"Get my link\" on the home page or write /taklif to the bot."
+   }
+  },
+  {
    "id": "spot_1226",
    "date": "2026-12-26",
    "icon": "hand",
