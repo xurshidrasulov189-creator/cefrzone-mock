@@ -107,7 +107,8 @@ In `pending_all.sql` since 2026-12-24: hw_spx_limit (daily cap of the Speaking h
    The plans themselves are not in the repo: `practice-syllabus/v2/plans.py` -> `cefrprep-secure/practice_plans.sql`, added by `tools/build_owner.py` (health column `plans_ready`).
    A teacher opens photos and recordings only after `group-bot` is redeployed (`mayOpen` -> `hw_file_ok`).
 
-**hw_freeze_1227.sql (2026-12-27, after tch_remind_1227):** "Darslarni muzlatish": no lessons from day X to day Y in all groups of the centre (or of one teacher).
+**hw_freeze_1227.sql (2026-12-27, after tch_remind_1227):** "Darslarni muzlatish": no lessons from day X to day Y in the chosen groups, each group with its own dates.
+   Can be run over the first version of the same file (all groups at once): its rows become one row per group.
    Newest versions of `hw_next`, `hw_prev_end`, `hw_me`, `hw_due`, `hw_tshow`: change them there. Health column `freeze_ready`.
 
 **taklif_1227.sql (2026-12-27, before scores_1224):** "Invite friends, get Premium" in the student bot (needs student-bot 2026-12-27c). New tables `ref_*` and functions only.

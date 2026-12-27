@@ -1,5 +1,6 @@
--- CEFRprep hw_freeze_1227 (Islamov 2026-12-27): "Darslarni muzlatish": from day X to day Y no group has a lesson.
--- One freeze covers ALL groups of its owner (owner null = the centre's groups, otherwise one teacher's own groups), also groups made later.
+-- CEFRprep hw_freeze_1227 (Islamov 2026-12-27): "Darslarni muzlatish": from day X to day Y the chosen groups have no lesson.
+-- Every group has its own freezes (one row = one group), because groups are frozen on different days. The first version of this file (same day)
+-- froze all groups of an owner at once: a table of that version is turned into one row per group below, so nothing that was frozen gets lost.
 -- While frozen: no homework, no reports, no reminders, no morning message to the teacher. The syllabus does not move: the first class
 -- after the freeze gets the lesson that was next. Homework given before the freeze stays open, its deadline is the first class after it.
 -- A class that started before the button was pressed counts as held (at); after an early end (stop) the classes missed so far stay frozen.
@@ -11,21 +12,32 @@ end $$;
 
 create table if not exists public.hw_freeze (
   id bigserial primary key,
-  owner uuid references public.teachers(id) on delete cascade, -- null = the admin's (centre) groups
+  gid uuid not null references public.hw_groups(id) on delete cascade,
   d1 date not null,
   d2 date not null,
   at timestamptz not null default now(),
   stop timestamptz,                                            -- ended by hand before d2
   check (d2 >= d1)
 );
+do $$ begin
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hw_freeze' and column_name = 'owner') then
+    alter table public.hw_freeze add column if not exists gid uuid references public.hw_groups(id) on delete cascade;
+    insert into public.hw_freeze (gid, owner, d1, d2, at, stop)
+      select g.id, f.owner, f.d1, f.d2, f.at, f.stop from public.hw_freeze f join public.hw_groups g on g.teacher_id is not distinct from f.owner where f.gid is null;
+    delete from public.hw_freeze where gid is null;
+    alter table public.hw_freeze alter column gid set not null;
+    alter table public.hw_freeze drop column owner;
+  end if;
+end $$;
+create index if not exists hw_freeze_gid on public.hw_freeze (gid, d2);
 alter table public.hw_freeze enable row level security;
 revoke all on table public.hw_freeze from public, anon, authenticated;
 revoke all on sequence public.hw_freeze_id_seq from public, anon, authenticated;
 
--- is this moment (the start of a class) inside a freeze of the group's owner? (internal)
+-- is this moment (the start of a class) inside a freeze of the group? (internal)
 create or replace function public.hw_frozen(g public.hw_groups, p_at timestamptz) returns boolean
 language sql stable as $$
-  select exists (select 1 from hw_freeze f where f.owner is not distinct from g.teacher_id
+  select exists (select 1 from hw_freeze f where f.gid = g.id
      and (p_at at time zone 'Asia/Tashkent')::date between f.d1 and f.d2 and p_at > f.at and p_at < coalesce(f.stop, 'infinity'));
 $$;
 
@@ -34,7 +46,7 @@ create or replace function public.hw_next(g public.hw_groups, p_after timestampt
 language sql stable as $$
   select min(hw_ts(d::date, g.t_start))
     from (select greatest(g.start_date, (p_after at time zone 'Asia/Tashkent')::date) s) b
-    cross join lateral generate_series(b.s, greatest(b.s, (select max(f.d2) from hw_freeze f where f.owner is not distinct from g.teacher_id)) + 45, interval '1 day') d
+    cross join lateral generate_series(b.s, greatest(b.s, (select max(f.d2) from hw_freeze f where f.gid = g.id)) + 45, interval '1 day') d
    where extract(isodow from d)::int = any (g.days) and hw_ts(d::date, g.t_start) > p_after and not (d::date = any (g.skip))
      and not hw_frozen(g, hw_ts(d::date, g.t_start));
 $$;
@@ -60,7 +72,7 @@ begin
     'name', s.name,
     'group', jsonb_build_object('name', g.name, 'level', g.level, 'days', g.days, 't', to_char(g.t_start, 'HH24:MI'), 'dur', g.dur,
                                 'next', hw_next(g, now()), 'bot', (select bot from hw_cfg where id = 1), 'on', g.active,
-                                'frz', (select jsonb_build_object('a', f.d1, 'b', f.d2) from hw_freeze f where f.owner is not distinct from g.teacher_id and f.stop is null
+                                'frz', (select jsonb_build_object('a', f.d1, 'b', f.d2) from hw_freeze f where f.gid = g.id and f.stop is null
                                           and f.d2 >= tz_date() and f.d1 <= tz_date() + 7 order by f.d1 limit 1)),
     'lessons', coalesce((select jsonb_agg(jsonb_build_object('id', l.id, 'n', l.n, 'at', l.at, 'w', l.free,
         'due', hw_next(g, l.at), 'd', coalesce(sy.d, '{}'::jsonb), 'st', hw_status(s.id, l.id),
@@ -169,35 +181,43 @@ create or replace function public.hw_frz(pw text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid := tch_id(pw);
 begin
-  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'a', d1, 'b', d2, 'on', d1 <= tz_date()) order by d1)
-    from hw_freeze where owner is not distinct from t and stop is null and d2 >= tz_date()), '[]'::jsonb);
+  return coalesce((select jsonb_agg(jsonb_build_object('id', f.id, 'gid', g.id, 'g', g.name, 'a', f.d1, 'b', f.d2, 'on', f.d1 <= tz_date()) order by f.d1, g.name, f.id)
+    from hw_freeze f join hw_groups g on g.id = f.gid where g.teacher_id is not distinct from t and f.stop is null and f.d2 >= tz_date()), '[]'::jsonb);
 end $$;
 
-create or replace function public.hw_frz_add(pw text, p_from date, p_to date) returns jsonb
+drop function if exists public.hw_frz_add(text, date, date); -- the first version: all groups at once
+create or replace function public.hw_frz_add(pw text, p_from date, p_to date, p_gids uuid[]) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare t uuid := tch_id(pw, true);
+declare t uuid := tch_id(pw, true); k int; bad text;
 begin
   if p_from is null or p_to is null or p_to < p_from or p_from < tz_date() or p_to > tz_date() + 366 then raise exception 'bad period'; end if;
+  k := (select count(distinct x) from unnest(p_gids) x);
+  if k = 0 then raise exception 'no groups'; end if;
+  if k <> (select count(*) from hw_groups where id = any (p_gids) and teacher_id is not distinct from t) then raise exception 'not found'; end if;
   perform pg_advisory_xact_lock(hashtext('hw_freeze'));
-  if exists (select 1 from hw_freeze where owner is not distinct from t and stop is null and d1 <= p_to and d2 >= p_from) then raise exception 'overlap'; end if;
-  insert into hw_freeze (owner, d1, d2) values (t, p_from, p_to);
+  -- all or nothing: name the groups that are already frozen on some of these days
+  select string_agg(distinct g.name, ', ') into bad from hw_freeze f join hw_groups g on g.id = f.gid
+   where f.gid = any (p_gids) and f.stop is null and f.d1 <= p_to and f.d2 >= p_from;
+  if bad is not null then raise exception 'overlap: %', bad; end if;
+  insert into hw_freeze (gid, d1, d2) select distinct x, p_from, p_to from unnest(p_gids) x where x is not null;
   return hw_frz(pw);
 end $$;
 
--- take the freeze off: one that has not begun disappears, a running one ends now
+-- take the freeze of one group off: one that has not begun disappears, a running one ends now
 create or replace function public.hw_frz_del(pw text, p_id bigint) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 declare t uuid := tch_id(pw, true);
 begin
-  delete from hw_freeze where id = p_id and owner is not distinct from t and stop is null and d1 > tz_date();
-  if not found then update hw_freeze set stop = now() where id = p_id and owner is not distinct from t and stop is null; end if;
+  if not exists (select 1 from hw_freeze f join hw_groups g on g.id = f.gid where f.id = p_id and g.teacher_id is not distinct from t) then return hw_frz(pw); end if;
+  delete from hw_freeze where id = p_id and stop is null and d1 > tz_date();
+  if not found then update hw_freeze set stop = now() where id = p_id and stop is null; end if;
   return hw_frz(pw);
 end $$;
 
 revoke all on function public.hw_frozen(public.hw_groups, timestamptz), public.hw_next(public.hw_groups, timestamptz), public.hw_prev_end(public.hw_groups, timestamptz),
   public.hw_due(text), public.hw_tshow(text) from public, anon, authenticated;
 grant execute on function public.hw_due(text), public.hw_tshow(text) to service_role;
-revoke all on function public.hw_me(uuid, text), public.hw_frz(text), public.hw_frz_add(text, date, date), public.hw_frz_del(text, bigint) from public;
-grant execute on function public.hw_me(uuid, text), public.hw_frz(text), public.hw_frz_add(text, date, date), public.hw_frz_del(text, bigint) to anon, authenticated;
+revoke all on function public.hw_me(uuid, text), public.hw_frz(text), public.hw_frz_add(text, date, date, uuid[]), public.hw_frz_del(text, bigint) from public;
+grant execute on function public.hw_me(uuid, text), public.hw_frz(text), public.hw_frz_add(text, date, date, uuid[]), public.hw_frz_del(text, bigint) to anon, authenticated;
 
 select 'ok: hw_freeze_1227' as result;
