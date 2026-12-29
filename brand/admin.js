@@ -76,7 +76,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=16';
+  const AD_SRC = 'brand/adstats.js?v=17';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -112,7 +112,7 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   /* ---------- admin header: icons, Payments badge, one scrolling row ---------- */
   const NAVI = { stats: 'chart-column', home: 'globe', teacher: 'mic', rres: 'book-open', lres: 'headphones', wteach: 'pen-line', hwadm: 'notebook-pen', hwrep: 'trending-up', rpay: 'wallet', settings: 'settings', ustadm: 'users', ustoz: 'user', crm: 'briefcase' };
   const AD_NAME = window.__adName = 'Xurshidbek'; /* the panel greets the head admin by this name (Islamov, 2026-12-22) */
-  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm', 'crm'];
+  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm', 'crm', 'courseadm'];
   const UON = () => !!(window.uOn && uOn()); /* a teacher with a subscription is in their panel: the same look, own name, no search */
   const STABS = () => [['home', 'house', T('Overview', 'Umumiy')], ['people', 'users', T('Students', 'Oʻquvchilar')], ['money', 'crown', T('Money', 'Pul')], ['content', 'layers', T('Content', 'Kontent')], ['mkt', 'megaphone', 'Marketing'], ['tech', 'gauge', T('Technical', 'Texnik')]];
   const num = k => { try { return +sessionStorage.getItem(k) || 0 } catch (e) { return 0 } };

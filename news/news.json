@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "course_soon_1229",
+   "date": "2026-12-29",
+   "icon": "graduation-cap",
+   "color": "#0f2a4a",
+   "go": "course",
+   "uz": {
+    "t": "Tez orada: Online course",
+    "x": "24 ta yozib olingan dars: Listening, Reading, Writing va Speaking. Har darsda mashq, video tushuntirish va muddatli uyga vazifa boʻladi. Hozircha tayyorlayapmiz."
+   },
+   "en": {
+    "t": "Coming soon: Online course",
+    "x": "24 recorded lessons for Listening, Reading, Writing and Speaking, each with exercises, a video explanation and homework with a deadline. We are preparing it now."
+   }
+  },
+  {
    "id": "taklif_1227",
    "date": "2026-12-27",
    "icon": "users",

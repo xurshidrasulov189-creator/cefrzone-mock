@@ -114,3 +114,6 @@ In `pending_all.sql` since 2026-12-24: hw_spx_limit (daily cap of the Speaking h
 **taklif_1227.sql (2026-12-27, before scores_1224):** "Invite friends, get Premium" in the student bot (needs student-bot 2026-12-27c). New tables `ref_*` and functions only.
    Off until the admin sends /aksiya to the bot and presses "Yoqish". Numbers are in `ref_cfg`. Health column `taklif_ready`.
 **taklif_stat_1227.sql (2026-12-27, after taklif_1227):** `admin_ref` for Admin → Statistika: what the channel announcement brought. Health column `taklif_stat_ready`.
+
+**course_1229.sql (2026-12-29, before scores_1224):** "Online course": 24 recorded lessons, exercises, homework with deadlines, attendance. New tables `course_*`; `hw_auth` also lets course members upload files. Health column `course_ready`.
+The course stays off (`course_cfg.on_`) and the site shows "Tez orada" while `COURSE_SOON = 1` in `hub/hub.js`. The 24 titles are seeded by a private file, not in this repo. Before opening: old course recordings are not yet cleaned by `hw_old_audio`.
