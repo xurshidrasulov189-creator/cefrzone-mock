@@ -128,7 +128,7 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .admx .ad .k .l>.li{--c:var(--mut)!important;width:18px;height:18px;padding:0;background:none;border-radius:0}
 .admx .ad .k .v,.admx .ad .k .v.sm{font-size:clamp(25px,2.35vw,36px);font-weight:600;letter-spacing:-.04em;margin-top:14px;white-space:nowrap}
 .admx .ad .k .s{font-size:13px;margin-top:5px}
-.admx .ad .dl{background:none!important;padding:0;font-size:13.5px;font-weight:600}.admx .ad .dl.up{color:var(--s1)}
+.admx .ad .dl{background:none!important;padding:0;font-size:13.5px;font-weight:600}.admx .ad .dl.up{color:var(--s1)}.admx .ad .dl.dn{color:var(--mut)}.admx .ad .apod .apst{color:var(--ink)}.admx .ad .bd{background:var(--acc);color:var(--acc-ink)}
 .admx .ad .k.hs .s{padding-right:96px}.admx .ad .k.hs .v{padding-right:0}.admx .ad .k svg.sp{right:18px;bottom:16px;width:84px;height:32px}
 .admx .ad .akpi .k{background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:14px 2px 6px}.admx .ad .k5{gap:10px 26px}.admx .ad .akpi .k .v,.admx .ad .akpi .k .v.sm{font-size:21px!important;margin-top:8px;white-space:normal}.admx .ad .akpi .dl{margin-left:6px;vertical-align:2px;display:inline-block}
 .admx .ad h3{font-size:17px;font-weight:600;letter-spacing:-.015em;margin-bottom:14px}.admx .ad h3>.li{display:none}
@@ -258,7 +258,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   }
   function cohorts(C) {
     if (!C.some(c => c.n)) return none();
-    const cell = (p, n) => { if (p == null) return '<td></td>'; const v = pct(p, n); return `<td class="c" title="${p}/${n}" style="background:color-mix(in srgb,var(--s1) ${Math.round(8 + v * .62)}%,var(--card));">${n ? v + '%' : '—'}</td>` };
+    const cell = (p, n) => { if (p == null) return '<td></td>'; const v = pct(p, n); return `<td class="c" title="${p}/${n}" style="background:color-mix(in srgb,var(--s2) ${Math.round(8 + v * .6)}%,var(--card));">${n ? v + '%' : '—'}</td>` };
     return `<div class="cow"><table class="co"><tr><th>${T('Joined (week of)', 'Qoʻshilgan hafta')}</th><th>${T('people', 'kishi')}</th><th>${T('wk 1', '1-hafta')}</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>${C.map(c => `<tr><td>${dm(c.w)}</td><td>${c.n}</td>${(c.r || []).map(p => cell(p, c.n)).join('')}</tr>`).join('')}</table></div>`;
   }
   function months(M) {
@@ -456,7 +456,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
 
   function panePeople(C) {
     const { S, I: Iq } = C, P = per(C.days), top = S.top || [];
-    const pod = top.length >= 3 ? `<div class="apod">${[1, 0, 2].map(i => { const r = top[i], h = [86, 64, 50][i], col = ['var(--amb,#ffb547)', '#d5dee9', '#f3c08a'][i]; return `<div><div class="apav">${esc(ini(r.name))}</div><b>${esc(first(r.name))}</b><div class="note2">${fmt(r.pts)} ${T('pts', 'ball')}</div><div class="apst" style="height:${h}px;background:${col};animation-delay:${i * .12}s">${i + 1}</div></div>` }).join('')}</div>` : '';
+    const pod = top.length >= 3 ? `<div class="apod">${[1, 0, 2].map(i => { const r = top[i], h = [86, 64, 50][i], col = ['color-mix(in srgb,var(--s2) 66%,var(--card))', 'color-mix(in srgb,var(--s2) 45%,var(--card))', 'color-mix(in srgb,var(--s2) 28%,var(--card))'][i]; return `<div><div class="apav">${esc(ini(r.name))}</div><b>${esc(first(r.name))}</b><div class="note2">${fmt(r.pts)} ${T('pts', 'ball')}</div><div class="apst" style="height:${h}px;background:${col};animation-delay:${i * .12}s">${i + 1}</div></div>` }).join('')}</div>` : '';
     const lv = (o) => ['A1', 'A2', 'B1', 'B2', 'C1', '?'].filter(k => o && o[k]).map(k => [k === '?' ? T("Don't know", 'Bilmaydi') : k, o[k]]);
     return `<div class="pane">
      <div class="card"><h3>${I('search')}${T('Find a student', 'Oʻquvchini topish')}</h3><form class="find" id="adFind"><input id="adQ" type="search" placeholder="${T('Name or phone', 'Ism yoki telefon')}" autocomplete="off" aria-label="${T('Name or phone', 'Ism yoki telefon')}"><button type="submit" class="pri">${T('Find', 'Topish')}</button><button type="button" id="adCsv">${I('download')}${T('All students (Excel)', 'Hammasi (Excel)')}</button></form><div id="adRes"></div></div>
