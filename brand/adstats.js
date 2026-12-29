@@ -96,7 +96,7 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .ad .mb{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:18px}.ad .mb .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px;color:var(--mut);min-width:0}
 .ad .mb .bar{overflow:visible;flex:none;width:100%;max-width:52px;border-radius:8px 8px 3px 3px;background:var(--s1);min-height:3px;position:relative;transform-origin:bottom;transition:transform .8s var(--ease)}
 .ad .mb .bar.cur{background:var(--s3)}.ad .mb .bar b{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--ink);white-space:nowrap}
-.ad .co td,.ad .co th{text-align:center;font-variant-numeric:tabular-nums}.ad .co td:first-child,.ad .co th:first-child{text-align:left}.ad{--coh-ink:#fff}html[data-pt=dark] .ad{--coh-ink:#04140d}.ad .co td.c{border-radius:6px;font-weight:700;border:2px solid var(--card)}
+.ad .co td,.ad .co th{text-align:center;font-variant-numeric:tabular-nums}.ad .co td:first-child,.ad .co th:first-child{text-align:left}.ad .co td.c{border-radius:6px;font-weight:700;border:2px solid var(--card)}
 .ad .tw{display:flex;flex-wrap:wrap;gap:4px}.ad .tw span{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--soft);font-variant-numeric:tabular-nums}
 /* podium */
 .ad .apod{display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:6px 0 12px}.ad .apod>div{flex:1;max-width:120px;text-align:center;font-size:13px}
@@ -135,7 +135,7 @@ html[data-pt=dark] .ad .t-amb{color:var(--amb,#ffb547)}
 .admx .ad .fnl{list-style:none;margin:0;padding:0;display:grid;gap:15px}.admx .ad .fnl li,.ad .fnl li{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:7px 4px;align-items:baseline;font-size:15px}
 .ad .fnl{list-style:none;margin:0;padding:0}.ad .fnl b{font-weight:600;font-variant-numeric:tabular-nums}.ad .fnl small{color:var(--mut);font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
 .ad .fnl i{grid-column:1/-1;height:4px;border-radius:4px;background:var(--soft);overflow:hidden}.ad .fnl u{display:block;height:100%;width:0;border-radius:4px;background:var(--s1);transition:width .9s var(--ease)}
-.admx .ad .hb{gap:15px 12px;font-size:15px}.admx .ad .hb .b,.admx .ad .hb .tr{height:4px}.admx .ad .hb .n{font-weight:600}
+.admx .ad .hb{gap:15px 12px;font-size:15px}.admx .ad .g2 .hb{grid-template-columns:minmax(0,112px) minmax(40px,1fr) auto}.admx .ad .hb .b,.admx .ad .hb .tr{height:4px}.admx .ad .hb .n{font-weight:600}
 .admx .ad .ibx{gap:0;margin:0 -8px}.admx .ad .it{border:0;border-radius:12px;background:none}.admx .ad .it+.it{border-top:1px solid var(--line);border-radius:0}
 .admx .ad .it>summary{padding:13px 8px;min-height:62px;transition:background .18s;border-radius:12px}.admx .ad .it>summary:hover{background:var(--soft)}
 .admx .ad .it .ii{width:20px;height:20px;background:none!important;color:var(--mut)!important;border-radius:0}.admx .ad .it .ii.t-red{color:var(--red)!important}
@@ -258,7 +258,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   }
   function cohorts(C) {
     if (!C.some(c => c.n)) return none();
-    const cell = (p, n) => { if (p == null) return '<td></td>'; const v = pct(p, n); return `<td class="c" title="${p}/${n}" style="background:color-mix(in srgb,var(--s1) ${Math.round(8 + v * .85)}%,var(--card));${v > 75 ? 'color:var(--coh-ink)' : ''}">${n ? v + '%' : '—'}</td>` };
+    const cell = (p, n) => { if (p == null) return '<td></td>'; const v = pct(p, n); return `<td class="c" title="${p}/${n}" style="background:color-mix(in srgb,var(--s1) ${Math.round(8 + v * .62)}%,var(--card));">${n ? v + '%' : '—'}</td>` };
     return `<div class="cow"><table class="co"><tr><th>${T('Joined (week of)', 'Qoʻshilgan hafta')}</th><th>${T('people', 'kishi')}</th><th>${T('wk 1', '1-hafta')}</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>${C.map(c => `<tr><td>${dm(c.w)}</td><td>${c.n}</td>${(c.r || []).map(p => cell(p, c.n)).join('')}</tr>`).join('')}</table></div>`;
   }
   function months(M) {
@@ -567,7 +567,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
       <div class="k"><div class="l">${I('timer')}${T('Sign-up → 1st payment', 'Roʻyxat → 1-toʻlov')}</div><div class="v">${Iq.to_pay_days != null ? cnt(Math.max(0, Iq.to_pay_days)) : '—'}</div><div class="s">${T('median, days', 'mediana, kun')}${Iq.declined ? ' · ' + T('declined', 'rad etilgan') + ' ' + Iq.declined : ''}</div></div>
      </div>
      <div class="g2">
-      <div class="card"><h3>${I('chart-column')}${T('Revenue by month', 'Oylik daromad')}</h3>${months(Iq.months || [])}<p class="note2" style="margin:10px 0 0">${T('Under each month: new payers + renewals. The dark bar is this month.', 'Har oy ostida: yangi toʻlovchilar + uzaytirganlar. Toʻq rangli ustun shu oy.')}</p></div>
+      <div class="card"><h3>${I('chart-column')}${T('Revenue by month', 'Oylik daromad')}</h3>${months(Iq.months || [])}<p class="note2" style="margin:10px 0 0">${T('Under each month: new payers + renewals. The last bar is this month.', 'Har oy ostida: yangi toʻlovchilar + uzaytirganlar. Oxirgi ustun shu oy.')}</p></div>
       <div class="card"><h3>${I('crown')}${T('Which plans sell', 'Qaysi tarif sotilyapti')} · ${P}</h3>${mix.length ? hbars(mix.map(m => [m.days >= 80 ? T('3 months', '3 oy') : m.days >= 25 ? T('1 month', '1 oy') : m.days + ' ' + T('days', 'kun'), m.n, short(m.sum)]), 'var(--amb,#ffb547)') : none(T('No payments in this period.', 'Bu davrda toʻlov yoʻq.'))}
        <p class="note2" style="margin:14px 0 0">${T('Waiting for ✅', '✅ kutayotgan cheklar')}: <b>${fmt(S.pending)}</b> · <a href="#" data-go="rpay">${T('open Payments', 'Toʻlovlarni ochish')} →</a></p></div>
      </div>

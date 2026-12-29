@@ -17,6 +17,8 @@ html body.admx main button.pri,html body.admx main .btn.pri{background:var(--acc
 html body.admx main button.pri:hover,html body.admx main .btn.pri:hover{background:var(--acc);filter:brightness(1.07)}
 html body.admx main input,html body.admx main select,html body.admx main textarea{background-color:var(--card2);border-color:var(--line);color:var(--ink)}
 html body.admx main button.pri .li{color:inherit!important}
+/* homework tiles bring their own colour with them: the green ones become blue here */
+body.admx main [style*="#0f766e"],body.admx main [style*="#16803c"],body.admx main [style*="#0e7490"]{--hc:#2563c9!important}
 /* header parts that only exist in the admin look */
 body.admx header .axs,body.admx header .axme{display:none}
 body:not(.admx) header .axs,body:not(.admx) header .axme,body:not(.admx) header .axm,body:not(.admx) header .axsc,body:not(.admx) #hdrNav .axg,body:not(.admx) #hdrNav .axt,body:not(.admx) #hdrNav .axblob,body:not(.admx) #hdrNav .axtop{display:none!important}
