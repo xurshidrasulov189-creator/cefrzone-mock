@@ -32,7 +32,7 @@ html body.admx #hdrNav>button:not(.on):hover{background:var(--sb-soft)!important
 html body.admx #hdrNav>button.on{color:var(--sb-ink);font-weight:700}
 html body.admx #hdrNav>button.on .di{color:var(--sb-acc)}html body.admx #hdrNav>button.on .df{opacity:.34}
 html body.admx #hdrNav button:focus-visible,html body.admx header .axm:focus-visible{outline:2px solid var(--sb-acc);outline-offset:-2px}
-body.admx #hdrNav .nb{margin-left:auto;background:#e5484d;color:#fff}html[data-pt=dark] body.admx #hdrNav .nb{color:#fff;background:#c93a3f}
+body.admx #hdrNav .nb{margin-left:auto;background:#d13438;color:#fff}html[data-pt=dark] body.admx #hdrNav .nb{color:#fff;background:#c93a3f}
 body.admx #hdrNav .axblob{position:absolute;z-index:0;left:0;right:0;top:0;height:36px;border-radius:12px;background:var(--sb-on);transition:transform .32s cubic-bezier(.2,.9,.3,1)}
 body.admx #hdrNav .axf{flex:none;display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;position:sticky;bottom:0;z-index:2;background:var(--sb2)}
 html body.admx #hdrNav .axf button{min-height:38px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px}
@@ -51,7 +51,7 @@ body.admx header .axsc{display:none}
  html body.admx header .hdrsub,html body.admx header .brand small{display:none}
  html body.admx header .axm{order:-1;flex:none;width:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:12px;border:0;background:var(--sb);color:#fff;font-weight:700;font-size:14.5px;position:relative;box-shadow:none}
  body.admx header .axm.axn::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--card)}
- html body.admx #hdrNav{position:fixed;left:0;top:0;bottom:0;order:0;width:min(300px,86vw);height:100dvh;margin:0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px!important;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--sb),var(--sb2));border-radius:0 var(--sb-r) var(--sb-r) 0;transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.9,.3,1),visibility 0s .26s;z-index:2}
+ html body.admx #hdrNav{position:fixed;left:0;top:0;bottom:0;order:0;width:min(300px,86vw);height:100dvh;margin:0;padding:14px 12px 0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px!important;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--sb),var(--sb2));border-radius:0 var(--sb-r) var(--sb-r) 0;transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.9,.3,1),visibility 0s .26s;z-index:2}
  html body.tgfs.admx #hdrNav{padding-top:calc(14px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
  html body.admx.axopen #hdrNav{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.9,.3,1)}
  body.admx.axopen header .axsc{display:block;position:fixed;inset:0;background:rgba(6,14,26,.55);z-index:1}
@@ -59,7 +59,7 @@ body.admx header .axsc{display:none}
  body.admx #hdrNav .axtop{display:flex;align-items:center;justify-content:space-between;color:var(--sb-ink);font-size:18px;padding:0 0 4px 12px;flex:none}
  html body.admx #hdrNav .axx{width:44px;height:44px;padding:0;display:grid;place-items:center}
  html body.admx #hdrNav>button{min-height:44px;font-size:15.5px}body.admx #hdrNav .axblob{height:44px;left:12px;right:12px}
- html body.admx #hdrNav .axf button{min-height:44px}html body.admx #hdrNav .axf #lockB{width:44px}
+ body.admx #hdrNav .axf{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}html body.admx #hdrNav .axf button{min-height:44px}html body.admx #hdrNav .axf #lockB{width:44px}
 }
 
 /* ---------- computer: the header becomes the left sidebar ---------- */
@@ -107,18 +107,6 @@ html[data-pt=dark] body.admx .axhi{background:#22303f}
 body.admx main h2>.li,body.admx main h3>.li{color:var(--mut)}
 @media(min-width:1100px){body.admx .ad .ahr{flex-wrap:nowrap}body.admx .ad .ahr>div:first-child{flex:1 1 0;min-width:0}body.admx .ad .actl{flex:none;flex-wrap:nowrap}}
 body.admx .axsub{margin:0 0 18px;font-size:15px}
-.axtt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:0 0 18px;border-radius:15px;background:var(--card);border:1px solid var(--line);width:max-content;max-width:100%}.axtt::-webkit-scrollbar{display:none}
-html body.admx main>.axtt{margin-left:0;margin-right:0}
-html body .axtt button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:0;border-radius:11px;background:transparent!important;box-shadow:none;color:var(--mut);font-weight:700;font-size:14.5px}
-html body .axtt button:hover{color:var(--ink)}html body .axtt button.on{background:var(--sb,#0f2440)!important;color:#fff}html body .axtt button.on .di{color:var(--sb-acc,#3ddc97)}html[data-pt=dark] body .axtt button.on{background:#2b4260!important}
-@media(max-width:480px){html body .axtt{width:100%}html body .axtt button{flex:1;padding:0 6px;justify-content:center;font-size:13px}.axtt .di{display:none}}
-.axtc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}@media(max-width:1300px){.axtc{grid-template-columns:repeat(2,minmax(0,1fr))}}
-html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;padding:20px;white-space:normal;height:auto;color:var(--ink);background:var(--card);transition:transform .18s,box-shadow .18s}
-.axtc .t-rres{--c:var(--s2)!important}.axtc .t-lres{--c:var(--s4)!important}.axtc .t-wteach{--c:var(--s3)!important}
-.axti{grid-row:1/3;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card))}.axti .di{width:28px;height:28px;display:block}
-.axtc b{font-size:18px;align-self:end}.axtc small{font-size:13.5px;color:var(--mut);font-weight:500;align-self:start}
-@media(hover:hover){html body .axtc .card:hover{transform:translateY(-2px);box-shadow:var(--sh)}}
-@media(max-width:560px){.axtc{grid-template-columns:minmax(0,1fr);gap:10px}html body .axtc .card{padding:15px}}
 @media(prefers-reduced-motion:reduce){html body.admx #hdrNav,html body .axtc .card{transition:none!important}}
 @media(prefers-reduced-motion:reduce){body.admx #hdrNav .axblob{transition:none}}
 html.mlite body.admx #hdrNav .axblob{transition:none}

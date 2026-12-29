@@ -73,7 +73,19 @@ body.adm #hdrNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width
 body.adm #hdrNav>button{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;flex:none;position:relative}body.adm #hdrNav>button .li{font-size:16px;opacity:.85}
 .di{width:20px;height:20px;flex:none;display:inline-block;vertical-align:-.2em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.di .df{fill:currentColor;stroke:none;opacity:.2}body.adm:not(.admx) #hdrNav>button .di{width:17px;height:17px}
 @media(max-width:860px){body.adm header{flex-wrap:wrap}body.adm #hdrNav{order:9;flex:1 1 100%;width:100%}}
-body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;display:inline-grid;place-items:center;line-height:1;font-weight:800}`;
+body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;display:inline-grid;place-items:center;line-height:1;font-weight:800}
+.axtt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:0 0 18px;border-radius:15px;background:var(--card);border:1px solid var(--line);width:max-content;max-width:100%}.axtt::-webkit-scrollbar{display:none}
+html body.admx main>.axtt{margin-left:0;margin-right:0}
+html body .axtt button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:0;border-radius:11px;background:transparent!important;box-shadow:none;color:var(--mut);font-weight:700;font-size:14.5px}
+html body .axtt button:hover{color:var(--ink)}html body .axtt button.on{background:var(--sb,#0f2440)!important;color:#fff}html body .axtt button.on .di{color:var(--sb-acc,#3ddc97)}html[data-pt=dark] body .axtt button.on{background:#2b4260!important}
+@media(max-width:480px){html body .axtt{width:100%}html body .axtt button{flex:1;padding:0 6px;justify-content:center;font-size:13px}.axtt .di{display:none}}
+.axtc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}@media(max-width:1300px){.axtc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;padding:20px;white-space:normal;height:auto;color:var(--ink);background:var(--card);transition:transform .18s,box-shadow .18s}
+.axtc .t-rres{--c:var(--s2)!important}.axtc .t-lres{--c:var(--s4)!important}.axtc .t-wteach{--c:var(--s3)!important}
+.axti{grid-row:1/3;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card))}.axti .di{width:28px;height:28px;display:block}
+.axtc b{font-size:18px;align-self:end}.axtc small{font-size:13.5px;color:var(--mut);font-weight:500;align-self:start}
+@media(hover:hover){html body .axtc .card:hover{transform:translateY(-2px);box-shadow:var(--sh)}}
+@media(max-width:560px){.axtc{grid-template-columns:minmax(0,1fr);gap:10px}html body .axtc .card{padding:15px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
@@ -253,7 +265,10 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
   /* a Statistika part in the sidebar: remember it before the site's own [data-go] click opens the view */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hdrNav [data-adtab]'); if (b) store.set('adTab', b.dataset.adtab) }, true);
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k' && document.body.classList.contains('admx')) { const i = document.querySelector('header .axs input'); if (i && i.offsetParent) { e.preventDefault(); i.focus(); i.select() } } });
+  let navV = '';
+  matchMedia('(min-width:1100px)').addEventListener?.('change', () => drawer(false));
   function decorateNav() {
+    if (navV !== curV()) { navV = curV(); drawer(false) } /* also the browser's Back */
     const u = UON(), on = (u || typeof isT === 'function' && isT()) && PREP();
     document.body.classList.toggle('adm', !!on);
     skin(!!on && (u || isAdm() && ADV.includes(curV())) && !document.body.classList.contains('inexam'));
