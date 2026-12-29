@@ -191,10 +191,27 @@
     document.addEventListener('pointerleave', () => { if (cur) { cur.style.transform = ''; cur.classList.remove('mtilt'); cur = null } });
   }
 
+  /* ---------- 9. plan cards (course .cp, Premium .ptc): the card turns towards the finger or the mouse and a light runs round its edge (Islamov 2026-12-29) ---------- */
+  function planCards() {
+    const SEL = '.cp, .ptc.card'; let cur = null, t = 0;
+    const off = () => { if (cur) { cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); cur.classList.remove('mlit'); cur = null } };
+    const at = e => {
+      const el = e.target.closest && e.target.closest(SEL); if (cur && cur !== el) off(); if (!el) return; clearTimeout(t);
+      cur = el; el.classList.add('mlit'); if (calm() || lite) return;
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.setProperty('--rx', (-y * 6).toFixed(2) + 'deg'); el.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg');
+    };
+    document.addEventListener('pointerdown', at, { passive: true });
+    document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || cur) at(e) }, { passive: true });
+    /* a finger: the light goes on for a moment after the touch */
+    ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, e => { if (e.pointerType === 'mouse' || !cur) return; cur.style.removeProperty('--rx'); cur.style.removeProperty('--ry'); clearTimeout(t); t = setTimeout(off, 2200) }, { passive: true }));
+    document.documentElement.addEventListener('pointerleave', off);
+  }
+
   /* ---------- 6. locked card: lock wiggles on press ---------- */
   document.addEventListener('pointerdown', e => { const l = e.target.closest && e.target.closest('.lk'); if (l) { const i = l.querySelector('.li-lock') || l; anim(i, 'mwig') } }, { passive: true });
 
-  function boot() { answers(); tilt(); page() }
+  function boot() { answers(); tilt(); planCards(); page() }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
   addEventListener('load', page);
 
@@ -273,6 +290,15 @@ html.mlite .mblobs{display:none}
 .mrest,.mrest::before,.mrest::after,.mrest *,.mrest *::before,.mrest *::after,html.mhid *,html.mhid *::before,html.mhid *::after{animation-play-state:paused!important}.mrest.mcin{animation-play-state:running!important}
 html.mlite :is(.amqr,.prmt,.ptmt,.pwml i,.eyb i,#pcert .pcf,.ascl u,.prepi *),html.mlite .prembtn::after,html.mlite #pmPill::after{animation:none!important}html.mlite .ascl li.on u{transform:none}
 html.mlite :is(.amq,.ptm){overflow-x:auto}
+/* 9. plan cards */
+@property --mga{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes mgrun{to{--mga:360deg}}@keyframes mgshine{0%,62%{transform:translateX(-130%) skewX(-18deg)}100%{transform:translateX(330%) skewX(-18deg)}}
+.cp{overflow:hidden}:is(.cp,.ptc.card){--g1:#3ddc97;--g2:#fff}.cp.standard{--g1:#2f6fd6;--g2:#3ddc97}.cp.gold,.ptc.card{--g1:#ff9d1e;--g2:#ffe2a3}
+:is(.cp,.ptc.card){transition:transform .22s ease-out,box-shadow .25s}html :is(.cp,.ptc.card).mlit{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.cp::before,.ptc.card:not(.hot)::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:3px;pointer-events:none;z-index:2;opacity:0;transition:opacity .25s;background:conic-gradient(from var(--mga),transparent 0 52%,var(--g1) 72%,var(--g2) 82%,var(--g1) 90%,transparent 98%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mgrun 3.6s linear infinite paused}.ptc.card:not(.hot)::before{inset:-2px}
+:is(.cp.pro,.cp.gold)::before{opacity:1;animation-play-state:running}html :is(.cp,.ptc.card).mlit::before{opacity:1;animation-play-state:running;animation-duration:2s}
+.cp::after{content:'';position:absolute;top:0;bottom:0;left:0;width:34%;pointer-events:none;z-index:1;background:linear-gradient(90deg,transparent,rgba(255,255,255,.34),transparent);transform:translateX(-130%) skewX(-18deg)}.cp.pro::after{background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent)}:is(.cp.pro,.cp.gold,.cp.mlit)::after{animation:mgshine 5.5s ease-in-out infinite}.cp.gold::after{animation-delay:1.2s}
+html.mlite :is(.cp,.ptc.card)::before,html.mlite .cp::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(.cp,.ptc.card)::before,.cp::after{animation:none!important}html :is(.cp,.ptc.card).mlit{transform:none}.cost3 button{transition:none!important}}
 @media(prefers-reduced-motion:reduce){.mblobs,.mburst{display:none}.amqr{animation:none!important;flex-wrap:wrap;width:auto}.amqr span:nth-child(n+9){display:none}.aphn img{transition:none!important}.acar>*{transition:none!important;transform:none!important;opacity:1!important}.mcin,.mpop,.mshake,.mwig,.ppbox,.prepi *,.pwml i,.ascl u,.prembtn::after,#pmPill::after{animation:none!important}button:active,.card[data-go]:active{scale:none}.mtilt{transform:none!important}}`;
   document.head.appendChild(st);
 })();

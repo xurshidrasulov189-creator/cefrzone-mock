@@ -98,7 +98,7 @@ const pmFbMore = () => { const P = window.planNow && planNow(), t = pmTiers(); r
 window.pmFbMore = pmFbMore;
 /* what comes free with every Max (2026-12-23, Islamov): one Writing text a week read by the teacher (usual price 50 000) and the 4 mock
    books (120 000). The numbers come from prem_cfg.max; null = the new SQL is not run yet, nothing of this is shown or promised */
-const PM_TCH = { name: 'Xurshid Rasulov', cefr: 71, ielts: '7.5', yrs: 3.5 };
+const PM_TCH = { name: 'Xurshidbek Rasulov', cefr: 71, ielts: '7.5', yrs: 3.5 };
 const pmMax = () => pmTiers() && PM.cfg.max && +PM.cfg.max.check ? PM.cfg.max : null;
 const pmMaxBk = () => { const m = pmMax(); return m && +m.books && !(PM.of && PM.of.books === 'own' && ME() && PM.of.sid === ME().sid) ? +m.books : 0 };
 const pmZero = n => `<span class="ptvp"><s aria-label="${T('usual price', 'asl narxi')} ${pmSom(n)}">${pmSom(n)}</s><b>${T('free', 'bepul')}</b></span>`;
