@@ -116,4 +116,5 @@ In `pending_all.sql` since 2026-12-24: hw_spx_limit (daily cap of the Speaking h
 **taklif_stat_1227.sql (2026-12-27, after taklif_1227):** `admin_ref` for Admin → Statistika: what the channel announcement brought. Health column `taklif_stat_ready`.
 
 **course_1229.sql (2026-12-29, before scores_1224; may be run alone after pending_all):** "Online course": plans Standard / Pro / Gold, receipts (`course_pay`, separate from Premium), one 24-hour lower-price window per student, video to the end -> exercises -> practice video -> homework -> next lesson. `hw_auth` also lets Pro and Gold members upload files. Health column `course_ready`.
+No fixed lesson days: the next lesson opens when the one before it is finished; access 6 months from the start (`course_until`); a video is sent only until it is watched. Gold books: student-bot (2026-12-29a) route `cbooks`, `/kitob`; the fifth book is `course_cfg.vg_file`, `book_files` stays at 4.
 Payment (`course_cfg.pay_on`) and lessons (`on_`) are locked until the admin opens them in `#courseadm`. Before opening the lessons: old course recordings are not yet cleaned by `hw_old_audio`.
