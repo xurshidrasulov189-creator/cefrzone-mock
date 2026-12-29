@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "course_gift_1229",
+   "date": "2026-12-29",
+   "icon": "gift",
+   "color": "#8a5a00",
+   "go": "course",
+   "uz": {
+    "t": "Online course: sovgʻa Premium va 5 ta kitob",
+    "x": "Pro tarifida 1 oylik, Goldda 3 oylik Premium sovgʻa. Gold ichida mentor Xurshidbek Rasulov (CEFR 71) va 5 ta kitob bor. Toʻlov hali ochilmagan."
+   },
+   "en": {
+    "t": "Online course: gift Premium and 5 books",
+    "x": "Pro comes with 1 month and Gold with 3 months of Premium as a gift. Gold also has the mentor Xurshidbek Rasulov (CEFR 71) and 5 books. Payment is not open yet."
+   }
+  },
+  {
    "id": "course_plans_1229",
    "date": "2026-12-29",
    "icon": "graduation-cap",

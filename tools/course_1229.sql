@@ -7,7 +7,9 @@
 --   course_members  who has a plan (standard / pro / gold) and from which day
 --   course_work     one row per student and lesson: how far the videos were watched, exercise result, homework, mark
 --   course_win      the student's one 24-hour window with the lower price. It never starts again.
---   course_pay      receipts of the course. Kept apart from pay_requests, so a course payment never adds Premium days
+--   course_pay      receipts of the course. Kept apart from pay_requests (not in the Premium sales numbers)
+--
+-- Gift (Islamov 2026-12-29): the Pro plan opens 1 month of the site's Pro Premium, Gold 3 months of Max. Days are given once per student (course_members.gift).
 --
 -- The order of a lesson is kept here: video watched to the end -> exercises (sent once) -> practice video -> homework -> the next lesson.
 -- Standard has the lesson videos and materials only, so its next lesson opens after the video.
@@ -53,6 +55,7 @@ create table if not exists public.course_work (
 alter table public.course_work add column if not exists pos numeric not null default 0, add column if not exists pos_at timestamptz,
   add column if not exists epos numeric not null default 0, add column if not exists epos_at timestamptz, add column if not exists expl_at timestamptz;
 alter table public.course_members add column if not exists plan text not null default 'pro' check (plan in ('standard', 'pro', 'gold'));
+alter table public.course_members add column if not exists gift int not null default 0;   -- Premium days already given with the course
 -- prices in soum: now = inside the student's first 24 hours (30% off, Islamov 2026-12-29), full = after them
 alter table public.course_cfg add column if not exists pay_on boolean not null default false, add column if not exists sale_h int not null default 24 check (sale_h between 1 and 240),
   add column if not exists pay_off_at timestamptz, add column if not exists first_on date, add column if not exists v int not null default 1,
@@ -104,6 +107,26 @@ language sql stable security definer set search_path = public, extensions as $$
 -- how many exercises a lesson has
 create or replace function public.course_exn(d jsonb) returns int
 language sql immutable as $$ select case when jsonb_typeof(d -> 'ex') = 'array' then jsonb_array_length(d -> 'ex') else 0 end $$;
+
+-- days of site Premium that come with a plan
+create or replace function public.course_gift_days(p_plan text) returns int
+language sql immutable as $$ select case p_plan when 'pro' then 30 when 'gold' then 90 else 0 end $$;
+
+-- opens the gift: the days of the plan minus the days this student already got, so confirming again or changing the plan back and forth never adds twice.
+-- cp.tier: 2 = the site's Pro, 3 = Max (prem_full_sync puts a higher plan that runs now first). No pay_requests row: no sale is counted and no books are sent by the bot
+create or replace function public.course_gift(p_id uuid) returns int
+language plpgsql security definer set search_path = public, extensions as $$
+declare m course_members; d int;
+begin
+  select * into m from course_members where student_id = p_id for update;
+  d := course_gift_days(m.plan) - m.gift;
+  if d is null or d <= 0 then return 0; end if;
+  perform set_config('cp.tier', case when m.plan = 'gold' then '3' else '2' end, true);
+  update students set premium_until = greatest(coalesce(premium_until, now()), now()) + make_interval(days => d) where id = p_id;
+  perform set_config('cp.tier', '', true);
+  update course_members set gift = gift + d where student_id = p_id;
+  return d;
+end $$;
 
 -- the steps after the video that this lesson has and this plan includes: x exercises, e practice video, h homework; true = the homework step is open / the lesson is finished
 create or replace function public.course_step(p_plan text, l public.course_lessons, w public.course_work, p_end boolean) returns boolean
@@ -187,7 +210,8 @@ language plpgsql security definer set search_path = public, extensions as $$
 declare s students; c course_cfg; m course_members; e timestamptz; r jsonb;
 begin
   select * into c from course_cfg where id = 1;
-  r := jsonb_build_object('plans', c.plans, 'h', c.sale_h, 'pay', c.pay_on, 'first', c.first_on, 'ready', (select count(*) from course_lessons where ready), 'on', c.on_);
+  r := jsonb_build_object('plans', c.plans, 'h', c.sale_h, 'pay', c.pay_on, 'first', c.first_on, 'ready', (select count(*) from course_lessons where ready), 'on', c.on_,
+    'gift', jsonb_build_object('pro', course_gift_days('pro'), 'gold', course_gift_days('gold')));
   if p_sid is null then return r; end if;
   s := st_check(p_sid, p_pin);
   select * into m from course_members where student_id = s.id;
@@ -231,7 +255,7 @@ begin
   s := st_check(p_sid, p_pin);
   select * into m from course_members where student_id = s.id and active;
   if m.student_id is null then return jsonb_build_object('in', false); end if;
-  if not course_in(s.id) then return jsonb_build_object('in', true, 'plan', m.plan, 'soon', true, 'first', (select first_on from course_cfg where id = 1)); end if;
+  if not course_in(s.id) then return jsonb_build_object('in', true, 'plan', m.plan, 'soon', true, 'gift', m.gift, 'first', (select first_on from course_cfg where id = 1)); end if;
   return jsonb_build_object('in', true, 'plan', m.plan, 'start', m.start_on, 'lessons', course_rows(s.id));
 end $$;
 
@@ -300,9 +324,9 @@ create or replace function public.a_course(pw text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform admin_only(pw);
-  return jsonb_build_object('cfg', (select jsonb_build_object('on', on_, 'off', to_jsonb(off), 'due_days', due_days, 'pay', pay_on, 'first', first_on, 'plans', plans, 'h', sale_h) from course_cfg where id = 1),
+  return jsonb_build_object('cfg', (select jsonb_build_object('on', on_, 'off', to_jsonb(off), 'due_days', due_days, 'pay', pay_on, 'first', first_on, 'plans', plans, 'h', sale_h, 'gift', true) from course_cfg where id = 1),
     'lessons', (select coalesce(jsonb_agg(to_jsonb(l) order by n), '[]') from course_lessons l),
-    'members', (select coalesce(jsonb_agg(jsonb_build_object('sid', s.id, 'name', s.name, 'start', m.start_on, 'active', m.active, 'plan', m.plan, 'rows', course_rows(s.id)) order by s.name), '[]')
+    'members', (select coalesce(jsonb_agg(jsonb_build_object('sid', s.id, 'name', s.name, 'start', m.start_on, 'active', m.active, 'plan', m.plan, 'gift', m.gift, 'rows', course_rows(s.id)) order by s.name), '[]')
                   from course_members m join students s on s.id = m.student_id),
     'work', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select s.id sid, s.name, w.n, w.hw, w.hw_at, w.ex_ok, w.ex_n, w.hw_at >= coalesce(w.due_x, course_due(m.start_on, w.n)) late
                from course_work w join students s on s.id = w.student_id join course_members m on m.student_id = w.student_id
@@ -341,9 +365,10 @@ begin
     update course_pay set status = case when (x ->> 'ok')::boolean then 'ok' else 'no' end, decided_at = now() where id = r.id;
     if (x ->> 'ok')::boolean then
       insert into course_members (student_id, start_on, plan) values (r.student_id, v_day, r.plan) on conflict (student_id) do update set plan = excluded.plan, active = true;
+      perform course_gift(r.student_id);
     end if;
   end if;
-  if p_d ? 'plan' then x := p_d -> 'plan'; update course_members set plan = x ->> 'plan' where student_id = (x ->> 'sid')::uuid; end if;
+  if p_d ? 'plan' then x := p_d -> 'plan'; update course_members set plan = x ->> 'plan' where student_id = (x ->> 'sid')::uuid; perform course_gift((x ->> 'sid')::uuid); end if;
   if p_d ? 'off' then update course_cfg set off = (select array_agg(distinct v::int order by v::int) from jsonb_array_elements_text(p_d -> 'off') v) where id = 1; end if;
   if p_d ? 'due_days' then update course_cfg set due_days = (p_d ->> 'due_days')::int where id = 1; end if;
   if p_d ? 'lesson' then x := p_d -> 'lesson';
@@ -360,6 +385,7 @@ begin
     if not coalesce((x ->> 'move')::boolean, false) and exists (select 1 from course_members where student_id = (x ->> 'sid')::uuid) then raise exception 'already a member'; end if;
     insert into course_members (student_id, start_on, plan) values ((x ->> 'sid')::uuid, (x ->> 'start')::date, coalesce(x ->> 'plan', 'pro'))
       on conflict (student_id) do update set start_on = excluded.start_on;
+    if not coalesce((x ->> 'move')::boolean, false) then perform course_gift((x ->> 'sid')::uuid); end if;
   end if;
   if p_d ? 'pause' then x := p_d -> 'pause'; update course_members set active = (x ->> 'active')::boolean where student_id = (x ->> 'sid')::uuid; end if;
   if p_d ? 'due' then x := p_d -> 'due';
@@ -387,7 +413,7 @@ end $$;
 
 -- ---------- who may call what ----------
 revoke all on function public.course_in(uuid), public.course_open(date, int), public.course_due(date, int), public.course_st(timestamptz, timestamptz), public.course_rows(uuid),
-  public.course_take(uuid, text, int), public.course_view(int, public.course_work), public.course_norm(text), public.course_up(uuid), public.course_exn(jsonb), public.course_step(text, public.course_lessons, public.course_work, boolean), public.course_next(uuid, int), public.course_retry(uuid) from public, anon, authenticated;
+  public.course_take(uuid, text, int), public.course_view(int, public.course_work), public.course_norm(text), public.course_up(uuid), public.course_exn(jsonb), public.course_step(text, public.course_lessons, public.course_work, boolean), public.course_next(uuid, int), public.course_retry(uuid), public.course_gift_days(text), public.course_gift(uuid) from public, anon, authenticated;
 drop function if exists public.course_seen(uuid, text, int, text);
 revoke all on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_watch(uuid, text, int, text, numeric, numeric, boolean), public.course_plans(uuid, text, boolean), public.course_buy(uuid, text, text, text, int), public.a_course_img(text, bigint), public.course_ex(uuid, text, int, jsonb),
   public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_set(text, jsonb) from public;
