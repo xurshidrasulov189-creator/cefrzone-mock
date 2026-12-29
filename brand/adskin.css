@@ -2,13 +2,17 @@
    Loaded by brand/admin.js only for a logged-in admin; every rule sits under body.admx (admin views only), so student
    pages are never touched. The sidebar IS the normal header: the same buttons, laid out in a column. */
 html:not([data-pt=dark]) body.admx{--bg:#f6f7f9;--card:#fff;--card2:#fafbfc;--ink:#111a27;--mut:#5d6675;--line:rgba(17,26,39,.1);--soft:#eef1f5;
- --acc:#14365f;--acc-ink:#fff;--blue:#2563c9;--blue-d:#1d4fa5;--mint-d:#1d4fa5;--mint-s:#e8effb;--ok:#1d4fa5;--red:#d0302f;--vio:#8e44c4;--vio-s:#f3e9fb;
+ --acc:#14365f;--acc-ink:#fff;--blue:#1f4b82;--blue-d:#1f4b82;--mint-d:#1f4b82;--mint-s:#e9eef6;--ok:#1f4b82;--red:#c0392f;--vio:#1f4b82;--vio-s:#e9eef6;
+ --amb:#4f7fc0;--amb-d:#1f4b82;--amb-s:#e9eef6;--warn:#1f4b82;--gold:#4f7fc0;
  --glass:#fff;--glass-b:rgba(29,29,31,.07);--sh-1:none;--sh:0 2px 6px rgba(29,29,31,.05),0 22px 40px -24px rgba(29,29,31,.3);
- --s1:#2563c9;--s2:#db5a42;--s3:#c98500;--s4:#8a56c9;background:var(--bg)}
+ --s1:#14365f;--s2:#4f7fc0;--s3:#8193ab;--s4:#8193ab;background:var(--bg)}
 html[data-pt=dark] body.admx{--bg:#101114;--card:#1a1b1f;--card2:#1e1f24;--ink:#f2f2f4;--mut:#a3a3ab;--line:rgba(255,255,255,.1);--soft:#26272d;
- --acc:#2f8ff5;--acc-ink:#06121f;--blue:#4b9ff7;--blue-d:#7dbbff;--mint-d:#7dbbff;--mint-s:rgba(75,141,240,.18);--ok:#7dbbff;--vio:#bb83e6;--vio-s:rgba(187,131,230,.17);
- --glass:#1a1b1f;--glass-b:rgba(255,255,255,.08);--sh-1:none;--sh:0 18px 34px -22px #000;--s1:#4b8df0;--s2:#e2714f;--s3:#c98a1c;--s4:#a876e0;background:var(--bg)}
+ --acc:#8ab4f0;--acc-ink:#0b1626;--blue:#8ab4f0;--blue-d:#a9c8f5;--mint-d:#a9c8f5;--mint-s:rgba(138,180,240,.15);--ok:#a9c8f5;--vio:#a9c8f5;--vio-s:rgba(138,180,240,.15);
+ --amb:#8ab4f0;--amb-d:#a9c8f5;--amb-s:rgba(138,180,240,.15);--warn:#a9c8f5;--gold:#8ab4f0;
+ --glass:#1a1b1f;--glass-b:rgba(255,255,255,.08);--sh-1:none;--sh:0 18px 34px -22px #000;--s1:#8ab4f0;--s2:#4f82c8;--s3:#8a94a5;--s4:#8a94a5;background:var(--bg)}
 html body.admx::before,body.admx footer{display:none}
+html body.admx header .axm,html body.admx header .axm *{color:var(--acc-ink)!important}html body.admx header .axm{background:var(--acc)!important;border-color:transparent!important}html body.admx header .brand{background:none!important;border-color:transparent!important;box-shadow:none!important}
+body.admx main input{accent-color:var(--acc)}
 /* one typeface for the panel; the site already loads it */
 html body.admx,html body.admx button,html body.admx .btn,html body.admx input,html body.admx textarea,html body.admx select{font-family:Onest,'Plus Jakarta Sans',system-ui,sans-serif!important}
 body.admx #szSnow,body.admx .szice,body.admx #pmPill,body.admx #nwBell{display:none!important}
@@ -17,15 +21,16 @@ html body.admx main button.pri,html body.admx main .btn.pri{background:var(--acc
 html body.admx main button.pri:hover,html body.admx main .btn.pri:hover{background:var(--acc);filter:brightness(1.07)}
 html body.admx main input,html body.admx main select,html body.admx main textarea{background-color:var(--card2);border-color:var(--line);color:var(--ink)}
 html body.admx main button.pri .li{color:inherit!important}
-/* homework tiles bring their own colour with them: the green ones become blue here */
-body.admx main [style*="#0f766e"],body.admx main [style*="#16803c"],body.admx main [style*="#0e7490"]{--hc:#2563c9!important}
+/* homework tiles bring their own colour with them: here they all take the one accent, red stays */
+body.admx main [style*="--hc:"]:not([style*="#dc2648"]){--hc:#1f4b82!important}html[data-pt=dark] body.admx main [style*="--hc:"]:not([style*="#dc2648"]){--hc:#44689a!important}
 /* header parts that only exist in the admin look */
 body.admx header .axs,body.admx header .axme{display:none}
 body:not(.admx) header .axs,body:not(.admx) header .axme,body:not(.admx) header .axm,body:not(.admx) header .axsc,body:not(.admx) #hdrNav .axg,body:not(.admx) #hdrNav .axt,body:not(.admx) #hdrNav .axblob,body:not(.admx) #hdrNav .axtop{display:none!important}
 
 /* ---------- the menu colours: change the look of the menu only here ---------- */
-body.admx{--sb:#0f2440;--sb2:#0b1b31;--sb-ink:#fff;--sb-mut:#a9b8cd;--sb-dim:#7f93ae;--sb-line:rgba(255,255,255,.1);--sb-soft:rgba(255,255,255,.07);--sb-on:rgba(255,255,255,.12);--sb-acc:#9cc3ff;--sb-r:22px}
-html[data-pt=dark] body.admx{--sb:#14161c;--sb2:#111318}
+/* 2026-12-29: the menu and the pages are one light family with one navy accent; red only for what is urgent */
+body.admx{--sb:var(--card);--sb2:var(--card);--sb-ink:var(--acc);--sb-mut:#4d5868;--sb-dim:#6b7585;--sb-line:var(--line);--sb-soft:var(--soft);--sb-on:var(--mint-s);--sb-acc:var(--acc);--sb-r:18px}
+html[data-pt=dark] body.admx{--sb-mut:#b4bac4;--sb-dim:#8a94a5}
 
 /* one menu for both sizes: groups, two-tone icons, a moving mark behind the open page */
 body.admx #hdrNav .axg{font-size:11.5px;font-weight:700;letter-spacing:.01em;color:var(--sb-dim);padding:14px 12px 5px;flex:none}
@@ -36,14 +41,14 @@ html body.admx #hdrNav>button:not(.on):hover{background:var(--sb-soft)!important
 html body.admx #hdrNav>button.on{color:var(--sb-ink);font-weight:700}
 html body.admx #hdrNav>button.on .di{color:var(--sb-acc)}html body.admx #hdrNav>button.on .df{opacity:.34}
 html body.admx #hdrNav button:focus-visible,html body.admx header .axm:focus-visible{outline:2px solid var(--sb-acc);outline-offset:-2px}
-body.admx #hdrNav .nb{margin-left:auto;background:#d13438;color:#fff}html[data-pt=dark] body.admx #hdrNav .nb{color:#fff;background:#c93a3f}
+body.admx #hdrNav .nb{margin-left:auto;background:var(--acc);color:var(--acc-ink)}
 body.admx #hdrNav .axblob{position:absolute;z-index:0;left:0;right:0;top:0;height:36px;border-radius:12px;background:var(--sb-on);transition:transform .32s cubic-bezier(.2,.9,.3,1)}
 body.admx #hdrNav .axf{flex:none;display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;position:sticky;bottom:0;z-index:2;background:var(--sb2)}
 html body.admx #hdrNav .axf button{min-height:38px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px}
 html body.admx #hdrNav .axf button[data-go]{flex:1;background:var(--sb-soft)!important;justify-content:center}
 html body.admx #hdrNav .axf .lang{background:var(--sb-soft)!important;padding:4px;gap:0;margin:0}
 body.admx #hdrNav .axf .lang span{padding:5px 7px;border-radius:8px;font-size:12px;color:var(--sb-mut);background:none}
-html body.admx #hdrNav .axf .lang .on{background:var(--sb-ink);color:var(--sb)}
+html body.admx #hdrNav .axf .lang .on{background:var(--sb-ink);color:var(--acc-ink)}
 html body.admx #hdrNav .axf #lockB{width:38px;padding:0;justify-content:center;font-size:0;gap:0}
 body.admx header .axsc{display:none}
 
@@ -53,7 +58,7 @@ body.admx header .axsc{display:none}
  html body.tgfs.admx header{padding-top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
  html body.admx.axopen header{z-index:90}
  html body.admx header .hdrsub,html body.admx header .brand small{display:none}
- html body.admx header .axm{order:-1;flex:none;width:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:12px;border:0;background:var(--sb);color:#fff;font-weight:700;font-size:14.5px;position:relative;box-shadow:none}
+ html body.admx header .axm{order:-1;flex:none;width:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:14.5px;position:relative;box-shadow:none}
  body.admx header .axm.axn::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--card)}
  html body.admx #hdrNav{position:fixed;left:0;top:0;bottom:0;order:0;width:min(300px,86vw);height:100dvh;margin:0;padding:14px 12px 0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px!important;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--sb),var(--sb2));border-radius:0 var(--sb-r) var(--sb-r) 0;transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.9,.3,1),visibility 0s .26s;z-index:2}
  html body.tgfs.admx #hdrNav{padding-top:calc(14px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
@@ -68,26 +73,26 @@ body.admx header .axsc{display:none}
 
 /* ---------- computer: the header becomes the left sidebar ---------- */
 @media(min-width:1100px){
- html body.admx header{position:fixed!important;left:12px;top:12px;bottom:12px;width:248px;z-index:15;padding:14px 12px 12px;gap:0 6px;border:0!important;border-radius:var(--sb-r);background:linear-gradient(180deg,var(--sb),var(--sb2))!important;box-shadow:0 18px 40px -24px rgba(15,36,64,.7);
+ html body.admx header{position:fixed!important;left:12px;top:12px;bottom:12px;width:248px;z-index:15;padding:14px 12px 12px;gap:0 6px;border:0!important;border-radius:var(--sb-r);background:linear-gradient(180deg,var(--sb),var(--sb2))!important;box-shadow:inset 0 0 0 1px var(--glass-b);
   -webkit-backdrop-filter:none;backdrop-filter:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:center}
  html[data-pt=dark] body.admx header{box-shadow:inset 0 0 0 1px var(--sb-line)}
  body.admx header>.sp,body.admx #hdrExam,body.admx header .axm,body.admx #hdrNav .axtop{display:none!important}
  body.admx header .brand{grid-column:1;grid-row:1;padding-left:6px;min-width:0;overflow:hidden}
- html body.admx header .brand,html body.admx header .brand b,html body.admx header .brand span{color:#fff}html body.admx header .brand b span,html body.admx header .brand b i,html body.admx header .brand span span{color:var(--sb-acc)!important}
+ html body.admx header .brand,html body.admx header .brand b,html body.admx header .brand span{color:var(--ink)}html body.admx header .brand b span,html body.admx header .brand b i,html body.admx header .brand span span{color:var(--sb-acc)!important}
  html body.admx header .hdrsub,html body.admx header .brand small{display:none}
  html body.admx #fsBtn,html body.admx #thBtn{background:transparent!important;border:0;box-shadow:none;color:var(--sb-mut)!important}
- html body.admx #fsBtn:hover,html body.admx #thBtn:hover{color:#fff;background:var(--sb-soft)}
+ html body.admx #fsBtn:hover,html body.admx #thBtn:hover{color:var(--ink);background:var(--sb-soft)}
  body.admx #fsBtn{grid-column:2;grid-row:1}body.admx #thBtn{grid-column:2;grid-row:4;z-index:1;margin-right:6px}
  body.admx header .axs{display:flex;align-items:center;gap:8px;grid-column:1/-1;grid-row:2;margin:10px 0 2px;height:40px;padding:0 8px 0 11px;border-radius:12px;background:var(--sb-soft);border:1px solid var(--sb-line);color:var(--sb-mut)}
  body.admx header .axs:focus-within{border-color:var(--sb-acc)}
- html body.admx header .axs input{flex:1;min-width:0;min-height:0;height:36px;padding:0;border:0;background:transparent;box-shadow:none;outline:0;font-size:14px;color:#fff}
+ html body.admx header .axs input{flex:1;min-width:0;min-height:0;height:36px;padding:0;border:0;background:transparent;box-shadow:none;outline:0;font-size:14px;color:var(--ink)}
  body.admx header .axs input::placeholder{color:var(--sb-mut);opacity:1}
  body.admx header .axs input::-webkit-search-cancel-button{display:none}
  body.admx header .axs kbd{font-size:11px;line-height:1;font-weight:600;font-family:inherit;white-space:nowrap;padding:4px 5px;border-radius:6px;border:1px solid var(--sb-line);color:var(--sb-mut);background:none}
- html body.admx #hdrNav{position:relative;grid-column:1/-1;grid-row:3;align-self:stretch;width:100%;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:1px!important;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;margin:0 0 10px;padding:0}
+ html body.admx #hdrNav{position:relative;grid-column:1/-1;grid-row:3;align-self:stretch;width:100%;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:1px!important;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 0 10px;padding:0}
  body.admx header .axme{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:10px;padding:8px 52px 8px 9px;border-radius:15px;background:var(--sb-soft)}
- body.admx header .axme>i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-style:normal;font-weight:800;font-size:13px;color:#0f2440;background:#fff}
- body.admx header .axme b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+ body.admx header .axme>i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--acc-ink);background:var(--acc)}
+ body.admx header .axme b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
  body.admx header .axme small{display:block;font-size:12px;color:var(--sb-mut)}
  body.admx header .axme>span{flex:1;min-width:0}
  html body.admx main{margin:0 0 0 272px;width:auto;max-width:none;padding:22px 26px 56px 14px}
