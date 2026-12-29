@@ -220,7 +220,7 @@
     const li = ([go, ic, c, name, sub, pm]) => it(go, LIc(ic), c, name, sub, '', pm && !prem);
     const all = (id, l) => `<button class="ddall" data-go="tests" data-id="${id}">${l} →</button>`;
     return { g, html: `<button data-go="home" class="nt${view === 'home' ? ' on' : ''}">${T('Home', 'Bosh sahifa')}</button>`
-      + dd('ml', 'Multilevel', C.ml.map(li).join(''))
+      + dd('ml', 'Multilevel', C.ml.concat(window.RV && RV.weekly ? [['weekly', 'trophy', '#0b8a5a', T('Mock of the week', 'Hafta mocki'), T('Free full mock + ranking', 'Bepul toʻliq mock + reyting')]] : []).map(li).join(''))
       + (C.live.length ? dd('live', T('Live', 'Jonli'), C.live.map(li).join('')) : '')
       + (window.prepSimple && prepSimple() ? '' : dd('ex', T('Practice', 'Mashq'), C.ex.concat(window.prepTools ? prepTools() : []).map(li).join('')))
       + `<button data-go="plan" class="nt nx${g === 'plan' ? ' on' : ''}">${T('My plan', 'Mening rejam')}</button>`
@@ -243,11 +243,14 @@
       + (window.RV && RV.articles ? it('articles', IC.news, '#0f8a5f', T('Articles', 'Maqolalar'), '150 · B1–C1') : '')
       + '';
     const avu = me && window.prepAvaUrl ? prepAvaUrl(me) : '', ini = avu ? `<img src="${avu}" alt="">` : me ? esc(me.name.trim().split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase()) : ''; /* profile photo: brand/ux.js */
+    const hwg = P && (() => { try { return !!store.get('hwg') } catch (e) { return false } })(), meIt = k => prepCats().me.filter(x => x[0] === k).map(h => it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4])).join('');
     const prof = `<div class="ddh">${me ? `<span class="av">${ini}</span><span><b>${esc(me.name)}</b><small>${T('Student', 'Oʻquvchi')}</small></span>` : `<span class="av">${IC.user}</span><span><b>${T('Guest', 'Mehmon')}</b><small>${T('Log in to save progress', 'Natijalar saqlanishi uchun kiring')}</small></span>`}</div>`
       + it('account', IC.user, 'var(--plum)', me ? T('My profile', 'Mening profilim') : T('Log in', 'Kirish'), me ? T('Points, homework, Telegram', 'Ballar, vazifalar, Telegram') : P ? T('With your phone number', 'Telefon raqam bilan') : T('With your group code', 'Guruh kodi bilan'))
+      + (hwg ? meIt('hw') : '')
+      + (P && me && window.RV && RV.yutuqlar ? it('yutuqlar', window.LI ? LI('medal') : '', '#7c5cff', T('XP, streak and badges', 'XP, ketma-ket kunlar, nishonlar'), T('Daily quests too', 'Kunlik vazifalar ham shu yerda')) : '')
       + (P ? it('plan', IC.cal, '#c2410c', T('My study plan', 'Mening rejam'), T('Daily tasks and word cards', 'Kunlik vazifa va soʻz kartalari')) : '')
       + (P ? it('premium', IC.star, '#b38f00', 'Premium', T('More tests, full mocks, plan', 'Koʻproq test, mocklar, reja')) : '')
-      + (P ? prepCats().me.filter(x => x[0] === 'hw' || x[0] === 'leaders').map(h => it(h[0], window.LI ? LI(h[1]) : '', h[2], h[3], h[4])).join('') : '')
+      + (P ? meIt('leaders') + (hwg ? '' : meIt('hw')) : '')
       + (P ? '' : it('leaders', IC.trophy, '#b45309', T('Leaderboard', 'Reyting'), T('Most active this week', 'Haftaning eng faollari')))
       + `<div class="ddl"><span>${IC.globe}${T('Language', 'Til')}</span><button class="lang" id="langB" aria-label="Til / Language">${['uz', 'en'].map(l => `<span data-l="${l}" class="${LANG() === l ? 'on' : ''}">${l.toUpperCase()}</span>`).join('')}</button></div>`
       + (window.admDev && admDev() ? it('teacher', IC.teach, '#6f5f78', T('Admin panel', 'Admin panel'), T('Statistics, payments, results', 'Statistika, toʻlovlar, natijalar')) : '')

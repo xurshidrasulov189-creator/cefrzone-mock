@@ -1093,6 +1093,13 @@ html #app .hwmt td a{display:block;padding:12px 0 4px}html #app .hwmt td a+.note
   function banner() {
     if (!MEX() || !store.get('hwg', '') || (window.isT && isT())) return;
     /* simplified home (2026-12-15): under the main card and tiles (#pdSlot, brand/prep.js), not above the main button */
+    /* home v5 (Islamov 2026-12-29): the big banner is gone; group members have a small button beside the greeting, and "Uyga vazifa" in the menu */
+    const chips = document.querySelector('.pd4h .achips');
+    if (chips) {
+      if (document.querySelector('#hwChip')) return; const c = document.createElement('button'), t = T('Homework', 'Uyga vazifa'); c.type = 'button'; c.id = 'hwChip'; c.className = 'hwchip'; c.dataset.go = 'hw'; c.innerHTML = (window.LI ? LI('notebook-pen') : '') + `<b>${t}</b>`; chips.prepend(c);
+      load(false).then(d => { if (!d?.group) return c.remove(); const n = (d.lessons || []).filter(l => !isDone(l)).length; if (n) { c.insertAdjacentHTML('beforeend', `<i>${n}</i>`); c.setAttribute('aria-label', `${t}: ${T(n + ' unfinished', n + ' ta tugallanmagan')}`) } }).catch(() => { });
+      return;
+    }
     const slot = document.querySelector('#pdSlot'), at = slot || document.querySelector('.pdh'); if (!at || document.querySelector('.hwban')) return;
     const b = document.createElement('button'); b.className = 'card hwban'; b.dataset.go = 'hw';
     b.innerHTML = `<span class="ic">📚</span><span style="flex:1"><b>${T('Homework', 'Uyga vazifa')} · ${esc(store.get('hwg', ''))}</b><span class="note" id="hwBn">${T('Workbook, words, speaking, script, article', 'Workbook, lugʻat, speaking, script, maqola')}</span></span><span>→</span>`;
