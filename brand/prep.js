@@ -293,6 +293,8 @@ window.prepInTest = function () { const c = document.body && document.body.class
     return ['Yakshanba', 'Dushanba', 'Seshanba', 'Chorshanba', 'Payshanba', 'Juma', 'Shanba'][wd] + ', ' + n + '-' + ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'][m] };
   /* ---------- dashboard (logged in) = "Bugun", simplified 2026-12-15 (Islamov: 2-week "simplify" period) ----------
      Phone, top to bottom: greeting line (date, name, exam-date chip from grow.js); ONE card with the only .pri button
+     (home v5, Islamov 2026-12-29: the tiles and the homework banner are gone; level, streak, weekly mock and ranking are in the menus,
+     homework is a small button beside the greeting; the course has its own card)
      "Bugungi 20 daqiqani boshlash" (no level yet → level test; a level check half done → continue it; Today done →
      the next useful step: unfinished test → Hafta mocki → next quest); then at most 3 compact tiles: Darajam (+ the
      2-week check when due), streak + XP/stage/quests (game.js fills #pdXp), Hafta mocki (week.js fills #pdWeek);
@@ -399,7 +401,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
     /* a student with no practice yet starts with the 5-minute part, not the 20-minute level test (2026-12-22: 42% never reached a first test) */
     if (!didOwnTest() && !U.lv && !(sget('rdbest', {}) || {})['1:part:1']) return { k: 'first', ic: 'book-open', go: 'first', t: T('Your first practice', 'Birinchi mashqingiz'), s: window.PREP_FIX && PREP_FIX.split ? T('3 gaps · about 2 min · you see your score at once', '3 ta boʻshliq · taxminan 2 daq · ball darhol chiqadi') : T('6 gaps · about 5 min · you see your score at once', '6 ta boʻshliq · taxminan 5 daq · ball darhol chiqadi'), b: T('Start', 'Boshlash') };
     /* no level yet (2026-12-26): one short part a day; the 20-minute level test takes the main card only after 3 days with practice
-       (it is always one tap away in the "Darajam" tile). Today's part done = the page says so. */
+       (it is always one tap away: lvChip). Today's part done = the page says so. */
     if (!U.lv && window.uxOne && !(window.PREP_FIX && window.PREP_FIX.one === 0)) {
       const o = uxOne();
       if (o.now) return { k: 'done1', ic: 'party-popper', fn: o.go, t: T('Today\'s practice is done!', 'Bugungi mashq bajarildi!'), s: T('Another one waits tomorrow. Or go on now', 'Ertaga yana bittasi kutadi. Istasangiz, hozir') + `: ${o.name} · ~${o.min} ${T('min', 'daq')}`, b: T('One more practice', 'Yana bitta mashq') };
@@ -410,6 +412,8 @@ window.prepInTest = function () { const c = document.body && document.body.class
     /* 2-week level checkpoint (brand/check.js): only with a level AND an own test, never inside a test; "Keyinroq" = 2 days */
     const ck = window.chkDue ? chkDue() : null;
     if (ck && ck.cont) return { k: 'chk', ic: 'clipboard-check', go: 'chk', t: T('Finish your level check', 'Daraja tekshiruvini yakunlang'), s: T(`${ck.i}/${ck.n} parts done`, `${ck.i}/${ck.n} part tayyor`), b: T('Continue the level check', 'Tekshiruvni davom ettirish') };
+    /* the check is due: it had its own tile until 2026-12-29 */
+    if (ck && ck.due && tn >= 3) return { k: 'chk', ic: 'clipboard-check', go: 'chk', t: T('Time for a level check', 'Daraja tekshiruvi vaqti keldi'), s: T('See how much you have grown in 2 weeks', '2 haftada qancha oʻsganingizni koʻring'), b: T('Start the check', 'Tekshiruvni boshlash') };
     if (tn < 3) return { k: 'today', ic: 'zap', go: 'today', t: T('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), s: T('Old mistakes, your weakest part, new words', 'Eski xatolar, eng zaif part, yangi soʻzlar') + (tn ? ` · ${tn}/3` : ''), b: tn ? T('Continue today\'s 20 minutes', 'Bugungi 20 daqiqani davom ettirish') : T('Start today\'s 20 minutes', 'Bugungi 20 daqiqani boshlash') };
     const done = T('Today is done!', 'Bugun bajarildi!');
     const W = weekOpen(), wk0 = W ? Date.parse(W.ends) - 7 * DAYMS : 0, wdone = (k, n) => { const x = (sget(k, {}) || {})[n + ':mock:0']; return !n || !!(x && x.at >= wk0) };
@@ -423,23 +427,26 @@ window.prepInTest = function () { const c = document.body && document.body.class
     return `<div class="card pdnx" id="pdNext"><div class="pdnxr"><span class="pdnxi">${I(x.ic)}</span><span><b>${x.t}</b><small>${x.s}</small></span></div>
       <button class="pri big" ${x.fn ? 'id="pdNxGo"' : `data-go="${x.go}"${x.id ? ` data-id="${esc(x.id)}"` : ''}`}>${x.b} ${I('arrow-right')}</button></div>`;
   }
-  /* one compact strip instead of four cards (2026-12-14 review: "home diet"); an empty value shows the next step, never a bare "—" */
-  function statTiles(U, lvV, s) {
-    const ck = U.lv && window.chkDue ? chkDue() : null, due = ck && ck.due && !ck.cont;
-    /* home v4 (2026-12-20, Islamov picked layout 4): one strip of 3 cells, icon box + value + "label · detail" (week.js builds #pdWeek the same way) */
-    const t = (cls, attr, ic, l, v, sub) => `<button type="button" class="pdm ${cls}" ${attr}><span class="pdi">${I(ic)}</span><span class="pdmb"><b class="pdmv">${v}</b><small><span class="pdl">${l}</span><span class="pdd"${cls === 'pdm-str' ? ' id="pdXp"' : ''}>${sub}</span></small></span></button>`;
-    return `<div class="card pd4s">`
-      + t('pdm-lv' + (due ? ' pdm-due' : ''), `data-go="${due ? 'chk' : lvV != null ? 'score' : 'level'}"`, 'graduation-cap', T('My level', 'Darajam'), lvV != null ? `${lvV}<small>/75</small>` : '—', due ? T('Time for a level check', 'Tekshiruv vaqti keldi') : lvV != null ? `${esc(lvLbl(lvV))} · ${T('estimate', 'taxminiy')}` : T('take the level test', 'daraja testini ishlang'))
-      + t('pdm-str', 'data-go="yutuqlar"', 'flame', T('Streak', 'Ketma-ket'), `${s.n}<small> ${T(s.n === 1 ? 'day' : 'days', 'kun')}</small>`, 'XP')
-      + `<span id="pdWeek" hidden></span></div>`;
-  }
   /* the section groups (same items as the Multilevel and Mashq menus) */
   function linkRow() {
     const C = window.prepCats ? prepCats() : { ml: [], ex: [] };
     /* home v4: big section cards (icon, name, what is inside, "Ochish →") */
     const grp = (ic, h, items) => items.length ? `<h2 class="pdsh">${I(ic)}${h}</h2><div class="pd4k">${items.map(([go, ic2, c, name, sub]) => `<button type="button" data-go="${go}" style="--c:${c}"><span class="pd4ki">${I(ic2)}</span><b>${esc(name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}<span class="pd4go">${T('Open', 'Ochish')} ${I('arrow-right')}</span></button>`).join('')}</div>` : '';
     /* 2026-12-15 Islamov: home shows Premium instead of the Mashq group (Mashq stays in the tab bar / menu); Premium students see their status + Uzaytirish */
-    return `<section class="pdsec" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${grp('layers', 'Multilevel', C.ml || [])}${premRow()}</section>`;
+    return `<section class="pdsec" id="pdLinks" aria-label="${T('Sections', 'Boʻlimlar')}">${grp('layers', 'Multilevel', (C.ml || []).filter(x => x[0] !== 'course'))}${window.RV && RV.course ? courseCard() : ''}${premRow()}</section>`;
+  }
+  /* the course on the home page (Islamov 2026-12-29): mentor, the 5 books, a light round the edge. All motion is transform / opacity and runs only while the card is on the screen (.go) */
+  const PDBK = ['listening', 'reading', 'writing', 'speaking', 'vocabulary'];
+  function courseCard() {
+    return `<h2 class="pdsh">${I('graduation-cap')}Online course</h2><button type="button" class="pdco" data-go="course"><span class="pdcl" aria-hidden="true"></span>
+      <span class="pdcm"><span class="pdcf"><img src="premium/books/mentor.webp?v=1" width="360" height="360" alt="" decoding="async" loading="lazy"></span><span><small>${T('Mentor', 'Mentor')}</small><b>Xurshidbek Rasulov</b><em>CEFR 71</em></span></span>
+      <span class="pdct"><b>${T('24 lessons, one clear way', '24 ta dars, bitta aniq yoʻl')}</b><small>${T('2-month course · 3 plans · 5 books and a mentor in Gold', '2 oylik kurs · 3 ta tarif · Goldda 5 ta kitob va mentor')}</small><span class="pdcg">${T('See the course', 'Kursni koʻrish')} ${I('arrow-right')}</span></span>
+      <span class="pdcb" aria-hidden="true">${PDBK.map((k, i) => `<img src="premium/books/${k}.webp?v=1" width="400" height="566" alt="" decoding="async" loading="lazy" style="--i:${i}">`).join('')}</span></button>`;
+  }
+  function homeMotion() {
+    const E = [...app.querySelectorAll('.pd4k>button,.pdco,#pdLinks>.pdpm')]; if (!('IntersectionObserver' in window)) return E.forEach(e => e.classList.add('in', 'go'));
+    const io = new IntersectionObserver(R => R.forEach(r => { r.target.classList.toggle('go', r.isIntersecting); if (r.isIntersecting) r.target.classList.add('in') }), { threshold: .15 });
+    E.forEach((e, i) => { e.classList.add('pdin'); e.style.setProperty('--n', i % 4); io.observe(e) });
   }
   function premRow() { return `<h2 class="pdsh">${I('star')}Premium</h2>${premCard()}` }
   function premCard() {
@@ -455,23 +462,25 @@ window.prepInTest = function () { const c = document.body && document.body.class
     let mi = null; try { mi = window.prepMine ? prepMine() : null } catch (e) { } /* the student's own result (brand/sell.js) */
     return `<div class="card pdpm" id="pdPrem"><div><b>${mi ? mi.head : T('More tests, full mocks and your personal plan', 'Koʻproq test, toʻliq mocklar va shaxsiy reja')}</b><small>${mi ? mi.short + ' · ' : ''}<span style="white-space:nowrap">${fit ? `${T('Best for you', 'Sizga mos')}: ${pmName(fit)} · ${som(fit.price)}` : T(`3 plans from ${som(low)}`, `3 ta tarif, ${som(low)}dan`)}</span></small></div><button class="big prembtn" data-go="premium">${I('star')} ${T('Get Premium', 'Premium olish')}</button></div>`;
   }
+  /* new students have no Mashq menu, and a due check waits for nobody: both get a small button beside the greeting (not when the main card already says it) */
+  function lvChip(U) {
+    const k = nextTarget(U, (U.today.s || []).filter(Boolean).length).k, c = U.lv && window.chkDue ? chkDue() : null, b = (v, ic, t) => `<button type="button" class="lvchip" data-go="${v}">${I(ic)}${t}</button>`;
+    if (!U.lv) return k === 'level' ? '' : b('level', 'flag', T('Level test', 'Daraja testi'));
+    return c && c.due && !c.cont && k !== 'chk' ? b('chk', 'clipboard-check', T('Level check is due', 'Daraja tekshiruvi vaqti')) : '';
+  }
   function dashboard(me) {
     const first = esc(me.name.trim().split(/\s+/)[0]);
-    const s = streak();
     const U = window.uxInfo ? uxInfo() : { tried: true, today: { s: [0, 0, 0] } };
     const tn = (U.today.s || []).filter(Boolean).length;
     /* empty rows for brand/rank.js: it fills them later, so the main button does not jump under the finger */
     let frc = null; try { frc = localStorage.getItem('mls_frc') } catch (e) { }
-    /* no estimate from one or two parts (6 gaps gave "35/75", the level test then said 6/75): only a finished level test or 3 different parts */
-    const lvV = U.lv ? U.lv.v : (U.eR || U.eL) && !lvlMid() && partsKnown() >= 3 ? Math.round(((U.eR ? U.eR.v : 0) + (U.eL ? U.eL.v : 0)) / ((U.eR ? 1 : 0) + (U.eL ? 1 : 0))) : null;
     /* home v4 (2026-12-20): the main button card sits in the hero (right on desktop, under the greeting on phones) */
     app.innerHTML = `<section class="pdh pdhc pd4h"><div class="in"><div>
       <span class="eyb"><i></i>${dateLbl()}</span>
       <h1>${T('Hello', 'Salom')}, <span>${first}</span>!</h1>${window.RANK ? '<button type="button" id="rkHero" data-go="account"></button>' + (frc ? '<button type="button" id="frHint" data-go="friends"></button>' : '') : ''}
-      <div class="achips"><span id="pdExamChip" hidden></span></div>
+      <div class="achips">${lvChip(U)}<span id="pdExamChip" hidden></span></div>
      </div>${nextCard(U, tn)}</div></section>
-     <div class="pdg pd4g">${statTiles(U, lvV, s)}</div>
-     <span id="pdSlot"></span>
+     <div class="pdg pd4g" hidden></div><span id="pdSlot"></span>
      ${linkRow()}<span id="pdEnd"></span>`;
     const bindNx = () => { const ng = $q('#pdNxGo'); if (ng) { const x = nextTarget(U, tn); if (x.fn) ng.onclick = () => { ng.disabled = true; x.fn() } } };
     bindNx();
@@ -479,7 +488,7 @@ window.prepInTest = function () { const c = document.body && document.body.class
     window.prepRedoNext = () => { const el = $q('#pdNext'); if (!el || cv() !== 'home') return; const h = nextCard(U, tn); if (el.outerHTML !== h) { el.outerHTML = h; bindNx() } };
     if (window.prepExtra) prepExtra('dashboard');
     premTab();
-    reveal();
+    reveal(); homeMotion();
   }
   const lvLbl = v => v >= 65 ? 'C1' : v >= 51 ? 'B2' : v >= 38 ? 'B1' : T('below B1', 'B1 dan past');
 

@@ -733,3 +733,41 @@ html[data-pt=dark] .uacc{background:color-mix(in srgb,var(--acc) 14%,var(--card)
 .lcb{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;padding:42px 40px;border-radius:30px;color:#fff;background:radial-gradient(110% 130% at 100% 0,#245b8f 0,transparent 55%),linear-gradient(150deg,#123358,#081a30)}.lcb .lce{display:inline-flex;align-items:center;gap:8px;color:#3ddc97;font-weight:700}html body .lcb h2{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:12px 0 12px}.lcb p{margin:0 0 22px;color:#c8d8ea;font-size:17px;line-height:1.5;max-width:44ch}
 .lcb ol{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:12px}.lcb ol::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:linear-gradient(#3ddc97 70%,rgba(255,255,255,.2))}.lcb li{position:relative;display:flex;align-items:center;gap:15px;font-size:17px}.lcb li span{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#3ddc97;color:#062a1b;font-size:22px}.lcb li.nx{color:#c8d8ea}.lcb li.nx span{background:#1b3a60;color:#fff}
 @media(max-width:760px){.lcb{grid-template-columns:1fr;padding:28px 20px;border-radius:24px;gap:26px}.lcb .pri{width:100%}}
+
+/* ---------- home v5 (Islamov 2026-12-29): no tiles, clearly separate blocks, motion, the course card ---------- */
+html .pdg.pd4g[hidden]{display:none}
+html .pdh.pd4h{padding-bottom:clamp(26px,3vw,40px)}
+.pd4h~.pdsec{margin-top:clamp(20px,2.4vw,30px)}
+.pdsec>.pdsh{font-size:19px;margin:0 0 12px;gap:10px}.pdsec>*+.pdsh,.pdsec .pd4k+.pdsh{margin-top:clamp(28px,3vw,40px)}
+.pdsec>.pdsh::after{content:"";flex:1;height:1px;margin-left:8px;background:linear-gradient(90deg,var(--line),transparent)}
+html .pd4k{gap:18px}
+html .pd4k>button{border-color:color-mix(in srgb,var(--c) 26%,var(--line))!important;box-shadow:0 20px 34px -26px var(--c),0 1px 0 rgba(255,255,255,.6) inset;transition:transform .25s ease-out,opacity .45s,box-shadow .25s,scale .12s}
+.pd4k>button::before{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 14%,transparent),transparent);transform:translateX(-140%) skewX(-16deg)}
+.pd4k>button.go::before{animation:pdsw 7s ease-in-out calc(var(--n)*.35s + .6s) infinite}
+.pd4k>button.go::after{animation:pdbr 6s ease-in-out calc(var(--n)*.5s) infinite}
+.pd4k>button.go .pd4ki{animation:pdfl 4.2s ease-in-out calc(var(--n)*.4s) infinite}
+@media(hover:hover){html .pd4k>button:hover{transform:translateY(-6px);box-shadow:0 30px 44px -26px var(--c)}.pd4k>button:hover .pd4go svg{transform:translateX(4px)}}.pd4go svg{transition:transform .2s}
+.pdin:not(.in){opacity:0;transform:translateY(26px)}html .pdin{transition-delay:0s}html .pdin:not(.in){transition:none}html .pdin.in{animation:pdup .55s cubic-bezier(.2,.8,.3,1) calc(var(--n)*80ms) backwards}
+@keyframes pdup{from{opacity:0;transform:translateY(26px)}}
+@keyframes pdsw{0%,55%{transform:translateX(-140%) skewX(-16deg)}85%,100%{transform:translateX(360%) skewX(-16deg)}}
+@keyframes pdbr{50%{transform:scale(1.16)}}@keyframes pdfl{50%{transform:translateY(-6px)}}
+html .pdco{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(300px,.95fr);align-items:center;gap:clamp(20px,3vw,40px);width:100%;min-height:264px;padding:26px clamp(20px,2.6vw,36px);border:0;border-radius:28px;color:#fff;text-align:left;font:inherit;cursor:pointer;background:#0b2744;box-shadow:0 34px 60px -34px rgba(9,40,80,.75)}
+.pdco::before{content:"";position:absolute;z-index:-2;left:50%;top:50%;width:112%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;background:conic-gradient(#1c5a5a 0 40%,#3ddc97 62%,#ffcf73 78%,#fff 84%,#3ddc97 90%,#1c5a5a)}
+.pdco::after{content:"";position:absolute;z-index:-1;inset:3px;border-radius:25px;pointer-events:none;background:radial-gradient(60% 130% at 82% 40%,#2a6298 0,transparent 66%),linear-gradient(130deg,#143a62,#071a30)}
+.pdco.go::before{animation:pdrt 4.5s linear infinite}@keyframes pdrt{to{transform:rotate(360deg)}}
+.pdcl{position:absolute;z-index:2;top:0;bottom:0;left:0;width:26%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);transform:translateX(-160%) skewX(-18deg)}.pdco.go .pdcl{animation:pdcs 5s ease-in-out .8s infinite}@keyframes pdcs{0%,45%{transform:translateX(-160%) skewX(-18deg)}80%,100%{transform:translateX(480%) skewX(-18deg)}}
+.pdcm{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.pdcm small{display:block;font-size:13px;color:#a9c1da;font-weight:600}.pdcm b{display:block;font-size:17px;line-height:1.2}.pdcm em{display:inline-block;margin-top:7px;padding:3px 11px;border-radius:99px;font-style:normal;font-weight:800;font-size:14px;background:#ffcf73;color:#3a2500}
+.pdcf{position:relative;display:block;width:124px;height:124px;border-radius:50%}.pdcf img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #ffcf73}.pdcf::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid #ffcf73;opacity:0}.pdco.go .pdcf::after{animation:pdrg 2.8s ease-out infinite}@keyframes pdrg{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.25);opacity:0}}
+.pdct>b{display:block;font-size:clamp(25px,2.7vw,36px);line-height:1.08;letter-spacing:-.025em}.pdct>small{display:block;margin-top:11px;font-size:16px;line-height:1.45;color:#c8d8ea;font-weight:500}
+.pdcg{display:inline-flex;align-items:center;gap:8px;margin-top:18px;min-height:46px;padding:0 20px;border-radius:14px;background:#3ddc97;color:#062a1b;font-size:16px;font-weight:800}.pdcg svg{width:18px;height:18px;transition:transform .2s}.pdco:hover .pdcg svg{transform:translateX(4px)}
+.pdcb{position:relative;display:block;height:212px}.pdcb img{--d:calc(var(--i) - 2);position:absolute;left:50%;top:50%;width:122px;height:auto;margin:-88px 0 0 -61px;border-radius:7px;box-shadow:0 18px 30px -12px rgba(0,0,0,.65);transform-origin:50% 130%;transform:translateX(calc(var(--d)*44px)) rotate(calc(var(--d)*7deg))}
+.pdco.go .pdcb img{animation:pdbk 5s ease-in-out calc(var(--i)*1s) infinite}@keyframes pdbk{0%,22%,100%{transform:translateX(calc(var(--d)*44px)) rotate(calc(var(--d)*7deg))}10%{transform:translateX(calc(var(--d)*46px)) translateY(-22px) rotate(calc(var(--d)*4deg)) scale(1.09)}}
+.pdco:active{scale:.985}
+html .pdsec>.pdpm{padding:20px 24px;border-width:1.5px}
+html .pd4h .achips button.lvchip{min-height:44px;padding:6px 14px;gap:7px}html .pd4h .achips button.hwchip,html:not([data-pt=dark]) .pd4h .achips button.hwchip{gap:8px;min-height:44px;padding:6px 14px;font-size:15px;background:#7c3aed!important;border-color:#7c3aed!important;color:#fff!important}.achips .hwchip svg{color:#fff}.achips .hwchip i{display:grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#fff;color:#5b21b6;font-style:normal;font-size:13px}
+@media(max-width:1000px){html .pdco{grid-template-columns:auto minmax(0,1fr)}.pdcb{grid-column:1/-1;height:196px}}
+@media(max-width:600px){html .pd4k{gap:12px}html .pdco{grid-template-columns:1fr;gap:18px;padding:22px 18px;border-radius:24px}.pdco::before{width:190%}.pdco::after{border-radius:21px}.pdcm{flex-direction:row;text-align:left;gap:16px}.pdcf{width:84px;height:84px;flex:none}.pdcb{grid-row:2;height:172px}.pdcb img{width:98px;margin:-70px 0 0 -49px}.pdcb img{transform:translateX(calc(var(--d)*38px)) rotate(calc(var(--d)*7deg))}.pdco.go .pdcb img{animation-name:pdbm}.pdcg{width:100%;justify-content:center}}
+@keyframes pdbm{0%,22%,100%{transform:translateX(calc(var(--d)*38px)) rotate(calc(var(--d)*7deg))}10%{transform:translateX(calc(var(--d)*39px)) translateY(-18px) rotate(calc(var(--d)*4deg)) scale(1.08)}}
+html.mlite :is(.pd4k>button,.pdco,.pdin,.pdcf,.pdcl,.pd4ki,.pdcb img),html.mlite :is(.pd4k>button,.pdco,.pdcf)::before,html.mlite :is(.pd4k>button,.pdcf)::after{animation:none!important}
+@media(prefers-reduced-motion:reduce){:is(.pd4k>button,.pdco,.pdin,.pdcf,.pdcl,.pd4ki,.pdcb img),:is(.pd4k>button,.pdco,.pdcf)::before,:is(.pd4k>button,.pdcf)::after{animation:none!important}.pdin:not(.in){opacity:1;transform:none}}
+@media(max-width:350px){.pdcb{zoom:.84}}
