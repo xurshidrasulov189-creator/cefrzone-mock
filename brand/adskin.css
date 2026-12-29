@@ -11,7 +11,7 @@ html[data-pt=dark] body.admx{--bg:#101114;--card:#1a1b1f;--card2:#1e1f24;--ink:#
  --amb:#8ab4f0;--amb-d:#a9c8f5;--amb-s:rgba(138,180,240,.15);--warn:#a9c8f5;--gold:#8ab4f0;
  --glass:#1a1b1f;--glass-b:rgba(255,255,255,.08);--sh-1:none;--sh:0 18px 34px -22px #000;--s1:#8ab4f0;--s2:#4f82c8;--s3:#8a94a5;--s4:#8a94a5;background:var(--bg)}
 html body.admx::before,body.admx footer{display:none}
-html body.admx header .axm,html body.admx header .axm *{color:var(--acc-ink)!important}
+html body.admx header .axm,html body.admx header .axm *{color:var(--acc-ink)!important}html body.admx header .axm{background:var(--acc)!important;border-color:transparent!important}html body.admx header .brand{background:none!important;border-color:transparent!important;box-shadow:none!important}
 body.admx main input{accent-color:var(--acc)}
 /* one typeface for the panel; the site already loads it */
 html body.admx,html body.admx button,html body.admx .btn,html body.admx input,html body.admx textarea,html body.admx select{font-family:Onest,'Plus Jakarta Sans',system-ui,sans-serif!important}
