@@ -161,7 +161,7 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.course_view(int, public.course_work)', 'execute') and not has_function_privilege('anon', 'public.course_rows(uuid)', 'execute')
          and not has_table_privilege('anon', 'public.course_lessons', 'select')
          and not has_table_privilege('anon', 'public.course_pay', 'select') and not has_function_privilege('anon', 'public.course_up(uuid)', 'execute')
-         and to_regprocedure('public.course_gift(uuid)') is not null and not has_function_privilege('anon', 'public.course_gift(uuid)', 'execute') course_ready,
+         and to_regprocedure('public.course_gift(uuid)') is not null and to_regprocedure('public.course_until(date)') is not null and not has_function_privilege('anon', 'public.course_books(text, boolean)', 'execute') and not has_function_privilege('anon', 'public.course_gift(uuid)', 'execute') course_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'

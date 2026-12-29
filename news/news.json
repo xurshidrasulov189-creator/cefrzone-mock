@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "course_rules_1229",
+   "date": "2026-12-29",
+   "icon": "graduation-cap",
+   "color": "#0f2a4a",
+   "go": "course",
+   "uz": {
+    "t": "Online course: 2 oylik kurs, 6 oy kirish",
+    "x": "Darslar kun kutmaydi: bittasini tugatsangiz, keyingisi ochiladi. Videoni qayta koʻrish uchun 6 oylik maxsus Telegram kanal bor. Toʻlov hali ochilmagan."
+   },
+   "en": {
+    "t": "Online course: 2 months, 6 months of access",
+    "x": "No waiting for a day: finish a lesson and the next one opens. To watch a video again there is a private Telegram channel for 6 months. Payment is not open yet."
+   }
+  },
+  {
    "id": "course_gift_1229",
    "date": "2026-12-29",
    "icon": "gift",
