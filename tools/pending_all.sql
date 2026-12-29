@@ -10539,7 +10539,7 @@ select to_regprocedure('public.admin_ref(text)') is not null as taklif_stat_read
 -- Idempotent. Part of tools/pending_all.sql; it may also be run alone after it.
 --
 --   course_cfg      one row: lessons on/off (OFF until the admin switches them on), payment on/off (OFF until the admin opens it: Islamov 2026-12-29 "prices visible, locked"), prices, days for the homework, months of access, link of the private Telegram channel
---   course_lessons  lesson 1..24: skill, part, title and d = {video, len, expl, elen, mat, ex, hw}. The texts are NOT in this public file.
+--   course_lessons  lesson 1..24: skill, part, title and d = {video, len, expl, elen, mat, prac, hw, hwf} (mat, prac, hwf = files of the lesson, the practice and the homework). The texts are NOT in this public file.
 --   course_members  who has a plan (standard / pro / gold) and from which day
 --   course_work     one row per student and lesson: how far the videos were watched, exercise result, homework, mark
 --   course_win      the student's one 24-hour window with the lower price. It never starts again.
@@ -10663,7 +10663,7 @@ language sql stable security definer set search_path = public, extensions as $$
 
 -- how many exercises a lesson has
 create or replace function public.course_exn(d jsonb) returns int
-language sql immutable as $$ select case when jsonb_typeof(d -> 'ex') = 'array' then jsonb_array_length(d -> 'ex') else 0 end $$;
+language sql immutable as $$ select case when jsonb_typeof(d -> 'prac') = 'array' then jsonb_array_length(d -> 'prac') else 0 end $$;
 
 -- days of site Premium that come with a plan
 create or replace function public.course_gift_days(p_plan text) returns int
@@ -10751,7 +10751,7 @@ create or replace function public.course_step(p_plan text, l public.course_lesso
 language sql stable as $$
   select w.seen_at is not null and (p_plan = 'standard' or (
     (course_exn(l.d) = 0 or w.ex_at is not null) and (coalesce(l.d ->> 'expl', '') = '' or w.expl_at is not null)
-    and (not p_end or btrim(coalesce(l.d ->> 'hw', '')) = '' or w.hw_at is not null))) $$;
+    and (not p_end or (btrim(coalesce(l.d ->> 'hw', '')) = '' and coalesce(l.d -> 'hwf', '[]') = '[]') or w.hw_at is not null))) $$;
 
 -- the lesson before this one is finished (lessons that are not ready are skipped; a lesson once started stays open)
 create or replace function public.course_next(p_id uuid, p_n int) returns boolean
@@ -10776,8 +10776,8 @@ create or replace function public.course_rows(p_id uuid) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(jsonb_build_object('n', l.n, 'skill', l.skill, 'part', l.part, 'level', l.level, 'title', l.title,
       'open_at', x.o, 'due', x.u, 'open', l.ready and now() >= x.o and course_next(p_id, l.n), 'ready', l.ready, 'done', coalesce(course_step(m.plan, l, w, true), false),
-      'seen', case when w.seen_at is not null then 'ok' else 'wait' end, 'ex', case when w.ex_at is not null then jsonb_build_array(w.ex_ok, w.ex_n) end,
-      'hw', case when m.plan <> 'standard' and btrim(coalesce(l.d ->> 'hw', '')) <> '' and l.ready or w.hw_first is not null then course_st(w.hw_first, x.u) else 'wait' end, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null) order by l.n), '[]'::jsonb)
+      'seen', case when w.seen_at is not null then 'ok' else 'wait' end, 'ex', w.ex_at is not null,
+      'hw', case when m.plan <> 'standard' and (btrim(coalesce(l.d ->> 'hw', '')) <> '' or coalesce(l.d -> 'hwf', '[]') <> '[]') and l.ready or w.hw_first is not null then course_st(w.hw_first, x.u) else 'wait' end, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null) order by l.n), '[]'::jsonb)
     from course_members m cross join course_lessons l left join course_work w on w.student_id = m.student_id and w.n = l.n
     cross join lateral (select m.start_on::timestamp at time zone 'Asia/Tashkent' o, course_due(m.plan, l, w) u) x
    where m.student_id = p_id $$;
@@ -10820,23 +10820,21 @@ begin
   return 'https://' || r.host || '/' || r.bucket || '/' || p || '?' || q || '&X-Amz-Signature=' || encode(hmac(convert_to(x, 'UTF8'), k, 'sha256'), 'hex');
 end $$;
 
--- what stands over the exercises: x = {i instruction, p text, au recording, im [pictures], s script}; the script only after the answers are sent
-create or replace function public.course_x(x jsonb, p_done boolean) returns jsonb
+-- the files of a step, [{t name, u file or link}], with signed links
+create or replace function public.course_files(j jsonb) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
-  select jsonb_strip_nulls((case when p_done then x else x - 's' end) || jsonb_build_object('au', course_url(nullif(x ->> 'au', '')),
-    'im', (select jsonb_agg(course_url(v) order by i) from jsonb_array_elements_text(case when jsonb_typeof(x -> 'im') = 'array' then x -> 'im' else '[]' end) with ordinality q(v, i)))) $$;
+  select coalesce(jsonb_agg(m || jsonb_build_object('u', course_url(m ->> 'u')) order by i), '[]') from jsonb_array_elements(case when jsonb_typeof(j) = 'array' then j else '[]' end) with ordinality q(m, i) where jsonb_typeof(m) = 'object' $$;
+drop function if exists public.course_x(jsonb, boolean);
 
 -- one lesson for the student: the steps that are not open yet are left out
 create or replace function public.course_view(p_n int, w public.course_work) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select jsonb_strip_nulls(jsonb_build_object('n', l.n, 'skill', l.skill, 'part', l.part, 'level', l.level, 'title', l.title, 'plan', m.plan,
       'tg', (select nullif(tg_link, '') from course_cfg where id = 1), 'who', (select s.name || coalesce(' · +' || s.phone, '') from students s where s.id = w.student_id),   -- shown over the video, so a copied recording shows whose account it came from
-      'video', case when w.seen_at is null then course_url(l.d ->> 'video') end, 'len', l.d -> 'len', 'pos', w.pos, 'mat', (select coalesce(jsonb_agg(m || jsonb_build_object('u', course_url(m ->> 'u')) order by i), '[]') from jsonb_array_elements(case when jsonb_typeof(l.d -> 'mat') = 'array' then l.d -> 'mat' else '[]' end) with ordinality q(m, i)), 'seen', w.seen_at is not null,
-      'exn', case when c.p then course_exn(l.d) else 0 end, 'exdone', w.ex_at is not null, 'ok', w.ex_ok,
-      'ex', case when c.p and w.seen_at is not null then (select jsonb_agg(case when w.ex_at is null then e - 'a' - 'w' else e end order by i) from jsonb_array_elements(case when course_exn(l.d) > 0 then l.d -> 'ex' else '[]' end) with ordinality q(e, i)) end,
-      'x', case when c.p and w.seen_at is not null and course_exn(l.d) > 0 and jsonb_typeof(l.d -> 'x') = 'object' then course_x(l.d -> 'x', w.ex_at is not null) end,
-      'mine', w.ex, 'hasexpl', c.p and coalesce(l.d ->> 'expl', '') <> '', 'explopen', c.x, 'expl', case when c.x and w.expl_at is null then course_url(l.d ->> 'expl') end, 'elen', l.d -> 'elen', 'epos', w.epos, 'expldone', w.expl_at is not null,
-      'hwopen', c.h, 'hw', case when c.h then l.d -> 'hw' end, 'end', course_step(m.plan, l, w, true),
+      'video', case when w.seen_at is null then course_url(l.d ->> 'video') end, 'len', l.d -> 'len', 'pos', w.pos, 'mat', course_files(l.d -> 'mat'), 'seen', w.seen_at is not null,
+      'exn', case when c.p then course_exn(l.d) else 0 end, 'exdone', w.ex_at is not null, 'prac', case when c.p and w.seen_at is not null then course_files(l.d -> 'prac') end,
+      'hasexpl', c.p and coalesce(l.d ->> 'expl', '') <> '', 'explopen', c.x, 'expl', case when c.x and w.expl_at is null then course_url(l.d ->> 'expl') end, 'elen', l.d -> 'elen', 'epos', w.epos, 'expldone', w.expl_at is not null,
+      'hwopen', c.h, 'hw', case when c.h then l.d -> 'hw' end, 'hwf', case when c.h then course_files(l.d -> 'hwf') end, 'end', course_step(m.plan, l, w, true),
       'sent', w.hw, 'sent_at', w.hw_at, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null, 'due', course_due(m.plan, l, w)))
     from course_lessons l join course_members m on m.student_id = w.student_id
     cross join lateral (select m.plan <> 'standard' p, m.plan <> 'standard' and w.seen_at is not null and (course_exn(l.d) = 0 or w.ex_at is not null) x, m.plan <> 'standard' and course_step(m.plan, l, w, false) h) c
@@ -10924,7 +10922,7 @@ begin
   if not v and not coalesce((course_view(p_n, w) ->> 'explopen')::boolean, false) then raise exception 'exercises first'; end if;
   o := case when v then w.pos else w.epos end; t := case when v then w.pos_at else w.epos_at end;
   k := (l.d ->> case when v then 'len' else 'elen' end)::numeric;     -- the admin page finds it from the link; without it a lesson cannot be ready
-  q := case when p_play or t is null then o else greatest(o, least(p_pos, o + extract(epoch from clock_timestamp() - t) * 1.1 + 3)) end;
+  q := case when p_play or t is null then o else greatest(o, least(p_pos, o + extract(epoch from clock_timestamp() - t) * 1.1 + least(3, extract(epoch from clock_timestamp() - t)))) end;
   v_end := coalesce(k, 0) > 0 and q >= k - least(10, greatest(4, k * 0.03));
   if v then update course_work set pos = q, pos_at = clock_timestamp(), seen_at = coalesce(seen_at, case when v_end then now() end) where student_id = w.student_id and n = p_n returning * into w;
   else update course_work set epos = q, epos_at = clock_timestamp(), expl_at = coalesce(expl_at, case when v_end then now() end) where student_id = w.student_id and n = p_n returning * into w; end if;
@@ -10932,23 +10930,15 @@ begin
   return jsonb_build_object('pos', q);
 end $$;
 
--- exercises are sent once: the server counts them, then the answers and the explanation video open
+-- practice is done on paper (Islamov 2026-12-29: course tests are PDFs, nothing is answered on the site): the student says it is done, then the practice video opens
 create or replace function public.course_ex(p_sid uuid, p_pin text, p_n int, p_a jsonb) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare w course_work := course_take(p_sid, p_pin, p_n); x jsonb; k int; c int;
+declare w course_work := course_take(p_sid, p_pin, p_n);
 begin
   if exists (select 1 from course_members where student_id = w.student_id and plan = 'standard') then raise exception 'not in the plan'; end if;
   if w.seen_at is null then raise exception 'watch first'; end if;
-  if w.ex_at is null then
-    select d -> 'ex' into x from course_lessons where n = p_n;
-    if jsonb_typeof(x) is distinct from 'array' or jsonb_array_length(x) = 0 then raise exception 'no exercises'; end if;
-    k := jsonb_array_length(x);
-    if jsonb_typeof(p_a) is distinct from 'array' or jsonb_array_length(p_a) <> k or length(p_a::text) > 20000 then raise exception 'bad input'; end if;
-    select count(*) into c from jsonb_array_elements(x) with ordinality q(e, i)
-     where exists (select 1 from jsonb_array_elements_text(case when jsonb_typeof(e -> 'a') = 'array' then e -> 'a' else jsonb_build_array(e -> 'a') end) v
-                    where course_norm(v) = course_norm(p_a ->> (i::int - 1)) and course_norm(v) <> '');
-    update course_work set ex_at = now(), ex = p_a, ex_ok = c, ex_n = k where student_id = w.student_id and n = p_n returning * into w;
-  end if;
+  if not exists (select 1 from course_lessons where n = p_n and course_exn(d) > 0) then raise exception 'no exercises'; end if;
+  update course_work set ex_at = coalesce(ex_at, now()) where student_id = w.student_id and n = p_n returning * into w;
   return course_view(p_n, w);
 end $$;
 
@@ -10977,7 +10967,7 @@ begin
     'lessons', (select coalesce(jsonb_agg(to_jsonb(l) order by n), '[]') from course_lessons l),
     'members', (select coalesce(jsonb_agg(jsonb_build_object('sid', s.id, 'name', s.name, 'start', m.start_on, 'until', course_until(m.start_on), 'ended', on_ and now() >= course_until(m.start_on), 'active', m.active, 'plan', m.plan, 'gift', m.gift, 'rows', course_rows(s.id)) order by s.name), '[]')
                   from course_members m join students s on s.id = m.student_id cross join course_cfg),
-    'work', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select s.id sid, s.name, w.n, w.hw, w.hw_at, w.ex_ok, w.ex_n, w.hw_at >= course_due(m.plan, l, w) late
+    'work', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select s.id sid, s.name, w.n, w.hw, w.hw_at, w.hw_at >= course_due(m.plan, l, w) late
                from course_work w join course_lessons l on l.n = w.n join students s on s.id = w.student_id join course_members m on m.student_id = w.student_id
                where w.hw_at is not null and w.mark_at is null order by w.hw_at limit 100) q),
     'pays', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select p.id, s.name, s.phone, p.plan, p.amount, p.sale, p.status, p.created_at, p.decided_at, p.img <> '' img from course_pay p join students s on s.id = p.student_id
@@ -11040,12 +11030,9 @@ begin
   if p_d ? 'due_days' then update course_cfg set due_days = (p_d ->> 'due_days')::int where id = 1; end if;
   if p_d ? 'lesson' then x := p_d -> 'lesson';
     if length(x::text) > 200000 or jsonb_typeof(coalesce(x -> 'd', '{}')) <> 'object' then raise exception 'bad input'; end if;
-    if jsonb_typeof(coalesce(x #> '{d,ex}', '[]')) <> 'array' or jsonb_typeof(coalesce(x #> '{d,mat}', '[]')) <> 'array' or jsonb_typeof(coalesce(x #> '{d,x}', '{}')) <> 'object' or jsonb_typeof(coalesce(x #> '{d,x,im}', '[]')) <> 'array' then raise exception 'bad input'; end if;
-    if exists (select 1 from jsonb_array_elements(coalesce(x #> '{d,ex}', '[]')) e where jsonb_typeof(e) <> 'object') then raise exception 'bad input'; end if;
-    if exists (select 1 from (select x #>> '{d,x,au}' u union all select jsonb_array_elements_text(coalesce(x #> '{d,x,im}', '[]')) union all select coalesce(m ->> 'u', '-') from jsonb_array_elements(coalesce(x #> '{d,mat}', '[]')) m) v
-      where coalesce(u, '') <> '' and u !~ '^https://[^\s"''<>]+$' and not course_file(u)) then raise exception 'bad link'; end if;
-    if exists (select 1 from course_lessons l join course_work w on w.n = l.n and (w.ex_at is not null or w.hw_at is not null) where l.n = (x ->> 'n')::int
-        and jsonb_array_length(coalesce(l.d -> 'ex', '[]')) <> jsonb_array_length(coalesce(x #> '{d,ex}', '[]'))) then raise exception 'already used'; end if;
+    if exists (select 1 from unnest(array['mat', 'prac', 'hwf']) k where jsonb_typeof(coalesce(x -> 'd' -> k, '[]')) <> 'array') then raise exception 'bad input'; end if;
+    if exists (select 1 from unnest(array['mat', 'prac', 'hwf']) k cross join lateral jsonb_array_elements(coalesce(x -> 'd' -> k, '[]')) m
+      where jsonb_typeof(m) <> 'object' or coalesce(m ->> 'u', '-') !~ '^https://[^\s"''<>]+$' and not course_file(m ->> 'u')) then raise exception 'bad link'; end if;
     if exists (select 1 from (values (x #>> '{d,video}'), (x #>> '{d,expl}')) v(u) where coalesce(u, '') <> '' and u !~ '^https://' and not course_file(u)) then raise exception 'bad link'; end if;
     if coalesce((x ->> 'ready')::boolean, false) and (coalesce(x #>> '{d,video}', '') = '' or coalesce((x #>> '{d,len}')::numeric, 0) <= 0 or (coalesce(x #>> '{d,expl}', '') <> '' and coalesce((x #>> '{d,elen}')::numeric, 0) <= 0)) then raise exception 'no length'; end if;
     insert into course_lessons (n, skill, part, level, title, ready, d)
@@ -11085,7 +11072,7 @@ end $$;
 -- ---------- who may call what ----------
 revoke all on function public.course_in(uuid), public.course_until(date), public.course_due(text, public.course_lessons, public.course_work), public.course_st(timestamptz, timestamptz), public.course_rows(uuid),
   public.course_take(uuid, text, int), public.course_view(int, public.course_work), public.course_norm(text), public.course_up(uuid), public.course_exn(jsonb), public.course_step(text, public.course_lessons, public.course_work, boolean), public.course_next(uuid, int), public.course_retry(uuid), public.course_gift_days(text), public.course_gift(uuid),
-  public.course_file(text), public.course_url(text, int), public.course_x(jsonb, boolean), public.course_books_ready(), public.course_books_call(uuid), public.course_books(text, boolean), public.course_books_undo(uuid), public.course_books_wait(), public.course_book_save(text, text) from public, anon, authenticated;
+  public.course_file(text), public.course_url(text, int), public.course_files(jsonb), public.course_books_ready(), public.course_books_call(uuid), public.course_books(text, boolean), public.course_books_undo(uuid), public.course_books_wait(), public.course_book_save(text, text) from public, anon, authenticated;
 grant execute on function public.course_books(text, boolean), public.course_books_undo(uuid), public.course_book_save(text, text) to service_role;
 drop function if exists public.course_seen(uuid, text, int, text);
 revoke all on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_watch(uuid, text, int, text, numeric, numeric, boolean), public.course_plans(uuid, text, boolean), public.course_buy(uuid, text, text, text, int), public.a_course_img(text, bigint), public.course_ex(uuid, text, int, jsonb),
