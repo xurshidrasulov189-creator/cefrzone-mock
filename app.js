@@ -129,11 +129,11 @@ const PREP_BRAND={name:'CEFRprep',city:'',sub:'Learn · Practise · Pass',color:
 const IS_PREP=window.SITE==='prep',SITE_NAME=IS_PREP?'CEFRprep':'CEFR ZONE';
 const BR=()=>IS_PREP?PREP_BRAND:({...DEF_BRAND,...store.get('brand',{})});
 /* ---------- channel logo + name watermark: test / mock screens and every downloadable (printed) file ---------- */
-const WM=IS_PREP?{name:'CEFRprep',tg:'@cefrpre_p',url:'t.me/cefrpre_p',c:'#0f2a4a',
+const WM=IS_PREP?{name:'CEFRprep',tg:'t.me/+pITbZC_aIQ0zOTQy',url:'t.me/+pITbZC_aIQ0zOTQy',tile:'cefrprepxr.uz',c:'#0f2a4a',
  logo:'<rect width="120" height="120" rx="30" fill="#0f2a4a"/><path d="M22 92 H44 V70 H66 V48 H80" fill="none" stroke="#3ddc97" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><circle cx="92" cy="31" r="10.5" fill="#fff"/>'}
  :{name:'CEFR ZONE',tg:'@cefrzoneqabul',url:'t.me/cefrzoneqabul',c:'#340040',
  logo:'<rect width="120" height="120" rx="30" fill="#340040"/><path d="M84 30A36 36 0 1 0 84 90" fill="none" stroke="#eaf205" stroke-width="17"/><rect x="51" y="41" width="13" height="38" rx="3" fill="#eaf205"/>'};
-function wmTile(col){const s=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220"><g transform="rotate(-24 150 110)" font-family="Arial,sans-serif" fill="${col}"><svg x="58" y="84" width="34" height="34" viewBox="0 0 120 120">${WM.logo}</svg><text x="100" y="108" font-size="22" font-weight="800">${WM.name}</text><text x="101" y="128" font-size="13" font-weight="600">${WM.url}</text></g></svg>`;return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
+function wmTile(col){const s=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220" viewBox="0 0 300 220"><g transform="rotate(-24 150 110)" font-family="Arial,sans-serif" fill="${col}"><svg x="58" y="84" width="34" height="34" viewBox="0 0 120 120">${WM.logo}</svg><text x="100" y="108" font-size="22" font-weight="800">${WM.name}</text><text x="101" y="128" font-size="13" font-weight="600">${WM.tile||WM.url}</text></g></svg>`;return 'url("data:image/svg+xml,'+encodeURIComponent(s)+'")'}
 function wmHTML(html){const lg='url("data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 120 120">${WM.logo}</svg>`)+'")';
  const css=`<style>@page{margin-bottom:18mm;@bottom-center{content:${lg} "  ${WM.name} · Telegram: ${WM.url}";font:600 9px Arial,sans-serif;color:#5b6b80}}.cpwm{position:fixed;inset:0;pointer-events:none;z-index:9;background:${wmTile(WM.c)} repeat;opacity:.07;-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>`;
  const el=`<div class="cpwm" aria-hidden="true"></div>`;

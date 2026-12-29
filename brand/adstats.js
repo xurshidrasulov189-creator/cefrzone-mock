@@ -514,7 +514,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const tile = (ic, l, v, s) => `<div class="k"><div class="l">${I(ic)}<span>${l}</span></div><div class="v">${fmt(v)}</div><div class="s">${s}</div></div>`;
     const D = (R.days || []).slice().reverse(), top = R.top || [];
     return `<div class="card sec" id="adInvite">${H}
-      <p class="note2" style="margin:-4px 0 12px">${T('Since', 'Hisob boshi:')} ${dt(R.post_at)} · <a href="https://t.me/cefrpre_p/312" target="_blank" rel="noopener">${T('Open the announcement', 'Eʼlonni ochish')}</a> · ${R.on ? T('the promotion is on', 'aksiya yoqilgan') : T('the promotion is off', 'aksiya oʻchiq')}</p>
+      <p class="note2" style="margin:-4px 0 12px">${T('Since', 'Hisob boshi:')} ${dt(R.post_at)} · <a href="https://t.me/c/5665812841/312" target="_blank" rel="noopener">${T('Open the announcement', 'Eʼlonni ochish')}</a> · ${R.on ? T('the promotion is on', 'aksiya yoqilgan') : T('the promotion is off', 'aksiya oʻchiq')}</p>
       <div class="kp k4">${tile('send', T('Came from the announcement', 'Eʼlondan kelib, link oldi'), R.post, `${T('new to us', 'bizda yangi')}: ${fmt(R.post_new)} · ${T('signed up', 'roʻyxatdan oʻtdi')}: ${fmt(R.post_join)}`)}
       ${tile('users', T('Friends by their links', 'Linkdan kirgan doʻstlar'), R.open, `${T('not counted', 'hisoblanmadi')}: ${fmt(R.no)}`)}
       ${tile('user', T('Friends signed up', 'Doʻstlar roʻyxatdan oʻtdi'), R.join, `${T('did an exercise', 'mashq ishladi')}: ${fmt(R.ex)}`)}

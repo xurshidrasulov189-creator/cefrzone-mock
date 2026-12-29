@@ -17,7 +17,7 @@ description: Use for CEFRprep SEO, tracking, funnel numbers, landing/Premium cop
 - Domain: https://cefrprepxr.uz (own server since 2026-12-20; old github.io link JS-redirects there).
 
 ## Channels
-- Telegram channel @cefrpre_p (11 posts/day via its scheduled task, banks in its build folder), student bot @cefrzonemockstudentbot (mini app "CEFRprep APP").
+- Telegram channel (private since 2026-12-29, join link https://t.me/+pITbZC_aIQ0zOTQy) (11 posts/day via its scheduled task, banks in its build folder), student bot @cefrzonemockstudentbot (mini app "CEFRprep APP").
 - Instagram Reels and Meta ads: script-writer, targetolog, performance-analyst, trend-watcher agents; files in `/mnt/project-files/reels/`, `/mnt/project-files/target-ads/`.
 
 ## Paid ads and sales rules (Islamov 2026-12-23, permanent)

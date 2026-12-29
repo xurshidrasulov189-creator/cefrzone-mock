@@ -270,7 +270,7 @@
      the bot must be an admin of the channel. Phone + password students in a browser cannot be checked: their tap counts.
      If the bot is not redeployed yet or cannot see the channel, the tap counts too (never blocks a student). */
   const q$ = x => app.querySelector(x);
-  const CH = 'cefrpre_p', CH_URL = 'https://t.me/' + CH;
+  const CH_URL = 'https://t.me/+pITbZC_aIQ0zOTQy'; /* private channel since 2026-12-29: only the invite link opens it */
   const tgw = () => window.Telegram && Telegram.WebApp;
   const initData = () => { try { return (tgw() && tgw().initData) || '' } catch (e) { return '' } };
   async function chMember() { /* true / false / null (unknown) */
@@ -294,7 +294,7 @@
         <h1 style="margin:12px 0 6px;font-size:clamp(24px,6vw,30px)">${miss ? T('We could not see you in the channel yet', 'Hali kanalda koʻrinmayapsiz') : T('Last step: join our Telegram channel', 'Oxirgi qadam: Telegram kanalimizga qoʻshiling')}</h1>
         <p class="sub" style="margin:0 0 6px">${first ? esc(first) + ', ' : ''}${T('every day: useful words, exam tips, short tests and news about the platform.', 'kanalda har kuni foydali soʻzlar, imtihon maslahatlari, qisqa testlar va platforma yangiliklari.')}</p>
         <p class="note" style="margin:0 0 16px">${T('Tap "Join", then come back here: we continue automatically.', '«Qoʻshilish»ni bosing, keyin shu yerga qayting: davom etish oʻzi boshlanadi.')}</p>
-        <button type="button" class="pri big ugo" id="chJoin">${I('send')}${T('Join @' + CH, '@' + CH + ' ga qoʻshilish')}</button>
+        <button type="button" class="pri big ugo" id="chJoin">${I('send')}${T('Join the channel', 'Kanalga qoʻshilish')}</button>
         <button class="big ugo" id="chDone" style="margin-top:10px${away || miss ? '' : ';display:none'}">${I('check')}${T('I joined, continue', 'Qoʻshildim, davom etish')}</button>
         <p class="note" style="margin:14px 0 0"><a href="#" id="chLater">${T('Later', 'Keyinroq')}</a></p></div></div>`;
       q$('#chJoin').onclick = () => {
