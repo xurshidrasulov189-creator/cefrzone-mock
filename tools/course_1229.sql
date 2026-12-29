@@ -95,6 +95,13 @@ do $$ begin
 end $$;
 create index if not exists course_work_wait on public.course_work (hw_at) where hw_at is not null and mark_at is null;
 
+-- where the videos are: a private Cloudflare R2 bucket (Islamov 2026-12-29). The key can only read; it is written on the admin page, stays in this closed table and never goes back to a browser.
+create table if not exists public.course_r2 (
+  id int primary key default 1 check (id = 1),
+  host text not null, bucket text not null, key text not null, secret text not null, at timestamptz not null default now()
+);
+alter table public.course_r2 enable row level security;
+revoke all on table public.course_r2 from public, anon, authenticated, service_role;
 alter table public.course_cfg enable row level security;
 alter table public.course_lessons enable row level security;
 alter table public.course_members enable row level security;
@@ -257,15 +264,35 @@ end $$;
 create or replace function public.course_norm(p text) returns text
 language sql immutable as $$ select btrim(regexp_replace(lower(translate(coalesce(p, ''), '’ʻʼ`', '''''''''')), '[\s.,!?;:"]+', ' ', 'g')) $$;
 
+-- a video written as a file name (lesson-01.mp4) is in the R2 bucket; one written as https://... is used as it is
+create or replace function public.course_file(p text) returns boolean
+language sql immutable as $$ select coalesce(p, '') ~ '^[A-Za-z0-9][A-Za-z0-9._/-]{0,150}\.(mp4|m4v|webm)$' and p !~ '\.\.|//|/\.' $$;
+
+-- the link of a file in the bucket: signed (AWS Signature 4, which R2 uses), for this one file, only for reading, dead after p_sec seconds
+create or replace function public.course_url(p text, p_sec int default 10800) returns text
+language plpgsql stable security definer set search_path = public, extensions as $$
+declare r course_r2; d text := to_char(now() at time zone 'UTC', 'YYYYMMDD'); t text := to_char(now() at time zone 'UTC', 'YYYYMMDD"T"HH24MISS"Z"'); q text; k bytea; x text;
+begin
+  if not course_file(p) then return p; end if;
+  select * into r from course_r2 where id = 1;
+  if r.id is null then return null; end if;
+  q := 'X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=' || r.key || '%2F' || d || '%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=' || t || '&X-Amz-Expires=' || p_sec || '&X-Amz-SignedHeaders=host';
+  k := convert_to('AWS4' || r.secret, 'UTF8');
+  foreach x in array array[d, 'auto', 's3', 'aws4_request'] loop k := hmac(convert_to(x, 'UTF8'), k, 'sha256'); end loop;
+  x := 'GET' || E'\n/' || r.bucket || '/' || p || E'\n' || q || E'\nhost:' || r.host || E'\n\nhost\nUNSIGNED-PAYLOAD';
+  x := 'AWS4-HMAC-SHA256' || E'\n' || t || E'\n' || d || '/auto/s3/aws4_request' || E'\n' || encode(digest(convert_to(x, 'UTF8'), 'sha256'), 'hex');
+  return 'https://' || r.host || '/' || r.bucket || '/' || p || '?' || q || '&X-Amz-Signature=' || encode(hmac(convert_to(x, 'UTF8'), k, 'sha256'), 'hex');
+end $$;
+
 -- one lesson for the student: the steps that are not open yet are left out
 create or replace function public.course_view(p_n int, w public.course_work) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select jsonb_strip_nulls(jsonb_build_object('n', l.n, 'skill', l.skill, 'part', l.part, 'level', l.level, 'title', l.title, 'plan', m.plan,
       'tg', (select nullif(tg_link, '') from course_cfg where id = 1), 'who', (select s.name || coalesce(' · +' || s.phone, '') from students s where s.id = w.student_id),   -- shown over the video, so a copied recording shows whose account it came from
-      'video', case when w.seen_at is null then l.d -> 'video' end, 'len', l.d -> 'len', 'pos', w.pos, 'mat', coalesce(l.d -> 'mat', '[]'), 'seen', w.seen_at is not null,
+      'video', case when w.seen_at is null then course_url(l.d ->> 'video') end, 'len', l.d -> 'len', 'pos', w.pos, 'mat', coalesce(l.d -> 'mat', '[]'), 'seen', w.seen_at is not null,
       'exn', case when c.p then course_exn(l.d) else 0 end, 'exdone', w.ex_at is not null, 'ok', w.ex_ok,
       'ex', case when c.p and w.seen_at is not null then (select jsonb_agg(case when w.ex_at is null then e - 'a' - 'w' else e end order by i) from jsonb_array_elements(case when course_exn(l.d) > 0 then l.d -> 'ex' else '[]' end) with ordinality q(e, i)) end,
-      'mine', w.ex, 'hasexpl', c.p and coalesce(l.d ->> 'expl', '') <> '', 'explopen', c.x, 'expl', case when c.x and w.expl_at is null then l.d -> 'expl' end, 'elen', l.d -> 'elen', 'epos', w.epos, 'expldone', w.expl_at is not null,
+      'mine', w.ex, 'hasexpl', c.p and coalesce(l.d ->> 'expl', '') <> '', 'explopen', c.x, 'expl', case when c.x and w.expl_at is null then course_url(l.d ->> 'expl') end, 'elen', l.d -> 'elen', 'epos', w.epos, 'expldone', w.expl_at is not null,
       'hwopen', c.h, 'hw', case when c.h then l.d -> 'hw' end, 'end', course_step(m.plan, l, w, true),
       'sent', w.hw, 'sent_at', w.hw_at, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null, 'due', course_due(m.plan, l, w)))
     from course_lessons l join course_members m on m.student_id = w.student_id
@@ -403,7 +430,7 @@ create or replace function public.a_course(pw text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform admin_only(pw);
-  return jsonb_build_object('cfg', (select jsonb_build_object('on', on_, 'due_days', due_days, 'access', access_m, 'tg', tg_link, 'books', course_books_ready(), 'books_n', (select count(*) from book_files) + case when coalesce(vg_file, '') <> '' then 1 else 0 end, 'pay', pay_on, 'first', first_on, 'plans', plans, 'h', sale_h, 'gift', true) from course_cfg where id = 1),
+  return jsonb_build_object('cfg', (select jsonb_build_object('on', on_, 'due_days', due_days, 'access', access_m, 'tg', tg_link, 'r2', coalesce((select jsonb_build_object('ok', true, 'host', host, 'bucket', bucket, 'key', '…' || right(key, 4)) from course_r2 where id = 1), '{"ok": false}'), 'books', course_books_ready(), 'books_n', (select count(*) from book_files) + case when coalesce(vg_file, '') <> '' then 1 else 0 end, 'pay', pay_on, 'first', first_on, 'plans', plans, 'h', sale_h, 'gift', true) from course_cfg where id = 1),
     'lessons', (select coalesce(jsonb_agg(to_jsonb(l) order by n), '[]') from course_lessons l),
     'members', (select coalesce(jsonb_agg(jsonb_build_object('sid', s.id, 'name', s.name, 'start', m.start_on, 'until', course_until(m.start_on), 'ended', on_ and now() >= course_until(m.start_on), 'active', m.active, 'plan', m.plan, 'gift', m.gift, 'rows', course_rows(s.id)) order by s.name), '[]')
                   from course_members m join students s on s.id = m.student_id cross join course_cfg),
@@ -415,11 +442,20 @@ begin
     'sum', (select jsonb_build_object('n', count(*), 'sum', coalesce(sum(amount), 0)) from course_pay where status = 'ok'));
 end $$;
 
+-- the admin page opens a video of the bucket: its length, a test, the preview
+create or replace function public.a_course_url(pw text, p_f text) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+begin
+  perform admin_only(pw);
+  if not course_file(p_f) then raise exception 'bad link'; end if;
+  return course_url(p_f, 3600);
+end $$;
+
 create or replace function public.a_course_img(pw text, p_id bigint) returns text
 language plpgsql security definer set search_path = public, extensions as $$
 begin perform admin_only(pw); return (select img from course_pay where id = p_id); end $$;
 
--- one change at a time: p_d = {on} | {due_days} | {tg} | {lesson: {n, skill, part, level, title, ready, d}} | {add: {sid, start, plan, move}} | {plan: {sid, plan}} | {pay: {id, ok}} | {pay_on} | {first} | {pause: {sid, active}} | {due: {sid, n, until}} | {mark: {sid, n, at, mark, note}}
+-- one change at a time: p_d = {on} | {due_days} | {tg} | {r2: {host, bucket, key, secret}} | {lesson: {n, skill, part, level, title, ready, d}} | {add: {sid, start, plan, move}} | {plan: {sid, plan}} | {pay: {id, ok}} | {pay_on} | {first} | {pause: {sid, active}} | {due: {sid, n, until}} | {mark: {sid, n, at, mark, note}}
 create or replace function public.a_course_set(pw text, p_d jsonb) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
 declare x jsonb; r course_pay; v_day date := greatest((now() at time zone 'Asia/Tashkent')::date, (select first_on from course_cfg where id = 1));
@@ -452,12 +488,18 @@ begin
     if coalesce(p_d ->> 'tg', '') !~ '^(https://t\.me/[A-Za-z0-9_+/-]{3,100})?$' then raise exception 'bad link'; end if;
     update course_cfg set tg_link = coalesce(p_d ->> 'tg', '') where id = 1;
   end if;
+  if p_d ? 'r2' then x := p_d -> 'r2';
+    if coalesce(x ->> 'host', '') !~ '^[0-9a-f]{32}(\.(eu|us))?\.r2\.cloudflarestorage\.com$' or coalesce(x ->> 'bucket', '') !~ '^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$'
+      or coalesce(x ->> 'key', '') !~ '^[A-Za-z0-9]{16,128}$' or coalesce(x ->> 'secret', '') !~ '^[A-Za-z0-9/+=]{32,128}$' then raise exception 'bad r2'; end if;
+    insert into course_r2 (id, host, bucket, key, secret) values (1, x ->> 'host', x ->> 'bucket', x ->> 'key', x ->> 'secret')
+      on conflict (id) do update set host = excluded.host, bucket = excluded.bucket, key = excluded.key, secret = excluded.secret, at = now();
+  end if;
   if p_d ? 'due_days' then update course_cfg set due_days = (p_d ->> 'due_days')::int where id = 1; end if;
   if p_d ? 'lesson' then x := p_d -> 'lesson';
     if length(x::text) > 200000 or jsonb_typeof(coalesce(x -> 'd', '{}')) <> 'object' then raise exception 'bad input'; end if;
     if exists (select 1 from course_lessons l join course_work w on w.n = l.n and (w.ex_at is not null or w.hw_at is not null) where l.n = (x ->> 'n')::int
         and jsonb_array_length(coalesce(l.d -> 'ex', '[]')) <> jsonb_array_length(coalesce(x #> '{d,ex}', '[]'))) then raise exception 'already used'; end if;
-    if exists (select 1 from (values (x #>> '{d,video}'), (x #>> '{d,expl}')) v(u) where coalesce(u, '') <> '' and u !~ '^https://') then raise exception 'bad link'; end if;
+    if exists (select 1 from (values (x #>> '{d,video}'), (x #>> '{d,expl}')) v(u) where coalesce(u, '') <> '' and u !~ '^https://' and not course_file(u)) then raise exception 'bad link'; end if;
     if coalesce((x ->> 'ready')::boolean, false) and (coalesce(x #>> '{d,video}', '') = '' or coalesce((x #>> '{d,len}')::numeric, 0) <= 0 or (coalesce(x #>> '{d,expl}', '') <> '' and coalesce((x #>> '{d,elen}')::numeric, 0) <= 0)) then raise exception 'no length'; end if;
     insert into course_lessons (n, skill, part, level, title, ready, d)
       values ((x ->> 'n')::int, x ->> 'skill', coalesce(x ->> 'part', ''), coalesce(x ->> 'level', ''), coalesce(x ->> 'title', ''), coalesce((x ->> 'ready')::boolean, false), coalesce(x -> 'd', '{}'))
@@ -496,12 +538,12 @@ end $$;
 -- ---------- who may call what ----------
 revoke all on function public.course_in(uuid), public.course_until(date), public.course_due(text, public.course_lessons, public.course_work), public.course_st(timestamptz, timestamptz), public.course_rows(uuid),
   public.course_take(uuid, text, int), public.course_view(int, public.course_work), public.course_norm(text), public.course_up(uuid), public.course_exn(jsonb), public.course_step(text, public.course_lessons, public.course_work, boolean), public.course_next(uuid, int), public.course_retry(uuid), public.course_gift_days(text), public.course_gift(uuid),
-  public.course_books_ready(), public.course_books_call(uuid), public.course_books(text, boolean), public.course_books_undo(uuid), public.course_books_wait(), public.course_book_save(text, text) from public, anon, authenticated;
+  public.course_file(text), public.course_url(text, int), public.course_books_ready(), public.course_books_call(uuid), public.course_books(text, boolean), public.course_books_undo(uuid), public.course_books_wait(), public.course_book_save(text, text) from public, anon, authenticated;
 grant execute on function public.course_books(text, boolean), public.course_books_undo(uuid), public.course_book_save(text, text) to service_role;
 drop function if exists public.course_seen(uuid, text, int, text);
 revoke all on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_watch(uuid, text, int, text, numeric, numeric, boolean), public.course_plans(uuid, text, boolean), public.course_buy(uuid, text, text, text, int), public.a_course_img(text, bigint), public.course_ex(uuid, text, int, jsonb),
-  public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_set(text, jsonb) from public;
+  public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_url(text, text), public.a_course_set(text, jsonb) from public;
 grant execute on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_watch(uuid, text, int, text, numeric, numeric, boolean), public.course_plans(uuid, text, boolean), public.course_buy(uuid, text, text, text, int), public.a_course_img(text, bigint), public.course_ex(uuid, text, int, jsonb),
-  public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_set(text, jsonb) to anon, authenticated;
+  public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_url(text, text), public.a_course_set(text, jsonb) to anon, authenticated;
 
 select 'ok: course_1229' as result;

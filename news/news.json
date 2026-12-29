@@ -2,6 +2,21 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "course_tab_1229",
+   "date": "2026-12-29",
+   "icon": "graduation-cap",
+   "color": "#1d4a78",
+   "go": "course",
+   "uz": {
+    "t": "Online courses alohida joyda",
+    "x": "Kirmasdan ham koʻrinadigan bosh sahifada «Online courses» endi oʻng chetda, menyudan alohida turadi. Bossangiz, kurs va tariflar ochiladi."
+   },
+   "en": {
+    "t": "Online courses has its own place",
+    "x": "On the home page for guests \"Online courses\" now stands at the right edge, apart from the menu. It opens the course and its plans."
+   }
+  },
+  {
    "id": "home5_1229",
    "date": "2026-12-29",
    "icon": "house",
