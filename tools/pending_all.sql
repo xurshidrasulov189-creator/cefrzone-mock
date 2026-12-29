@@ -10535,16 +10535,20 @@ select to_regprocedure('public.admin_ref(text)') is not null as taklif_stat_read
 -- FILE 42: tools/course_1229.sql  (online course: lessons, members, attendance, homework; off until the admin switches it on (new tables and functions; adds course members to hw_auth))
 -- =====================================================================
 -- =====================================================================
--- course_1229.sql (2026-12-29): the online course (view #course, admin view #courseadm). Idempotent. Part of tools/pending_all.sql (run that file).
+-- course_1229.sql (2026-12-29, second version: plans, payment, watch to the end): the online course (view #course, admin view #courseadm).
+-- Idempotent. Part of tools/pending_all.sql; it may also be run alone after it.
 --
---   course_cfg      one row: on/off (OFF until the admin switches it on), days of the week a lesson opens, days for the homework
---   course_lessons  lesson 1..24: skill, part, title and d = {video, word, expl, mat, ex, hw}. The texts are NOT in this public file.
---   course_members  who may study: the admin adds a student with a start date
---   course_work     one row per student and lesson: attendance, exercise result, homework, mark
+--   course_cfg      one row: lessons on/off (OFF until the admin switches them on), payment on/off (OFF until the admin opens it: Islamov 2026-12-29 "prices visible, locked"), prices, lesson days, days for the homework
+--   course_lessons  lesson 1..24: skill, part, title and d = {video, len, expl, elen, mat, ex, hw}. The texts are NOT in this public file.
+--   course_members  who has a plan (standard / pro / gold) and from which day
+--   course_work     one row per student and lesson: how far the videos were watched, exercise result, homework, mark
+--   course_win      the student's one 24-hour window with the lower price. It never starts again.
+--   course_pay      receipts of the course. Kept apart from pay_requests, so a course payment never adds Premium days
 --
--- The order of a lesson is kept here: lesson watched (code word from the recording) -> exercises -> explanation video + answers -> homework.
+-- The order of a lesson is kept here: video watched to the end -> exercises (sent once) -> practice video -> homework -> the next lesson.
+-- Standard has the lesson videos and materials only, so its next lesson opens after the video.
 -- Nobody but a member gets a title, a video link or an answer. Answers leave the database only after the student has sent the exercises.
--- Files go through the existing group bot (buckets hw-files, hw-audio): hw_auth lets a course member in.
+-- Files go through the existing group bot (buckets hw-files, hw-audio): hw_auth lets a Pro or Gold member in.
 -- =====================================================================
 
 do $$ begin
@@ -10582,18 +10586,74 @@ create table if not exists public.course_work (
   mark int check (mark between 0 and 5), note text, mark_at timestamptz,
   primary key (student_id, n)
 );
+alter table public.course_work add column if not exists pos numeric not null default 0, add column if not exists pos_at timestamptz,
+  add column if not exists epos numeric not null default 0, add column if not exists epos_at timestamptz, add column if not exists expl_at timestamptz;
+alter table public.course_members add column if not exists plan text not null default 'pro' check (plan in ('standard', 'pro', 'gold'));
+-- prices in soum: now = inside the student's first 24 hours (30% off, Islamov 2026-12-29), full = after them
+alter table public.course_cfg add column if not exists pay_on boolean not null default false, add column if not exists sale_h int not null default 24 check (sale_h between 1 and 240),
+  add column if not exists pay_off_at timestamptz, add column if not exists first_on date, add column if not exists v int not null default 1,
+  add column if not exists plans jsonb not null default '{"standard": {"now": 299000, "full": 427000}, "pro": {"now": 369000, "full": 527000}, "gold": {"now": 429000, "full": 613000}}';
+create table if not exists public.course_win (
+  student_id uuid primary key references public.students(id) on delete cascade,
+  ends_at timestamptz not null
+);
+create table if not exists public.course_pay (
+  id bigserial primary key,
+  student_id uuid not null references public.students(id) on delete cascade,
+  plan text not null check (plan in ('standard', 'pro', 'gold')),
+  amount int not null, sale boolean not null, img text not null,
+  status text not null default 'new' check (status in ('new', 'ok', 'no')),
+  created_at timestamptz not null default now(), decided_at timestamptz
+);
+create index if not exists course_pay_student on public.course_pay (student_id, created_at desc);
+create index if not exists course_pay_new on public.course_pay (created_at) where status = 'new';
+
+-- the first lesson list is taken back (Islamov writes his own syllabus): 24 empty lessons, once; lessons already filled in stay
+do $$ begin
+  if (select v from course_cfg where id = 1) < 2 then
+    insert into course_lessons (n, skill) select g, (array['listening', 'reading', 'writing', 'speaking'])[(g - 1) % 4 + 1] from generate_series(1, 24) g on conflict (n) do nothing;
+    update course_lessons set title = '', part = '', level = '' where not ready and d = '{}';
+    update course_lessons set ready = false where coalesce(d ->> 'len', '') = '';   -- a lesson needs the length of its video now
+    update course_cfg set v = 2 where id = 1;
+  end if;
+end $$;
 create index if not exists course_work_wait on public.course_work (hw_at) where hw_at is not null and mark_at is null;
 
 alter table public.course_cfg enable row level security;
 alter table public.course_lessons enable row level security;
 alter table public.course_members enable row level security;
 alter table public.course_work enable row level security;
-revoke all on table public.course_cfg, public.course_lessons, public.course_members, public.course_work from public, anon, authenticated;
+alter table public.course_win enable row level security;
+alter table public.course_pay enable row level security;
+revoke all on table public.course_cfg, public.course_lessons, public.course_members, public.course_work, public.course_win, public.course_pay from public, anon, authenticated;
 
 -- ---------- inside ----------
 create or replace function public.course_in(p_id uuid) returns boolean
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce((select on_ from course_cfg where id = 1), false) and exists (select 1 from course_members where student_id = p_id and active) $$;
+
+-- may upload homework files
+create or replace function public.course_up(p_id uuid) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select course_in(p_id) and exists (select 1 from course_members where student_id = p_id and plan <> 'standard') $$;
+
+-- how many exercises a lesson has
+create or replace function public.course_exn(d jsonb) returns int
+language sql immutable as $$ select case when jsonb_typeof(d -> 'ex') = 'array' then jsonb_array_length(d -> 'ex') else 0 end $$;
+
+-- the steps after the video that this lesson has and this plan includes: x exercises, e practice video, h homework; true = the homework step is open / the lesson is finished
+create or replace function public.course_step(p_plan text, l public.course_lessons, w public.course_work, p_end boolean) returns boolean
+language sql stable as $$
+  select w.seen_at is not null and (p_plan = 'standard' or (
+    (course_exn(l.d) = 0 or w.ex_at is not null) and (coalesce(l.d ->> 'expl', '') = '' or w.expl_at is not null)
+    and (not p_end or btrim(coalesce(l.d ->> 'hw', '')) = '' or w.hw_at is not null))) $$;
+
+-- the lesson before this one is finished (lessons that are not ready are skipped; a lesson once started stays open)
+create or replace function public.course_next(p_id uuid, p_n int) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select exists (select 1 from course_work where student_id = p_id and n = p_n and seen_at is not null)
+    or coalesce((select coalesce(course_step(m.plan, l, w, true), false) from course_members m join course_lessons l on l.n < p_n and l.ready left join course_work w on w.student_id = m.student_id and w.n = l.n
+                  where m.student_id = p_id order by l.n desc limit 1), true) $$;
 
 create or replace function public.course_open(p_start date, p_n int) returns timestamptz
 language sql stable security definer set search_path = public, extensions as $$
@@ -10610,9 +10670,9 @@ language sql stable as $$ select case when p_at < p_due then 'ok' when p_at is n
 create or replace function public.course_rows(p_id uuid) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
   select coalesce(jsonb_agg(jsonb_build_object('n', l.n, 'skill', l.skill, 'part', l.part, 'level', l.level, 'title', l.title,
-      'open_at', x.o, 'due', x.u, 'open', l.ready and now() >= x.o, 'ready', l.ready,
-      'seen', case when l.ready or w.seen_at is not null then course_st(w.seen_at, x.u) else 'wait' end, 'ex', case when w.ex_at is not null then jsonb_build_array(w.ex_ok, w.ex_n) end, 'locked', w.seen_at is null and w.tries >= 30,
-      'hw', case when l.ready or w.hw_first is not null then course_st(w.hw_first, x.u) else 'wait' end, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null) order by l.n), '[]'::jsonb)
+      'open_at', x.o, 'due', x.u, 'open', l.ready and now() >= x.o and course_next(p_id, l.n), 'ready', l.ready, 'done', coalesce(course_step(m.plan, l, w, true), false),
+      'seen', case when l.ready or w.seen_at is not null then course_st(w.seen_at, x.u) else 'wait' end, 'ex', case when w.ex_at is not null then jsonb_build_array(w.ex_ok, w.ex_n) end,
+      'hw', case when m.plan <> 'standard' and btrim(coalesce(l.d ->> 'hw', '')) <> '' and l.ready or w.hw_first is not null then course_st(w.hw_first, x.u) else 'wait' end, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null) order by l.n), '[]'::jsonb)
     from course_members m cross join course_lessons l left join course_work w on w.student_id = m.student_id and w.n = l.n
     cross join lateral (select course_open(m.start_on, l.n) o, coalesce(w.due_x, course_due(m.start_on, l.n)) u) x
    where m.student_id = p_id $$;
@@ -10626,6 +10686,7 @@ begin
   if not course_in(s.id) then raise exception 'not in the course'; end if;
   select * into m from course_members where student_id = s.id;
   if not exists (select 1 from course_lessons where n = p_n and ready) or now() < course_open(m.start_on, p_n) then raise exception 'lesson closed'; end if;
+  if not course_next(s.id, p_n) then raise exception 'finish the lesson before'; end if;
   insert into course_work (student_id, n) values (s.id, p_n) on conflict do nothing;
   select * into w from course_work where student_id = s.id and n = p_n for update;
   return w;
@@ -10637,46 +10698,101 @@ language sql immutable as $$ select btrim(regexp_replace(lower(translate(coalesc
 -- one lesson for the student: the steps that are not open yet are left out
 create or replace function public.course_view(p_n int, w public.course_work) returns jsonb
 language sql stable security definer set search_path = public, extensions as $$
-  select jsonb_strip_nulls(jsonb_build_object('n', l.n, 'skill', l.skill, 'part', l.part, 'level', l.level, 'title', l.title,
-      'video', l.d -> 'video', 'code', course_norm(l.d ->> 'word') <> '', 'mat', coalesce(l.d -> 'mat', '[]'), 'seen', w.seen_at is not null,
-      'exn', c.k, 'exdone', w.ex_at is not null, 'ok', w.ex_ok,
-      'ex', case when w.seen_at is not null then (select jsonb_agg(case when w.ex_at is null then e - 'a' - 'w' else e end order by i) from jsonb_array_elements(l.d -> 'ex') with ordinality q(e, i)) end,
-      'mine', w.ex, 'expl', case when c.d then l.d -> 'expl' end, 'hwopen', c.d, 'hw', case when c.d then l.d -> 'hw' end,
-      'sent', w.hw, 'sent_at', w.hw_at, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null,
-      'due', (select coalesce(w.due_x, course_due(m.start_on, l.n)) from course_members m where m.student_id = w.student_id)))
-    from course_lessons l cross join lateral (select k, w.seen_at is not null and (k = 0 or w.ex_at is not null) d
-      from (select case when jsonb_typeof(l.d -> 'ex') = 'array' then jsonb_array_length(l.d -> 'ex') else 0 end k) z) c
+  select jsonb_strip_nulls(jsonb_build_object('n', l.n, 'skill', l.skill, 'part', l.part, 'level', l.level, 'title', l.title, 'plan', m.plan,
+      'who', (select s.name || coalesce(' · +' || s.phone, '') from students s where s.id = w.student_id),   -- shown over the video, so a copied recording shows whose account it came from
+      'video', l.d -> 'video', 'len', l.d -> 'len', 'pos', w.pos, 'mat', coalesce(l.d -> 'mat', '[]'), 'seen', w.seen_at is not null,
+      'exn', case when c.p then course_exn(l.d) else 0 end, 'exdone', w.ex_at is not null, 'ok', w.ex_ok,
+      'ex', case when c.p and w.seen_at is not null then (select jsonb_agg(case when w.ex_at is null then e - 'a' - 'w' else e end order by i) from jsonb_array_elements(case when course_exn(l.d) > 0 then l.d -> 'ex' else '[]' end) with ordinality q(e, i)) end,
+      'mine', w.ex, 'hasexpl', c.p and coalesce(l.d ->> 'expl', '') <> '', 'explopen', c.x, 'expl', case when c.x then l.d -> 'expl' end, 'elen', l.d -> 'elen', 'epos', w.epos, 'expldone', w.expl_at is not null,
+      'hwopen', c.h, 'hw', case when c.h then l.d -> 'hw' end, 'end', course_step(m.plan, l, w, true),
+      'sent', w.hw, 'sent_at', w.hw_at, 'mark', w.mark, 'note', w.note, 'checked', w.mark_at is not null, 'due', coalesce(w.due_x, course_due(m.start_on, l.n))))
+    from course_lessons l join course_members m on m.student_id = w.student_id
+    cross join lateral (select m.plan <> 'standard' p, m.plan <> 'standard' and w.seen_at is not null and (course_exn(l.d) = 0 or w.ex_at is not null) x, m.plan <> 'standard' and course_step(m.plan, l, w, false) h) c
    where l.n = p_n $$;
 
 -- ---------- the student ----------
+-- a receipt with the lower price, sent in the window, was refused less than 48 hours ago: a corrected one keeps the price
+create or replace function public.course_retry(p_id uuid) returns boolean
+language sql stable security definer set search_path = public, extensions as $$
+  select coalesce((select p.sale and p.status = 'no' and p.decided_at > now() - interval '48 hours'
+      and p.created_at < (select ends_at + interval '1 hour' from course_win where student_id = p_id) from course_pay p where p.student_id = p_id order by p.id desc limit 1), false) $$;
+
+-- the plans page. A guest gets the prices; a student also their window, their receipt and their plan. p_start: the plans are on the screen, so the 24 hours start (once)
+create or replace function public.course_plans(p_sid uuid, p_pin text, p_start boolean) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students; c course_cfg; m course_members; e timestamptz; r jsonb;
+begin
+  select * into c from course_cfg where id = 1;
+  r := jsonb_build_object('plans', c.plans, 'h', c.sale_h, 'pay', c.pay_on, 'first', c.first_on, 'ready', (select count(*) from course_lessons where ready), 'on', c.on_);
+  if p_sid is null then return r; end if;
+  s := st_check(p_sid, p_pin);
+  select * into m from course_members where student_id = s.id;
+  if m.student_id is null and c.pay_on and p_start then insert into course_win values (s.id, now() + make_interval(hours => c.sale_h)) on conflict do nothing; end if;
+  select ends_at into e from course_win where student_id = s.id;
+  return r || jsonb_build_object('now', now(), 'ends', e, 'plan', m.plan, 'paused', not m.active, 'retry', course_retry(s.id),
+    'pend', (select jsonb_build_object('id', id, 'plan', plan, 'status', status, 'amount', amount) from course_pay where student_id = s.id order by id desc limit 1),
+    'card', case when c.pay_on then (select jsonb_build_object('card', card, 'holder', holder, 'note', note) from app_pay where id = 1) end);
+end $$;
+
+-- a receipt. The server sets the price: the lower one inside the window, when a refused receipt is sent again, or up to one hour
+-- after the window if the page still showed the lower price (p_sum = the price on the page; it only chooses between the two prices)
+create or replace function public.course_buy(p_sid uuid, p_pin text, p_plan text, p_img text, p_sum int) returns jsonb
+language plpgsql security definer set search_path = public, extensions as $$
+declare s students := st_check(p_sid, p_pin); c course_cfg; v_sale boolean; v_sum int; v_img text := p_img;
+begin
+  select * into c from course_cfg where id = 1;
+  if not c.pay_on and not coalesce(now() < c.pay_off_at + interval '1 hour', false) then raise exception 'pay closed'; end if;
+  if p_plan is null or p_plan not in ('standard', 'pro', 'gold') then raise exception 'bad plan'; end if;
+  if p_img is null or length(p_img) > 1200000 then raise exception 'bad image'; end if;
+  if p_img !~ '^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$' then raise exception 'bad image'; end if;
+  perform pg_advisory_xact_lock(hashtext('cpay:' || s.id::text));
+  if exists (select 1 from course_members where student_id = s.id) then raise exception 'already a member'; end if;
+  if exists (select 1 from course_pay where student_id = s.id and status = 'new') then raise exception 'waiting'; end if;
+  if (select count(*) from course_pay where student_id = s.id and created_at > now() - interval '1 day') >= 3 then raise exception 'too many'; end if;
+  v_sale := coalesce((select now() < ends_at or (p_sum = (c.plans -> p_plan ->> 'now')::int and now() < ends_at + interval '1 hour') from course_win where student_id = s.id), false)
+    or course_retry(s.id);
+  v_sum := (c.plans -> p_plan ->> case when v_sale then 'now' else 'full' end)::int;
+  update course_pay set img = '' where img <> '' and status <> 'new' and decided_at < now() - interval '90 days';
+  if pg_database_size(current_database()) > 470 * 1048576 or rate_add('course_img_day', 86400, octet_length(v_img)) > 40000000 then v_img := ''; end if;
+  insert into course_pay (student_id, plan, amount, sale, img) values (s.id, p_plan, v_sum, v_sale, v_img);
+  perform tg_send('🎓 Online course: yangi chek' || chr(10) || s.name || ', +' || coalesce(s.phone, '-') || chr(10) || initcap(p_plan) || ', ' || v_sum || ' soʻm' || case when v_sale then ' (24 soatlik narx)' else ' (toʻliq narx)' end
+    || case when v_img = '' then chr(10) || 'Chek rasmi saqlanmadi (bazada joy kam), oʻquvchidan soʻrang.' else '' end || chr(10) || 'Chekni koʻrish va tasdiqlash: cefrprepxr.uz/#courseadm');
+  return course_plans(p_sid, p_pin, false);
+end $$;
+
 create or replace function public.course_me(p_sid uuid, p_pin text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare s students;
+declare s students; m course_members;
 begin
   s := st_check(p_sid, p_pin);
-  if not course_in(s.id) then return jsonb_build_object('in', false); end if;
-  return jsonb_build_object('in', true, 'start', (select start_on from course_members where student_id = s.id), 'lessons', course_rows(s.id));
+  select * into m from course_members where student_id = s.id and active;
+  if m.student_id is null then return jsonb_build_object('in', false); end if;
+  if not course_in(s.id) then return jsonb_build_object('in', true, 'plan', m.plan, 'soon', true, 'first', (select first_on from course_cfg where id = 1)); end if;
+  return jsonb_build_object('in', true, 'plan', m.plan, 'start', m.start_on, 'lessons', course_rows(s.id));
 end $$;
 
 create or replace function public.course_lesson(p_sid uuid, p_pin text, p_n int) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin return course_view(p_n, course_take(p_sid, p_pin, p_n)); end $$;
 
--- attendance: the code word said in the recording (30 tries; without a word in the lesson one tap is enough)
-create or replace function public.course_seen(p_sid uuid, p_pin text, p_n int, p_word text) returns jsonb
+-- how far a video was watched (p_k: 'v' the lesson, 'e' the practice video). The clock starts at p_play; a new place counts only as fast as real time goes,
+-- so a jump forward is not accepted. At the end the step is closed: attendance for the lesson, the homework for the practice video.
+create or replace function public.course_watch(p_sid uuid, p_pin text, p_n int, p_k text, p_pos numeric, p_dur numeric, p_play boolean) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
-declare w course_work := course_take(p_sid, p_pin, p_n); k text;
+declare w course_work := course_take(p_sid, p_pin, p_n); l course_lessons; v boolean := p_k = 'v'; o numeric; t timestamptz; q numeric; k numeric; v_end boolean;
 begin
-  if w.seen_at is null then
-    select course_norm(d ->> 'word') into k from course_lessons where n = p_n;
-    if k <> '' and w.tries >= 30 then return jsonb_build_object('e', 'tries'); end if;
-    if k <> '' and course_norm(left(p_word, 60)) <> k then
-      update course_work set tries = tries + 1 where student_id = w.student_id and n = p_n;
-      return jsonb_build_object('e', 'word');
-    end if;
-    update course_work set seen_at = now() where student_id = w.student_id and n = p_n returning * into w;
-  end if;
-  return course_view(p_n, w);
+  if p_k is null or p_k not in ('v', 'e') or p_pos is null or p_pos < 0 or p_pos > 36000 then raise exception 'bad input'; end if;
+  select * into l from course_lessons where n = p_n;
+  if coalesce(l.d ->> case when v then 'video' else 'expl' end, '') = '' then raise exception 'no video'; end if;
+  if not v and not coalesce((course_view(p_n, w) ->> 'explopen')::boolean, false) then raise exception 'exercises first'; end if;
+  o := case when v then w.pos else w.epos end; t := case when v then w.pos_at else w.epos_at end;
+  k := (l.d ->> case when v then 'len' else 'elen' end)::numeric;     -- the admin page finds it from the link; without it a lesson cannot be ready
+  q := case when p_play or t is null then o else greatest(o, least(p_pos, o + extract(epoch from clock_timestamp() - t) * 1.1 + 3)) end;
+  v_end := coalesce(k, 0) > 0 and q >= k - greatest(4, k * 0.03);
+  if v then update course_work set pos = q, pos_at = clock_timestamp(), seen_at = coalesce(seen_at, case when v_end then now() end) where student_id = w.student_id and n = p_n returning * into w;
+  else update course_work set epos = q, epos_at = clock_timestamp(), expl_at = coalesce(expl_at, case when v_end then now() end) where student_id = w.student_id and n = p_n returning * into w; end if;
+  if v_end then return course_view(p_n, w); end if;
+  return jsonb_build_object('pos', q);
 end $$;
 
 -- exercises are sent once: the server counts them, then the answers and the explanation video open
@@ -10684,6 +10800,7 @@ create or replace function public.course_ex(p_sid uuid, p_pin text, p_n int, p_a
 language plpgsql security definer set search_path = public, extensions as $$
 declare w course_work := course_take(p_sid, p_pin, p_n); x jsonb; k int; c int;
 begin
+  if exists (select 1 from course_members where student_id = w.student_id and plan = 'standard') then raise exception 'not in the plan'; end if;
   if w.seen_at is null then raise exception 'watch first'; end if;
   if w.ex_at is null then
     select d -> 'ex' into x from course_lessons where n = p_n;
@@ -10703,7 +10820,7 @@ create or replace function public.course_hw(p_sid uuid, p_pin text, p_n int, p_t
 language plpgsql security definer set search_path = public, extensions as $$
 declare w course_work := course_take(p_sid, p_pin, p_n); t text := left(btrim(coalesce(p_text, '')), 6000); f jsonb := coalesce(p_files, '[]'::jsonb);
 begin
-  if not (course_view(p_n, w) ->> 'hwopen')::boolean then raise exception 'exercises first'; end if;
+  if not (course_view(p_n, w) ->> 'hwopen')::boolean then raise exception 'steps first'; end if;
   if w.mark_at is not null then raise exception 'already checked'; end if;
   if w.hw_tries >= 20 then raise exception 'too many'; end if;
   if jsonb_typeof(f) <> 'array' or jsonb_array_length(f) > 8 then raise exception 'bad input'; end if;
@@ -10719,22 +10836,50 @@ create or replace function public.a_course(pw text) returns jsonb
 language plpgsql security definer set search_path = public, extensions as $$
 begin
   perform admin_only(pw);
-  return jsonb_build_object('cfg', (select jsonb_build_object('on', on_, 'off', to_jsonb(off), 'due_days', due_days) from course_cfg where id = 1),
+  return jsonb_build_object('cfg', (select jsonb_build_object('on', on_, 'off', to_jsonb(off), 'due_days', due_days, 'pay', pay_on, 'first', first_on, 'plans', plans, 'h', sale_h) from course_cfg where id = 1),
     'lessons', (select coalesce(jsonb_agg(to_jsonb(l) order by n), '[]') from course_lessons l),
-    'members', (select coalesce(jsonb_agg(jsonb_build_object('sid', s.id, 'name', s.name, 'start', m.start_on, 'active', m.active, 'rows', course_rows(s.id)) order by s.name), '[]')
+    'members', (select coalesce(jsonb_agg(jsonb_build_object('sid', s.id, 'name', s.name, 'start', m.start_on, 'active', m.active, 'plan', m.plan, 'rows', course_rows(s.id)) order by s.name), '[]')
                   from course_members m join students s on s.id = m.student_id),
     'work', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select s.id sid, s.name, w.n, w.hw, w.hw_at, w.ex_ok, w.ex_n, w.hw_at >= coalesce(w.due_x, course_due(m.start_on, w.n)) late
                from course_work w join students s on s.id = w.student_id join course_members m on m.student_id = w.student_id
-               where w.hw_at is not null and w.mark_at is null order by w.hw_at limit 100) q));
+               where w.hw_at is not null and w.mark_at is null order by w.hw_at limit 100) q),
+    'pays', (select coalesce(jsonb_agg(to_jsonb(q)), '[]') from (select p.id, s.name, s.phone, p.plan, p.amount, p.sale, p.status, p.created_at, p.decided_at, p.img <> '' img from course_pay p join students s on s.id = p.student_id
+               order by p.status = 'new' desc, p.id desc limit 60) q),
+    'sum', (select jsonb_build_object('n', count(*), 'sum', coalesce(sum(amount), 0)) from course_pay where status = 'ok'));
 end $$;
 
--- one change at a time: p_d = {on} | {off, due_days} | {lesson: {n, skill, part, level, title, ready, d}} | {add: {sid, start, move}} | {reset: {sid, n}} | {pause: {sid, active}} | {due: {sid, n, until}} | {mark: {sid, n, at, mark, note}}
+create or replace function public.a_course_img(pw text, p_id bigint) returns text
+language plpgsql security definer set search_path = public, extensions as $$
+begin perform admin_only(pw); return (select img from course_pay where id = p_id); end $$;
+
+-- one change at a time: p_d = {on} | {off, due_days} | {lesson: {n, skill, part, level, title, ready, d}} | {add: {sid, start, plan, move}} | {plan: {sid, plan}} | {pay: {id, ok}} | {pay_on} | {first} | {pause: {sid, active}} | {due: {sid, n, until}} | {mark: {sid, n, at, mark, note}}
 create or replace function public.a_course_set(pw text, p_d jsonb) returns boolean
 language plpgsql security definer set search_path = public, extensions as $$
-declare x jsonb;
+declare x jsonb; r course_pay; v_day date := greatest((now() at time zone 'Asia/Tashkent')::date, (select first_on from course_cfg where id = 1));
 begin
   perform admin_only(pw);
-  if p_d ? 'on' then update course_cfg set on_ = (p_d ->> 'on')::boolean where id = 1; end if;
+  if p_d ? 'on' then
+    -- the students who paid before the lessons were open start on the day they open
+    if (p_d ->> 'on')::boolean and not (select on_ from course_cfg where id = 1) then
+      update course_members m set start_on = v_day where (start_on < v_day or exists (select 1 from course_pay y where y.student_id = m.student_id and y.status = 'ok')) and not exists (select 1 from course_work w where w.student_id = m.student_id);
+    end if;
+    update course_cfg set on_ = (p_d ->> 'on')::boolean where id = 1;
+  end if;
+  if p_d ? 'pay_on' then
+    -- while payment is locked the students' 24 hours stand still
+    if (p_d ->> 'pay_on')::boolean then update course_win set ends_at = ends_at + (now() - c.pay_off_at) from course_cfg c where c.id = 1 and not c.pay_on and ends_at > c.pay_off_at; end if;
+    update course_cfg set pay_off_at = case when (p_d ->> 'pay_on')::boolean then null when pay_on then now() else pay_off_at end, pay_on = (p_d ->> 'pay_on')::boolean where id = 1;
+  end if;
+  if p_d ? 'first' then update course_cfg set first_on = nullif(p_d ->> 'first', '')::date where id = 1; end if;
+  if p_d ? 'pay' then x := p_d -> 'pay';
+    select * into r from course_pay where id = (x ->> 'id')::bigint for update;
+    if r.id is null or r.status <> 'new' then raise exception 'changed'; end if;
+    update course_pay set status = case when (x ->> 'ok')::boolean then 'ok' else 'no' end, decided_at = now() where id = r.id;
+    if (x ->> 'ok')::boolean then
+      insert into course_members (student_id, start_on, plan) values (r.student_id, v_day, r.plan) on conflict (student_id) do update set plan = excluded.plan, active = true;
+    end if;
+  end if;
+  if p_d ? 'plan' then x := p_d -> 'plan'; update course_members set plan = x ->> 'plan' where student_id = (x ->> 'sid')::uuid; end if;
   if p_d ? 'off' then update course_cfg set off = (select array_agg(distinct v::int order by v::int) from jsonb_array_elements_text(p_d -> 'off') v) where id = 1; end if;
   if p_d ? 'due_days' then update course_cfg set due_days = (p_d ->> 'due_days')::int where id = 1; end if;
   if p_d ? 'lesson' then x := p_d -> 'lesson';
@@ -10742,13 +10887,14 @@ begin
     if exists (select 1 from course_lessons l join course_work w on w.n = l.n and (w.ex_at is not null or w.hw_at is not null) where l.n = (x ->> 'n')::int
         and jsonb_array_length(coalesce(l.d -> 'ex', '[]')) <> jsonb_array_length(coalesce(x #> '{d,ex}', '[]'))) then raise exception 'already used'; end if;
     if exists (select 1 from (values (x #>> '{d,video}'), (x #>> '{d,expl}')) v(u) where coalesce(u, '') <> '' and u !~ '^https://') then raise exception 'bad link'; end if;
+    if coalesce((x ->> 'ready')::boolean, false) and (coalesce(x #>> '{d,video}', '') = '' or coalesce((x #>> '{d,len}')::numeric, 0) <= 0 or (coalesce(x #>> '{d,expl}', '') <> '' and coalesce((x #>> '{d,elen}')::numeric, 0) <= 0)) then raise exception 'no length'; end if;
     insert into course_lessons (n, skill, part, level, title, ready, d)
       values ((x ->> 'n')::int, x ->> 'skill', coalesce(x ->> 'part', ''), coalesce(x ->> 'level', ''), coalesce(x ->> 'title', ''), coalesce((x ->> 'ready')::boolean, false), coalesce(x -> 'd', '{}'))
       on conflict (n) do update set skill = excluded.skill, part = excluded.part, level = excluded.level, title = excluded.title, ready = excluded.ready, d = excluded.d;
   end if;
   if p_d ? 'add' then x := p_d -> 'add';
     if not coalesce((x ->> 'move')::boolean, false) and exists (select 1 from course_members where student_id = (x ->> 'sid')::uuid) then raise exception 'already a member'; end if;
-    insert into course_members (student_id, start_on) values ((x ->> 'sid')::uuid, (x ->> 'start')::date)
+    insert into course_members (student_id, start_on, plan) values ((x ->> 'sid')::uuid, (x ->> 'start')::date, coalesce(x ->> 'plan', 'pro'))
       on conflict (student_id) do update set start_on = excluded.start_on;
   end if;
   if p_d ? 'pause' then x := p_d -> 'pause'; update course_members set active = (x ->> 'active')::boolean where student_id = (x ->> 'sid')::uuid; end if;
@@ -10756,8 +10902,6 @@ begin
     insert into course_work (student_id, n, due_x) select student_id, (x ->> 'n')::int, ((x ->> 'until')::date + 1)::timestamp at time zone 'Asia/Tashkent' from course_members where student_id = (x ->> 'sid')::uuid
       on conflict (student_id, n) do update set due_x = excluded.due_x;
   end if;
-  -- the code word was refused 30 times: the student may try again
-  if p_d ? 'reset' then x := p_d -> 'reset'; update course_work set tries = 0 where student_id = (x ->> 'sid')::uuid and n = (x ->> 'n')::int; end if;
   if p_d ? 'mark' then x := p_d -> 'mark';
     update course_work set mark = (x ->> 'mark')::int, note = left(btrim(coalesce(x ->> 'note', '')), 2000), mark_at = now()
      where student_id = (x ->> 'sid')::uuid and n = (x ->> 'n')::int and hw_at = (x ->> 'at')::timestamptz;  -- the version the teacher has seen
@@ -10770,18 +10914,20 @@ end $$;
 do $$
 declare s text := pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure); a text := 'if not exists (select 1 from hw_members m';
 begin
-  if s !~ 'course_in' then
+  if s ~ 'course_in\(' then execute replace(s, 'course_in(', 'course_up('); s := 'course_up'; end if;     -- the first version let every member in
+  if s !~ 'course_up' then
     if position(a in s) = 0 then raise exception 'course_1229: hw_auth has changed'; end if;
-    execute replace(s, a, 'if not course_in(s.id) and not exists (select 1 from hw_members m');
+    execute replace(s, a, 'if not course_up(s.id) and not exists (select 1 from hw_members m');
   end if;
 end $$;
 
 -- ---------- who may call what ----------
 revoke all on function public.course_in(uuid), public.course_open(date, int), public.course_due(date, int), public.course_st(timestamptz, timestamptz), public.course_rows(uuid),
-  public.course_take(uuid, text, int), public.course_view(int, public.course_work), public.course_norm(text) from public, anon, authenticated;
-revoke all on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_seen(uuid, text, int, text), public.course_ex(uuid, text, int, jsonb),
+  public.course_take(uuid, text, int), public.course_view(int, public.course_work), public.course_norm(text), public.course_up(uuid), public.course_exn(jsonb), public.course_step(text, public.course_lessons, public.course_work, boolean), public.course_next(uuid, int), public.course_retry(uuid) from public, anon, authenticated;
+drop function if exists public.course_seen(uuid, text, int, text);
+revoke all on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_watch(uuid, text, int, text, numeric, numeric, boolean), public.course_plans(uuid, text, boolean), public.course_buy(uuid, text, text, text, int), public.a_course_img(text, bigint), public.course_ex(uuid, text, int, jsonb),
   public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_set(text, jsonb) from public;
-grant execute on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_seen(uuid, text, int, text), public.course_ex(uuid, text, int, jsonb),
+grant execute on function public.course_me(uuid, text), public.course_lesson(uuid, text, int), public.course_watch(uuid, text, int, text, numeric, numeric, boolean), public.course_plans(uuid, text, boolean), public.course_buy(uuid, text, text, text, int), public.a_course_img(text, bigint), public.course_ex(uuid, text, int, jsonb),
   public.course_hw(uuid, text, int, text, jsonb), public.a_course(text), public.a_course_set(text, jsonb) to anon, authenticated;
 
 select 'ok: course_1229' as result;
@@ -11191,9 +11337,10 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.ref_count(text)', 'execute') and not has_function_privilege('anon', 'public.ref_mine(text, text)', 'execute')
          and not has_table_privilege('anon', 'public.refs', 'select') taklif_ready,
        to_regprocedure('public.admin_ref(text)') is not null taklif_stat_ready,
-       to_regprocedure('public.a_course_set(text, jsonb)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 'course_in'
+       to_regprocedure('public.a_course_set(text, jsonb)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 'course_up'
          and not has_function_privilege('anon', 'public.course_view(int, public.course_work)', 'execute') and not has_function_privilege('anon', 'public.course_rows(uuid)', 'execute')
-         and not has_table_privilege('anon', 'public.course_lessons', 'select') course_ready,
+         and not has_table_privilege('anon', 'public.course_lessons', 'select')
+         and not has_table_privilege('anon', 'public.course_pay', 'select') and not has_function_privilege('anon', 'public.course_up(uuid)', 'execute') course_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
