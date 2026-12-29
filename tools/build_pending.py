@@ -69,6 +69,7 @@ LAST = [
     ('crm_1227.sql', 'CRM: pipeline, student card, tasks, messages; the automatic rules are off until the admin switches them on (new tables and functions only)'),
     ('taklif_1227.sql', 'invite friends: 5 = 3 days, 10 = one month of Standard, in the student bot; off until the admin switches it on (new tables and functions only)'),
     ('taklif_stat_1227.sql', 'admin_ref for Statistika: what the announcement of the invitation promotion brought (one read-only function)'),
+    ('course_1229.sql', 'online course: lessons, members, attendance, homework; off until the admin switches it on (new tables and functions; adds course members to hw_auth)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
 # homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again
@@ -156,6 +157,9 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.ref_count(text)', 'execute') and not has_function_privilege('anon', 'public.ref_mine(text, text)', 'execute')
          and not has_table_privilege('anon', 'public.refs', 'select') taklif_ready,
        to_regprocedure('public.admin_ref(text)') is not null taklif_stat_ready,
+       to_regprocedure('public.a_course_set(text, jsonb)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 'course_in'
+         and not has_function_privilege('anon', 'public.course_view(int, public.course_work)', 'execute') and not has_function_privilege('anon', 'public.course_rows(uuid)', 'execute')
+         and not has_table_privilege('anon', 'public.course_lessons', 'select') course_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'

@@ -727,3 +727,5 @@ section.ph.hq .eyb{align-self:flex-start}section.ph.hq .lsub.lfo{order:0;justify
 /* sign-up page: what the student has already done, on top */
 .uacc{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--mint-s,#e2f8ee);color:var(--ink);line-height:1.45;font-size:15.5px}.uacc b{display:block;font-size:17px}
 html[data-pt=dark] .uacc{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
+/* a fifth card (Online course) fills its own row */
+#pdLinks .pd4k>button:last-child:nth-child(4n+1):not(:first-child){grid-column:1/-1}

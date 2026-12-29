@@ -121,6 +121,8 @@
   const LIc = n => window.LI ? LI(n) : '';
   /* 1 = the AI chat is shown as "coming soon" and does nothing (Islamov 2026-12-26). What must be ready before 0: brand/aichat.js */
   window.AICHAT_SOON = 1;
+  /* 1 = the online course is shown as "coming soon" (Islamov 2026-12-29). What must be ready before 0: brand/course.js */
+  window.COURSE_SOON = 1;
   function prepCats() {
     const has = k => !!(window.RV && RV[k]);
     return {
@@ -129,7 +131,8 @@
         ['listening', 'headphones', '#14a39a', 'Listening', T(`${CN('listening')} tests with audio`, `${CN('listening')} ta test · audio bilan`)],
         ['writing', 'pen-line', '#e0702e', 'Writing', T(`${CN('writing')} tests · tasks and feedback`, `${CN('writing')} ta test · topshiriq va feedback`)],
         ['learn', 'mic', '#9b4fc4', 'Speaking', T('Topics, sample answers, words', 'Mavzular, namuna javoblar, soʻzlar')],
-      ],
+        has('course') && ['course', 'graduation-cap', '#2a4f86', 'Online course', window.COURSE_SOON ? T('Coming soon', 'Tez orada') : T('24 recorded lessons and homework', '24 ta yozilgan dars va uyga vazifa')],
+      ].filter(Boolean),
       live: [], /* 2026-12-14 simplify: live coach removed (8 opens in 30 days); duel moved to Mashq */
       mlx: [], /* Speaking mock now sits at the top of the Speaking page (2026-12-12 merge) */
       ex: [
@@ -209,7 +212,7 @@
   const PG = {
     tests: 'ml', reading: 'ml', rpart: 'ml', rtest: 'ml', rprem: 'premium', lstrat: 'ml', weekly: 'ml', listening: 'ml', lpart: 'ml', ltest: 'ml',
     writing: 'ml', wtask: 'ml', wtest: 'ml', wres: 'ml', whist: 'ml', wtpl: 'ml', wdrill: 'ml', wbuild: 'ml', learn: 'ml', topic: 'ml', vocab: 'ml', pmock: 'ml',
-    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', wpath: 'ex', duel: 'ex', aichat: 'ex',
+    grammar: 'ex', gram: 'ex', articles: 'ex', article: 'ex', wpath: 'ex', duel: 'ex', aichat: 'ex', course: 'ml',
     demo: 'ex', score: 'ex', words: 'ex', cards: 'ex', map: 'ex', mistakes: 'ex', level: 'ex', darajam: 'ex', shadow: 'ml',
     hw: 'me', hwl: 'me', hwp: 'me', hwb: 'me', hwv: 'me', hws: 'me', hwsc: 'me', plan: 'plan', today: 'plan', goal: 'plan', month: 'plan', leaders: 'me', friends: 'me', squad: 'me', chat: 'me', voice: 'me', premium: 'premium', account: 'me', certs: 'me', cert: 'me',
   };
