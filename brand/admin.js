@@ -89,7 +89,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=20';
+  const AD_SRC = 'brand/adstats.js?v=21';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });

@@ -27,7 +27,7 @@ His own latest words win over this file, and this file wins over the four source
    **Our own habits, seen when the last nine videos were put side by side (2026-12-24). Break at least three each time:**
    - flat one-colour background with one object in the middle → a real place, a photo, a texture, an off-centre frame;
    - two- or three-word subtitle at the same height, often in a small dark box → other place, size, or words written into the scene;
-   - the same last card: "Telegram kanalga oʻting", white channel card, @cefrpre_p button, three chips, logo → keep the action, give it a new form from this video's world (written by hand, on a door, in a notebook);
+   - the same last card: "Telegram kanalga oʻting", white channel card, channel button (the old @cefrpre_p name is dead since 2026-12-29: never show it), three chips, logo → keep the action, give it a new form from this video's world (written by hand, on a door, in a notebook);
    - platform screen as an upright card in the middle → full-frame crop, laptop, over the shoulder, tilted, inside an object.
    **Sample:** choose the Pinterest sample that fits the idea or script from `KUTUBXONA.md` without asking him, not the one used last time. Write its number and the seconds you borrow in `plan.md`. Technique only: never its footage, music or characters.
 4. **2–3 visible techniques** from the table below, not the pair used last time, each with its planned second.
