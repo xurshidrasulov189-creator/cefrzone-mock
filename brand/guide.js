@@ -178,7 +178,7 @@
     'sanalar', 'p10', 'topic', 'vocab', 'pmock', 'coach', 'leaders', 'friends', 'squad', 'chat', 'voice', 'plan', 'cards', 'month', 'goal', 'words', 'mistakes', 'today', 'level', 'map', 'score', 'darajam', 'calc', 'predict',
     'shadow', 'duel', 'weekly', 'articles', 'article', 'grammar', 'gram', 'hw', 'hwb', 'hwl', 'hwp', 'hws', 'hwsc', 'hwwr', 'hwsh', 'hwv', 'hwart', 'hwpx', 'hwfilm', 'hwrd', 'hwls', 'hwgr', 'certs', 'yutuqlar', 'lstrat', 'chk', 'wpath', 'kanal', 'intro', 'first', 'botul']);
   if (!window.AICHAT_SOON) GATED.add('aichat'); /* while it is only a "coming soon" page a guest may read it */
-  if (!window.COURSE_SOON) GATED.add('course');
+  GATED.add('coursepay'); /* the plans themselves are open to guests (view 'course') */
   const NAME = { course: 'Online course', aichat: T2('AI assistant', 'AI yordamchi'), reading: 'Reading', listening: 'Listening', writing: 'Writing', learn: 'Speaking', coach: 'Speaking coach', friends: T2('Friends', 'Doʻstlar'), squad: 'Squad', chat: 'Chat', voice: T2('Speaking together', 'Birga Speaking'), pmock: 'Speaking mock', duel: T2('Duel', 'Duel'),
     weekly: T2('Mock of the week', 'Hafta mocki'), level: T2('Level test', 'Daraja testi'), articles: T2('Articles', 'Maqolalar'), grammar: T2('Grammar', 'Grammatika'),
     words: T2('My words', 'Lugʻatim'), today: T2('Today\'s 20 minutes', 'Bugungi 20 daqiqa'), plan: T2('My plan', 'Mening rejam'), demo: 'Speaking demo', hw: T2('Homework', 'Uyga vazifa'),

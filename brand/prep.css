@@ -729,3 +729,7 @@ section.ph.hq .eyb{align-self:flex-start}section.ph.hq .lsub.lfo{order:0;justify
 html[data-pt=dark] .uacc{background:color-mix(in srgb,var(--acc) 14%,var(--card))}
 /* a fifth card (Online course) fills its own row */
 #pdLinks .pd4k>button:last-child:nth-child(4n+1):not(:first-child){grid-column:1/-1}
+/* the online course on the landing page */
+.lcb{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;padding:42px 40px;border-radius:30px;color:#fff;background:radial-gradient(110% 130% at 100% 0,#245b8f 0,transparent 55%),linear-gradient(150deg,#123358,#081a30)}.lcb .lce{display:inline-flex;align-items:center;gap:8px;color:#3ddc97;font-weight:700}html body .lcb h2{color:#fff;font-size:clamp(28px,4vw,42px);line-height:1.1;margin:12px 0 12px}.lcb p{margin:0 0 22px;color:#c8d8ea;font-size:17px;line-height:1.5;max-width:44ch}
+.lcb ol{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:12px}.lcb ol::before{content:"";position:absolute;left:23px;top:24px;bottom:24px;width:2px;background:linear-gradient(#3ddc97 70%,rgba(255,255,255,.2))}.lcb li{position:relative;display:flex;align-items:center;gap:15px;font-size:17px}.lcb li span{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#3ddc97;color:#062a1b;font-size:22px}.lcb li.nx{color:#c8d8ea}.lcb li.nx span{background:#1b3a60;color:#fff}
+@media(max-width:760px){.lcb{grid-template-columns:1fr;padding:28px 20px;border-radius:24px;gap:26px}.lcb .pri{width:100%}}

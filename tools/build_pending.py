@@ -157,9 +157,10 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_function_privilege('anon', 'public.ref_count(text)', 'execute') and not has_function_privilege('anon', 'public.ref_mine(text, text)', 'execute')
          and not has_table_privilege('anon', 'public.refs', 'select') taklif_ready,
        to_regprocedure('public.admin_ref(text)') is not null taklif_stat_ready,
-       to_regprocedure('public.a_course_set(text, jsonb)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 'course_in'
+       to_regprocedure('public.a_course_set(text, jsonb)') is not null and pg_get_functiondef('public.hw_auth(uuid, text, text)'::regprocedure) ~ 'course_up'
          and not has_function_privilege('anon', 'public.course_view(int, public.course_work)', 'execute') and not has_function_privilege('anon', 'public.course_rows(uuid)', 'execute')
-         and not has_table_privilege('anon', 'public.course_lessons', 'select') course_ready,
+         and not has_table_privilege('anon', 'public.course_lessons', 'select')
+         and not has_table_privilege('anon', 'public.course_pay', 'select') and not has_function_privilege('anon', 'public.course_up(uuid)', 'execute') course_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,
        not exists (select 1 from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r'
