@@ -52,6 +52,26 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') track(false) });
 
+  /* ---------- sales partners (2026-12-29, tools/partner_1229.sql): ?src=<code> or startapp=<code> ----------
+     The code stays on the device although mls_src changes with the next link; the server is told about the click at once and about the
+     student as soon as somebody is logged in (before a payment is possible). The server decides, the site only reports. */
+  const PTN = ['shohruhbek'];
+  if (PREP()) try {
+    /* read from the address itself: Instagram adds its own utm_source, and SRC then says "ig". A click counts for 30 days, a new click starts them again */
+    let th = location.hash + '&' + location.search; try { th += '&' + (sessionStorage.getItem('mls_tgh') || '') } catch (e) { }
+    const Q = new URLSearchParams(location.search), hit = [Q.get('src'), Q.get('utm_source'), Q.get('ref'), (th.match(/tgWebAppStartParam=([a-z0-9_-]+)/i) || [])[1]].map(x => String(x || '').toLowerCase()).find(x => PTN.includes(x));
+    if (hit) localStorage.setItem('mls_ptn', hit + '|' + Date.now());
+    const [c0, at] = (localStorage.getItem('mls_ptn') || '').split('|'), code = Date.now() - +at < 30 * 864e5 ? c0 : ''; let busy = false, tries = 0;
+    const tell = async () => {
+      if (busy || tries > 5 || !ok() || (typeof isT === 'function' && isT())) return;
+      const me = typeof ME === 'function' ? ME() : null, k = me && me.sid || 'hit'; if (localStorage.getItem('mls_ptn_ok') === code + ':' + k || !me && localStorage.getItem('mls_ptn_ok')) return;
+      busy = true;
+      try { await rpc('partner_in', me && me.sid ? { p_dev: dev(), p_code: code, p_sid: me.sid, p_pin: me.pin } : { p_dev: dev(), p_code: code }); localStorage.setItem('mls_ptn_ok', code + ':' + k); tries = 0 } catch (e) { tries++ }
+      busy = false;
+    };
+    if (PTN.includes(code)) window.addEventListener('load', () => { tell(); setInterval(tell, 3e3) });
+  } catch (e) { }
+
   /* ---------- errors seen on students' devices ---------- */
   let errN = 0; const errSeen = new Set();
   function report(msg, src) {
@@ -89,7 +109,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=21';
+  const AD_SRC = 'brand/adstats.js?v=22';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -115,6 +135,16 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
     if (curV() === 'crm' && RV.crm !== crmStub) return RV.crm(id);
   };
   RV.crm = crmStub;
+  /* the sales partner's page: brand/partner.js, loaded the same way */
+  let ptP = null;
+  const ptnStub = async function () {
+    if (!isT() || !isAdm()) return go('teacher');
+    app.innerHTML = skel(4);
+    if (!ptP) ptP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'brand/partner.js?v=1'; s.onload = res; s.onerror = () => { ptP = null; s.remove(); rej(new Error('load')) }; document.head.appendChild(s) });
+    try { await ptP } catch (e) { if (curV() === 'partner') app.innerHTML = `<div class="card"><p>${T('Could not load this page. Check the internet and try again.', 'Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="partner">${T('Try again', 'Qayta urinish')}</button></div>`; return }
+    if (curV() === 'partner' && RV.partner !== ptnStub) return RV.partner();
+  };
+  RV.partner = ptnStub;
   /* the number on "CRM" in the menu; asked at most once in 3 minutes. Without tools/crm_1227.sql there is simply no number */
   let crAt = 0;
   function crmCount() {
@@ -133,7 +163,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
     tech: [T('Technical', 'Texnik'), T('Errors on students’ devices and the state of the data', 'Oʻquvchilar qurilmasidagi xatolar va maʼlumotlar holati')]
   });
   const MENU = () => [
-    [T('Main', 'Asosiy'), ['s:home', 'crm', 'courseadm', 'rpay']],
+    [T('Main', 'Asosiy'), ['s:home', 'crm', 'courseadm', 'rpay', 'partner']],
     [T('Teaching', 'Oʻqitish'), ['adtests', 'hwadm', 'hwrep', 'ustadm']],
     [T('Analytics', 'Tahlil'), ['s:people', 's:money', 's:content', 's:mkt']],
     [T('System', 'Tizim'), ['settings', 's:tech']]
@@ -144,6 +174,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
     crm: ['<path d="M3 5h18l-6.6 7.8v5.4L9.6 21v-8.2Z"/>', '<path d="M3.6 4h16.8a.8.8 0 0 1 .6 1.3l-6.6 7.5v4.9a1 1 0 0 1-.5.9l-3 1.8a.9.9 0 0 1-1.3-.8v-6.8L3 5.3A.8.8 0 0 1 3.6 4Z"/>'],
     courseadm: ['<rect x="2.5" y="4" width="19" height="13" rx="2.6"/>', '<rect x="2.5" y="4" width="19" height="13" rx="2.6"/><path d="M10.2 8v5l4.2-2.5Z"/><path d="M8 20.5h8"/>'],
     rpay: ['<rect x="2.5" y="5" width="19" height="14" rx="2.8"/>', '<rect x="2.5" y="5" width="19" height="14" rx="2.8"/><path d="M2.5 9.8h19"/><path d="M6.5 15h3.5"/>'],
+    partner: ['<circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/>', '<circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M18.5 5.5 5.5 18.5"/>'],
     adtests: ['<rect x="4.5" y="4" width="15" height="17.5" rx="2.6"/>', '<path d="M9 4H7.1a2.6 2.6 0 0 0-2.6 2.6v12.3a2.6 2.6 0 0 0 2.6 2.6h9.8a2.6 2.6 0 0 0 2.6-2.6V6.6A2.6 2.6 0 0 0 16.9 4H15"/><rect x="9" y="2.5" width="6" height="3.6" rx="1.3"/><path d="m8.8 13.6 2.2 2.2 4.4-4.6"/>'],
     hwadm: ['<path d="M5 3.5h12.5v17H5Z"/>', '<path d="M19 10.5V5.6a2.1 2.1 0 0 0-2.1-2.1H7.1A2.1 2.1 0 0 0 5 5.6v12.8a2.1 2.1 0 0 0 2.1 2.1h3.4"/><path d="M8.7 8h6.6M8.7 12h3.3"/><path d="m13.6 20.5.7-2.9 4.6-4.6a1.55 1.55 0 0 1 2.2 2.2l-4.6 4.6Z"/>'],
     hwrep: ['<path d="M4 20V13h4v7Zm6 0V8h4v12Zm6 0V4h4v16Z"/>', '<rect x="3.5" y="12.5" width="4.4" height="8" rx="1.2"/><rect x="9.8" y="8" width="4.4" height="12.5" rx="1.2"/><rect x="16.1" y="3.5" width="4.4" height="17" rx="1.2"/>'],
@@ -165,7 +196,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
   };
   const DI = k => { const c = ICO[k]; return c ? `<svg class="di" viewBox="0 0 24 24" aria-hidden="true"><g class="df">${c[0]}</g><g class="dl2">${c[1]}</g></svg>` : '' };
   const AD_NAME = window.__adName = 'Xurshidbek'; /* the panel greets the head admin by this name (Islamov, 2026-12-22) */
-  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm', 'crm', 'courseadm', 'adtests'];
+  const ADV = ['stats', 'teacher', 'settings', 'review', 'history', 'rpay', 'rres', 'lres', 'wteach', 'hwadm', 'hwst', 'hwrep', 'hwrs', 'ustadm', 'crm', 'courseadm', 'adtests', 'partner'];
   const UON = () => !!(window.uOn && uOn()); /* a teacher with a subscription is in their panel: the same look, own name, no search */
   const num = k => { try { return +sessionStorage.getItem(k) || 0 } catch (e) { return 0 } };
   const put = (el, h) => { if (el && el.innerHTML !== h) el.innerHTML = h };
