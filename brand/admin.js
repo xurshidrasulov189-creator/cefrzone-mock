@@ -77,19 +77,19 @@ body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999p
 .axtt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:0 0 18px;border-radius:15px;background:var(--card);border:1px solid var(--line);width:max-content;max-width:100%}.axtt::-webkit-scrollbar{display:none}
 html body.admx main>.axtt{margin-left:0;margin-right:0}
 html body .axtt button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:0;border-radius:11px;background:transparent!important;box-shadow:none;color:var(--mut);font-weight:700;font-size:14.5px}
-html body .axtt button:hover{color:var(--ink)}html body .axtt button.on{background:var(--sb,#0f2440)!important;color:#fff}html body .axtt button.on .di{color:var(--sb-acc,#3ddc97)}html[data-pt=dark] body .axtt button.on{background:#2b4260!important}
+html body .axtt button:hover{color:var(--ink)}html body .axtt button.on{background:var(--sb,#0f2440)!important;color:#fff}html body .axtt button.on .di{color:var(--sb-acc,#9cc3ff)}html[data-pt=dark] body .axtt button.on{background:#2b4260!important}
 @media(max-width:480px){html body .axtt{width:100%}html body .axtt button{flex:1;padding:0 6px;justify-content:center;font-size:13px}.axtt .di{display:none}}
 .axtc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}@media(max-width:1300px){.axtc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;padding:20px;white-space:normal;height:auto;color:var(--ink);background:var(--card);transition:transform .18s,box-shadow .18s}
 .axtc .t-rres{--c:var(--s2)!important}.axtc .t-lres{--c:var(--s4)!important}.axtc .t-wteach{--c:var(--s3)!important}
-.axti{grid-row:1/3;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card))}.axti .di{width:28px;height:28px;display:block}
+.axti{grid-row:1/3;width:34px;height:34px;display:grid;place-items:center;color:var(--ink)}.axti .di{width:28px;height:28px;display:block}
 .axtc b{font-size:18px;align-self:end}.axtc small{font-size:13.5px;color:var(--mut);font-weight:500;align-self:start}
 @media(hover:hover){html body .axtc .card:hover{transform:translateY(-2px);box-shadow:var(--sh)}}
 @media(max-width:560px){.axtc{grid-template-columns:minmax(0,1fr);gap:10px}html body .axtc .card{padding:15px}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=18';
+  const AD_SRC = 'brand/adstats.js?v=19';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -110,7 +110,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
   const crmStub = async function (id) {
     if (!isT() || !isAdm()) return go('teacher');
     app.innerHTML = skel(4);
-    if (!crP) crP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'brand/adcrm.js?v=3'; s.onload = res; s.onerror = () => { crP = null; s.remove(); rej(new Error('load')) }; document.head.appendChild(s) });
+    if (!crP) crP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'brand/adcrm.js?v=4'; s.onload = res; s.onerror = () => { crP = null; s.remove(); rej(new Error('load')) }; document.head.appendChild(s) });
     try { await crP } catch (e) { if (curV() === 'crm') app.innerHTML = `<div class="card"><p>${T('Could not load this page. Check the internet and try again.', 'Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="crm">${T('Try again', 'Qayta urinish')}</button></div>`; return }
     if (curV() === 'crm' && RV.crm !== crmStub) return RV.crm(id);
   };
@@ -176,7 +176,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
     const b = document.body;
     if (!on) { if (b.classList.contains('admx')) { b.classList.remove('admx'); if (window.prepApplyTheme) prepApplyTheme() } return }
     if (b.classList.contains('admx')) return;
-    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=3'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
+    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=4'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
     skP.then(ok2 => { if (!ok2 || b.classList.contains('admx') || !(UON() || isT() && isAdm() && ADV.includes(curV()))) return; b.classList.add('admx'); if (window.prepApplyTheme) prepApplyTheme(); decorateNav() });
   }
   function badge(b, n) { let bd = b.querySelector('.nb'); if (n && !bd) b.insertAdjacentHTML('beforeend', `<span class="nb">${n}</span>`); else if (bd) { if (!n) bd.remove(); else if (bd.textContent !== String(n)) bd.textContent = n } }
