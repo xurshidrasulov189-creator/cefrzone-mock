@@ -61,6 +61,10 @@
   const left = () => C && C.ends ? new Date(C.ends) - Date.now() - skew : 0;
   const guest = () => !ME() || !C || C.off;
   const sale = () => !C.pay || guest() || left() > 0 || C.retry; /* payment locked: the 24 hours have not started for anybody */
+  /* the student's promo code (tools/sale_1230.sql): the server lowers the sum itself, here it is only shown */
+  const cut = n => C.promo ? Math.round(n * (100 - C.promo.pct) / 100) : n;
+  const price = p => cut(sale() ? p.now : p.full);
+  const promoNote = () => C.promo && !C.plan ? `<div class="cownote g">${I('gift')}<p><b>${T(`Your promo code ${esc(C.promo.code)}: ${+C.promo.pct}% off`, `Promokodingiz ${esc(C.promo.code)}: ${+C.promo.pct}% chegirma`)}</b> ${T('It is already counted in the prices below.', 'U quyidagi narxlarda hisobga olingan.')} ${window.pmLast ? T(`Works until ${pmLast(C.promo.until)}.`, `${pmLast(C.promo.until)} gacha amal qiladi.`) : ''}</p></div>` : '';
   const preparing = () => !C || !C.on || !C.ready;
   const clock = () => { const s = Math.max(0, Math.floor(left() / 1000)), z = n => String(n).padStart(2, '0'); return `${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}` };
   const firstD = () => C && C.first ? new Date(C.first + 'T12:00:00+05:00').toLocaleDateString('ru-RU', Object.assign({ day: '2-digit', month: '2-digit', year: 'numeric' }, TZ)) : '';
@@ -74,7 +78,7 @@
   function planCard(k) {
     const p = C.plans[k], on = sale(), act = C.pay && !(C.pend && C.pend.status === 'new'), mine = C.plan;
     return `<article class="cp ${k}"><div class="cph"><span class="cpi">${I({ standard: 'circle-play', pro: 'list-checks', gold: 'award' }[k])}</span><h3>${PN[k]}</h3>${k === 'pro' ? `<em>${T('We recommend', 'Tavsiya qilamiz')}</em>` : ''}</div>
-      <div class="cpp">${on ? `<s>${som(p.full)}</s><i>−30%</i>` : ''}<b>${som(on ? p.now : p.full)}</b><small>${T('one payment for the 2-month course', '2 oylik kurs uchun bir marta')}</small></div>
+      <div class="cpp">${on || C.promo ? `<s>${som(p.full)}</s>` : ''}${on ? '<i>−30%</i>' : ''}${C.promo ? `<i>${T('code', 'promokod')} −${+C.promo.pct}%</i>` : ''}<b>${som(price(p))}</b><small>${T('one payment for the 2-month course', '2 oylik kurs uchun bir marta')}</small></div>
       ${k === 'gold' ? goldBox() : ''}${gift(k)}
       <ul>${HAS()[k].map((x, i) => li(x, i, k)).join('')}${NOT()[k].map(x => `<li class="no">${I('x')}<span>${x}</span></li>`).join('')}</ul>
       ${mine ? '' : `<button type="button" class="big${k === 'pro' ? ' pri' : ''}" data-cbuy="${k}"${act ? '' : ' disabled'}>${C.pay ? T(`Choose ${PN[k]}`, `${PN[k]} tarifini olish`) : I('lock') + ' ' + T('Opens soon', 'Tez orada ochiladi')}</button>`}</article>`;
@@ -102,7 +106,7 @@
     A().innerHTML = `<div class="cow1 cowide"><section class="cohero"><div><span class="coey">${I('graduation-cap')} Online course</span><h1>${T('24 lessons, one clear way', '24 ta dars, bitta aniq yoʻl')}</h1><p>${T('A 2-month course: recorded lessons for Listening, Reading, Writing and Speaking. From the basics to C1 tasks.', '2 oylik kurs: Listening, Reading, Writing va Speaking boʻyicha yozib olingan darslar. Boshlangʻich bilimdan C1 topshiriqlarigacha.')}</p>
       <div class="coskl">${['listening', 'reading', 'writing', 'speaking'].map(k => `<span style="--c:${SK[k][2]}">${I(SK[k][1])}${SK[k][0]}</span>`).join('')}</div></div>${heroArt()}</section>
       ${stat}${preparing() ? prepNote() : ''}
-      <section id="coPl"><div class="coh2"><h2>${T('Choose your plan', 'Tarifni tanlang')}</h2></div>${offer}<div class="cps">${['standard', 'pro', 'gold'].map(planCard).join('')}</div></section>
+      <section id="coPl"><div class="coh2"><h2>${T('Choose your plan', 'Tarifni tanlang')}</h2></div>${promoNote()}${offer}<div class="cps">${['standard', 'pro', 'gold'].map(planCard).join('')}</div></section>
       ${goldShow()}
       <section><div class="coh2"><h2>${T('How one lesson goes', 'Bitta dars qanday oʻtadi')}</h2><p>${T('Each step opens after the one before it. Steps 2 to 4 are in Pro and Gold.', 'Har qadam oldingisidan keyin ochiladi. 2–4-qadamlar Pro va Goldda bor.')}</p></div><ol class="corail">${ST.map((s, i) => `<li><span>${I(s[0])}<i>${i + 1}</i></span><b>${s[1]}</b><small>${s[2]}</small></li>`).join('')}</ol></section>
       <section><div class="coh2"><h2>${T('Questions', 'Savollar')}</h2></div><div class="cofaq">${FAQ.map(q => `<details><summary>${q[0]}${I('chevron-right')}</summary><p>${q[1]}</p></details>`).join('')}</div></section></div>`;
@@ -122,7 +126,7 @@
     const draw = () => {
       const p = C.plans[k], on = sale(), cd = C.card || {};
       A().innerHTML = `<div class="cow1 copay">${back('course', '', T('Plans', 'Tariflar'))}<h1>${PN[k]}</h1>
-        <div class="card copsum ${k}"><div><small>${T('To pay', 'Toʻlanadigan summa')}</small><b>${som(on ? p.now : p.full)}</b>${on ? `<s>${som(p.full)}</s>` : ''}</div>${left() > 0 ? `<div class="copt"><small>${T('30% off ends in', 'Chegirma tugashiga')}</small><time id="coClk" role="timer" aria-live="off">${clock()}</time></div>` : ''}${k === 'gold' ? goldBox() : ''}${gift(k)}<ul>${all(k).map((x, i) => li(x, i, 'standard')).join('')}</ul></div>
+        <div class="card copsum ${k}"><div><small>${T('To pay', 'Toʻlanadigan summa')}</small><b>${som(price(p))}</b>${on || C.promo ? `<s>${som(p.full)}</s>` : ''}${C.promo ? `<small>${T('Promo code', 'Promokod')} ${esc(C.promo.code)}: −${+C.promo.pct}%</small>` : ''}</div>${left() > 0 ? `<div class="copt"><small>${T('30% off ends in', 'Chegirma tugashiga')}</small><time id="coClk" role="timer" aria-live="off">${clock()}</time></div>` : ''}${k === 'gold' ? goldBox() : ''}${gift(k)}<ul>${all(k).map((x, i) => li(x, i, 'standard')).join('')}</ul></div>
         ${preparing() ? prepNote() : ''}
         <div class="card"><h2>1. ${T('Send the money', 'Pulni oʻtkazing')}</h2><p class="note">${T('To this card, with Click, Payme or any bank app.', 'Shu kartaga, Click, Payme yoki istalgan bank ilovasi orqali.')}</p>${cd.card ? `<div class="cocard"><div>${esc(cd.card)}<small>${esc(cd.holder || '')}</small></div><button type="button" id="coCp">${T('Copy', 'Nusxa olish')}</button></div>` : `<p class="note">${T('The card number did not load. Write to @xurshidvdv.', 'Karta raqami yuklanmadi. @xurshidvdv ga yozing.')}</p>`}</div>
         <form class="card" id="coPay"><h2>2. ${T('Send the receipt', 'Chekni yuboring')}</h2><label class="btn copick">${I('paperclip')} <span>${img ? T('Choose another picture', 'Boshqa rasm tanlash') : T('Choose a screenshot', 'Skrinshotni tanlash')}</span><input type="file" id="coImg" accept="image/*" hidden></label>${img ? `<img class="coprev" src="${img}" alt="${T('Receipt picture', 'Chek rasmi')}">` : ''}
@@ -136,7 +140,7 @@
         e.preventDefault(); if (sent) return; if (!img) return alertBox(T('Choose the screenshot first.', 'Avval skrinshotni tanlang.'));
         if ($('coOk') && !okd) return alertBox(T('Tick the box about the lessons first.', 'Avval darslar haqidagi belgini qoʻying.'));
         const b = $('coPay').querySelector('.pri'); sent = b.disabled = true; b.textContent = T('Sending…', 'Yuborilmoqda…');
-        try { await rpc('course_buy', { p_sid: me.sid, p_pin: me.pin, p_plan: k, p_img: img, p_sum: C.plans[k][sale() ? 'now' : 'full'] }); ev('course_receipt'); go('course') }
+        try { await rpc('course_buy', { p_sid: me.sid, p_pin: me.pin, p_plan: k, p_img: img, p_sum: C.plans[k][sale() ? 'now' : 'full'] /* before the promo code */ }); ev('course_receipt'); go('course') }
         catch (x) { const m = String(x.message || ''); if (/waiting|already a member/.test(m)) return go('course'); sent = false; if ($('coPay')) { b.disabled = false; b.textContent = T('Send to the admin', 'Adminga yuborish') } alertBox(/too many/.test(m) ? T('Too many receipts today. Write to @xurshidvdv.', 'Bugun juda koʻp chek yuborildi. @xurshidvdv ga yozing.') : /bad image/.test(m) ? T('This picture cannot be sent. Take a screenshot and choose it.', 'Bu rasm yuborilmadi. Skrinshot olib, oʻshani tanlang.') : /pay closed/.test(m) ? T('Payment is closed now.', 'Toʻlov hozir yopiq.') : errT(x)) }
       };
     };

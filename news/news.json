@@ -2,6 +2,23 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "ny27_sale",
+   "date": "2026-12-31",
+   "from": "2026-12-31T00:00:00+05:00",
+   "to": "2027-01-01T00:00:00+05:00",
+   "icon": "gift",
+   "color": "#d97706",
+   "go": "premium",
+   "uz": {
+    "t": "Yangi yil chegirmasi: faqat 31-dekabr",
+    "x": "Pro 49 000 emas, 37 000 soʻm. Max 129 000 emas, 99 000 soʻm. Max olganlarga Online course uchun 15% promokod ham beriladi."
+   },
+   "en": {
+    "t": "New Year sale: 31 December only",
+    "x": "Pro is 37 000 soʻm instead of 49 000, Max is 99 000 instead of 129 000. Max also gives a 15% promo code for the online course."
+   }
+  },
+  {
    "id": "course_tab_1229",
    "date": "2026-12-29",
    "icon": "graduation-cap",
