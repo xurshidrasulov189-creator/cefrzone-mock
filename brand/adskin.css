@@ -1,124 +1,143 @@
-/* CEFRprep — admin panel look (2026-12-22): white cards, hairlines, soft shadows, left sidebar on computers.
-   Loaded by brand/admin.js only for a logged-in admin; every rule sits under body.admx (admin views only), so student
-   pages are never touched. The sidebar IS the normal header: the same buttons, laid out in a column. */
-html:not([data-pt=dark]) body.admx{--bg:#f6f7f9;--card:#fff;--card2:#fafbfc;--ink:#111a27;--mut:#5d6675;--line:rgba(17,26,39,.1);--soft:#eef1f5;
- --acc:#14365f;--acc-ink:#fff;--blue:#1f4b82;--blue-d:#1f4b82;--mint-d:#1f4b82;--mint-s:#e9eef6;--ok:#1f4b82;--red:#c0392f;--vio:#1f4b82;--vio-s:#e9eef6;
- --amb:#4f7fc0;--amb-d:#1f4b82;--amb-s:#e9eef6;--warn:#1f4b82;--gold:#4f7fc0;
- --glass:#fff;--glass-b:rgba(29,29,31,.07);--sh-1:none;--sh:0 2px 6px rgba(29,29,31,.05),0 22px 40px -24px rgba(29,29,31,.3);
- --s1:#14365f;--s2:#4f7fc0;--s3:#8193ab;--s4:#8193ab;background:var(--bg)}
-html[data-pt=dark] body.admx{--bg:#101114;--card:#1a1b1f;--card2:#1e1f24;--ink:#f2f2f4;--mut:#a3a3ab;--line:rgba(255,255,255,.1);--soft:#26272d;
- --acc:#8ab4f0;--acc-ink:#0b1626;--blue:#8ab4f0;--blue-d:#a9c8f5;--mint-d:#a9c8f5;--mint-s:rgba(138,180,240,.15);--ok:#a9c8f5;--vio:#a9c8f5;--vio-s:rgba(138,180,240,.15);
- --amb:#8ab4f0;--amb-d:#a9c8f5;--amb-s:rgba(138,180,240,.15);--warn:#a9c8f5;--gold:#8ab4f0;
- --glass:#1a1b1f;--glass-b:rgba(255,255,255,.08);--sh-1:none;--sh:0 18px 34px -22px #000;--s1:#8ab4f0;--s2:#4f82c8;--s3:#8a94a5;--s4:#8a94a5;background:var(--bg)}
+/* CEFRprep — admin panel look "Kapital" (Islamov's pick, 2026-12-30): white menu on top, money on one deep navy panel,
+   soft white cards, our own navy + mint. Loaded by brand/admin.js only for a logged-in admin or teacher; every rule sits
+   under body.admx (admin views only), so student pages are never touched. The top bar IS the normal header, laid out again. */
+html:not([data-pt=dark]) body.admx{--bg:#eef3fb;--card:#fff;--card2:#f8fafd;--ink:#0f2a4a;--mut:#56667c;--line:rgba(15,42,74,.11);--soft:#eef3f9;
+ --acc:#0f2a4a;--acc-ink:#fff;--blue:#27507f;--blue-d:#27507f;--mint-d:#0b7a4f;--mint-s:#e2f8ee;--ok:#0b7a4f;--red:#c0392f;--vio:#27507f;--vio-s:#eaf0f8;
+ --amb:#3d6694;--amb-d:#27507f;--amb-s:#eaf0f8;--warn:#27507f;--gold:#3d6694;--on:#eaf0f8;
+ --glass:#fff;--glass-b:transparent;--sh-1:0 1px 2px #0f2a4a0f,0 14px 34px -22px #0f2a4a59;--sh:0 1px 2px #0f2a4a0f,0 24px 40px -22px #0f2a4a66;
+ --s1:#0f2a4a;--s2:#1fae78;--s3:#3d6694;--s4:#8fa6c2;--p1:#0f2a4a;--p2:#3d6694;--p3:#3ddc97;background:var(--bg)}
+html[data-pt=dark] body.admx{--bg:#071425;--card:#0f2643;--card2:#0c2039;--ink:#eef4fb;--mut:#9db0c8;--line:rgba(169,198,234,.16);--soft:#18324f;
+ --acc:#3ddc97;--acc-ink:#06182c;--blue:#a5c9f5;--blue-d:#a5c9f5;--mint-d:#3ddc97;--mint-s:rgba(61,220,151,.14);--ok:#3ddc97;--vio:#a5c9f5;--vio-s:#1a3557;
+ --amb:#7fa8d8;--amb-d:#a5c9f5;--amb-s:#1a3557;--warn:#a5c9f5;--gold:#7fa8d8;--on:#1d3d63;
+ --glass:#0f2643;--glass-b:rgba(169,198,234,.1);--sh-1:none;--sh:0 24px 40px -24px #000;--s1:#8db8ea;--s2:#3ddc97;--s3:#6f97c6;--s4:#7c91ac;--p1:#8db8ea;--p2:#4d7bb0;--p3:#3ddc97;background:var(--bg)}
 html body.admx::before,body.admx footer{display:none}
-html body.admx header .axm,html body.admx header .axm *{color:var(--acc-ink)!important}html body.admx header .axm{background:var(--acc)!important;border-color:transparent!important}html body.admx header .brand{background:none!important;border-color:transparent!important;box-shadow:none!important}
+body.admx{--ez:cubic-bezier(.22,.8,.24,1)}
 body.admx main input{accent-color:var(--acc)}
-/* one typeface for the panel; the site already loads it */
-html body.admx,html body.admx button,html body.admx .btn,html body.admx input,html body.admx textarea,html body.admx select{font-family:Onest,'Plus Jakarta Sans',system-ui,sans-serif!important}
-body.admx #szSnow,body.admx .szice,body.admx #pmPill,body.admx #nwBell{display:none!important}
+body.admx #szSnow,body.admx .szice,body.admx .szcap,body.admx #pmPill,body.admx #nwBell{display:none!important}
+
+/* ---------- cards, buttons, fields ---------- */
 html body.admx .card{background:var(--card);border:1px solid var(--glass-b);border-radius:18px;box-shadow:var(--sh-1);-webkit-backdrop-filter:none;backdrop-filter:none}
 html body.admx main button.pri,html body.admx main .btn.pri{background:var(--acc);color:var(--acc-ink);border-color:transparent;box-shadow:none}
-html body.admx main button.pri:hover,html body.admx main .btn.pri:hover{background:var(--acc);filter:brightness(1.07)}
-html body.admx main input,html body.admx main select,html body.admx main textarea{background-color:var(--card2);border-color:var(--line);color:var(--ink)}
+html body.admx main button.pri:hover,html body.admx main .btn.pri:hover{background:var(--acc);filter:brightness(1.14)}
 html body.admx main button.pri .li{color:inherit!important}
+html body.admx main button:active:not(:disabled),html body.admx main .btn:active{transform:scale(.975)}
+html body.admx main input,html body.admx main select,html body.admx main textarea{background-color:var(--card2);border-color:var(--line);color:var(--ink)}
+html body.admx main :is(input,select,textarea):focus-visible{border-color:var(--s2);outline:2px solid var(--mint-s)}
+html body.admx main button:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
 /* homework tiles bring their own colour with them: here they all take the one accent, red stays */
-body.admx main [style*="--hc:"]:not([style*="#dc2648"]){--hc:#1f4b82!important}html[data-pt=dark] body.admx main [style*="--hc:"]:not([style*="#dc2648"]){--hc:#44689a!important}
-/* header parts that only exist in the admin look */
-body.admx header .axs,body.admx header .axme{display:none}
-body:not(.admx) header .axs,body:not(.admx) header .axme,body:not(.admx) header .axm,body:not(.admx) header .axsc,body:not(.admx) #hdrNav .axg,body:not(.admx) #hdrNav .axt,body:not(.admx) #hdrNav .axblob,body:not(.admx) #hdrNav .axtop{display:none!important}
+body.admx main [style*="--hc:"]:not([style*="#dc2648"]){--hc:#1d4470!important}html[data-pt=dark] body.admx main [style*="--hc:"]:not([style*="#dc2648"]){--hc:#41699a!important}
 
-/* ---------- the menu colours: change the look of the menu only here ---------- */
-/* 2026-12-29: the menu and the pages are one light family with one navy accent; red only for what is urgent */
-body.admx{--sb:var(--card);--sb2:var(--card);--sb-ink:var(--acc);--sb-mut:#4d5868;--sb-dim:#6b7585;--sb-line:var(--line);--sb-soft:var(--soft);--sb-on:var(--mint-s);--sb-acc:var(--acc);--sb-r:18px}
-html[data-pt=dark] body.admx{--sb-mut:#b4bac4;--sb-dim:#8a94a5}
+/* ---------- the vault: the main numbers of a page on one deep navy panel ---------- */
+html body.admx .axv{--ink:#fff;--mut:#a9bcd4;--line:#ffffff1f;--soft:#ffffff17;--mint-d:#3ddc97;--s1:#3ddc97;background:linear-gradient(160deg,#16385f,#0f2a4a 45%,#0a1f38);color:#fff;border:0;border-radius:22px;box-shadow:0 30px 60px -34px #0f2a4acc}
+html[data-pt=dark] body.admx .axv{background:linear-gradient(160deg,#1c4675,#12325a 45%,#0c2442);box-shadow:inset 0 0 0 1px #a9c6ea1f}
+html body.admx .axv .card,html body.admx .axv .k{background:none!important;border:0!important;box-shadow:none!important;color:#fff}
+html body.admx .stats.axv{padding:10px 8px;gap:0}html body.admx .stats.axv .big2{color:#fff;letter-spacing:-.03em;font-size:clamp(21px,2.6vw,34px)!important;font-weight:600}html body.admx .stats.axv .card+.card{border-left:1px solid #ffffff1f!important;border-radius:0}
+@media(max-width:700px){html body.admx .stats.axv{grid-template-columns:minmax(0,1fr)!important}html body.admx .stats.axv .card{padding:12px 14px}html body.admx .stats.axv .card+.card{border-left:0!important;border-top:1px solid #ffffff1f!important}}
 
-/* one menu for both sizes: groups, two-tone icons, a moving mark behind the open page */
-body.admx #hdrNav .axg{font-size:11.5px;font-weight:700;letter-spacing:.01em;color:var(--sb-dim);padding:14px 12px 5px;flex:none}
-html body.admx #hdrNav button{border:0;box-shadow:none;background:transparent!important;color:var(--sb-mut);font-weight:600;font-size:14.5px;transition:color .18s,background-color .18s}
-html body.admx #hdrNav>button{position:relative;z-index:1;flex:none;width:100%;min-height:36px;padding:0 12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;border-radius:12px}
-html body.admx #hdrNav button:hover{color:var(--sb-ink)}
-html body.admx #hdrNav>button:not(.on):hover{background:var(--sb-soft)!important}
-html body.admx #hdrNav>button.on{color:var(--sb-ink);font-weight:700}
-html body.admx #hdrNav>button.on .di{color:var(--sb-acc)}html body.admx #hdrNav>button.on .df{opacity:.34}
-html body.admx #hdrNav button:focus-visible,html body.admx header .axm:focus-visible{outline:2px solid var(--sb-acc);outline-offset:-2px}
-body.admx #hdrNav .nb{margin-left:auto;background:var(--acc);color:var(--acc-ink)}
-body.admx #hdrNav .axblob{position:absolute;z-index:0;left:0;right:0;top:0;height:36px;border-radius:12px;background:var(--sb-on);transition:transform .32s cubic-bezier(.2,.9,.3,1)}
-body.admx #hdrNav .axf{flex:none;display:flex;align-items:center;gap:6px;margin-top:auto;padding-top:10px;position:sticky;bottom:0;z-index:2;background:var(--sb2)}
-html body.admx #hdrNav .axf button{min-height:38px;padding:0 10px;border-radius:11px;display:inline-flex;align-items:center;gap:8px;font-size:13.5px}
-html body.admx #hdrNav .axf button[data-go]{flex:1;background:var(--sb-soft)!important;justify-content:center}
-html body.admx #hdrNav .axf .lang{background:var(--sb-soft)!important;padding:4px;gap:0;margin:0}
-body.admx #hdrNav .axf .lang span{padding:5px 7px;border-radius:8px;font-size:12px;color:var(--sb-mut);background:none}
-html body.admx #hdrNav .axf .lang .on{background:var(--sb-ink);color:var(--acc-ink)}
-html body.admx #hdrNav .axf #lockB{width:38px;padding:0;justify-content:center;font-size:0;gap:0}
-body.admx header .axsc{display:none}
+/* ---------- header parts that only exist here ---------- */
+body:not(.admx) :is(header .axs,header .axme,header .axm,header .axsc,#hdrNav .axg,#hdrNav .axt,#hdrNav .axblob,#hdrNav .axtop,.axbb){display:none!important}
+body.admx header .axm,body.admx header .axsc,body.admx header .axs,body.admx header .axme{display:none}
+html body.admx header .brand{background:none!important;border-color:transparent!important;box-shadow:none!important}
+html body.admx header .hdrsub,html body.admx header .brand small{display:none}
+html body.admx header .brand :is(b,span){color:var(--ink)}html body.admx header .brand :is(b span,b i,span span){color:var(--mint-d)!important}
+html body.admx header{background:var(--card)!important;border-bottom:1px solid var(--line)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body.admx #hdrNav button{border:0;box-shadow:none;background:transparent!important;color:var(--mut);font-weight:600;font-size:14.5px;transition:color .18s,background-color .18s}
+html body.admx #hdrNav button:hover{color:var(--ink)}
+html body.admx #hdrNav button.on{color:var(--ink);font-weight:700}
+html body.admx #hdrNav button.on .di{color:var(--ink)}
+html body.admx #hdrNav button:focus-visible{outline:2px solid var(--s2);outline-offset:-2px}
+body.admx .di .df{opacity:0}
+body.admx #hdrNav .nb,body.admx .axbb .nb{background:var(--mint-s);color:var(--mint-d);min-width:22px;height:22px;padding:0 6px;border-radius:999px;font-size:12.5px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+body.admx #hdrNav .axblob{position:absolute;z-index:0;left:0;top:0;border-radius:12px;background:var(--on);transition:transform .38s var(--ez),width .38s var(--ez),opacity .2s;pointer-events:none}
+html body.admx #hdrNav .lang{background:var(--soft)!important;padding:4px;gap:0;margin:0}body.admx #hdrNav .lang span{padding:6px 9px;border-radius:8px;font-size:12.5px;color:var(--mut);background:none}html body.admx #hdrNav .lang .on{background:var(--acc);color:var(--acc-ink)}
 
-/* ---------- phone / tablet: logo and "Menyu" on top, the menu slides in ---------- */
+/* ---------- phone / tablet: logo on top, five main pages at the bottom, the whole menu slides in ---------- */
 @media(max-width:1099px){
- html body.admx header{background:var(--card)!important;border-bottom:1px solid var(--line)!important;-webkit-backdrop-filter:none;backdrop-filter:none;flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}
+ html body.admx header{flex-wrap:nowrap;padding-top:8px;padding-bottom:8px}
  html body.tgfs.admx header{padding-top:calc(8px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
  html body.admx.axopen header{z-index:90}
- html body.admx header .hdrsub,html body.admx header .brand small{display:none}
- html body.admx header .axm{order:-1;flex:none;width:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 11px;border-radius:12px;border:0;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:14.5px;position:relative;box-shadow:none}
- body.admx header .axm.axn::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--card)}
- html body.admx #hdrNav{position:fixed;left:0;top:0;bottom:0;order:0;width:min(300px,86vw);height:100dvh;margin:0;padding:14px 12px 0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px!important;overflow:hidden auto;overscroll-behavior:contain;background:linear-gradient(180deg,var(--sb),var(--sb2));border-radius:0 var(--sb-r) var(--sb-r) 0;transform:translateX(-102%);visibility:hidden;transition:transform .26s cubic-bezier(.2,.9,.3,1),visibility 0s .26s;z-index:2}
+ html body.admx #hdrNav{position:fixed;left:0;top:0;bottom:0;order:0;width:min(310px,87vw);height:100dvh;margin:0;padding:14px 12px 0;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px!important;overflow:hidden auto;overscroll-behavior:contain;background:var(--card);border-radius:0 22px 22px 0;transform:translateX(-102%);visibility:hidden;transition:transform .3s var(--ez),visibility 0s .3s;z-index:2}
  html body.tgfs.admx #hdrNav{padding-top:calc(14px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
- html body.admx.axopen #hdrNav{transform:none;visibility:visible;transition:transform .26s cubic-bezier(.2,.9,.3,1)}
+ html body.admx.axopen #hdrNav{transform:none;visibility:visible;transition:transform .3s var(--ez)}
  body.admx.axopen header .axsc{display:block;position:fixed;inset:0;background:rgba(6,14,26,.55);z-index:1}
  body.axopen{overflow:hidden}
- body.admx #hdrNav .axtop{display:flex;align-items:center;justify-content:space-between;color:var(--sb-ink);font-size:18px;padding:0 0 4px 12px;flex:none}
+ body.admx #hdrNav .axtop{display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:18px;padding:0 0 4px 12px;flex:none}
  html body.admx #hdrNav .axx{width:44px;height:44px;padding:0;display:grid;place-items:center}
- html body.admx #hdrNav>button{min-height:44px;font-size:15.5px}body.admx #hdrNav .axblob{height:44px;left:12px;right:12px}
- body.admx #hdrNav .axf{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}html body.admx #hdrNav .axf button{min-height:44px}html body.admx #hdrNav .axf #lockB{width:44px}
+ body.admx #hdrNav :is(.axgr,.axdd){display:contents}
+ html body.admx #hdrNav .axg{font-size:12.5px;font-weight:600;color:var(--mut);padding:14px 12px 4px;min-height:0;text-align:left;justify-content:flex-start;pointer-events:none;flex:none}body.admx #hdrNav .axg svg{display:none}
+ html body.admx #hdrNav button[data-go]{position:relative;z-index:1;flex:none;width:100%;min-height:46px;padding:0 12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;border-radius:12px;font-size:15.5px;text-align:left}
+ body.admx #hdrNav .nb{margin-left:auto}
+ body.admx #hdrNav .axf{flex:none;display:flex;align-items:center;gap:6px;margin-top:auto;padding:12px 0 calc(14px + env(safe-area-inset-bottom,0px));position:sticky;bottom:0;z-index:2;background:var(--card)}
+ html body.admx #hdrNav .axf button{min-height:44px}html body.admx #hdrNav .axf button[data-go]{flex:1;width:auto;background:var(--soft)!important;justify-content:center;min-height:44px}
+ html body.admx #hdrNav .axf #lockB{width:44px;padding:0;display:grid;place-items:center;align-content:center;font-size:0}html body.admx #hdrNav .axf .di{display:block}
+ body.admx .axbb{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(var(--n,5),minmax(0,1fr));padding:4px 6px calc(4px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -14px 30px -24px #0f2a4a80}
+ html body.admx .axbb button{position:relative;z-index:1;min-height:56px;padding:0;border:0;border-radius:14px;background:none!important;box-shadow:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(11px,3.1vw,13px);font-weight:600;white-space:nowrap}
+ html body.admx .axbb button.on{color:var(--ink);font-weight:700}body.admx .axbb .di{width:21px;height:21px}
+ body.admx .axbb .nb{position:absolute;top:3px;left:54%;height:18px;min-width:18px;padding:0 5px;font-size:11px;background:var(--p3);color:#06182c}
+ body.admx .axbb .axblob{position:absolute;z-index:0;top:4px;left:0;height:56px;border-radius:14px;background:var(--on);transition:transform .38s var(--ez)}
+ html body.admx main{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
+ body.admx{--albot:66px}body.admx .savebar{bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)))}
+ body.inexam .axbb{display:none!important}
 }
 
-/* ---------- computer: the header becomes the left sidebar ---------- */
+/* ---------- computer: one white bar on top ---------- */
 @media(min-width:1100px){
- html body.admx header{position:fixed!important;left:12px;top:12px;bottom:12px;width:248px;z-index:15;padding:14px 12px 12px;gap:0 6px;border:0!important;border-radius:var(--sb-r);background:linear-gradient(180deg,var(--sb),var(--sb2))!important;box-shadow:inset 0 0 0 1px var(--glass-b);
-  -webkit-backdrop-filter:none;backdrop-filter:none;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr) auto;align-items:center}
- html[data-pt=dark] body.admx header{box-shadow:inset 0 0 0 1px var(--sb-line)}
- body.admx header>.sp,body.admx #hdrExam,body.admx header .axm,body.admx #hdrNav .axtop{display:none!important}
- body.admx header .brand{grid-column:1;grid-row:1;padding-left:6px;min-width:0;overflow:hidden}
- html body.admx header .brand,html body.admx header .brand b,html body.admx header .brand span{color:var(--ink)}html body.admx header .brand b span,html body.admx header .brand b i,html body.admx header .brand span span{color:var(--sb-acc)!important}
- html body.admx header .hdrsub,html body.admx header .brand small{display:none}
- html body.admx #fsBtn,html body.admx #thBtn{background:transparent!important;border:0;box-shadow:none;color:var(--sb-mut)!important}
- html body.admx #fsBtn:hover,html body.admx #thBtn:hover{color:var(--ink);background:var(--sb-soft)}
- body.admx #fsBtn{grid-column:2;grid-row:1}body.admx #thBtn{grid-column:2;grid-row:4;z-index:1;margin-right:6px}
- body.admx header .axs{display:flex;align-items:center;gap:8px;grid-column:1/-1;grid-row:2;margin:10px 0 2px;height:40px;padding:0 8px 0 11px;border-radius:12px;background:var(--sb-soft);border:1px solid var(--sb-line);color:var(--sb-mut)}
- body.admx header .axs:focus-within{border-color:var(--sb-acc)}
- html body.admx header .axs input{flex:1;min-width:0;min-height:0;height:36px;padding:0;border:0;background:transparent;box-shadow:none;outline:0;font-size:14px;color:var(--ink)}
- body.admx header .axs input::placeholder{color:var(--sb-mut);opacity:1}
- body.admx header .axs input::-webkit-search-cancel-button{display:none}
- body.admx header .axs kbd{font-size:11px;line-height:1;font-weight:600;font-family:inherit;white-space:nowrap;padding:4px 5px;border-radius:6px;border:1px solid var(--sb-line);color:var(--sb-mut);background:none}
- html body.admx #hdrNav{position:relative;grid-column:1/-1;grid-row:3;align-self:stretch;width:100%;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:1px!important;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 0 10px;padding:0}
- body.admx header .axme{grid-column:1/-1;grid-row:4;display:flex;align-items:center;gap:10px;padding:8px 52px 8px 9px;border-radius:15px;background:var(--sb-soft)}
- body.admx header .axme>i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;flex:none;font-style:normal;font-weight:800;font-size:13px;color:var(--acc-ink);background:var(--acc)}
- body.admx header .axme b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
- body.admx header .axme small{display:block;font-size:12px;color:var(--sb-mut)}
- body.admx header .axme>span{flex:1;min-width:0}
- html body.admx main{margin:0 0 0 272px;width:auto;max-width:none;padding:22px 26px 56px 14px}
- html body.admx main>*{max-width:1900px;margin-left:auto;margin-right:auto}
- body.admx .ad .atabs{display:none}
+ body.admx .axbb,body.admx #hdrNav .axtop,body.admx header>.sp,body.admx #hdrExam{display:none!important}
+ html body.admx header{position:sticky;top:0;z-index:15;flex-wrap:nowrap;gap:8px;height:68px;padding:0 clamp(18px,2.4vw,40px)}
+ body.admx header .brand{order:0;flex:none}
+ html body.admx #hdrNav{order:1;flex:1 1 auto;margin:0;padding:0;display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:2px!important;overflow:visible;position:relative;width:auto;min-width:0}
+ body.admx #hdrNav .axgr{display:flex;align-items:center;gap:2px;position:relative}body.admx #hdrNav .axgr.m{position:static}body.admx #hdrNav .axgr.m .axdd{display:contents}html body.admx #hdrNav .axgr.m>.axg{display:none!important}
+ html body.admx #hdrNav :is(.axgr.m .axdd,.axgr)>button,html body.admx #hdrNav>button{position:relative;z-index:1;flex:none;width:auto;min-height:44px;padding:0 clamp(9px,.8vw,15px);display:inline-flex;align-items:center;gap:9px;border-radius:12px;white-space:nowrap}
+ html body.admx #hdrNav .axg svg{width:13px;height:13px;margin-left:-3px;transition:transform .25s var(--ez)}body.admx #hdrNav .axgr.op .axg svg{transform:rotate(180deg)}
+ body.admx #hdrNav .axgr:not(.m) .axdd{position:absolute;top:calc(100% + 10px);right:0;min-width:232px;padding:8px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 30px 60px -28px #0f2a4a99;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:80% 0;transition:opacity .18s,transform .26s var(--ez),visibility 0s .2s;z-index:3}
+ body.admx #hdrNav .axgr:not(.m) .axdd::before{content:"";position:absolute;left:0;right:0;top:-12px;height:12px}
+ body.admx #hdrNav .axgr.op .axdd{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .26s var(--ez)}
+ html body.admx #hdrNav .axgr:not(.m) .axdd button{width:100%;min-height:44px;padding:0 12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;border-radius:12px}
+ html body.admx #hdrNav .axgr:not(.m) .axdd button:hover{background:var(--soft)!important}html body.admx #hdrNav .axgr:not(.m) .axdd button.on{background:var(--on)!important}
+ body.admx #hdrNav .axdd .nb{margin-left:auto}body.admx #hdrNav .axgr.m .nb{margin-left:0}
+ body.admx #hdrNav .axblob{height:44px}
+ /* search: a round button that opens into a field */
+ body.admx header .axs{order:2;display:flex;align-items:center;flex:none;width:44px;height:44px;gap:9px;padding:0 13px;margin:0;border-radius:12px;color:var(--mut);background:var(--soft);overflow:hidden;cursor:pointer;transition:width .32s var(--ez),margin .32s var(--ez)}
+ body.admx header .axs .li{flex:none;width:18px;height:18px}
+ body.admx header .axs:focus-within{width:260px;margin-left:-216px;z-index:4;cursor:text;background:var(--card);box-shadow:inset 0 0 0 2px var(--s2),-14px 0 14px 6px var(--card)}
+ html body.admx header .axs input{flex:none;width:200px;min-width:0;min-height:0;height:40px;padding:0;border:0;background:transparent;box-shadow:none;outline:0;font-size:14.5px;color:var(--ink);opacity:0;transition:opacity .2s}html body.admx header .axs:focus-within input{opacity:1}
+ body.admx header .axs input::placeholder{color:var(--mut);opacity:1}body.admx header .axs input::-webkit-search-cancel-button{display:none}body.admx header .axs kbd{display:none}
+ html body.admx :is(#fsBtn,#thBtn){order:3;flex:none;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;background:transparent!important;border:0!important;border-radius:12px!important;box-shadow:none!important;color:var(--mut)!important}html body.admx #fsBtn.hide{display:none}
+ html body.admx :is(#fsBtn,#thBtn):hover{color:var(--ink)!important;background:var(--soft)!important}
+ html body.admx header .axme{order:4;flex:none;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:50%;background:none!important;box-shadow:none}
+ body.admx header .axme>i{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14.5px;color:var(--acc-ink);background:var(--acc)}body.admx header .axme>span{display:none}
+ html body.admx header .axme:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
+ body.admx #hdrNav .axf{position:absolute;right:-240px;top:calc(100% + 10px);width:252px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--line),0 30px 60px -28px #0f2a4a99;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:90% 0;transition:opacity .18s,transform .26s var(--ez),visibility 0s .2s;z-index:3}
+ body.admx header.axmo #hdrNav .axf{opacity:1;visibility:visible;transform:none;transition:opacity .18s,transform .26s var(--ez)}
+ body.admx #hdrNav .axf::before{content:attr(data-n);flex:1 1 100%;padding:8px 12px 6px;font-weight:700;color:var(--ink);font-size:15px}
+ html body.admx #hdrNav .axf>button{flex:1 1 100%;min-height:44px;padding:0 12px;display:flex;align-items:center;justify-content:flex-start;gap:12px;border-radius:12px}html body.admx #hdrNav .axf>button:hover{background:var(--soft)!important}
+ html body.admx #hdrNav .axf>button.lang{flex:0 0 auto;margin:4px 8px;min-height:40px}
+ html body.admx main{max-width:none;width:100%;padding:28px clamp(18px,2.4vw,40px) 64px}
+ html body.admx main>*{max-width:1360px;margin-left:auto;margin-right:auto}
+ html body.admx main>.axtt{margin-left:max(0px,calc((100% - 1360px)/2))}
+ body.admx .hwbar{top:78px}
 }
-@media(min-width:1100px) and (min-height:831px) and (max-height:960px){
- html body.admx #hdrNav>button{min-height:33px}body.admx #hdrNav .axblob{height:33px}body.admx #hdrNav .axg{padding:9px 12px 3px}
-}
-/* a low laptop screen: the whole menu still fits without scrolling */
-@media(min-width:1100px) and (max-height:830px){
- html body.admx #hdrNav>button{min-height:30px;font-size:14px}body.admx #hdrNav .axblob{height:30px}
- body.admx #hdrNav .axg{padding:4px 12px 1px;font-size:11px}
- body.admx header .axs{margin:6px 0 0;height:36px}html body.admx header .axs input{height:32px}
- html body.admx #hdrNav .axf button{min-height:34px}body.admx #hdrNav .axf{padding-top:6px}body.admx header .axme>i{width:30px;height:30px}html body.admx #hdrNav{margin-bottom:8px;padding-bottom:0;gap:0!important}
-}
+@media(min-width:1100px) and (max-width:1599px){body.admx #hdrNav .axgr.m .di,body.admx #hdrNav>button .di{display:none}html body.admx #hdrNav button{font-size:14px}}
+@media(min-width:1100px) and (max-width:1279px){html body.admx #hdrNav button{font-size:13.5px}html body.admx #hdrNav :is(.axgr.m .axdd,.axgr)>button,html body.admx #hdrNav>button{padding:0 6px;gap:5px}body.admx #hdrNav,body.admx #hdrNav .axgr{gap:0!important}html body.admx header{gap:4px}}
+@media(min-width:1100px) and (max-width:1439px){body.admx #fsBtn{display:none!important}}
+@media(min-width:1600px){html body.admx #hdrNav button{font-size:15px}body.admx #hdrNav .axg .di{display:none}}
 
 /* ---------- pages: one kind of title, one kind of switch ---------- */
-html body.admx main h1{font-size:clamp(25px,2.6vw,36px);line-height:1.15;letter-spacing:-.035em;font-weight:600;margin:0 0 6px}
-html body.admx main h2{font-size:19px;letter-spacing:-.02em;font-weight:600}
-html body.admx main h1.axh1{display:flex;align-items:center;gap:12px}
-body.admx .axhi{flex:none;width:28px;height:28px;display:grid;place-items:center;color:var(--ink)}body.admx .axhi .di{width:26px;height:26px;display:block}body.admx .axhi .df{opacity:.3}
+html body.admx main h1{font-size:clamp(24px,2.3vw,32px);line-height:1.18;letter-spacing:-.025em;font-weight:700;margin:0 0 6px}
+html body.admx main h2{font-size:18.5px;letter-spacing:-.015em;font-weight:700}
+body.admx .axhi{display:none}
 body.admx main h2>.li,body.admx main h3>.li{color:var(--mut)}
 @media(min-width:1100px){body.admx .ad .ahr{flex-wrap:nowrap}body.admx .ad .ahr>div:first-child{flex:1 1 0;min-width:0}body.admx .ad .actl{flex:none;flex-wrap:nowrap}}
+body.admx .ad .atabs{display:none}
+@media(max-width:700px){body.admx main .tbl td{white-space:normal!important}html body.admx .stats:not(.axv):has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}html body.admx .stats:not(.axv):has(>:nth-child(3):last-child) .card{padding:14px 12px}body.admx .stats:not(.axv) .note{font-size:12.5px;line-height:1.35;overflow-wrap:anywhere}}
 body.admx .axsub{margin:0 0 18px;font-size:15px}
-@media(prefers-reduced-motion:reduce){html body.admx #hdrNav,html body .axtc .card{transition:none!important}}
-@media(prefers-reduced-motion:reduce){body.admx #hdrNav .axblob{transition:none}}
-html.mlite body.admx #hdrNav .axblob{transition:none}
-@media print{html body.admx header{display:none!important}html body.admx main{margin:0!important}}
+body.admx main .tbl tr:not(:first-child):hover td,body.admx .ad .cow tr:hover td{background:var(--card2)}
+
+/* a confirmed receipt: the label slides up to "done", then the row folds away */
+html body.admx main button.axok{position:relative;overflow:hidden;min-width:138px;justify-content:center;display:inline-flex;align-items:center;opacity:1}
+body.admx .axok>span{display:inline-flex;align-items:center;gap:7px;animation:axUp .34s var(--ez) both}@keyframes axUp{from{transform:translateY(130%)}}
+html body.admx main button.axok.y{background:var(--p3)!important;color:#06182c!important}
+
+@media(prefers-reduced-motion:reduce){html body.admx header *,html body.admx .axbb *,html body .axtc .card,body.admx .axok>span{transition:none!important;animation:none!important}}
+html.mlite body.admx :is(.axblob,.axdd,.axf){transition:none}
+@media print{html body.admx header,html body.admx .axbb{display:none!important}}

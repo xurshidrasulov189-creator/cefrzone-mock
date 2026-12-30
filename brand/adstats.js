@@ -149,6 +149,31 @@ html body.admx .ad .hb2,html body.admx .ad .hb2.pri{box-shadow:none;font-weight:
 @media(max-width:600px){.admx .ad .k{padding:14px 15px 13px}.admx .ad .k .v,.admx .ad .k .v.sm{font-size:clamp(20px,5.9vw,25px);margin-top:9px}.admx .ad .k .l{font-size:13px}.admx .ad .k .l>.li{display:none}.admx .ad .k.hs .s{padding-right:0}.admx .ad .dl{font-size:12.5px}}
 @supports(font-size:1cqw){.admx .ad .k{container-type:inline-size}.admx .ad .k .v,.admx .ad .k .v.sm{font-size:clamp(17px,13cqw,34px)}}
 @media(prefers-reduced-motion:reduce){.admx .ad .alive .dot::after{display:none}}
+/* 2026-12-30 "Kapital": revenue on one deep navy panel, three soft cards, receipts and plans under it */
+.ad.busy #adPane{opacity:.55;transition:opacity .2s;pointer-events:none}.ad.swap .pane,.ad.swap .pane>*,.ad.swap .ahero{animation:none}
+.admx .ad .pane>*{animation:adRise .56s var(--ez) both}@keyframes adRise{from{opacity:0;transform:translateY(22px)}}.admx .ad .pane>*:nth-child(2){animation-delay:.07s}.admx .ad .pane>*:nth-child(3){animation-delay:.14s}.admx .ad .pane>*:nth-child(4){animation-delay:.21s}.admx .ad .pane>*:nth-child(n+5){animation-delay:.28s}
+.admx .ad .pane{animation:none}.admx .ad :is(.kp,.g2,.g21,.col){gap:20px}.admx .ad :is(.g2,.g21,.sec){margin-top:20px}.admx .ad .col>.g2{margin-top:0}.admx .ad .card{padding:24px}
+.ad .vlt{padding:26px 30px 16px}.ad .vlt .vh{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;color:var(--mut);font-size:15px}
+.ad .vlt .vn{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 12px;margin-top:4px}.ad .vlt .vn>b{font-size:clamp(36px,5.2vw,62px);font-weight:600;letter-spacing:-.035em;line-height:1.22;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums}.ad .vlt .vn small{font-size:18px;color:var(--mut)}
+.ad .vlt .vp{margin:0;color:var(--mut);font-size:14.5px}.ad .vlt .vp em{font-style:normal;font-weight:700;color:#3ddc97;margin-right:4px}.ad .vlt .vp em.dn{color:#ffb4ab}
+html body.admx .ad .vlt .seg{background:#ffffff14}html body.admx .ad .vlt .seg button{color:#b7c8dc}html body.admx .ad .vlt .seg button.on{background:#ffffff2b!important;color:#fff;box-shadow:none}
+.ad .vch{position:relative;height:clamp(190px,30vh,280px);margin-top:12px;touch-action:pan-y}.ad .vch svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.ad .vch text{fill:#a9bcd4;font-size:12.5px}.ad .vch .gd line{stroke:#ffffff1c}
+.ad .vch .l1{fill:none;stroke:#3ddc97;stroke-width:2.6;stroke-linejoin:round;stroke-linecap:round}.ad .vch .l2{fill:none;stroke:#8ea5c2;stroke-width:1.6;stroke-dasharray:5 5}.ad .vch .cx{stroke:#ffffff59}.ad .vch .c1{fill:#fff;stroke:#3ddc97;stroke-width:3}.ad .vch .c2{fill:#8ea5c2}
+.ad .vch .vt{position:absolute;left:0;top:0;pointer-events:none;opacity:0;background:#1d3e66;color:#fff;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.45;white-space:nowrap;box-shadow:0 12px 30px -10px #000a;transition:opacity .15s}.ad .vch .vt b{display:block;font-size:15.5px}.ad .vch .vt span{color:#a9bcd4;display:block}
+.ad .vch.off{height:auto;margin:14px 0 8px;color:var(--mut);font-size:14px}
+.ad .dg{display:inline-block;height:1.22em;overflow:hidden;vertical-align:top}.ad .dg>i{display:block;font-style:normal;line-height:1.22;text-align:center;transition:transform .8s var(--ez,ease)}
+.admx .ad .kp.k3{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}.admx .ad .kp.k3 .k{padding:22px 24px;border-radius:18px;min-height:128px}
+@media(max-width:760px){.admx .ad .kp.k3{grid-template-columns:minmax(0,1fr);gap:12px;margin-top:14px}.admx .ad .kp.k3 .k{min-height:0;padding:16px 18px}.admx .ad .kp.k3 .k .v{font-size:27px!important;margin-top:4px}.admx .ad .kp.k3 .k svg.sp{display:block;width:112px;height:44px}.admx .ad .kp.k3 .k .s{padding-right:120px}.ad .vlt{padding:20px 18px 12px}.ad .vlt .vh .seg{width:100%}html body.admx .ad .vlt .seg button{flex:1;padding:4px 6px}.admx .ad .card{padding:18px}.admx .ad :is(.kp,.g2,.g21,.col){gap:14px}.admx .ad :is(.g2,.g21,.sec){margin-top:14px}}
+.admx .ad .card .kp .k{box-shadow:none;background:var(--card2);padding:16px 18px}.admx .ad .kp.axv{padding:8px}.admx .ad .axv .k .l>.li{color:#a9bcd4}.admx .ad .axv .k[data-tab]:hover{transform:none}
+.ad .rcs{display:grid}.ad .rc{display:grid;grid-template-columns:44px minmax(0,1.3fr) auto auto;gap:8px 14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}.ad .rc:first-child{border-top:0;padding-top:2px}
+html body .ad .rc .rt{width:44px;height:44px;min-height:44px;padding:0;border:0;border-radius:12px;background:var(--on,var(--soft));color:var(--ink);font-weight:700;font-size:14px;display:grid;place-items:center;overflow:hidden;box-shadow:none}.ad .rc .rt img{width:100%;height:100%;object-fit:cover;cursor:zoom-in}
+.ad .rc .rn b{display:block;font-weight:650;font-size:15px;overflow-wrap:anywhere}.ad .rc .rn small{color:var(--mut);font-size:13px}.ad .rc .rs{font-weight:700;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}.ad .rc .ra{display:flex;gap:8px}
+html body .ad .rc .ra button{min-height:44px;padding:0 15px;border-radius:12px;font-size:14px;font-weight:650;justify-content:center}html body .ad .rc .ra button:not(.pri){background:none;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+@media(max-width:760px),(min-width:901px) and (max-width:1240px){.ad .rc{grid-template-columns:44px minmax(0,1fr) auto}.ad .rc .ra{grid-column:1/-1}.ad .rc .ra button{flex:1}}
+.ad .spl{display:flex;height:46px;gap:3px;margin:4px 0 10px;animation:adWipe .8s .35s var(--ez,ease) both}@keyframes adWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}.ad .spl i{flex:var(--v) 1 0;min-width:6px;background:var(--k);border-radius:5px;transition:flex .4s var(--ez,ease),opacity .2s}.ad .spl i:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px}.ad .spl i:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px}
+.ad .pll>div{display:grid;grid-template-columns:12px 1fr auto auto;gap:12px;align-items:center;min-height:48px;border-top:1px solid var(--line);font-size:15px}.ad .pll>div:first-child{border:0}.ad .pll>div::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--k)}.ad .pll span{color:var(--mut)}.ad .pll b{font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+html[data-pt=dark] .admx .ad .apod .apst{background:#2b5a8f!important;color:#fff}html[data-pt=dark] .admx .ad .co{--s2:#2f7fbf}@media(min-width:1000px){.admx .ad .k5{grid-template-columns:repeat(5,minmax(0,1fr))}}.admx .ad .dl.up{color:var(--mint-d)}.admx .ad .dl.dn{color:var(--red)}.admx .ad h3>.bd{background:none;color:var(--mut);font-size:16px;font-weight:600;padding:0;min-width:0}.admx .ad .alive .dot,.admx .ad .alive .dot::after{background:var(--s2)}
+@media(prefers-reduced-motion:reduce){html .ad .dg>i{transition:none!important}}
 html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:none!important}html.mlite .ad .draw{stroke-dashoffset:0}html.mlite .ad .area{opacity:1}
 `;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
@@ -421,6 +446,90 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     kpiPaint();
   }
 
+  /* ---------- the vault: revenue of the period, added up day by day (2026-12-30) ----------
+     The days come from the same list the Payments page uses (a_pay_list: the last 100 receipts). The line is drawn only when
+     that list adds up to exactly the revenue the server counted, so the chart can never say something else than the number. */
+  let PAYS = null, rolled = '';
+  async function payLoad(C, force) {
+    if (force || !PAYS || Date.now() - PAYS.at > 120e3) try { const D = await rpc('a_pay_list', { pw: tpw() }); PAYS = { at: Date.now(), R: (D && D.requests) || [], days: D && D.cfg && D.cfg.days } } catch (e) { PAYS = { at: 0, R: null } }
+    if (CACHE === C && app.querySelector('#adV')) { vaultChart(C); receipts(C) }
+  }
+  /* rolling digits: every digit is a small column that slides to its place */
+  function roll(el, n) {
+    const t = fmt(n), o = rolled.replace(/\D/g, ''), d = t.replace(/\D/g, ''); rolled = t; el.setAttribute('aria-label', t); el.setAttribute('role', 'text');
+    if (calm()) { el.textContent = t; return }
+    const p = o.padStart(d.length, '0').slice(-d.length); let k = 0; const at = [];
+    el.innerHTML = [...t].map(c => { if (!/\d/.test(c)) return '&nbsp;'; at.push(c); return `<span class="dg" aria-hidden="true"><i style="transform:translateY(${-10 * +p[k++]}%);transition-delay:${at.length * 26}ms">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].join('<br>')}</i></span>` }).join('');
+    void el.offsetWidth; el.querySelectorAll('.dg>i').forEach((x, i) => x.style.transform = `translateY(${-10 * +at[i]}%)`);
+    setTimeout(() => { if (el.isConnected && rolled === t) el.textContent = t }, 1500); /* plain text again: it can be copied and never breaks on zoom */
+  }
+  function vaultData(C) {
+    const S = C.S, days = C.days, t0 = +new Date(S.since), R = PAYS && PAYS.R; if (!R || !t0) return null;
+    const step = days === 1 ? 36e5 : days === 90 ? 6 * 864e5 : 864e5, N = Math.round(days * 864e5 / step), a = Array(N).fill(0), b = Array(N).fill(0); let sa = 0, sb = 0;
+    R.forEach(x => { if (x.status !== 'ok') return; const i = Math.floor((+new Date(x.decided || x.at) - t0) / step), m = +x.amount || 0; if (i >= 0 && i < N) { a[i] += m; sa += m } else if (i < 0 && i >= -N) { b[i + N] += m; sb += m } });
+    if (sa !== (+S.revenue || 0)) return null;
+    const cum = v => { let s = 0; return v.map(x => s += x) }, last = Math.min(N - 1, Math.max(0, Math.floor((+new Date(S.now) - t0) / step)));
+    const MS = T('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec', 'yan fev mar apr may iyn iyl avg sen okt noy dek').split(' ');
+    const lab = i => { const x = tz(days === 90 ? Math.min(t0 + (i + 1) * step - 864e5, +new Date(S.now)) : t0 + i * step), q = z => T(`${z.getUTCDate()} ${MS[z.getUTCMonth()]}`, `${z.getUTCDate()}-${MS[z.getUTCMonth()]}`); return days === 1 ? z2(x.getUTCHours()) + ':00' : q(x) };
+    return { A: cum(a), B: sb === (+S.revenue_prev || 0) ? cum(b) : null, N, last, lab };
+  }
+  let vPrev = null, vStop = null;
+  function vaultChart(C) {
+    const box = app.querySelector('#adVc'); if (!box) return; const D = vaultData(C); if (vStop) vStop();
+    if (!D) { box.className = 'vch off'; box.innerHTML = PAYS && !PAYS.R ? T('The chart did not load. Press refresh.', 'Grafik yuklanmadi. Yangilash tugmasini bosing.') : T('There are too many payments in this period for the daily chart. Choose a shorter one.', 'Bu davrda toʻlovlar koʻp, kunlik grafik chizilmadi. Qisqaroq davrni tanlang.'); return }
+    const { A, B, N, last, lab } = D, M = niceMax(Math.max(1, A[N - 1], B ? B[N - 1] : 0) < 1000 ? 100000 : Math.max(A[N - 1], B ? B[N - 1] : 0)); box.className = 'vch';
+    const W = box.clientWidth, H = box.clientHeight, L = W < 560 ? 60 : 66, X = i => L + i * (W - L - 10) / Math.max(1, N - 1), Y = v => 10 + (1 - v) * (H - 40), sh = v => v >= 1e6 ? (Math.round(v / 1e5) / 10 + ' ' + T('m', 'mln')).replace('.', T('.', ',')) : v >= 1e3 ? Math.round(v / 1e3) + ' ' + T('k', 'ming') : fmt(v);
+    const ticks = N < 9 && W > 620 ? A.map((_, i) => i) : (W > 620 ? [0, .25, .5, .75, 1] : [0, .5, 1]).map(t => Math.round(t * (N - 1))).filter((v, i, a) => a.indexOf(v) === i);
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${T('Revenue added up over the period', 'Davr davomida yigʻilgan daromad')}: ${som(C.S.revenue)}"><defs><linearGradient id="adVg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3ddc97" stop-opacity=".36"/><stop offset="1" stop-color="#3ddc97" stop-opacity="0"/></linearGradient></defs><g class="gd">${(H > 220 ? [0, .25, .5, .75, 1] : [0, .5, 1]).map(t => `<line x1="${L}" x2="${W - 10}" y1="${Y(t)}" y2="${Y(t)}"/><text x="${L - 10}" y="${Y(t) + 4}" text-anchor="end">${sh(M * t)}</text>`).join('')}${ticks.map(i => `<text x="${X(i)}" y="${H - 4}" text-anchor="${i === 0 ? 'start' : i === N - 1 ? 'end' : 'middle'}">${lab(i)}</text>`).join('')}</g><path class="ar" fill="url(#adVg)"/><path class="l2"/><path class="l1"/><line class="cx" y1="6" y2="${Y(0)}" opacity="0"/><circle class="c2" r="4" opacity="0"/><circle class="c1" r="5.5"/></svg><div class="vt"></div>`;
+    const q = c => box.querySelector(c), re = (a, n) => !a || a.length < 2 ? Array(n).fill(0) : Array.from({ length: n }, (_, i) => { const t = n < 2 ? 0 : i / (n - 1) * (a.length - 1), j = Math.floor(t); return a[j] + ((a[j + 1] == null ? a[j] : a[j + 1]) - a[j]) * (t - j) });
+    const path = v => v.map((y, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(y).toFixed(1)).join(''), to = [...A, ...(B || Array(N).fill(0))].map(v => v / M);
+    let now = to, held = 0;
+    const set = (i, rest) => { i = Math.min(i, N - 1); const j = Math.min(i, last), x = X(i), t = q('.vt'); q('.c1').setAttribute('cx', X(j)); q('.c1').setAttribute('cy', Y(now[j])); q('.cx').setAttribute('x1', x); q('.cx').setAttribute('x2', x); q('.cx').setAttribute('opacity', rest ? 0 : 1); q('.c2').setAttribute('opacity', rest || !B ? 0 : 1); q('.c2').setAttribute('cx', x); q('.c2').setAttribute('cy', Y(now[N + i]));
+      t.style.opacity = rest ? 0 : 1; if (!rest) { t.innerHTML = `<b>${som(A[j])}</b><span>${lab(j)}</span>${B ? `<span>${T('period before', 'oldingi davrda')}: ${fmt(B[i])}</span>` : ''}`; t.style.transform = `translate(${Math.max(0, Math.min(W - t.offsetWidth, x + (x > W / 2 ? -t.offsetWidth - 14 : 14)))}px,8px)` } };
+    const draw = v => { now = v; const a = path(v.slice(0, last + 1)); q('.l1').setAttribute('d', a); q('.ar').setAttribute('d', a + `L${X(last)} ${Y(0)}L${X(0)} ${Y(0)}Z`); if (B) q('.l2').setAttribute('d', path(v.slice(N))); if (!held) set(last, 1) };
+    draw(to);
+    if (!calm()) {
+      if (vPrev) { const fr = [...re(vPrev.slice(0, vPrev.length / 2), N), ...re(vPrev.slice(vPrev.length / 2), N)]; let id, t0; const f = t => { if (t0 == null) t0 = t; const p = Math.min(1, (t - t0) / 650), e = 1 - Math.pow(1 - p, 4); if (!q('.l1')) return; draw(to.map((v, i) => fr[i] + (v - fr[i]) * e)); if (p < 1) id = requestAnimationFrame(f) }; draw(fr); id = requestAnimationFrame(f); vStop = () => cancelAnimationFrame(id) }
+      else if (q('.l1').animate) { const p = q('.l1'), n = p.getTotalLength(); p.animate([{ strokeDasharray: `${n} ${n}`, strokeDashoffset: n }, { strokeDasharray: `${n} ${n}`, strokeDashoffset: 0 }], { duration: 1100, easing: 'cubic-bezier(.5,0,.2,1)' }); ['.ar', '.l2', '.c1'].forEach(c => q(c).animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 750, fill: 'backwards' })) }
+    }
+    vPrev = to;
+    box.onpointermove = box.onpointerdown = e => { const r = box.getBoundingClientRect(); held = 1; set(Math.max(0, Math.min(N - 1, Math.round((e.clientX - r.left - L) / (W - L - 10) * (N - 1))))) };
+    box.onpointerleave = box.onpointercancel = () => { held = 0; set(last, 1) };
+  }
+  let rzT = 0; addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { const b = app.querySelector('#adVc'); if (b && PAYS && CACHE && b.dataset.w !== String(b.clientWidth)) { b.dataset.w = b.clientWidth; vaultChart(CACHE) } }, 150) });
+  const planOf = d => d >= 80 ? ['Max', T('3 months', '3 oy'), 'var(--p2,var(--s2))', 2] : d >= 25 ? ['Pro', T('1 month', '1 oy'), 'var(--p1,var(--s1))', 1] : ['Standard', d + ' ' + T('days', 'kun'), 'var(--p3,var(--s3))', 3];
+  const segHTML = days => `<div class="seg" role="group" aria-label="${T('Period', 'Davr')}">${[1, 7, 30, 90].map(d => `<button class="${d === days ? 'on' : ''}" data-days="${d}" aria-pressed="${d === days}">${{ 1: T('Today', 'Bugun'), 7: T('7 d', '7 kun'), 30: T('30 d', '30 kun'), 90: T('90 d', '90 kun') }[d]}</button>`).join('')}</div>`;
+  function vaultHTML(C) {
+    const { S, days } = C, p = S.revenue_prev ? Math.round((S.revenue - S.revenue_prev) / S.revenue_prev * 100) : null;
+    const was = days === 1 ? T('yesterday', 'kecha') : T(`the ${days} days before`, `oldingi ${days} kunda`);
+    return `<section class="axv vlt" id="adV"><div class="vh"><span>${T('Revenue', 'Yigʻilgan daromad')}</span>${segHTML(days)}</div><div class="vn"><b id="adVn">${rolled || fmt(S.revenue)}</b><small>soʻm</small></div><p class="vp">${p ? `<em class="${p < 0 ? 'dn' : ''}">${p > 0 ? '+' : '−'}${Math.abs(p)}%</em> ` : ''}${was} ${fmt(S.revenue_prev)} · ${fmt(S.paid)} ${T('payments', 'ta toʻlov')}</p><div class="vch" id="adVc"></div></section>`;
+  }
+  /* receipts that wait: the same decision as on the Payments page, right here */
+  function receipts(C) {
+    const box = app.querySelector('#adRcs'); if (!box) return; const L = ((PAYS && PAYS.R) || []).filter(r => r.status === 'new');
+    if (PAYS && !PAYS.R) { box.innerHTML = `<p class="note2" style="margin:0">${T('The list did not load.', 'Roʻyxat yuklanmadi.')} <button class="sm" data-go="rpay">${T('Open Payments', 'Toʻlovlarni ochish')}</button></p>`; return }
+    const pic = u => /^(data:image\/(png|jpe?g|webp|gif);|https:\/\/)/i.test(u || '');
+    box.innerHTML = L.length ? `<div class="rcs">${L.slice(0, 4).map(r => { const q = planOf(+r.days || +PAYS.days || 30); return `<div class="rc"><button type="button" class="rt" data-rz aria-label="${T('Receipt', 'Chek')}: ${esc(r.name)}">${pic(r.img) ? `<img src="${esc(r.img)}" alt="">` : esc(ini(r.name))}</button><div class="rn"><b>${esc(r.name)}</b><small>${q[0]}, ${q[1]} · ${ago(r.at)}</small></div><span class="rs">${fmt(r.amount)}</span><div class="ra"><button type="button" data-rd="${+r.id}|0">${T('Reject', 'Rad etish')}</button><button type="button" class="pri" data-rd="${+r.id}|1">${T('Confirm', 'Tasdiqlash')}</button></div></div>` }).join('')}</div>${L.length > 4 ? `<p style="margin:12px 0 0"><button class="sm" data-go="rpay">${T(`All ${L.length}`, `Hammasi, ${L.length} ta`)} ${I('arrow-right')}</button></p>` : ''}` : `<p class="note2" style="margin:0;font-size:14.5px">${T('No receipts are waiting. New ones appear here and in Telegram.', 'Kutayotgan chek yoʻq. Yangisi shu yerda va Telegramda chiqadi.')}</p>`;
+    box.querySelectorAll('[data-rz]').forEach(b => b.onclick = e => { e.stopPropagation(); const i = b.querySelector('img'); if (!i) return go('rpay'); const m = document.createElement('div'); m.className = 'rmod'; m.innerHTML = `<img src="${esc(i.src)}" alt="${T('Receipt picture', 'Chek rasmi')}" style="max-width:95vw;max-height:90vh;border-radius:12px">`; m.onclick = () => m.remove(); document.body.appendChild(m) });
+    box.querySelectorAll('[data-rd]').forEach(b => b.onclick = async e => {
+      e.stopPropagation(); const [id, y] = b.dataset.rd.split('|'), row = b.closest('.rc'), bs = row.querySelectorAll('button'); bs.forEach(x => x.disabled = true);
+      try { await rpc('a_pay_decide', { pw: tpw(), p_id: +id, p_ok: y === '1' }) } catch (x) { bs.forEach(z => z.disabled = false); return alertBox(errMsg(x)) }
+      if (window.axDone) await axDone(b, y === '1', row);
+      if (!app.querySelector('#adRcs')) { CACHE = null; PAYS = null; return }
+      try { const N = await load(C.days, true); PAYS = null; if (app.querySelector('#adRcs')) render(N, 'home', false) } catch (x) { }
+    });
+  }
+  function plansCard(C) {
+    const by = {}; ((C.I && C.I.plan_mix) || []).forEach(m => { const q = planOf(+m.days), o = by[q[0]] = by[q[0]] || { q, sum: 0, n: 0 }; o.sum += +m.sum || 0; o.n += +m.n || 0 });
+    const L = Object.values(by).filter(x => x.sum).sort((a, b) => a.q[3] - b.q[3]), all = L.reduce((a, x) => a + x.sum, 0);
+    return `<div class="card pls"><h3>${T('Revenue by plan', 'Daromad tariflar boʻyicha')}</h3>${all ? `<div class="spl" aria-hidden="true">${L.map(x => `<i style="--v:${(x.sum / all * 100).toFixed(1)};--k:${x.q[2]}"></i>`).join('')}</div><div class="pll">${L.map(x => `<div style="--k:${x.q[2]}">${x.q[0]}, ${x.q[1]}<span>${pct(x.sum, all)}%</span><b>${fmt(x.sum)}</b></div>`).join('')}</div>` : `<p class="note2" style="margin:0;font-size:14.5px">${T('No payments in this period.', 'Bu davrda toʻlov yoʻq.')}</p>`}</div>`;
+  }
+  function vaultBind(C) {
+    const n = app.querySelector('#adVn'); if (!n) return; roll(n, +C.S.revenue || 0);
+    const P = app.querySelector('.pls'); if (P) { const I2 = [...P.querySelectorAll('.spl i')]; P.querySelectorAll('.pll>div').forEach((d, k) => { const on = f => I2.forEach((x, i) => { x.style.flexGrow = f && i === k ? +x.style.getPropertyValue('--v') + 22 : ''; x.style.opacity = !f || i === k ? 1 : .35 }); d.onpointerenter = () => on(1); d.onpointerleave = () => on(0) }) }
+    if (PAYS && Date.now() - PAYS.at < 120e3) { vaultChart(C); receipts(C) } else payLoad(C, true);
+  }
+
   /* ---------- panes ---------- */
   const TABS = () => { const P = window.__adParts(); return [['home', 'layout-grid'], ['people', 'users'], ['money', 'wallet'], ['content', 'layers'], ['mkt', 'megaphone'], ['tech', 'gauge']].map(([k, ic]) => [k, ic, P[k][0], P[k][1]]) };
   const per = days => ({ 1: T('today', 'bugun'), 7: T('7 days', '7 kun'), 30: T('30 days', '30 kun'), 90: T('90 days', '90 kun') }[days]);
@@ -436,21 +545,22 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const fmax = Math.max(1, fr[0][1]);
     const funnel = `<div class="card"><h3>${I('layers')}${T('From visit to payment', 'Kirishdan toʻlovgacha')} <span class="note2" style="font-weight:500">${P}</span></h3>${F.visitors != null ? `<ol class="fnl">${fr.map((r, i) => `<li><span>${r[0]}</span><b>${fmt(r[1])}</b><small>${i ? (fr[i - 1][1] ? pct(r[1], fr[i - 1][1]) : 0) + '%' : ''}</small><i><u data-w="${r[1] ? Math.max(1, r[1] / fmax * 100).toFixed(1) : 0}"></u></i></li>`).join('')}</ol><p class="note2" style="margin:10px 0 0">${T('% = share of the step above.', '% = oldingi bosqichdan oʻtganlar ulushi.')}</p>` : none()}</div>`;
     const tiles = [
-      { l: T('Revenue', 'Daromad'), ic: 'wallet', v: S.revenue, p: S.revenue_prev, s: `${fmt(S.paid)} ${T('payments', 'ta toʻlov')} · ${P}`, sm: 1, money: 1, tab: 'money' },
       { l: T('Active students', 'Faol oʻquvchilar'), ic: 'activity', v: S.active, p: S.active_prev, s: `${T('today', 'bugun')} ${fmt(S.dau)} · 30 ${T('d', 'kun')} ${fmt(S.mau)}`, sp: D.map(d => d.a), c: 'var(--s1)', tab: 'people' },
       { l: T('New students', 'Yangi oʻquvchilar'), ic: 'user', v: S.new, p: S.new_prev, s: `${T('total', 'jami')} ${fmt(S.total)}`, sp: D.map(d => d.n), c: 'var(--s1)', tab: 'people' },
       { l: T('Visitors', 'Tashriflar'), ic: 'users', v: S.visitors, p: S.visitors_prev, s: `${fmt(S.views)} ${T('page opens', 'ochilish')}`, sp: D.map(d => d.v), c: 'var(--s1)', tab: 'mkt' }
     ];
     const src = (S.sources || []).slice(0, 7), ssum = (S.sources || []).reduce((a, x) => a + (+x.n || 0), 0);
     return `<div class="pane">
-     <div class="kp k4">${tiles.map(t => { const sp = t.sp ? spark(t.sp, t.c) : ''; return `<div class="k${sp ? ' hs' : ''}" data-tab="${t.tab}" role="button" tabindex="0"><div class="l">${I(t.ic)}<span>${t.l}</span>${t.p != null ? delta(t.v, t.p) : ''}</div><div class="v${t.sm ? ' sm' : ''}">${t.money ? cnt(t.v, ' soʻm') : cnt(t.v)}</div><div class="s">${t.s}</div>${sp}</div>` }).join('')}</div>
-     ${refCard(C)}
+     ${vaultHTML(C)}
+     <div class="kp k3">${tiles.map(t => { const sp = t.sp ? spark(t.sp, t.c) : ''; return `<div class="k${sp ? ' hs' : ''}" data-tab="${t.tab}" role="button" tabindex="0"><div class="l">${I(t.ic)}<span>${t.l}</span>${t.p != null ? delta(t.v, t.p) : ''}</div><div class="v${t.sm ? ' sm' : ''}">${t.money ? cnt(t.v, ' soʻm') : cnt(t.v)}</div><div class="s">${t.s}</div>${sp}</div>` }).join('')}</div>
+     <div class="g21 cols2"><div class="card"><h3>${T('Receipts to confirm', 'Tasdiqlanadigan cheklar')}${S.pending ? ` <span class="bd">${fmt(S.pending)}</span>` : ''}</h3><div id="adRcs"><p class="note2" style="margin:0">${T('Loading…', 'Yuklanmoqda…')}</p></div></div>${plansCard(C)}</div>
      <div class="g21 cols"><div class="col"><div class="card"><h3>${T('Day by day', 'Kunlik harakat')} <span class="note2" style="font-weight:500">${P}</span></h3>${lineChart(D)}</div>
        <div class="g2">${funnel}
-        <div class="card"><h3>${I('globe')}${T('Where visitors come from', 'Mehmonlar qayerdan keladi')}</h3>${src.length ? hbars(src.map(x => [SRCN()[x.s] || x.s, x.n, pct(x.n, ssum) + '%'])) : none()}<p style="margin:12px 0 0"><button class="sm" data-tab="mkt">${T('More', 'Batafsil')} ${I('arrow-right')}</button></p></div></div>
-       ${kpiHTML()}</div>
+        <div class="card"><h3>${I('globe')}${T('Where visitors come from', 'Mehmonlar qayerdan keladi')}</h3>${src.length ? hbars(src.map(x => [SRCN()[x.s] || x.s, x.n, pct(x.n, ssum) + '%'])) : none()}<p style="margin:12px 0 0"><button class="sm" data-tab="mkt">${T('More', 'Batafsil')} ${I('arrow-right')}</button></p></div></div></div>
       <div class="col"><div class="card" id="adJobs"><h3>${T("Today's jobs", 'Bugungi ishlar')} ${box.left ? `<span class="bd">${box.left}</span>` : ''}</h3><p class="note2" style="margin:-4px 0 10px">${T('Open a row: the message is already written.', 'Qatorni oching, xabar matni tayyor turibdi.')}</p>${box.html}</div>
        ${goalCard}</div></div>
+     <div class="sec">${kpiHTML()}</div>
+     ${refCard(C)}
     </div>`;
   }
 
@@ -567,7 +677,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     if (!Iq) return `<div class="pane"><div class="kp k4"><div class="k"><div class="l">${T('Revenue', 'Daromad')} · ${P}</div><div class="v sm">${som(S.revenue)}</div></div></div>${payFunnel(C)}${dropCard(C)}<div class="sec">${sqlNote('admin_insights.sql', T('money details', 'pul tahlilini'))}</div></div>`;
     const mix = (Iq.plan_mix || []);
     return `<div class="pane">
-     <div class="kp k4">
+     <div class="kp k4 axv">
       <div class="k"><div class="l">${I('wallet')}${T('Revenue, all time', 'Jami daromad')}</div><div class="v sm">${cnt(Iq.rev_all, ' soʻm')}</div><div class="s">${fmt(Iq.payers)} ${T('paying students', 'toʻlagan oʻquvchi')}</div></div>
       <div class="k"><div class="l">${I('user')}${T('Average per payer', 'Bir toʻlovchidan')}</div><div class="v sm">${cnt(Iq.ltv, ' soʻm')}</div><div class="s">${T('all their payments', 'barcha toʻlovlari')}</div></div>
       <div class="k"><div class="l">${I('repeat')}${T('Paid again', 'Qayta toʻlagan')}</div><div class="v">${cnt(pct(Iq.repeat, Iq.payers), '%')}</div><div class="s">${fmt(Iq.repeat)} / ${fmt(Iq.payers)}</div></div>
@@ -664,14 +774,6 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   function hello() { const h = tz(Date.now()).getUTCHours(); return h < 5 ? T('Good night', 'Xayrli tun') : h < 11 ? T('Good morning', 'Xayrli tong') : h < 18 ? T('Good afternoon', 'Xayrli kun') : T('Good evening', 'Xayrli kech') }
   const WD = () => T('Sunday Monday Tuesday Wednesday Thursday Friday Saturday', 'Yakshanba Dushanba Seshanba Chorshanba Payshanba Juma Shanba').split(' ');
   const MNF = () => T('January February March April May June July August September October November December', 'yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr').split(' ');
-  /* the week in one plain sentence, made only from the numbers on the tiles */
-  function finding(S, days) {
-    const ch = (a, b) => b ? Math.round((a - b) / b * 100) : null, r = ch(S.revenue, S.revenue_prev), a = ch(S.active, S.active_prev);
-    if (days === 1 || r == null || a == null) return ''; /* today is not over yet: no verdict */
-    const w = (p, up, dn, eq) => p ? T(`${p > 0 ? up : dn} <b>${Math.abs(p)}%</b>`, `<b>${Math.abs(p)}%</b> ${p > 0 ? up : dn}`) : eq;
-    const P = { 7: T('Compared with the week before', 'Oldingi haftaga qaraganda'), 30: T('Compared with the 30 days before', 'Oldingi 30 kunga qaraganda'), 90: T('Compared with the 90 days before', 'Oldingi 90 kunga qaraganda') }[days];
-    return `<p class="find1">${P} ${T('active students', 'faol oʻquvchilar')} ${w(a, T('went up', 'koʻpaydi'), T('went down', 'kamaydi'), T('did not change', 'oʻzgarmadi'))}, ${T('revenue', 'daromad')} ${w(r, T('went up', 'oshdi'), T('went down', 'kamaydi'), T('did not change', 'oʻzgarmadi'))}.</p>`;
-  }
   function heroHTML(C, tab, left) {
     const { S, days } = C, nm = S.online_names || [], x = tz(Date.now());
     const young = S.track_from ? Date.now() - new Date(S.track_from) < days * 864e5 : true;
@@ -680,17 +782,19 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const day = `${WD()[x.getUTCDay()]}, ${x.getUTCDate()}-${MNF()[x.getUTCMonth()]}`;
     return `<div class="ahero"><div class="ahr"><div><h1>${title}</h1><div class="sub"><span>${tab === 'home' ? T(day.replace('-', ' '), day) + (left ? ' · ' + T(`${left} jobs waiting`, `${left} ta ish kutmoqda`) : '') : esc(tb[3] || '')}</span><span class="upd" title="${T('Tashkent time', 'Toshkent vaqti')}">${T('updated', 'yangilandi')} ${dt(S.now).slice(-5)}</span>
       <span class="alive" id="adLive"${nm.length ? ` role="button" tabindex="0" title="${T('Who is here', 'Kimlar bor')}"` : ''}><span class="dot"></span><span><b>${fmt(S.online)}</b> ${T('on the site now', 'kishi hozir saytda')}</span></span>${nm.length ? `<span id="adWho" hidden style="flex-basis:100%">${esc(nm.join(', '))}</span>` : ''}</div></div>
-      <div class="actl"><div class="seg" role="group" aria-label="${T('Period', 'Davr')}">${[1, 7, 30, 90].map(d => `<button class="${d === days ? 'on' : ''}" data-days="${d}" aria-pressed="${d === days}">${{ 1: T('Today', 'Bugun'), 7: T('7 d', '7 kun'), 30: T('30 d', '30 kun'), 90: T('90 d', '90 kun') }[d]}</button>`).join('')}</div>
+      <div class="actl">${tab === 'home' ? '' : segHTML(days)}
        <button class="hb2" id="adBell" aria-label="${T("Today's jobs", 'Bugungi ishlar')}" title="${T("Today's jobs", 'Bugungi ishlar')}">${I('bell')}${left ? '<i class="rd"></i>' : ''}</button><button class="hb2" id="adRef" aria-label="${T('Refresh', 'Yangilash')}" title="${T('Refresh', 'Yangilash')}">${I('refresh-cw')}</button><button class="hb2 pri" id="adRep" title="${T('Copy a short report for Telegram', 'Telegram uchun qisqa hisobotni nusxalash')}">${I('copy')}${T('Report', 'Hisobot')}</button></div></div>
       ${young && S.track_from ? `<p class="young">${T(`Visits are counted since ${dt(S.track_from)}.`, `Tashriflar ${dt(S.track_from)} dan beri sanalmoqda.`)}</p>` : ''}</div>`;
   }
+  let shown = '';
   function render(C, tab, animate) {
     const ad = app.querySelector('.ad'); if (!ad) return;
     const box = inbox(C.S, C.I, C.A), errs = (C.S.errors || []).length;
     const tabs = TABS().map(([k, ic, l]) => `<button role="tab" aria-selected="${k === tab}" class="${k === tab ? 'on' : ''}" data-tab="${k}">${I(ic)}${l}${k === 'home' && box.left ? `<span class="bd">${box.left}</span>` : ''}${k === 'tech' && errs ? `<span class="bd">${errs}</span>` : ''}</button>`).join('');
-    ad.innerHTML = heroHTML(C, tab, box.left) + `<div class="atabs" role="tablist">${tabs}</div><div id="adPane">${tab === 'home' ? finding(C.S, C.days) : ''}${PANES[tab](C)}</div>`;
+    ad.innerHTML = heroHTML(C, tab, box.left) + `<div class="atabs" role="tablist">${tabs}</div><div id="adPane">${PANES[tab](C)}</div>`;
     if (!animate) ad.classList.add('nomo');
-    play(ad); bindLine(C.S.daily || []); bind(C, tab); if (tab === 'home') { kpiBind(); kpiLoad() }
+    play(ad); bindLine(C.S.daily || []); bind(C, tab); if (tab === 'home') { kpiBind(); kpiLoad(); vaultBind(C) } else { vPrev = null; rolled = '' }
+    ad.classList.remove('busy'); ad.classList.toggle('swap', shown === tab && !!app.querySelector('#adPane') && animate === 'swap'); shown = tab;
     try { sessionStorage.setItem('mls_admjobs', String(box.left)); sessionStorage.setItem('mls_admerr', String(errs)) } catch (e) { }
     if (window.__adNav) __adNav();
     const bar = ad.querySelector('.atabs'), bon = bar && bar.querySelector('.on'); if (bon && bar.offsetParent) bar.scrollLeft = bon.offsetLeft - (bar.clientWidth - bon.offsetWidth) / 2;
@@ -702,7 +806,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
   function bind(C, tab) {
     const ad = app.querySelector('.ad'); if (!ad) return;
     ad.querySelectorAll('[data-days]').forEach(b => b.onclick = () => { go('stats', +b.dataset.days) });
-    const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { if (tab === 'home') kpiLoad(true); else KPI.at = 0; const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(errMsg(e)) } ref.classList.remove('spin') };
+    const ref = ad.querySelector('#adRef'); if (ref) ref.onclick = async () => { ref.classList.add('spin'); try { PAYS = null; if (tab === 'home') kpiLoad(true); else KPI.at = 0; const N = await load(C.days, true); render(N, tab, true) } catch (e) { alertBox(errMsg(e)) } ref.classList.remove('spin') };
     const lv = ad.querySelector('#adLive'), wh = ad.querySelector('#adWho'); if (lv && wh) { lv.style.cursor = 'pointer'; lv.onclick = () => { wh.hidden = !wh.hidden }; lv.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); wh.hidden = !wh.hidden } } }
     const bell = ad.querySelector('#adBell'); if (bell) bell.onclick = () => { if (tab !== 'home') { store.set('adTab', 'home'); render(C, 'home', false) } const j = app.querySelector('#adJobs'); if (j) j.scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' }) };
     const rep = ad.querySelector('#adRep'); if (rep) rep.onclick = () => copy(reportText(C), rep);
@@ -739,7 +843,9 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     const days = [1, 7, 30, 90].includes(+arg) ? +arg : (store.get('adDays', 7) || 7);
     store.set('adDays', days);
     let tab = store.get('adTab', 'home'); if (!PANES[tab]) tab = 'home';
-    if (!CACHE || CACHE.days !== days) app.innerHTML = `<div class="ad"><div class="ahero" style="min-height:64px"><h1>${T('Statistics', 'Statistika')}</h1><div class="sub">${T('Loading…', 'Yuklanmoqda…')}</div></div><div style="margin-top:16px">${skel(4)}</div></div>`;
+    const old = app.querySelector('.ad'), sw = !!old && shown === tab && !!old.querySelector('#adPane');
+    if (sw) { if (!CACHE || CACHE.days !== days) old.classList.add('busy'); old.querySelectorAll('[data-days]').forEach(b => b.classList.toggle('on', +b.dataset.days === days)) } else { vPrev = null; rolled = '' }
+    if (!sw && (!CACHE || CACHE.days !== days)) app.innerHTML = `<div class="ad"><div class="ahero" style="min-height:64px"><h1>${T('Statistics', 'Statistika')}</h1><div class="sub">${T('Loading…', 'Yuklanmoqda…')}</div></div><div style="margin-top:16px">${skel(4)}</div></div>`;
     let C;
     try { C = await load(days) }
     catch (e) {
@@ -748,7 +854,7 @@ html.mlite .ad *,html.mlite .ad *::after{animation:none!important;transition:non
     }
     if (window.__curView && window.__curView() !== 'stats') return;
     if (!app.querySelector('.ad')) app.innerHTML = '<div class="ad"></div>';
-    render(C, tab, true);
+    render(C, tab, sw ? 'swap' : true);
     liveLoop(days);
   };
 })();
