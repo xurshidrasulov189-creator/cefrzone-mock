@@ -4,17 +4,17 @@
   {
    "id": "ny27_sale",
    "date": "2026-12-31",
-   "from": "2026-12-31T00:00:00+05:00",
+   "sale": 1,
    "to": "2027-01-01T00:00:00+05:00",
    "icon": "gift",
    "color": "#d97706",
    "go": "premium",
    "uz": {
-    "t": "Yangi yil chegirmasi: faqat 31-dekabr",
+    "t": "Yangi yil chegirmasi: 31-dekabr oxirigacha",
     "x": "Pro 49 000 emas, 37 000 soʻm. Max 129 000 emas, 99 000 soʻm. Max olganlarga Online course uchun 15% promokod ham beriladi."
    },
    "en": {
-    "t": "New Year sale: 31 December only",
+    "t": "New Year sale: until the end of 31 December",
     "x": "Pro is 37 000 soʻm instead of 49 000, Max is 99 000 instead of 129 000. Max also gives a 15% promo code for the online course."
    }
   },

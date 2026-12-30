@@ -66,12 +66,13 @@ body.inexam .nwbell{display:none!important}
 
   /* ---------- news list (fresh from the server, with an offline copy) ---------- */
   let NEWS = get('news_cache', []), loaded = null;
-  /* an item with from / to (a sale of one day) is shown only between these moments */
-  const live = n => !(n.from && Date.now() < Date.parse(n.from)) && !(n.to && Date.now() >= Date.parse(n.to));
+  /* an item with from / to (a sale of one day) is shown only between these moments; an item with `sale` only while the sale is on (premium/premium.js) */
+  const saleOn = () => typeof pmSale === 'function' && !!pmSale();
+  const live = n => !(n.sale && !saleOn()) && !(n.from && Date.now() < Date.parse(n.from)) && !(n.to && Date.now() >= Date.parse(n.to));
   NEWS = NEWS.filter(live);
   function load() {
     if (!loaded) loaded = fetch('news/news.json', { cache: 'no-cache' })
-      .then(r => r.ok ? r.json() : null).then(j => { if (j && Array.isArray(j.items)) { NEWS = j.items.filter(live); set('news_cache', NEWS) } return NEWS })
+      .then(r => r.ok ? r.json() : null).then(async j => { if (j && Array.isArray(j.items) && typeof pmCfg === 'function' && j.items.some(n => n.sale && !(Date.now() >= Date.parse(n.to)))) await Promise.race([pmCfg(), new Promise(r => setTimeout(r, 4000))]); if (j && Array.isArray(j.items)) { NEWS = j.items.filter(live); set('news_cache', NEWS) } return NEWS })
       .catch(() => NEWS);
     return loaded;
   }

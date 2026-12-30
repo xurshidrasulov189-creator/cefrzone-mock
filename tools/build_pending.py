@@ -72,6 +72,7 @@ LAST = [
     ('course_1229.sql', 'online course: lessons, members, attendance, homework; off until the admin switches it on (new tables and functions; adds course members to hw_auth)'),
     ('partner_1229.sql', 'sales partners: own link, their students, payments and shares (new tables and functions only)'),
     ('sale_1230.sql', 'New Year sale of 31 December by the clock + promo codes for the course (re-creates prem_cfg, offer_cfg, pay_request_d; swaps course_plans, course_buy, crm_in)'),
+    ('sale_btn_1230.sql', 'the New Year sale starts only by the button in the admin bot (new functions only; sends the button once)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
 # homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again
@@ -168,6 +169,7 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
          and not has_table_privilege('anon', 'public.partners', 'select') hamkor_ready,
        to_regprocedure('public.promo_mine(uuid, text)') is not null and (select sale is not null from app_pay where id = 1)
          and (select bool_and(prosrc ~ 'course_promo') from pg_proc where proname in ('course_buy', 'course_plans')) and (select prosrc ~ 'sale_plans' from pg_proc where proname = 'prem_cfg')
+         and to_regprocedure('public.sale_hook(json)') is not null and not has_function_privilege('anon', 'public.sale_go()', 'execute')
          and not has_table_privilege('anon', 'public.promo_codes', 'select') and not has_function_privilege('anon', 'public.course_promo(uuid)', 'execute') aksiya_ready,
        (select group_free is false from app_pay where id = 1) group_pays,
        pg_database_size(current_database()) < 400 * 1048576 db_under_400mb,

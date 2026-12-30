@@ -11,7 +11,7 @@ const pmFreePhr = () => +(PM.cfg?.free_phrases ?? 0);
 const pmIsPrem = () => !!(typeof RD !== 'undefined' && RD.me && RD.me.premium);
 /* plans and limits. Without `tiers` (the SQL is not run yet, or the last try failed) it is asked again, so nobody pays by an old text */
 function pmCfg(force) {
-  if (!cloudOn() || (!force && PM.cfg && !PM.bad && (PM.cfg.tiers || Date.now() - (PM.at || 0) < 20000))) return Promise.resolve();
+  if (!cloudOn() || (!force && PM.cfg && !PM.bad && !pmStale() && (PM.cfg.tiers || Date.now() - (PM.at || 0) < 20000))) return Promise.resolve();
   if (PM.wait) return PM.wait;
   return PM.wait = rpc('prem_cfg', {}).then(c => { PM.cfg = c || {}; PM.at = Date.now(); PM.bad = 0; if (PM.cfg.sale && PM.cfg.sale.now) PM.skew = Date.parse(PM.cfg.sale.now) - Date.now(); try { PM.cfg.tiers ? localStorage.setItem('mls_pmtiers', JSON.stringify(PM.cfg.tiers)) : localStorage.removeItem('mls_pmtiers') } catch (e) { } })
     .catch(() => { PM.at = 0; if (PM.cfg && !PM.bad) return; PM.bad = 1; PM.cfg = { free_topics: 5 }; try { const t = JSON.parse(localStorage.getItem('mls_pmtiers') || 'null'); if (t) PM.cfg.tiers = t } catch (e) { } }).finally(() => { PM.wait = null });
@@ -34,11 +34,13 @@ const pmD = p => +(p && (p.d || p.m * 30)) || 0;
 const pmSom = n => String(n || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' soʻm';
 /* never show "0 soʻm": last plans seen from the server, else the standard prices */
 const PM_DEF_PLANS = [{ d: 10, price: 20000 }, { m: 1, price: 49000 }, { m: 3, price: 129000 }];
-/* ---------- New Year sale (Islamov 2026-12-30; tools/sale_1230.sql): only 31 December 2026, Tashkent time. It starts and ends by the clock ----------
-   prem_cfg.sale: the settings of the server, false = switched off there; without the SQL these same numbers are used. While it is on, the
-   7-hour offer is hidden and does not start. The server sets the price of a receipt itself. */
-const PM_SALE = { id: 'ny27', from: '2026-12-31T00:00:00+05:00', to: '2027-01-01T00:00:00+05:00', p: { 30: 37000, 90: 99000 }, promo: { d: 90, pct: 15, until: '2027-04-01T00:00:00+05:00' } };
-const pmSaleCfg = () => { if (window.SITE !== 'prep') return null; const s = PM.cfg && PM.cfg.sale; return s === false ? null : s && s.p && s.to ? s : PM_SALE };
+/* ---------- New Year sale (Islamov 2026-12-30; tools/sale_1230.sql + sale_btn_1230.sql) ----------
+   It opens when Islamov presses the button in his admin bot (prem_cfg.sale.go = that moment) and ends by the clock when 31 December ends, Tashkent
+   time. Before the press nothing is shown. While it is on, the 7-hour offer is hidden and does not start. The server sets the price of a receipt. */
+const PM_SALE_END = Date.parse('2027-01-01T00:00:00+05:00');
+const pmSaleCfg = () => { if (window.SITE !== 'prep') return null; const s = PM.cfg && PM.cfg.sale; return s && s.go && s.p && s.to ? s : null };
+/* not started yet: the settings are asked again after 3 minutes, so an open page finds the sale too */
+const pmStale = () => Date.now() < PM_SALE_END && !(PM.cfg && PM.cfg.sale && PM.cfg.sale.go) && Date.now() - (PM.at || 0) > 18e4;
 const pmNow = () => Date.now() + (PM.skew || 0);
 const pmSale = () => { const s = pmSaleCfg(), t = pmNow(); return s && t >= Date.parse(s.from) && t < Date.parse(s.to) ? s : null };
 const pmOff = p => p.was ? Math.round((1 - p.price / p.was) * 100) : 0;
@@ -90,10 +92,12 @@ const pmBoxes = () => pmLeft().split(':').map(x => `<i>${x}</i>`).join(':');
 let pmTk = 0;
 /* ticks every [data-pmt] on the page; onEnd draws the prices again whenever the sale or the offer begins or ends */
 const pmPhase = () => (pmSale() ? 's' : '') + (pmOffer() ? 'o' : '') + (pmSaleLate() ? 'l' : '');
+let pmAsked = 0;
 function pmTick(onEnd) {
   clearInterval(pmTk); const ph = pmPhase(), v = curViewIs();
   pmTk = setInterval(() => {
     if (curViewIs() !== v) return clearInterval(pmTk);
+    if (pmStale() && Date.now() - pmAsked > 18e4 && !document.hidden) { pmAsked = Date.now(); pmCfg() }
     if (pmPhase() !== ph) { clearInterval(pmTk); if (onEnd) onEnd(); return pmTick(onEnd) }
     document.querySelectorAll('[data-pmt]').forEach(x => x.innerHTML = pmBoxes());
   }, 1000);
@@ -157,7 +161,7 @@ function pmCards(prem) {
      <div class="pt4">${T4.map((t, i) => { const m = tr ? cap || 999 : lim ? PM_LIM : 999, x = Math.min(m, t[2]); return `<div style="--i:${i}"><i>${pmI(t[0], t[1])}</i><b>${x < t[2] ? `${x}<small>/${t[2]}</small>` : t[2]}</b><span>${t[3]} <em>${tr && i === 3 ? T('topics', 'mavzu') : t[4]}</em></span></div>` }).join('')}</div>
      <ul>${tr ? pmTierList(p, N, li) + (pmMax() ? (d < 90 ? li(0, T('No teacher check or books', 'Ustoz tekshiruvi va kitoblar yoʻq')) : '') : bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : '') : `${d > 30 ? li(1, T(`Everything in Pro, for ${d} days`, `Prodagi hamma narsa, ${d} kun davomida`)) : ''}${d > 30 && bk ? '' : `${li(1, T('Full mocks with timing', 'Vaqt bilan toʻliq mocklar'))}${li(1, T('Feedback, up to 10 a day', 'Feedback, kuniga 10 tagacha'))}${li(1, T('Personal day-by-day plan', 'Kunma-kun shaxsiy reja'))}${li(1, T(`${N.ar} articles with word lists`, `${N.ar} ta maqola, soʻzlari bilan`))}${li(1, T(`${N.gr} grammar lessons`, `${N.gr} ta grammatika darsi`))}`}${bk && !off ? li(0, T('No bonus books', 'Bonus kitoblar yoʻq')) : ''}`}</ul>
      ${(of || gs) && !pmMax() ? `<div class="ptbk"><div class="ptbt"><span>${T('Bonus, free', 'Bonus, bepul')}</span><b>${T('4 full mock books', '4 ta toʻliq mock kitob')}</b><small>${T('120 mocks that are not on the platform', 'Platformada yoʻq 120 ta mock')}</small></div><div class="ptbi">${PM_BK.map(n => pmBkImg(n)).join('')}</div></div>` : ''}
-     ${p.sale ? `${pmPromoLine(p) ? `<p class="ptpc">${pmI('gift', '🎁')}<span>${pmPromoLine(p)}</span></p>` : ''}<div class="ptt" role="timer" aria-live="off"><span>${T('Sale ends in', 'Chegirma tugashiga')}</span>${pmClock()}<small>${T(`Only on ${pmLast(pmSale().to)}. After that: ${pmSom(p.was)}`, `Faqat ${pmLast(pmSale().to)} kuni. Keyin ${pmSom(p.was)}`)}</small></div>` : ''}
+     ${p.sale ? `${pmPromoLine(p) ? `<p class="ptpc">${pmI('gift', '🎁')}<span>${pmPromoLine(p)}</span></p>` : ''}<div class="ptt" role="timer" aria-live="off"><span>${T('Sale ends in', 'Chegirma tugashiga')}</span>${pmClock()}<small>${T(`Until the end of ${pmLast(pmSale().to)}. After that: ${pmSom(p.was)}`, `${pmLast(pmSale().to)} oxirigacha. Keyin ${pmSom(p.was)}`)}</small></div>` : ''}
      ${of ? (o.state === 'on' ? `<div class="ptt" role="timer" aria-live="off"><span>${T('Offer ends in', 'Taklif tugashiga')}</span>${pmClock()}<small>${pmMax() ? T(`After that: ${pmSom(p.was)}`, `Keyin ${pmSom(p.was)}`) : T(`After that: ${pmSom(p.was)}, without the books`, `Keyin ${pmSom(p.was)}, kitoblarsiz`)}</small></div>` : `<div class="ptt"><span>${T('Your offer is kept: send the corrected receipt within 48 hours.', 'Taklifingiz saqlangan: tuzatilgan chekni 48 soat ichida yuboring.')}</span></div>`) : ''}
      ${gs ? `<div class="ptt"><span>${ME() ? T(`From the moment you open the payment page, for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b>${pmMax() ? '' : ' with the books'}.`, `Toʻlov sahifasini ochganingizdan boshlab ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>${pmMax() ? '' : ', kitoblari bilan'}.`) : T(`Sign up free: for ${+g.h} hours this plan is <b>${pmSom(g.price)}</b>${pmMax() ? '' : ' with the books'}.`, `Bepul roʻyxatdan oʻting: ${+g.h} soat davomida bu tarif <b>${pmSom(g.price)}</b>${pmMax() ? '' : ', kitoblari bilan'}.`)}</span></div>` : ''}
      <button type="button" class="big ${hot ? 'pri prembtn' : 'ptb'} pmbuy" data-pm="${d}">${gs && !ME() ? T('Sign up and get the offer', 'Roʻyxatdan oʻtib, taklifni olish') : prem ? T(`Extend with ${nm}`, `${nm} bilan uzaytirish`) : T(`Get ${nm}`, `${nm} tarifini olish`)}</button></article>`;
