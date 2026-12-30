@@ -120,3 +120,9 @@ No fixed lesson days: the next lesson opens when the one before it is finished; 
 Payment (`course_cfg.pay_on`) and lessons (`on_`) are locked until the admin opens them in `#courseadm`. Before opening the lessons: old course recordings are not yet cleaned by `hw_old_audio`.
 
 **partner_1229.sql (2026-12-29, before scores_1224; may be run alone after pending_all):** sales partners. `partners` (code, share in percent, `first_only`), `partner_in` (called by brand/admin.js on a device that opened `?src=<code>`), `a_partner` for Admin → "Shohruhbek sales". Health column `hamkor_ready`. A second partner = a row in `partners` + the code in `PTN` (brand/admin.js).
+
+**sale_1230.sql (2026-12-30, after partner_1229; may be run alone after pending_all):** New Year sale of 31 December (Pro 37 000, Max 99 000) and the promo code of Max
+   for the online course (15%). Starts and ends by the clock (`app_pay.sale`), `app_pay.plans` keep the usual prices. The site shows the sale also without this file
+   (`PM_SALE` in `premium/premium.js`), but then the server writes the usual sum on a receipt; running the file later corrects those sums and makes the codes.
+   Newest versions of `prem_cfg`, `offer_cfg`, `pay_request_d`: change them there. It also changes `course_plans`, `course_buy`, `crm_in` by text: after running
+   `course_1229.sql` alone, run this file again. Health column `aksiya_ready`.
