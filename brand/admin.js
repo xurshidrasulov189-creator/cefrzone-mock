@@ -95,11 +95,10 @@ body.adm #hdrNav>button{display:inline-flex;align-items:center;gap:6px;white-spa
 @media(max-width:860px){body.adm header{flex-wrap:wrap}body.adm #hdrNav{order:9;flex:1 1 100%;width:100%}}
 body.adm #hdrNav .nb{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-size:11px;display:inline-grid;place-items:center;line-height:1;font-weight:800}
 .axtt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:0 0 18px;border-radius:15px;background:var(--card);border:1px solid var(--line);width:max-content;max-width:100%}.axtt::-webkit-scrollbar{display:none}
-html body.admx main>.axtt{margin-left:0;margin-right:0}
 html body .axtt button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 15px;border:0;border-radius:11px;background:transparent!important;box-shadow:none;color:var(--mut);font-weight:700;font-size:14.5px}
 html body .axtt button:hover{color:var(--ink)}html body .axtt button.on{background:var(--acc)!important;color:var(--acc-ink)}html body .axtt button.on .di{color:inherit}
 @media(max-width:480px){html body .axtt{width:100%}html body .axtt button{flex:1;padding:0 6px;justify-content:center;font-size:13px}.axtt .di{display:none}}
-.axtc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}@media(max-width:1300px){.axtc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.axtc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-bottom:20px}@media(max-width:1200px){.axtc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;text-align:left;padding:20px;white-space:normal;height:auto;color:var(--ink);background:var(--card);transition:transform .18s,box-shadow .18s}
 .axtc .t-rres{--c:var(--s2)!important}.axtc .t-lres{--c:var(--s4)!important}.axtc .t-wteach{--c:var(--s3)!important}
 .axti{grid-row:1/3;width:34px;height:34px;display:grid;place-items:center;color:var(--ink)}.axti .di{width:28px;height:28px;display:block}
@@ -109,7 +108,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- Statistika: load brand/adstats.js on first use; it replaces RV.stats with the real view ---------- */
-  const AD_SRC = 'brand/adstats.js?v=22';
+  const AD_SRC = 'brand/adstats.js?v=23';
   let adP = null;
   function loadStats() {
     if (!adP) adP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = AD_SRC; s.onload = res; s.onerror = () => { adP = null; s.remove(); rej(new Error(T('Could not load the statistics page. Check the connection and try again.', 'Statistika sahifasi yuklanmadi. Internetni tekshirib, qayta urinib koʻring.'))) }; document.head.appendChild(s) });
@@ -130,7 +129,7 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
   const crmStub = async function (id) {
     if (!isT() || !isAdm()) return go('teacher');
     app.innerHTML = skel(4);
-    if (!crP) crP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'brand/adcrm.js?v=5'; s.onload = res; s.onerror = () => { crP = null; s.remove(); rej(new Error('load')) }; document.head.appendChild(s) });
+    if (!crP) crP = new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'brand/adcrm.js?v=6'; s.onload = res; s.onerror = () => { crP = null; s.remove(); rej(new Error('load')) }; document.head.appendChild(s) });
     try { await crP } catch (e) { if (curV() === 'crm') app.innerHTML = `<div class="card"><p>${T('Could not load this page. Check the internet and try again.', 'Sahifa yuklanmadi. Internetni tekshirib, qayta urinib koʻring.')}</p><button class="pri" data-go="crm">${T('Try again', 'Qayta urinish')}</button></div>`; return }
     if (curV() === 'crm' && RV.crm !== crmStub) return RV.crm(id);
   };
@@ -207,12 +206,11 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
     const b = document.body;
     if (!on) { if (b.classList.contains('admx')) { b.classList.remove('admx'); if (window.prepApplyTheme) prepApplyTheme() } return }
     if (b.classList.contains('admx')) return;
-    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=5'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
+    if (!skP) skP = new Promise(res => { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'brand/adskin.css?v=6'; l.onload = () => res(true); l.onerror = () => { skP = null; l.remove(); res(false) }; document.head.appendChild(l) });
     skP.then(ok2 => { if (!ok2 || b.classList.contains('admx') || !(UON() || isT() && isAdm() && ADV.includes(curV()))) return; b.classList.add('admx'); if (window.prepApplyTheme) prepApplyTheme(); decorateNav() });
   }
   function badge(b, n) { let bd = b.querySelector('.nb'); if (n && !bd) b.insertAdjacentHTML('beforeend', `<span class="nb">${n}</span>`); else if (bd) { if (!n) bd.remove(); else if (bd.textContent !== String(n)) bd.textContent = n } }
   /* sidebar extras: search, Statistika parts, group titles, who is logged in. Runs after every navUpdate(); only changes what differs. */
-  let blobY = null;
   /* the flat buttons of navUpdate() → groups with titles; a button MENU does not know goes to the last group, so nothing is lost */
   function layout(n) {
     const flat = [...n.querySelectorAll(':scope>button[data-go]')], by = Object.fromEntries(flat.map(b => [b.dataset.go, b])), P = SPARTS();
@@ -224,33 +222,47 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
     n.querySelector('.axx').onclick = () => drawer(false);
     if (stats) {
       delete by.stats; stats.remove();
-      MENU().forEach(([t, ks]) => { const g = document.createElement('div'); g.className = 'axg'; g.textContent = t; out.push(g);
-        ks.forEach(k => { let b; if (k.startsWith('s:')) { b = document.createElement('button'); b.className = 'axt'; b.dataset.go = 'stats'; b.dataset.adtab = k.slice(2); b.textContent = P[k.slice(2)][0]; b.title = P[k.slice(2)][1] } else b = take(k); if (b) out.push(b) }) });
+      MENU().forEach(([t, ks], gi) => { const g = document.createElement('div'), dd = document.createElement('div'), h = document.createElement('button'); g.className = 'axgr' + (gi ? '' : ' m'); dd.className = 'axdd'; h.type = 'button'; h.className = 'axg'; h.setAttribute('aria-expanded', 'false'); h.innerHTML = `${t}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`; g.append(h, dd); out.push(g); if (gi) drop(g, h);
+        ks.forEach(k => { let b; if (k.startsWith('s:')) { b = document.createElement('button'); b.className = 'axt'; b.dataset.go = 'stats'; b.dataset.adtab = k.slice(2); b.textContent = P[k.slice(2)][0]; b.title = P[k.slice(2)][1] } else b = take(k); if (b) dd.appendChild(b) }) });
     }
     flat.forEach(b => { if (by[b.dataset.go]) out.push(b) });
     n.append(...out, foot);
     n.querySelectorAll('button[data-go]').forEach(b => { const k = b.dataset.adtab ? 's:' + b.dataset.adtab : b.dataset.go; b.querySelectorAll('.li').forEach(x => x.remove()); if (!b.querySelector('.di')) b.insertAdjacentHTML('afterbegin', DI(k)) });
     const lb = n.querySelector('#lockB'); if (lb && !lb.querySelector('.di')) { lb.querySelectorAll('.li').forEach(x => x.remove()); lb.insertAdjacentHTML('afterbegin', DI('lock')) }
   }
+  /* computer: a group of the top menu opens under its name (mouse over, click or keyboard) */
+  let ddT = 0;
+  const shut = x => document.querySelectorAll('#hdrNav .axgr.op').forEach(g => { if (g !== x) { g.classList.remove('op'); g.querySelector('.axg').setAttribute('aria-expanded', 'false') } });
+  const prof = on => { const h = document.querySelector('header'), m = h && h.querySelector('.axme'); if (m && h.classList.contains('axmo') !== on) { h.classList.toggle('axmo', on); m.setAttribute('aria-expanded', String(on)) } };
+  function drop(g, h) {
+    const open = on => { clearTimeout(ddT); if (on) { shut(g); prof(false) } g.classList.toggle('op', on); h.setAttribute('aria-expanded', String(on)) };
+    let at = 0;
+    g.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wide()) { at = Date.now(); open(true) } });
+    g.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && wide()) { clearTimeout(ddT); ddT = setTimeout(() => open(false), 180) } });
+    h.onclick = () => { if (Date.now() - at > 350) open(!g.classList.contains('op')) };
+    g.addEventListener('focusout', e => { if (e.relatedTarget && !g.contains(e.relatedTarget)) open(false) });
+  }
+  document.addEventListener('click', e => { if (!e.target.closest) return; if (!e.target.closest('#hdrNav .axgr') || e.target.closest('#hdrNav .axdd button')) shut(); if (!e.target.closest('header .axme')) prof(false) });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; const g = document.querySelector('#hdrNav .axgr.op'); if (g) { shut(); g.querySelector('.axg').focus() } prof(false) });
   /* phone and tablet: the same menu slides in from the left */
   const wide = () => matchMedia('(min-width:1100px)').matches;
   function drawer(on) {
     const b = document.body, m = document.querySelector('header .axm'); if (on === b.classList.contains('axopen')) return;
     b.classList.toggle('axopen', on); if (m) m.setAttribute('aria-expanded', String(on));
-    if (on) { const n = document.getElementById('hdrNav'), x = n && (n.querySelector('button.on') || n.querySelector('.axx')); if (x) setTimeout(() => { x.focus({ preventScroll: true }); x.scrollIntoView({ block: 'nearest' }) }, 60) }
+    if (on) { const n = document.getElementById('hdrNav'), x = n && (n.querySelector('button[data-go].on') || n.querySelector('.axx')); if (x) setTimeout(() => { x.focus({ preventScroll: true }); x.scrollIntoView({ block: 'nearest' }) }, 60) }
     else if (m && !wide() && document.activeElement && document.activeElement.closest('#hdrNav')) m.focus({ preventScroll: true });
   }
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#hdrNav button[data-go],#lockB')) drawer(false) });
   document.addEventListener('keydown', e => {
     if (!document.body.classList.contains('axopen')) return;
     if (e.key === 'Escape') return drawer(false);
-    if (e.key === 'Tab') { const L = [...document.querySelectorAll('#hdrNav button')].filter(x => x.offsetParent), a = L[0], z = L[L.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
+    if (e.key === 'Tab') { const L = [...document.querySelectorAll('#hdrNav button:not(.axg)')].filter(x => x.offsetParent), a = L[0], z = L[L.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus() } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus() } }
   });
   /* every admin page starts the same way: the page's menu icon in a tile before its title */
   const PG_I = { review: 'teacher', history: 'teacher', hwst: 'hwadm', hwrs: 'hwrep' };
   function titleIcon() {
     if (!document.body.classList.contains('admx')) return;
-    const h = app.querySelector('h1'); if (!h || h.querySelector('.axhi')) return;
+    const h = app.querySelector('h1'); if (!h || h.querySelector('.axhi')) return; enter(h);
     const v = curV(), k = v === 'stats' ? 's:' + store.get('adTab', 'home') : PG_I[v] || v; if (!ICO[k]) return;
     h.querySelectorAll('.li,.lic').forEach(x => x.remove()); const tn = [...h.childNodes].find(x => x.nodeType === 3 && x.data.trim()); if (tn && tn === h.firstChild) tn.data = tn.data.trimStart(); h.classList.add('axh1'); h.insertAdjacentHTML('afterbegin', `<span class="axhi">${DI(k)}</span>`);
   }
@@ -272,27 +284,63 @@ html body .axtc .card{--c:var(--s1);margin:0;display:grid;grid-template-columns:
       f.innerHTML = `${LI('search')}<input type="search" autocomplete="off"><kbd>${/Mac/i.test(navigator.platform) ? '⌘K' : 'Ctrl K'}</kbd>`;
       f.onsubmit = e => { e.preventDefault(); const q = f.querySelector('input').value.trim(); if (q.length < 2) return; window.__adQ = q; store.set('adTab', 'people'); go('stats') };
       h.insertBefore(f, n);
-      h.insertAdjacentHTML('beforeend', `<button type="button" class="axm" aria-expanded="false" aria-controls="hdrNav">${DI('menu')}<span></span></button><i class="axsc"></i><div class="axme"><i></i><span><b></b><small></small></span></div>`);
-      h.querySelector('.axm').onclick = () => drawer(!document.body.classList.contains('axopen')); h.querySelector('.axsc').onclick = () => drawer(false);
+      h.insertAdjacentHTML('beforeend', `<i class="axsc"></i><button type="button" class="axme" aria-expanded="false"><i></i></button>`);
+      h.querySelector('.axsc').onclick = () => drawer(false); h.querySelector('.axme').onclick = () => { shut(); prof(!h.classList.contains('axmo')) };
+      f.onclick = () => f.querySelector('input').focus();
     }
     const q = f.querySelector('input'), ph = T('Find a student', 'Oʻquvchini topish'); if (q.placeholder !== ph) { q.placeholder = ph; q.setAttribute('aria-label', ph) }
     let un = ''; if (UON()) try { un = localStorage.getItem('mls_utn') || T('Teacher', 'Ustoz') } catch (e) { un = T('Teacher', 'Ustoz') }
     f.hidden = !!un; f.style.display = un ? 'none' : '';
     const nm = un || AD_NAME;
-    const me = h.querySelector('.axme'); put(me.querySelector('i'), esc(nm.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())); put(me.querySelector('b'), esc(nm)); put(me.querySelector('small'), un ? T('Teacher', 'Ustoz') : T('Head admin', 'Bosh admin'));
+    const me = h.querySelector('.axme'); put(me.querySelector('i'), esc(nm.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase())); me.title = nm; me.setAttribute('aria-label', nm + ': ' + T('site, language, log out', 'sayt, til, chiqish'));
     if (!n.querySelector('.axf')) layout(n);
-    const mb = h.querySelector('.axm'), ml = T('Menu', 'Menyu'); mb.querySelector('span').textContent = ml; mb.setAttribute('aria-label', ml);
-    const jobs = un ? 0 : num('mls_admjobs') + num('mls_admpend') + num('mls_crmn'); mb.classList.toggle('axn', !!jobs);
+    n.querySelector('.axf').dataset.n = nm; 
     const cur = curV() === 'stats' ? store.get('adTab', 'home') : '';
     n.querySelectorAll('.axt').forEach(b => { const on = b.dataset.adtab === cur; if (b.classList.contains('on') !== on) b.classList.toggle('on', on); badge(b, b.dataset.adtab === 'home' ? num('mls_admjobs') : b.dataset.adtab === 'tech' ? num('mls_admerr') : 0) });
     n.querySelectorAll('button[data-go]').forEach(b => { if (b.classList.contains('on')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current') });
-    const bl = n.querySelector('.axblob'), on = [...n.querySelectorAll(':scope>button.on')].find(b => b.offsetParent);
-    if (!bl) return;
-    if (!on) { bl.style.opacity = 0; return }
-    const y = on.offsetTop, from = blobY; blobY = y; bl.style.opacity = 1; bl.style.height = on.offsetHeight + 'px';
-    if (from != null && from !== y && !bl.style.transform) { bl.style.transform = `translateY(${from}px)`; void bl.offsetWidth }
-    bl.style.transform = `translateY(${y}px)`;
+    n.querySelectorAll('.axgr:not(.m)').forEach(g => { const on = !!g.querySelector('.axdd .on'), a = g.querySelector('.axg'); if (a.classList.contains('on') !== on) a.classList.toggle('on', on) });
+    bottom(n, !!un);
+    const L = [...n.querySelectorAll('button.on')].filter(b => !b.closest('.axf') && b.offsetParent && !(wide() ? b.closest('.axgr:not(.m) .axdd') : b.classList.contains('axg')));
+    blobX = slide(n.querySelector('.axblob'), L[0], n, blobX);
   }
+  /* the soft mark slides from the page that was open to the new one */
+  let blobX = null, blobB = null;
+  function slide(bl, on, box, from) {
+    if (!bl) return from; if (!on) { bl.style.opacity = 0; return null }
+    const a = on.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!a.width) return from;
+    const to = { x: a.left - b.left + box.scrollLeft, y: a.top - b.top + box.scrollTop, w: a.width, h: a.height }, tr = p => { bl.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; bl.style.width = p.w.toFixed(1) + 'px'; bl.style.height = p.h.toFixed(1) + 'px' };
+    bl.style.top = 0; bl.style.opacity = 1; if (!bl.style.transform) { bl.style.transition = 'none'; tr(from || to); void bl.offsetWidth; bl.style.transition = '' } tr(to); return to;
+  }
+  /* phone: the four pages opened most often and "Menyu" stay under the thumb */
+  function bottom(n, teacher) {
+    let b = document.querySelector('.axbb'); if (!b) { b = document.createElement('nav'); b.className = 'axbb'; document.body.appendChild(b) }
+    const P = SPARTS(), K = teacher ? [['hwadm', T('Homework', 'Uyga vazifa')], ['hwrep', T('Reports', 'Hisobotlar')], ['ustoz', T('Account', 'Kabinet')]] : [['s:home', P.home[0]], ['crm', 'CRM'], ['s:people', P.people[0]], ['rpay', T('Payments', 'Toʻlovlar')]];
+    const key = LANG() + teacher; if (b.dataset.k !== key) {
+      b.dataset.k = key; b.style.setProperty('--n', K.length + 1); b.setAttribute('aria-label', T('Main pages', 'Asosiy sahifalar')); blobB = null;
+      b.innerHTML = '<span class="axblob" aria-hidden="true"></span>' + K.map(([k, l]) => `<button type="button" data-k="${k}">${DI(k)}<span>${l}</span></button>`).join('') + `<button type="button" data-k="menu" aria-controls="hdrNav">${DI('menu')}<span>${T('Menu', 'Menyu')}</span></button>`;
+      b.querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.k; if (k === 'menu') return drawer(true); if (k.startsWith('s:')) { store.set('adTab', k.slice(2)); go('stats') } else go(k); scrollTo(0, 0) });
+    }
+    const c = n.querySelector('button[data-go].on:not(.axf button)'), ck = c ? (c.dataset.adtab ? 's:' + c.dataset.adtab : c.dataset.go) : ''; let hit = null;
+    b.querySelectorAll('button').forEach(x => { const k = x.dataset.k, on = k === ck || k === 'menu' && !K.some(q => q[0] === ck); x.classList.toggle('on', on); if (on) hit = x; if (on && k !== 'menu') x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); badge(x, teacher ? 0 : k === 's:home' ? num('mls_admjobs') : k === 'crm' ? num('mls_crmn') : k === 'rpay' ? num('mls_admpend') : 0) });
+    if (b.offsetParent !== undefined && hit) blobB = slide(b.querySelector('.axblob'), hit, b, blobB);
+  }
+  addEventListener('resize', () => { const n = document.getElementById('hdrNav'); if (n && document.body.classList.contains('admx') && n.querySelector('.axf')) sidebar(n) });
+  /* a new page: its blocks rise one after another. Statistika and CRM have their own entrance */
+  const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('mlite');
+  let entV = '';
+  function enter(h) {
+    const v = curV(); if (entV === v) return; entV = v; if (calm() || v === 'stats' || !h.animate) return;
+    let box = h.parentElement; while (box !== app && box.children.length < 3) box = box.parentElement;
+    [...box.children].slice(0, 9).forEach((e, i) => { if (getComputedStyle(e).position !== 'fixed') e.animate([{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: i * 55, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'backwards' }) });
+  }
+  /* a receipt was confirmed or rejected: the button says so, then its row folds away */
+  window.axDone = async (b, yes, row) => {
+    if (!b || !document.body.classList.contains('admx')) return; b.classList.add('axok'); if (yes) b.classList.add('y');
+    b.innerHTML = `<span>${LI(yes ? 'check' : 'x')}${yes ? T('Confirmed', 'Tasdiqlandi') : T('Rejected', 'Rad etildi')}</span>`;
+    await new Promise(r => setTimeout(r, calm() ? 500 : 900));
+    if (row && row.animate && !calm()) { row.style.overflow = 'hidden'; await row.animate([{ height: row.offsetHeight + 'px', opacity: 1 }, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, marginBottom: 0, borderTopWidth: 0 }], { duration: 380, easing: 'cubic-bezier(.22,.8,.24,1)', fill: 'forwards' }).finished.catch(() => { }) }
+    if (row) row.remove();
+  };
   /* a Statistika part in the sidebar: remember it before the site's own [data-go] click opens the view */
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#hdrNav [data-adtab]'); if (b) store.set('adTab', b.dataset.adtab) }, true);
   document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && String(e.key).toLowerCase() === 'k' && document.body.classList.contains('admx')) { const i = document.querySelector('header .axs input'); if (i && i.offsetParent) { e.preventDefault(); i.focus(); i.select() } } });
