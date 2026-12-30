@@ -2,7 +2,7 @@
 -- Standard unchanged. Everyone who buys Max that day also gets a personal promo code: 15% off any plan of the online course.
 -- Idempotent. Part of tools/pending_all.sql (after course_1229 and partner_1229); may also be run alone on a database that has them. No bot redeploy.
 --
---   app_pay.sale  {id, on, from, to, p: {days: price}, promo: {d, pct, until}}. It starts and ends by the clock, app_pay.plans keep the usual prices.
+--   app_pay.sale  {id, on, from, to, p: {days: price}, promo: {d, pct, until}}. It starts by the button (sale_btn_1230.sql) and ends by the clock, app_pay.plans keep the usual prices.
 --                 Off at once:  update public.app_pay set sale = sale || '{"on": false}' where id = 1;
 --                 Code valid longer: update public.app_pay set sale = jsonb_set(sale, '{promo,until}', '"2027-06-01T00:00:00+05:00"') where id = 1;
 --                                    update public.promo_codes set until = '2027-06-01T00:00:00+05:00';
@@ -18,7 +18,7 @@ do $$ begin
 end $$;
 
 alter table public.app_pay add column if not exists sale jsonb;
-update public.app_pay set sale = '{"id": "ny27", "on": true, "from": "2026-12-31T00:00:00+05:00", "to": "2027-01-01T00:00:00+05:00", "p": {"30": 37000, "90": 99000},
+update public.app_pay set sale = '{"id": "ny27", "on": false, "from": "2026-12-31T00:00:00+05:00", "to": "2027-01-01T00:00:00+05:00", "p": {"30": 37000, "90": 99000},
   "promo": {"d": 90, "pct": 15, "until": "2027-04-01T00:00:00+05:00"}}'::jsonb where id = 1 and sale is null;
 alter table public.pay_requests add column if not exists sale text;       -- the sale this payment belongs to
 alter table public.course_pay add column if not exists promo text;        -- the code that lowered the sum
@@ -177,6 +177,6 @@ revoke all on function public.sale_price(int, timestamptz), public.sale_plans(),
 revoke all on function public.promo_mine(uuid, text), public.prem_cfg(), public.pay_request_d(uuid, text, int, text, int) from public;
 grant execute on function public.promo_mine(uuid, text), public.prem_cfg(), public.pay_request_d(uuid, text, int, text, int) to anon, authenticated;
 
-select (select sale ->> 'on' = 'true' from public.app_pay where id = 1) and prem_cfg() ? 'sale' and to_regprocedure('public.promo_mine(uuid, text)') is not null
+select (select sale is not null from public.app_pay where id = 1) and prem_cfg() ? 'sale' and to_regprocedure('public.promo_mine(uuid, text)') is not null
   and (select prosrc ~ 'course_promo' from pg_proc where proname = 'course_buy') and (select prosrc ~ 'course_promo' from pg_proc where proname = 'course_plans') and (select prosrc ~ 'decided_at' from pg_proc where proname = 'reading_me')
   and not has_table_privilege('anon', 'public.promo_codes', 'select') and not has_function_privilege('anon', 'public.course_promo(uuid)', 'execute') as aksiya_ready;

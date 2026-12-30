@@ -126,3 +126,5 @@ Payment (`course_cfg.pay_on`) and lessons (`on_`) are locked until the admin ope
    (`PM_SALE` in `premium/premium.js`), but then the server writes the usual sum on a receipt; running the file later corrects those sums and makes the codes.
    Newest versions of `prem_cfg`, `offer_cfg`, `pay_request_d`: change them there. It also changes `course_plans`, `course_buy`, `crm_in` by text: after running
    `course_1229.sql` alone, run this file again. Health column `aksiya_ready`.
+
+**sale_btn_1230.sql (2026-12-30, right after sale_1230):** the sale no longer starts by itself: Islamov presses the button in the admin bot chat (webhook of that bot → `sale_hook`), or `select public.sale_go();`. The end stays 1 January 00:00. The button is sent once.
