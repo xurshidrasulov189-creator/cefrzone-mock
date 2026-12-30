@@ -599,6 +599,6 @@ revoke all on function public.crm_board(text), public.crm_count(text), public.cr
 grant execute on function public.crm_board(text), public.crm_count(text), public.crm_card(text, uuid), public.crm_add(text, uuid, text, text, text), public.crm_log_del(text, bigint), public.crm_task_save(text, jsonb),
   public.crm_send(text, uuid, text), public.crm_rules(text), public.crm_rule_save(text, text, boolean, text, text, text), public.crm_auto(text, boolean, int) to anon, authenticated;
 
-select to_regprocedure('public.crm_board(text)') is not null and (select count(*) = 4 from cron.job where jobname like 'cp-crm%') and (select count(*) = 5 from crm_rule)
+select to_regprocedure('public.crm_board(text)') is not null and (select count(*) = 4 from cron.job where jobname like 'cp-crm%') and (select count(*) >= 5 from crm_rule)
   and not has_function_privilege('anon', 'public.crm_rows(uuid)', 'execute') and not has_function_privilege('anon', 'public.crm_in(text, text, text)', 'execute')
   and not has_table_privilege('anon', 'public.crm_msg', 'select') as crm_ready;

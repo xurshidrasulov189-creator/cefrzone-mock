@@ -73,6 +73,7 @@ LAST = [
     ('partner_1229.sql', 'sales partners: own link, their students, payments and shares (new tables and functions only)'),
     ('sale_1230.sql', 'New Year sale of 31 December by the clock + promo codes for the course (re-creates prem_cfg, offer_cfg, pay_request_d; swaps course_plans, course_buy, crm_in)'),
     ('sale_btn_1230.sql', 'the New Year sale starts only by the button in the admin bot (new functions only; sends the button once)'),
+    ('crm_stage_1230.sql', 'CRM: automatic messages for every stage (new, tried, prem added, wider windows); the first run switches the autopilot on and sends a preview to the admin bot (re-creates crm_stop, crm_cands, crm_due, crm_auto; patches crm_board, crm_week_n, crm_rules)'),
     ('scores_1224.sql', 'ALWAYS LAST: the server counts Reading/Listening/duel/homework scores (re-creates reading_save, listening_save, duel_done, hw_task, student_log, week_board)'),
 ]
 # homework texts edited in the admin panel must survive a second run: a lesson that already has them is not written again
@@ -154,6 +155,8 @@ select (select bool_and(prosrc ~ 'plan_price') from pg_proc where proname = 'pay
        to_regprocedure('public.crm_board(text)') is not null and (select count(*) = 4 from cron.job where jobname like 'cp-crm%')
          and not has_function_privilege('anon', 'public.crm_rows(uuid)', 'execute') and not has_function_privilege('anon', 'public.crm_in(text, text, text)', 'execute')
          and not has_table_privilege('anon', 'public.crm_msg', 'select') crm_ready,
+       to_regprocedure('public.crm_preview()') is not null and (select prosrc ~ '''tried''' from pg_proc where oid = to_regprocedure('public.crm_board(text)'))
+         and not has_function_privilege('anon', 'public.crm_due(text, int)', 'execute') and not has_function_privilege('anon', 'public.crm_preview()', 'execute') crm_stage_ready,
        to_regprocedure('public.hw_frz_add(text, date, date, uuid[])') is not null and (select prosrc ~ 'hw_frozen' from pg_proc where oid = to_regprocedure('public.hw_due(text)'))
          and not has_table_privilege('anon', 'public.hw_freeze', 'select') freeze_ready,
        to_regprocedure('public.ref_count(text)') is not null and (select count(*) = 1 from cron.job where jobname = 'cp-taklif')
