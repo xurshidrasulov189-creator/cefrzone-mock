@@ -2,6 +2,23 @@
  "_how": "Most important first (the top notification cycles through the unseen items). Every student (free or Premium) sees unseen items once in the 'Tabriklaymiz' notification that slides in from the top, then in the 🔔 Yangiliklar page. Add a new object at the TOP for every change on the site: unique id, date (YYYY-MM-DD), icon (name from brand/icons.js), color, go (view to open) + optional id, pm:1 if Premium-only, and uz/en/ru title t and text x. No cache bump needed: the file is fetched fresh.",
  "items": [
   {
+   "id": "efir_0101",
+   "date": "2027-01-01",
+   "to": "2027-01-01T22:00:00+05:00",
+   "bell": 1,
+   "act": "efir",
+   "icon": "graduation-cap",
+   "color": "#0f2a4a",
+   "uz": {
+    "t": "Bugun 20:30 da jonli dars: How to get C1 in Writing Task 2",
+    "x": "Xurshidbek Rasulov (CEFR 71) 3 ta inshoni efirda ball qoʻyib tekshiradi va savollaringizga javob beradi. Dars Telegram kanalimizda, kirish uchun bosing."
+   },
+   "en": {
+    "t": "Live lesson today at 20:30: How to get C1 in Writing Task 2",
+    "x": "Xurshidbek Rasulov (CEFR 71) marks 3 essays live and answers your questions. It is in our Telegram channel, tap to open it."
+   }
+  },
+  {
    "id": "ny27_sale",
    "date": "2026-12-31",
    "sale": 1,
