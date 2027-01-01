@@ -196,7 +196,7 @@ body.inexam .nwbell{display:none!important}
     await load(); if (cv() !== 'news') return;
     const S = new Set(seen()), u = student() ? untried().slice(0, 6) : [];
     $q('#nwBody').innerHTML = (u.length ? `<h2>${I('lightbulb')} ${T('You have not tried these yet', 'Siz hali sinab koʻrmagansiz')}</h2><div class="xtl nwtry">${u.map(featCard).join('')}</div>` : '')
-      + `<h2>${I('sparkles')} ${T('What is new', 'Yangi imkoniyatlar')}</h2><div class="nwl">${NEWS.slice(0, 30).map(n => row(n, !S.has(n.id))).join('')}</div>`; /* newest 30: older ones describe things that have changed since */
+      + `<h2>${I('sparkles')} ${T('What is new', 'Yangi imkoniyatlar')}</h2><div class="nwl">${NEWS.filter(live).slice(0, 30).map(n => row(n, !S.has(n.id))).join('')}</div>`; /* newest 30: older ones describe things that have changed since */
     if (student()) markSeen(NEWS.map(n => n.id));
   };
   document.addEventListener('click', e => { const a = e.target.closest('.nwpage [data-nact="theme"]'); if (a && window.prepToggleTheme) prepToggleTheme() });
@@ -219,7 +219,7 @@ body.inexam .nwbell{display:none!important}
   window.newsDue = function () {
     if (!student()) return false;
     try { if (Date.now() - (+localStorage.getItem('mls_pop_news') || 0) < 3 * 864e5) return false } catch (e) { return false }
-    const cut = Date.now() - 21 * 864e5; return unseen().some(n => Date.parse(n.date) >= cut);
+    const cut = Date.now() - 21 * 864e5; return unseen().some(n => !n.bell && Date.parse(n.date) >= cut);
   };
   /* ---------- watch every page change ---------- */
   let last = '', shown = false;
@@ -230,7 +230,7 @@ body.inexam .nwbell{display:none!important}
       if (!shown) load().then(() => {
         if (cv() !== 'home' || !student() || document.body.classList.contains('inexam')) return;
         shown = true; badge();
-        const cut = Date.now() - 21 * 864e5, u = unseen().filter(n => Date.parse(n.date) >= cut);
+        const cut = Date.now() - 21 * 864e5, u = unseen().filter(n => !n.bell && Date.parse(n.date) >= cut); /* bell: only on the 🔔 page, never in the pop-up */
         /* 2026-12-14: a brand-new student sees no "new features" card and no tip on the first day: for them
            everything is new, and the card only got in the way of the first steps. The news stay on the 🔔 page. */
         if (newbie()) { markSeen(NEWS.map(n => n.id)); badge(); return }
